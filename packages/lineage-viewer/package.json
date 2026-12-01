@@ -1,0 +1,35 @@
+{
+  "name": "@noesis/lineage-viewer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build:standalone": "vite build --config vite.standalone.config.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@noesis/shared": "workspace:*",
+    "@xyflow/react": "13.0.3",
+    "elkjs": "0.12.2",
+    "html-to-image": "1.11.13"
+  },
+  "peerDependencies": {
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "@vitejs/plugin-react": "6.3.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.0",
+    "vite-plugin-singlefile": "2.3.4"
+  }
+}

@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     '@noesis/shared',
     '@noesis/charts',
     '@noesis/embed-sdk',
+    '@noesis/lineage-viewer',
     '@noesis/query-engine',
   ],
 };
