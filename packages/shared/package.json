@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/placeholder.ts" },
+  "exports": { ".": "./src/index.ts" },
   "dependencies": { "zod": "4.6.7" },
   "scripts": {
     "lint": "eslint .",
