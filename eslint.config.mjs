@@ -32,6 +32,12 @@ export default defineConfig([
     rules: { 'import/no-default-export': 'off' },
   },
   {
+    // The service client is allowed only in web's server-only route handlers and helpers,
+    // which must check auth/membership explicitly. Atlas has no secret key.
+    files: ['apps/web/app/api/**/*.ts', 'apps/web/lib/server/**/*.ts'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
+  {
     files: ['apps/*/components/**', '**/*.client.{ts,tsx}', 'packages/embed-sdk/**'],
     rules: {
       'no-restricted-imports': [
