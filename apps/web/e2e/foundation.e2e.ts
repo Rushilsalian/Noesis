@@ -54,7 +54,7 @@ test('magic-link session -> create workspace -> shell -> sign out', async ({ pag
   await page.getByRole('button', { name: 'Create workspace' }).click();
 
   await expect(page).toHaveURL(new RegExp(`/app/${slug}$`));
-  await expect(page.getByText('Your workspace is ready')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your workspace is ready' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Workspace' })).toBeVisible();
   await expect(page.locator('summary', { hasText: name })).toBeVisible();
 
