@@ -31,11 +31,11 @@ const PLACEHOLDER = '<script id="noesis-lineage-data" type="application/json"></
 
 const escapeForScript = (json: string): string =>
   json
-    .replace(/</g, '\u003c')
-    .replace(/>/g, '\u003e')
-    .replace(/&/g, '\u0026')
-    .replace(new RegExp('\u2028', 'g'), '\u2028')
-    .replace(new RegExp('\u2029', 'g'), '\u2029');
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(new RegExp('\u2028', 'g'), '\\u2028')
+    .replace(new RegExp('\u2029', 'g'), '\\u2029');
 
 const quantile = (xs: number[], q: number): number => {
   const s = [...xs].sort((a, b) => a - b);

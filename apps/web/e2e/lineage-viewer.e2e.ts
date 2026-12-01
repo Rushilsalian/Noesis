@@ -124,7 +124,9 @@ test.describe('standalone lineage.html', () => {
       nodes: { id: string; name: string }[];
     };
     // Hostile node name: must survive as data and never break out of the script element.
-    graph.nodes[0] = { ...graph.nodes[0], name: '</script><img src=http://evil.test/x>&' };
+    const first = graph.nodes[0];
+    if (!first) throw new Error('golden fixture has no nodes');
+    graph.nodes[0] = { ...first, name: '</script><img src=http://evil.test/x>&' };
     const viewer = readFileSync(VIEWER, 'utf8');
     expect(viewer.split(PLACEHOLDER)).toHaveLength(2);
     const payload = escapeForScript(JSON.stringify(graph));
