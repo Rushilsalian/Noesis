@@ -37,7 +37,7 @@ jobs:
         run: node scripts/check-migration-prefix.mjs
 
       - name: Script tests
-        run: node --test scripts/
+        run: node --test "scripts/*.test.mjs"
 
       - name: Lint
         run: pnpm lint

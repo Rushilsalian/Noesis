@@ -1,0 +1,152 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { checkSql, isWarning, tokenise } from './check-migration-prefix.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, '..');
+const passDir = join(here, '__fixtures__', 'migrations', 'pass');
+const failDir = join(here, '__fixtures__', 'migrations', 'fail');
+const script = join(here, 'check-migration-prefix.mjs');
+const OK_NAME = '20261201009999_noesis_inline.sql';
+
+const run = (file) => checkSql(file, readFileSync(file, 'utf8'));
+const errors = (fs) => fs.filter((f) => !isWarning(f));
+const inline = (sql) => checkSql(OK_NAME, sql);
+const inlineRules = (sql) => errors(inline(sql)).map((f) => f.rule);
+
+test('core migration passes (warnings only)', () => {
+  const file = join(root, 'supabase', 'migrations', '20261201000000_noesis_core.sql');
+  const f = run(file);
+  assert.deepEqual(errors(f), []);
+  assert.ok(f.some((x) => x.rule === 'warn-dynamic-identifier'));
+  assert.ok(!f.some((x) => x.rule === 'warn-revoke-anon'));
+});
+
+for (const name of readdirSync(passDir)) {
+  test(`pass/${name} has no errors`, () => {
+    assert.deepEqual(errors(run(join(passDir, name))), []);
+  });
+}
+
+// fixture file -> rule that must be reported
+const P = '20261201009900_noesis_';
+const expected = {
+  [`${P}quoted_upper.sql`]: 'create-name',
+  [`${P}quoted_case.sql`]: 'create-name',
+  [`${P}unprefixed.sql`]: 'create-name',
+  [`${P}auth_function.sql`]: 'create-name',
+  [`${P}index_no_name.sql`]: 'create-name',
+  [`${P}index_foreign_table.sql`]: 'create-target',
+  [`${P}bucket_name.sql`]: 'bucket-literal',
+  [`${P}bucket_nonliteral.sql`]: 'bucket-literal',
+  [`${P}bucket_select.sql`]: 'bucket-literal',
+  [`${P}bucket_update.sql`]: 'bucket-where',
+  [`${P}bucket_delete.sql`]: 'bucket-where',
+  [`${P}storage_policy.sql`]: 'create-name',
+  [`${P}storage_policy_prefixed.sql`]: 'create-target',
+  [`${P}alter_table.sql`]: 'alter-name',
+  [`${P}drop_table.sql`]: 'drop-name',
+  [`${P}truncate_table.sql`]: 'truncate-name',
+  [`${P}comment_on.sql`]: 'comment-name',
+  [`${P}default_privileges.sql`]: 'forbidden',
+  [`${P}role.sql`]: 'forbidden',
+  [`${P}alter_database.sql`]: 'forbidden',
+  [`${P}drop_schema.sql`]: 'forbidden',
+  [`${P}ext_other.sql`]: 'extension',
+  [`${P}ext_no_ine.sql`]: 'extension',
+  [`${P}dml_insert.sql`]: 'dml-target',
+  [`${P}dml_update.sql`]: 'dml-target',
+  [`${P}dml_unqualified.sql`]: 'dml-target',
+  [`${P}rls_missing.sql`]: 'rls-missing',
+  [`${P}trigger_auth.sql`]: 'create-target',
+  [`${P}trigger_fn.sql`]: 'create-target',
+  [`${P}body_ddl.sql`]: 'create-name',
+  [`${P}body_execute.sql`]: 'drop-name',
+  [`${P}grant_other.sql`]: 'grant-target',
+  [`${P}grant_schema.sql`]: 'grant-target',
+  [`${P}create_kind.sql`]: 'create-kind',
+  '20261201009901_users.sql': 'filename',
+};
+
+test('every fail fixture is covered', () => {
+  assert.deepEqual(readdirSync(failDir).sort(), Object.keys(expected).sort());
+});
+
+for (const [name, rule] of Object.entries(expected)) {
+  test(`fail/${name} reports ${rule}`, () => {
+    const rules = errors(run(join(failDir, name))).map((f) => f.rule);
+    assert.ok(rules.includes(rule), `got [${rules.join(', ')}]`);
+  });
+}
+
+test('tokeniser keeps line numbers, strips comments, scans dollar bodies', () => {
+  const src = "-- aaa\n/* bbb\n c */ select 'x -- y';\ndo $$ select 1 -- c\n$$;\n";
+  const { code, raw } = tokenise(src);
+  assert.equal(code.length, src.length);
+  assert.equal(code.split('\n').length, src.split('\n').length);
+  assert.ok(!code.includes('aaa') && !code.includes('bbb'));
+  assert.ok(raw.includes("'x -- y'"));
+  assert.ok(code.includes('select 1'));
+});
+
+test('findings carry the right line number', () => {
+  const f = inline('-- hi\n\ncreate table users (id int);\n');
+  assert.equal(f.find((x) => x.rule === 'create-name').line, 3);
+});
+
+test('comments and strings are ignored', () => {
+  assert.deepEqual(inlineRules("-- create table users\n/* drop table users */\nselect 'create table users';"), []);
+});
+
+test('quoted identifiers are case sensitive, unquoted are lowercased', () => {
+  assert.deepEqual(inlineRules("create type public.NOESIS_t as enum ('a');"), []);
+  assert.deepEqual(inlineRules("create type public.\"NOESIS_t\" as enum ('a');"), ['create-name']);
+  assert.deepEqual(inlineRules("create type public.\"noesis_t\" as enum ('a');"), []);
+});
+
+test('dollar-quoted bodies are scanned', () => {
+  assert.deepEqual(inlineRules('do $q$ begin drop table users; end $q$;'), ['drop-name']);
+});
+
+test('on conflict do update and for update are not DML targets', () => {
+  const sql =
+    'insert into public.noesis_a (id) values (1) on conflict (id) do update set id = 2;\n' +
+    'create policy noesis_p on public.noesis_a for update to authenticated using (true);\n';
+  assert.deepEqual(inlineRules(sql), []);
+});
+
+test('missing revoke from anon is a warning, not an error', () => {
+  const sql = 'create table public.noesis_w (id int);\nalter table public.noesis_w enable row level security;\n';
+  const f = inline(sql);
+  assert.deepEqual(errors(f), []);
+  assert.ok(f.some((x) => x.rule === 'warn-revoke-anon'));
+  assert.ok(!inline(sql + 'revoke all on public.noesis_w from anon;').some((x) => x.rule === 'warn-revoke-anon'));
+});
+
+test('format %I is a warning and skips verification', () => {
+  const f = inline("do $$ begin execute format('drop table public.%I', 'x'); end $$;");
+  assert.deepEqual(errors(f), []);
+  assert.ok(f.some((x) => x.rule === 'warn-dynamic-identifier'));
+});
+
+test('CLI: exit codes and output format', () => {
+  const opts = { encoding: 'utf8' };
+  const ok = spawnSync(process.execPath, [script, join(passDir, '20261201000200_noesis_storage_lineage.sql')], opts);
+  assert.equal(ok.status, 0);
+  const bad = spawnSync(process.execPath, [script, join(failDir, `${P}unprefixed.sql`)], opts);
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /^.+\.sql:1: create-name: /m);
+  const dir = spawnSync(process.execPath, [script, passDir], opts);
+  assert.equal(dir.status, 0, dir.stdout);
+  const missing = spawnSync(process.execPath, [script, join(here, 'nope')], opts);
+  assert.equal(missing.status, 1);
+});
+
+test('CLI: default path checks supabase/migrations', () => {
+  const r = spawnSync(process.execPath, [script], { encoding: 'utf8', cwd: root });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
