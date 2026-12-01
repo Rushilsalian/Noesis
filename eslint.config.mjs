@@ -1,0 +1,61 @@
+import { defineConfig, globalIgnores } from 'eslint/config';
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTs from 'eslint-config-next/typescript';
+
+export default defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  globalIgnores(['**/.next/**', '**/node_modules/**', '**/.turbo/**', '**/next-env.d.ts', 'scripts/**']),
+  { settings: { react: { version: '19' } } },
+  {
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'error',
+      'import/no-default-export': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@noesis/db/service', '**/db/src/service*'],
+              message: 'The service-role client is server-only; do not import it from here.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // No Next pages directory in packages/tests; silence the lint noise.
+    files: ['packages/**', 'tests/**'],
+    rules: { '@next/next/no-html-link-for-pages': 'off' },
+  },
+  {
+    files: [
+      'apps/*/app/**/{page,layout,loading,error,not-found}.tsx',
+      '**/*.config.{ts,mts,mjs,js,cjs}',
+    ],
+    rules: { 'import/no-default-export': 'off' },
+  },
+  {
+    // The service client is allowed only in web's server-only route handlers and helpers,
+    // which must check auth/membership explicitly. Atlas has no secret key.
+    files: ['apps/web/app/api/**/*.ts', 'apps/web/lib/server/**/*.ts'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
+  {
+    files: ['apps/*/components/**', '**/*.client.{ts,tsx}', 'packages/embed-sdk/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@noesis/db/service', '@noesis/db/service/*', '**/db/src/service*'],
+              message: 'The service-role client must never reach client code or the embed SDK.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+]);
