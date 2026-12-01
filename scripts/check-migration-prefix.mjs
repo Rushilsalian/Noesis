@@ -397,6 +397,28 @@ export function checkSql(file, text) {
       }
     }
   }
+  // Renames, schema moves and constraint names.
+  for (const m of code.matchAll(/\brename\s+to\s+/gi)) {
+    const r = readName(code, m.index + m[0].length);
+    if (!r) add(m.index, 'rename-name', 'rename to: missing new name');
+    else if (!r.dyn) {
+      const name = r.parts[r.parts.length - 1];
+      if (r.parts.length !== 1 || !NAME_RE.test(name))
+        add(m.index, 'rename-name', `rename to: new name "${r.parts.join('.')}" must be unqualified and match ^noesis_[a-z0-9_]+$`);
+    }
+  }
+  for (const m of code.matchAll(/\bset\s+schema\s+/gi)) {
+    const r = readName(code, m.index + m[0].length);
+    if (!r) add(m.index, 'set-schema', 'set schema: missing schema name');
+    else if (!r.dyn && !(r.parts.length === 1 && r.parts[0] === 'public'))
+      add(m.index, 'set-schema', `set schema: target schema "${r.parts.join('.')}" must be "public"`);
+  }
+  for (const m of code.matchAll(/\b(?:add\s+constraint\s+(?:if\s+not\s+exists\s+)?|rename\s+constraint\s+(?:if\s+exists\s+)?\S+\s+to\s+)/gi)) {
+    const r = readName(code, m.index + m[0].length);
+    if (!r || r.dyn) continue;
+    if (r.parts.length !== 1 || !NAME_RE.test(r.parts[0]))
+      add(m.index, 'constraint-name', `constraint name "${r.parts.join('.')}" must match ^noesis_[a-z0-9_]+$`);
+  }
   for (const m of code.matchAll(/\btruncate\s+(?:table\s+)?(?:only\s+)?/gi)) {
     for (const r of readNameList(code, m.index + m[0].length, false)) {
       if (r === null) add(m.index, 'truncate-name', 'truncate: missing table name');

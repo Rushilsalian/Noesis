@@ -69,6 +69,12 @@ const expected = {
   [`${P}grant_other.sql`]: 'grant-target',
   [`${P}grant_schema.sql`]: 'grant-target',
   [`${P}create_kind.sql`]: 'create-kind',
+  [`${P}rename_table_users.sql`]: 'rename-name',
+  [`${P}rename_function.sql`]: 'rename-name',
+  [`${P}rename_index_on.sql`]: 'rename-name',
+  [`${P}set_schema_auth.sql`]: 'set-schema',
+  [`${P}add_constraint_unprefixed.sql`]: 'constraint-name',
+  [`${P}rename_constraint.sql`]: 'constraint-name',
   '20261201009901_users.sql': 'filename',
 };
 
