@@ -149,3 +149,68 @@ def scan(
     if dump_catalog is not None:
         typer.echo(f"Wrote catalog snapshot to {dump_catalog} (contains module SQL).", err=True)
     typer.echo("Nothing was uploaded.", err=True)
+
+
+@app.command()
+def render(
+    input_path: Annotated[
+        Path, typer.Option("-i", "--input", help="lineage.json to render.")
+    ] = Path("lineage.json"),
+    output: Annotated[Path, typer.Option("-o", "--output", help="Output HTML file.")] = Path(
+        "lineage.html"
+    ),
+) -> None:
+    """Write a self-contained lineage.html (works offline, makes no network requests)."""
+    from noesis_lineage.render import RenderError, render_file
+    from noesis_lineage.validate import GraphValidationError as InvalidGraph
+
+    try:
+        render_file(input_path, output)
+    except InvalidGraph as exc:
+        typer.echo("error: the input is not a valid lineage graph:", err=True)
+        for line in exc.errors[:10]:
+            typer.echo(f"  {line}", err=True)
+        raise typer.Exit(2) from None
+    except RenderError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(
+        f"Wrote {output}. Open it in a browser; nothing is loaded from the network.", err=True
+    )
+
+
+# `login`, `share` and `logout` import the network code lazily, inside the function bodies, so
+# `scan` and `render` never load httpx (see tests/test_golden_and_cli.py).
+@app.command()
+def login() -> None:
+    """Sign in to Noesis (device-code flow) so `share` can upload."""
+    from noesis_lineage.share import commands
+
+    commands.run(commands.login)
+
+
+@app.command()
+def logout() -> None:
+    """Delete the stored Noesis token from this machine."""
+    from noesis_lineage.share import commands
+
+    commands.run(commands.logout)
+
+
+@app.command()
+def share(
+    input_path: Annotated[
+        Path, typer.Option("-i", "--input", help="lineage.json to upload.")
+    ] = Path("lineage.json"),
+    title: Annotated[
+        str | None, typer.Option("--title", help="Report title (1-120 chars).")
+    ] = None,
+    visibility: Annotated[
+        str, typer.Option("--visibility", help="private, unlisted or public.")
+    ] = "private",
+    yes: Annotated[bool, typer.Option("--yes", help="Skip the confirmation prompt.")] = False,
+) -> None:
+    """Upload lineage.json to a Noesis report. This is the only command that uploads."""
+    from noesis_lineage.share import commands
+
+    commands.run(lambda: commands.share(input_path, title, visibility, yes))

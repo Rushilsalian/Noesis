@@ -140,11 +140,25 @@ def test_max_objects_aborts(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> 
 
 
 # -- import guard ---------------------------------------------------------------------------
-def _imports(path: Path) -> set[str]:
+def _top_level_nodes(tree: ast.AST) -> list[ast.AST]:
+    """All nodes except those inside function bodies (lazy imports run only on demand)."""
+    out: list[ast.AST] = []
+    stack: list[ast.AST] = [tree]
+    while stack:
+        node = stack.pop()
+        out.append(node)
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda):
+            continue
+        stack.extend(ast.iter_child_nodes(node))
+    return out
+
+
+def _imports(path: Path, *, top_level_only: bool = False) -> set[str]:
     tree = ast.parse(path.read_text(encoding="utf-8"))
     found: set[str] = set()
     package = ".".join(path.relative_to(SRC.parent).with_suffix("").parts[:-1])
-    for node in ast.walk(tree):
+    nodes = _top_level_nodes(tree) if top_level_only else list(ast.walk(tree))
+    for node in nodes:
         if isinstance(node, ast.Import):
             found.update(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom):
@@ -175,30 +189,56 @@ def _closure(entry: str) -> dict[str, set[str]]:
         path = _module_file(name)
         if path is None:
             continue
-        seen[name] = _imports(path)
+        seen[name] = _imports(path, top_level_only=True)
         todo.extend(seen[name])
     return seen
 
 
+def _is_network(name: str) -> bool:
+    return any(name == f or name.startswith(f + ".") for f in FORBIDDEN)
+
+
 def _is_forbidden(name: str) -> bool:
-    return any(name == f or name.startswith(f + ".") for f in FORBIDDEN) or name.startswith(
-        "noesis_lineage.share"
-    )
+    return _is_network(name) or name.startswith("noesis_lineage.share")
 
 
-def test_scan_import_closure_has_no_network_modules() -> None:
+def test_scan_and_render_import_closure_has_no_network_modules() -> None:
     closure = _closure("noesis_lineage.cli")
-    assert "noesis_lineage.scan" in closure and "noesis_lineage.parse.module" in closure
+    assert "noesis_lineage.scan" in closure
+    assert "noesis_lineage.parse.module" in closure
     offenders = {mod: sorted(i for i in imps if _is_forbidden(i)) for mod, imps in closure.items()}
     assert {m: o for m, o in offenders.items() if o} == {}
+    render_closure = _closure("noesis_lineage.render")
+    assert not [m for m, imps in render_closure.items() if any(_is_forbidden(i) for i in imps)]
 
 
 def test_no_source_file_outside_share_imports_network_modules() -> None:
     offenders: dict[str, list[str]] = {}
     for path in SRC.rglob("*.py"):
-        if "share" in path.relative_to(SRC).parts[:1]:
+        if path.relative_to(SRC).parts[0] == "share":
             continue
-        bad = sorted(i for i in _imports(path) if _is_forbidden(i))
+        bad = sorted(i for i in _imports(path) if _is_network(i))
         if bad:
             offenders[str(path.relative_to(SRC))] = bad
     assert offenders == {}
+
+
+def test_cli_imports_share_only_inside_command_bodies() -> None:
+    cli_file = SRC / "cli.py"
+    assert not [i for i in _imports(cli_file, top_level_only=True) if "share" in i]
+    assert [i for i in _imports(cli_file) if i.startswith("noesis_lineage.share")]
+
+
+def test_importing_the_cli_does_not_load_network_code() -> None:
+    import subprocess
+    import sys
+
+    code = (
+        "import sys, noesis_lineage.cli, noesis_lineage.render;"
+        "bad=[m for m in ('httpx','urllib.request','http.client','noesis_lineage.share') if m in sys.modules];"
+        "print(bad)"
+    )
+    out = subprocess.run(
+        [sys.executable, "-I", "-c", code], capture_output=True, text=True, check=True
+    )
+    assert out.stdout.strip() == "[]"
