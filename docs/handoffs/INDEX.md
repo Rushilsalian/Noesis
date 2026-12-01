@@ -6,3 +6,4 @@ Newest last. One row per handoff, appended by the handoff-writer agent.
 |---|---|---|---|
 | 2026-12-01 | Setup | PASS with SQL Server deferred to Phase 1 | setup-RUSHIL-handoff.md |
 | 2026-12-01 | Phase 0 | COMPLETE (deferred items listed in file) | phase-0-handoff.md |
+| 2026-12-01 | Phase 1 | PARTIAL (gate met except TestPyPI/PyPI publish; PR #3 unmerged) | phase-1-handoff-partial-20261201.md |
