@@ -118,7 +118,7 @@ Names only.
 |---|---|---|
 | `IP_HASH_SECRET` | Vercel `noesis-web`: Production, Preview | New. Random 64-hex, sensitive. Value never printed. |
 | `CRON_SECRET` | Vercel `noesis-web`: Production, Preview | New. Random 64-hex, sensitive. |
-| `NOESIS_MSSQL_SERVER`, `NOESIS_MSSQL_USER`, `NOESIS_MSSQL_PASSWORD` | local, git-ignored `tools/lineage-cli/.env.local` | Read-only login `noesis_dev` (db_datareader, VIEW DEFINITION, VIEW DATABASE STATE; a write was denied with error 229). Names from `pyproject.toml` marker text. |
+| `NOESIS_MSSQL_SERVER`, `NOESIS_MSSQL_DATABASE`, `NOESIS_MSSQL_USER`, `NOESIS_MSSQL_PASSWORD` | local, git-ignored `tools/lineage-cli/.env.local` | Read-only login `noesis_dev` (db_datareader, VIEW DEFINITION, VIEW DATABASE STATE; a write was denied with error 229). Names verified against the file (values not read). |
 
 Phase 0 variables are unchanged. GitHub environments `testpypi` (no rules) and `pypi` (required reviewer Rushilsalian) were created with `gh` (user-reported). `node scripts/verify-env.mjs` → 10 passed, 0 failed, 0 deferred (user-reported).
 
