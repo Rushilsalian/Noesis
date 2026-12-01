@@ -217,8 +217,8 @@ describe('share shapes', () => {
     };
     expect(DeviceStartResponse.safeParse(dev).success).toBe(true);
     expect(DeviceStartResponse.safeParse({ ...dev, expiresIn: 60 }).success).toBe(false);
-    expect(DeviceTokenResponse.safeParse({ token: 'nlc_abc123', expiresAt: when }).success).toBe(true);
-    expect(DeviceTokenResponse.safeParse({ token: 'abc', expiresAt: when }).success).toBe(false);
+    expect(DeviceTokenResponse.safeParse({ token: 'nlc_abc123', expiresAt: when, accountEmail: 'r***@g***.com' }).success).toBe(true);
+    expect(DeviceTokenResponse.safeParse({ token: 'abc', expiresAt: when, accountEmail: 'r***@g***.com' }).success).toBe(false);
   });
 
   it('ApiErrorCode includes the new lineage codes', () => {

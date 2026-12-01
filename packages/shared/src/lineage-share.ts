@@ -57,6 +57,8 @@ export type DeviceStartResponse = z.infer<typeof DeviceStartResponse>;
 
 export const DeviceTokenResponse = z.strictObject({
   token: z.string().regex(/^nlc_[A-Za-z0-9]+$/),
+  /** Masked email of the approving account (e.g. r***@g***.com), so the CLI can show who it is bound to. */
+  accountEmail: z.string().min(1),
   expiresAt: z.iso.datetime({ offset: true }),
 });
 export type DeviceTokenResponse = z.infer<typeof DeviceTokenResponse>;

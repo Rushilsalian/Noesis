@@ -35,6 +35,31 @@ export interface DeviceStartContext {
   client: DeviceStartRequest;
 }
 
+/** r***@g***.com style mask: first char + ***@ + first char of domain + ***. + TLD. */
+export function maskEmail(email: string): string {
+  const at = email.lastIndexOf('@');
+  if (at < 1) return '***';
+  const local = email.slice(0, at);
+  const domain = email.slice(at + 1);
+  const dot = domain.lastIndexOf('.');
+  if (domain === '' || dot < 1 || dot === domain.length - 1) return `${local[0]}***@***`;
+  return `${local[0]}***@${domain[0]}***.${domain.slice(dot + 1)}`;
+}
+
+/** Recognisable, sanitised token name from the device context, capped at 100 chars. */
+export function tokenName(
+  row: { client_name: string | null; client_version: string | null; ip_country: string | null },
+  now = new Date(),
+): string {
+  const clean = (v: string) => v.replace(/[^A-Za-z0-9._+\- ]/g, '').trim();
+  const base = [row.client_name, row.client_version]
+    .map((v) => (v ? clean(v) : ''))
+    .filter((v) => v !== '')
+    .join(' ');
+  const parts = [base || 'Noesis CLI', row.ip_country ?? '--', now.toISOString().slice(0, 10)];
+  return parts.join(' · ').slice(0, 100);
+}
+
 /** Client IP from platform headers. Never stored or logged raw. */
 export function clientIp(request: Request): string {
   const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
@@ -46,10 +71,15 @@ export function clientIp(request: Request): string {
  * production when the secret is missing; development falls back to a fixed local key.
  */
 export function hashIp(ip: string, secret: string | undefined = process.env.IP_HASH_SECRET): string {
+  const deployed = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL_ENV);
+  const production = process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV === 'production';
   let key = secret;
   if (!key) {
-    if (process.env.NODE_ENV === 'production') throw new Error('IP_HASH_SECRET is not set');
+    // The dev fallback key must never run on any Vercel deployment (preview included).
+    if (deployed) throw new Error('IP_HASH_SECRET is not set');
     key = 'noesis-dev-only-ip-hash-secret';
+  } else if (production && key.length < 32) {
+    throw new Error('IP_HASH_SECRET must be at least 32 characters in production');
   }
   return createHmac('sha256', key).update(ip).digest('hex');
 }
@@ -212,7 +242,7 @@ export async function exchangeDeviceCode(deviceCode: string): Promise<Result<Dev
   const hash = sha256Hex(deviceCode);
   const { data: row, error } = await service
     .from('noesis_cli_device_codes')
-    .select('id, status, user_id, expires_at')
+    .select('id, status, user_id, expires_at, client_name, client_version, ip_country')
     .eq('device_code_hash', hash)
     .maybeSingle();
   if (error) return internal();
@@ -230,6 +260,11 @@ export async function exchangeDeviceCode(deviceCode: string): Promise<Result<Dev
     return failResult(400, 'authorization_pending', 'Waiting for approval.');
   }
 
+  // Resolve the approving account first so a failure here does not burn the approval.
+  const { data: userData, error: userError } = await service.auth.admin.getUserById(row.user_id);
+  const email = userData?.user?.email;
+  if (userError || !email) return internal();
+
   const { data: consumed, error: consumeError } = await service
     .from('noesis_cli_device_codes')
     .update({ status: 'consumed' })
@@ -244,7 +279,7 @@ export async function exchangeDeviceCode(deviceCode: string): Promise<Result<Dev
   const expiresAt = new Date(Date.now() + TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString();
   const { error: insertError } = await service.from('noesis_cli_tokens').insert({
     user_id: row.user_id,
-    name: 'Noesis CLI',
+    name: tokenName(row),
     token_prefix: token.slice(0, 8),
     token_hash: sha256Hex(token),
     scopes: [CLI_SCOPE],
@@ -255,7 +290,7 @@ export async function exchangeDeviceCode(deviceCode: string): Promise<Result<Dev
     await service.from('noesis_cli_device_codes').update({ status: 'approved' }).eq('id', row.id);
     return internal();
   }
-  return okResult(DeviceTokenResponse.parse({ token, expiresAt }));
+  return okResult(DeviceTokenResponse.parse({ token, expiresAt, accountEmail: maskEmail(email) }));
 }
 
 export async function listCliTokens(userId: string): Promise<Result<ListCliTokensResponse>> {

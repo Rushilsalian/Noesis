@@ -17,7 +17,7 @@ export async function GET(_request: Request, ctx: Ctx): Promise<Response> {
     const result = await lookupReportBySlug(slug, viewerId);
     if (!result.found) return jsonError(404, 'not_found', 'Report not found.', requestId);
     const res = jsonOk(result.body, 200, requestId);
-    if (result.visibility !== 'public') res.headers.set('X-Robots-Tag', 'noindex');
+    res.headers.set('X-Robots-Tag', 'noindex');
     return res;
   });
 }

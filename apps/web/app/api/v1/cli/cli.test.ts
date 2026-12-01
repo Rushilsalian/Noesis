@@ -16,6 +16,7 @@ vi.mock('@noesis/db/server', () => ({
   createServerSupabase: async () => ({ auth: { getUser: h.getUser } }),
 }));
 
+import { hashIp, maskEmail } from '../../../../lib/server/lineage/devices';
 import { POST as start } from './device/route';
 import { POST as approve } from './device/approve/route';
 import { POST as deny } from './device/deny/route';
@@ -155,6 +156,29 @@ describe('POST /api/v1/cli/device (start)', () => {
     const res = await start(startReq());
     expect(res.status).toBe(500);
     expect(fake.calls).toHaveLength(0);
+  });
+});
+
+describe('hashIp key policy', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('refuses the dev fallback on any Vercel environment', () => {
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    expect(() => hashIp('1.2.3.4', '')).toThrow();
+    vi.stubEnv('VERCEL_ENV', '');
+    expect(() => hashIp('1.2.3.4', '')).not.toThrow();
+  });
+
+  it('requires at least 32 characters in production', () => {
+    vi.stubEnv('VERCEL_ENV', 'production');
+    expect(() => hashIp('1.2.3.4', 'short-secret')).toThrow();
+    expect(() => hashIp('1.2.3.4', 's'.repeat(32))).not.toThrow();
+  });
+
+  it('masks emails', () => {
+    expect(maskEmail('rushil@gmail.com')).toBe('r***@g***.com');
+    expect(maskEmail('a@mail.example.co.uk')).toBe('a***@m***.uk');
+    expect(maskEmail('weird')).toBe('***');
   });
 });
 
@@ -307,6 +331,8 @@ describe('POST /api/v1/cli/device/token', () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.token).toMatch(/^nlc_[A-Za-z0-9]{43}$/);
+    expect(body.accountEmail).toBe('r***@g***.com');
+    expect(fake.getUserById).toHaveBeenCalledWith(USER);
     const [ins] = fake.ops('noesis_cli_tokens', 'insert');
     const stored = ins?.values as Record<string, unknown>;
     expect(stored).toMatchObject({
@@ -323,6 +349,34 @@ describe('POST /api/v1/cli/device/token', () => {
     expect(consume?.values).toEqual({ status: 'consumed' });
     expect(consume?.filters).toContainEqual(['eq:status', 'approved']);
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain(body.token);
+  });
+
+  it('names the token from the sanitised device context', async () => {
+    replies = (c) =>
+      c.op === 'insert'
+        ? {}
+        : c.op === 'update'
+          ? { data: { id: 'dc-1' } }
+          : {
+              data: row({
+                client_name: 'noesis-lineage',
+                client_version: '0.1.0rc1<script>',
+                ip_country: 'IN',
+              }),
+            };
+    expect((await poll()).status).toBe(200);
+    const [ins] = fake.ops('noesis_cli_tokens', 'insert');
+    const name = (ins?.values as { name: string }).name;
+    expect(name).toBe(`noesis-lineage 0.1.0rc1script · IN · ${new Date().toISOString().slice(0, 10)}`);
+    expect(name.length).toBeLessThanOrEqual(100);
+  });
+
+  it('does not consume the approval if the account email cannot be resolved', async () => {
+    fake.getUserById.mockResolvedValue({ data: { user: null }, error: { message: 'x' } });
+    replies = () => ({ data: row() });
+    expect((await poll()).status).toBe(500);
+    expect(fake.ops('noesis_cli_device_codes', 'update')).toHaveLength(0);
+    expect(fake.ops('noesis_cli_tokens', 'insert')).toHaveLength(0);
   });
 
   it('lost race (consume matches no row) issues no token', async () => {

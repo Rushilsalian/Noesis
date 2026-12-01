@@ -42,6 +42,10 @@ export function makeFakeService(reply: (call: Call) => Reply) {
     list: vi.fn(),
   };
   const rpc = vi.fn();
+  const getUserById = vi.fn().mockResolvedValue({
+    data: { user: { email: 'rushil@gmail.com' } },
+    error: null,
+  });
 
   function builder(table: string): Builder {
     const call: Call = { table, op: 'select', filters: [] };
@@ -90,7 +94,13 @@ export function makeFakeService(reply: (call: Call) => Reply) {
   }
 
   return {
-    client: { from: builder, rpc, storage: { from: () => storage } },
+    client: {
+      from: builder,
+      rpc,
+      auth: { admin: { getUserById } },
+      storage: { from: () => storage },
+    },
+    getUserById,
     rpc,
     calls,
     storage,

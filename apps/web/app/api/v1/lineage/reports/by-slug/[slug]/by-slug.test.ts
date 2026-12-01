@@ -67,11 +67,11 @@ describe('GET /api/v1/lineage/reports/by-slug/:slug', () => {
     expect(text).toContain('downloadUrl');
   });
 
-  it('public reports are not marked noindex', async () => {
+  it('public reports are also noindex', async () => {
     replies = () => ({ data: row({ visibility: 'public' }) });
     const res = await call();
     expect(res.status).toBe(200);
-    expect(res.headers.get('x-robots-tag')).toBeNull();
+    expect(res.headers.get('x-robots-tag')).toBe('noindex');
   });
 
   it('private report: 404 (not 403) for anonymous and for another user', async () => {

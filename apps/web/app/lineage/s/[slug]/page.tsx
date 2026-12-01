@@ -14,8 +14,7 @@ const lookup = cache(async (slug: string) => lookupReportBySlug(slug, await getS
 
 /**
  * Not-found covers missing, pending, private-to-others and malformed slugs alike (never 403).
- * noindex is emitted as a robots meta tag for unlisted/private reports (a page cannot set
- * response headers); the by-slug API route sets X-Robots-Tag.
+ * Shared reports are never indexed: noindex meta here, X-Robots-Tag via proxy.ts.
  */
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
@@ -23,10 +22,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!result.found) return { title: 'Not found', robots: { index: false, follow: false } };
   return {
     title: result.body.report.title,
-    robots:
-      result.visibility === 'public'
-        ? { index: true, follow: true }
-        : { index: false, follow: false },
+    robots: { index: false, follow: false },
   };
 }
 

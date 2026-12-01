@@ -54,7 +54,7 @@ All handlers: `runtime='nodejs'`, `dynamic='force-dynamic'`, `Cache-Control: no-
 | PATCH / DELETE `/api/v1/lineage/reports/:id` | owner | title/visibility; delete removes object, then row |
 | GET `/api/cron/lineage-cleanup` | `CRON_SECRET` | daily: delete `pending` > 24 h and device codes expired > 1 d |
 
-Sequence (share): CLI → create → PUT JSON to the Storage signed upload URL (bypasses Vercel's 4.5 MB body limit) → complete → prints `/lineage/s/<slug>`. View: `/lineage/s/[slug]/page.tsx` (server component) calls the by-slug logic in `lib/server/lineage`, hands the signed URL to a client component that fetches from Storage, Zod-validates and renders. Unlisted/private: `X-Robots-Tag: noindex`. The web viewer's "Share" button (signed-in) uses the same flow via `uploadToSignedUrl`. Slug: 22 base62 chars from `crypto.randomBytes` (~131 bits). Storage path: `reports/<owner_id>/<report_id>.json`.
+Sequence (share): CLI → create → PUT JSON to the Storage signed upload URL (bypasses Vercel's 4.5 MB body limit) → complete → prints `/lineage/s/<slug>`. View: `/lineage/s/[slug]/page.tsx` (server component) calls the by-slug logic in `lib/server/lineage`, hands the signed URL to a client component that fetches from Storage, Zod-validates and renders. Shared reports are never indexed (noindex on all visibilities). The web viewer's "Share" button (signed-in) uses the same flow via `uploadToSignedUrl`. Slug: 22 base62 chars from `crypto.randomBytes` (~131 bits). Storage path: `reports/<owner_id>/<report_id>.json`.
 Deferred: the signed-in web "Share" button on the local viewer is not in Phase 1 (sharing is CLI-only).
 
 ## 6. Database changes (db-engineer) — migration `<ts>_noesis_lineage_share.sql`
@@ -66,7 +66,7 @@ Existing `noesis_lineage_reports` (id, owner_id, workspace_id, title, storage_pa
 Bucket unchanged. Then `pnpm db:types`. security-reviewer mandatory.
 
 ## 7. Vercel concerns
-`/lineage` is a static client page (no function). Handlers < 500 ms except `complete` (download + parse ≤ 20 MiB ≈ 1–3 s, ~300 MB peak; `maxDuration=30`). No response body carries graph JSON (signed URLs only). One daily cron in `apps/web/vercel.json` (Hobby allows daily). New env var: `CRON_SECRET` only. CSP for `/lineage/s/*` must allow `connect-src` to the Supabase URL.
+`/lineage` is a static client page (no function). Handlers < 500 ms except `complete` (download + parse ≤ 20 MiB ≈ 1–3 s, ~300 MB peak; `maxDuration=30`). No response body carries graph JSON (signed URLs only). One daily cron in `apps/web/vercel.json` (Hobby allows daily). New env vars: `CRON_SECRET`, `IP_HASH_SECRET`. CSP for `/lineage/s/*` must allow `connect-src` to the Supabase URL.
 
 ## 8. Edge cases, failure modes, security
 Encrypted modules → failed + fallback; NULL `referenced_id` in dependencies → `external`/unresolved; case-insensitive collations → lower-cased ids; `]`/`.` in names → escaping; procs > 1 MB → `truncated`; recursive calls allowed (cycles); upload without `complete` → cron cleanup; sha mismatch → reject; token theft → 90-day expiry, revocation, hash-only storage, log `token_prefix` only; device-code brute force → per-IP limit, 10-min expiry; viewer XSS → React text only, no `dangerouslySetInnerHTML`; render breakout → escaping, unit-tested with `</script>` in a proc name. Logs: counts, ids, hashes — never proc text, rules or customer values. CLI sends nothing unless `share`/`login` is run (rule 8).
