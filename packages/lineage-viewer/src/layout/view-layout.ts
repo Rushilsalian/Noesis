@@ -1,6 +1,8 @@
 import { isClusterId, type ViewCluster, type ViewModel } from '../clustering';
 import { fnv1a } from '../model';
-import type { LayoutEngine, LayoutResult } from './types';
+import { LayoutCancelled, type LayoutEngine, type LayoutRequest, type LayoutResult } from './types';
+
+export { LayoutCancelled };
 
 export const OBJECT_SIZE = { width: 208, height: 56 } as const;
 export const COLLAPSED_CLUSTER_SIZE = { width: 232, height: 84 } as const;
@@ -20,13 +22,6 @@ export interface ViewLayout {
   objects: Record<string, { x: number; y: number }>;
 }
 
-export class LayoutCancelled extends Error {
-  constructor() {
-    super('Layout cancelled');
-    this.name = 'LayoutCancelled';
-  }
-}
-
 const MAX_CACHE_ENTRIES = 256;
 
 /**
@@ -38,7 +33,23 @@ export class ViewLayouter {
   private readonly cache = new Map<string, LayoutResult>();
   stats = { clusterLayouts: 0, cacheHits: 0 };
 
+  private inFlight = 0;
+
   constructor(private readonly engine: LayoutEngine) {}
+
+  /** Cancels an engine layout that is still running (no-op when idle). */
+  cancelInFlight(): void {
+    if (this.inFlight > 0) this.engine.cancel();
+  }
+
+  private async run(request: LayoutRequest): Promise<LayoutResult> {
+    this.inFlight++;
+    try {
+      return await this.engine.layout(request);
+    } finally {
+      this.inFlight--;
+    }
+  }
 
   dispose(): void {
     this.engine.dispose();
@@ -69,7 +80,7 @@ export class ViewLayouter {
       return hit;
     }
     if (isCancelled()) throw new LayoutCancelled();
-    const result = await this.engine.layout({
+    const result = await this.run({
       nodes: members.map((m) => ({ id: m.id, ...OBJECT_SIZE })),
       edges: edges.map((e) => ({ id: e.id, source: e.from, target: e.to })),
     });
@@ -111,7 +122,7 @@ export class ViewLayouter {
       topEdges.set(`${source}->${target}`, { id: `${source}->${target}`, source, target });
     }
 
-    const top = await this.engine.layout({
+    const top = await this.run({
       nodes: view.clusters.map((c) => ({ id: c.id, ...(sizes.get(c.id) ?? COLLAPSED_CLUSTER_SIZE) })),
       edges: [...topEdges.values()],
     });

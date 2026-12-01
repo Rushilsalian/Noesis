@@ -25,6 +25,18 @@ export interface LayoutResult {
 export interface LayoutEngine {
   layout(request: LayoutRequest): Promise<LayoutResult>;
   dispose(): void;
+  /**
+   * Abandons layouts still in flight: their promises reject with LayoutCancelled and a busy worker is
+   * replaced, so a superseded (possibly huge) layout cannot block the next request.
+   */
+  cancel(): void;
+}
+
+export class LayoutCancelled extends Error {
+  constructor() {
+    super('Layout cancelled');
+    this.name = 'LayoutCancelled';
+  }
 }
 
 export type WorkerRequest = { id: number; request: LayoutRequest };

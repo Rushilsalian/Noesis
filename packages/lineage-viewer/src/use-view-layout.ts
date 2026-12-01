@@ -61,6 +61,8 @@ export function useViewLayout(
     })();
     return () => {
       cancelled = true;
+      // A superseded layout must not keep the worker busy.
+      layouterRef.current?.cancelInFlight();
     };
   }, [view, sha, attempt]);
 

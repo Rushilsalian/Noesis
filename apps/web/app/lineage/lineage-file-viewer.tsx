@@ -2,7 +2,7 @@
 
 import { useCallback, useId, useRef, useState, type DragEvent } from 'react';
 import type { LineageGraph } from '@noesis/shared';
-import { LineageViewer, parseLineageGraph } from '@noesis/lineage-viewer';
+import { LineageViewer, markLineageOpen, parseLineageGraph } from '@noesis/lineage-viewer';
 
 /** Files larger than this are refused before reading (the schema caps nodes and edges anyway). */
 const MAX_FILE_BYTES = 200 * 1024 * 1024;
@@ -35,6 +35,8 @@ export function LineageFileViewer() {
     setState({ status: 'reading', fileName: file.name });
     const reader = new FileReader();
     reader.onload = () => {
+      // Start of the open measurement: before JSON.parse and validation.
+      markLineageOpen();
       const text = typeof reader.result === 'string' ? reader.result : '';
       const outcome = parseLineageGraph(text);
       setState(

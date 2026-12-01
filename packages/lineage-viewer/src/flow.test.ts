@@ -6,7 +6,7 @@ import { applyFilters, createDefaultFilters } from './filters';
 import { connectedNodeIds, toFlow, toFlowEdges } from './flow';
 import { createInProcessEngine } from './layout/engines';
 import { ViewLayouter, layoutBounds } from './layout/view-layout';
-import { buildIndex } from './model';
+import { EXTERNAL_CLUSTER, buildIndex } from './model';
 import { makeGraph } from './test-utils';
 
 const opts: ViewOptions = { toggles: new Map(), focus: null, anchorId: null, progressiveHops: 1 };
@@ -25,8 +25,8 @@ describe('layout and toFlow', () => {
     const { nodes, edges } = toFlow(view, layout);
 
     expect(nodes.filter((n) => n.type === 'group').map((g) => g.id).sort()).toEqual([
-      'cluster:(external)',
       'cluster:dbo',
+      `cluster:${EXTERNAL_CLUSTER}`,
     ]);
     const firstObject = nodes.findIndex((n) => n.type === 'object');
     expect(nodes.slice(0, firstObject).every((n) => n.type !== 'object')).toBe(true);

@@ -283,7 +283,7 @@ export function computeView(index: GraphIndex, filtered: FilteredGraph, options:
       }
       // Cross-schema: one bundle per (cluster pair, kind); the individual edge is kept for reveal.
       crossEdges.push(objectEdge(edge));
-      const bundleId = `bundle:${clusterId(fromKey)}->${clusterId(toKey)}:${edge.kind}`;
+      const bundleId = `bundle:${JSON.stringify([fromKey, toKey, edge.kind])}`;
       const bundle = aggregated.get(bundleId);
       if (bundle) bundle.count++;
       else

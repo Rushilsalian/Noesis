@@ -33,6 +33,7 @@ import type { LayoutEngine } from './layout/types';
 import { layoutBounds } from './layout/view-layout';
 import { buildIndex, clusterKeyOf, type GraphIndex } from './model';
 import { formatStats } from './stats';
+import { markClickReadyAfterPaint, markLineageInteractive, markLineageOpenIfMissing } from './perf';
 import { useViewLayout } from './use-view-layout';
 
 export interface LineageViewerCoreProps {
@@ -106,6 +107,7 @@ function Viewer({
   );
   const layoutState = useViewLayout(view, index.sha, createEngine, attempt);
   const markedInteractive = useRef(false);
+  const pendingClusterClick = useRef(false);
   const shown = layoutState.ready;
 
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -140,10 +142,15 @@ function Viewer({
   useEffect(() => {
     if (layoutState.status !== 'ready' || markedInteractive.current) return;
     markedInteractive.current = true;
-    requestAnimationFrame(() => {
-      if (typeof performance !== 'undefined') performance.mark('lineage:interactive');
-    });
+    requestAnimationFrame(markLineageInteractive);
   }, [layoutState.status]);
+
+  // Performance mark: a cluster click has been laid out and painted.
+  useEffect(() => {
+    if (layoutState.status !== 'ready' || !pendingClusterClick.current) return;
+    pendingClusterClick.current = false;
+    markClickReadyAfterPaint();
+  }, [layoutState.status, shown]);
 
   // Fit the viewport after a layout lands, when something asked for it.
   useEffect(() => {
@@ -167,6 +174,7 @@ function Viewer({
   );
   const toggleByView = useCallback(
     (key: string) => {
+      pendingClusterClick.current = true;
       setToggles((prev) => new Map(prev).set(key, !(expandedNow.get(key) ?? false)));
     },
     [expandedNow],
@@ -212,12 +220,18 @@ function Viewer({
 
   const onNodesChange = useCallback<OnNodesChange<LineageFlowNode>>((changes) => {
     for (const change of changes.getByType('select')) {
-      if (change.selected) setSelectedId(change.id);
+      if (change.selected) {
+        setSelectedId(change.id);
+        markClickReadyAfterPaint();
+      }
     }
   }, []);
 
   const onNodeClick = useCallback<NodeMouseHandler<LineageFlowNode>>((_event, node) => {
-    if (!isClusterId(node.id)) setSelectedId(node.id);
+    if (!isClusterId(node.id)) {
+      setSelectedId(node.id);
+      markClickReadyAfterPaint();
+    }
   }, []);
 
   const doExport = useCallback(
@@ -445,8 +459,9 @@ function Viewer({
 
 export function LineageViewerCore({ graph, createEngine, className, exportName }: LineageViewerCoreProps) {
   const index = useMemo(() => buildIndex(graph), [graph]);
+  // Fallback only: hosts mark `lineage:open` before parsing (see markLineageOpen).
   useEffect(() => {
-    if (typeof performance !== 'undefined') performance.mark('lineage:open');
+    markLineageOpenIfMissing();
   }, [graph]);
   return (
     <div className={className ?? 'h-full w-full'}>

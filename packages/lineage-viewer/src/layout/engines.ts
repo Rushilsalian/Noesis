@@ -1,10 +1,17 @@
 import type { ELK } from 'elkjs/lib/elk-api';
 import { runElk } from './run-elk';
-import type { LayoutEngine, LayoutRequest, LayoutResult, WorkerRequest, WorkerResponse } from './types';
+import {
+  LayoutCancelled,
+  type LayoutEngine,
+  type LayoutRequest,
+  type LayoutResult,
+  type WorkerRequest,
+  type WorkerResponse,
+} from './types';
 
 /** Engine backed by a Web Worker created by `createWorker`. */
 export function createWorkerEngine(createWorker: () => Worker): LayoutEngine {
-  const worker = createWorker();
+  let worker = createWorker();
   let nextId = 1;
   const pending = new Map<number, { resolve: (r: LayoutResult) => void; reject: (e: Error) => void }>();
 
@@ -13,17 +20,22 @@ export function createWorkerEngine(createWorker: () => Worker): LayoutEngine {
     pending.clear();
   };
 
-  worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
-    const msg = event.data;
-    const p = pending.get(msg.id);
-    if (!p) return;
-    pending.delete(msg.id);
-    if (msg.ok) p.resolve(msg.result);
-    else p.reject(new Error(msg.error));
+  const attach = (w: Worker): void => {
+    w.onmessage = (event: MessageEvent<WorkerResponse>) => {
+      if (w !== worker) return; // late message from a replaced worker
+      const msg = event.data;
+      const p = pending.get(msg.id);
+      if (!p) return;
+      pending.delete(msg.id);
+      if (msg.ok) p.resolve(msg.result);
+      else p.reject(new Error(msg.error));
+    };
+    w.onerror = (event) => {
+      if (w !== worker) return;
+      failAll(event.message ? `Layout worker failed: ${event.message}` : 'Layout worker failed');
+    };
   };
-  worker.onerror = (event) => {
-    failAll(event.message ? `Layout worker failed: ${event.message}` : 'Layout worker failed');
-  };
+  attach(worker);
 
   return {
     layout(request: LayoutRequest): Promise<LayoutResult> {
@@ -33,6 +45,14 @@ export function createWorkerEngine(createWorker: () => Worker): LayoutEngine {
         const message: WorkerRequest = { id, request };
         worker.postMessage(message);
       });
+    },
+    cancel(): void {
+      if (pending.size === 0) return;
+      for (const p of pending.values()) p.reject(new LayoutCancelled());
+      pending.clear();
+      worker.terminate();
+      worker = createWorker();
+      attach(worker);
     },
     dispose(): void {
       failAll('Layout cancelled');
@@ -45,6 +65,7 @@ export function createWorkerEngine(createWorker: () => Worker): LayoutEngine {
 export function createInProcessEngine(elk: ELK): LayoutEngine {
   return {
     layout: (request) => runElk(elk, request),
+    cancel: () => undefined,
     dispose: () => undefined,
   };
 }

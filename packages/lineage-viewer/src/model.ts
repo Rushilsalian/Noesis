@@ -1,7 +1,15 @@
 import type { LineageEdge, LineageGraph, LineageNode, LineageRule } from '@noesis/shared';
 
-/** Cluster key used for nodes of type `external` (they have no schema of ours). */
-export const EXTERNAL_CLUSTER = '(external)';
+/**
+ * Cluster key used for nodes of type `external`. A private-use character keeps it from ever equal to a
+ * real schema name (a schema may legitimately be called "(external)").
+ */
+export const EXTERNAL_CLUSTER = 'external';
+
+/** Human-readable cluster name. */
+export function clusterLabel(key: string): string {
+  return key === EXTERNAL_CLUSTER ? '(external)' : key;
+}
 
 export function clusterKeyOf(node: Pick<LineageNode, 'type' | 'schema'>): string {
   return node.type === 'external' ? EXTERNAL_CLUSTER : node.schema;

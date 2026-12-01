@@ -8,7 +8,7 @@ import {
   toggleInSet,
   type Filters,
 } from '../filters';
-import type { GraphIndex } from '../model';
+import { clusterLabel, type GraphIndex } from '../model';
 
 interface FilterPanelProps {
   index: GraphIndex;
@@ -95,7 +95,7 @@ export function FilterPanel({ index, filters, onChange }: FilterPanelProps) {
             {index.schemas.map((s) => (
               <Check
                 key={s}
-                label={s}
+                label={clusterLabel(s)}
                 checked={filters.schemas.has(s)}
                 onChange={() => onChange({ ...filters, schemas: toggleInSet(filters.schemas, s) })}
               />

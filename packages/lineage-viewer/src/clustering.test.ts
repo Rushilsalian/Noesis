@@ -9,6 +9,7 @@ import {
 } from './clustering';
 import { applyFilters, createDefaultFilters } from './filters';
 import { buildIndex } from './model';
+import { EXTERNAL_CLUSTER } from './model';
 import { makeGraph } from './test-utils';
 
 const none: ViewOptions = { toggles: new Map(), focus: null, anchorId: null, progressiveHops: 1 };
@@ -149,5 +150,28 @@ describe('neighbourhood', () => {
 
   it('uses a stable cluster id format', () => {
     expect(clusterId('dbo')).toBe('cluster:dbo');
+  });
+});
+
+describe('cluster keys and bundle ids', () => {
+  it('does not confuse a schema named "(external)" with the external cluster', () => {
+    const graph = makeGraph({ tables: 4, procs: 0, schemas: 1 });
+    graph.nodes.push(
+      { id: '[(external)].[t]', type: 'table', schema: '(external)', name: 't' },
+      { id: '[srv].[db].[dbo].[remote]', type: 'external', schema: 'dbo', name: 'remote' },
+    );
+    graph.edges.push(
+      { id: 'reads:[srv].[db].[dbo].[remote]->[(external)].[t]', from: '[srv].[db].[dbo].[remote]', to: '[(external)].[t]', kind: 'reads', source: 'parsed' },
+      { id: 'reads:[(external)].[t]->[s0].[table0]', from: '[(external)].[t]', to: '[s0].[table0]', kind: 'reads', source: 'parsed' },
+    );
+    const { model } = view(graph);
+    const keys = model.clusters.map((c) => c.key);
+    expect(new Set(keys).size).toBe(3);
+    expect(keys).toContain('(external)');
+    expect(keys).toContain(EXTERNAL_CLUSTER);
+    const bundleIds = model.edges.filter((e) => e.id.startsWith('bundle:')).map((e) => e.id);
+    expect(bundleIds).toHaveLength(2);
+    expect(new Set(bundleIds).size).toBe(2);
+    expect(bundleIds.every((id) => id.startsWith('bundle:[') && id.endsWith(']'))).toBe(true);
   });
 });

@@ -1,6 +1,7 @@
 import { createContext, memo, useContext } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import type { LineageNodeType, ParseStatus } from '@noesis/shared';
+import { clusterLabel } from '../model';
 import type { ClusterFlowNode, GroupFlowNode, ObjectFlowNode } from '../flow';
 
 export interface NodeActions {
@@ -62,13 +63,13 @@ function ClusterNodeView({ data }: NodeProps<ClusterFlowNode>) {
     <div className="h-full w-full rounded-lg border-2 border-slate-400 bg-slate-50 p-2 shadow-sm dark:border-slate-600 dark:bg-slate-800">
       <Handle type="target" position={Position.Left} isConnectable={false} style={handleStyle} />
       <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100" title={data.clusterKey}>
-          {data.clusterKey}
+        <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100" title={clusterLabel(data.clusterKey)}>
+          {clusterLabel(data.clusterKey)}
         </span>
         <button
           type="button"
           onClick={() => toggleCluster(data.clusterKey)}
-          aria-label={`Expand schema ${data.clusterKey} (${data.total} objects)`}
+          aria-label={`Expand schema ${clusterLabel(data.clusterKey)} (${data.total} objects)`}
           className="nodrag nopan rounded border border-slate-400 px-2 py-0.5 text-xs text-slate-700 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-slate-200 dark:hover:bg-slate-700"
         >
           Expand
@@ -92,8 +93,8 @@ function GroupNodeView({ data }: NodeProps<GroupFlowNode>) {
       <Handle type="target" position={Position.Left} isConnectable={false} style={handleStyle} />
       <Handle type="source" position={Position.Right} isConnectable={false} style={handleStyle} />
       <div className="flex items-center justify-between gap-2 px-3 py-2">
-        <span className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100" title={data.clusterKey}>
-          {data.clusterKey}
+        <span className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100" title={clusterLabel(data.clusterKey)}>
+          {clusterLabel(data.clusterKey)}
           <span className="ml-2 font-normal text-slate-500 dark:text-slate-400">
             {data.shown === data.total ? data.total : `${data.shown} of ${data.total}`}
           </span>
@@ -101,7 +102,7 @@ function GroupNodeView({ data }: NodeProps<GroupFlowNode>) {
         <button
           type="button"
           onClick={() => toggleCluster(data.clusterKey)}
-          aria-label={`Collapse schema ${data.clusterKey}`}
+          aria-label={`Collapse schema ${clusterLabel(data.clusterKey)}`}
           className="nodrag nopan rounded border border-slate-400 px-2 py-0.5 text-xs text-slate-700 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-slate-200 dark:hover:bg-slate-700"
         >
           Collapse

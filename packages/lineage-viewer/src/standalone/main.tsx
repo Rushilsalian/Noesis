@@ -4,6 +4,7 @@ import LayoutWorker from '../layout/layout.worker?worker&inline';
 import { createWorkerEngine } from '../layout/engines';
 import { LineageViewerCore } from '../lineage-viewer-core';
 import { parseLineageGraph } from '../parse';
+import { markLineageOpen } from '../perf';
 import '../styles.css';
 
 function createEngine() {
@@ -53,6 +54,8 @@ function App({ text }: { text: string }): ReactNode {
 
 const container = document.getElementById('root');
 if (container) {
+  // Start of the open measurement: before JSON.parse and validation.
+  markLineageOpen();
   const text = document.getElementById('noesis-lineage-data')?.textContent ?? '';
   createRoot(container).render(
     <StrictMode>
