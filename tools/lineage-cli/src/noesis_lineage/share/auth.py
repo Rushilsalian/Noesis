@@ -5,7 +5,9 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import re
 import time
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -16,24 +18,58 @@ from urllib.parse import urlsplit
 import httpx
 import platformdirs
 
+from noesis_lineage import __version__
+
 DEFAULT_API_URL = "https://noesis-web-six.vercel.app"
 APP_NAME = "noesis-lineage"
 REQUEST_TIMEOUT = 30.0
+USER_CODE_RE = re.compile(r"^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$")
+SLUG_RE = re.compile(r"^[A-Za-z0-9]{22}$")
+UUID_RE = re.compile(
+    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+)
+LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 
 
 class ShareError(Exception):
     """A user-facing failure; the message never contains a token."""
 
 
+def clean(text: str, limit: int = 200) -> str:
+    """Strip control characters (terminal escape injection) from server-provided text."""
+    kept = "".join(ch for ch in text if unicodedata.category(ch)[0] != "C")
+    return kept[:limit]
+
+
 def api_base_url() -> str:
     base = os.environ.get("NOESIS_API_URL", DEFAULT_API_URL).strip().rstrip("/")
     parts = urlsplit(base)
-    local = parts.hostname in {"localhost", "127.0.0.1", "::1"}
+    local = parts.hostname in LOCAL_HOSTS
     if parts.scheme != "https" and not (parts.scheme == "http" and local):
         raise ShareError("NOESIS_API_URL must be https (http is only allowed for localhost).")
     if not parts.hostname:
         raise ShareError("NOESIS_API_URL is not a valid URL.")
     return base
+
+
+def host_of(base: str) -> str:
+    return urlsplit(base).netloc
+
+
+def is_safe_url(url: str, base: str) -> bool:
+    """https, or http only when the API base itself is a localhost http URL."""
+    parts = urlsplit(url)
+    if not parts.hostname:
+        return False
+    if parts.scheme == "https":
+        return True
+    base_parts = urlsplit(base)
+    return (
+        parts.scheme == "http"
+        and parts.hostname in LOCAL_HOSTS
+        and base_parts.scheme == "http"
+        and base_parts.hostname in LOCAL_HOSTS
+    )
 
 
 def credentials_path() -> Path:
@@ -75,17 +111,33 @@ class Credentials:
     source: str  # "env" or "file"
 
 
-def load_credentials(now: datetime | None = None) -> Credentials:
+def load_stored_token() -> tuple[str, str] | None:
+    """(token, apiUrl) from credentials.json, or None when absent or unreadable."""
+    try:
+        raw = json.loads(credentials_path().read_text(encoding="utf-8"))
+        return str(raw["token"]), str(raw.get("apiUrl", ""))
+    except (FileNotFoundError, KeyError, ValueError, TypeError):
+        return None
+
+
+def load_credentials(base: str, now: datetime | None = None) -> Credentials:
+    """``NOESIS_TOKEN`` wins. A stored token is only used for the server it was issued by."""
     env = os.environ.get("NOESIS_TOKEN", "").strip()
     if env:
         return Credentials(env, "env")
-    path = credentials_path()
     try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        raw = json.loads(credentials_path().read_text(encoding="utf-8"))
         token = str(raw["token"])
         expires = datetime.fromisoformat(str(raw["expiresAt"]))
+        stored_base = str(raw.get("apiUrl", "")).rstrip("/")
     except (FileNotFoundError, KeyError, ValueError, TypeError):
         raise ShareError("Not logged in. Run `noesis-lineage login` first.") from None
+    if stored_base != base:
+        raise ShareError(
+            f"The stored login belongs to {clean(host_of(stored_base) or 'another server')}, "
+            f"not {host_of(base)}. Run `noesis-lineage login` for this server, "
+            "or set NOESIS_TOKEN explicitly."
+        )
     if expires <= (now or datetime.now(UTC)):
         raise ShareError("Your login has expired. Run `noesis-lineage login` again.")
     return Credentials(token, "file")
@@ -112,6 +164,7 @@ def map_api_error(response: httpx.Response) -> ShareError:
         "rate_limited": "Too many requests. Wait a bit and try again.",
         "validation_failed": "The server rejected the request as invalid.",
         "expired_token": "The login code expired. Run `noesis-lineage login` again.",
+        "access_denied": "The login request was denied.",
         "not_found": "The server could not find that resource.",
     }
     if code in messages:
@@ -136,12 +189,18 @@ def device_login(
     base: str,
     *,
     announce: Callable[[str, str], None],
-    sleep: Callable[[float], None] = time.sleep,
-    monotonic: Callable[[], float] = time.monotonic,
+    sleep: Callable[[float], None] | None = None,
+    monotonic: Callable[[], float] | None = None,
 ) -> tuple[str, str]:
     """Run the device-code flow. Returns (token, expiresAt)."""
-    resp = post(client, f"{base}/api/v1/cli/device", json={})
-    if resp.status_code != 200:
+    sleep = sleep or time.sleep
+    monotonic = monotonic or time.monotonic
+    resp = post(
+        client,
+        f"{base}/api/v1/cli/device",
+        json={"clientName": "noesis-lineage", "clientVersion": __version__},
+    )
+    if not resp.is_success:
         raise map_api_error(resp)
     try:
         start = resp.json()
@@ -150,14 +209,19 @@ def device_login(
         verification = str(start["verificationUri"])
         interval = float(start.get("interval", 5))
         expires_in = float(start.get("expiresIn", 600))
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError, AttributeError):
         raise ShareError("The server sent an unexpected login response.") from None
-    announce(user_code, verification)
-    deadline = monotonic() + expires_in
+    if not USER_CODE_RE.match(user_code):
+        raise ShareError("The server sent an unexpected login code.")
+    if not (verification == base or verification.startswith(base + "/")):
+        raise ShareError("The server sent a verification URL on a different host; stopping.")
+    interval = min(max(interval, 1.0), 30.0)
+    announce(user_code, clean(verification))
+    deadline = monotonic() + min(expires_in, 900.0)
     while monotonic() < deadline:
         sleep(interval)
         poll = post(client, f"{base}/api/v1/cli/device/token", json={"deviceCode": device_code})
-        if poll.status_code == 200:
+        if poll.is_success:
             try:
                 body = poll.json()
                 token, expires_at = str(body["token"]), str(body["expiresAt"])
@@ -170,9 +234,26 @@ def device_login(
         if code == "authorization_pending":
             continue
         if code == "rate_limited":
-            interval += 5
+            interval = min(interval + 5, 60.0)
             continue
+        if code == "access_denied":
+            raise ShareError("The login request was denied in the browser. Nothing was stored.")
         if code == "expired_token":
             raise ShareError("The login code expired before it was approved. Try again.")
         raise map_api_error(poll)
     raise ShareError("The login code expired before it was approved. Try again.")
+
+
+def revoke_current_token(client: httpx.Client, base: str, token: str) -> str:
+    """DELETE the token server-side. Returns 'revoked', 'already' or raises ShareError."""
+    try:
+        resp = client.delete(
+            f"{base}/api/v1/cli/tokens/current", headers={"Authorization": f"Bearer {token}"}
+        )
+    except httpx.HTTPError as exc:
+        raise ShareError(f"Could not reach the server ({type(exc).__name__}).") from None
+    if resp.status_code == 204 or resp.is_success:
+        return "revoked"
+    if resp.status_code == 401:
+        return "already"
+    raise map_api_error(resp)

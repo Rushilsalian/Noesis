@@ -80,7 +80,8 @@ def test_live_scan_matches_snapshot_scan(settings: ConnectionSettings) -> None:
         ScanSettings(GraphOptions(schemas=("legacy",))),
         now=FIXED_NOW,
     ).graph
-    snapshot = scan_fixtures(GraphOptions(schemas=("legacy",))).graph
+    # legacy_linked.sql cannot be applied without a linked server, so it is not in the live DB
+    snapshot = scan_fixtures(GraphOptions(schemas=("legacy",)), include_linked=False).graph
     got, want = _legacy_summary(live), _legacy_summary(snapshot)
     assert got["statuses"] == want["statuses"]
     assert got["codes"] == want["codes"]

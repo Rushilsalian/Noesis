@@ -596,6 +596,38 @@
       "referencedDatabase": null,
       "referencedSchema": "Sales",
       "referencedName": "SalesTerritory"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_mrg_multi",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Production",
+      "referencedName": "Product"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_mrg_multi",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "legacy",
+      "referencedName": "tbl_prod_snap"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_rd_linked",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "Customer"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_rd_linked",
+      "referencedServer": "srv",
+      "referencedDatabase": null,
+      "referencedSchema": "dbo",
+      "referencedName": "t"
     }
   ],
   "foreignKeys": [],

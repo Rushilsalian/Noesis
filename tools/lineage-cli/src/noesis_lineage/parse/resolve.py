@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from noesis_lineage.catalog.source import ObjectRow, SynonymRow
 
+DEFAULT_DB = "(default)"  # database part of ``server..schema.name``
+NODE_ID_RE = re.compile(r"^(\[([^\]]|\]\])+\]\.){1,3}\[([^\]]|\]\])+\]$")
 SYSTEM_SCHEMAS = frozenset({"sys", "information_schema"})
 _TYPE_BY_CODE = {
     "U": "table",
@@ -17,6 +20,10 @@ _TYPE_BY_CODE = {
     "TF": "function",
 }
 MAX_SYNONYM_HOPS = 5
+
+
+def is_valid_node_id(value: str) -> bool:
+    return NODE_ID_RE.match(value) is not None
 
 
 def node_id(*parts: str) -> str:
@@ -112,9 +119,14 @@ class Resolver:
             return self.resolve(split_object_name(base), _hops=_hops + 1)
         return None
 
-    def _external(self, parts: Sequence[str]) -> NodeInfo:
-        clean = [p or "dbo" if i == len(parts) - 2 else p for i, p in enumerate(parts)]
+    def _external(self, parts: Sequence[str]) -> NodeInfo | None:
+        """``[server].[db].[schema].[name]`` as written. Empty parts get fixed placeholders:
+        an omitted schema is ``dbo`` and an omitted database is ``(default)``."""
+        last_schema = len(parts) - 2
+        clean = [p or ("dbo" if i == last_schema else DEFAULT_DB) for i, p in enumerate(parts)]
         nid = node_id(*clean)
+        if not is_valid_node_id(nid):
+            return None
         info = self.extra_nodes.get(nid)
         if info is None:
             info = NodeInfo(nid, "external", clean[-2], clean[-1])
@@ -129,6 +141,8 @@ class Resolver:
             return None
         schema, name = (parts[0] or "dbo", parts[1]) if len(parts) == 2 else ("dbo", parts[0])
         nid = node_id(schema, name)
+        if not is_valid_node_id(nid):
+            return None
         info = self.extra_nodes.get(nid)
         if info is None:
             info = NodeInfo(nid, "table", schema, name)

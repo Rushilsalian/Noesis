@@ -19,7 +19,7 @@ classifiers = [
 ]
 dependencies = [
   "typer>=0.12",
-  "sqlglot>=25",
+  "sqlglot>=30.36,<31",
   "pyodbc>=5",
   "jsonschema>=4.21",
   "httpx>=0.29.0",

@@ -16,7 +16,12 @@ from noesis_lineage.parse.module import (
     analyze_module,
     apply_dependency_fallback,
 )
-from noesis_lineage.parse.resolve import NodeInfo, Resolver, node_id
+from noesis_lineage.parse.resolve import (
+    DEFAULT_DB,
+    NodeInfo,
+    Resolver,
+    is_valid_node_id,
+)
 
 MODULE_TYPES = frozenset({"view", "procedure", "function"})
 SCHEMA_VERSION = 1
@@ -52,15 +57,36 @@ def dependency_target(resolver: Resolver, dep: DependencyRow, database_name: str
     schema = dep.referenced_schema or "dbo"
     db = dep.referenced_database
     if dep.referenced_server:
-        if not db:
-            return None
-        parts = [dep.referenced_server, db, schema, dep.referenced_name]
+        parts = [dep.referenced_server, db or DEFAULT_DB, schema, dep.referenced_name]
     elif db and db.lower() != database_name.lower():
         parts = [db, schema, dep.referenced_name]
     else:
         parts = [schema, dep.referenced_name]
     node = resolver.resolve(parts)
     return node.id if node is not None else None
+
+
+def drop_invalid_ids(analysis: ModuleAnalysis) -> None:
+    """Last line of defence: an id that fails the schema regex never reaches the output."""
+    dropped = 0
+    for mapping in (analysis.reads, analysis.writes):
+        for key in [k for k in mapping if not is_valid_node_id(k)]:
+            del mapping[key]
+            dropped += 1
+    for group in (analysis.calls, analysis.references):
+        for key in [k for k in group if not is_valid_node_id(k)]:
+            group.discard(key)
+            dropped += 1
+    for rule in analysis.rules:
+        bad = [t for t in rule.tables if not is_valid_node_id(t)]
+        rule.tables[:] = [t for t in rule.tables if is_valid_node_id(t)]
+        dropped += len(bad)
+    if dropped:
+        analysis.issues.append(
+            Issue("unresolved_reference", f"{dropped} object name(s) could not be represented")
+        )
+        if analysis.status == "ok":
+            analysis.status = "partial"
 
 
 def build_graph(
@@ -96,6 +122,7 @@ def build_graph(
             warnings.append(f"duplicate module id {info.id} skipped")
             continue
         analysis = analyze_module(row, info.id, resolver)
+        drop_invalid_ids(analysis)
         dep_ids = [
             t
             for d in deps_by_module.get(key, [])
@@ -226,7 +253,7 @@ def build_graph(
     for n in nodes:
         if n["type"] in plural:
             counts[plural[n["type"]]] += 1
-        if "parseStatus" in n:
+        if "parseStatus" in n and n["id"] in analyses:  # not-parsed modules are not counted
             summary[n["parseStatus"]] += 1
 
     stamp = (now or datetime.now(UTC)).astimezone(UTC).replace(microsecond=0)
@@ -251,6 +278,3 @@ def build_graph(
         "rules": rules,
     }
     return GraphResult(graph, warnings)
-
-
-__all__ = ["GraphOptions", "GraphResult", "build_graph", "node_id"]

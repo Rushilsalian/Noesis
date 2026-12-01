@@ -11,7 +11,14 @@ from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 
 import httpx
 
-from noesis_lineage.share.auth import ShareError, map_api_error, post
+from noesis_lineage.share.auth import (
+    SLUG_RE,
+    UUID_RE,
+    ShareError,
+    is_safe_url,
+    map_api_error,
+    post,
+)
 from noesis_lineage.validate import GraphValidationError, validate_graph
 
 MAX_BYTES = 20_971_520
@@ -77,7 +84,7 @@ def share_report(
         "objectCount": prepared.object_count,
     }
     created = post(client, f"{base}/api/v1/lineage/reports", json=body, headers=_auth(token))
-    if created.status_code not in (200, 201):
+    if not created.is_success:
         raise map_api_error(created)
     try:
         info = created.json()
@@ -85,8 +92,12 @@ def share_report(
         slug = str(info["slug"])
         upload_url = str(info["uploadUrl"])
         upload_token = str(info["uploadToken"])
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError, AttributeError):
         raise ShareError("The server sent an unexpected response to the create request.") from None
+    if not UUID_RE.match(report_id) or not SLUG_RE.match(slug) or not upload_token:
+        raise ShareError("The server sent an invalid report id or slug; nothing was uploaded.")
+    if not is_safe_url(upload_url, base):
+        raise ShareError("The server sent an unsafe upload URL; nothing was uploaded.")
 
     # Storage gets only its own signed token, never the Noesis API token.
     try:
@@ -98,12 +109,12 @@ def share_report(
         )
     except httpx.HTTPError as exc:
         raise ShareError(f"The upload failed ({type(exc).__name__}).") from None
-    if put.status_code not in (200, 201):
+    if not put.is_success:
         raise ShareError(f"The upload was rejected (HTTP {put.status_code}).")
 
     done = post(
         client, f"{base}/api/v1/lineage/reports/{report_id}/complete", json={}, headers=_auth(token)
     )
-    if done.status_code != 200:
+    if not done.is_success:
         raise map_api_error(done)
     return f"{base}/lineage/s/{slug}"

@@ -147,9 +147,9 @@ def test_gate_holds_with_encrypted_stub_excluded(fixture_graph: dict[str, Any]) 
 
 
 def test_gate_holds_on_the_original_20_objects(fixture_graph: dict[str, Any]) -> None:
-    """The original 20 = every yaml object except the encrypted stub (added later)."""
+    """Every yaml object except the encrypted stub (22 since the MERGE and linked-server cases)."""
     original = [o for o in OBJECTS if not o.get("encrypted")]
-    assert len(original) == 20
+    assert len(original) == SUMMARY["total_objects"] - 1
     got = [node_by_id(fixture_graph, nid(o["name"]))["parseStatus"] for o in original]
     assert got.count("ok") / len(got) >= SUMMARY["gate_threshold"]
     # Everything that is not ok must carry an issue (spec section 9).

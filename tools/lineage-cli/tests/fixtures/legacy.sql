@@ -13,20 +13,23 @@
  Truth    : legacy_expected.yaml lists, per object, the expected reads,
             writes, calls and parse status that parser tests assert against.
 
- Objects (21 views/procs/functions + 4 tables):
+ Objects (22 views/procs/functions + 4 tables):
    Views       vw_cst_ttl, vw_cst_ttl_hi, vw_prod_cat_x, vw_ord_union_x
    Functions   fn_ord_net (scalar), fn_sp_ord_tvf (inline TVF)
    Procs       usp_RptCustRev_v2_FINAL, sp_x_ord_upd, usp_ld_stg_ord,
                usp_mrg_cust_agg, usp_del_stale_stg, usp_tmp_tbl_rpt,
                usp_tvar_emp, usp_sel_into_snap, usp_cust_agg_all,
                sp_x_nightly_batch, usp_cur_emp_vac, usp_dyn_rpt_by_tbl,
-               usp_dyn_ord_srch, usp_sp_comm_calc, usp_enc_stub (WITH ENCRYPTION)
+               usp_dyn_ord_srch, usp_sp_comm_calc, usp_enc_stub (WITH ENCRYPTION),
+               usp_mrg_multi
+   (usp_rd_linked lives in legacy_linked.sql: SQL Server needs the linked server to
+   exist when a four-part name is compiled, so it is not applied to the live database.)
    Tables      stg_ord_x, tbl_cust_agg, tbl_prod_snap, tbl_audit_log
    (usp_sel_into_snap also creates legacy.tmp_ord_dump at run time.)
 
- Expected: 18 ok, 2 partial (the two dynamic SQL procs), 1 failed (the encrypted stub).
- Gate    : ok / parseable objects >= 90% (18/20); encrypted modules have no readable
-            definition so they are excluded from the denominator (18/21 overall).
+ Expected: 19 ok, 2 partial (the two dynamic SQL procs), 1 failed (the encrypted stub);
+ 20 ok with legacy_linked.sql. Gate: ok / parseable objects >= 90% (20/22); encrypted
+ modules have no readable definition so they are excluded from the denominator.
 ===============================================================================
 */
 SET QUOTED_IDENTIFIER ON;
@@ -614,5 +617,33 @@ BEGIN
     FROM    Sales.Customer AS c
             JOIN Sales.SalesTerritory AS t ON t.TerritoryID = c.TerritoryID
     WHERE   t.CountryRegionCode = 'US';
+END;
+GO
+
+/* ---------------------------------------------------------------------------
+   22. usp_mrg_multi : MERGE with two UPDATE SET clauses (WHEN MATCHED and WHEN NOT MATCHED BY SOURCE)
+       (the statement must stay one statement until its terminating semicolon)
+   --------------------------------------------------------------------------- */
+CREATE OR ALTER PROCEDURE legacy.usp_mrg_multi
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    MERGE legacy.tbl_prod_snap AS tgt
+    USING (
+        SELECT  pr.ProductID, pr.Name, pr.ListPrice
+        FROM    Production.Product AS pr
+        WHERE   pr.SellEndDate IS NULL
+    ) AS src
+        ON tgt.ProdID = src.ProductID
+    WHEN MATCHED AND tgt.ListPr <> src.ListPrice THEN
+        UPDATE SET tgt.ListPr = src.ListPrice,
+                   tgt.SnapDt = GETDATE()
+    WHEN NOT MATCHED BY TARGET THEN
+        INSERT (ProdID, ProdNm, ListPr, SnapDt)
+        VALUES (src.ProductID, src.Name, src.ListPrice, GETDATE())
+    WHEN NOT MATCHED BY SOURCE THEN
+        UPDATE SET tgt.ListPr = 0,
+                   tgt.SnapDt = GETDATE();
 END;
 GO

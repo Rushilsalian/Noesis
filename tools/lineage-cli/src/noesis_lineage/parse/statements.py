@@ -13,6 +13,7 @@ from sqlglot import exp
 from sqlglot.errors import SqlglotError
 
 RULE_SQL_LIMIT = 2000
+XML_METHODS = frozenset({"nodes", "value", "query", "exist", "modify"})
 
 Parts = tuple[str, ...]
 
@@ -246,7 +247,14 @@ class _Extractor:
             self.info.writes[self.target_parts].update(cols)
 
     def _delete_target(self, root: exp.Delete) -> None:
-        aliases = [t for t in (root.args.get("tables") or []) if isinstance(t, exp.Table)]
+        aliases = [
+            t
+            for t in (root.args.get("tables") or [])
+            if isinstance(t, exp.Table) and _ident(t.this) != "TOP"  # DELETE TOP (n) FROM x
+        ]
+        for t in root.args.get("tables") or []:
+            if isinstance(t, exp.Table) and _ident(t.this) == "TOP":
+                self.skip_nodes.add(id(t))
         this = root.this
         if aliases and isinstance(this, exp.Table):
             for a in aliases:
@@ -280,8 +288,11 @@ class _Extractor:
                 continue
             fn = _function_parts(tbl)
             if fn is not None:
-                self.info.calls.add(fn)
+                if fn[-1].lower() not in XML_METHODS:
+                    self.info.calls.add(fn)
                 continue
+            if isinstance(tbl.this, exp.Anonymous):
+                continue  # xml methods and other function-like sources without a schema
             parts = table_parts(tbl)
             if parts is None or self._is_cte(parts):
                 continue
@@ -290,6 +301,8 @@ class _Extractor:
     def _collect_calls(self) -> None:
         for dot in self.root.find_all(exp.Dot):
             if isinstance(dot.expression, exp.Anonymous):
+                if str(dot.expression.this).lower() in XML_METHODS:
+                    continue  # xml column methods, not function calls
                 left = dot_parts(dot.this)
                 if left is not None:
                     self.info.calls.add((*left, str(dot.expression.this)))

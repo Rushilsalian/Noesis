@@ -28,7 +28,7 @@ _STATEMENT_STARTS = frozenset(
         "COMMIT", "ROLLBACK", "SAVE", "OPEN", "CLOSE", "DEALLOCATE", "FETCH", "DROP", "CREATE",
         "ALTER", "TRUNCATE", "USE", "GOTO", "BREAK", "CONTINUE", "WAITFOR", "GRANT", "DENY",
         "REVOKE", "KILL", "DBCC", "BACKUP", "RESTORE", "BULK", "ENABLE", "DISABLE",
-        "RECONFIGURE", "CHECKPOINT", "SETUSER",
+        "RECONFIGURE", "CHECKPOINT", "SETUSER", "UPDATE_STATISTICS",
     }
 )  # fmt: skip
 
@@ -150,15 +150,43 @@ def read_name(tokens: Sequence[Token], i: int) -> tuple[tuple[str, ...], int]:
     return tuple(parts), i
 
 
+def _scan_line_state(line: str, in_comment: bool, in_string: bool) -> tuple[bool, bool]:
+    """Track block-comment and string state across a line; ``--`` comments end the scan."""
+    i, n = 0, len(line)
+    while i < n:
+        two = line[i : i + 2]
+        if in_comment:
+            if two == "*/":
+                in_comment = False
+                i += 1
+        elif in_string:
+            if line[i] == "'":
+                if two == "''":
+                    i += 1  # escaped quote
+                else:
+                    in_string = False
+        elif two == "--":
+            break
+        elif two == "/*":
+            in_comment = True
+            i += 1
+        elif line[i] == "'":
+            in_string = True
+        i += 1
+    return in_comment, in_string
+
+
 def split_batches(script: str) -> list[Batch]:
     """Split on lines containing only ``GO`` (outside block comments)."""
     batches: list[Batch] = []
     current: list[str] = []
     start_line = 1
     in_comment = False
+    in_string = False
     for number, line in enumerate(script.splitlines(), start=1):
         stripped = line.strip()
-        if not in_comment and re.fullmatch(r"GO(\s+\d+)?\s*(--.*)?", stripped, re.IGNORECASE):
+        at_top = not in_comment and not in_string
+        if at_top and re.fullmatch(r"GO(\s+\d+)?\s*(--.*)?", stripped, re.IGNORECASE):
             if "".join(current).strip():
                 batches.append(Batch("\n".join(current), start_line))
             current = []
@@ -167,8 +195,7 @@ def split_batches(script: str) -> list[Batch]:
         if not current:
             start_line = number
         current.append(line)
-        for m in re.finditer(r"/\*|\*/", line):
-            in_comment = m.group() == "/*"
+        in_comment, in_string = _scan_line_state(line, in_comment, in_string)
     if "".join(current).strip():
         batches.append(Batch("\n".join(current), start_line))
     return batches
@@ -292,6 +319,8 @@ def split_statements(tokens: Sequence[Token], source: str) -> list[Stmt]:
 
     def begin(tok: Token, i: int) -> None:
         word = upper(tok)
+        if tok.token_type is TokenType.COMMAND and word == "UPDATE STATISTICS":
+            word = "UPDATE_STATISTICS"
         if tok.token_type is TokenType.IDENTIFIER:
             word = "IDENT"
         if word == "EXECUTE":
@@ -308,6 +337,8 @@ def split_statements(tokens: Sequence[Token], source: str) -> list[Stmt]:
     for i, tok in enumerate(tokens):
         tt = tok.token_type
         up = upper(tok) if tt is not TokenType.IDENTIFIER and tt not in _STRING_TYPES else ""
+        if tt is TokenType.COMMAND and up == "UPDATE STATISTICS":
+            up = "UPDATE_STATISTICS"  # the tokenizer folds both words into one COMMAND token
         prev = tokens[i - 1] if i > 0 else None
         prev_up = upper(prev) if prev is not None else ""
 
@@ -339,7 +370,7 @@ def split_statements(tokens: Sequence[Token], source: str) -> list[Stmt]:
         if not st.tokens:
             begin(tok, i)
         else:
-            _observe(st, up, depth, is_start)
+            _observe(st, up, depth)
         st.tokens.append(tok)
     flush()
     return stmts
@@ -364,7 +395,8 @@ def _starts_new(up: str, st: _State, prev_up: str, tokens: Sequence[Token], i: i
                 return False
         return True
     if up == "SET":
-        return not (st.eff in {"UPDATE", "MERGE"} and not st.set_seen)
+        # every WHEN ... UPDATE SET inside a MERGE belongs to the MERGE
+        return not (st.eff == "MERGE" or (st.eff == "UPDATE" and not st.set_seen))
     if up in {"EXEC", "EXECUTE"}:
         if st.eff == "INSERT" and not st.src_seen:
             return False
@@ -380,7 +412,7 @@ def _starts_new(up: str, st: _State, prev_up: str, tokens: Sequence[Token], i: i
     return True
 
 
-def _observe(st: _State, up: str, depth: int, is_start: bool) -> None:
+def _observe(st: _State, up: str, depth: int) -> None:
     """Update per-statement flags for a token that continues the current statement."""
     if depth != 0:
         return

@@ -24,12 +24,13 @@ tables:
   # - legacy.tmp_ord_dump
 
 summary:
-  total_objects: 21
-  ok: 18
+  total_objects: 23
+  ok: 20
   partial: 2
   failed: 1
-  # Gate: ok / (total_objects - encrypted) >= 0.9, i.e. 18/20. The encrypted stub has no
+  # Gate: ok / (total_objects - encrypted) >= 0.9, i.e. 20/22. The encrypted stub has no
   # readable definition (sys.sql_modules.definition is NULL), so no parser could do better.
+  # 20/22 = 90.9% (20/23 = 87.0% overall).
   gate_threshold: 0.9
   gate_denominator_excludes: [encrypted]
 
@@ -216,3 +217,21 @@ objects:
     encrypted: true
     features: [WITH ENCRYPTION, NULL definition, dependency fallback edges]
     notes: Edges come only from sys.sql_expression_dependencies (kind references, source dependency).
+
+  - name: legacy.usp_mrg_multi
+    type: procedure
+    reads: [Production.Product]
+    writes: [legacy.tbl_prod_snap]
+    calls: []
+    status: ok
+    features: [MERGE with two UPDATE SET clauses (MATCHED, NOT MATCHED BY SOURCE) plus an insert]
+    notes: All WHEN clauses belong to the one MERGE statement.
+
+  - name: legacy.usp_rd_linked
+    type: procedure
+    reads: [Sales.Customer, "srv.(default).dbo.t"]
+    writes: []
+    calls: []
+    status: ok
+    features: [linked server four-part name with empty database part]
+    notes: "srv..dbo.t becomes the external node [srv].[(default)].[dbo].[t] (empty database part = '(default)')."

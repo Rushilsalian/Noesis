@@ -126,15 +126,21 @@ class MssqlCatalogSource:
         conn = self._open()
         try:
             cur = conn.cursor()
-            cur.execute(queries.SET_LOCK_TIMEOUT)
 
-            def fetch(sql: str, params: Sequence[str] = ()) -> list[Any]:
-                if params:
-                    cur.execute(sql, *params)
-                else:
-                    cur.execute(sql)
-                return list(cur.fetchall())
+            def fetch(sql: str, params: Sequence[str] = (), *, rows: bool = True) -> list[Any]:
+                try:
+                    if params:
+                        cur.execute(sql, *params)
+                    else:
+                        cur.execute(sql)
+                    return list(cur.fetchall()) if rows else []
+                except Exception as exc:  # driver text can echo SQL, names or credentials
+                    raise CatalogError(
+                        f"A catalog query failed ({type(exc).__name__}). Check the login's "
+                        "VIEW DEFINITION permission and the --timeout value."
+                    ) from None
 
+            fetch(queries.SET_LOCK_TIMEOUT, rows=False)
             version = str(fetch(queries.VERSION)[0][0])
             db_name = str(fetch(queries.DB_NAME)[0][0])
             data = CatalogData(server_version=version, database_name=db_name)

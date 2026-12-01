@@ -28,6 +28,12 @@ app = typer.Typer(
 )
 
 
+class Visibility(StrEnum):
+    private = "private"
+    unlisted = "unlisted"
+    public = "public"
+
+
 class AuthMode(StrEnum):
     sql = "sql"
     windows = "windows"
@@ -206,11 +212,11 @@ def share(
         str | None, typer.Option("--title", help="Report title (1-120 chars).")
     ] = None,
     visibility: Annotated[
-        str, typer.Option("--visibility", help="private, unlisted or public.")
-    ] = "private",
+        Visibility, typer.Option("--visibility", help="private, unlisted or public.")
+    ] = Visibility.private,
     yes: Annotated[bool, typer.Option("--yes", help="Skip the confirmation prompt.")] = False,
 ) -> None:
     """Upload lineage.json to a Noesis report. This is the only command that uploads."""
     from noesis_lineage.share import commands
 
-    commands.run(lambda: commands.share(input_path, title, visibility, yes))
+    commands.run(lambda: commands.share(input_path, title, visibility.value, yes))

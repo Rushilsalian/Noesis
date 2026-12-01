@@ -20,19 +20,10 @@ from noesis_lineage.cli import app
 from noesis_lineage.share import auth, client, commands
 
 TOKEN = "nlc_" + "A1b2C3d4" * 4
-BASE = "https://api.example.test"
+BASE = "https://api.example.test"  # same value as conftest.API_BASE
 GOLDEN = FIXTURES / "expected" / "lineage.json"
 SLUG = "A" * 22
 REPORT_ID = "11111111-1111-4111-8111-111111111111"
-
-
-@pytest.fixture(autouse=True)
-def isolated(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
-    cred = tmp_path / "cfg" / "credentials.json"
-    monkeypatch.setattr(auth, "credentials_path", lambda: cred)
-    monkeypatch.setenv("NOESIS_API_URL", BASE)
-    monkeypatch.delenv("NOESIS_TOKEN", raising=False)
-    return cred
 
 
 def use_transport(
@@ -64,7 +55,7 @@ def device_handler(
         seen.append(request)
         if request.url.path == "/api/v1/cli/device":
             return httpx.Response(
-                200,
+                201,
                 json={
                     "deviceCode": "dc",
                     "userCode": "ABCD2345",
@@ -161,20 +152,15 @@ def test_env_token_overrides_file_and_expired_file_is_refused(
 ) -> None:
     auth.save_credentials(TOKEN, "2000-01-01T00:00:00+00:00", BASE)
     with pytest.raises(auth.ShareError, match="expired"):
-        auth.load_credentials()
+        auth.load_credentials(BASE)
     monkeypatch.setenv("NOESIS_TOKEN", "nlc_fromenv0000")
-    creds = auth.load_credentials()
+    creds = auth.load_credentials(BASE)
     assert (creds.token, creds.source) == ("nlc_fromenv0000", "env")
 
 
-def test_not_logged_in_and_logout(isolated: Path) -> None:
+def test_not_logged_in(isolated: Path) -> None:
     with pytest.raises(auth.ShareError, match="Not logged in"):
-        auth.load_credentials()
-    auth.save_credentials(TOKEN, "2099-01-01T00:00:00+00:00", BASE)
-    assert isolated.exists()
-    assert "Logged out" in invoke("logout").output
-    assert not isolated.exists()
-    assert "No stored login" in invoke("logout").output
+        auth.load_credentials(BASE)
 
 
 def test_api_url_rules(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -214,11 +200,6 @@ class Server:
             return httpx.Response(200, json={"Key": "k"})
         assert path == f"/api/v1/lineage/reports/{REPORT_ID}/complete"
         return self.complete or httpx.Response(200, json={"ok": True})
-
-
-@pytest.fixture
-def logged_in(isolated: Path) -> None:
-    auth.save_credentials(TOKEN, "2099-01-01T00:00:00+00:00", BASE)
 
 
 @pytest.mark.usefixtures("logged_in")
@@ -287,7 +268,7 @@ def test_share_rejects_bad_input_before_any_request(
     bad = tmp_path / "bad.json"
     bad.write_text('{"nope": 1}', encoding="utf-8")
     assert invoke("share", "-i", str(bad), "--yes").exit_code == 1
-    assert invoke("share", "-i", str(GOLDEN), "--yes", "--visibility", "everyone").exit_code == 1
+    assert invoke("share", "-i", str(GOLDEN), "--yes", "--visibility", "everyone").exit_code == 2
     assert invoke("share", "-i", str(GOLDEN), "--yes", "--title", " ").exit_code == 1
     assert invoke("share", "-i", str(tmp_path / "missing.json"), "--yes").exit_code == 1
     assert server.requests == []

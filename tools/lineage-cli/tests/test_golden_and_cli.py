@@ -31,7 +31,7 @@ def test_golden_validates_and_has_expected_shape() -> None:
     golden = json.loads((FIXTURES / "expected" / "lineage.json").read_text(encoding="utf-8"))
     validate_graph(golden)
     assert golden["schemaVersion"] == 1
-    assert golden["meta"]["parseSummary"] == {"ok": 20, "partial": 2, "failed": 1}
+    assert golden["meta"]["parseSummary"] == {"ok": 22, "partial": 2, "failed": 1}
     kinds = {e["kind"] for e in golden["edges"]}
     assert kinds == {"reads", "writes", "calls", "fk", "references"}
     assert {r["kind"] for r in golden["rules"]} == {"filter", "join", "aggregation"}

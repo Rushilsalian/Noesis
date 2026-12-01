@@ -428,7 +428,7 @@ requires-dist = [
     { name = "jsonschema", specifier = ">=4.21" },
     { name = "platformdirs", specifier = ">=4.14.9" },
     { name = "pyodbc", specifier = ">=5" },
-    { name = "sqlglot", specifier = ">=25" },
+    { name = "sqlglot", specifier = ">=30.36,<31" },
     { name = "typer", specifier = ">=0.12" },
 ]
 

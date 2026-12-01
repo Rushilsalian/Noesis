@@ -8,11 +8,11 @@
     "objectCounts": {
       "tables": 19,
       "views": 4,
-      "procedures": 17,
+      "procedures": 19,
       "functions": 2
     },
     "parseSummary": {
-      "ok": 20,
+      "ok": 22,
       "partial": 2,
       "failed": 1
     }
@@ -483,6 +483,20 @@
       "type": "procedure",
       "schema": "legacy",
       "name": "usp_mrg_cust_agg",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[usp_mrg_multi]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "usp_mrg_multi",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[usp_rd_linked]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "usp_rd_linked",
       "parseStatus": "ok"
     },
     {
@@ -1242,6 +1256,12 @@
           "nullable": false
         }
       ]
+    },
+    {
+      "id": "[srv].[(default)].[dbo].[t]",
+      "type": "external",
+      "schema": "dbo",
+      "name": "t"
     }
   ],
   "edges": [
@@ -1584,6 +1604,19 @@
       "source": "parsed"
     },
     {
+      "id": "reads:[production].[product]->[legacy].[usp_mrg_multi]",
+      "from": "[production].[product]",
+      "to": "[legacy].[usp_mrg_multi]",
+      "kind": "reads",
+      "columns": [
+        "ListPrice",
+        "Name",
+        "ProductID",
+        "SellEndDate"
+      ],
+      "source": "parsed"
+    },
+    {
       "id": "reads:[production].[product]->[legacy].[usp_rptcustrev_v2_final]",
       "from": "[production].[product]",
       "to": "[legacy].[usp_rptcustrev_v2_final]",
@@ -1680,6 +1713,17 @@
       "kind": "reads",
       "columns": [
         "CustomerID"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[customer]->[legacy].[usp_rd_linked]",
+      "from": "[sales].[customer]",
+      "to": "[legacy].[usp_rd_linked]",
+      "kind": "reads",
+      "columns": [
+        "CustomerID",
+        "TerritoryID"
       ],
       "source": "parsed"
     },
@@ -1902,6 +1946,17 @@
       "source": "parsed"
     },
     {
+      "id": "reads:[srv].[(default)].[dbo].[t]->[legacy].[usp_rd_linked]",
+      "from": "[srv].[(default)].[dbo].[t]",
+      "to": "[legacy].[usp_rd_linked]",
+      "kind": "reads",
+      "columns": [
+        "CustID",
+        "RefCd"
+      ],
+      "source": "parsed"
+    },
+    {
       "id": "references:[legacy].[usp_enc_stub]->[sales].[customer]",
       "from": "[legacy].[usp_enc_stub]",
       "to": "[sales].[customer]",
@@ -1990,6 +2045,13 @@
       "id": "writes:[legacy].[usp_mrg_cust_agg]->[legacy].[tbl_cust_agg]",
       "from": "[legacy].[usp_mrg_cust_agg]",
       "to": "[legacy].[tbl_cust_agg]",
+      "kind": "writes",
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[legacy].[usp_mrg_multi]->[legacy].[tbl_prod_snap]",
+      "from": "[legacy].[usp_mrg_multi]",
+      "to": "[legacy].[tbl_prod_snap]",
       "kind": "writes",
       "source": "parsed"
     },
@@ -2226,6 +2288,57 @@
         "CustomerID",
         "OrderDate",
         "TotalDue"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_mrg_multi]",
+      "kind": "join",
+      "sql": "tgt.ProdID = src.ProductID",
+      "tables": [
+        "[legacy].[tbl_prod_snap]"
+      ],
+      "columns": [
+        "ProdID",
+        "ProductID"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_mrg_multi]",
+      "kind": "filter",
+      "sql": "pr.SellEndDate IS NULL",
+      "tables": [
+        "[production].[product]"
+      ],
+      "columns": [
+        "SellEndDate"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_rd_linked]",
+      "kind": "filter",
+      "sql": "c.TerritoryID = 1",
+      "tables": [
+        "[sales].[customer]"
+      ],
+      "columns": [
+        "TerritoryID"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_rd_linked]",
+      "kind": "join",
+      "sql": "r.CustID = c.CustomerID",
+      "tables": [
+        "[srv].[(default)].[dbo].[t]",
+        "[sales].[customer]"
+      ],
+      "columns": [
+        "CustID",
+        "CustomerID"
       ],
       "statementIndex": 2
     },

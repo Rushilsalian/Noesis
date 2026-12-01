@@ -34,12 +34,37 @@ def login() -> None:
     with auth.make_client() as http:
         token, expires_at = auth.device_login(http, base, announce=announce)
     auth.save_credentials(token, expires_at, base)
-    typer.echo(f"Logged in. Token {auth.token_prefix(token)}... stored, expires {expires_at}.")
+    typer.echo(
+        f"Logged in to {auth.host_of(base)}. Token {auth.token_prefix(token)}... stored, "
+        f"expires {auth.clean(expires_at)}."
+    )
 
 
 def logout() -> None:
-    removed = auth.delete_credentials()
-    typer.echo("Logged out." if removed else "No stored login found.")
+    stored = auth.load_stored_token()
+    if stored is None:
+        typer.echo("No stored login found.")
+        return
+    token, stored_base = stored
+    base = stored_base.rstrip("/")
+    if not auth.is_safe_url(base, base):
+        base = auth.api_base_url()
+    try:
+        with auth.make_client() as http:
+            result = auth.revoke_current_token(http, base, token)
+        typer.echo(
+            "Token revoked on the server."
+            if result == "revoked"
+            else "The server had already revoked this token."
+        )
+    except auth.ShareError as exc:
+        typer.echo(
+            f"warning: could not revoke the token on the server ({exc}); "
+            "revoke it from your Noesis account if needed.",
+            err=True,
+        )
+    auth.delete_credentials()
+    typer.echo("Logged out; local credentials deleted.")
 
 
 def share(path: Path, title: str | None, visibility: str, yes: bool) -> None:
@@ -49,10 +74,11 @@ def share(path: Path, title: str | None, visibility: str, yes: bool) -> None:
     final_title = (title if title is not None else prepared.default_title).strip()
     if not 1 <= len(final_title) <= 120:
         raise auth.ShareError("The title must be 1 to 120 characters.")
-    creds = auth.load_credentials()
     base = auth.api_base_url()
+    creds = auth.load_credentials(base)
 
     typer.echo("About to upload (includes procedure logic and filter rules):", err=True)
+    typer.echo(f"  to:         {auth.host_of(base)}", err=True)
     typer.echo(f"  title:      {final_title}", err=True)
     typer.echo(f"  visibility: {visibility}", err=True)
     typer.echo(f"  objects:    {prepared.object_count}", err=True)

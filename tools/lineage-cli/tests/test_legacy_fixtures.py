@@ -63,7 +63,7 @@ def test_status_summary_and_gate(fixture_graph: dict[str, Any]) -> None:
         for nodes in fixture_graph["nodes"]
         if nodes["schema"] == "legacy" and "parseStatus" in nodes
     ]
-    assert len(statuses) == summary["total_objects"] == 21
+    assert len(statuses) == summary["total_objects"] == len(OBJECTS)
     ok = statuses.count("ok")
     assert (ok, statuses.count("partial"), statuses.count("failed")) == (
         summary["ok"],

@@ -11,6 +11,7 @@ from noesis_lineage.catalog.source import ModuleRow
 from noesis_lineage.parse.resolve import Resolver
 from noesis_lineage.parse.splitter import (
     DML_KINDS,
+    Header,
     SplitError,
     Stmt,
     is_keyword,
@@ -41,7 +42,7 @@ _CONTROL_KINDS = frozenset(
         "COMMIT", "ROLLBACK", "SAVE", "OPEN", "CLOSE", "DEALLOCATE", "FETCH", "DROP", "ALTER",
         "USE", "GOTO", "BREAK", "CONTINUE", "WAITFOR", "LABEL", "GRANT", "DENY", "REVOKE",
         "KILL", "DBCC", "BACKUP", "RESTORE", "BULK", "ENABLE", "DISABLE", "RECONFIGURE",
-        "CHECKPOINT", "SETUSER",
+        "CHECKPOINT", "SETUSER", "UPDATE_STATISTICS",
     }
 )  # fmt: skip
 
@@ -92,6 +93,8 @@ class _Analyzer:
         self.out = ModuleAnalysis(module_id)
         self.parsed = 0
         self.temp_sources: dict[str, set[str]] = {}
+        self.proc_sources: set[str] = set()  # procedures that fill temp tables (INSERT ... EXEC)
+        self._exec_target: str | None = None
         self._issue_keys: set[tuple[str, str]] = set()
 
     # -- issues -------------------------------------------------------------------------
@@ -109,10 +112,8 @@ class _Analyzer:
         toks = stmt.tokens
         if kind == "INSERT" and self._exec_index(toks) is not None:
             self._insert_exec(toks, source, idx, line, depth)
-        elif kind == "UPDATE" and len(toks) > 1 and upper(toks[1]) == "STATISTICS":
-            return
         elif kind in DML_KINDS:
-            self._dml(stmt.text, line, idx, kind)
+            self._dml(stmt.text, line, idx, kind, toks)
         elif kind == "EXEC":
             self._exec(toks, 1, source, idx, line, depth)
         elif kind == "DECLARE":
@@ -143,13 +144,27 @@ class _Analyzer:
         return None
 
     # -- DML ----------------------------------------------------------------------------
-    def _dml(self, text: str, line: int, idx: int, kind: str) -> None:
+    def _dml(self, text: str, line: int, idx: int, kind: str, toks: Sequence[Token] = ()) -> None:
         try:
             tree = parse_statement(text)
         except StatementParseError as exc:
             self.issue("parse_error", f"Could not parse {kind} statement ({exc})", line)
+            self._write_fallback(kind, toks, line)
             return
         self._apply(extract(tree), line, idx)
+        self.parsed += 1
+
+    def _write_fallback(self, kind: str, toks: Sequence[Token], line: int) -> None:
+        """Keep the write edge of an unparseable INSERT/UPDATE/DELETE from its leading tokens."""
+        parts = fallback_write_target(kind, toks)
+        if parts is None:
+            return
+        if _is_temp(parts):
+            self.temp_sources.setdefault(_temp_key(parts), set())
+        else:
+            node_id = self._write_target(parts, line, create=False)
+            if node_id is not None:
+                self.out.writes.setdefault(node_id, set())
         self.parsed += 1
 
     def _apply(self, info: StatementInfo, line: int, idx: int) -> None:
@@ -158,7 +173,7 @@ class _Analyzer:
             self._read(parts, cols, line, stmt_reads)
         for parts in info.calls:
             node = self.resolver.resolve(parts)
-            if node is not None and node.type in {"function", "procedure", "external"}:
+            if node is not None and node.type in {"function", "procedure"}:
                 self.out.calls.add(node.id)
         for parts, cols in info.writes.items():
             if _is_temp(parts):
@@ -183,7 +198,7 @@ class _Analyzer:
                     once=parts[0].lower(),
                 )
                 return
-            for src in sources:
+            for src in sources - self.proc_sources:
                 self.out.reads.setdefault(src, set())
                 stmt_reads.add(src)
             return
@@ -223,7 +238,8 @@ class _Analyzer:
         tables: list[str] = []
         for parts in draft.tables:
             if _is_temp(parts):
-                ids = sorted(self.temp_sources.get(_temp_key(parts), set()))
+                known = self.temp_sources.get(_temp_key(parts), set())
+                ids = sorted(known - self.proc_sources)
             else:
                 node = None if self.resolver.is_system(parts) else self.resolver.resolve(parts)
                 ids = [node.id] if node is not None and node.type != "procedure" else []
@@ -298,19 +314,33 @@ class _Analyzer:
         if j < len(toks) and upper(toks[j]) == "INTO":
             j += 1
         parts, _ = read_name(toks, j)
-        if parts:
-            if _is_temp(parts):
-                self.temp_sources.setdefault(_temp_key(parts), set())
-            else:
-                node_id = self._write_target(parts, line, create=False)
-                if node_id is not None:
-                    self.out.writes.setdefault(node_id, set())
         self._exec(toks, exec_at + 1, source, idx, line, depth)
+        proc = self._exec_target
+        if not parts:
+            return
+        if _is_temp(parts):
+            sources = self.temp_sources.setdefault(_temp_key(parts), set())
+            if proc is not None:
+                sources.add(proc)
+                self.proc_sources.add(proc)
+            else:
+                self.issue(
+                    "temp_table_unresolved",
+                    f"Temp table or table variable '{parts[0]}' is filled by an EXEC whose "
+                    "procedure is not known",
+                    line,
+                    once=parts[0].lower(),
+                )
+        else:
+            node_id = self._write_target(parts, line, create=False)
+            if node_id is not None:
+                self.out.writes.setdefault(node_id, set())
 
     def _exec(
         self, toks: Sequence[Token], j: int, source: str, idx: int, line: int, depth: int
     ) -> None:
         n = len(toks)
+        self._exec_target = None
         if (
             j + 2 < n
             and toks[j].token_type is TokenType.PARAMETER
@@ -388,6 +418,7 @@ class _Analyzer:
             self._unresolved(parts, line)
             return
         self.out.calls.add(node.id)
+        self._exec_target = node.id
 
     @staticmethod
     def _matching_paren(toks: Sequence[Token], start: int) -> int:
@@ -431,7 +462,62 @@ class _Analyzer:
             self.handle(stmt, text, idx, line, depth + 1)
 
 
-def analyze_module(row: ModuleRow, module_id: str, resolver: Resolver) -> ModuleAnalysis:
+def fallback_write_target(kind: str, toks: Sequence[Token]) -> Parts | None:
+    """Write target of an INSERT/UPDATE/DELETE read from its first tokens.
+
+    ``INSERT [INTO] name``, ``UPDATE [TOP (n)] name``, ``DELETE [TOP (n)] [FROM] name``.
+    """
+    n = len(toks)
+    i = 1
+    if kind != "INSERT" and i < n and upper(toks[i]) == "TOP":
+        i += 1
+        if i < n and toks[i].token_type is TokenType.L_PAREN:
+            depth = 0
+            while i < n:
+                if toks[i].token_type is TokenType.L_PAREN:
+                    depth += 1
+                elif toks[i].token_type is TokenType.R_PAREN:
+                    depth -= 1
+                    if depth == 0:
+                        i += 1
+                        break
+                i += 1
+        elif i < n:
+            i += 1  # TOP 5
+        if i < n and upper(toks[i]) == "PERCENT":
+            i += 1
+    if kind == "INSERT" and i < n and upper(toks[i]) == "INTO":
+        i += 1
+    if kind == "DELETE" and i < n and upper(toks[i]) == "FROM":
+        i += 1
+    if kind not in {"INSERT", "UPDATE", "DELETE"}:
+        return None
+    parts, _ = read_name(toks, i)
+    return parts or None
+
+
+def _cut_definition(definition: str) -> tuple[str, list[Token], Header, bool]:
+    """Tokenise, shortening an oversized definition at a line break until it tokenises."""
+    if len(definition) <= MAX_DEFINITION_CHARS:
+        tokens = tokenize(definition)
+        return definition, tokens, parse_header(tokens), False
+    limit = MAX_DEFINITION_CHARS
+    last_error: SplitError | None = None
+    for _ in range(8):
+        cut = definition[:limit]
+        newline = cut.rfind(chr(10))
+        if newline > 0:
+            cut = cut[:newline]
+        try:
+            tokens = tokenize(cut)
+            return cut, tokens, parse_header(tokens), True
+        except SplitError as exc:
+            last_error = exc
+            limit = int(limit * 0.8)
+    raise last_error or SplitError("definition could not be tokenised")
+
+
+def _analyze(row: ModuleRow, module_id: str, resolver: Resolver) -> ModuleAnalysis:
     run = _Analyzer(resolver, module_id)
     out = run.out
     if row.definition is None:
@@ -442,27 +528,38 @@ def analyze_module(row: ModuleRow, module_id: str, resolver: Resolver) -> Module
         )
         out.status = "failed"
         return out
-    definition = row.definition
-    if len(definition) > MAX_DEFINITION_CHARS:
-        definition = definition[:MAX_DEFINITION_CHARS]
+    try:
+        definition, tokens, header, truncated = _cut_definition(row.definition)
+    except SplitError as exc:
+        run.issue("parse_error", f"Could not read the module header ({exc})", None)
+        if len(row.definition) > MAX_DEFINITION_CHARS:
+            run.issue("truncated", "Definition is too large and could not be cut cleanly", None)
+        out.status = "failed"
+        return out
+    if truncated:
         run.issue(
             "truncated",
             f"Definition exceeds {MAX_DEFINITION_CHARS} characters; only the start was parsed",
             None,
         )
-    try:
-        tokens = tokenize(definition)
-        header = parse_header(tokens)
-    except SplitError as exc:
-        run.issue("parse_error", f"Could not read the module header ({exc})", None)
-        out.status = "failed"
-        return out
     stmts = split_statements(tokens[header.body_start :], definition)
     for idx, stmt in enumerate(stmts):
         run.handle(stmt, definition, idx, None, 0)
     if out.issues:
-        out.status = "partial" if run.parsed > 0 else "failed"
+        out.status = "partial" if run.parsed > 0 or truncated else "failed"
     return out
+
+
+def analyze_module(row: ModuleRow, module_id: str, resolver: Resolver) -> ModuleAnalysis:
+    """Analyse one module; an unexpected error fails only this module, never the scan."""
+    try:
+        return _analyze(row, module_id, resolver)
+    except Exception as exc:  # deliberately broad: one bad module must not abort a scan
+        return ModuleAnalysis(
+            module_id,
+            status="failed",
+            issues=[Issue("parse_error", f"Internal error while analysing ({type(exc).__name__})")],
+        )
 
 
 def apply_dependency_fallback(analysis: ModuleAnalysis, dependency_ids: Sequence[str]) -> None:

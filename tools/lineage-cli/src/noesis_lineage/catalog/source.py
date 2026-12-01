@@ -6,10 +6,6 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Protocol
 
-# sys.objects.type codes we read. SN (synonym) rows resolve names but are never nodes.
-OBJECT_TYPE_CODES: tuple[str, ...] = ("U", "V", "P", "FN", "IF", "TF", "SN")
-MODULE_TYPE_CODES: tuple[str, ...] = ("V", "P", "FN", "IF", "TF")
-
 
 class CatalogError(Exception):
     """A catalog could not be read or is malformed."""
