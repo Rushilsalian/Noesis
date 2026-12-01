@@ -1,11 +1,44 @@
 import { defineConfig } from '@playwright/test';
-import { loadTestEnv } from './e2e/env';
+import { ALLOWED_HOST, loadTestEnv } from './e2e/env';
 
 // Fails fast (before any browser or network) if env is missing or the project guard trips.
 const testEnv = loadTestEnv();
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000';
 const isLocal = new URL(baseURL).hostname === 'localhost';
+
+// The app servers always get the guarded test env, never stray shell variables.
+if (new URL(testEnv.url).hostname !== ALLOWED_HOST) {
+  throw new Error(`PROJECT GUARD: app server Supabase host must equal ${ALLOWED_HOST}.`);
+}
+const supabaseEnv = {
+  NEXT_PUBLIC_SUPABASE_URL: testEnv.url,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: testEnv.publishableKey,
+  SUPABASE_SECRET_KEY: testEnv.secretKey,
+};
+
+// Local only. `pnpm -F web build` (and `pnpm -F atlas build` for the Atlas check) first for `start`;
+// set PLAYWRIGHT_DEV=1 to use `next dev` for web. Atlas is started on :3001 unless ATLAS_BASE_URL is set.
+const webServers = [
+  {
+    command: process.env.PLAYWRIGHT_DEV === '1' ? 'pnpm -F web dev' : 'pnpm -F web start',
+    url: baseURL,
+    reuseExistingServer: true,
+    timeout: 120_000,
+    env: supabaseEnv,
+  },
+  ...(process.env.ATLAS_BASE_URL
+    ? []
+    : [
+        {
+          command: 'pnpm -F atlas start',
+          url: 'http://localhost:3001',
+          reuseExistingServer: true,
+          timeout: 120_000,
+          env: supabaseEnv,
+        },
+      ]),
+];
 
 export default defineConfig({
   testDir: './e2e',
@@ -16,21 +49,5 @@ export default defineConfig({
   timeout: 60_000,
   reporter: [['list']],
   use: { baseURL, trace: 'retain-on-failure' },
-  // Local only. `pnpm -F web build` first for `start` (default); set PLAYWRIGHT_DEV=1 to use `next dev`.
-  ...(isLocal
-    ? {
-        webServer: {
-          command: process.env.PLAYWRIGHT_DEV === '1' ? 'pnpm -F web dev' : 'pnpm -F web start',
-          url: baseURL,
-          reuseExistingServer: true,
-          timeout: 120_000,
-          env: {
-            NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ?? testEnv.url,
-            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
-              process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? testEnv.publishableKey,
-            SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY ?? testEnv.secretKey,
-          },
-        },
-      }
-    : {}),
+  ...(isLocal ? { webServer: webServers } : {}),
 });

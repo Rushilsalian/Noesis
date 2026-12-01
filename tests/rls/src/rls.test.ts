@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { appendFileSync } from 'node:fs';
 import { loadTestEnv } from './env';
+import { USER_ID_FILE } from './user-ids';
 
 const env = loadTestEnv();
 const runId = randomUUID().slice(0, 8);
@@ -32,6 +34,7 @@ async function mkUser(tag: string): Promise<TestUser> {
   });
   if (error || !data.user) throw new Error(`createUser ${tag} failed: ${error?.message}`);
   userIds.push(data.user.id);
+  appendFileSync(USER_ID_FILE, `${data.user.id}\n`);
   return { id: data.user.id, email };
 }
 
@@ -355,6 +358,23 @@ describe('positive controls', () => {
     expect(
       (await cv.from('noesis_dashboards').select('id').eq('id', A.dashboard)).data,
     ).toHaveLength(1);
+  });
+
+  it('viewer membership query: filtered by user_id returns only own row; unfiltered also exposes the owner row', async () => {
+    const own = await cv
+      .from('noesis_workspace_members')
+      .select('workspace_id, role, noesis_workspaces(name, slug)')
+      .eq('user_id', v.id);
+    expect(own.error).toBeNull();
+    expect(own.data).toHaveLength(1);
+    expect((own.data as unknown as { role: string }[])[0]?.role).toBe('viewer');
+    // Pins why app queries must filter by user_id: the policy lets members see co-members.
+    const all = await cv
+      .from('noesis_workspace_members')
+      .select('workspace_id, role')
+      .eq('workspace_id', A.ws);
+    expect(all.error).toBeNull();
+    expect(all.data).toHaveLength(2);
   });
 
   it('owner can update workspace name', async () => {
