@@ -14,7 +14,12 @@ export function failResult(status: number, code: ApiErrorCode, message: string):
 }
 
 export function respond<T>(result: Result<T>, requestId: string): Response {
-  return result.ok
-    ? jsonOk(result.body, result.status, requestId)
-    : jsonError(result.status, result.code, result.message, requestId);
+  if (!result.ok) return jsonError(result.status, result.code, result.message, requestId);
+  if (result.status === 204) {
+    return new Response(null, {
+      status: 204,
+      headers: { 'Cache-Control': 'no-store', 'x-request-id': requestId },
+    });
+  }
+  return jsonOk(result.body, result.status, requestId);
 }

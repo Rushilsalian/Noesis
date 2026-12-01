@@ -1,9 +1,10 @@
+import { PatchReportRequest } from '@noesis/shared';
 import { newRequestId } from '../../../../../../lib/server/http';
 import { resolveCaller } from '../../../../../../lib/server/lineage/auth';
 import { deleteReport, patchReport } from '../../../../../../lib/server/lineage/reports';
 import { respond } from '../../../../../../lib/server/lineage/result';
 import { badParam, guarded, readJson } from '../../../../../../lib/server/lineage/route-helpers';
-import { PatchReportRequest, UuidParam } from '../../../../../../lib/server/lineage/schemas';
+import { UuidParam } from '../../../../../../lib/server/lineage/schemas';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

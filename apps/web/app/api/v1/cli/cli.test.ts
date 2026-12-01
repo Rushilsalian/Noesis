@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createHmac } from 'node:crypto';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   OTHER,
   USER,
@@ -17,9 +18,12 @@ vi.mock('@noesis/db/server', () => ({
 
 import { POST as start } from './device/route';
 import { POST as approve } from './device/approve/route';
+import { POST as deny } from './device/deny/route';
+import { POST as lookup } from './device/lookup/route';
 import { POST as exchange } from './device/token/route';
 import { GET as listTokens } from './tokens/route';
 import { DELETE as revoke } from './tokens/[id]/route';
+import { DELETE as revokeCurrent } from './tokens/current/route';
 
 const DEVICE_CODE = 'D'.repeat(43);
 const TOKEN_ID = '44444444-4444-4444-8444-444444444444';
@@ -44,14 +48,32 @@ beforeEach(() => {
   h.service = fake.client;
 });
 
+const startReq = (headers: Record<string, string> = {}, body?: unknown) =>
+  new Request('https://app.example.com/api/v1/cli/device', {
+    method: 'POST',
+    headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...headers },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+
+const hmac = (ip: string) => createHmac('sha256', 'test-ip-secret').update(ip).digest('hex');
+
 describe('POST /api/v1/cli/device (start)', () => {
-  it('201 returns codes, stores only hashes, verification URI from request origin', async () => {
+  beforeEach(() => {
+    vi.stubEnv('IP_HASH_SECRET', 'test-ip-secret');
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('201 returns codes and stores hashes plus device context; no raw IP anywhere', async () => {
     replies = (c) => (c.op === 'select' ? { count: 0 } : {});
     const res = await start(
-      new Request('https://app.example.com/api/v1/cli/device', {
-        method: 'POST',
-        headers: { 'x-forwarded-for': '203.0.113.9' },
-      }),
+      startReq(
+        {
+          'x-forwarded-for': '203.0.113.9, 10.0.0.1',
+          'x-vercel-ip-country': 'au',
+          'user-agent': `noesis-lineage/0.1 ${'x'.repeat(400)}`,
+        },
+        { clientName: 'noesis-lineage', clientVersion: '0.1.0' },
+      ),
     );
     expect(res.status).toBe(201);
     const body = await res.json();
@@ -65,8 +87,29 @@ describe('POST /api/v1/cli/device (start)', () => {
     const stored = ins?.values as Record<string, string>;
     expect(stored.device_code_hash).toBe(sha256Hex(body.deviceCode));
     expect(JSON.stringify(stored)).not.toContain(body.deviceCode);
-    const logged = JSON.stringify(vi.mocked(console.error).mock.calls);
-    expect(logged).not.toContain('203.0.113.9');
+    expect(stored.ip_hash).toBe(hmac('203.0.113.9'));
+    expect(stored.ip_hash).not.toBe(sha256Hex('ip:203.0.113.9'));
+    expect(stored.ip_country).toBe('AU');
+    expect(stored.client_name).toBe('noesis-lineage');
+    expect(stored.client_version).toBe('0.1.0');
+    expect(stored.user_agent).toHaveLength(256);
+    expect(JSON.stringify(stored)).not.toContain('203.0.113.9');
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain('203.0.113.9');
+  });
+
+  it('body is optional; invalid body is 400', async () => {
+    replies = (c) => (c.op === 'select' ? { count: 0 } : {});
+    expect((await start(startReq())).status).toBe(201);
+    expect((await start(startReq({}, { clientName: '' }))).status).toBe(400);
+    expect((await start(startReq({}, { clientVersion: 'v'.repeat(33) }))).status).toBe(400);
+    expect((await start(startReq({}, { extra: 1 }))).status).toBe(400);
+  });
+
+  it('ignores a malformed country header', async () => {
+    replies = (c) => (c.op === 'select' ? { count: 0 } : {});
+    await start(startReq({ 'x-vercel-ip-country': 'XXX' }));
+    const [ins] = fake.ops('noesis_cli_device_codes', 'insert');
+    expect((ins?.values as Record<string, unknown>).ip_country).toBeNull();
   });
 
   it('retries on a user_code unique violation', async () => {
@@ -75,32 +118,43 @@ describe('POST /api/v1/cli/device (start)', () => {
       if (c.op === 'insert') return inserts++ < 2 ? { error: { code: '23505' } } : {};
       return { count: 0 };
     };
-    const res = await start(new Request('https://app.example.com/api/v1/cli/device', { method: 'POST' }));
+    const res = await start(startReq());
     expect(res.status).toBe(201);
     expect(fake.ops('noesis_cli_device_codes', 'insert')).toHaveLength(3);
   });
 
-  it('429 after 10 starts from the same IP; other IPs unaffected', async () => {
-    replies = (c) => (c.op === 'select' ? { count: 0 } : {});
-    const mk = (ip: string) =>
-      start(
-        new Request('https://app.example.com/api/v1/cli/device', {
-          method: 'POST',
-          headers: { 'x-forwarded-for': ip },
-        }),
-      );
-    for (let i = 0; i < 10; i++) expect((await mk('198.51.100.1')).status).toBe(201);
-    const limited = await mk('198.51.100.1');
-    expect(limited.status).toBe(429);
-    expect((await limited.json()).error.code).toBe('rate_limited');
-    expect((await mk('198.51.100.2')).status).toBe(201);
+  it('429 from a database count of 10 codes per ip_hash in the last hour', async () => {
+    replies = (c) =>
+      c.op === 'select' ? { count: c.filters.some(([k]) => k === 'eq:ip_hash') ? 10 : 0 } : {};
+    const res = await start(startReq({ 'x-forwarded-for': '198.51.100.1' }));
+    expect(res.status).toBe(429);
+    expect((await res.json()).error.code).toBe('rate_limited');
+    expect(fake.ops('noesis_cli_device_codes', 'insert')).toHaveLength(0);
+    const q = fake.calls[0];
+    expect(q?.filters).toContainEqual(['eq:ip_hash', hmac('198.51.100.1')]);
+    expect(q?.filters.some(([k]) => k === 'gte:created_at')).toBe(true);
+  });
+
+  it('allows the 10th code (count 9); state lives in the database, not memory', async () => {
+    replies = (c) =>
+      c.op === 'select' ? { count: c.filters.some(([k]) => k === 'eq:ip_hash') ? 9 : 0 } : {};
+    expect((await start(startReq())).status).toBe(201);
   });
 
   it('429 when the global pending cap is reached', async () => {
-    replies = (c) => (c.op === 'select' ? { count: 2000 } : {});
-    const res = await start(new Request('https://app.example.com/api/v1/cli/device', { method: 'POST' }));
+    replies = (c) =>
+      c.op === 'select' ? { count: c.filters.some(([k]) => k === 'eq:status') ? 2000 : 0 } : {};
+    const res = await start(startReq());
     expect(res.status).toBe(429);
     expect(fake.ops('noesis_cli_device_codes', 'insert')).toHaveLength(0);
+  });
+
+  it('fails closed (500, no DB work) in production without IP_HASH_SECRET', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('IP_HASH_SECRET', '');
+    const res = await start(startReq());
+    expect(res.status).toBe(500);
+    expect(fake.calls).toHaveLength(0);
   });
 });
 
@@ -133,10 +187,71 @@ describe('POST /api/v1/cli/device/approve', () => {
     expect(fake.calls).toHaveLength(0);
   });
 
-  it('429 after 10 attempts by one user', async () => {
+  it('429 after 20 attempts by one user', async () => {
     replies = () => ({ data: null });
-    for (let i = 0; i < 10; i++) await approve(json('/x', { userCode: 'ABCDEFGH' }));
+    for (let i = 0; i < 20; i++) await approve(json('/x', { userCode: 'ABCDEFGH' }));
     expect((await approve(json('/x', { userCode: 'ABCDEFGH' }))).status).toBe(429);
+  });
+});
+
+describe('POST /api/v1/cli/device/lookup and /deny', () => {
+  it('lookup: origin and session are checked first, no DB work', async () => {
+    expect(
+      (await lookup(json('/x', { userCode: 'ABCDEFGH' }, { origin: 'https://evil.com' }))).status,
+    ).toBe(403);
+    h.getUser.mockResolvedValue({ data: { user: null }, error: null });
+    expect((await lookup(json('/x', { userCode: 'ABCDEFGH' }))).status).toBe(401);
+    expect(fake.calls).toHaveLength(0);
+  });
+
+  it('lookup returns server-derived context for a pending, unexpired code', async () => {
+    replies = () => ({
+      data: {
+        created_at: new Date(Date.now() - 4 * 60_000 - 5000).toISOString(),
+        ip_country: 'AU',
+        client_name: 'noesis-lineage',
+        client_version: '0.1.0',
+        user_agent: 'ua/1',
+      },
+    });
+    const res = await lookup(json('/x', { userCode: 'abcd-efgh' }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      minutesAgo: 4,
+      country: 'AU',
+      clientName: 'noesis-lineage',
+      clientVersion: '0.1.0',
+      userAgent: 'ua/1',
+    });
+    const q = fake.calls[0];
+    expect(q?.filters).toContainEqual(['eq:user_code', 'ABCDEFGH']);
+    expect(q?.filters).toContainEqual(['eq:status', 'pending']);
+    expect(q?.columns).not.toContain('ip_hash');
+    expect(q?.columns).not.toContain('device_code_hash');
+  });
+
+  it('lookup 404 for an unknown code', async () => {
+    replies = () => ({ data: null });
+    expect((await lookup(json('/x', { userCode: 'ABCDEFGH' }))).status).toBe(404);
+  });
+
+  it('deny marks a pending code denied without binding a user', async () => {
+    replies = () => ({ data: { id: 'dc' } });
+    const res = await deny(json('/x', { userCode: 'ABCDEFGH' }));
+    expect(res.status).toBe(200);
+    const [upd] = fake.ops('noesis_cli_device_codes', 'update');
+    expect(upd?.values).toEqual({ status: 'denied' });
+    expect(upd?.filters).toContainEqual(['eq:status', 'pending']);
+  });
+
+  it('deny: 403 cross origin, 404 unknown, 401 unauthenticated', async () => {
+    expect(
+      (await deny(json('/x', { userCode: 'ABCDEFGH' }, { origin: 'https://evil.com' }))).status,
+    ).toBe(403);
+    replies = () => ({ data: null });
+    expect((await deny(json('/x', { userCode: 'ABCDEFGH' }))).status).toBe(404);
+    h.getUser.mockResolvedValue({ data: { user: null }, error: null });
+    expect((await deny(json('/x', { userCode: 'ABCDEFGH' }))).status).toBe(401);
   });
 });
 
@@ -163,20 +278,31 @@ describe('POST /api/v1/cli/device/token', () => {
     expect(fake.ops('noesis_cli_tokens', 'insert')).toHaveLength(0);
   });
 
+  it('access_denied after the user denies; no token issued', async () => {
+    replies = () => ({ data: row({ status: 'denied', user_id: null }) });
+    const res = await poll();
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe('access_denied');
+    expect(fake.ops('noesis_cli_tokens', 'insert')).toHaveLength(0);
+  });
+
   it('expired_token for unknown, consumed and past-expiry codes', async () => {
     replies = () => ({ data: null });
     expect((await (await poll()).json()).error.code).toBe('expired_token');
     replies = () => ({ data: row({ status: 'consumed' }) });
     expect((await (await poll()).json()).error.code).toBe('expired_token');
     replies = (c) =>
-      c.op === 'select' ? { data: row({ expires_at: new Date(Date.now() - 1000).toISOString() }) } : {};
+      c.op === 'select'
+        ? { data: row({ expires_at: new Date(Date.now() - 1000).toISOString() }) }
+        : {};
     expect((await (await poll()).json()).error.code).toBe('expired_token');
     expect(fake.ops('noesis_cli_tokens', 'insert')).toHaveLength(0);
     expect(fake.ops('noesis_cli_device_codes', 'update')[0]?.values).toEqual({ status: 'expired' });
   });
 
   it('approved: issues the token once, stores only its hash, marks consumed', async () => {
-    replies = (c) => (c.op === 'insert' ? {} : c.op === 'update' ? { data: { id: 'dc-1' } } : { data: row() });
+    replies = (c) =>
+      c.op === 'insert' ? {} : c.op === 'update' ? { data: { id: 'dc-1' } } : { data: row() };
     const res = await poll();
     expect(res.status).toBe(200);
     const body = await res.json();
@@ -219,9 +345,10 @@ describe('POST /api/v1/cli/device/token', () => {
 
 describe('CLI token management', () => {
   const del = (id = TOKEN_ID, headers: Record<string, string> = {}) =>
-    revoke(new Request(`https://app.example.com/api/v1/cli/tokens/${id}`, { method: 'DELETE', headers }), {
-      params: Promise.resolve({ id }),
-    });
+    revoke(
+      new Request(`https://app.example.com/api/v1/cli/tokens/${id}`, { method: 'DELETE', headers }),
+      { params: Promise.resolve({ id }) },
+    );
 
   it('list: 401 without session; scoped to the user; no hash in output', async () => {
     replies = () => ({
@@ -244,7 +371,9 @@ describe('CLI token management', () => {
     expect(fake.calls[0]?.columns).not.toContain('token_hash');
     expect(fake.calls[0]?.filters).toContainEqual(['eq:user_id', USER]);
     h.getUser.mockResolvedValue({ data: { user: null }, error: null });
-    expect((await listTokens(new Request('https://app.example.com/api/v1/cli/tokens'))).status).toBe(401);
+    expect(
+      (await listTokens(new Request('https://app.example.com/api/v1/cli/tokens'))).status,
+    ).toBe(401);
   });
 
   it('revoke is owner-scoped; another user token is 404', async () => {
@@ -263,7 +392,7 @@ describe('CLI token management', () => {
     expect((await del('nope')).status).toBe(400);
   });
 
-  it('a CLI bearer token cannot manage tokens', async () => {
+  it('a CLI bearer token cannot list or revoke other tokens', async () => {
     const res = await listTokens(
       new Request('https://app.example.com/api/v1/cli/tokens', {
         headers: { authorization: `Bearer nlc_${'a'.repeat(43)}` },
@@ -271,5 +400,44 @@ describe('CLI token management', () => {
     );
     expect(res.status).toBe(401);
     expect(fake.calls).toHaveLength(0);
+  });
+
+  const validTokenRow = (over: Record<string, unknown> = {}) => ({
+    id: TOKEN_ID,
+    user_id: USER,
+    scopes: ['lineage:share'],
+    expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+    revoked_at: null,
+    ...over,
+  });
+  const delCurrent = (headers: Record<string, string>) =>
+    revokeCurrent(
+      new Request('https://app.example.com/api/v1/cli/tokens/current', {
+        method: 'DELETE',
+        headers,
+      }),
+    );
+
+  it('DELETE /tokens/current revokes exactly the bearer token and returns 204', async () => {
+    replies = (c) =>
+      c.table === 'noesis_cli_tokens' && c.op === 'select' ? { data: validTokenRow() } : {};
+    const res = await delCurrent({ authorization: `Bearer nlc_${'c'.repeat(43)}` });
+    expect(res.status).toBe(204);
+    expect(await res.text()).toBe('');
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    const revokes = fake
+      .ops('noesis_cli_tokens', 'update')
+      .filter((u) => 'revoked_at' in (u.values as object));
+    expect(revokes).toHaveLength(1);
+    expect(revokes[0]?.filters).toContainEqual(['eq:id', TOKEN_ID]);
+    expect(revokes[0]?.filters).toContainEqual(['eq:user_id', USER]);
+  });
+
+  it('DELETE /tokens/current rejects missing, session-only and already revoked tokens', async () => {
+    expect((await delCurrent({})).status).toBe(401);
+    expect(h.getUser).not.toHaveBeenCalled();
+    replies = () => ({ data: validTokenRow({ revoked_at: new Date().toISOString() }) });
+    expect((await delCurrent({ authorization: `Bearer nlc_${'c'.repeat(43)}` })).status).toBe(401);
+    expect(fake.ops('noesis_cli_tokens', 'update')).toHaveLength(0);
   });
 });

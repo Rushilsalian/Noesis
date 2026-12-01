@@ -55,6 +55,7 @@ All handlers: `runtime='nodejs'`, `dynamic='force-dynamic'`, `Cache-Control: no-
 | GET `/api/cron/lineage-cleanup` | `CRON_SECRET` | daily: delete `pending` > 24 h and device codes expired > 1 d |
 
 Sequence (share): CLI → create → PUT JSON to the Storage signed upload URL (bypasses Vercel's 4.5 MB body limit) → complete → prints `/lineage/s/<slug>`. View: `/lineage/s/[slug]/page.tsx` (server component) calls the by-slug logic in `lib/server/lineage`, hands the signed URL to a client component that fetches from Storage, Zod-validates and renders. Unlisted/private: `X-Robots-Tag: noindex`. The web viewer's "Share" button (signed-in) uses the same flow via `uploadToSignedUrl`. Slug: 22 base62 chars from `crypto.randomBytes` (~131 bits). Storage path: `reports/<owner_id>/<report_id>.json`.
+Deferred: the signed-in web "Share" button on the local viewer is not in Phase 1 (sharing is CLI-only).
 
 ## 6. Database changes (db-engineer) — migration `<ts>_noesis_lineage_share.sql`
 Existing `noesis_lineage_reports` (id, owner_id, workspace_id, title, storage_path, visibility check, share_slug unique, object_count, created_at) and bucket `noesis-lineage` (private, 20 MiB, `application/json`, no storage policies) are reusable, but **changes are needed**:

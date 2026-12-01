@@ -10,6 +10,7 @@ export const ApiErrorCode = z.enum([
   'unsupported_media_type',
   'authorization_pending',
   'expired_token',
+  'access_denied',
   'payload_too_large',
   'invalid_graph',
   'report_limit',

@@ -1,5 +1,12 @@
+import { createHmac } from 'node:crypto';
 import { createServiceSupabase } from '@noesis/db/service';
-import { DeviceStartResponse, DeviceTokenResponse } from '@noesis/shared';
+import {
+  DeviceLookupResponse,
+  DeviceStartResponse,
+  DeviceTokenResponse,
+  type DeviceStartRequest,
+  type ListCliTokensResponse,
+} from '@noesis/shared';
 import { CLI_SCOPE } from './auth';
 import {
   generateCliToken,
@@ -10,45 +17,89 @@ import {
 } from './generators';
 import { allow } from './rate-limit';
 import { failResult, okResult, type Result } from './result';
-import type { CliTokenSummary } from './schemas';
 
 export const DEVICE_TTL_SECONDS = 600;
 export const TOKEN_TTL_DAYS = 90;
 const START_PER_IP_PER_HOUR = 10;
 const GLOBAL_PENDING_CAP = 2000;
-const APPROVE_PER_USER_PER_10_MIN = 10;
+/** Lookup + approve + deny attempts combined, per user. */
+const ATTEMPTS_PER_USER_PER_10_MIN = 20;
 
 const internal = () => failResult(500, 'internal', 'Something went wrong.');
+const codeNotFound = () => failResult(404, 'not_found', 'Code not found or expired.');
 
-/** Client IP from the platform proxy headers. Only ever used hashed. */
-export function clientIpHash(request: Request): string {
+export interface DeviceStartContext {
+  ipHash: string;
+  country: string | null;
+  userAgent: string | null;
+  client: DeviceStartRequest;
+}
+
+/** Client IP from platform headers. Never stored or logged raw. */
+export function clientIp(request: Request): string {
   const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  const ip = forwarded || request.headers.get('x-real-ip') || 'unknown';
-  return sha256Hex(`ip:${ip}`);
+  return forwarded || request.headers.get('x-real-ip') || 'unknown';
+}
+
+/**
+ * HMAC-SHA256 (hex) of the IP keyed with IP_HASH_SECRET. Throws (handler returns 500) in
+ * production when the secret is missing; development falls back to a fixed local key.
+ */
+export function hashIp(ip: string, secret: string | undefined = process.env.IP_HASH_SECRET): string {
+  let key = secret;
+  if (!key) {
+    if (process.env.NODE_ENV === 'production') throw new Error('IP_HASH_SECRET is not set');
+    key = 'noesis-dev-only-ip-hash-secret';
+  }
+  return createHmac('sha256', key).update(ip).digest('hex');
+}
+
+export function requestCountry(request: Request): string | null {
+  const c = request.headers.get('x-vercel-ip-country')?.toUpperCase();
+  return c && /^[A-Z]{2}$/.test(c) ? c : null;
+}
+
+export function requestUserAgent(request: Request): string | null {
+  const raw = request.headers.get('user-agent') ?? '';
+  let ua = '';
+  for (const ch of raw) {
+    const code = ch.charCodeAt(0);
+    if (code >= 0x20 && code !== 0x7f) ua += ch;
+  }
+  ua = ua.slice(0, 256);
+  return ua === '' ? null : ua;
 }
 
 export async function startDeviceFlow(
-  ipHash: string,
+  ctx: DeviceStartContext,
   origin: string,
 ): Promise<Result<DeviceStartResponse>> {
-  if (!allow(`device-start:${ipHash}`, START_PER_IP_PER_HOUR, 60 * 60 * 1000)) {
+  const service = createServiceSupabase();
+  const nowMs = Date.now();
+
+  // DB-backed per-IP limit (spans instances and survives cold starts).
+  const perIp = await service
+    .from('noesis_cli_device_codes')
+    .select('id', { count: 'exact', head: true })
+    .eq('ip_hash', ctx.ipHash)
+    .gte('created_at', new Date(nowMs - 60 * 60 * 1000).toISOString());
+  if (perIp.error) return internal();
+  if ((perIp.count ?? 0) >= START_PER_IP_PER_HOUR) {
     return failResult(429, 'rate_limited', 'Too many requests. Try again later.');
   }
-  const service = createServiceSupabase();
-  const nowIso = new Date().toISOString();
 
   const pending = await service
     .from('noesis_cli_device_codes')
     .select('id', { count: 'exact', head: true })
     .eq('status', 'pending')
-    .gt('expires_at', nowIso);
+    .gt('expires_at', new Date(nowMs).toISOString());
   if (pending.error) return internal();
   if ((pending.count ?? 0) >= GLOBAL_PENDING_CAP) {
     return failResult(429, 'rate_limited', 'Too many requests. Try again later.');
   }
 
   const deviceCode = generateDeviceCode();
-  const expiresAt = new Date(Date.now() + DEVICE_TTL_SECONDS * 1000).toISOString();
+  const expiresAt = new Date(nowMs + DEVICE_TTL_SECONDS * 1000).toISOString();
   // user_code is unique only while pending, so a collision is retried with a fresh code.
   for (let attempt = 0; attempt < 5; attempt++) {
     const userCode = generateUserCode();
@@ -56,6 +107,11 @@ export async function startDeviceFlow(
       device_code_hash: sha256Hex(deviceCode),
       user_code: userCode,
       expires_at: expiresAt,
+      ip_hash: ctx.ipHash,
+      ip_country: ctx.country,
+      user_agent: ctx.userAgent,
+      client_name: ctx.client.clientName ?? null,
+      client_version: ctx.client.clientVersion ?? null,
     });
     if (!error) {
       return okResult(
@@ -74,30 +130,80 @@ export async function startDeviceFlow(
   return internal();
 }
 
-/** Binds a pending, unexpired user code to the signed-in user. */
-export async function approveDeviceCode(
+function attemptAllowed(userId: string): boolean {
+  return allow(`device-attempt:${userId}`, ATTEMPTS_PER_USER_PER_10_MIN, 10 * 60 * 1000);
+}
+
+/** Server-derived context for the approval screen (the user must type the code). */
+export async function lookupDeviceCode(
   userId: string,
   rawUserCode: string,
-): Promise<Result<{ approved: true }>> {
-  if (!allow(`device-approve:${userId}`, APPROVE_PER_USER_PER_10_MIN, 10 * 60 * 1000)) {
+): Promise<Result<DeviceLookupResponse>> {
+  if (!attemptAllowed(userId)) {
     return failResult(429, 'rate_limited', 'Too many attempts. Try again later.');
   }
   const userCode = normaliseUserCode(rawUserCode);
-  if (!userCode) return failResult(404, 'not_found', 'Code not found or expired.');
+  if (!userCode) return codeNotFound();
+  const service = createServiceSupabase();
+  const { data, error } = await service
+    .from('noesis_cli_device_codes')
+    .select('created_at, ip_country, client_name, client_version, user_agent')
+    .eq('user_code', userCode)
+    .eq('status', 'pending')
+    .gt('expires_at', new Date().toISOString())
+    .maybeSingle();
+  if (error) return internal();
+  if (!data) return codeNotFound();
+  const requestedAt = new Date(data.created_at);
+  return okResult(
+    DeviceLookupResponse.parse({
+      requestedAt: requestedAt.toISOString(),
+      minutesAgo: Math.max(0, Math.floor((Date.now() - requestedAt.getTime()) / 60_000)),
+      country: data.ip_country,
+      clientName: data.client_name,
+      clientVersion: data.client_version,
+      userAgent: data.user_agent,
+    }),
+  );
+}
+
+async function decideDeviceCode(
+  userId: string,
+  rawUserCode: string,
+  decision: 'approved' | 'denied',
+): Promise<Result<{ ok: true }>> {
+  if (!attemptAllowed(userId)) {
+    return failResult(429, 'rate_limited', 'Too many attempts. Try again later.');
+  }
+  const userCode = normaliseUserCode(rawUserCode);
+  if (!userCode) return codeNotFound();
 
   const service = createServiceSupabase();
   const now = new Date().toISOString();
   const { data, error } = await service
     .from('noesis_cli_device_codes')
-    .update({ status: 'approved', user_id: userId, approved_at: now })
+    .update(
+      decision === 'approved'
+        ? { status: 'approved', user_id: userId, approved_at: now }
+        : { status: 'denied' },
+    )
     .eq('user_code', userCode)
     .eq('status', 'pending')
     .gt('expires_at', now)
     .select('id')
     .maybeSingle();
   if (error) return internal();
-  if (!data) return failResult(404, 'not_found', 'Code not found or expired.');
-  return okResult({ approved: true });
+  if (!data) return codeNotFound();
+  return okResult({ ok: true });
+}
+
+/** Binds a pending, unexpired user code to the signed-in user. */
+export function approveDeviceCode(userId: string, rawUserCode: string) {
+  return decideDeviceCode(userId, rawUserCode, 'approved');
+}
+
+export function denyDeviceCode(userId: string, rawUserCode: string) {
+  return decideDeviceCode(userId, rawUserCode, 'denied');
 }
 
 /** Polled by the CLI. Issues the token exactly once (approved -> consumed is atomic). */
@@ -112,6 +218,9 @@ export async function exchangeDeviceCode(deviceCode: string): Promise<Result<Dev
   if (error) return internal();
   const expired = failResult(400, 'expired_token', 'Device code is invalid or expired.');
   if (!row) return expired;
+  if (row.status === 'denied') {
+    return failResult(400, 'access_denied', 'The request was denied.');
+  }
   if (row.status === 'consumed' || row.status === 'expired') return expired;
   if (new Date(row.expires_at).getTime() <= Date.now()) {
     await service.from('noesis_cli_device_codes').update({ status: 'expired' }).eq('id', row.id);
@@ -149,7 +258,7 @@ export async function exchangeDeviceCode(deviceCode: string): Promise<Result<Dev
   return okResult(DeviceTokenResponse.parse({ token, expiresAt }));
 }
 
-export async function listCliTokens(userId: string): Promise<Result<{ tokens: CliTokenSummary[] }>> {
+export async function listCliTokens(userId: string): Promise<Result<ListCliTokensResponse>> {
   const service = createServiceSupabase();
   const { data, error } = await service
     .from('noesis_cli_tokens')
@@ -186,4 +295,17 @@ export async function revokeCliToken(userId: string, id: string): Promise<Result
   if (error) return internal();
   if (!data) return failResult(404, 'not_found', 'Token not found.');
   return okResult({ revoked: true });
+}
+
+/** Revokes the token that authenticated the request (CLI logout). */
+export async function revokeCurrentToken(userId: string, tokenId: string): Promise<Result<null>> {
+  const service = createServiceSupabase();
+  const { error } = await service
+    .from('noesis_cli_tokens')
+    .update({ revoked_at: new Date().toISOString() })
+    .eq('id', tokenId)
+    .eq('user_id', userId)
+    .is('revoked_at', null);
+  if (error) return internal();
+  return okResult(null, 204);
 }

@@ -46,6 +46,7 @@ function setup() {
     error: null,
   });
   fake.storage.remove.mockResolvedValue({ data: [], error: null });
+  fake.rpc.mockResolvedValue({ data: REPORT_ID, error: null });
 }
 
 const futureIso = () => new Date(Date.now() + 86_400_000).toISOString();
@@ -93,48 +94,95 @@ describe('POST /api/v1/lineage/reports', () => {
     expect(fake.calls).toHaveLength(0);
   });
 
-  it('201 creates a pending row with server-generated id, slug and path', async () => {
+  it('201 reserves via the database function only (no direct insert or count queries)', async () => {
     const res = await POST(post(valid));
     expect(res.status).toBe(201);
     expect(res.headers.get('cache-control')).toBe('no-store');
     const body = await res.json();
     expect(body.slug).toMatch(/^[A-Za-z0-9]{22}$/);
     expect(body.uploadToken).toBe('t');
-    const [insert] = fake.ops('noesis_lineage_reports', 'insert');
-    const row = insert?.values as Record<string, unknown>;
-    expect(row.owner_id).toBe(USER);
-    expect(row.storage_path).toBe(`reports/${USER}/${row.id as string}.json`);
-    expect(row.share_slug).toBe(body.slug);
-    expect(row).not.toHaveProperty('status');
-    expect(fake.storage.createSignedUploadUrl).toHaveBeenCalledWith(row.storage_path);
+    expect(fake.rpc).toHaveBeenCalledTimes(1);
+    const [name, args] = fake.rpc.mock.calls[0] as [string, Record<string, unknown>];
+    expect(name).toBe('noesis_lineage_reserve_report');
+    expect(args).toMatchObject({
+      p_owner: USER,
+      p_id: body.id,
+      p_slug: body.slug,
+      p_title: 'Legacy DB',
+      p_visibility: 'unlisted',
+      p_size: 1234,
+      p_sha256: 'a'.repeat(64),
+      p_object_count: 42,
+    });
+    expect(fake.calls).toHaveLength(0);
+    expect(fake.storage.createSignedUploadUrl).toHaveBeenCalledWith(`reports/${USER}/${body.id}.json`);
   });
 
-  it('403 report_limit at 50 reports', async () => {
-    replies = (c) => (c.op === 'select' ? { count: 50 } : {});
+  it('maps NL001 to 429 report_limit and NL002 to 429 rate_limited without echoing DB text', async () => {
+    fake.rpc.mockResolvedValue({ data: null, error: { code: 'NL001', message: 'report_limit secret-detail' } });
+    const a = await POST(post(valid));
+    expect(a.status).toBe(429);
+    expect((await a.clone().json()).error.code).toBe('report_limit');
+    expect(await a.text()).not.toContain('secret-detail');
+    fake.rpc.mockResolvedValue({ data: null, error: { code: 'NL002', message: 'rate_limited secret-detail' } });
+    const b = await POST(post(valid));
+    expect(b.status).toBe(429);
+    expect((await b.clone().json()).error.code).toBe('rate_limited');
+    expect(await b.text()).not.toContain('secret-detail');
+    expect(fake.storage.createSignedUploadUrl).not.toHaveBeenCalled();
+  });
+
+  it('other database errors are a generic 500', async () => {
+    fake.rpc.mockResolvedValue({ data: null, error: { code: 'XX000', message: 'relation secret' } });
     const res = await POST(post(valid));
-    expect(res.status).toBe(403);
-    expect((await res.json()).error.code).toBe('report_limit');
-    expect(fake.ops('noesis_lineage_reports', 'insert')).toHaveLength(0);
+    expect(res.status).toBe(500);
+    expect(await res.text()).not.toContain('secret');
   });
 
-  it('429 rate_limited at 10 creates in the last hour', async () => {
-    // total count 10 (<50) passes; hourly count 10 trips the limiter
-    replies = (c) => (c.op === 'select' ? { count: 10 } : {});
-    const res = await POST(post(valid));
-    expect(res.status).toBe(429);
-    expect((await res.json()).error.code).toBe('rate_limited');
-    expect(fake.ops('noesis_lineage_reports', 'insert')).toHaveLength(0);
-  });
-
-  it('retries on slug collision (23505) then succeeds', async () => {
-    let inserts = 0;
-    replies = (c) => {
-      if (c.op === 'insert') return inserts++ === 0 ? { error: { code: '23505' } } : {};
-      return { count: 0 };
+  it('10 creates, 10 deletes, then the 11th create is still 429', async () => {
+    let events = 0;
+    fake.rpc.mockImplementation(async () => {
+      if (events >= 10) return { data: null, error: { code: 'NL002', message: 'rate_limited' } };
+      events++;
+      return { data: REPORT_ID, error: null };
+    });
+    const ownerRow = {
+      id: REPORT_ID,
+      title: 'T',
+      visibility: 'private',
+      share_slug: 'aB3dE5gH7jK9mN1pQ3sT5u',
+      object_count: 1,
+      schema_version: 1,
+      created_at: '2026-12-01T00:00:00+00:00',
+      owner_id: USER,
+      storage_path: `reports/${USER}/${REPORT_ID}.json`,
+      status: 'ready',
+      size_bytes: 10,
+      sha256: 'a'.repeat(64),
     };
+    replies = () => ({ data: ownerRow });
+    for (let i = 0; i < 10; i++) expect((await POST(post(valid))).status).toBe(201);
+    for (let i = 0; i < 10; i++) {
+      const res = await DELETE(
+        new Request(`https://app.example.com/api/v1/lineage/reports/${REPORT_ID}`, { method: 'DELETE' }),
+        { params: Promise.resolve({ id: REPORT_ID }) },
+      );
+      expect(res.status).toBe(200);
+    }
+    const eleventh = await POST(post(valid));
+    expect(eleventh.status).toBe(429);
+    expect((await eleventh.json()).error.code).toBe('rate_limited');
+  });
+
+  it('retries with a fresh id and slug on a unique violation (23505)', async () => {
+    fake.rpc
+      .mockResolvedValueOnce({ data: null, error: { code: '23505' } })
+      .mockResolvedValue({ data: REPORT_ID, error: null });
     const res = await POST(post(valid));
     expect(res.status).toBe(201);
-    expect(fake.ops('noesis_lineage_reports', 'insert')).toHaveLength(2);
+    expect(fake.rpc).toHaveBeenCalledTimes(2);
+    const [a, b] = fake.rpc.mock.calls.map((c) => c[1] as Record<string, string>);
+    expect(a?.p_slug).not.toBe(b?.p_slug);
   });
 
   it('rolls back the row if the signed upload URL fails', async () => {
@@ -145,11 +193,8 @@ describe('POST /api/v1/lineage/reports', () => {
   });
 
   it('accepts a CLI bearer token, uses its user and skips the Origin check', async () => {
-    replies = (c) => {
-      if (c.table === 'noesis_cli_tokens' && c.op === 'select') return { data: tokenRow() };
-      if (c.op === 'select') return { count: 0 };
-      return {};
-    };
+    replies = (c) =>
+      c.table === 'noesis_cli_tokens' && c.op === 'select' ? { data: tokenRow() } : {};
     const res = await POST(post(valid, { authorization: `Bearer ${CLI_TOKEN}`, origin: 'https://evil.com' }));
     expect(res.status).toBe(201);
     expect(h.getUser).not.toHaveBeenCalled();
@@ -158,8 +203,7 @@ describe('POST /api/v1/lineage/reports', () => {
     const touched = fake.ops('noesis_cli_tokens', 'update');
     expect(touched).toHaveLength(1);
     expect(touched[0]?.values).toHaveProperty('last_used_at');
-    const [insert] = fake.ops('noesis_lineage_reports', 'insert');
-    expect((insert?.values as { owner_id: string }).owner_id).toBe(USER);
+    expect((fake.rpc.mock.calls[0]?.[1] as { p_owner: string }).p_owner).toBe(USER);
   });
 
   it.each([

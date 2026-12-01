@@ -101,9 +101,29 @@ describe('POST /api/v1/lineage/reports/:id/complete', () => {
     const res = await call();
     expect(res.status).toBe(200);
     const [upd] = fake.ops('noesis_lineage_reports', 'update');
-    expect(upd?.values).toEqual({ status: 'ready' });
+    expect(upd?.values).toEqual({ status: 'ready', object_count: 0, schema_version: 1 });
     expect(upd?.filters).toContainEqual(['eq:owner_id', USER]);
     expect(fake.storage.remove).not.toHaveBeenCalled();
+  });
+
+  it('overwrites the client-supplied object_count with the verified node count', async () => {
+    const two = {
+      ...graph,
+      nodes: [
+        { id: '[dbo].[a]', type: 'table', schema: 'dbo', name: 'a' },
+        { id: '[dbo].[b]', type: 'table', schema: 'dbo', name: 'b' },
+      ],
+    };
+    const bytes = new TextEncoder().encode(JSON.stringify(two));
+    replies = (c) =>
+      c.op === 'select'
+        ? { data: row({ object_count: 999, size_bytes: bytes.byteLength, sha256: sha256Hex(bytes) }) }
+        : { data: row() };
+    download(bytes);
+    const res = await call();
+    expect(res.status).toBe(200);
+    const [upd] = fake.ops('noesis_lineage_reports', 'update');
+    expect(upd?.values).toMatchObject({ object_count: 2, schema_version: 1 });
   });
 
   it('is idempotent for an already ready report', async () => {

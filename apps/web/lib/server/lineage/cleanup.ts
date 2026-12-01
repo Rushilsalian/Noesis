@@ -4,6 +4,10 @@ import { BUCKET } from './reports';
 import { sha256Hex } from './generators';
 
 const BATCH = 200;
+const MAX_OWNER_FOLDERS = 500;
+const MAX_ORPHANS_PER_RUN = 500;
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
 
 /** Fails closed: an unset CRON_SECRET never authorises anything. */
 export function isCronAuthorized(request: Request, secret = process.env.CRON_SECRET): boolean {
@@ -17,13 +21,60 @@ export function isCronAuthorized(request: Request, secret = process.env.CRON_SEC
 
 export interface CleanupCounts {
   pendingReports: number;
+  orphanObjects: number;
+  events: number;
   deviceCodes: number;
 }
 
-/** Deletes pending reports older than 24h (object first, then row) and device codes expired > 1d. */
+type Service = ReturnType<typeof createServiceSupabase>;
+
+const REPORT_FILE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.json$/;
+
+/**
+ * Removes objects under reports/ older than 3h (the upload URL lives 2h) that have no row,
+ * e.g. uploads whose row was deleted or whose reserve call failed after a signed URL was issued.
+ */
+async function sweepOrphans(service: Service, now: number): Promise<number> {
+  const store = service.storage.from(BUCKET);
+  const cutoff = now - 3 * HOUR;
+  const { data: folders } = await store.list('reports', { limit: MAX_OWNER_FOLDERS });
+  if (!folders) return 0;
+
+  let removedTotal = 0;
+  for (const folder of folders) {
+    if (removedTotal >= MAX_ORPHANS_PER_RUN) break;
+    const { data: files } = await store.list(`reports/${folder.name}`, { limit: 1000 });
+    if (!files) continue;
+    const old = files.flatMap((f) => {
+      const m = REPORT_FILE.exec(f.name);
+      const created = f.created_at ? new Date(f.created_at).getTime() : NaN;
+      return m?.[1] && Number.isFinite(created) && created < cutoff ? [{ id: m[1], name: f.name }] : [];
+    });
+    if (old.length === 0) continue;
+    const { data: rows, error } = await service
+      .from('noesis_lineage_reports')
+      .select('id')
+      .in(
+        'id',
+        old.map((o) => o.id),
+      );
+    if (error || !rows) continue;
+    const known = new Set(rows.map((r) => r.id));
+    const orphans = old.filter((o) => !known.has(o.id));
+    if (orphans.length === 0) continue;
+    const removed = await store.remove(orphans.map((o) => `reports/${folder.name}/${o.name}`));
+    if (!removed.error) removedTotal += orphans.length;
+  }
+  return removedTotal;
+}
+
+/**
+ * Daily: pending reports > 24h (object first, then row), orphan objects, report events > 7d,
+ * device codes expired > 1d.
+ */
 export async function runCleanup(now = Date.now()): Promise<CleanupCounts> {
   const service = createServiceSupabase();
-  const dayAgo = new Date(now - 24 * 60 * 60 * 1000).toISOString();
+  const dayAgo = new Date(now - DAY).toISOString();
 
   let pendingReports = 0;
   const { data: stale } = await service
@@ -47,6 +98,25 @@ export async function runCleanup(now = Date.now()): Promise<CleanupCounts> {
     }
   }
 
+  const orphanObjects = await sweepOrphans(service, now);
+
+  let events = 0;
+  const { data: oldEvents } = await service
+    .from('noesis_lineage_report_events')
+    .select('id')
+    .lt('created_at', new Date(now - 7 * DAY).toISOString())
+    .limit(1000);
+  if (oldEvents && oldEvents.length > 0) {
+    const { error } = await service
+      .from('noesis_lineage_report_events')
+      .delete()
+      .in(
+        'id',
+        oldEvents.map((e) => e.id),
+      );
+    if (!error) events = oldEvents.length;
+  }
+
   let deviceCodes = 0;
   const { data: codes } = await service
     .from('noesis_cli_device_codes')
@@ -64,5 +134,5 @@ export async function runCleanup(now = Date.now()): Promise<CleanupCounts> {
     if (!error) deviceCodes = codes.length;
   }
 
-  return { pendingReports, deviceCodes };
+  return { pendingReports, orphanObjects, events, deviceCodes };
 }

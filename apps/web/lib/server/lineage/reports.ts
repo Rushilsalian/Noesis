@@ -4,19 +4,19 @@ import type { Database } from '@noesis/db/types';
 import {
   CreateReportResponse,
   GetReportResponse,
+  type ListReportsResponse,
   LineageGraph,
   REPORT_MAX_BYTES,
   ReportSummary,
   type CreateReportRequest,
+  type PatchReportRequest,
   type ReportVisibility,
 } from '@noesis/shared';
 import { generateSlug, sha256Hex } from './generators';
 import { failResult, okResult, type Result } from './result';
-import type { PatchReportRequest } from './schemas';
 
 export const BUCKET = 'noesis-lineage';
 export const MAX_REPORTS_PER_USER = 50;
-export const MAX_CREATES_PER_HOUR = 10;
 export const SIGNED_DOWNLOAD_SECONDS = 300;
 /** Supabase signed upload URLs are valid for 2 hours. */
 const UPLOAD_TTL_MS = 2 * 60 * 60 * 1000;
@@ -58,50 +58,36 @@ export async function createReport(
 ): Promise<Result<CreateReportResponse>> {
   const service = createServiceSupabase();
 
-  const total = await service
-    .from('noesis_lineage_reports')
-    .select('id', { count: 'exact', head: true })
-    .eq('owner_id', userId);
-  if (total.error) return internal();
-  if ((total.count ?? 0) >= MAX_REPORTS_PER_USER) {
-    return failResult(403, 'report_limit', 'Report limit reached. Delete a report to share another.');
-  }
-
-  const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-  const recent = await service
-    .from('noesis_lineage_reports')
-    .select('id', { count: 'exact', head: true })
-    .eq('owner_id', userId)
-    .gte('created_at', since);
-  if (recent.error) return internal();
-  if ((recent.count ?? 0) >= MAX_CREATES_PER_HOUR) {
-    return failResult(429, 'rate_limited', 'Too many reports created. Try again later.');
-  }
-
+  // Caps (50 reports, 10 creates/hour from an append-only event log) are enforced atomically
+  // inside the database function; this is the only write path for new reports.
   let id = '';
   let slug = '';
-  let path = '';
-  let inserted = false;
-  for (let attempt = 0; attempt < 3 && !inserted; attempt++) {
+  let reserved = false;
+  for (let attempt = 0; attempt < 3 && !reserved; attempt++) {
     id = randomUUID();
     slug = generateSlug();
-    path = reportStoragePath(userId, id);
-    const { error } = await service.from('noesis_lineage_reports').insert({
-      id,
-      owner_id: userId,
-      title: input.title,
-      visibility: input.visibility,
-      share_slug: slug,
-      storage_path: path,
-      object_count: input.objectCount,
-      size_bytes: input.sizeBytes,
-      sha256: input.sha256,
-      schema_version: input.schemaVersion,
+    const { error } = await service.rpc('noesis_lineage_reserve_report', {
+      p_owner: userId,
+      p_id: id,
+      p_slug: slug,
+      p_title: input.title,
+      p_visibility: input.visibility,
+      p_size: input.sizeBytes,
+      p_sha256: input.sha256,
+      p_object_count: input.objectCount,
     });
-    if (!error) inserted = true;
-    else if (error.code !== '23505') return internal();
+    if (!error) {
+      reserved = true;
+    } else if (error.code === 'NL001') {
+      return failResult(429, 'report_limit', 'Report limit reached. Delete a report to share another.');
+    } else if (error.code === 'NL002') {
+      return failResult(429, 'rate_limited', 'Too many reports created. Try again later.');
+    } else if (error.code !== '23505') {
+      return internal();
+    }
   }
-  if (!inserted) return internal();
+  if (!reserved) return internal();
+  const path = reportStoragePath(userId, id);
 
   const signed = await service.storage.from(BUCKET).createSignedUploadUrl(path);
   if (signed.error || !signed.data) {
@@ -177,14 +163,20 @@ export async function completeReport(
     await discard(service, row);
     return failResult(400, 'invalid_graph', 'Uploaded file is not valid JSON.');
   }
-  if (!LineageGraph.safeParse(graph).success) {
+  const validated = LineageGraph.safeParse(graph);
+  if (!validated.success) {
     await discard(service, row);
     return failResult(400, 'invalid_graph', 'Uploaded file is not a valid lineage graph.');
   }
 
   const { data: updated, error: updateError } = await service
     .from('noesis_lineage_reports')
-    .update({ status: 'ready' })
+    .update({
+      status: 'ready',
+      // Derived from the verified file, never from client-supplied metadata.
+      object_count: validated.data.nodes.length,
+      schema_version: validated.data.schemaVersion,
+    })
     .eq('id', id)
     .eq('owner_id', userId)
     .select(SUMMARY_COLUMNS)
@@ -193,7 +185,7 @@ export async function completeReport(
   return okResult(rowToSummary(updated));
 }
 
-export async function listReports(userId: string): Promise<Result<{ reports: ReportSummary[] }>> {
+export async function listReports(userId: string): Promise<Result<ListReportsResponse>> {
   const service = createServiceSupabase();
   const { data, error } = await service
     .from('noesis_lineage_reports')

@@ -1,8 +1,8 @@
+import { DeviceTokenRequest } from '@noesis/shared';
 import { newRequestId } from '../../../../../../lib/server/http';
 import { exchangeDeviceCode } from '../../../../../../lib/server/lineage/devices';
 import { respond } from '../../../../../../lib/server/lineage/result';
 import { guarded, readJson } from '../../../../../../lib/server/lineage/route-helpers';
-import { DeviceTokenRequest } from '../../../../../../lib/server/lineage/schemas';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

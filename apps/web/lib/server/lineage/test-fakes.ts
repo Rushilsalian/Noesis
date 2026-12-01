@@ -23,6 +23,7 @@ interface Builder extends PromiseLike<{ data: unknown; error: Reply['error']; co
   gt(col: string, v: unknown): Builder;
   gte(col: string, v: unknown): Builder;
   lt(col: string, v: unknown): Builder;
+  lte(col: string, v: unknown): Builder;
   in(col: string, v: unknown): Builder;
   is(col: string, v: unknown): Builder;
   order(col: string, opts?: unknown): Builder;
@@ -38,7 +39,9 @@ export function makeFakeService(reply: (call: Call) => Reply) {
     createSignedUrl: vi.fn(),
     download: vi.fn(),
     remove: vi.fn(),
+    list: vi.fn(),
   };
+  const rpc = vi.fn();
 
   function builder(table: string): Builder {
     const call: Call = { table, op: 'select', filters: [] };
@@ -53,7 +56,7 @@ export function makeFakeService(reply: (call: Call) => Reply) {
     };
     const b: Builder = {
       select(columns) {
-        call.columns = columns;
+        if (columns !== undefined) call.columns = columns;
         return b;
       },
       insert(values) {
@@ -74,6 +77,7 @@ export function makeFakeService(reply: (call: Call) => Reply) {
       gt: filter('gt'),
       gte: filter('gte'),
       lt: filter('lt'),
+      lte: filter('lte'),
       in: filter('in'),
       is: filter('is'),
       order: () => b,
@@ -86,7 +90,8 @@ export function makeFakeService(reply: (call: Call) => Reply) {
   }
 
   return {
-    client: { from: builder, storage: { from: () => storage } },
+    client: { from: builder, rpc, storage: { from: () => storage } },
+    rpc,
     calls,
     storage,
     ops: (table: string, op: Call['op']) => calls.filter((c) => c.table === table && c.op === op),

@@ -1,9 +1,9 @@
+import { DeviceApproveRequest } from '@noesis/shared';
 import { newRequestId } from '../../../../../../lib/server/http';
 import { resolveCaller } from '../../../../../../lib/server/lineage/auth';
 import { approveDeviceCode } from '../../../../../../lib/server/lineage/devices';
 import { respond } from '../../../../../../lib/server/lineage/result';
 import { guarded, readJson } from '../../../../../../lib/server/lineage/route-helpers';
-import { DeviceApproveRequest } from '../../../../../../lib/server/lineage/schemas';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
