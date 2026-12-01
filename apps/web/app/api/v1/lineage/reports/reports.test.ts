@@ -1,0 +1,306 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  CLI_TOKEN,
+  REPORT_ID,
+  USER,
+  makeFakeService,
+  type Call,
+  type Reply,
+} from '../../../../../lib/server/lineage/test-fakes';
+import { sha256Hex } from '../../../../../lib/server/lineage/generators';
+
+const h = vi.hoisted(() => ({ service: null as unknown, getUser: vi.fn() }));
+vi.mock('@noesis/db/service', () => ({ createServiceSupabase: () => h.service }));
+vi.mock('@noesis/db/server', () => ({
+  createServerSupabase: async () => ({ auth: { getUser: h.getUser } }),
+}));
+
+import { GET, POST } from './route';
+import { DELETE, PATCH } from './[id]/route';
+
+const valid = {
+  title: 'Legacy DB',
+  visibility: 'unlisted',
+  sizeBytes: 1234,
+  sha256: 'a'.repeat(64),
+  schemaVersion: 1,
+  objectCount: 42,
+};
+
+function post(body: unknown, headers: Record<string, string> = {}): Request {
+  return new Request('https://app.example.com/api/v1/lineage/reports', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+  });
+}
+
+let replies: (c: Call) => Reply;
+let fake: ReturnType<typeof makeFakeService>;
+
+function setup() {
+  fake = makeFakeService((c) => replies(c));
+  h.service = fake.client;
+  fake.storage.createSignedUploadUrl.mockResolvedValue({
+    data: { signedUrl: 'https://x.supabase.co/storage/v1/object/upload/sign/noesis-lineage/p?token=t', token: 't', path: 'p' },
+    error: null,
+  });
+  fake.storage.remove.mockResolvedValue({ data: [], error: null });
+}
+
+const futureIso = () => new Date(Date.now() + 86_400_000).toISOString();
+const tokenRow = (over: Record<string, unknown> = {}) => ({
+  id: 'tok-1',
+  user_id: USER,
+  scopes: ['lineage:share'],
+  expires_at: futureIso(),
+  revoked_at: null,
+  ...over,
+});
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  h.getUser.mockResolvedValue({ data: { user: { id: USER } }, error: null });
+  replies = (c) => {
+    if (c.table === 'noesis_lineage_reports' && c.op === 'select') return { count: 0 };
+    return {};
+  };
+  setup();
+});
+
+describe('POST /api/v1/lineage/reports', () => {
+  it('403 on cross origin before any auth or DB work', async () => {
+    const res = await POST(post(valid, { origin: 'https://evil.com' }));
+    expect(res.status).toBe(403);
+    expect(h.getUser).not.toHaveBeenCalled();
+    expect(fake.calls).toHaveLength(0);
+  });
+
+  it('401 unauthenticated before body validation or DB work', async () => {
+    h.getUser.mockResolvedValue({ data: { user: null }, error: { message: 'x' } });
+    const res = await POST(post({ nonsense: true }));
+    expect(res.status).toBe(401);
+    expect((await res.json()).error.code).toBe('unauthenticated');
+    expect(fake.calls).toHaveLength(0);
+  });
+
+  it('400 on invalid body after auth', async () => {
+    const res = await POST(post({ ...valid, sizeBytes: 99_999_999 }));
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error.code).toBe('validation_failed');
+    expect(fake.calls).toHaveLength(0);
+  });
+
+  it('201 creates a pending row with server-generated id, slug and path', async () => {
+    const res = await POST(post(valid));
+    expect(res.status).toBe(201);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    const body = await res.json();
+    expect(body.slug).toMatch(/^[A-Za-z0-9]{22}$/);
+    expect(body.uploadToken).toBe('t');
+    const [insert] = fake.ops('noesis_lineage_reports', 'insert');
+    const row = insert?.values as Record<string, unknown>;
+    expect(row.owner_id).toBe(USER);
+    expect(row.storage_path).toBe(`reports/${USER}/${row.id as string}.json`);
+    expect(row.share_slug).toBe(body.slug);
+    expect(row).not.toHaveProperty('status');
+    expect(fake.storage.createSignedUploadUrl).toHaveBeenCalledWith(row.storage_path);
+  });
+
+  it('403 report_limit at 50 reports', async () => {
+    replies = (c) => (c.op === 'select' ? { count: 50 } : {});
+    const res = await POST(post(valid));
+    expect(res.status).toBe(403);
+    expect((await res.json()).error.code).toBe('report_limit');
+    expect(fake.ops('noesis_lineage_reports', 'insert')).toHaveLength(0);
+  });
+
+  it('429 rate_limited at 10 creates in the last hour', async () => {
+    // total count 10 (<50) passes; hourly count 10 trips the limiter
+    replies = (c) => (c.op === 'select' ? { count: 10 } : {});
+    const res = await POST(post(valid));
+    expect(res.status).toBe(429);
+    expect((await res.json()).error.code).toBe('rate_limited');
+    expect(fake.ops('noesis_lineage_reports', 'insert')).toHaveLength(0);
+  });
+
+  it('retries on slug collision (23505) then succeeds', async () => {
+    let inserts = 0;
+    replies = (c) => {
+      if (c.op === 'insert') return inserts++ === 0 ? { error: { code: '23505' } } : {};
+      return { count: 0 };
+    };
+    const res = await POST(post(valid));
+    expect(res.status).toBe(201);
+    expect(fake.ops('noesis_lineage_reports', 'insert')).toHaveLength(2);
+  });
+
+  it('rolls back the row if the signed upload URL fails', async () => {
+    fake.storage.createSignedUploadUrl.mockResolvedValue({ data: null, error: { message: 'nope' } });
+    const res = await POST(post(valid));
+    expect(res.status).toBe(500);
+    expect(fake.ops('noesis_lineage_reports', 'delete')).toHaveLength(1);
+  });
+
+  it('accepts a CLI bearer token, uses its user and skips the Origin check', async () => {
+    replies = (c) => {
+      if (c.table === 'noesis_cli_tokens' && c.op === 'select') return { data: tokenRow() };
+      if (c.op === 'select') return { count: 0 };
+      return {};
+    };
+    const res = await POST(post(valid, { authorization: `Bearer ${CLI_TOKEN}`, origin: 'https://evil.com' }));
+    expect(res.status).toBe(201);
+    expect(h.getUser).not.toHaveBeenCalled();
+    const lookup = fake.calls.find((c) => c.table === 'noesis_cli_tokens' && c.op === 'select');
+    expect(lookup?.filters).toContainEqual(['eq:token_hash', sha256Hex(CLI_TOKEN)]);
+    const touched = fake.ops('noesis_cli_tokens', 'update');
+    expect(touched).toHaveLength(1);
+    expect(touched[0]?.values).toHaveProperty('last_used_at');
+    const [insert] = fake.ops('noesis_lineage_reports', 'insert');
+    expect((insert?.values as { owner_id: string }).owner_id).toBe(USER);
+  });
+
+  it.each([
+    ['expired', { expires_at: new Date(Date.now() - 1000).toISOString() }],
+    ['revoked', { revoked_at: new Date().toISOString() }],
+    ['wrong scope', { scopes: [] }],
+  ])('401 on %s CLI token and never touches reports', async (_n, over) => {
+    replies = (c) =>
+      c.table === 'noesis_cli_tokens' && c.op === 'select' ? { data: tokenRow(over) } : {};
+    const res = await POST(post(valid, { authorization: `Bearer ${CLI_TOKEN}` }));
+    expect(res.status).toBe(401);
+    expect(fake.calls.every((c) => c.table === 'noesis_cli_tokens')).toBe(true);
+    expect(fake.ops('noesis_cli_tokens', 'update')).toHaveLength(0);
+  });
+
+  it('401 on unknown token and on malformed bearer (no cookie fallback)', async () => {
+    replies = () => ({ data: null });
+    expect((await POST(post(valid, { authorization: `Bearer ${CLI_TOKEN}` }))).status).toBe(401);
+    expect((await POST(post(valid, { authorization: 'Bearer abc' }))).status).toBe(401);
+    expect(h.getUser).not.toHaveBeenCalled();
+  });
+});
+
+describe('GET /api/v1/lineage/reports', () => {
+  it('401 without auth', async () => {
+    h.getUser.mockResolvedValue({ data: { user: null }, error: null });
+    const res = await GET(new Request('https://app.example.com/api/v1/lineage/reports'));
+    expect(res.status).toBe(401);
+  });
+
+  it('lists only own reports with explicit columns', async () => {
+    replies = () => ({
+      data: [
+        {
+          id: REPORT_ID,
+          title: 'T',
+          visibility: 'private',
+          share_slug: 'aB3dE5gH7jK9mN1pQ3sT5u',
+          object_count: 3,
+          schema_version: 1,
+          created_at: '2026-12-01T00:00:00+00:00',
+        },
+      ],
+    });
+    const res = await GET(new Request('https://app.example.com/api/v1/lineage/reports'));
+    expect(res.status).toBe(200);
+    expect((await res.json()).reports).toHaveLength(1);
+    const q = fake.calls[0];
+    expect(q?.columns).not.toBe('*');
+    expect(q?.columns).not.toContain('storage_path');
+    expect(q?.filters).toContainEqual(['eq:owner_id', USER]);
+  });
+});
+
+describe('PATCH / DELETE /api/v1/lineage/reports/:id', () => {
+  const ctx = { params: Promise.resolve({ id: REPORT_ID }) };
+  const patch = (body: unknown, headers: Record<string, string> = {}) =>
+    PATCH(
+      new Request(`https://app.example.com/api/v1/lineage/reports/${REPORT_ID}`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json', ...headers },
+        body: JSON.stringify(body),
+      }),
+      ctx,
+    );
+  const del = () =>
+    DELETE(
+      new Request(`https://app.example.com/api/v1/lineage/reports/${REPORT_ID}`, { method: 'DELETE' }),
+      ctx,
+    );
+  const ownerRow = {
+    id: REPORT_ID,
+    title: 'T',
+    visibility: 'private',
+    share_slug: 'aB3dE5gH7jK9mN1pQ3sT5u',
+    object_count: 3,
+    schema_version: 1,
+    created_at: '2026-12-01T00:00:00+00:00',
+    owner_id: USER,
+    storage_path: `reports/${USER}/${REPORT_ID}.json`,
+    status: 'ready',
+    size_bytes: 10,
+    sha256: 'a'.repeat(64),
+  };
+
+  it('404 (not 403) when the report is not owned by the caller', async () => {
+    replies = () => ({ data: null });
+    expect((await patch({ title: 'x' })).status).toBe(404);
+    expect((await del()).status).toBe(404);
+    const lookups = fake.calls.filter((c) => c.op === 'select');
+    for (const l of lookups) expect(l.filters).toContainEqual(['eq:owner_id', USER]);
+    expect(fake.ops('noesis_lineage_reports', 'delete')).toHaveLength(0);
+    expect(fake.storage.remove).not.toHaveBeenCalled();
+  });
+
+  it('400 on empty patch and on a non-uuid id; 403 on cross origin', async () => {
+    replies = () => ({ data: ownerRow });
+    expect((await patch({})).status).toBe(400);
+    const bad = await PATCH(
+      new Request('https://app.example.com/x', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: '{"title":"a"}',
+      }),
+      { params: Promise.resolve({ id: 'nope' }) },
+    );
+    expect(bad.status).toBe(400);
+    expect((await patch({ title: 'a' }, { origin: 'https://evil.com' })).status).toBe(403);
+  });
+
+  it('patch updates only title/visibility scoped to the owner', async () => {
+    replies = () => ({ data: ownerRow });
+    const res = await patch({ visibility: 'public' });
+    expect(res.status).toBe(200);
+    const [upd] = fake.ops('noesis_lineage_reports', 'update');
+    expect(upd?.values).toEqual({ visibility: 'public' });
+    expect(upd?.filters).toContainEqual(['eq:owner_id', USER]);
+  });
+
+  it('delete removes the object, then the row', async () => {
+    replies = () => ({ data: ownerRow });
+    const order: string[] = [];
+    fake.storage.remove.mockImplementation(async () => {
+      order.push('object');
+      return { data: [], error: null };
+    });
+    const base = replies;
+    replies = (c) => {
+      if (c.op === 'delete') order.push('row');
+      return base(c);
+    };
+    const res = await del();
+    expect(res.status).toBe(200);
+    expect(order).toEqual(['object', 'row']);
+    expect(fake.storage.remove).toHaveBeenCalledWith([ownerRow.storage_path]);
+  });
+
+  it('keeps the row when object removal fails', async () => {
+    replies = () => ({ data: ownerRow });
+    fake.storage.remove.mockResolvedValue({ data: null, error: { message: 'x' } });
+    expect((await del()).status).toBe(500);
+    expect(fake.ops('noesis_lineage_reports', 'delete')).toHaveLength(0);
+  });
+});
