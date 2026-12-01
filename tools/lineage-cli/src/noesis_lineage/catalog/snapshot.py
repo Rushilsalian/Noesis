@@ -1,0 +1,171 @@
+"""Offline catalog snapshots (JSON) and the ``--dump-catalog`` writer.
+
+``SnapshotCatalogSource`` merges one or more snapshot files and, optionally, T-SQL scripts whose
+``CREATE`` views/procedures/functions become module rows (so ``legacy.sql`` stays the single
+source of truth for its modules).
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+from noesis_lineage.catalog.source import (
+    CatalogData,
+    CatalogError,
+    ColumnRow,
+    DependencyRow,
+    ForeignKeyRow,
+    ModuleRow,
+    ObjectRow,
+    RowCountRow,
+    SynonymRow,
+    TooManyObjectsError,
+)
+from noesis_lineage.parse.splitter import extract_script_modules
+
+SNAPSHOT_FORMAT = 1
+SNAPSHOT_FILE_NAME = "catalog.json"
+
+
+def snapshot_to_dict(data: CatalogData) -> dict[str, Any]:
+    return {
+        "formatVersion": SNAPSHOT_FORMAT,
+        "serverVersion": data.server_version,
+        "databaseName": data.database_name,
+        "objects": [
+            {"schema": o.schema, "name": o.name, "type": o.type_code} for o in data.objects
+        ],
+        "columns": [
+            {
+                "schema": c.schema,
+                "table": c.table,
+                "name": c.name,
+                "dataType": c.data_type,
+                "nullable": c.nullable,
+            }
+            for c in data.columns
+        ],
+        "modules": [
+            {"schema": m.schema, "name": m.name, "definition": m.definition} for m in data.modules
+        ],
+        "dependencies": [
+            {
+                "referencingSchema": d.referencing_schema,
+                "referencingName": d.referencing_name,
+                "referencedServer": d.referenced_server,
+                "referencedDatabase": d.referenced_database,
+                "referencedSchema": d.referenced_schema,
+                "referencedName": d.referenced_name,
+            }
+            for d in data.dependencies
+        ],
+        "foreignKeys": [
+            {
+                "name": f.name,
+                "parentSchema": f.parent_schema,
+                "parentTable": f.parent_table,
+                "refSchema": f.ref_schema,
+                "refTable": f.ref_table,
+                "columns": list(f.columns),
+            }
+            for f in data.foreign_keys
+        ],
+        "synonyms": [
+            {"schema": s.schema, "name": s.name, "baseObjectName": s.base_object_name}
+            for s in data.synonyms
+        ],
+        "rowCounts": [
+            {"schema": r.schema, "name": r.name, "rows": r.rows} for r in data.row_counts
+        ],
+    }
+
+
+def write_snapshot(data: CatalogData, directory: Path) -> Path:
+    """Write ``catalog.json`` into ``directory`` (local only; it contains module definitions)."""
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / SNAPSHOT_FILE_NAME
+    text = json.dumps(snapshot_to_dict(data), indent=2, ensure_ascii=False)
+    path.write_bytes((text + "\n").encode("utf-8"))
+    return path
+
+
+def _merge_dict(data: CatalogData, raw: dict[str, Any]) -> None:
+    try:
+        data.objects += [
+            ObjectRow(o["schema"], o["name"], o["type"]) for o in raw.get("objects", [])
+        ]
+        data.columns += [
+            ColumnRow(c["schema"], c["table"], c["name"], c["dataType"], bool(c["nullable"]))
+            for c in raw.get("columns", [])
+        ]
+        data.modules += [
+            ModuleRow(m["schema"], m["name"], m.get("definition")) for m in raw.get("modules", [])
+        ]
+        data.dependencies += [
+            DependencyRow(
+                d["referencingSchema"],
+                d["referencingName"],
+                d.get("referencedServer"),
+                d.get("referencedDatabase"),
+                d.get("referencedSchema"),
+                d["referencedName"],
+            )
+            for d in raw.get("dependencies", [])
+        ]
+        data.foreign_keys += [
+            ForeignKeyRow(
+                f["name"],
+                f["parentSchema"],
+                f["parentTable"],
+                f["refSchema"],
+                f["refTable"],
+                tuple(f["columns"]),
+            )
+            for f in raw.get("foreignKeys", [])
+        ]
+        data.synonyms += [
+            SynonymRow(s["schema"], s["name"], s["baseObjectName"]) for s in raw.get("synonyms", [])
+        ]
+        data.row_counts += [
+            RowCountRow(r["schema"], r["name"], int(r["rows"])) for r in raw.get("rowCounts", [])
+        ]
+    except KeyError as exc:
+        raise CatalogError(f"Malformed snapshot: missing key {exc}") from None
+
+
+class SnapshotCatalogSource:
+    def __init__(self, snapshots: Sequence[Path], scripts: Sequence[Path] = ()) -> None:
+        self._snapshots = list(snapshots)
+        self._scripts = list(scripts)
+
+    def read(self, *, schemas: Sequence[str], row_counts: bool, max_objects: int) -> CatalogData:
+        data = CatalogData(server_version="", database_name="")
+        for i, path in enumerate(self._snapshots):
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            if raw.get("formatVersion", SNAPSHOT_FORMAT) != SNAPSHOT_FORMAT:
+                raise CatalogError(f"Unsupported snapshot format in {path.name}")
+            if i == 0:
+                data.server_version = str(raw.get("serverVersion", ""))
+                data.database_name = str(raw.get("databaseName", ""))
+            _merge_dict(data, raw)
+        for script in self._scripts:
+            for mod in extract_script_modules(script.read_text(encoding="utf-8")):
+                data.objects.append(ObjectRow(mod.schema, mod.name, mod.type_code))
+                data.modules.append(ModuleRow(mod.schema, mod.name, mod.definition))
+        if len(data.objects) > max_objects:
+            raise TooManyObjectsError(
+                f"The snapshot has {len(data.objects)} objects, more than --max-objects "
+                f"({max_objects})."
+            )
+        wanted = {s.lower() for s in schemas}
+        if wanted:
+            data.modules = [m for m in data.modules if m.schema.lower() in wanted]
+            data.dependencies = [
+                d for d in data.dependencies if d.referencing_schema.lower() in wanted
+            ]
+        if not row_counts:
+            data.row_counts = []
+        return data

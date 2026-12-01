@@ -1,0 +1,256 @@
+"""Assemble the lineage graph (schema v1) from catalog rows and module analyses."""
+
+from __future__ import annotations
+
+import hashlib
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any
+
+from noesis_lineage import __version__
+from noesis_lineage.catalog.source import CatalogData, DependencyRow
+from noesis_lineage.parse.module import (
+    Issue,
+    ModuleAnalysis,
+    analyze_module,
+    apply_dependency_fallback,
+)
+from noesis_lineage.parse.resolve import NodeInfo, Resolver, node_id
+
+MODULE_TYPES = frozenset({"view", "procedure", "function"})
+SCHEMA_VERSION = 1
+
+
+@dataclass(frozen=True, slots=True)
+class GraphOptions:
+    schemas: Sequence[str] = ()
+    include_sql: bool = False
+    include_names: bool = False
+    row_counts: bool = False
+    server_name: str | None = None
+
+
+@dataclass(slots=True)
+class GraphResult:
+    graph: dict[str, Any]
+    warnings: list[str] = field(default_factory=list)
+
+
+def _sha256(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _issue_dict(issue: Issue) -> dict[str, Any]:
+    out: dict[str, Any] = {"code": issue.code, "message": issue.message}
+    if issue.line is not None:
+        out["line"] = issue.line
+    return out
+
+
+def dependency_target(resolver: Resolver, dep: DependencyRow, database_name: str) -> str | None:
+    schema = dep.referenced_schema or "dbo"
+    db = dep.referenced_database
+    if dep.referenced_server:
+        if not db:
+            return None
+        parts = [dep.referenced_server, db, schema, dep.referenced_name]
+    elif db and db.lower() != database_name.lower():
+        parts = [db, schema, dep.referenced_name]
+    else:
+        parts = [schema, dep.referenced_name]
+    node = resolver.resolve(parts)
+    return node.id if node is not None else None
+
+
+def build_graph(
+    data: CatalogData, options: GraphOptions, *, now: datetime | None = None
+) -> GraphResult:
+    warnings: list[str] = []
+    resolver = Resolver(data.objects, data.synonyms, data.database_name)
+    selected = {s.lower() for s in options.schemas}
+
+    columns: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for c in data.columns:
+        columns.setdefault((c.schema.lower(), c.table.lower()), []).append(
+            {"name": c.name, "dataType": c.data_type, "nullable": c.nullable}
+        )
+    row_counts = {(r.schema.lower(), r.name.lower()): r.rows for r in data.row_counts}
+    modules = {(m.schema.lower(), m.name.lower()): m for m in data.modules}
+
+    deps_by_module: dict[tuple[str, str], list[DependencyRow]] = {}
+    for d in data.dependencies:
+        deps_by_module.setdefault(
+            (d.referencing_schema.lower(), d.referencing_name.lower()), []
+        ).append(d)
+
+    # Analyse modules first: resolution may add external / synthesised nodes.
+    analyses: dict[str, ModuleAnalysis] = {}
+    sql_by_id: dict[str, str] = {}
+    for key in sorted(modules):
+        row = modules[key]
+        info = resolver.lookup(row.schema, row.name)
+        if info is None or info.type not in MODULE_TYPES:
+            continue
+        if info.id in analyses:
+            warnings.append(f"duplicate module id {info.id} skipped")
+            continue
+        analysis = analyze_module(row, info.id, resolver)
+        dep_ids = [
+            t
+            for d in deps_by_module.get(key, [])
+            if (t := dependency_target(resolver, d, data.database_name)) is not None
+        ]
+        apply_dependency_fallback(analysis, dep_ids)
+        analyses[info.id] = analysis
+        if options.include_sql and row.definition is not None:
+            sql_by_id[info.id] = row.definition
+
+    # Edges.
+    edges: dict[str, dict[str, Any]] = {}
+    edge_cols: dict[str, set[str]] = {}
+
+    def add_edge(kind: str, src: str, dst: str, source: str, cols: set[str] | None = None) -> None:
+        eid = f"{kind}:{src}->{dst}"
+        if eid not in edges:
+            edges[eid] = {"id": eid, "from": src, "to": dst, "kind": kind, "source": source}
+            edge_cols[eid] = set()
+        if cols:
+            edge_cols[eid].update(cols)
+
+    for mid, a in analyses.items():
+        for t, cols in a.reads.items():
+            add_edge("reads", t, mid, "parsed", cols)
+        for t, cols in a.writes.items():
+            add_edge("writes", mid, t, "parsed", cols)
+        for t in a.calls:
+            add_edge("calls", mid, t, "parsed")
+        for t in a.references:
+            add_edge("references", mid, t, "dependency")
+    fk_edges: list[tuple[str, str, str, set[str]]] = []
+    for fk in data.foreign_keys:
+        child = resolver.lookup(fk.parent_schema, fk.parent_table)
+        parent = resolver.lookup(fk.ref_schema, fk.ref_table)
+        if child is not None and parent is not None:
+            fk_edges.append(("fk", child.id, parent.id, set(fk.columns)))
+
+    # Nodes.
+    candidates: dict[str, NodeInfo] = {}
+    for info in resolver.local_nodes():
+        if info.id in candidates:
+            warnings.append(f"duplicate object id {info.id} skipped")
+            continue
+        candidates[info.id] = info
+    for nid, info in resolver.extra_nodes.items():
+        candidates.setdefault(nid, info)
+
+    keep: set[str] = set(candidates)
+    if selected:
+        keep = {nid for nid, i in candidates.items() if i.schema.lower() in selected}
+        for e in edges.values():
+            keep.add(e["from"])
+            keep.add(e["to"])
+    for kind, src, dst, cols in fk_edges:
+        if src in keep and dst in keep:
+            add_edge(kind, src, dst, "catalog", cols)
+
+    nodes: list[dict[str, Any]] = []
+    for nid in sorted(keep):
+        info = candidates.get(nid)
+        if info is None:
+            continue
+        node: dict[str, Any] = {
+            "id": nid,
+            "type": info.type,
+            "schema": info.schema,
+            "name": info.name,
+        }
+        lk = (info.schema.lower(), info.name.lower())
+        if info.type in {"table", "view"} and lk in columns and info.id in candidates:
+            node["columns"] = columns[lk]
+        if info.type == "table" and options.row_counts and lk in row_counts:
+            node["rowCount"] = row_counts[lk]
+        if info.type in MODULE_TYPES:
+            parsed = analyses.get(nid)
+            if parsed is None:
+                node["parseStatus"] = "partial"
+                node["parseIssues"] = [
+                    {
+                        "code": "unsupported_statement",
+                        "message": "Not parsed: the object is outside the --schema filter",
+                    }
+                ]
+            else:
+                node["parseStatus"] = parsed.status
+                if parsed.issues:
+                    node["parseIssues"] = [_issue_dict(i) for i in parsed.issues]
+            if nid in sql_by_id:
+                node["sql"] = sql_by_id[nid]
+        nodes.append(node)
+
+    present = {n["id"] for n in nodes}
+    edge_list: list[dict[str, Any]] = []
+    for eid in sorted(edges):
+        e = edges[eid]
+        if e["from"] not in present or e["to"] not in present:
+            continue
+        if edge_cols[eid]:
+            e = {**e, "columns": sorted(edge_cols[eid], key=str.lower)}
+            e = {k: e[k] for k in ("id", "from", "to", "kind", "columns", "source")}
+        edge_list.append(e)
+
+    rules: list[dict[str, Any]] = []
+    for mid in sorted(analyses):
+        if mid not in present:
+            continue
+        for r in analyses[mid].rules:
+            rules.append(
+                {
+                    "nodeId": mid,
+                    "kind": r.kind,
+                    "sql": r.sql,
+                    "tables": [t for t in r.tables if t in present],
+                    "columns": r.columns,
+                    "statementIndex": r.statement_index,
+                }
+            )
+
+    counts = {"tables": 0, "views": 0, "procedures": 0, "functions": 0}
+    plural = {
+        "table": "tables",
+        "view": "views",
+        "procedure": "procedures",
+        "function": "functions",
+    }
+    summary = {"ok": 0, "partial": 0, "failed": 0}
+    for n in nodes:
+        if n["type"] in plural:
+            counts[plural[n["type"]]] += 1
+        if "parseStatus" in n:
+            summary[n["parseStatus"]] += 1
+
+    stamp = (now or datetime.now(UTC)).astimezone(UTC).replace(microsecond=0)
+    meta: dict[str, Any] = {
+        "toolVersion": __version__,
+        "scannedAt": stamp.isoformat(),
+        "serverVersionHash": _sha256(data.server_version),
+        "databaseHash": _sha256(data.database_name.lower()),
+    }
+    if options.include_names:
+        if options.server_name:
+            meta["serverName"] = options.server_name
+        meta["databaseName"] = data.database_name
+    meta["objectCounts"] = counts
+    meta["parseSummary"] = summary
+
+    graph = {
+        "schemaVersion": SCHEMA_VERSION,
+        "meta": meta,
+        "nodes": nodes,
+        "edges": edge_list,
+        "rules": rules,
+    }
+    return GraphResult(graph, warnings)
+
+
+__all__ = ["GraphOptions", "GraphResult", "build_graph", "node_id"]

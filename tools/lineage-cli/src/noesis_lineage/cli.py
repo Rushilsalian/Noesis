@@ -1,0 +1,151 @@
+"""noesis-lineage command line. ``scan`` reads a catalog locally and writes ``lineage.json``.
+
+Nothing here talks to the network (the database connection happens inside the ODBC driver);
+``share`` and ``login`` live in a separate module that this one never imports.
+"""
+
+from __future__ import annotations
+
+import os
+from enum import StrEnum
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+from noesis_lineage import __version__
+from noesis_lineage.catalog.mssql import ConnectionSettings, MssqlCatalogSource
+from noesis_lineage.catalog.source import CatalogError, CatalogSource
+from noesis_lineage.graph import GraphOptions
+from noesis_lineage.scan import ScanSettings, run_scan, write_graph
+from noesis_lineage.validate import GraphValidationError
+
+app = typer.Typer(
+    name="noesis-lineage",
+    help="Map SQL Server tables, views and stored procedures. Runs locally; uploads nothing.",
+    no_args_is_help=True,
+    add_completion=False,
+)
+
+
+class AuthMode(StrEnum):
+    sql = "sql"
+    windows = "windows"
+    entra = "entra"
+
+
+def _version(value: bool) -> None:
+    if value:
+        typer.echo(f"noesis-lineage {__version__}")
+        raise typer.Exit()
+
+
+@app.callback()
+def main(
+    version: Annotated[
+        bool,
+        typer.Option("--version", callback=_version, is_eager=True, help="Show the version."),
+    ] = False,
+) -> None:
+    """Noesis Lineage."""
+
+
+def make_source(settings: ConnectionSettings) -> CatalogSource:
+    """Factory seam: tests replace this with a snapshot source."""
+    return MssqlCatalogSource(settings)
+
+
+@app.command()
+def scan(
+    server: Annotated[str, typer.Option("--server", help="SQL Server host[,port] or instance.")],
+    database: Annotated[str, typer.Option("--database", help="Database to scan.")],
+    auth: Annotated[AuthMode, typer.Option("--auth", help="sql, windows or entra.")] = AuthMode.sql,
+    user: Annotated[
+        str | None,
+        typer.Option("--user", envvar="NOESIS_MSSQL_USER", help="Login for sql/entra auth."),
+    ] = None,
+    schema: Annotated[
+        list[str] | None, typer.Option("--schema", help="Only parse this schema (repeatable).")
+    ] = None,
+    include_sql: Annotated[
+        bool, typer.Option("--include-sql", help="Store each module's SQL text in the output.")
+    ] = False,
+    include_names: Annotated[
+        bool, typer.Option("--include-names", help="Store the server and database names.")
+    ] = False,
+    row_counts: Annotated[bool, typer.Option("--row-counts", help="Add table row counts.")] = False,
+    timeout: Annotated[int, typer.Option("--timeout", min=1, help="Per-statement seconds.")] = 30,
+    max_objects: Annotated[
+        int, typer.Option("--max-objects", min=1, help="Abort above this many objects.")
+    ] = 50_000,
+    trust_server_certificate: Annotated[
+        bool,
+        typer.Option(
+            "--trust-server-certificate",
+            help="Accept a self-signed server certificate (local development servers).",
+        ),
+    ] = False,
+    dump_catalog: Annotated[
+        Path | None,
+        typer.Option("--dump-catalog", help="Also write the raw catalog snapshot to this folder."),
+    ] = None,
+    output: Annotated[Path, typer.Option("-o", "--output", help="Output file.")] = Path(
+        "lineage.json"
+    ),
+) -> None:
+    """Scan a SQL Server database (read-only) and write lineage.json."""
+    password: str | None = None
+    if auth is AuthMode.sql:
+        if not user:
+            typer.echo("error: --user (or NOESIS_MSSQL_USER) is required for --auth sql", err=True)
+            raise typer.Exit(2)
+        password = os.environ.get("NOESIS_MSSQL_PASSWORD")
+        if password is None:
+            password = typer.prompt("Password", hide_input=True)
+    settings = ConnectionSettings(
+        server=server,
+        database=database,
+        auth=auth.value,
+        user=user,
+        password=password,
+        timeout=timeout,
+        trust_server_certificate=trust_server_certificate,
+    )
+    scan_settings = ScanSettings(
+        graph=GraphOptions(
+            schemas=tuple(schema or ()),
+            include_sql=include_sql,
+            include_names=include_names,
+            row_counts=row_counts,
+            server_name=server,
+        ),
+        max_objects=max_objects,
+        dump_catalog=dump_catalog,
+    )
+    try:
+        result = run_scan(make_source(settings), scan_settings)
+    except CatalogError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(1) from None
+    except GraphValidationError as exc:
+        typer.echo("error: the generated graph failed validation; nothing was written:", err=True)
+        for line in exc.errors[:10]:
+            typer.echo(f"  {line}", err=True)
+        raise typer.Exit(2) from None
+
+    write_graph(result, output)
+    summary = result.graph["meta"]["parseSummary"]
+    counts = result.graph["meta"]["objectCounts"]
+    typer.echo(
+        f"Wrote {output}: {len(result.graph['nodes'])} nodes, {len(result.graph['edges'])} edges, "
+        f"{len(result.graph['rules'])} rules "
+        f"({counts['tables']} tables, {counts['views']} views, {counts['procedures']} procedures, "
+        f"{counts['functions']} functions). "
+        f"Parse: {summary['ok']} ok, {summary['partial']} partial, {summary['failed']} failed.",
+        err=True,
+    )
+    for warning in result.warnings:
+        typer.echo(f"warning: {warning}", err=True)
+    if dump_catalog is not None:
+        typer.echo(f"Wrote catalog snapshot to {dump_catalog} (contains module SQL).", err=True)
+    typer.echo("Nothing was uploaded.", err=True)

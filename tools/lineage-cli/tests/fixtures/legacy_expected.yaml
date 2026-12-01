@@ -1,0 +1,218 @@
+# Ground truth for legacy.sql (AdventureWorks2022 + schema [legacy]).
+#
+# Conventions the parser tests assert against:
+#  - Names are schema.object, as written in the SQL (case-insensitive compare).
+#  - reads/writes are tables or views. A pure DML target (UPDATE/DELETE/INSERT/
+#    MERGE target) is a write only, not a read.
+#  - #temp tables and @table variables are never lineage nodes or edges.
+#  - calls = EXEC of procedures AND invocation of functions (scalar or TVF).
+#    Selecting from a view is a read, not a call.
+#  - Views: reads are the objects in FROM/JOIN; views have no writes/calls.
+#  - Order of lists is not significant.
+#  - reads_optional = best-effort edges (e.g. inside dynamic SQL string
+#    literals). Tests must not require them, and must not fail if present.
+#  - status: ok | partial | failed. partial/failed carry a reason.
+#  - Tables listed under `tables` are catalog objects with no definition to parse.
+
+tables:
+  - legacy.stg_ord_x
+  - legacy.tbl_cust_agg
+  - legacy.tbl_prod_snap
+  - legacy.tbl_audit_log
+  # created at run time by legacy.usp_sel_into_snap (SELECT INTO); not in the
+  # catalog after legacy.sql alone, only appears as a write edge target:
+  # - legacy.tmp_ord_dump
+
+summary:
+  total_objects: 21
+  ok: 18
+  partial: 2
+  failed: 1
+  # Gate: ok / (total_objects - encrypted) >= 0.9, i.e. 18/20. The encrypted stub has no
+  # readable definition (sys.sql_modules.definition is NULL), so no parser could do better.
+  gate_threshold: 0.9
+  gate_denominator_excludes: [encrypted]
+
+objects:
+  - name: legacy.vw_cst_ttl
+    type: view
+    reads: [Sales.Customer, Sales.SalesOrderHeader, Person.Person]
+    writes: []
+    calls: []
+    status: ok
+    features: [3-way join, GROUP BY, HAVING, status=5, date filter]
+
+  - name: legacy.vw_cst_ttl_hi
+    type: view
+    reads: [legacy.vw_cst_ttl]
+    writes: []
+    calls: []
+    status: ok
+    features: [view on view, CASE with magic numbers]
+
+  - name: legacy.vw_prod_cat_x
+    type: view
+    reads: [Production.Product, Production.ProductSubcategory, Production.ProductCategory]
+    writes: []
+    calls: []
+    status: ok
+    features: [3-way join, ListPrice > 0, SellEndDate IS NULL, FinishedGoodsFlag = 1]
+
+  - name: legacy.vw_ord_union_x
+    type: view
+    reads: [Sales.SalesOrderHeader, Purchasing.PurchaseOrderHeader]
+    writes: []
+    calls: []
+    status: ok
+    features: [UNION ALL, cross-schema, Status IN (3,5), Status <> 1]
+
+  - name: legacy.fn_ord_net
+    type: scalar_function
+    reads: [Sales.SalesOrderDetail]
+    writes: []
+    calls: []
+    status: ok
+    features: [scalar UDF, variable assignment via SELECT, discount < 0.5]
+
+  - name: legacy.fn_sp_ord_tvf
+    type: table_function
+    reads: [Sales.SalesOrderHeader]
+    writes: []
+    calls: []
+    status: ok
+    features: [inline TVF, Status NOT IN (4,6)]
+
+  - name: legacy.usp_RptCustRev_v2_FINAL
+    type: procedure
+    reads: [Sales.SalesOrderHeader, Sales.SalesOrderDetail, Sales.Customer, Person.Person, Production.Product]
+    writes: []
+    calls: []
+    status: ok
+    features: [two CTEs, 5-way join, GROUP BY, HAVING, BETWEEN dates, Status IN (5), PersonType = 'IN']
+    notes: CTE names (ord, lines) must not appear as reads.
+
+  - name: legacy.sp_x_ord_upd
+    type: procedure
+    reads: [Sales.SalesOrderHeader]
+    writes: [legacy.stg_ord_x]
+    calls: []
+    status: ok
+    features: [UPDATE alias FROM JOIN, Status IN (1,2,3), 30-day window]
+    notes: UPDATE target is given via alias s, must resolve to legacy.stg_ord_x.
+
+  - name: legacy.usp_ld_stg_ord
+    type: procedure
+    reads: [Sales.SalesOrderHeader]
+    writes: [legacy.stg_ord_x, legacy.tbl_audit_log]
+    calls: []
+    status: ok
+    features: [DELETE, INSERT...SELECT, TRANSACTION, TRY/CATCH, THROW, Status IN (1,2,3,5), OnlineOrderFlag = 0]
+
+  - name: legacy.usp_mrg_cust_agg
+    type: procedure
+    reads: [Sales.SalesOrderHeader]
+    writes: [legacy.tbl_cust_agg]
+    calls: []
+    status: ok
+    features: [MERGE with derived-table source, MATCHED/NOT MATCHED BY TARGET/BY SOURCE, GROUP BY, CASE]
+
+  - name: legacy.usp_del_stale_stg
+    type: procedure
+    reads: [Sales.SalesOrderHeader, Sales.Customer]
+    writes: [legacy.stg_ord_x]
+    calls: []
+    status: ok
+    features: [DELETE alias FROM JOIN, NOT EXISTS subquery, Status = 6, date cutoff]
+
+  - name: legacy.usp_tmp_tbl_rpt
+    type: procedure
+    reads: [Sales.SalesOrderDetail, Production.Product]
+    writes: []
+    calls: []
+    status: ok
+    features: ["#temp table CREATE/INSERT/SELECT/DROP", GROUP BY]
+    notes: "#t_lines is not an edge."
+
+  - name: legacy.usp_tvar_emp
+    type: procedure
+    reads: [HumanResources.Employee, Person.Person, HumanResources.EmployeeDepartmentHistory, HumanResources.Department]
+    writes: []
+    calls: []
+    status: ok
+    features: [table variable, 4-way join, CurrentFlag = 1, HireDate filter]
+    notes: "@emp is not an edge."
+
+  - name: legacy.usp_sel_into_snap
+    type: procedure
+    reads: [Production.Product, Sales.SalesOrderHeader]
+    writes: [legacy.tbl_prod_snap, legacy.tmp_ord_dump]
+    calls: []
+    status: ok
+    features: ["SELECT INTO #temp", SELECT INTO real table, INSERT...SELECT from temp, DROP TABLE IF EXISTS]
+    notes: "#p is not an edge; legacy.tmp_ord_dump is a write target created at run time."
+
+  - name: legacy.usp_cust_agg_all
+    type: procedure
+    reads: []
+    writes: []
+    calls: [legacy.usp_ld_stg_ord, legacy.sp_x_ord_upd, legacy.usp_mrg_cust_agg]
+    status: ok
+    features: [nested EXEC, TRANSACTION, TRY/CATCH]
+
+  - name: legacy.sp_x_nightly_batch
+    type: procedure
+    reads: []
+    writes: []
+    calls: [legacy.usp_cust_agg_all, legacy.usp_del_stale_stg, legacy.usp_sel_into_snap, dbo.uspLogError]
+    status: ok
+    features: [EXECUTE keyword, cross-schema call into dbo, calls inside TRY and CATCH]
+
+  - name: legacy.usp_cur_emp_vac
+    type: procedure
+    reads: [HumanResources.Employee]
+    writes: [legacy.tbl_audit_log]
+    calls: []
+    status: ok
+    features: [cursor DECLARE/OPEN/FETCH/CLOSE/DEALLOCATE, WHILE, VacationHours > 80]
+
+  - name: legacy.usp_dyn_rpt_by_tbl
+    type: procedure
+    reads: [Sales.SalesTerritory]
+    writes: []
+    calls: []
+    status: partial
+    reason_contains: dynamic SQL
+    features: [EXEC (@sql) with concatenated string, QUOTENAME, whitelist check]
+    notes: Dynamic target table is unknowable. Static read of Sales.SalesTerritory must still be reported.
+
+  - name: legacy.usp_dyn_ord_srch
+    type: procedure
+    reads: [Person.Person]
+    reads_optional: [Sales.SalesOrderHeader, Sales.Customer]
+    writes: []
+    calls: []
+    status: partial
+    reason_contains: dynamic SQL
+    features: [sp_executesql with parameters, conditional string append]
+    notes: "sp_executesql must not be reported as a calls edge to a user object (system procedure)."
+
+  - name: legacy.usp_sp_comm_calc
+    type: procedure
+    reads: [Sales.SalesPerson, HumanResources.Employee, Person.Person, Sales.SalesTerritory]
+    writes: []
+    calls: [legacy.fn_sp_ord_tvf, legacy.fn_ord_net]
+    status: ok
+    features: [CROSS APPLY inline TVF, scalar UDF in aggregate, GROUP BY, HAVING 250000]
+    notes: The TVF alias o must not appear as a read.
+
+  - name: legacy.usp_enc_stub
+    type: procedure
+    reads: []
+    writes: []
+    calls: []
+    references: [Sales.Customer, Sales.SalesTerritory]
+    status: failed
+    issue_codes: [encrypted, dependency_fallback]
+    encrypted: true
+    features: [WITH ENCRYPTION, NULL definition, dependency fallback edges]
+    notes: Edges come only from sys.sql_expression_dependencies (kind references, source dependency).

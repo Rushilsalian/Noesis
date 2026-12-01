@@ -1,0 +1,625 @@
+{
+  "formatVersion": 1,
+  "objects": [
+    {
+      "schema": "legacy",
+      "name": "stg_ord_x",
+      "type": "U"
+    },
+    {
+      "schema": "legacy",
+      "name": "tbl_cust_agg",
+      "type": "U"
+    },
+    {
+      "schema": "legacy",
+      "name": "tbl_prod_snap",
+      "type": "U"
+    },
+    {
+      "schema": "legacy",
+      "name": "tbl_audit_log",
+      "type": "U"
+    }
+  ],
+  "columns": [
+    {
+      "schema": "legacy",
+      "table": "stg_ord_x",
+      "name": "OrdID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "legacy",
+      "table": "stg_ord_x",
+      "name": "CustID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "legacy",
+      "table": "stg_ord_x",
+      "name": "OrdDt",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "legacy",
+      "table": "stg_ord_x",
+      "name": "StatCd",
+      "dataType": "tinyint",
+      "nullable": false
+    },
+    {
+      "schema": "legacy",
+      "table": "stg_ord_x",
+      "name": "Amt",
+      "dataType": "money",
+      "nullable": true
+    },
+    {
+      "schema": "legacy",
+      "table": "stg_ord_x",
+      "name": "LoadDt",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "legacy",
+      "table": "tbl_cust_agg",
+      "name": "CustID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "legacy",
+      "table": "tbl_cust_agg",
+      "name": "OrdCnt",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "legacy",
+      "table": "tbl_cust_agg",
+      "name": "TotAmt",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "legacy",
+      "table": "tbl_cust_agg",
+      "name": "LastOrdDt",
+      "dataType": "datetime",
+      "nullable": true
+    },
+    {
+      "schema": "legacy",
+      "table": "tbl_cust_agg",
+      "name": "Tier",
+      "dataType": "char(1)",
+      "nullable": false
+    },
+    {
+      "schema": "legacy",
+      "table": "tbl_cust_agg",
+      "name": "UpdDt",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "legacy",
+      "table": "tbl_prod_snap",
+      "name": "ProdID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "legacy",
+      "table": "tbl_prod_snap",
+      "name": "ProdNm",
+      "dataType": "nvarchar(50)",
+      "nullable": false
+    },
+    {
+      "schema": "legacy",
+      "table": "tbl_prod_snap",
+      "name": "ListPr",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "legacy",
+      "table": "tbl_prod_snap",
+      "name": "SnapDt",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "legacy",
+      "table": "tbl_audit_log",
+      "name": "LogID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "legacy",
+      "table": "tbl_audit_log",
+      "name": "ProcNm",
+      "dataType": "nvarchar(128)",
+      "nullable": false
+    },
+    {
+      "schema": "legacy",
+      "table": "tbl_audit_log",
+      "name": "Msg",
+      "dataType": "nvarchar(400)",
+      "nullable": true
+    },
+    {
+      "schema": "legacy",
+      "table": "tbl_audit_log",
+      "name": "LogDt",
+      "dataType": "datetime",
+      "nullable": false
+    }
+  ],
+  "dependencies": [
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "vw_cst_ttl",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "Customer"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "vw_cst_ttl",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "SalesOrderHeader"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "vw_cst_ttl",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Person",
+      "referencedName": "Person"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "vw_cst_ttl_hi",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "legacy",
+      "referencedName": "vw_cst_ttl"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "vw_prod_cat_x",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Production",
+      "referencedName": "Product"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "vw_prod_cat_x",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Production",
+      "referencedName": "ProductSubcategory"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "vw_prod_cat_x",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Production",
+      "referencedName": "ProductCategory"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "vw_ord_union_x",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "SalesOrderHeader"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "vw_ord_union_x",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Purchasing",
+      "referencedName": "PurchaseOrderHeader"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "fn_ord_net",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "SalesOrderDetail"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "fn_sp_ord_tvf",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "SalesOrderHeader"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_RptCustRev_v2_FINAL",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "SalesOrderHeader"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_RptCustRev_v2_FINAL",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "SalesOrderDetail"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_RptCustRev_v2_FINAL",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "Customer"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_RptCustRev_v2_FINAL",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Person",
+      "referencedName": "Person"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_RptCustRev_v2_FINAL",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Production",
+      "referencedName": "Product"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "sp_x_ord_upd",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "SalesOrderHeader"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "sp_x_ord_upd",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "legacy",
+      "referencedName": "stg_ord_x"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_ld_stg_ord",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "SalesOrderHeader"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_ld_stg_ord",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "legacy",
+      "referencedName": "stg_ord_x"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_ld_stg_ord",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "legacy",
+      "referencedName": "tbl_audit_log"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_mrg_cust_agg",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "SalesOrderHeader"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_mrg_cust_agg",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "legacy",
+      "referencedName": "tbl_cust_agg"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_del_stale_stg",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "SalesOrderHeader"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_del_stale_stg",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "Customer"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_del_stale_stg",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "legacy",
+      "referencedName": "stg_ord_x"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_tmp_tbl_rpt",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "SalesOrderDetail"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_tmp_tbl_rpt",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Production",
+      "referencedName": "Product"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_tvar_emp",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "HumanResources",
+      "referencedName": "Employee"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_tvar_emp",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Person",
+      "referencedName": "Person"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_tvar_emp",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "HumanResources",
+      "referencedName": "EmployeeDepartmentHistory"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_tvar_emp",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "HumanResources",
+      "referencedName": "Department"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_sel_into_snap",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Production",
+      "referencedName": "Product"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_sel_into_snap",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "SalesOrderHeader"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_sel_into_snap",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "legacy",
+      "referencedName": "tbl_prod_snap"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_cust_agg_all",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "legacy",
+      "referencedName": "usp_ld_stg_ord"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_cust_agg_all",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "legacy",
+      "referencedName": "sp_x_ord_upd"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_cust_agg_all",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "legacy",
+      "referencedName": "usp_mrg_cust_agg"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "sp_x_nightly_batch",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "legacy",
+      "referencedName": "usp_cust_agg_all"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "sp_x_nightly_batch",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "legacy",
+      "referencedName": "usp_del_stale_stg"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "sp_x_nightly_batch",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "legacy",
+      "referencedName": "usp_sel_into_snap"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "sp_x_nightly_batch",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "dbo",
+      "referencedName": "uspLogError"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_cur_emp_vac",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "HumanResources",
+      "referencedName": "Employee"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_cur_emp_vac",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "legacy",
+      "referencedName": "tbl_audit_log"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_dyn_rpt_by_tbl",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "SalesTerritory"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_dyn_ord_srch",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Person",
+      "referencedName": "Person"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_sp_comm_calc",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "SalesPerson"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_sp_comm_calc",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "HumanResources",
+      "referencedName": "Employee"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_sp_comm_calc",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Person",
+      "referencedName": "Person"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_sp_comm_calc",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "SalesTerritory"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_sp_comm_calc",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "legacy",
+      "referencedName": "fn_sp_ord_tvf"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_sp_comm_calc",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "legacy",
+      "referencedName": "fn_ord_net"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_enc_stub",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "Customer"
+    },
+    {
+      "referencingSchema": "legacy",
+      "referencingName": "usp_enc_stub",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "Sales",
+      "referencedName": "SalesTerritory"
+    }
+  ],
+  "foreignKeys": [],
+  "synonyms": [],
+  "rowCounts": [
+    {
+      "schema": "legacy",
+      "name": "stg_ord_x",
+      "rows": 0
+    },
+    {
+      "schema": "legacy",
+      "name": "tbl_cust_agg",
+      "rows": 0
+    },
+    {
+      "schema": "legacy",
+      "name": "tbl_prod_snap",
+      "rows": 0
+    },
+    {
+      "schema": "legacy",
+      "name": "tbl_audit_log",
+      "rows": 0
+    }
+  ]
+}
