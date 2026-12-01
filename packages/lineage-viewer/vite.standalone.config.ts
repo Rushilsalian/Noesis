@@ -18,6 +18,9 @@ export default defineConfig({
     emptyOutDir: true,
     target: 'es2022',
     cssCodeSplit: false,
+    // No CSS minify: lightningcss converts colours to lab() with platform-dependent
+    // float rounding, which breaks the byte-for-byte viewer drift check in CI.
+    cssMinify: false,
     assetsInlineLimit: Number.MAX_SAFE_INTEGER,
     rollupOptions: { input: 'viewer.html' },
   },

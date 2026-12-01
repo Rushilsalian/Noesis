@@ -77,8 +77,2098 @@ Error generating stack: `+e.message+`
 
       `)}return o.write(`payload.value = newResult;`),o.write(`return payload;`),o.compile()},o,s=$_,c=!X1.jitless,l=c&&e1.value,u=t.catchall,d;e._zod.parse=(i,f)=>{d??=r.value;let p=i.value;return s(p)?c&&l&&f?.async===!1&&f.jitless!==!0?(o||=a(t.shape),i=o(i,f),u?Ey([],p,i,f,d,e,f?.abortEarly===!0):i):n(i,f):(i.issues.push({expected:`object`,code:`invalid_type`,input:p,inst:e}),i)}});function ky(e,t,n,r){for(let n of e)if(n.issues.length===0)return t.value=n.value,t;let i=e.filter(e=>!y1(e));return i.length===1?(t.value=i[0].value,i[0]):(t.issues.push({code:`invalid_union`,input:t.value,inst:n,errors:e.map(e=>e.issues.map(e=>T1(e,r,Z1())))}),t)}var Ay=$(`$ZodUnion`,(e,t)=>{wv.init(e,t),B1(e,`optin`,e=>e.def.options.some(e=>e._zod.optin===`defaulted`)?`defaulted`:e.def.options.some(e=>e._zod.optin!==void 0)?`optional`:void 0),B1(e,`optout`,e=>e.def.options.some(e=>e._zod.optout===`optional`)?`optional`:void 0),B1(e,`values`,e=>{if(e.def.options.every(e=>e._zod.values))return new Set(e.def.options.flatMap(e=>Array.from(e._zod.values)))}),B1(e,`pattern`,e=>{if(e.def.options.every(e=>e._zod.pattern)){let t=e.def.options.map(e=>e._zod.pattern);return RegExp(`^(${t.map(e=>B_(e.source)).join(`|`)})$`)}});let n=t.options.length===1?t.options[0]._zod.run:null;e._zod.parse=(r,i)=>{if(n)return n(r,i);let a=!1,o=[];for(let e of t.options){let t=e._zod.run({value:r.value,issues:[]},i);if(t instanceof Promise)o.push(t),a=!0;else{if(t.issues.length===0)return t;o.push(t)}}return a?Promise.all(o).then(t=>ky(t,r,e,i)):ky(o,r,e,i)}}),jy=$(`$ZodIntersection`,(e,t)=>{wv.init(e,t),e._zod.parse=(e,n)=>{let r=e.value,i=t.left._zod.run({value:r,issues:[]},n),a=t.right._zod.run({value:r,issues:[]},n);return i instanceof Promise||a instanceof Promise?Promise.all([i,a]).then(([t,n])=>Ny(e,t,n)):Ny(e,i,a)}});function My(e,t){if(e===t||e instanceof Date&&t instanceof Date&&+e==+t)return{valid:!0,data:e};if(t1(e)&&t1(t)){let n=Object.keys(t),r=Object.keys(e).filter(e=>n.indexOf(e)!==-1),i={...e,...t};Object.prototype.hasOwnProperty.call(i,`__proto__`)&&delete i.__proto__;for(let n of r){if(n===`__proto__`)continue;let r=My(e[n],t[n]);if(!r.valid)return{valid:!1,mergeErrorPath:[n,...r.mergeErrorPath]};i[n]=r.data}return{valid:!0,data:i}}if(Array.isArray(e)&&Array.isArray(t)){if(e.length!==t.length)return{valid:!1,mergeErrorPath:[]};let n=[];for(let r=0;r<e.length;r++){let i=My(e[r],t[r]);if(!i.valid)return{valid:!1,mergeErrorPath:[r,...i.mergeErrorPath]};n.push(i.data)}return{valid:!0,data:n}}return{valid:!1,mergeErrorPath:[]}}function Ny(e,t,n){let r=new Map,i,a=new Map,o=(e,t)=>{let n;if(e.code===`unrecognized_keys`&&!e.path?.length)i??=e,n=e.keys;else if(e.code===`invalid_key`&&e.origin===`record`&&e.path?.length===1){let t=String(e.path[0]);a.has(t)||a.set(t,e),n=[t]}else return!1;for(let e of n)r.has(e)||r.set(e,{}),r.get(e)[t]=!0;return!0};for(let n of t.issues)o(n,`l`)||e.issues.push(n);for(let t of n.issues)o(t,`r`)||e.issues.push(t);let s=[...r].filter(([,e])=>e.l&&e.r).map(([e])=>e);if(s.length){let t=i?s.filter(e=>i.keys.includes(e)):[];t.length&&e.issues.push({...i,keys:t});for(let n of s)!t.includes(n)&&a.has(n)&&e.issues.push(a.get(n))}let c=My(t.value,n.value);if(!c.valid){if(y1(e))return e;throw Error(`Unmergable intersection. Error path: ${JSON.stringify(c.mergeErrorPath)}`)}return e.value=c.data,e}var Py=$(`$ZodEnum`,(e,t)=>{wv.init(e,t);let n=P_(t.entries),r=new Set(n);e._zod.values=r,B1(e,`pattern`,e=>{let t=P_(e.def.entries).filter(e=>r1.has(typeof e));return RegExp(t.length?`^(${t.map(e=>i1(e.toString())).join(`|`)})$`:`^[^\\s\\S]$`)}),e._zod.parse=(t,i)=>{let a=t.value;return r.has(a)||t.issues.push({code:`invalid_value`,values:n,input:a,inst:e}),t}}),Fy=$(`$ZodLiteral`,(e,t)=>{wv.init(e,t);let n=new Set(t.values);e._zod.values=n,B1(e,`pattern`,e=>{let t=e.def.values;return RegExp(t.length?`^(${t.map(e=>typeof e==`string`?i1(e):e?i1(e.toString()):String(e)).join(`|`)})$`:`^[^\\s\\S]$`)}),e._zod.parse=(r,i)=>{let a=r.value;return n.has(a)||r.issues.push({code:`invalid_value`,values:t.values,input:a,inst:e}),r}}),Iy=$(`$ZodTransform`,(e,t)=>{wv.init(e,t),e._zod.optin=`optional`,X1.memoizer?.guard(e),e._zod.parse=(n,r)=>{if(r.direction===`backward`)throw new Y1(e.constructor.name);let i=t.transform(n.value,n);if(r.async)return(i instanceof Promise?i:Promise.resolve(i)).then(e=>(n.value=e,n));if(i instanceof Promise)throw new J1;return n.value=i,n}});function Ly(e,t){return e.value=t.issues.length?void 0:t.value,e}var Ry=$(`$ZodOptional`,(e,t)=>{wv.init(e,t),B1(e,`optin`,e=>e.def.innerType._zod.optin===`defaulted`?`defaulted`:`optional`),e._zod.optout=`optional`,B1(e,`values`,e=>{let t=e.def.innerType._zod.values;return t?new Set([...t,void 0]):void 0}),B1(e,`pattern`,e=>{let t=e.def.innerType._zod.pattern;return t?RegExp(`^(${B_(t.source)})?$`):void 0}),e._zod.parse=(e,n)=>{if(e.value===void 0){if(t.innerType._zod.optin!==`defaulted`)return e;let r=t.innerType._zod.run({value:e.value,issues:[]},n);return r instanceof Promise?r.then(t=>Ly(e,t)):Ly(e,r)}return t.innerType._zod.run(e,n)}}),zy=$(`$ZodExactOptional`,(e,t)=>{Ry.init(e,t),B1(e,`values`,e=>e.def.innerType._zod.values),B1(e,`pattern`,e=>e.def.innerType._zod.pattern),e._zod.parse=(e,n)=>t.innerType._zod.run(e,n)}),By=$(`$ZodNullable`,(e,t)=>{wv.init(e,t),B1(e,`optin`,e=>e.def.innerType._zod.optin),B1(e,`optout`,e=>e.def.innerType._zod.optout),B1(e,`pattern`,e=>{let t=e.def.innerType._zod.pattern;return t?RegExp(`^(${B_(t.source)}|null)$`):void 0}),B1(e,`values`,e=>e.def.innerType._zod.values?new Set([...e.def.innerType._zod.values,null]):void 0),e._zod.parse=(e,n)=>e.value===null?e:t.innerType._zod.run(e,n)}),Vy=$(`$ZodDefault`,(e,t)=>{wv.init(e,t),e._zod.optin=`defaulted`,B1(e,`values`,e=>e.def.innerType._zod.values),e._zod.parse=(e,n)=>{if(n.direction===`backward`)return t.innerType._zod.run(e,n);if(e.value===void 0)return e.value=t.defaultValue,e;let r=t.innerType._zod.run(e,n);return r instanceof Promise?r.then(e=>Hy(e,t)):Hy(r,t)}});function Hy(e,t){return e.value===void 0&&(e.value=t.defaultValue),e}var Uy=$(`$ZodPrefault`,(e,t)=>{wv.init(e,t),e._zod.optin=`defaulted`,B1(e,`values`,e=>e.def.innerType._zod.values),e._zod.parse=(e,n)=>(n.direction===`backward`||e.value===void 0&&(e.value=t.defaultValue),t.innerType._zod.run(e,n))}),Wy=$(`$ZodNonOptional`,(e,t)=>{wv.init(e,t),B1(e,`values`,e=>{let t=e.def.innerType._zod.values;return t?new Set([...t].filter(e=>e!==void 0)):void 0}),e._zod.parse=(n,r)=>{let i=t.innerType._zod.run(n,r);return i instanceof Promise?i.then(t=>Gy(t,e)):Gy(i,e)}});function Gy(e,t){return!e.issues.length&&e.value===void 0&&e.issues.push({code:`invalid_type`,expected:`nonoptional`,input:e.value,inst:t}),e}function Ky(e,t,n,r){return t.issues.length?(e.value=n.catchValue({...t,value:e.value,error:{issues:t.issues.map(e=>T1(e,r,Z1()))},input:e.value}),e):(e.value=t.value,t.memo&&(e.memo=!0),e)}var qy=$(`$ZodCatch`,(e,t)=>{wv.init(e,t),B1(e,`optin`,e=>e.def.innerType._zod.optin===`defaulted`?`defaulted`:`optional`),B1(e,`optout`,e=>e.def.innerType._zod.optout),B1(e,`values`,e=>e.def.innerType._zod.values),e._zod.parse=(e,n)=>{if(n.direction===`backward`)return t.innerType._zod.run(e,n);let r=t.innerType._zod.run({value:e.value,issues:[]},n);return r instanceof Promise?r.then(r=>Ky(e,r,t,n)):Ky(e,r,t,n)}}),Jy=$(`$ZodPipe`,(e,t)=>{wv.init(e,t),B1(e,`values`,e=>e.def.in._zod.values),B1(e,`optin`,e=>e.def.in._zod.optin),B1(e,`optout`,e=>e.def.out._zod.optout),B1(e,`propValues`,e=>e.def.in._zod.propValues),e._zod.parse=(e,n)=>{if(n.direction===`backward`){let r=t.out._zod.run(e,n);return r instanceof Promise?r.then(e=>Yy(e,t.in,n)):Yy(r,t.in,n)}let r=t.in._zod.run(e,n);return r instanceof Promise?r.then(e=>Yy(e,t.out,n)):Yy(r,t.out,n)}});function Yy(e,t,n){return e.issues.some(e=>e.code!==`unrecognized_keys`)?(e.aborted=!0,e):t._zod.run({value:e.value,issues:e.issues},n)}var Xy=$(`$ZodReadonly`,(e,t)=>{wv.init(e,t),B1(e,`propValues`,e=>e.def.innerType._zod.propValues),B1(e,`values`,e=>e.def.innerType._zod.values),B1(e,`optin`,e=>e.def.innerType?._zod?.optin),B1(e,`optout`,e=>e.def.innerType?._zod?.optout),e._zod.parse=(e,n)=>{if(n.direction===`backward`)return t.innerType._zod.run(e,n);let r=t.innerType._zod.run(e,n);return r instanceof Promise?r.then(Zy):Zy(r)}});function Zy(e){return e.memo||(e.value=Object.freeze(e.value)),e}var Qy=$(`$ZodCustom`,(e,t)=>{iv.init(e,t),wv.init(e,t),e._zod.parse=(e,t)=>e,e._zod.check=n=>{let r=n.value,i=t.fn(r);if(i instanceof Promise)return i.then(t=>$y(t,n,r,e));$y(i,n,r,e)}});function $y(e,t,n,r){if(!e){let e={code:`custom`,input:n,inst:r,path:[...r._zod.def.path??[]],continue:!r._zod.def.abort};r._zod.def.params&&(e.params=r._zod.def.params),t.issues.push(A1(e))}}var e2=class extends Error{constructor(){super(`Cannot parse a reference cycle that closes through a transform`),this.name=`ZodCyclicError`}},t2=`~memo`,n2=[];function r2(e){return typeof e==`object`&&!!e}function i2(e){return e.map(e=>e.path?{...e,path:e.path.slice()}:{...e})}var a2=new WeakMap,o2=0,s2=1,c2=2;function l2(e,t,n){let r=a2.get(e);if(r!==void 0)return r?c2:o2;if(t.has(e))return c2;t.add(e);let i=o2,a=e=>{if(i!==c2&&e?._zod){let r=l2(e,t,n);r>i&&(i=r)}},o=(e,r)=>{let i=o2;for(let a of Reflect.ownKeys(e)){let o=Object.getOwnPropertyDescriptor(e,a);if(r&&!o.enumerable)continue;let s=o.get?s2:o.value?._zod?l2(o.value,t,n):o2;s>i&&(i=s)}return i},s=e=>{e>i&&(i=e)},c=e._zod.def;switch(c.type){case`object`:{let e=U_(c);s(e?o(e,!0):s2),a(c.catchall);break}case`array`:a(c.element);break;case`tuple`:for(let e of c.items)a(e);a(c.rest);break;case`record`:case`map`:a(c.keyType),a(c.valueType);break;case`set`:a(c.valueType);break;case`union`:for(let e of c.options)a(e);break;case`intersection`:a(c.left),a(c.right);break;case`optional`:case`nullable`:case`default`:case`prefault`:case`catch`:case`readonly`:case`nonoptional`:case`promise`:case`success`:a(c.innerType);break;case`pipe`:a(c.in),a(c.out);break;case`function`:a(c.input),a(c.output);break;case`lazy`:{let r=c._cachedInner??(n?e._zod.innerType:void 0);s(r?l2(r,t,!1):s2);break}case`template_literal`:case`string`:case`number`:case`int`:case`boolean`:case`bigint`:case`symbol`:case`undefined`:case`null`:case`void`:case`never`:case`any`:case`unknown`:case`date`:case`nan`:case`enum`:case`literal`:case`file`:case`transform`:case`custom`:break;default:for(let e in c){let t=Object.getOwnPropertyDescriptor(c,e);if(!t||t.get)continue;let n=t.value;if(n&&typeof n==`object`){if(n._zod)a(n);else if(Array.isArray(n))for(let e of n)a(e)}}}return t.delete(e),u2(e,i)}function u2(e,t){return t!==s2&&a2.set(e,t===c2),t}function d2(e,t){let n=e.buckets.get(t);return n||(n=new WeakMap,e.buckets.set(t,n)),n}var f2,p2=[],m2={alloc(e,t,n){let r=f2;if(!r)return n;f2=void 0;let i={value:n,issues:null};return r.set(t.value,i),p2.push(i),n},guard(e){var t;(t=e._zod).deferred??(t.deferred=[]),e._zod.deferred.push(()=>{let t=e._zod.parse,n=(e,n)=>{if(n.direction!==`backward`&&g2(n,e.value))throw new e2;return t(e,n)};e._zod.parse=n,e._zod.run===t&&(e._zod.run=n)})},attach(e){var t;let n,r=!1,i,a;(t=e._zod).deferred??(t.deferred=[]),e._zod.deferred.push(()=>{let t=e._zod.parse,o=(s,c)=>{if(n===void 0){let i=l2(e,new Set,!1);if(i===o2)return e._zod.parse=t,e._zod.run===o&&(e._zod.run=t),t(s,c);i===c2||r?n=!0:r=!0}let l=s.value;if(!r2(l))return t(s,c);let u=c[t2];u||(u={buckets:new WeakMap,backEdges:void 0},c[t2]=u);let d;i===c?d=a:(d=d2(u,e),i=c,a=d);let f=d.get(l);if(f)return s.value=f.value,f.issues?f.issues.length&&s.issues.push(...i2(f.issues)):(s.memo=!0,u.backEdges??(u.backEdges=new WeakSet),u.backEdges.add(f.value)),s;f2=d;let p=p2.length,m=t(s,c);f2=void 0;let h=p2.length>p?p2.pop():void 0;return m instanceof Promise?m.then(e=>(h&&(h.issues=e.issues.length?i2(e.issues):n2),e)):(h&&(h.issues=m.issues.length?i2(m.issues):n2),m)};e._zod.parse=o,e._zod.run===t&&(e._zod.run=o)})}};function h2(){return m2}function g2(e,t){let n=e[t2]?.backEdges;return n!==void 0&&r2(t)&&n.has(t)}var _2=()=>{let e={string:{unit:`characters`,verb:`to have`},file:{unit:`bytes`,verb:`to have`},array:{unit:`items`,verb:`to have`},set:{unit:`items`,verb:`to have`},map:{unit:`entries`,verb:`to have`}};function t(t){return e[t]??null}let n={regex:`input`,email:`email address`,url:`URL`,emoji:`emoji`,uuid:`UUID`,uuidv4:`UUIDv4`,uuidv6:`UUIDv6`,nanoid:`nanoid`,guid:`GUID`,cuid:`cuid`,cuid2:`cuid2`,ulid:`ULID`,xid:`XID`,ksuid:`KSUID`,datetime:`ISO datetime`,date:`ISO date`,time:`ISO time`,duration:`ISO duration`,ipv4:`IPv4 address`,ipv6:`IPv6 address`,mac:`MAC address`,cidrv4:`IPv4 range`,cidrv6:`IPv6 range`,base64:`base64-encoded string`,base64url:`base64url-encoded string`,json_string:`JSON string`,e164:`E.164 number`,currency_code:`currency code`,credit_card:`credit card number`,iban:`IBAN`,jwt:`JWT`,template_literal:`input`},r={nan:`NaN`};function i(e,t){return e===`number`&&typeof t==`number`&&!Number.isFinite(t)?String(t):r[e]??e}return e=>{switch(e.code){case`invalid_type`:return`Invalid input: expected ${i(e.expected)}, received ${i(k1(e.input),e.input)}`;case`invalid_value`:return e.values.length===1?`Invalid input: expected ${o1(e.values[0])}`:`Invalid option: expected one of ${F_(e.values,`|`)}`;case`too_big`:{let n=e.exact?`exactly `:e.inclusive?`<=`:`<`,r=t(e.origin);return r?`Too big: expected ${e.origin??`value`} to have ${n}${e.maximum.toString()} ${r.unit??`elements`}`:`Too big: expected ${e.origin??`value`} to be ${n}${e.maximum.toString()}`}case`too_small`:{let n=e.exact?`exactly `:e.inclusive?`>=`:`>`,r=t(e.origin);return r?`Too small: expected ${e.origin} to have ${n}${e.minimum.toString()} ${r.unit}`:`Too small: expected ${e.origin} to be ${n}${e.minimum.toString()}`}case`invalid_format`:{let t=e;return t.format===`starts_with`?`Invalid string: must start with "${t.prefix}"`:t.format===`ends_with`?`Invalid string: must end with "${t.suffix}"`:t.format===`includes`?`Invalid string: must include "${t.includes}"`:t.format===`regex`?`Invalid string: must match pattern ${t.pattern}`:`Invalid ${n[t.format]??e.format}`}case`not_multiple_of`:return`Invalid number: must be a multiple of ${e.divisor}`;case`unrecognized_keys`:return`Unrecognized key${e.keys.length>1?`s`:``}: ${F_(e.keys,`, `)}`;case`invalid_key`:return`Invalid key in ${e.origin}`;case`invalid_union`:return e.options&&Array.isArray(e.options)&&e.options.length>0?`Invalid discriminator value. Expected ${e.options.map(e=>`'${e}'`).join(` | `)}`:e.inclusive===!1?`Invalid input: more than one option matched`:`Invalid input`;case`invalid_element`:return`Invalid value in ${e.origin}`;default:return`Invalid input`}}};function v2(){return{localeError:_2()}}var y2,b2=class{constructor(){this._map=new WeakMap,this._idmap=new Map}add(e,...t){let n=t[0];return this._map.set(e,n),n&&typeof n==`object`&&`id`in n&&this._idmap.set(n.id,e),this}clear(){return this._map=new WeakMap,this._idmap=new Map,this}remove(e){let t=this._map.get(e);return t&&typeof t==`object`&&`id`in t&&this._idmap.delete(t.id),this._map.delete(e),this}get(e){let t=e._zod.parent;if(t){let n={...this.get(t)??{}};delete n.id;let r={...n,...this._map.get(e)};return Object.keys(r).length?r:void 0}return this._map.get(e)}has(e){return this._map.has(e)}};function x2(){return new b2}(y2=globalThis).__zod_globalRegistry??(y2.__zod_globalRegistry=x2());var S2=globalThis.__zod_globalRegistry;function C2(e){return e.checks&&=[...e.checks],e}function w2(e,t){return new e(C2({type:`string`,...Q(t)}))}function T2(e,t){return new e({type:`string`,format:`email`,check:`string_format`,abort:!1,...Q(t)})}function E2(e,t){return new e({type:`string`,format:`guid`,check:`string_format`,abort:!1,...Q(t)})}function D2(e,t){return new e({type:`string`,format:`uuid`,check:`string_format`,abort:!1,...Q(t)})}function O2(e,t){return new e({type:`string`,format:`uuid`,check:`string_format`,abort:!1,version:`v4`,...Q(t)})}function k2(e,t){return new e({type:`string`,format:`uuid`,check:`string_format`,abort:!1,version:`v6`,...Q(t)})}function A2(e,t){return new e({type:`string`,format:`uuid`,check:`string_format`,abort:!1,version:`v7`,...Q(t)})}function j2(e,t){return new e({type:`string`,format:`url`,check:`string_format`,abort:!1,...Q(t)})}function M2(e,t){return new e({type:`string`,format:`emoji`,check:`string_format`,abort:!1,...Q(t)})}function N2(e,t){return new e({type:`string`,format:`nanoid`,check:`string_format`,abort:!1,...Q(t)})}function P2(e,t){return new e({type:`string`,format:`cuid`,check:`string_format`,abort:!1,...Q(t)})}function F2(e,t){return new e({type:`string`,format:`cuid2`,check:`string_format`,abort:!1,...Q(t)})}function I2(e,t){return new e({type:`string`,format:`ulid`,check:`string_format`,abort:!1,...Q(t)})}function L2(e,t){return new e({type:`string`,format:`xid`,check:`string_format`,abort:!1,...Q(t)})}function R2(e,t){return new e({type:`string`,format:`ksuid`,check:`string_format`,abort:!1,...Q(t)})}function z2(e,t){return new e({type:`string`,format:`ipv4`,check:`string_format`,abort:!1,...Q(t)})}function B2(e,t){return new e({type:`string`,format:`ipv6`,check:`string_format`,abort:!1,...Q(t)})}function V2(e,t){return new e({type:`string`,format:`cidrv4`,check:`string_format`,abort:!1,...Q(t)})}function H2(e,t){return new e({type:`string`,format:`cidrv6`,check:`string_format`,abort:!1,...Q(t)})}function U2(e,t){return new e({type:`string`,format:`base64`,check:`string_format`,abort:!1,...Q(t)})}function W2(e,t){return new e({type:`string`,format:`base64url`,check:`string_format`,abort:!1,...Q(t)})}function G2(e,t){return new e({type:`string`,format:`e164`,check:`string_format`,abort:!1,...Q(t)})}function K2(e,t){return new e({type:`string`,format:`jwt`,check:`string_format`,abort:!1,...Q(t)})}function q2(e,t){return new e({type:`string`,format:`datetime`,check:`string_format`,offset:!1,local:!1,precision:null,...Q(t)})}function J2(e,t){return new e({type:`string`,format:`date`,check:`string_format`,...Q(t)})}function Y2(e,t){return new e({type:`string`,format:`time`,check:`string_format`,precision:null,...Q(t)})}function X2(e,t){return new e({type:`string`,format:`duration`,check:`string_format`,...Q(t)})}function Z2(e,t){return new e(C2({type:`number`,checks:[],...Q(t)}))}function Q2(e,t){return new e({type:`number`,check:`number_format`,abort:!1,format:`safeint`,...Q(t)})}function $2(e,t){return new e({type:`boolean`,...Q(t)})}function e4(e){return new e({type:`unknown`})}function t4(e,t){return new e({type:`never`,...Q(t)})}function n4(e,t){return new sv({check:`less_than`,...Q(t),value:e,inclusive:!1})}function r4(e,t){return new sv({check:`less_than`,...Q(t),value:e,inclusive:!0})}function i4(e,t){return new cv({check:`greater_than`,...Q(t),value:e,inclusive:!1})}function a4(e,t){return new cv({check:`greater_than`,...Q(t),value:e,inclusive:!0})}function o4(e,t){return new lv({check:`multiple_of`,...Q(t),value:e})}function s4(e,t){return new dv({check:`max_length`,...Q(t),maximum:e})}function c4(e,t){return new fv({check:`min_length`,...Q(t),minimum:e})}function l4(e,t){return new pv({check:`length_equals`,...Q(t),length:e})}function u4(e,t){return new hv({check:`string_format`,format:`regex`,...Q(t),pattern:e})}function d4(e){return new gv({check:`string_format`,format:`lowercase`,...Q(e)})}function f4(e){return new _v({check:`string_format`,format:`uppercase`,...Q(e)})}function p4(e,t){return new vv({check:`string_format`,format:`includes`,...Q(t),includes:e})}function m4(e,t){return new yv({check:`string_format`,format:`starts_with`,...Q(t),prefix:e})}function h4(e,t){return new bv({check:`string_format`,format:`ends_with`,...Q(t),suffix:e})}function g4(e){return new xv({check:`overwrite`,tx:e})}function _4(e){return g4(t=>t.normalize(e))}function v4(){return g4(e=>e.trim())}function y4(){return g4(e=>e.toLowerCase())}function b4(){return g4(e=>e.toUpperCase())}function x4(){return g4(e=>Z_(e))}function S4(e,t,n){return new e({type:`array`,element:t,...Q(n)})}function C4(e,t,n){return new e({type:`custom`,check:`custom`,fn:t,...Q(n)})}function w4(e,t){let n=T4(t=>(t.addIssue=e=>{if(typeof e==`string`)t.issues.push(A1(e,t.value,n._zod.def));else{let r=e;r.fatal&&(r.continue=!1),r.code??=`custom`,`input`in r||(r.input=t.value),r.inst??=n,r.continue??=!n._zod.def.abort,t.issues.push(A1(r))}},e(t.value,t)),t);return n}function T4(e,t){let n=new iv({check:`custom`,...Q(t)});return n._zod.check=e,n}function E4(e,...t){for(let n of t)for(let t of Reflect.ownKeys(n))Object.prototype.propertyIsEnumerable.call(n,t)&&H_(e,t,n[t]);return e}function D4(e){let t=e?.target??`draft-2020-12`;return t===`draft-4`&&(t=`draft-04`),t===`draft-7`&&(t=`draft-07`),{processors:e.processors??{},metadataRegistry:e?.metadata??S2,target:t,unrepresentable:e?.unrepresentable??`throw`,override:e?.override??(()=>{}),io:e?.io??`output`,counter:0,seen:new Map,sharedDefsExtractedFor:void 0,sharedEmitDoneFor:void 0,cycles:e?.cycles??`ref`,reused:e?.reused??`inline`,intersections:[],deferred:[],external:e?.external??void 0}}function O4(e,t,n,r,i){let a=typeof t.unrepresentable==`function`?t.unrepresentable({zodSchema:e,path:r.path,message:i}):t.unrepresentable;if(a===`any`)return!1;if(a===void 0||a===`throw`)throw Error(i);return Object.assign(n,a),!0}function k4(e,t,n={path:[],schemaPath:[]}){var r;let i=e._zod.def,a=t.seen.get(e);if(a)return a.count++,n.schemaPath.includes(e)&&(a.cycle=n.path),a.schema;let o={schema:{},count:1,cycle:void 0,path:n.path};t.seen.set(e,o),t.sharedDefsExtractedFor=void 0,t.sharedEmitDoneFor=void 0;let s=e._zod.toJSONSchema?.();if(s)o.schema=s;else{let r={...n,schemaPath:[...n.schemaPath,e],path:n.path};if(e._zod.processJSONSchema)e._zod.processJSONSchema(t,o.schema,r);else{let n=o.schema,a=t.processors[i.type];if(!a)throw Error(`[toJSONSchema]: Non-representable type encountered: ${i.type}`);a(e,t,n,r)}let a=e._zod.parent;a&&(o.ref||=a,k4(a,t,r),t.seen.get(a).isParent=!0)}let c=t.metadataRegistry.get(e);return c&&E4(o.schema,c),t.io===`input`&&z4(e)&&(delete o.schema.examples,delete o.schema.default),t.io===`input`&&`_prefault`in o.schema&&((r=o.schema).default??(r.default=o.schema._prefault)),delete o.schema._prefault,t.seen.get(e).schema}function A4(e){return e.replace(/~/g,`~0`).replace(/\//g,`~1`)}function j4(e,t){let n=e.seen.get(t);if(!n)throw Error(`Unprocessed schema. This is a bug in Zod.`);if(e.external&&e.sharedDefsExtractedFor===e.external)return;let r=new Map;for(let t of e.seen.entries()){let n=e.metadataRegistry.get(t[0])?.id;if(n){let e=r.get(n);if(e&&e!==t[0])throw Error(`Duplicate schema id "${n}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);r.set(n,t[0])}}let i=t=>{let r=e.target===`draft-2020-12`?`$defs`:`definitions`;if(e.external){let n=e.external.registry.get(t[0])?.id,i=e.external.uri??(e=>e);if(n)return{ref:i(n)};let a=t[1].defId??t[1].schema.id??`schema${e.counter++}`;return t[1].defId=a,{defId:a,ref:`${i(`__shared`)}#/${r}/${A4(a)}`}}let i=`#/${r}/`;if(t[1]===n&&!t[1].schema.id)return{ref:`#`};let a=t[1].schema.id??`__schema${e.counter++}`;return{defId:a,ref:i+A4(a)}},a=e=>{if(e[1].schema.$ref)return;let t=e[1],{ref:n,defId:r}=i(e);t.def={...t.schema},r&&(t.defId=r);let a=t.schema;for(let e in a)delete a[e];a.$ref=n};if(e.cycles===`throw`)for(let t of e.seen.entries()){let e=t[1];if(e.cycle)throw Error(`Cycle detected: #/${e.cycle?.join(`/`)}/<root>
 
-Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.`)}for(let n of e.seen.entries()){let r=n[1];if(t===n[0])a(n);else{if(e.external){let r=e.external.registry.get(n[0])?.id;if(t!==n[0]&&r){a(n);continue}}(e.metadataRegistry.get(n[0])?.id||r.cycle||r.count>1&&e.reused===`ref`)&&a(n)}}e.external&&(e.sharedDefsExtractedFor=e.external)}function M4(e){let t=e.anyOf;if(!Array.isArray(t)||t.length===0||e.type!==void 0)return;let n=[];for(let e of t){if(!e||typeof e!=`object`)return;M4(e);let t=Object.keys(e);if(t.length!==1||t[0]!==`type`)return;let r=e.type;for(let e of Array.isArray(r)?r:[r]){if(typeof e!=`string`)return;n.includes(e)||n.push(e)}}delete e.anyOf,e.type=n.length===1?n[0]:n}var N4=new Set([`type`,`properties`,`required`,`additionalProperties`]),P4=[`oneOf`,`anyOf`];function F4(e){let t=e.additionalProperties;return t===void 0||t===!1||typeof t!=`object`||!t?null:Object.keys(t).length?t:null}function I4(e){let t=[];for(let n of e){if(typeof n!=`object`||n.type!==`object`)return null;for(let e in n)if(!N4.has(e))return null;t.push(n)}let n={},r=new Set;for(let e of t){for(let r in e.properties){if(Object.prototype.hasOwnProperty.call(n,r))continue;let e=[];for(let n of t){let t=n.properties?.[r]??F4(n);t!=null&&(e.some(e=>JSON.stringify(e)===JSON.stringify(t))||e.push(t))}H_(n,r,e.length===1?e[0]:I4(e)??{allOf:e})}for(let t of e.required??[])r.add(t)}let i={type:`object`,properties:n};if(r.size&&(i.required=[...r]),t.every(e=>e.additionalProperties===!1))i.additionalProperties=!1;else{let e=[];for(let n of t){let t=F4(n);t&&!e.some(e=>JSON.stringify(e)===JSON.stringify(t))&&e.push(t)}e.length===1?i.additionalProperties=e[0]:e.length>1&&(i.additionalProperties={allOf:e})}return i}function L4(e){let t=e.allOf;if(!Array.isArray(t)||t.length<2)return;for(let t of N4)if(t in e)return;let n=t.filter(e=>P4.some(t=>Array.isArray(e[t]))),r=null;if(!n.length)r=I4(t);else{let e=n[0],i=P4.find(t=>Array.isArray(e[t]));if(Object.keys(e).length!==1)return;let a=t.filter(t=>t!==e),o=e[i].map(e=>I4([...a,e]));if(o.some(e=>!e))return;r={[i]:o}}r&&(delete e.allOf,E4(e,r))}function R4(e,t){let n=e.seen.get(t);if(!n)throw Error(`Unprocessed schema. This is a bug in Zod.`);let r=t=>{let n=e.seen.get(t);if(n.ref===null)return;let i=n.def??n.schema,a={...i},o=n.ref;if(n.ref=null,o){r(o);let n=e.seen.get(o),s=n.schema;if(s.$ref&&(e.target===`draft-07`||e.target===`draft-04`||e.target===`openapi-3.0`)?(i.allOf=i.allOf??[],i.allOf.push(s)):E4(i,s),E4(i,a),t._zod.parent===o)for(let e in i)e!==`$ref`&&e!==`allOf`&&(e in a||delete i[e]);if(s.$ref&&n.def)for(let e in i)e!==`$ref`&&e!==`allOf`&&e in n.def&&JSON.stringify(i[e])===JSON.stringify(n.def[e])&&delete i[e]}let s=t._zod.parent;if(s&&s!==o){r(s);let t=e.seen.get(s);if(t?.schema.$ref&&(i.$ref=t.schema.$ref,t.def))for(let e in i)e!==`$ref`&&e!==`allOf`&&e in t.def&&JSON.stringify(i[e])===JSON.stringify(t.def[e])&&delete i[e]}e.override({zodSchema:t,jsonSchema:i,path:n.path??[]})};if(!e.external||e.sharedEmitDoneFor!==e.external){for(let t of[...e.seen.entries()].reverse())r(t[0]);if(e.target!==`openapi-3.0`)for(let t of e.seen.entries())M4(t[1].def??t[1].schema);for(let t of e.deferred)t();if(e.intersections.length){let t=new Map;for(let n of e.seen.values())for(let e of[n.schema,n.def]){let n=e?.allOf;if(!Array.isArray(n))continue;let r=t.get(n);r?r.push(e):t.set(n,[e])}for(let n of e.intersections)for(let e of t.get(n)??[])L4(e)}}let i={};if(e.target===`draft-2020-12`?i.$schema=`https://json-schema.org/draft/2020-12/schema`:e.target===`draft-07`?i.$schema=`http://json-schema.org/draft-07/schema#`:e.target===`draft-04`?i.$schema=`http://json-schema.org/draft-04/schema#`:e.target,e.external?.uri){let n=e.external.registry.get(t)?.id;if(!n)throw Error("Schema is missing an `id` property");i.$id=e.external.uri(n)}E4(i,n.defId?n.schema:n.def??n.schema);let a=e.metadataRegistry.get(t)?.id;a!==void 0&&i.id===a&&delete i.id;let o=e.external?.defs??{};if(!e.external||e.sharedEmitDoneFor!==e.external)for(let t of e.seen.entries()){let e=t[1];e.def&&e.defId&&(e.def.id===e.defId&&delete e.def.id,H_(o,e.defId,e.def))}e.external&&(e.sharedEmitDoneFor=e.external),e.external||Object.keys(o).length>0&&(e.target===`draft-2020-12`?i.$defs=o:i.definitions=o);try{let n=JSON.parse(JSON.stringify(i));return Object.defineProperty(n,"~standard",{value:{...t[`~standard`],jsonSchema:{input:V4(t,`input`,e.processors),output:V4(t,`output`,e.processors)}},enumerable:!1,writable:!1}),n}catch{throw Error(`Error converting schema to JSON.`)}}function z4(e,t){let n=t??{seen:new Set};if(n.seen.has(e))return!1;n.seen.add(e);let r=e._zod.def;if(r.type===`transform`)return!0;if(r.type===`array`)return z4(r.element,n);if(r.type===`set`)return z4(r.valueType,n);if(r.type===`lazy`)return z4(r.getter(),n);if(r.type===`promise`||r.type===`optional`||r.type===`nonoptional`||r.type===`nullable`||r.type===`readonly`||r.type==="default"||r.type===`prefault`||r.type===`catch`)return z4(r.innerType,n);if(r.type===`intersection`)return z4(r.left,n)||z4(r.right,n);if(r.type===`record`||r.type===`map`)return z4(r.keyType,n)||z4(r.valueType,n);if(r.type===`pipe`)return e._zod.traits.has(`$ZodCodec`)?!0:z4(r.in,n)||z4(r.out,n);if(r.type===`object`){for(let e in r.shape)if(z4(r.shape[e],n))return!0;return!1}if(r.type===`union`){for(let e of r.options)if(z4(e,n))return!0;return!1}if(r.type===`tuple`){for(let e of r.items)if(z4(e,n))return!0;return!!(r.rest&&z4(r.rest,n))}return!1}var B4=(e,t={})=>n=>{let r=D4({...n,processors:t});return k4(e,r),j4(r,e),R4(r,e)},V4=(e,t,n={})=>r=>{let{libraryOptions:i,target:a}=r??{},o=D4({...i??{},target:a,io:t,processors:n});return k4(e,o),j4(o,e),R4(o,e)},H4=(e,t,n)=>{(e[t]===void 0||n>e[t])&&(e[t]=n)},U4=(e,t,n)=>{(e[t]===void 0||n<e[t])&&(e[t]=n)},W4=(e,t)=>{H4(e,`minimum`,t),U4(e,`maximum`,t)},G4=(e,t)=>{e.multipleOf??=[],e.multipleOf.includes(t)||e.multipleOf.push(t)},K4=(e,t)=>{e.patterns??=new Set,e.patterns.add(t)},q4=(e,t)=>{e.mime=e.mime?e.mime.filter(e=>t.includes(e)):[...t]},J4=(e,t)=>{e.format=t,t.includes(`int`)&&(e.isInt=!0)},Y4=(e,t)=>H4(e,`minimum`,t.minimum),X4=(e,t)=>U4(e,`maximum`,t.maximum),Z4=e=>(t,n)=>{J4(t,n.format);let[r,i]=e[n.format];H4(t,`minimum`,r),U4(t,`maximum`,i)},Q4={greater_than:(e,t)=>H4(e,t.inclusive?`minimum`:`exclusiveMinimum`,t.value),less_than:(e,t)=>U4(e,t.inclusive?`maximum`:`exclusiveMaximum`,t.value),multiple_of:(e,t)=>G4(e,t.value),number_format:Z4(c1),bigint_format:Z4(l1),min_length:Y4,max_length:X4,length_equals:(e,t)=>W4(e,t.length),min_size:Y4,max_size:X4,size_equals:(e,t)=>W4(e,t.size),string_format:(e,t)=>{J4(e,t.format),t.pattern&&K4(e,t.pattern),(t.format===`base64`||t.format===`base64url`)&&(e.contentEncoding=t.format),(t.local||t.precision===-1)&&(e.laxFormat=!0)},mime_type:(e,t)=>q4(e,t.mime)};function $4(e){let t={},n=e._zod.def,r=e._zod.traits.has(`$ZodCheck`)?[e,...n.checks??[]]:n.checks??[];for(let e of r)Q4[e._zod.def.check]?.(t,e._zod.def);let i=e._zod.bag;i.minimum!==void 0&&H4(t,`minimum`,i.minimum),i.exclusiveMinimum!==void 0&&H4(t,`exclusiveMinimum`,i.exclusiveMinimum),i.maximum!==void 0&&U4(t,`maximum`,i.maximum),i.exclusiveMaximum!==void 0&&U4(t,`exclusiveMaximum`,i.exclusiveMaximum),i.multipleOf!==void 0&&G4(t,i.multipleOf),i.format!==void 0&&(t.format??=i.format,i.format.includes(`int`)&&(t.isInt=!0)),i.mime&&q4(t,i.mime);for(let e of i.patterns??[])K4(t,e);return t}var e3={guid:`uuid`,url:`uri`,datetime:`date-time`,json_string:`json-string`,regex:``},t3=new Map([[oy,U0],[cy,W0]]),n3=e=>t3.get(e)??e,r3=(e,t,n,r)=>{let i=n;i.type=`string`;let{minimum:a,maximum:o,format:s,patterns:c,contentEncoding:l,laxFormat:u}=$4(e);if(typeof a==`number`&&(i.minLength=a),typeof o==`number`&&(i.maxLength=o),s&&(i.format=e3[s]??s,i.format===``&&delete i.format,(s===`time`||u)&&delete i.format),l&&(i.contentEncoding=l),c&&c.size>0){let e=[...c].map(n3);e.length===1?i.pattern=e[0].source:e.length>1&&(i.allOf=[...e.map(e=>({...t.target===`draft-07`||t.target===`draft-04`||t.target===`openapi-3.0`?{type:`string`}:{},pattern:e.source}))])}},i3=(e,t,n,r)=>{let i=n,{minimum:a,maximum:o,multipleOf:s,exclusiveMaximum:c,exclusiveMinimum:l,isInt:u}=$4(e);i.type=u?`integer`:`number`;let d=typeof l==`number`&&l>=(a??-1/0),f=typeof c==`number`&&c<=(o??1/0),p=t.target===`draft-04`||t.target===`openapi-3.0`;if(d?p?(i.minimum=l,i.exclusiveMinimum=!0):i.exclusiveMinimum=l:typeof a==`number`&&(i.minimum=a),f?p?(i.maximum=c,i.exclusiveMaximum=!0):i.exclusiveMaximum=c:typeof o==`number`&&(i.maximum=o),s){let n=new Set;for(let a of s)Number.isFinite(a)&&a!==0?n.add(Math.abs(a)):O4(e,t,i,r,`A multipleOf divisor of ${a} cannot be represented in JSON Schema`);let[a,...o]=n;a!==void 0&&(i.multipleOf=a),o.length&&(i.allOf=[...i.allOf??[],...o.map(e=>({multipleOf:e}))])}},a3=(e,t,n,r)=>{n.type=`boolean`},o3=(e,t,n,r)=>{n.not={}},s3=(e,t,n,r)=>{let i=P_(e._zod.def.entries);i.length===0?n.not={}:(i.every(e=>typeof e==`number`)&&(n.type=`number`),i.every(e=>typeof e==`string`)&&(n.type=`string`),n.enum=i)},c3=(e,t,n,r)=>{let i=e._zod.def;if(i.values.length===0){n.not={};return}let a=[];for(let o of i.values)if(o===void 0){if(O4(e,t,n,r,"Literal `undefined` cannot be represented in JSON Schema"))return}else if(typeof o==`bigint`){if(O4(e,t,n,r,`BigInt literals cannot be represented in JSON Schema`))return;a.push(Number(o))}else a.push(o);if(a.length!==0){if(a.length===1){let e=a[0];n.type=e===null?`null`:typeof e,t.target===`draft-04`||t.target===`openapi-3.0`?n.enum=[e]:n.const=e}else a.every(e=>typeof e==`number`)&&(n.type=`number`),a.every(e=>typeof e==`string`)&&(n.type=`string`),a.every(e=>typeof e==`boolean`)&&(n.type=`boolean`),a.every(e=>e===null)&&(n.type=`null`),n.enum=a}},l3=(e,t,n,r)=>{O4(e,t,n,r,`Custom types cannot be represented in JSON Schema`)},u3=(e,t,n,r)=>{O4(e,t,n,r,`Transforms cannot be represented in JSON Schema`)},d3=(e,t,n,r)=>{let i=n,a=e._zod.def,{minimum:o,maximum:s}=$4(e);typeof o==`number`&&(i.minItems=o),typeof s==`number`&&(i.maxItems=s),i.type=`array`,i.items=k4(a.element,t,{...r,path:[...r.path,`items`]})};function f3(e){let t=e._zod.def;return t.type===`pipe`&&t.in._zod.traits.has(`$ZodTransform`)?f3(t.out):t.type===`catch`?f3(t.innerType):e._zod.optin}var p3=(e,t,n,r)=>{let i=n,a=e._zod.def,o=a.shape;if(Object.getOwnPropertySymbols(o).length&&O4(e,t,i,r,`Symbol keys cannot be represented in JSON Schema`))return;i.type=`object`,i.properties={};for(let e in o)H_(i.properties,e,k4(o[e],t,{...r,path:[...r.path,`properties`,e]}));let s=[];for(let e of Object.keys(o)){let n=a.shape[e];(t.io===`input`?f3(n)===void 0:n._zod.optout===void 0)&&s.push(e)}s.length>0&&(i.required=s),a.catchall?._zod.def.type===`never`?i.additionalProperties=!1:a.catchall?a.catchall&&(i.additionalProperties=k4(a.catchall,t,{...r,path:[...r.path,`additionalProperties`]})):t.io===`output`&&(i.additionalProperties=!1)},m3=(e,t,n,r)=>{let i=e._zod.def,a=i.inclusive===!1,o=i.options.map((e,n)=>k4(e,t,{...r,path:[...r.path,a?`oneOf`:`anyOf`,n]}));a?n.oneOf=o:n.anyOf=o},h3=(e,t,n,r)=>{let i=e._zod.def,a=k4(i.left,t,{...r,path:[...r.path,`allOf`,0]}),o=k4(i.right,t,{...r,path:[...r.path,`allOf`,1]}),s=e=>`allOf`in e&&Object.keys(e).length===1,c=[...s(a)?a.allOf:[a],...s(o)?o.allOf:[o]];n.allOf=c,t.intersections.push(c)},g3=(e,t,n,r)=>{let i=e._zod.def,a=k4(i.innerType,t,r),o=t.seen.get(e);t.target===`openapi-3.0`?(o.ref=i.innerType,n.nullable=!0):n.anyOf=[a,{type:`null`}]},_3=(e,t,n,r)=>{let i=e._zod.def;k4(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType},v3=Symbol();function y3(e,t,n,r,i){let a=!1,o=JSON.stringify(e,(e,t)=>typeof t==`bigint`?(a=!0,null):t);return a?(O4(t,n,r,i,`BigInt defaults cannot be represented in JSON Schema`),v3):JSON.parse(o)}var b3=(e,t,n,r)=>{let i=e._zod.def;k4(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType;let o=y3(i.defaultValue,e,t,n,r);o!==v3&&(n.default=o)},x3=(e,t,n,r)=>{let i=e._zod.def;k4(i.innerType,t,r);let a=t.seen.get(e);if(a.ref=i.innerType,t.io!==`input`)return;let o=y3(i.defaultValue,e,t,n,r);o!==v3&&(n._prefault=o)},S3=(e,t,n,r)=>{let i=e._zod.def;k4(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType;let o;try{o=i.catchValue(void 0)}catch{O4(e,t,n,r,`Dynamic catch values are not supported in JSON Schema`);return}n.default=o},C3=(e,t,n,r)=>{let i=e._zod.def,a=i.in._zod.traits.has(`$ZodTransform`),o=t.io===`input`?a?i.out:i.in:i.out;k4(o,t,r);let s=t.seen.get(e);s.ref=o},w3=(e,t,n,r)=>{let i=e._zod.def;k4(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType,n.readOnly=!0},T3=(e,t,n,r)=>{let i=e._zod.def;k4(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType},E3=new WeakSet([Object.prototype,Error.prototype]);function D3(e,t,n){Object.defineProperty(e,t,{configurable:!0,enumerable:!1,get(){let e=n(this);return Object.defineProperty(this,t,{value:e,configurable:!0,writable:!0}),e},set(e){Object.defineProperty(this,t,{value:e,configurable:!0,writable:!0})}})}var O3=$(`ZodError`,(e,t)=>{r0.init(e,t),e.name=`ZodError`;let n=Object.getPrototypeOf(e);E3.has(n)||(E3.add(n),D3(n,`format`,e=>t=>o0(e,t)),D3(n,`flatten`,e=>t=>a0(e,t)),D3(n,`addIssue`,e=>t=>{e.issues.push(t),e.message=JSON.stringify(e.issues,I_,2)}),D3(n,`addIssues`,e=>t=>{e.issues.push(...t),e.message=JSON.stringify(e.issues,I_,2)}),Object.defineProperty(n,"isEmpty",{configurable:!0,enumerable:!1,get(){return this.issues.length===0}}))},void 0,{Parent:Error}),k3=c0(O3),A3=l0(O3),j3=u0(O3),M3=f0(O3),N3=v0(O3),P3=y0(O3),F3=b0(O3),I3=x0(O3),L3=S0(O3),R3=C0(O3),z3=w0(O3),B3=T0(O3);function V3(){X1.localeError||Z1(v2())}function H3(){X1.memoizer||Z1({memoizer:h2()})}var U3=$(`ZodType`,(e,t)=>(V3(),wv.init(e,t),e.def=t,e.type=t.type,e),{check(...e){let t=this.def;return this.clone(Y_(t,{checks:[...t.checks??[],...e.map(e=>typeof e==`function`?{_zod:{check:e,def:{check:`custom`},onattach:[]}}:e)]}),{parent:!0})},with(...e){return this.check(...e)},clone(e,t){return a1(this,e,t)},brand(){return this},register(e,t){return e.add(this,t),this},refine(e,t){return this.check(lb(e,t))},superRefine(e,t){return this.check(ub(e,t))},overwrite(e){return this.check(g4(e))},optional(){return G6(this)},exactOptional(){return q6(this)},nullable(){return Y6(this)},nullish(){return G6(Y6(this))},nonoptional(e){return tb(this,e)},array(){return A6(this)},or(e){return F6([this,e])},and(e){return L6(this,e)},transform(e){return ab(this,U6(e))},default(e){return Z6(this,e)},prefault(e){return $6(this,e)},catch(e){return rb(this,e)},pipe(e){return ab(this,e)},readonly(){return sb(this)},describe(e){let t=this.clone();return S2.add(t,{description:e}),t},meta(...e){if(e.length===0)return S2.get(this);let t=this.clone();return S2.add(t,e[0]),t},isOptional(){return this.safeParse(void 0).success},isNullable(){return this.safeParse(null).success},apply(e,...t){return t.length===0?e(this):e(this,...t)},get"~standard"(){return N1(this,`~standard`,{...Dv(this),jsonSchema:{input:V4(this,`input`),output:V4(this,`output`)}})},set"~standard"(e){M1(this,`~standard`,e)},parse:function e(t,n){return k3(this,t,n,{callee:e})},parseAsync:async function e(t,n){return await A3(this,t,n,{callee:e})},safeParse(e,t){return j3(this,e,t)},async safeParseAsync(e,t){return M3(this,e,t)},get spa(){return this?.safeParseAsync},set spa(e){M1(this,`spa`,e)},validate(e,t){return h0(this,e,t)},validateAsync(e,t){return _0(this,e,t)},encode:function e(t,n){return N3(this,t,n,{callee:e})},decode:function e(t,n){return P3(this,t,n,{callee:e})},encodeAsync:async function e(t,n){return await F3(this,t,n,{callee:e})},decodeAsync:async function e(t,n){return await I3(this,t,n,{callee:e})},safeEncode(e,t){return L3(this,e,t)},safeDecode(e,t){return R3(this,e,t)},async safeEncodeAsync(e,t){return z3(this,e,t)},async safeDecodeAsync(e,t){return B3(this,e,t)},toJSONSchema(e){return B4(this,{})(e)},get description(){return S2.get(this)?.description},get _def(){return this._zod.def}}),W3=$(`_ZodString`,(e,t)=>{Ov.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>r3(e,t,n,r)},P1({format:e=>$4(e).format??null,minLength:e=>$4(e).minimum??null,maxLength:e=>$4(e).maximum??null},{regex(...e){return this.check(u4(...e))},includes(...e){return this.check(p4(...e))},startsWith(...e){return this.check(m4(...e))},endsWith(...e){return this.check(h4(...e))},min(...e){return this.check(c4(...e))},max(...e){return this.check(s4(...e))},length(...e){return this.check(l4(...e))},nonempty(...e){return this.check(c4(1,...e))},lowercase(e){return this.check(d4(e))},uppercase(e){return this.check(f4(e))},trim(){return this.check(v4())},normalize(...e){return this.check(_4(...e))},toLowerCase(){return this.check(y4())},toUpperCase(){return this.check(b4())},slugify(){return this.check(x4())}})),G3=$(`ZodString`,(e,t)=>{Ov.init(e,t),W3.init(e,t)},{email(e){return this.check(T2(Q3,e))},url(e){return this.check(j2(n6,e))},jwt(e){return this.check(K2(v6,e))},emoji(e){return this.check(M2(i6,e))},guid(e){return this.check(E2($3,e))},uuid(e){return this.check(D2(e6,e))},uuidv4(e){return this.check(O2(e6,e))},uuidv6(e){return this.check(k2(e6,e))},uuidv7(e){return this.check(A2(e6,e))},nanoid(e){return this.check(N2(a6,e))},cuid(e){return this.check(P2(o6,e))},cuid2(e){return this.check(F2(s6,e))},ulid(e){return this.check(I2(c6,e))},base64(e){return this.check(U2(h6,e))},base64url(e){return this.check(W2(g6,e))},xid(e){return this.check(L2(l6,e))},ksuid(e){return this.check(R2(u6,e))},ipv4(e){return this.check(z2(d6,e))},ipv6(e){return this.check(B2(f6,e))},cidrv4(e){return this.check(V2(p6,e))},cidrv6(e){return this.check(H2(m6,e))},e164(e){return this.check(G2(_6,e))},datetime(e){return this.check(q2(J3,e))},date(e){return this.check(J2(Y3,e))},time(e){return this.check(Y2(X3,e))},duration(e){return this.check(X2(Z3,e))}});function K3(e){return w2(G3,e)}var q3=$(`ZodStringFormat`,(e,t)=>{kv.init(e,t),W3.init(e,t)}),J3=$(`ZodISODateTime`,(e,t)=>{Jv.init(e,t),q3.init(e,t)}),Y3=$(`ZodISODate`,(e,t)=>{Yv.init(e,t),q3.init(e,t)}),X3=$(`ZodISOTime`,(e,t)=>{Xv.init(e,t),q3.init(e,t)}),Z3=$(`ZodISODuration`,(e,t)=>{Zv.init(e,t),q3.init(e,t)}),Q3=$(`ZodEmail`,(e,t)=>{Mv.init(e,t),q3.init(e,t)}),$3=$(`ZodGUID`,(e,t)=>{Av.init(e,t),q3.init(e,t)}),e6=$(`ZodUUID`,(e,t)=>{jv.init(e,t),q3.init(e,t)});function t6(e){return D2(e6,e)}var n6=$(`ZodURL`,(e,t)=>{Bv.init(e,t),q3.init(e,t)});function r6(e){return j2(n6,e)}var i6=$(`ZodEmoji`,(e,t)=>{Vv.init(e,t),q3.init(e,t)}),a6=$(`ZodNanoID`,(e,t)=>{Hv.init(e,t),q3.init(e,t)}),o6=$(`ZodCUID`,(e,t)=>{Uv.init(e,t),q3.init(e,t)}),s6=$(`ZodCUID2`,(e,t)=>{Wv.init(e,t),q3.init(e,t)}),c6=$(`ZodULID`,(e,t)=>{Gv.init(e,t),q3.init(e,t)}),l6=$(`ZodXID`,(e,t)=>{Kv.init(e,t),q3.init(e,t)}),u6=$(`ZodKSUID`,(e,t)=>{qv.init(e,t),q3.init(e,t)}),d6=$(`ZodIPv4`,(e,t)=>{Qv.init(e,t),q3.init(e,t)}),f6=$(`ZodIPv6`,(e,t)=>{ty.init(e,t),q3.init(e,t)}),p6=$(`ZodCIDRv4`,(e,t)=>{ny.init(e,t),q3.init(e,t)}),m6=$(`ZodCIDRv6`,(e,t)=>{iy.init(e,t),q3.init(e,t)}),h6=$(`ZodBase64`,(e,t)=>{sy.init(e,t),q3.init(e,t)}),g6=$(`ZodBase64URL`,(e,t)=>{uy.init(e,t),q3.init(e,t)}),_6=$(`ZodE164`,(e,t)=>{dy.init(e,t),q3.init(e,t)}),v6=$(`ZodJWT`,(e,t)=>{py.init(e,t),q3.init(e,t)}),y6=$(`ZodNumber`,(e,t)=>{my.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>i3(e,t,n,r),e.isFinite=!0},P1({minValue:e=>{let{minimum:t,exclusiveMinimum:n}=$4(e);return Math.max(t??-1/0,n??-1/0)},maxValue:e=>{let{maximum:t,exclusiveMaximum:n}=$4(e);return Math.min(t??1/0,n??1/0)},isInt:e=>{let{isInt:t,multipleOf:n}=$4(e);return!!t||!!n?.some(Number.isSafeInteger)},format:e=>$4(e).format??null},{gt(e,t){return this.check(i4(e,t))},gte(e,t){return this.check(a4(e,t))},min(e,t){return this.check(a4(e,t))},lt(e,t){return this.check(n4(e,t))},lte(e,t){return this.check(r4(e,t))},max(e,t){return this.check(r4(e,t))},int(e){return this.check(S6(e))},safe(e){return this.check(S6(e))},positive(e){return this.check(i4(0,e))},nonnegative(e){return this.check(a4(0,e))},negative(e){return this.check(n4(0,e))},nonpositive(e){return this.check(r4(0,e))},multipleOf(e,t){return this.check(o4(e,t))},step(e,t){return this.check(o4(e,t))},finite(){return this}}));function b6(e){return Z2(y6,e)}var x6=$(`ZodNumberFormat`,(e,t)=>{hy.init(e,t),y6.init(e,t)});function S6(e){return Q2(x6,e)}var C6=$(`ZodBoolean`,(e,t)=>{gy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>a3(e,t,n,r)});function w6(e){return $2(C6,e)}var T6=$(`ZodUnknown`,(e,t)=>{_y.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(e,t,n)=>void 0});function E6(){return e4(T6)}var D6=$(`ZodNever`,(e,t)=>{vy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>o3(e,t,n,r)});function O6(e){return t4(D6,e)}var k6=$(`ZodArray`,(e,t)=>{H3(),Sy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>d3(e,t,n,r),e.element=t.element},{min(e,t){return this.check(c4(e,t))},nonempty(e){return this.check(c4(1,e))},max(e,t){return this.check(s4(e,t))},length(e,t){return this.check(l4(e,t))},unwrap(){return this.element}});function A6(e,t){return S4(k6,e,t)}var j6=$(`ZodObject`,(e,t)=>{H3(),Oy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>p3(e,t,n,r),V1(e,`shape`,e=>e._zod.def.shape,!1)},{keyof(){return z6(Object.keys(this._zod.def.shape))},catchall(e){return this.clone(Y_(this._zod.def,{catchall:e}))},passthrough(){return this.clone(Y_(this._zod.def,{catchall:E6()}))},loose(){return this.clone(Y_(this._zod.def,{catchall:E6()}))},strict(){return this.clone(Y_(this._zod.def,{catchall:O6()}))},strip(){return this.clone(Y_(this._zod.def,{catchall:void 0}))},extend(e){return p1(this,e)},safeExtend(e){return h1(this,e)},merge(e){return g1(this,e)},pick(e){return u1(this,e)},omit(e){return f1(this,e)},partial(...e){return _1(W6,this,e[0])},exactPartial(...e){return _1(K6,this,e[0],`exactPartial`)},required(...e){return v1(eb,this,e[0])}});function M6(e,t){return new j6({type:`object`,shape:e??{},...Q(t)})}function N6(e,t){return new j6({type:`object`,shape:e,catchall:O6(),...Q(t)})}var P6=$(`ZodUnion`,(e,t)=>{Ay.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>m3(e,t,n,r),e.options=t.options});function F6(e,t){return new P6({type:`union`,options:e,...Q(t)})}var I6=$(`ZodIntersection`,(e,t)=>{jy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>h3(e,t,n,r)});function L6(e,t){return new I6({type:`intersection`,left:e,right:t})}var R6=$(`ZodEnum`,(e,t)=>{Py.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>s3(e,t,n,r),e.enum=t.entries,e.options=[...e._zod.values];let n=new Set(Object.keys(t.entries));e.extract=(e,r)=>{let i={};for(let r of e)if(n.has(r))i[r]=t.entries[r];else throw Error(`Key ${r} not found in enum`);return new R6({...t,checks:[],...Q(r),entries:i})},e.exclude=(e,r)=>{let i={...t.entries};for(let t of e)if(n.has(t))delete i[t];else throw Error(`Key ${t} not found in enum`);return new R6({...t,checks:[],...Q(r),entries:i})}});function z6(e,t){return new R6({type:`enum`,entries:Array.isArray(e)?Object.fromEntries(e.map(e=>[e,e])):e,...Q(t)})}var B6=$(`ZodLiteral`,(e,t)=>{Fy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>c3(e,t,n,r),e.values=new Set(t.values),Object.defineProperty(e,"value",{get(){if(t.values.length>1)throw Error("This schema contains multiple valid literal values. Use `.values` instead.");return t.values[0]}})});function V6(e,t){return new B6({type:`literal`,values:Array.isArray(e)?e:[e],...Q(t)})}var H6=$(`ZodTransform`,(e,t)=>{H3(),Iy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>u3(e,t,n,r),e._zod.parse=(n,r)=>{if(r.direction===`backward`)throw new Y1(e.constructor.name);n.addIssue=r=>{if(typeof r==`string`)n.issues.push(A1(r,n.value,t));else{let t=r;t.fatal&&(t.continue=!1),t.code??=`custom`,`input`in t||(t.input=n.value),t.inst??=e,n.issues.push(A1(t))}};let i=t.transform(n.value,n);return i instanceof Promise?i.then(e=>(n.value=e,n)):(n.value=i,n)}});function U6(e){return new H6({type:`transform`,transform:e})}var W6=$(`ZodOptional`,(e,t)=>{Ry.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>T3(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function G6(e){return new W6({type:`optional`,innerType:e})}var K6=$(`ZodExactOptional`,(e,t)=>{zy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>T3(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function q6(e){return new K6({type:`optional`,innerType:e})}var J6=$(`ZodNullable`,(e,t)=>{By.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>g3(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function Y6(e){return new J6({type:`nullable`,innerType:e})}var X6=$(`ZodDefault`,(e,t)=>{Vy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>b3(e,t,n,r),e.unwrap=()=>e._zod.def.innerType,e.removeDefault=e.unwrap});function Z6(e,t){return new X6({type:`default`,innerType:e,get defaultValue(){return typeof t==`function`?t():n1(t)}})}var Q6=$(`ZodPrefault`,(e,t)=>{Uy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>x3(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function $6(e,t){return new Q6({type:`prefault`,innerType:e,get defaultValue(){return typeof t==`function`?t():n1(t)}})}var eb=$(`ZodNonOptional`,(e,t)=>{Wy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>_3(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function tb(e,t){return new eb({type:`nonoptional`,innerType:e,...Q(t)})}var nb=$(`ZodCatch`,(e,t)=>{qy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>S3(e,t,n,r),e.unwrap=()=>e._zod.def.innerType,e.removeCatch=e.unwrap});function rb(e,t){return new nb({type:`catch`,innerType:e,catchValue:typeof t==`function`?t:U1(t)})}var ib=$(`ZodPipe`,(e,t)=>{Jy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>C3(e,t,n,r),e.in=t.in,e.out=t.out});function ab(e,t){return new ib({type:`pipe`,in:e,out:t})}var ob=$(`ZodReadonly`,(e,t)=>{Xy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>w3(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function sb(e){return new ob({type:`readonly`,innerType:e})}var cb=$(`ZodCustom`,(e,t)=>{Qy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>l3(e,t,n,r)});function lb(e,t={}){return C4(cb,e,t)}function ub(e,t){return w4(e,t)}function db(e){return q2(J3,e)}var fb=t6();z6([`owner`,`admin`,`editor`,`viewer`]);var pb=/[\u0000-\u001f\u007f-\u009f]/,mb=K3().trim().min(1).max(80).refine(e=>!pb.test(e),{message:`Must not contain control characters`}),hb=new Set([`app`,`api`,`auth`,`admin`,`new`,`settings`,`www`,`noesis`,`lineage`,`atlas`,`embed`,`sign-in`,`sign-out`,`static`,`_next`]),gb=K3().regex(/^[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$/,{message:`Use 3-48 lowercase letters, digits or hyphens`}).refine(e=>!e.includes(`--`),{message:`Must not contain consecutive hyphens`}),_b=gb.refine(e=>!hb.has(e),{message:`This slug is reserved`});M6({error:M6({code:z6([`validation_failed`,`unauthenticated`,`forbidden`,`not_found`,`slug_taken`,`workspace_limit`,`unsupported_media_type`,`authorization_pending`,`expired_token`,`access_denied`,`payload_too_large`,`invalid_graph`,`report_limit`,`rate_limited`,`internal`]),message:K3(),requestId:K3(),details:A6(M6({path:K3(),message:K3()})).optional()})});var vb=M6({id:fb,name:K3(),slug:gb,plan:K3(),createdAt:db({offset:!0})});N6({name:mb,slug:_b}),M6({workspace:vb,role:V6(`owner`),created:w6()});var yb=5e4,bb=2e5,xb=K3().regex(/^(\[([^\]]|\]\])+\]\.){1,3}\[([^\]]|\]\])+\]$/,{message:`Invalid lineage node id`}),Sb=z6([`table`,`view`,`procedure`,`function`,`external`]),Cb=z6([`ok`,`partial`,`failed`]),wb=N6({code:z6([`dynamic_sql`,`parse_error`,`unsupported_statement`,`encrypted`,`unresolved_reference`,`dependency_fallback`,`temp_table_unresolved`,`truncated`]),message:K3().max(500),line:b6().int().min(1).optional()}),Tb=N6({name:K3(),dataType:K3(),nullable:w6()}),Eb=new Set([`view`,`procedure`,`function`]),Db=N6({id:xb,type:Sb,schema:K3(),name:K3(),columns:A6(Tb).optional(),rowCount:b6().int().min(0).optional(),parseStatus:Cb.optional(),parseIssues:A6(wb).optional(),sql:K3().optional()}).superRefine((e,t)=>{let n=Eb.has(e.type);n&&e.parseStatus===void 0&&t.addIssue({code:`custom`,path:[`parseStatus`],message:`parseStatus is required for view, procedure and function nodes`}),!n&&e.parseStatus!==void 0&&t.addIssue({code:`custom`,path:[`parseStatus`],message:`parseStatus must be absent for table and external nodes`})}),Ob=z6([`reads`,`writes`,`calls`,`fk`,`references`]),kb=z6([`parsed`,`dependency`,`catalog`]),Ab=N6({id:K3(),from:xb,to:xb,kind:Ob,columns:A6(K3()).optional(),source:kb}),jb=N6({nodeId:xb,kind:z6([`filter`,`join`,`aggregation`]),sql:K3().max(2e3),tables:A6(xb),columns:A6(K3()),statementIndex:b6().int().min(0)}),Mb=K3().regex(/^[0-9a-f]{64}$/,{message:`Expected lower-case sha256 hex`}),Nb=N6({toolVersion:K3(),scannedAt:db({offset:!0}),serverVersionHash:Mb,databaseHash:Mb,serverName:K3().optional(),databaseName:K3().optional(),objectCounts:N6({tables:b6().int().min(0),views:b6().int().min(0),procedures:b6().int().min(0),functions:b6().int().min(0)}),parseSummary:N6({ok:b6().int().min(0),partial:b6().int().min(0),failed:b6().int().min(0)})}),Pb=N6({schemaVersion:V6(1),meta:Nb,nodes:A6(Db).max(yb),edges:A6(Ab).max(bb),rules:A6(jb)}).superRefine((e,t)=>{let n=new Set;e.nodes.forEach((e,r)=>{n.has(e.id)&&t.addIssue({code:`custom`,path:[`nodes`,r,`id`],message:`Duplicate node id`}),n.add(e.id)});let r=new Set;e.edges.forEach((e,i)=>{r.has(e.id)&&t.addIssue({code:`custom`,path:[`edges`,i,`id`],message:`Duplicate edge id`}),r.add(e.id),e.id!==`${e.kind}:${e.from}->${e.to}`&&t.addIssue({code:`custom`,path:[`edges`,i,`id`],message:`Edge id must be <kind>:<from>-><to>`}),n.has(e.from)||t.addIssue({code:`custom`,path:[`edges`,i,`from`],message:`Unknown node id`}),n.has(e.to)||t.addIssue({code:`custom`,path:[`edges`,i,`to`],message:`Unknown node id`})}),e.rules.forEach((e,r)=>{n.has(e.nodeId)||t.addIssue({code:`custom`,path:[`rules`,r,`nodeId`],message:`Unknown node id`}),e.tables.forEach((e,i)=>{n.has(e)||t.addIssue({code:`custom`,path:[`rules`,r,`tables`,i],message:`Unknown node id`})})})}),Fb=20971520,Ib=K3().regex(/^[A-Za-z0-9]{22}$/),Lb=z6([`private`,`unlisted`,`public`]);N6({title:K3().trim().min(1).max(120),visibility:Lb,sizeBytes:b6().int().min(1).max(Fb),sha256:K3().regex(/^[0-9a-f]{64}$/),schemaVersion:V6(1),objectCount:b6().int().min(0)}),N6({id:t6(),slug:Ib,uploadUrl:r6(),uploadToken:K3().min(1),expiresAt:db({offset:!0})});var Rb=N6({id:t6(),title:K3(),visibility:Lb,slug:Ib,objectCount:b6().int().min(0),schemaVersion:V6(1),createdAt:db({offset:!0})});N6({report:Rb,downloadUrl:r6(),expiresAt:db({offset:!0})}),N6({deviceCode:K3().min(1),userCode:K3().min(1),verificationUri:r6(),expiresIn:V6(600),interval:V6(5)}),N6({token:K3().regex(/^nlc_[A-Za-z0-9]+$/),expiresAt:db({offset:!0})}),N6({clientName:K3().trim().min(1).max(64).optional(),clientVersion:K3().trim().min(1).max(32).optional()}),N6({title:K3().trim().min(1).max(120).optional(),visibility:Lb.optional()}).refine(e=>e.title!==void 0||e.visibility!==void 0,{message:`Provide title or visibility.`}),N6({userCode:K3().min(1).max(32)}),N6({deviceCode:K3().min(20).max(128)}),N6({requestedAt:db({offset:!0}),minutesAgo:b6().int().min(0),country:K3().nullable(),clientName:K3().nullable(),clientVersion:K3().nullable(),userAgent:K3().nullable()});var zb=N6({id:t6(),name:K3(),prefix:K3(),scopes:A6(K3()),createdAt:db({offset:!0}),lastUsedAt:db({offset:!0}).nullable(),expiresAt:db({offset:!0}),revokedAt:db({offset:!0}).nullable()});N6({reports:A6(Rb)}),N6({tokens:A6(zb)});var Bb=10;function Vb(e){return typeof e==`object`&&!!e&&!Array.isArray(e)}function Hb(e){let t;try{t=JSON.parse(e)}catch(e){return{ok:!1,errors:[`This file is not valid JSON${e instanceof Error?` (${e.message})`:``}.`]}}if(!Vb(t))return{ok:!1,errors:[`This file is not a lineage graph: expected a JSON object at the top level.`]};if(!(`schemaVersion`in t))return{ok:!1,errors:[`This file is not a Noesis lineage graph: it has no "schemaVersion" field.`]};if(t.schemaVersion!==1)return{ok:!1,errors:[`This file uses lineage schema version ${typeof t.schemaVersion==`number`||typeof t.schemaVersion==`string`?String(t.schemaVersion):`unknown`}, but this viewer supports version 1. Update the viewer or re-run the scan with a matching noesis-lineage version.`]};let n=Pb.safeParse(t);if(!n.success){let e=n.error.issues,t=e.slice(0,Bb).map(e=>`${e.path.length>0?e.path.map(String).join(`.`):`(root)`}: ${e.message}`);return e.length>Bb&&t.push(`...and ${e.length-Bb} more problems.`),{ok:!1,errors:[`This file does not match the lineage graph schema.`,...t]}}return{ok:!0,graph:n.data}}function Ub(){return T(()=>new C)}function Wb({title:e,lines:t}){return(0,X.jsxs)(`main`,{className:`mx-auto max-w-2xl p-8 text-slate-900`,children:[(0,X.jsx)(`h1`,{className:`text-lg font-semibold`,children:e}),(0,X.jsx)(`ul`,{role:`alert`,className:`mt-3 list-disc space-y-1 pl-5 text-sm`,children:t.map((e,t)=>(0,X.jsx)(`li`,{children:e},t))})]})}function Gb({text:e}){if(e.trim()===``)return(0,X.jsx)(Wb,{title:`No lineage data in this file`,lines:[`This viewer expects a graph embedded by "noesis-lineage render".`]});let t=Hb(e);if(!t.ok)return(0,X.jsx)(Wb,{title:`This lineage file cannot be opened`,lines:t.errors});let{meta:n}=t.graph;return(0,X.jsxs)(`div`,{className:`flex h-full flex-col`,children:[(0,X.jsxs)(`header`,{className:`border-b border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700`,children:[(0,X.jsx)(`strong`,{children:`Noesis Lineage`}),(0,X.jsxs)(`span`,{className:`ml-2 text-slate-500`,children:[n.databaseName?`${n.databaseName} · `:``,`scanned `,n.scannedAt]})]}),(0,X.jsx)(`div`,{className:`min-h-0 flex-1`,children:(0,X.jsx)(N_,{graph:t.graph,createEngine:Ub,exportName:`lineage`})})]})}var Kb=document.getElementById(`root`);if(Kb){w_();let e=document.getElementById(`noesis-lineage-data`)?.textContent??``;(0,b.createRoot)(Kb).render((0,X.jsx)(y.StrictMode,{children:(0,X.jsx)(Gb,{text:e})}))}</script>
-    <style rel="stylesheet" crossorigin>@layer xyflow{.react-flow{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light dark;--xy-edge-stroke-default:var(--lightningcss-light,#b1b1b7)var(--lightningcss-dark,#3e3e3e);--xy-edge-stroke-width-default:1;--xy-edge-stroke-selected-default:var(--lightningcss-light,#555)var(--lightningcss-dark,#727272);--xy-connectionline-stroke-default:#b1b1b7;--xy-connectionline-stroke-width-default:1;--xy-attribution-background-color-default:var(--lightningcss-light,#ffffff80)var(--lightningcss-dark,#96969640);--xy-minimap-background-color-default:var(--lightningcss-light,#fff)var(--lightningcss-dark,#141414);--xy-minimap-mask-background-color-default:var(--lightningcss-light,#f0f0f099)var(--lightningcss-dark,#3c3c3c99);--xy-minimap-mask-stroke-color-default:transparent;--xy-minimap-mask-stroke-width-default:1;--xy-minimap-node-background-color-default:var(--lightningcss-light,#e2e2e2)var(--lightningcss-dark,#2b2b2b);--xy-minimap-node-stroke-color-default:transparent;--xy-minimap-node-stroke-width-default:2;--xy-background-color-default:var(--lightningcss-light,#0000)var(--lightningcss-dark,#141414);--xy-background-pattern-dots-color-default:var(--lightningcss-light,#91919a)var(--lightningcss-dark,#555);--xy-background-pattern-lines-color-default:var(--lightningcss-light,#eee)var(--lightningcss-dark,#333);--xy-background-pattern-cross-color-default:var(--lightningcss-light,#e2e2e2)var(--lightningcss-dark,#333);background-color:var(--xy-background-color,var(--xy-background-color-default));--xy-node-color-default:var(--lightningcss-light,canvastext)var(--lightningcss-dark,#f8f8f8);--xy-node-border-default:1px solid var(--lightningcss-light,#1a192b)var(--lightningcss-dark,#3c3c3c);--xy-node-background-color-default:var(--lightningcss-light,#fff)var(--lightningcss-dark,#1e1e1e);--xy-node-group-background-color-default:#f0f0f040;--xy-node-boxshadow-hover-default:0 1px 4px 1px var(--lightningcss-light,#00000014)var(--lightningcss-dark,#ffffff14);--xy-node-boxshadow-selected-default:0 0 0 .5px var(--lightningcss-light,#1a192b)var(--lightningcss-dark,#999);--xy-node-border-radius-default:3px;--xy-handle-background-color-default:var(--lightningcss-light,#1a192b)var(--lightningcss-dark,#bebebe);--xy-handle-border-color-default:var(--lightningcss-light,#fff)var(--lightningcss-dark,#1e1e1e);--xy-selection-background-color-default:var(--lightningcss-light,#0059dc14)var(--lightningcss-dark,#c8c8dc14);--xy-selection-border-default:1px dotted var(--lightningcss-light,#0059dccc)var(--lightningcss-dark,#c8c8dccc);--xy-controls-button-background-color-default:var(--lightningcss-light,#fefefe)var(--lightningcss-dark,#2b2b2b);--xy-controls-button-background-color-hover-default:var(--lightningcss-light,#f4f4f4)var(--lightningcss-dark,#3e3e3e);--xy-controls-button-color-default:var(--lightningcss-light,canvastext)var(--lightningcss-dark,#f8f8f8);--xy-controls-button-color-hover-default:var(--lightningcss-light,canvastext)var(--lightningcss-dark,#fff);--xy-controls-button-border-color-default:var(--lightningcss-light,#eee)var(--lightningcss-dark,#5b5b5b);--xy-controls-box-shadow-default:0 0 2px 1px #00000014;--xy-edge-label-background-color-default:var(--lightningcss-light,#fff)var(--lightningcss-dark,#141414);--xy-edge-label-color-default:var(--lightningcss-light,canvastext)var(--lightningcss-dark,#f8f8f8);--xy-resize-background-color-default:#3367d9;direction:ltr}@media (prefers-color-scheme:dark){.react-flow{--lightningcss-light: ;--lightningcss-dark:initial}}[data-theme=dark] .react-flow,.dark .react-flow{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}[data-theme=light] .react-flow,.light .react-flow{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light}.react-flow.dark{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}.react-flow.light{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light}.react-flow__background{background-color:var(--xy-background-color-props,var(--xy-background-color,var(--xy-background-color-default)));pointer-events:none;z-index:-1}.react-flow__container{width:100%;height:100%;position:absolute;top:0;left:0}.react-flow__pane{z-index:1;touch-action:none}.react-flow__pane:before{content:"";position:absolute;inset:0}.react-flow__pane.draggable:before{cursor:grab}.react-flow__pane.dragging:before{cursor:grabbing}.react-flow__pane.selection,.react-flow__pane.selection:before{cursor:pointer}.react-flow__viewport{transform-origin:0 0;z-index:2;pointer-events:none}.react-flow__renderer{z-index:4}.react-flow__selection{z-index:6}.react-flow__nodesselection-rect:focus,.react-flow__nodesselection-rect:focus-visible{outline:none}.react-flow__edge-path{stroke:var(--xy-edge-stroke,var(--xy-edge-stroke-default));stroke-width:var(--xy-edge-stroke-width,var(--xy-edge-stroke-width-default));fill:none}.react-flow__connection-path{stroke:var(--xy-connectionline-stroke,var(--xy-connectionline-stroke-default));stroke-width:var(--xy-connectionline-stroke-width,var(--xy-connectionline-stroke-width-default));fill:none}.react-flow .react-flow__edges{position:absolute}.react-flow .react-flow__edges svg{pointer-events:none;position:absolute;overflow:visible}.react-flow__edge{pointer-events:visibleStroke}.react-flow__edge.selectable{cursor:pointer}.react-flow__edge.animated path{stroke-dasharray:5;animation:.5s linear infinite dashdraw}.react-flow__edge.animated path.react-flow__edge-interaction{stroke-dasharray:none;animation:none}.react-flow__edge.inactive{pointer-events:none}.react-flow__edge.selected,.react-flow__edge:focus,.react-flow__edge:focus-visible{outline:none}.react-flow__edge.selected .react-flow__edge-path,.react-flow__edge.selectable:focus .react-flow__edge-path,.react-flow__edge.selectable:focus-visible .react-flow__edge-path{stroke:var(--xy-edge-stroke-selected,var(--xy-edge-stroke-selected-default))}.react-flow__edge-textwrapper{pointer-events:all}.react-flow__edge .react-flow__edge-text{pointer-events:none;-webkit-user-select:none;user-select:none}.react-flow__arrowhead polyline{stroke:var(--xy-edge-stroke,var(--xy-edge-stroke-default))}.react-flow__arrowhead polyline.arrowclosed{fill:var(--xy-edge-stroke,var(--xy-edge-stroke-default))}.react-flow__connection{pointer-events:none}.react-flow__connection .animated{stroke-dasharray:5;animation:.5s linear infinite dashdraw}svg.react-flow__connectionline{z-index:1001;position:absolute;overflow:visible}.react-flow__nodes{pointer-events:none;transform-origin:0 0}.react-flow__node{-webkit-user-select:none;user-select:none;pointer-events:all;transform-origin:0 0;box-sizing:border-box;cursor:default;position:absolute}.react-flow__node.selectable{cursor:pointer}.react-flow__node.draggable{cursor:grab;pointer-events:all}.react-flow__node.draggable.dragging{cursor:grabbing}.react-flow__nodesselection{z-index:3;transform-origin:0 0;pointer-events:none}.react-flow__nodesselection-rect{pointer-events:all;cursor:grab;position:absolute}.react-flow__handle{pointer-events:none;background-color:var(--xy-handle-background-color,var(--xy-handle-background-color-default));border:1px solid var(--xy-handle-border-color,var(--xy-handle-border-color-default));border-radius:100%;width:6px;min-width:5px;height:6px;min-height:5px;position:absolute}.react-flow__handle.connectingfrom{pointer-events:all}.react-flow__handle.connectionindicator{pointer-events:all;cursor:crosshair}.react-flow__handle-bottom{top:auto;bottom:0;left:50%;transform:translate(-50%,50%)}.react-flow__handle-top{top:0;left:50%;transform:translate(-50%,-50%)}.react-flow__handle-left{top:50%;left:0;transform:translate(-50%,-50%)}.react-flow__handle-right{top:50%;right:0;transform:translate(50%,-50%)}.react-flow__edgeupdater{cursor:move;pointer-events:all}.react-flow__pane.selection .react-flow__panel{pointer-events:none}.react-flow__panel{z-index:5;margin:15px;position:absolute}.react-flow__panel.top{top:0}.react-flow__panel.bottom{bottom:0}.react-flow__panel.top.center,.react-flow__panel.bottom.center{left:50%;transform:translate(-15px)translate(-50%)}.react-flow__panel.left{left:0}.react-flow__panel.right{right:0}.react-flow__panel.left.center,.react-flow__panel.right.center{top:50%;transform:translateY(-15px)translateY(-50%)}.react-flow__attribution{background:var(--xy-attribution-background-color,var(--xy-attribution-background-color-default));margin:0;padding:2px 3px;font-size:10px}.react-flow__attribution a{color:#999;text-decoration:none}@keyframes dashdraw{0%{stroke-dashoffset:10px}}.react-flow__edgelabel-renderer{pointer-events:none;-webkit-user-select:none;user-select:none;width:100%;height:100%;position:absolute;top:0;left:0}.react-flow__viewport-portal{-webkit-user-select:none;user-select:none;width:100%;height:100%;position:absolute;top:0;left:0}.react-flow__minimap{background:var(--xy-minimap-background-color-props,var(--xy-minimap-background-color,var(--xy-minimap-background-color-default)))}.react-flow__minimap-svg{display:block}.react-flow__minimap-mask{fill:var(--xy-minimap-mask-background-color-props,var(--xy-minimap-mask-background-color,var(--xy-minimap-mask-background-color-default)));stroke:var(--xy-minimap-mask-stroke-color-props,var(--xy-minimap-mask-stroke-color,var(--xy-minimap-mask-stroke-color-default)));stroke-width:var(--xy-minimap-mask-stroke-width-props,var(--xy-minimap-mask-stroke-width,var(--xy-minimap-mask-stroke-width-default)))}.react-flow__minimap-node{fill:var(--xy-minimap-node-background-color-props,var(--xy-minimap-node-background-color,var(--xy-minimap-node-background-color-default)));stroke:var(--xy-minimap-node-stroke-color-props,var(--xy-minimap-node-stroke-color,var(--xy-minimap-node-stroke-color-default)));stroke-width:var(--xy-minimap-node-stroke-width-props,var(--xy-minimap-node-stroke-width,var(--xy-minimap-node-stroke-width-default)))}.react-flow__background-pattern.dots{fill:var(--xy-background-pattern-color-props,var(--xy-background-pattern-color,var(--xy-background-pattern-dots-color-default)))}.react-flow__background-pattern.lines{stroke:var(--xy-background-pattern-color-props,var(--xy-background-pattern-color,var(--xy-background-pattern-lines-color-default)))}.react-flow__background-pattern.cross{stroke:var(--xy-background-pattern-color-props,var(--xy-background-pattern-color,var(--xy-background-pattern-cross-color-default)))}.react-flow__controls{box-shadow:var(--xy-controls-box-shadow,var(--xy-controls-box-shadow-default));flex-direction:column;display:flex}.react-flow__controls.horizontal{flex-direction:row}.react-flow__controls-button{background:var(--xy-controls-button-background-color,var(--xy-controls-button-background-color-default));border:none;border-bottom:1px solid var(--xy-controls-button-border-color-props,var(--xy-controls-button-border-color,var(--xy-controls-button-border-color-default)));width:26px;height:26px;color:var(--xy-controls-button-color-props,var(--xy-controls-button-color,var(--xy-controls-button-color-default)));cursor:pointer;-webkit-user-select:none;user-select:none;justify-content:center;align-items:center;padding:4px;display:flex}.react-flow__controls-button svg{fill:currentColor;width:100%;max-width:12px;max-height:12px}.react-flow__edge.updating .react-flow__edge-path{stroke:#777}.react-flow__edge-text{font-size:10px}.react-flow__node.selectable:focus,.react-flow__node.selectable:focus-visible{outline:none}.react-flow__node-input,.react-flow__node-default,.react-flow__node-output,.react-flow__node-group{border-radius:var(--xy-node-border-radius,var(--xy-node-border-radius-default));width:150px;color:var(--xy-node-color,var(--xy-node-color-default));text-align:center;border:var(--xy-node-border,var(--xy-node-border-default));background-color:var(--xy-node-background-color,var(--xy-node-background-color-default));padding:10px;font-size:12px}.react-flow__node-input.selectable:hover,.react-flow__node-default.selectable:hover,.react-flow__node-output.selectable:hover,.react-flow__node-group.selectable:hover{box-shadow:var(--xy-node-boxshadow-hover,var(--xy-node-boxshadow-hover-default))}.react-flow__node-input.selectable.selected,.react-flow__node-input.selectable:focus,.react-flow__node-input.selectable:focus-visible,.react-flow__node-default.selectable.selected,.react-flow__node-default.selectable:focus,.react-flow__node-default.selectable:focus-visible,.react-flow__node-output.selectable.selected,.react-flow__node-output.selectable:focus,.react-flow__node-output.selectable:focus-visible,.react-flow__node-group.selectable.selected,.react-flow__node-group.selectable:focus,.react-flow__node-group.selectable:focus-visible{box-shadow:var(--xy-node-boxshadow-selected,var(--xy-node-boxshadow-selected-default))}.react-flow__node-group{background-color:var(--xy-node-group-background-color,var(--xy-node-group-background-color-default))}.react-flow__nodesselection-rect,.react-flow__selection{background:var(--xy-selection-background-color,var(--xy-selection-background-color-default));border:var(--xy-selection-border,var(--xy-selection-border-default))}.react-flow__nodesselection-rect:focus,.react-flow__nodesselection-rect:focus-visible,.react-flow__selection:focus,.react-flow__selection:focus-visible{outline:none}.react-flow__controls-button:hover{background:var(--xy-controls-button-background-color-hover-props,var(--xy-controls-button-background-color-hover,var(--xy-controls-button-background-color-hover-default)));color:var(--xy-controls-button-color-hover-props,var(--xy-controls-button-color-hover,var(--xy-controls-button-color-hover-default)))}.react-flow__controls-button:disabled{pointer-events:none}.react-flow__controls-button:disabled svg{fill-opacity:.4}.react-flow__controls-button:last-child{border-bottom:none}.react-flow__controls.horizontal .react-flow__controls-button{border-bottom:none;border-right:1px solid var(--xy-controls-button-border-color-props,var(--xy-controls-button-border-color,var(--xy-controls-button-border-color-default)))}.react-flow__controls.horizontal .react-flow__controls-button:last-child{border-right:none}.react-flow__resize-control{position:absolute}.react-flow__resize-control.left,.react-flow__resize-control.right{cursor:ew-resize}.react-flow__resize-control.top,.react-flow__resize-control.bottom{cursor:ns-resize}.react-flow__resize-control.top.left,.react-flow__resize-control.bottom.right{cursor:nwse-resize}.react-flow__resize-control.bottom.left,.react-flow__resize-control.top.right{cursor:nesw-resize}.react-flow__resize-control.handle{background-color:var(--xy-resize-background-color,var(--xy-resize-background-color-default));border:1px solid #fff;border-radius:1px;width:5px;height:5px;translate:-50% -50%}.react-flow__resize-control.handle.left{top:50%;left:0}.react-flow__resize-control.handle.right{top:50%;left:100%}.react-flow__resize-control.handle.top{top:0;left:50%}.react-flow__resize-control.handle.bottom{top:100%;left:50%}.react-flow__resize-control.handle.top.left,.react-flow__resize-control.handle.bottom.left{left:0}.react-flow__resize-control.handle.top.right,.react-flow__resize-control.handle.bottom.right{left:100%}.react-flow__resize-control.line{border-color:var(--xy-resize-background-color,var(--xy-resize-background-color-default));border-style:solid;border-width:0}.react-flow__resize-control.line.left,.react-flow__resize-control.line.right{width:1px;height:100%;top:0;transform:translate(-50%)}.react-flow__resize-control.line.left{border-left-width:1px;left:0}.react-flow__resize-control.line.right{border-right-width:1px;left:100%}.react-flow__resize-control.line.top,.react-flow__resize-control.line.bottom{width:100%;height:1px;left:0;transform:translateY(-50%)}.react-flow__resize-control.line.top{border-top-width:1px;top:0}.react-flow__resize-control.line.bottom{border-bottom-width:1px;top:100%}.react-flow__edge-textbg{fill:var(--xy-edge-label-background-color,var(--xy-edge-label-background-color-default))}.react-flow__edge-text{fill:var(--xy-edge-label-color,var(--xy-edge-label-color-default))}}@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after{--tw-rotate-x:initial;--tw-rotate-y:initial;--tw-rotate-z:initial;--tw-skew-x:initial;--tw-skew-y:initial;--tw-space-y-reverse:0;--tw-border-style:solid;--tw-font-weight:initial;--tw-tracking:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000;--tw-outline-style:solid}::backdrop{--tw-rotate-x:initial;--tw-rotate-y:initial;--tw-rotate-z:initial;--tw-skew-x:initial;--tw-skew-y:initial;--tw-space-y-reverse:0;--tw-border-style:solid;--tw-font-weight:initial;--tw-tracking:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000;--tw-outline-style:solid}}}@layer theme{:root,:host{--font-sans:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;--color-red-100:#ffe2e2;--color-red-200:#ffcaca;--color-red-700:#bf000f;--color-red-800:#9f0712;--color-red-900:#82181a;--color-amber-100:#fef3c6;--color-amber-200:#fee685;--color-amber-500:#f99c00;--color-amber-900:#7b3306;--color-emerald-100:#d0fae5;--color-emerald-200:#a4f4cf;--color-emerald-800:#005f46;--color-emerald-900:#004e3b;--color-teal-500:#00baa7;--color-sky-500:#00a5ef;--color-indigo-50:#eef2ff;--color-indigo-100:#e0e7ff;--color-indigo-200:#c7d2ff;--color-indigo-300:#a4b3ff;--color-indigo-500:#625fff;--color-indigo-600:#4f39f6;--color-indigo-700:#432dd7;--color-indigo-900:#312c85;--color-indigo-950:#1e1a4d;--color-violet-500:#8d54ff;--color-slate-50:#f8fafc;--color-slate-100:#f1f5f9;--color-slate-200:#e2e8f0;--color-slate-300:#cad5e2;--color-slate-400:#90a1b9;--color-slate-500:#62748e;--color-slate-600:#45556c;--color-slate-700:#314158;--color-slate-800:#1d293d;--color-slate-900:#0f172b;--color-slate-950:#020618;--color-white:#fff;--spacing:.25rem;--container-md:28rem;--container-2xl:42rem;--text-xs:.75rem;--text-xs--line-height:calc(1 / .75);--text-sm:.875rem;--text-sm--line-height:calc(1.25 / .875);--text-base:1rem;--text-base--line-height:calc(1.5 / 1);--text-lg:1.125rem;--text-lg--line-height:calc(1.75 / 1.125);--font-weight-normal:400;--font-weight-medium:500;--font-weight-semibold:600;--tracking-wide:.025em;--radius-md:.375rem;--radius-lg:.5rem;--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono)}@supports (color:lab(0% 0 0)){:root,:host{--color-red-100:lab(92.243% 10.2865 3.83865);--color-red-200:lab(86.017% 19.8815 7.75869);--color-red-700:lab(40.4273% 67.2623 53.7441);--color-red-800:lab(33.7174% 55.8993 41.0293);--color-red-900:lab(28.5139% 44.5539 29.0463);--color-amber-100:lab(95.916% -1.2165 23.111);--color-amber-200:lab(91.7203% -.505269 49.9084);--color-amber-500:lab(72.7183% 31.8672 97.9407);--color-amber-900:lab(31.2288% 30.2627 40.0378);--color-emerald-100:lab(94.9004% -17.0769 5.63836);--color-emerald-200:lab(90.2247% -31.039 9.47084);--color-emerald-800:lab(35.3675% -33.1188 8.04002);--color-emerald-900:lab(28.8637% -26.9249 5.45986);--color-teal-500:lab(67.3859% -49.0983 -2.63511);--color-sky-500:lab(63.3038% -18.433 -51.0407);--color-indigo-50:lab(95.4818% .411302 -6.78529);--color-indigo-100:lab(91.6577% 1.04591 -12.7199);--color-indigo-200:lab(84.4329% 3.18974 -23.9688);--color-indigo-300:lab(74.0235% 8.54138 -41.6075);--color-indigo-500:lab(48.295% 38.3129 -81.9673);--color-indigo-600:lab(38.4009% 52.6132 -92.3857);--color-indigo-700:lab(32.4486% 49.2217 -84.6695);--color-indigo-900:lab(23.3911% 24.6978 -50.4719);--color-indigo-950:lab(12.4853% 14.9672 -31.3418);--color-violet-500:lab(49.9355% 55.1777 -81.8963);--color-slate-50:lab(98.1434% -.369549 -1.05968);--color-slate-100:lab(96.286% -.852466 -2.46847);--color-slate-200:lab(91.7353% -.998765 -4.76968);--color-slate-300:lab(84.7652% -1.94535 -7.93337);--color-slate-400:lab(65.5349% -2.25151 -14.5072);--color-slate-500:lab(48.0876% -2.03595 -16.5814);--color-slate-600:lab(35.5623% -1.74978 -15.4316);--color-slate-700:lab(26.9569% -1.47018 -15.6993);--color-slate-800:lab(16.132% -.318021 -14.6672);--color-slate-900:lab(7.78673% 1.82346 -15.0537);--color-slate-950:lab(1.76974% 1.32743 -9.28855)}}}@layer base{*,:after,:before{box-sizing:border-box;border:0 solid;margin:0;padding:0}::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components;@layer utilities{.sr-only{clip-path:inset(50%);white-space:nowrap;border-width:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.top-3{top:calc(var(--spacing) * 3)}.right-3{right:calc(var(--spacing) * 3)}.bottom-3{bottom:calc(var(--spacing) * 3)}.left-0{left:0}.z-10{z-index:10}.z-20{z-index:20}.container{width:100%}@media (min-width:40rem){.container{max-width:40rem}}@media (min-width:48rem){.container{max-width:48rem}}@media (min-width:64rem){.container{max-width:64rem}}@media (min-width:80rem){.container{max-width:80rem}}@media (min-width:96rem){.container{max-width:96rem}}.mx-auto{margin-inline:auto}.mt-0\.5{margin-top:calc(var(--spacing) * .5)}.mt-1{margin-top:var(--spacing)}.mt-2{margin-top:calc(var(--spacing) * 2)}.mt-3{margin-top:calc(var(--spacing) * 3)}.mt-4{margin-top:calc(var(--spacing) * 4)}.mb-1{margin-bottom:var(--spacing)}.ml-1{margin-left:var(--spacing)}.ml-2{margin-left:calc(var(--spacing) * 2)}.ml-auto{margin-left:auto}.flex{display:flex}.grid{display:grid}.hidden{display:none}.table{display:table}.size-4{width:calc(var(--spacing) * 4);height:calc(var(--spacing) * 4)}.h-14{height:calc(var(--spacing) * 14)}.h-full{height:100%}.max-h-48{max-height:calc(var(--spacing) * 48)}.max-h-72{max-height:calc(var(--spacing) * 72)}.max-h-96{max-height:calc(var(--spacing) * 96)}.max-h-\[70vh\]{max-height:70vh}.max-h-full{max-height:100%}.min-h-0{min-height:0}.min-h-72{min-height:calc(var(--spacing) * 72)}.min-h-96{min-height:calc(var(--spacing) * 96)}.w-52{width:calc(var(--spacing) * 52)}.w-\[min\(92vw\,34rem\)\]{width:min(92vw,34rem)}.w-full{width:100%}.max-w-2xl{max-width:var(--container-2xl)}.max-w-md{max-width:var(--container-md)}.min-w-0{min-width:0}.flex-1{flex:1}.transform{transform:var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, )}.cursor-pointer{cursor:pointer}.list-disc{list-style-type:disc}.list-none{list-style-type:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.gap-1{gap:var(--spacing)}.gap-2{gap:calc(var(--spacing) * 2)}.gap-4{gap:calc(var(--spacing) * 4)}:where(.space-y-1>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(var(--spacing) * var(--tw-space-y-reverse));margin-block-end:calc(var(--spacing) * calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-2>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 2) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 2) * calc(1 - var(--tw-space-y-reverse)))}.gap-x-3{column-gap:calc(var(--spacing) * 3)}.gap-y-1{row-gap:var(--spacing)}.truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.rounded{border-radius:.25rem}.rounded-lg{border-radius:var(--radius-lg)}.rounded-md{border-radius:var(--radius-md)}.border{border-style:var(--tw-border-style);border-width:1px}.border-2{border-style:var(--tw-border-style);border-width:2px}.border-t{border-top-style:var(--tw-border-style);border-top-width:1px}.border-b{border-bottom-style:var(--tw-border-style);border-bottom-width:1px}.border-l-4{border-left-style:var(--tw-border-style);border-left-width:4px}.border-dashed{--tw-border-style:dashed;border-style:dashed}.border-indigo-200{border-color:var(--color-indigo-200)}.border-indigo-500{border-color:var(--color-indigo-500)}.border-slate-300{border-color:var(--color-slate-300)}.border-slate-400{border-color:var(--color-slate-400)}.border-l-amber-500{border-left-color:var(--color-amber-500)}.border-l-sky-500{border-left-color:var(--color-sky-500)}.border-l-slate-400{border-left-color:var(--color-slate-400)}.border-l-teal-500{border-left-color:var(--color-teal-500)}.border-l-violet-500{border-left-color:var(--color-violet-500)}.bg-amber-100{background-color:var(--color-amber-100)}.bg-emerald-100{background-color:var(--color-emerald-100)}.bg-indigo-50{background-color:var(--color-indigo-50)}.bg-indigo-600{background-color:var(--color-indigo-600)}.bg-red-100{background-color:var(--color-red-100)}.bg-red-700{background-color:var(--color-red-700)}.bg-slate-50{background-color:var(--color-slate-50)}.bg-slate-100{background-color:var(--color-slate-100)}.bg-slate-100\/60{background-color:#f1f5f999}@supports (color:color-mix(in lab, red, red)){.bg-slate-100\/60{background-color:color-mix(in oklab, var(--color-slate-100) 60%, transparent)}}.bg-slate-900\/80{background-color:#0f172bcc}@supports (color:color-mix(in lab, red, red)){.bg-slate-900\/80{background-color:color-mix(in oklab, var(--color-slate-900) 80%, transparent)}}.bg-white{background-color:var(--color-white)}.bg-white\/80{background-color:#fffc}@supports (color:color-mix(in lab, red, red)){.bg-white\/80{background-color:color-mix(in oklab, var(--color-white) 80%, transparent)}}.bg-white\/90{background-color:#ffffffe6}@supports (color:color-mix(in lab, red, red)){.bg-white\/90{background-color:color-mix(in oklab, var(--color-white) 90%, transparent)}}.p-2{padding:calc(var(--spacing) * 2)}.p-3{padding:calc(var(--spacing) * 3)}.p-4{padding:calc(var(--spacing) * 4)}.p-6{padding:calc(var(--spacing) * 6)}.p-8{padding:calc(var(--spacing) * 8)}.px-1{padding-inline:var(--spacing)}.px-1\.5{padding-inline:calc(var(--spacing) * 1.5)}.px-2{padding-inline:calc(var(--spacing) * 2)}.px-3{padding-inline:calc(var(--spacing) * 3)}.py-0\.5{padding-block:calc(var(--spacing) * .5)}.py-1{padding-block:var(--spacing)}.py-1\.5{padding-block:calc(var(--spacing) * 1.5)}.py-2{padding-block:calc(var(--spacing) * 2)}.pr-2{padding-right:calc(var(--spacing) * 2)}.pl-5{padding-left:calc(var(--spacing) * 5)}.text-center{text-align:center}.text-left{text-align:left}.font-mono{font-family:var(--font-mono)}.text-base{font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height))}.text-lg{font-size:var(--text-lg);line-height:var(--tw-leading,var(--text-lg--line-height))}.text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.font-medium{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.font-normal{--tw-font-weight:var(--font-weight-normal);font-weight:var(--font-weight-normal)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.tracking-wide{--tw-tracking:var(--tracking-wide);letter-spacing:var(--tracking-wide)}.break-words{overflow-wrap:break-word}.break-all{word-break:break-all}.whitespace-pre-wrap{white-space:pre-wrap}.text-amber-900{color:var(--color-amber-900)}.text-emerald-800{color:var(--color-emerald-800)}.text-indigo-700{color:var(--color-indigo-700)}.text-indigo-900{color:var(--color-indigo-900)}.text-red-800{color:var(--color-red-800)}.text-slate-400{color:var(--color-slate-400)}.text-slate-500{color:var(--color-slate-500)}.text-slate-600{color:var(--color-slate-600)}.text-slate-700{color:var(--color-slate-700)}.text-slate-800{color:var(--color-slate-800)}.text-slate-900{color:var(--color-slate-900)}.text-white{color:var(--color-white)}.uppercase{text-transform:uppercase}.underline-offset-2{text-underline-offset:2px}.accent-indigo-600{accent-color:var(--color-indigo-600)}.opacity-40{opacity:.4}.shadow-lg{--tw-shadow:0 10px 15px -3px var(--tw-shadow-color,#0000001a), 0 4px 6px -4px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a), 0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.ring-2{--tw-ring-shadow:var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.ring-indigo-500{--tw-ring-color:var(--color-indigo-500)}.placeholder\:text-slate-400::placeholder{color:var(--color-slate-400)}@media (hover:hover){.hover\:bg-indigo-700:hover{background-color:var(--color-indigo-700)}.hover\:bg-slate-50:hover{background-color:var(--color-slate-50)}.hover\:bg-slate-200:hover{background-color:var(--color-slate-200)}.hover\:underline:hover{text-decoration-line:underline}}.focus-visible\:outline-2:focus-visible{outline-style:var(--tw-outline-style);outline-width:2px}.focus-visible\:outline-offset-2:focus-visible{outline-offset:2px}.focus-visible\:outline-indigo-500:focus-visible{outline-color:var(--color-indigo-500)}.disabled\:opacity-50:disabled{opacity:.5}@media (min-width:40rem){.sm\:col-span-2{grid-column:span 2/span 2}.sm\:block{display:block}.sm\:w-72{width:calc(var(--spacing) * 72)}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:48rem){.md\:w-96{width:calc(var(--spacing) * 96)}.md\:shrink-0{flex-shrink:0}.md\:flex-row{flex-direction:row}.md\:border-t-0{border-top-style:var(--tw-border-style);border-top-width:0}.md\:border-l{border-left-style:var(--tw-border-style);border-left-width:1px}}@media (min-width:64rem){.lg\:inline{display:inline}}@media (prefers-color-scheme:dark){.dark\:border-indigo-900{border-color:var(--color-indigo-900)}.dark\:border-slate-600{border-color:var(--color-slate-600)}.dark\:border-slate-700{border-color:var(--color-slate-700)}.dark\:bg-amber-900\/50{background-color:#7b330680}@supports (color:color-mix(in lab, red, red)){.dark\:bg-amber-900\/50{background-color:color-mix(in oklab, var(--color-amber-900) 50%, transparent)}}.dark\:bg-emerald-900\/50{background-color:#004e3b80}@supports (color:color-mix(in lab, red, red)){.dark\:bg-emerald-900\/50{background-color:color-mix(in oklab, var(--color-emerald-900) 50%, transparent)}}.dark\:bg-indigo-950{background-color:var(--color-indigo-950)}.dark\:bg-red-900\/50{background-color:#82181a80}@supports (color:color-mix(in lab, red, red)){.dark\:bg-red-900\/50{background-color:color-mix(in oklab, var(--color-red-900) 50%, transparent)}}.dark\:bg-slate-800{background-color:var(--color-slate-800)}.dark\:bg-slate-800\/40{background-color:#1d293d66}@supports (color:color-mix(in lab, red, red)){.dark\:bg-slate-800\/40{background-color:color-mix(in oklab, var(--color-slate-800) 40%, transparent)}}.dark\:bg-slate-900{background-color:var(--color-slate-900)}.dark\:bg-slate-900\/90{background-color:#0f172be6}@supports (color:color-mix(in lab, red, red)){.dark\:bg-slate-900\/90{background-color:color-mix(in oklab, var(--color-slate-900) 90%, transparent)}}.dark\:bg-slate-950{background-color:var(--color-slate-950)}.dark\:bg-slate-950\/80{background-color:#020618cc}@supports (color:color-mix(in lab, red, red)){.dark\:bg-slate-950\/80{background-color:color-mix(in oklab, var(--color-slate-950) 80%, transparent)}}.dark\:text-amber-200{color:var(--color-amber-200)}.dark\:text-emerald-200{color:var(--color-emerald-200)}.dark\:text-indigo-100{color:var(--color-indigo-100)}.dark\:text-indigo-300{color:var(--color-indigo-300)}.dark\:text-red-200{color:var(--color-red-200)}.dark\:text-slate-100{color:var(--color-slate-100)}.dark\:text-slate-200{color:var(--color-slate-200)}.dark\:text-slate-300{color:var(--color-slate-300)}.dark\:text-slate-400{color:var(--color-slate-400)}@media (hover:hover){.dark\:hover\:bg-slate-700:hover{background-color:var(--color-slate-700)}.dark\:hover\:bg-slate-800:hover{background-color:var(--color-slate-800)}}}}html,body,#root{height:100%;margin:0}@property --tw-rotate-x{syntax:"*";inherits:false}@property --tw-rotate-y{syntax:"*";inherits:false}@property --tw-rotate-z{syntax:"*";inherits:false}@property --tw-skew-x{syntax:"*";inherits:false}@property --tw-skew-y{syntax:"*";inherits:false}@property --tw-space-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-tracking{syntax:"*";inherits:false}@property --tw-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:"*";inherits:false}@property --tw-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:"*";inherits:false}@property --tw-inset-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:"*";inherits:false}@property --tw-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:"*";inherits:false}@property --tw-inset-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:"*";inherits:false}@property --tw-ring-offset-width{syntax:"<length>";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:"*";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-outline-style{syntax:"*";inherits:false;initial-value:solid}
+Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.`)}for(let n of e.seen.entries()){let r=n[1];if(t===n[0])a(n);else{if(e.external){let r=e.external.registry.get(n[0])?.id;if(t!==n[0]&&r){a(n);continue}}(e.metadataRegistry.get(n[0])?.id||r.cycle||r.count>1&&e.reused===`ref`)&&a(n)}}e.external&&(e.sharedDefsExtractedFor=e.external)}function M4(e){let t=e.anyOf;if(!Array.isArray(t)||t.length===0||e.type!==void 0)return;let n=[];for(let e of t){if(!e||typeof e!=`object`)return;M4(e);let t=Object.keys(e);if(t.length!==1||t[0]!==`type`)return;let r=e.type;for(let e of Array.isArray(r)?r:[r]){if(typeof e!=`string`)return;n.includes(e)||n.push(e)}}delete e.anyOf,e.type=n.length===1?n[0]:n}var N4=new Set([`type`,`properties`,`required`,`additionalProperties`]),P4=[`oneOf`,`anyOf`];function F4(e){let t=e.additionalProperties;return t===void 0||t===!1||typeof t!=`object`||!t?null:Object.keys(t).length?t:null}function I4(e){let t=[];for(let n of e){if(typeof n!=`object`||n.type!==`object`)return null;for(let e in n)if(!N4.has(e))return null;t.push(n)}let n={},r=new Set;for(let e of t){for(let r in e.properties){if(Object.prototype.hasOwnProperty.call(n,r))continue;let e=[];for(let n of t){let t=n.properties?.[r]??F4(n);t!=null&&(e.some(e=>JSON.stringify(e)===JSON.stringify(t))||e.push(t))}H_(n,r,e.length===1?e[0]:I4(e)??{allOf:e})}for(let t of e.required??[])r.add(t)}let i={type:`object`,properties:n};if(r.size&&(i.required=[...r]),t.every(e=>e.additionalProperties===!1))i.additionalProperties=!1;else{let e=[];for(let n of t){let t=F4(n);t&&!e.some(e=>JSON.stringify(e)===JSON.stringify(t))&&e.push(t)}e.length===1?i.additionalProperties=e[0]:e.length>1&&(i.additionalProperties={allOf:e})}return i}function L4(e){let t=e.allOf;if(!Array.isArray(t)||t.length<2)return;for(let t of N4)if(t in e)return;let n=t.filter(e=>P4.some(t=>Array.isArray(e[t]))),r=null;if(!n.length)r=I4(t);else{let e=n[0],i=P4.find(t=>Array.isArray(e[t]));if(Object.keys(e).length!==1)return;let a=t.filter(t=>t!==e),o=e[i].map(e=>I4([...a,e]));if(o.some(e=>!e))return;r={[i]:o}}r&&(delete e.allOf,E4(e,r))}function R4(e,t){let n=e.seen.get(t);if(!n)throw Error(`Unprocessed schema. This is a bug in Zod.`);let r=t=>{let n=e.seen.get(t);if(n.ref===null)return;let i=n.def??n.schema,a={...i},o=n.ref;if(n.ref=null,o){r(o);let n=e.seen.get(o),s=n.schema;if(s.$ref&&(e.target===`draft-07`||e.target===`draft-04`||e.target===`openapi-3.0`)?(i.allOf=i.allOf??[],i.allOf.push(s)):E4(i,s),E4(i,a),t._zod.parent===o)for(let e in i)e!==`$ref`&&e!==`allOf`&&(e in a||delete i[e]);if(s.$ref&&n.def)for(let e in i)e!==`$ref`&&e!==`allOf`&&e in n.def&&JSON.stringify(i[e])===JSON.stringify(n.def[e])&&delete i[e]}let s=t._zod.parent;if(s&&s!==o){r(s);let t=e.seen.get(s);if(t?.schema.$ref&&(i.$ref=t.schema.$ref,t.def))for(let e in i)e!==`$ref`&&e!==`allOf`&&e in t.def&&JSON.stringify(i[e])===JSON.stringify(t.def[e])&&delete i[e]}e.override({zodSchema:t,jsonSchema:i,path:n.path??[]})};if(!e.external||e.sharedEmitDoneFor!==e.external){for(let t of[...e.seen.entries()].reverse())r(t[0]);if(e.target!==`openapi-3.0`)for(let t of e.seen.entries())M4(t[1].def??t[1].schema);for(let t of e.deferred)t();if(e.intersections.length){let t=new Map;for(let n of e.seen.values())for(let e of[n.schema,n.def]){let n=e?.allOf;if(!Array.isArray(n))continue;let r=t.get(n);r?r.push(e):t.set(n,[e])}for(let n of e.intersections)for(let e of t.get(n)??[])L4(e)}}let i={};if(e.target===`draft-2020-12`?i.$schema=`https://json-schema.org/draft/2020-12/schema`:e.target===`draft-07`?i.$schema=`http://json-schema.org/draft-07/schema#`:e.target===`draft-04`?i.$schema=`http://json-schema.org/draft-04/schema#`:e.target,e.external?.uri){let n=e.external.registry.get(t)?.id;if(!n)throw Error("Schema is missing an `id` property");i.$id=e.external.uri(n)}E4(i,n.defId?n.schema:n.def??n.schema);let a=e.metadataRegistry.get(t)?.id;a!==void 0&&i.id===a&&delete i.id;let o=e.external?.defs??{};if(!e.external||e.sharedEmitDoneFor!==e.external)for(let t of e.seen.entries()){let e=t[1];e.def&&e.defId&&(e.def.id===e.defId&&delete e.def.id,H_(o,e.defId,e.def))}e.external&&(e.sharedEmitDoneFor=e.external),e.external||Object.keys(o).length>0&&(e.target===`draft-2020-12`?i.$defs=o:i.definitions=o);try{let n=JSON.parse(JSON.stringify(i));return Object.defineProperty(n,"~standard",{value:{...t[`~standard`],jsonSchema:{input:V4(t,`input`,e.processors),output:V4(t,`output`,e.processors)}},enumerable:!1,writable:!1}),n}catch{throw Error(`Error converting schema to JSON.`)}}function z4(e,t){let n=t??{seen:new Set};if(n.seen.has(e))return!1;n.seen.add(e);let r=e._zod.def;if(r.type===`transform`)return!0;if(r.type===`array`)return z4(r.element,n);if(r.type===`set`)return z4(r.valueType,n);if(r.type===`lazy`)return z4(r.getter(),n);if(r.type===`promise`||r.type===`optional`||r.type===`nonoptional`||r.type===`nullable`||r.type===`readonly`||r.type==="default"||r.type===`prefault`||r.type===`catch`)return z4(r.innerType,n);if(r.type===`intersection`)return z4(r.left,n)||z4(r.right,n);if(r.type===`record`||r.type===`map`)return z4(r.keyType,n)||z4(r.valueType,n);if(r.type===`pipe`)return e._zod.traits.has(`$ZodCodec`)?!0:z4(r.in,n)||z4(r.out,n);if(r.type===`object`){for(let e in r.shape)if(z4(r.shape[e],n))return!0;return!1}if(r.type===`union`){for(let e of r.options)if(z4(e,n))return!0;return!1}if(r.type===`tuple`){for(let e of r.items)if(z4(e,n))return!0;return!!(r.rest&&z4(r.rest,n))}return!1}var B4=(e,t={})=>n=>{let r=D4({...n,processors:t});return k4(e,r),j4(r,e),R4(r,e)},V4=(e,t,n={})=>r=>{let{libraryOptions:i,target:a}=r??{},o=D4({...i??{},target:a,io:t,processors:n});return k4(e,o),j4(o,e),R4(o,e)},H4=(e,t,n)=>{(e[t]===void 0||n>e[t])&&(e[t]=n)},U4=(e,t,n)=>{(e[t]===void 0||n<e[t])&&(e[t]=n)},W4=(e,t)=>{H4(e,`minimum`,t),U4(e,`maximum`,t)},G4=(e,t)=>{e.multipleOf??=[],e.multipleOf.includes(t)||e.multipleOf.push(t)},K4=(e,t)=>{e.patterns??=new Set,e.patterns.add(t)},q4=(e,t)=>{e.mime=e.mime?e.mime.filter(e=>t.includes(e)):[...t]},J4=(e,t)=>{e.format=t,t.includes(`int`)&&(e.isInt=!0)},Y4=(e,t)=>H4(e,`minimum`,t.minimum),X4=(e,t)=>U4(e,`maximum`,t.maximum),Z4=e=>(t,n)=>{J4(t,n.format);let[r,i]=e[n.format];H4(t,`minimum`,r),U4(t,`maximum`,i)},Q4={greater_than:(e,t)=>H4(e,t.inclusive?`minimum`:`exclusiveMinimum`,t.value),less_than:(e,t)=>U4(e,t.inclusive?`maximum`:`exclusiveMaximum`,t.value),multiple_of:(e,t)=>G4(e,t.value),number_format:Z4(c1),bigint_format:Z4(l1),min_length:Y4,max_length:X4,length_equals:(e,t)=>W4(e,t.length),min_size:Y4,max_size:X4,size_equals:(e,t)=>W4(e,t.size),string_format:(e,t)=>{J4(e,t.format),t.pattern&&K4(e,t.pattern),(t.format===`base64`||t.format===`base64url`)&&(e.contentEncoding=t.format),(t.local||t.precision===-1)&&(e.laxFormat=!0)},mime_type:(e,t)=>q4(e,t.mime)};function $4(e){let t={},n=e._zod.def,r=e._zod.traits.has(`$ZodCheck`)?[e,...n.checks??[]]:n.checks??[];for(let e of r)Q4[e._zod.def.check]?.(t,e._zod.def);let i=e._zod.bag;i.minimum!==void 0&&H4(t,`minimum`,i.minimum),i.exclusiveMinimum!==void 0&&H4(t,`exclusiveMinimum`,i.exclusiveMinimum),i.maximum!==void 0&&U4(t,`maximum`,i.maximum),i.exclusiveMaximum!==void 0&&U4(t,`exclusiveMaximum`,i.exclusiveMaximum),i.multipleOf!==void 0&&G4(t,i.multipleOf),i.format!==void 0&&(t.format??=i.format,i.format.includes(`int`)&&(t.isInt=!0)),i.mime&&q4(t,i.mime);for(let e of i.patterns??[])K4(t,e);return t}var e3={guid:`uuid`,url:`uri`,datetime:`date-time`,json_string:`json-string`,regex:``},t3=new Map([[oy,U0],[cy,W0]]),n3=e=>t3.get(e)??e,r3=(e,t,n,r)=>{let i=n;i.type=`string`;let{minimum:a,maximum:o,format:s,patterns:c,contentEncoding:l,laxFormat:u}=$4(e);if(typeof a==`number`&&(i.minLength=a),typeof o==`number`&&(i.maxLength=o),s&&(i.format=e3[s]??s,i.format===``&&delete i.format,(s===`time`||u)&&delete i.format),l&&(i.contentEncoding=l),c&&c.size>0){let e=[...c].map(n3);e.length===1?i.pattern=e[0].source:e.length>1&&(i.allOf=[...e.map(e=>({...t.target===`draft-07`||t.target===`draft-04`||t.target===`openapi-3.0`?{type:`string`}:{},pattern:e.source}))])}},i3=(e,t,n,r)=>{let i=n,{minimum:a,maximum:o,multipleOf:s,exclusiveMaximum:c,exclusiveMinimum:l,isInt:u}=$4(e);i.type=u?`integer`:`number`;let d=typeof l==`number`&&l>=(a??-1/0),f=typeof c==`number`&&c<=(o??1/0),p=t.target===`draft-04`||t.target===`openapi-3.0`;if(d?p?(i.minimum=l,i.exclusiveMinimum=!0):i.exclusiveMinimum=l:typeof a==`number`&&(i.minimum=a),f?p?(i.maximum=c,i.exclusiveMaximum=!0):i.exclusiveMaximum=c:typeof o==`number`&&(i.maximum=o),s){let n=new Set;for(let a of s)Number.isFinite(a)&&a!==0?n.add(Math.abs(a)):O4(e,t,i,r,`A multipleOf divisor of ${a} cannot be represented in JSON Schema`);let[a,...o]=n;a!==void 0&&(i.multipleOf=a),o.length&&(i.allOf=[...i.allOf??[],...o.map(e=>({multipleOf:e}))])}},a3=(e,t,n,r)=>{n.type=`boolean`},o3=(e,t,n,r)=>{n.not={}},s3=(e,t,n,r)=>{let i=P_(e._zod.def.entries);i.length===0?n.not={}:(i.every(e=>typeof e==`number`)&&(n.type=`number`),i.every(e=>typeof e==`string`)&&(n.type=`string`),n.enum=i)},c3=(e,t,n,r)=>{let i=e._zod.def;if(i.values.length===0){n.not={};return}let a=[];for(let o of i.values)if(o===void 0){if(O4(e,t,n,r,"Literal `undefined` cannot be represented in JSON Schema"))return}else if(typeof o==`bigint`){if(O4(e,t,n,r,`BigInt literals cannot be represented in JSON Schema`))return;a.push(Number(o))}else a.push(o);if(a.length!==0){if(a.length===1){let e=a[0];n.type=e===null?`null`:typeof e,t.target===`draft-04`||t.target===`openapi-3.0`?n.enum=[e]:n.const=e}else a.every(e=>typeof e==`number`)&&(n.type=`number`),a.every(e=>typeof e==`string`)&&(n.type=`string`),a.every(e=>typeof e==`boolean`)&&(n.type=`boolean`),a.every(e=>e===null)&&(n.type=`null`),n.enum=a}},l3=(e,t,n,r)=>{O4(e,t,n,r,`Custom types cannot be represented in JSON Schema`)},u3=(e,t,n,r)=>{O4(e,t,n,r,`Transforms cannot be represented in JSON Schema`)},d3=(e,t,n,r)=>{let i=n,a=e._zod.def,{minimum:o,maximum:s}=$4(e);typeof o==`number`&&(i.minItems=o),typeof s==`number`&&(i.maxItems=s),i.type=`array`,i.items=k4(a.element,t,{...r,path:[...r.path,`items`]})};function f3(e){let t=e._zod.def;return t.type===`pipe`&&t.in._zod.traits.has(`$ZodTransform`)?f3(t.out):t.type===`catch`?f3(t.innerType):e._zod.optin}var p3=(e,t,n,r)=>{let i=n,a=e._zod.def,o=a.shape;if(Object.getOwnPropertySymbols(o).length&&O4(e,t,i,r,`Symbol keys cannot be represented in JSON Schema`))return;i.type=`object`,i.properties={};for(let e in o)H_(i.properties,e,k4(o[e],t,{...r,path:[...r.path,`properties`,e]}));let s=[];for(let e of Object.keys(o)){let n=a.shape[e];(t.io===`input`?f3(n)===void 0:n._zod.optout===void 0)&&s.push(e)}s.length>0&&(i.required=s),a.catchall?._zod.def.type===`never`?i.additionalProperties=!1:a.catchall?a.catchall&&(i.additionalProperties=k4(a.catchall,t,{...r,path:[...r.path,`additionalProperties`]})):t.io===`output`&&(i.additionalProperties=!1)},m3=(e,t,n,r)=>{let i=e._zod.def,a=i.inclusive===!1,o=i.options.map((e,n)=>k4(e,t,{...r,path:[...r.path,a?`oneOf`:`anyOf`,n]}));a?n.oneOf=o:n.anyOf=o},h3=(e,t,n,r)=>{let i=e._zod.def,a=k4(i.left,t,{...r,path:[...r.path,`allOf`,0]}),o=k4(i.right,t,{...r,path:[...r.path,`allOf`,1]}),s=e=>`allOf`in e&&Object.keys(e).length===1,c=[...s(a)?a.allOf:[a],...s(o)?o.allOf:[o]];n.allOf=c,t.intersections.push(c)},g3=(e,t,n,r)=>{let i=e._zod.def,a=k4(i.innerType,t,r),o=t.seen.get(e);t.target===`openapi-3.0`?(o.ref=i.innerType,n.nullable=!0):n.anyOf=[a,{type:`null`}]},_3=(e,t,n,r)=>{let i=e._zod.def;k4(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType},v3=Symbol();function y3(e,t,n,r,i){let a=!1,o=JSON.stringify(e,(e,t)=>typeof t==`bigint`?(a=!0,null):t);return a?(O4(t,n,r,i,`BigInt defaults cannot be represented in JSON Schema`),v3):JSON.parse(o)}var b3=(e,t,n,r)=>{let i=e._zod.def;k4(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType;let o=y3(i.defaultValue,e,t,n,r);o!==v3&&(n.default=o)},x3=(e,t,n,r)=>{let i=e._zod.def;k4(i.innerType,t,r);let a=t.seen.get(e);if(a.ref=i.innerType,t.io!==`input`)return;let o=y3(i.defaultValue,e,t,n,r);o!==v3&&(n._prefault=o)},S3=(e,t,n,r)=>{let i=e._zod.def;k4(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType;let o;try{o=i.catchValue(void 0)}catch{O4(e,t,n,r,`Dynamic catch values are not supported in JSON Schema`);return}n.default=o},C3=(e,t,n,r)=>{let i=e._zod.def,a=i.in._zod.traits.has(`$ZodTransform`),o=t.io===`input`?a?i.out:i.in:i.out;k4(o,t,r);let s=t.seen.get(e);s.ref=o},w3=(e,t,n,r)=>{let i=e._zod.def;k4(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType,n.readOnly=!0},T3=(e,t,n,r)=>{let i=e._zod.def;k4(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType},E3=new WeakSet([Object.prototype,Error.prototype]);function D3(e,t,n){Object.defineProperty(e,t,{configurable:!0,enumerable:!1,get(){let e=n(this);return Object.defineProperty(this,t,{value:e,configurable:!0,writable:!0}),e},set(e){Object.defineProperty(this,t,{value:e,configurable:!0,writable:!0})}})}var O3=$(`ZodError`,(e,t)=>{r0.init(e,t),e.name=`ZodError`;let n=Object.getPrototypeOf(e);E3.has(n)||(E3.add(n),D3(n,`format`,e=>t=>o0(e,t)),D3(n,`flatten`,e=>t=>a0(e,t)),D3(n,`addIssue`,e=>t=>{e.issues.push(t),e.message=JSON.stringify(e.issues,I_,2)}),D3(n,`addIssues`,e=>t=>{e.issues.push(...t),e.message=JSON.stringify(e.issues,I_,2)}),Object.defineProperty(n,"isEmpty",{configurable:!0,enumerable:!1,get(){return this.issues.length===0}}))},void 0,{Parent:Error}),k3=c0(O3),A3=l0(O3),j3=u0(O3),M3=f0(O3),N3=v0(O3),P3=y0(O3),F3=b0(O3),I3=x0(O3),L3=S0(O3),R3=C0(O3),z3=w0(O3),B3=T0(O3);function V3(){X1.localeError||Z1(v2())}function H3(){X1.memoizer||Z1({memoizer:h2()})}var U3=$(`ZodType`,(e,t)=>(V3(),wv.init(e,t),e.def=t,e.type=t.type,e),{check(...e){let t=this.def;return this.clone(Y_(t,{checks:[...t.checks??[],...e.map(e=>typeof e==`function`?{_zod:{check:e,def:{check:`custom`},onattach:[]}}:e)]}),{parent:!0})},with(...e){return this.check(...e)},clone(e,t){return a1(this,e,t)},brand(){return this},register(e,t){return e.add(this,t),this},refine(e,t){return this.check(lb(e,t))},superRefine(e,t){return this.check(ub(e,t))},overwrite(e){return this.check(g4(e))},optional(){return G6(this)},exactOptional(){return q6(this)},nullable(){return Y6(this)},nullish(){return G6(Y6(this))},nonoptional(e){return tb(this,e)},array(){return A6(this)},or(e){return F6([this,e])},and(e){return L6(this,e)},transform(e){return ab(this,U6(e))},default(e){return Z6(this,e)},prefault(e){return $6(this,e)},catch(e){return rb(this,e)},pipe(e){return ab(this,e)},readonly(){return sb(this)},describe(e){let t=this.clone();return S2.add(t,{description:e}),t},meta(...e){if(e.length===0)return S2.get(this);let t=this.clone();return S2.add(t,e[0]),t},isOptional(){return this.safeParse(void 0).success},isNullable(){return this.safeParse(null).success},apply(e,...t){return t.length===0?e(this):e(this,...t)},get"~standard"(){return N1(this,`~standard`,{...Dv(this),jsonSchema:{input:V4(this,`input`),output:V4(this,`output`)}})},set"~standard"(e){M1(this,`~standard`,e)},parse:function e(t,n){return k3(this,t,n,{callee:e})},parseAsync:async function e(t,n){return await A3(this,t,n,{callee:e})},safeParse(e,t){return j3(this,e,t)},async safeParseAsync(e,t){return M3(this,e,t)},get spa(){return this?.safeParseAsync},set spa(e){M1(this,`spa`,e)},validate(e,t){return h0(this,e,t)},validateAsync(e,t){return _0(this,e,t)},encode:function e(t,n){return N3(this,t,n,{callee:e})},decode:function e(t,n){return P3(this,t,n,{callee:e})},encodeAsync:async function e(t,n){return await F3(this,t,n,{callee:e})},decodeAsync:async function e(t,n){return await I3(this,t,n,{callee:e})},safeEncode(e,t){return L3(this,e,t)},safeDecode(e,t){return R3(this,e,t)},async safeEncodeAsync(e,t){return z3(this,e,t)},async safeDecodeAsync(e,t){return B3(this,e,t)},toJSONSchema(e){return B4(this,{})(e)},get description(){return S2.get(this)?.description},get _def(){return this._zod.def}}),W3=$(`_ZodString`,(e,t)=>{Ov.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>r3(e,t,n,r)},P1({format:e=>$4(e).format??null,minLength:e=>$4(e).minimum??null,maxLength:e=>$4(e).maximum??null},{regex(...e){return this.check(u4(...e))},includes(...e){return this.check(p4(...e))},startsWith(...e){return this.check(m4(...e))},endsWith(...e){return this.check(h4(...e))},min(...e){return this.check(c4(...e))},max(...e){return this.check(s4(...e))},length(...e){return this.check(l4(...e))},nonempty(...e){return this.check(c4(1,...e))},lowercase(e){return this.check(d4(e))},uppercase(e){return this.check(f4(e))},trim(){return this.check(v4())},normalize(...e){return this.check(_4(...e))},toLowerCase(){return this.check(y4())},toUpperCase(){return this.check(b4())},slugify(){return this.check(x4())}})),G3=$(`ZodString`,(e,t)=>{Ov.init(e,t),W3.init(e,t)},{email(e){return this.check(T2(Q3,e))},url(e){return this.check(j2(n6,e))},jwt(e){return this.check(K2(v6,e))},emoji(e){return this.check(M2(i6,e))},guid(e){return this.check(E2($3,e))},uuid(e){return this.check(D2(e6,e))},uuidv4(e){return this.check(O2(e6,e))},uuidv6(e){return this.check(k2(e6,e))},uuidv7(e){return this.check(A2(e6,e))},nanoid(e){return this.check(N2(a6,e))},cuid(e){return this.check(P2(o6,e))},cuid2(e){return this.check(F2(s6,e))},ulid(e){return this.check(I2(c6,e))},base64(e){return this.check(U2(h6,e))},base64url(e){return this.check(W2(g6,e))},xid(e){return this.check(L2(l6,e))},ksuid(e){return this.check(R2(u6,e))},ipv4(e){return this.check(z2(d6,e))},ipv6(e){return this.check(B2(f6,e))},cidrv4(e){return this.check(V2(p6,e))},cidrv6(e){return this.check(H2(m6,e))},e164(e){return this.check(G2(_6,e))},datetime(e){return this.check(q2(J3,e))},date(e){return this.check(J2(Y3,e))},time(e){return this.check(Y2(X3,e))},duration(e){return this.check(X2(Z3,e))}});function K3(e){return w2(G3,e)}var q3=$(`ZodStringFormat`,(e,t)=>{kv.init(e,t),W3.init(e,t)}),J3=$(`ZodISODateTime`,(e,t)=>{Jv.init(e,t),q3.init(e,t)}),Y3=$(`ZodISODate`,(e,t)=>{Yv.init(e,t),q3.init(e,t)}),X3=$(`ZodISOTime`,(e,t)=>{Xv.init(e,t),q3.init(e,t)}),Z3=$(`ZodISODuration`,(e,t)=>{Zv.init(e,t),q3.init(e,t)}),Q3=$(`ZodEmail`,(e,t)=>{Mv.init(e,t),q3.init(e,t)}),$3=$(`ZodGUID`,(e,t)=>{Av.init(e,t),q3.init(e,t)}),e6=$(`ZodUUID`,(e,t)=>{jv.init(e,t),q3.init(e,t)});function t6(e){return D2(e6,e)}var n6=$(`ZodURL`,(e,t)=>{Bv.init(e,t),q3.init(e,t)});function r6(e){return j2(n6,e)}var i6=$(`ZodEmoji`,(e,t)=>{Vv.init(e,t),q3.init(e,t)}),a6=$(`ZodNanoID`,(e,t)=>{Hv.init(e,t),q3.init(e,t)}),o6=$(`ZodCUID`,(e,t)=>{Uv.init(e,t),q3.init(e,t)}),s6=$(`ZodCUID2`,(e,t)=>{Wv.init(e,t),q3.init(e,t)}),c6=$(`ZodULID`,(e,t)=>{Gv.init(e,t),q3.init(e,t)}),l6=$(`ZodXID`,(e,t)=>{Kv.init(e,t),q3.init(e,t)}),u6=$(`ZodKSUID`,(e,t)=>{qv.init(e,t),q3.init(e,t)}),d6=$(`ZodIPv4`,(e,t)=>{Qv.init(e,t),q3.init(e,t)}),f6=$(`ZodIPv6`,(e,t)=>{ty.init(e,t),q3.init(e,t)}),p6=$(`ZodCIDRv4`,(e,t)=>{ny.init(e,t),q3.init(e,t)}),m6=$(`ZodCIDRv6`,(e,t)=>{iy.init(e,t),q3.init(e,t)}),h6=$(`ZodBase64`,(e,t)=>{sy.init(e,t),q3.init(e,t)}),g6=$(`ZodBase64URL`,(e,t)=>{uy.init(e,t),q3.init(e,t)}),_6=$(`ZodE164`,(e,t)=>{dy.init(e,t),q3.init(e,t)}),v6=$(`ZodJWT`,(e,t)=>{py.init(e,t),q3.init(e,t)}),y6=$(`ZodNumber`,(e,t)=>{my.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>i3(e,t,n,r),e.isFinite=!0},P1({minValue:e=>{let{minimum:t,exclusiveMinimum:n}=$4(e);return Math.max(t??-1/0,n??-1/0)},maxValue:e=>{let{maximum:t,exclusiveMaximum:n}=$4(e);return Math.min(t??1/0,n??1/0)},isInt:e=>{let{isInt:t,multipleOf:n}=$4(e);return!!t||!!n?.some(Number.isSafeInteger)},format:e=>$4(e).format??null},{gt(e,t){return this.check(i4(e,t))},gte(e,t){return this.check(a4(e,t))},min(e,t){return this.check(a4(e,t))},lt(e,t){return this.check(n4(e,t))},lte(e,t){return this.check(r4(e,t))},max(e,t){return this.check(r4(e,t))},int(e){return this.check(S6(e))},safe(e){return this.check(S6(e))},positive(e){return this.check(i4(0,e))},nonnegative(e){return this.check(a4(0,e))},negative(e){return this.check(n4(0,e))},nonpositive(e){return this.check(r4(0,e))},multipleOf(e,t){return this.check(o4(e,t))},step(e,t){return this.check(o4(e,t))},finite(){return this}}));function b6(e){return Z2(y6,e)}var x6=$(`ZodNumberFormat`,(e,t)=>{hy.init(e,t),y6.init(e,t)});function S6(e){return Q2(x6,e)}var C6=$(`ZodBoolean`,(e,t)=>{gy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>a3(e,t,n,r)});function w6(e){return $2(C6,e)}var T6=$(`ZodUnknown`,(e,t)=>{_y.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(e,t,n)=>void 0});function E6(){return e4(T6)}var D6=$(`ZodNever`,(e,t)=>{vy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>o3(e,t,n,r)});function O6(e){return t4(D6,e)}var k6=$(`ZodArray`,(e,t)=>{H3(),Sy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>d3(e,t,n,r),e.element=t.element},{min(e,t){return this.check(c4(e,t))},nonempty(e){return this.check(c4(1,e))},max(e,t){return this.check(s4(e,t))},length(e,t){return this.check(l4(e,t))},unwrap(){return this.element}});function A6(e,t){return S4(k6,e,t)}var j6=$(`ZodObject`,(e,t)=>{H3(),Oy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>p3(e,t,n,r),V1(e,`shape`,e=>e._zod.def.shape,!1)},{keyof(){return z6(Object.keys(this._zod.def.shape))},catchall(e){return this.clone(Y_(this._zod.def,{catchall:e}))},passthrough(){return this.clone(Y_(this._zod.def,{catchall:E6()}))},loose(){return this.clone(Y_(this._zod.def,{catchall:E6()}))},strict(){return this.clone(Y_(this._zod.def,{catchall:O6()}))},strip(){return this.clone(Y_(this._zod.def,{catchall:void 0}))},extend(e){return p1(this,e)},safeExtend(e){return h1(this,e)},merge(e){return g1(this,e)},pick(e){return u1(this,e)},omit(e){return f1(this,e)},partial(...e){return _1(W6,this,e[0])},exactPartial(...e){return _1(K6,this,e[0],`exactPartial`)},required(...e){return v1(eb,this,e[0])}});function M6(e,t){return new j6({type:`object`,shape:e??{},...Q(t)})}function N6(e,t){return new j6({type:`object`,shape:e,catchall:O6(),...Q(t)})}var P6=$(`ZodUnion`,(e,t)=>{Ay.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>m3(e,t,n,r),e.options=t.options});function F6(e,t){return new P6({type:`union`,options:e,...Q(t)})}var I6=$(`ZodIntersection`,(e,t)=>{jy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>h3(e,t,n,r)});function L6(e,t){return new I6({type:`intersection`,left:e,right:t})}var R6=$(`ZodEnum`,(e,t)=>{Py.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>s3(e,t,n,r),e.enum=t.entries,e.options=[...e._zod.values];let n=new Set(Object.keys(t.entries));e.extract=(e,r)=>{let i={};for(let r of e)if(n.has(r))i[r]=t.entries[r];else throw Error(`Key ${r} not found in enum`);return new R6({...t,checks:[],...Q(r),entries:i})},e.exclude=(e,r)=>{let i={...t.entries};for(let t of e)if(n.has(t))delete i[t];else throw Error(`Key ${t} not found in enum`);return new R6({...t,checks:[],...Q(r),entries:i})}});function z6(e,t){return new R6({type:`enum`,entries:Array.isArray(e)?Object.fromEntries(e.map(e=>[e,e])):e,...Q(t)})}var B6=$(`ZodLiteral`,(e,t)=>{Fy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>c3(e,t,n,r),e.values=new Set(t.values),Object.defineProperty(e,"value",{get(){if(t.values.length>1)throw Error("This schema contains multiple valid literal values. Use `.values` instead.");return t.values[0]}})});function V6(e,t){return new B6({type:`literal`,values:Array.isArray(e)?e:[e],...Q(t)})}var H6=$(`ZodTransform`,(e,t)=>{H3(),Iy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>u3(e,t,n,r),e._zod.parse=(n,r)=>{if(r.direction===`backward`)throw new Y1(e.constructor.name);n.addIssue=r=>{if(typeof r==`string`)n.issues.push(A1(r,n.value,t));else{let t=r;t.fatal&&(t.continue=!1),t.code??=`custom`,`input`in t||(t.input=n.value),t.inst??=e,n.issues.push(A1(t))}};let i=t.transform(n.value,n);return i instanceof Promise?i.then(e=>(n.value=e,n)):(n.value=i,n)}});function U6(e){return new H6({type:`transform`,transform:e})}var W6=$(`ZodOptional`,(e,t)=>{Ry.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>T3(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function G6(e){return new W6({type:`optional`,innerType:e})}var K6=$(`ZodExactOptional`,(e,t)=>{zy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>T3(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function q6(e){return new K6({type:`optional`,innerType:e})}var J6=$(`ZodNullable`,(e,t)=>{By.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>g3(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function Y6(e){return new J6({type:`nullable`,innerType:e})}var X6=$(`ZodDefault`,(e,t)=>{Vy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>b3(e,t,n,r),e.unwrap=()=>e._zod.def.innerType,e.removeDefault=e.unwrap});function Z6(e,t){return new X6({type:`default`,innerType:e,get defaultValue(){return typeof t==`function`?t():n1(t)}})}var Q6=$(`ZodPrefault`,(e,t)=>{Uy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>x3(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function $6(e,t){return new Q6({type:`prefault`,innerType:e,get defaultValue(){return typeof t==`function`?t():n1(t)}})}var eb=$(`ZodNonOptional`,(e,t)=>{Wy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>_3(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function tb(e,t){return new eb({type:`nonoptional`,innerType:e,...Q(t)})}var nb=$(`ZodCatch`,(e,t)=>{qy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>S3(e,t,n,r),e.unwrap=()=>e._zod.def.innerType,e.removeCatch=e.unwrap});function rb(e,t){return new nb({type:`catch`,innerType:e,catchValue:typeof t==`function`?t:U1(t)})}var ib=$(`ZodPipe`,(e,t)=>{Jy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>C3(e,t,n,r),e.in=t.in,e.out=t.out});function ab(e,t){return new ib({type:`pipe`,in:e,out:t})}var ob=$(`ZodReadonly`,(e,t)=>{Xy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>w3(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function sb(e){return new ob({type:`readonly`,innerType:e})}var cb=$(`ZodCustom`,(e,t)=>{Qy.init(e,t),U3.init(e,t),e._zod.processJSONSchema=(t,n,r)=>l3(e,t,n,r)});function lb(e,t={}){return C4(cb,e,t)}function ub(e,t){return w4(e,t)}function db(e){return q2(J3,e)}var fb=t6();z6([`owner`,`admin`,`editor`,`viewer`]);var pb=/[\u0000-\u001f\u007f-\u009f]/,mb=K3().trim().min(1).max(80).refine(e=>!pb.test(e),{message:`Must not contain control characters`}),hb=new Set([`app`,`api`,`auth`,`admin`,`new`,`settings`,`www`,`noesis`,`lineage`,`atlas`,`embed`,`sign-in`,`sign-out`,`static`,`_next`]),gb=K3().regex(/^[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$/,{message:`Use 3-48 lowercase letters, digits or hyphens`}).refine(e=>!e.includes(`--`),{message:`Must not contain consecutive hyphens`}),_b=gb.refine(e=>!hb.has(e),{message:`This slug is reserved`});M6({error:M6({code:z6([`validation_failed`,`unauthenticated`,`forbidden`,`not_found`,`slug_taken`,`workspace_limit`,`unsupported_media_type`,`authorization_pending`,`expired_token`,`access_denied`,`payload_too_large`,`invalid_graph`,`report_limit`,`rate_limited`,`internal`]),message:K3(),requestId:K3(),details:A6(M6({path:K3(),message:K3()})).optional()})});var vb=M6({id:fb,name:K3(),slug:gb,plan:K3(),createdAt:db({offset:!0})});N6({name:mb,slug:_b}),M6({workspace:vb,role:V6(`owner`),created:w6()});var yb=5e4,bb=2e5,xb=K3().regex(/^(\[([^\]]|\]\])+\]\.){1,3}\[([^\]]|\]\])+\]$/,{message:`Invalid lineage node id`}),Sb=z6([`table`,`view`,`procedure`,`function`,`external`]),Cb=z6([`ok`,`partial`,`failed`]),wb=N6({code:z6([`dynamic_sql`,`parse_error`,`unsupported_statement`,`encrypted`,`unresolved_reference`,`dependency_fallback`,`temp_table_unresolved`,`truncated`]),message:K3().max(500),line:b6().int().min(1).optional()}),Tb=N6({name:K3(),dataType:K3(),nullable:w6()}),Eb=new Set([`view`,`procedure`,`function`]),Db=N6({id:xb,type:Sb,schema:K3(),name:K3(),columns:A6(Tb).optional(),rowCount:b6().int().min(0).optional(),parseStatus:Cb.optional(),parseIssues:A6(wb).optional(),sql:K3().optional()}).superRefine((e,t)=>{let n=Eb.has(e.type);n&&e.parseStatus===void 0&&t.addIssue({code:`custom`,path:[`parseStatus`],message:`parseStatus is required for view, procedure and function nodes`}),!n&&e.parseStatus!==void 0&&t.addIssue({code:`custom`,path:[`parseStatus`],message:`parseStatus must be absent for table and external nodes`})}),Ob=z6([`reads`,`writes`,`calls`,`fk`,`references`]),kb=z6([`parsed`,`dependency`,`catalog`]),Ab=N6({id:K3(),from:xb,to:xb,kind:Ob,columns:A6(K3()).optional(),source:kb}),jb=N6({nodeId:xb,kind:z6([`filter`,`join`,`aggregation`]),sql:K3().max(2e3),tables:A6(xb),columns:A6(K3()),statementIndex:b6().int().min(0)}),Mb=K3().regex(/^[0-9a-f]{64}$/,{message:`Expected lower-case sha256 hex`}),Nb=N6({toolVersion:K3(),scannedAt:db({offset:!0}),serverVersionHash:Mb,databaseHash:Mb,serverName:K3().optional(),databaseName:K3().optional(),objectCounts:N6({tables:b6().int().min(0),views:b6().int().min(0),procedures:b6().int().min(0),functions:b6().int().min(0)}),parseSummary:N6({ok:b6().int().min(0),partial:b6().int().min(0),failed:b6().int().min(0)})}),Pb=N6({schemaVersion:V6(1),meta:Nb,nodes:A6(Db).max(yb),edges:A6(Ab).max(bb),rules:A6(jb)}).superRefine((e,t)=>{let n=new Set;e.nodes.forEach((e,r)=>{n.has(e.id)&&t.addIssue({code:`custom`,path:[`nodes`,r,`id`],message:`Duplicate node id`}),n.add(e.id)});let r=new Set;e.edges.forEach((e,i)=>{r.has(e.id)&&t.addIssue({code:`custom`,path:[`edges`,i,`id`],message:`Duplicate edge id`}),r.add(e.id),e.id!==`${e.kind}:${e.from}->${e.to}`&&t.addIssue({code:`custom`,path:[`edges`,i,`id`],message:`Edge id must be <kind>:<from>-><to>`}),n.has(e.from)||t.addIssue({code:`custom`,path:[`edges`,i,`from`],message:`Unknown node id`}),n.has(e.to)||t.addIssue({code:`custom`,path:[`edges`,i,`to`],message:`Unknown node id`})}),e.rules.forEach((e,r)=>{n.has(e.nodeId)||t.addIssue({code:`custom`,path:[`rules`,r,`nodeId`],message:`Unknown node id`}),e.tables.forEach((e,i)=>{n.has(e)||t.addIssue({code:`custom`,path:[`rules`,r,`tables`,i],message:`Unknown node id`})})})}),Fb=20971520,Ib=K3().regex(/^[A-Za-z0-9]{22}$/),Lb=z6([`private`,`unlisted`,`public`]);N6({title:K3().trim().min(1).max(120),visibility:Lb,sizeBytes:b6().int().min(1).max(Fb),sha256:K3().regex(/^[0-9a-f]{64}$/),schemaVersion:V6(1),objectCount:b6().int().min(0)}),N6({id:t6(),slug:Ib,uploadUrl:r6(),uploadToken:K3().min(1),expiresAt:db({offset:!0})});var Rb=N6({id:t6(),title:K3(),visibility:Lb,slug:Ib,objectCount:b6().int().min(0),schemaVersion:V6(1),createdAt:db({offset:!0})});N6({report:Rb,downloadUrl:r6(),expiresAt:db({offset:!0})}),N6({deviceCode:K3().min(1),userCode:K3().min(1),verificationUri:r6(),expiresIn:V6(600),interval:V6(5)}),N6({token:K3().regex(/^nlc_[A-Za-z0-9]+$/),accountEmail:K3().min(1),expiresAt:db({offset:!0})}),N6({clientName:K3().trim().min(1).max(64).optional(),clientVersion:K3().trim().min(1).max(32).optional()}),N6({title:K3().trim().min(1).max(120).optional(),visibility:Lb.optional()}).refine(e=>e.title!==void 0||e.visibility!==void 0,{message:`Provide title or visibility.`}),N6({userCode:K3().min(1).max(32)}),N6({deviceCode:K3().min(20).max(128)}),N6({requestedAt:db({offset:!0}),minutesAgo:b6().int().min(0),country:K3().nullable(),clientName:K3().nullable(),clientVersion:K3().nullable(),userAgent:K3().nullable()});var zb=N6({id:t6(),name:K3(),prefix:K3(),scopes:A6(K3()),createdAt:db({offset:!0}),lastUsedAt:db({offset:!0}).nullable(),expiresAt:db({offset:!0}),revokedAt:db({offset:!0}).nullable()});N6({reports:A6(Rb)}),N6({tokens:A6(zb)});var Bb=10;function Vb(e){return typeof e==`object`&&!!e&&!Array.isArray(e)}function Hb(e){let t;try{t=JSON.parse(e)}catch(e){return{ok:!1,errors:[`This file is not valid JSON${e instanceof Error?` (${e.message})`:``}.`]}}if(!Vb(t))return{ok:!1,errors:[`This file is not a lineage graph: expected a JSON object at the top level.`]};if(!(`schemaVersion`in t))return{ok:!1,errors:[`This file is not a Noesis lineage graph: it has no "schemaVersion" field.`]};if(t.schemaVersion!==1)return{ok:!1,errors:[`This file uses lineage schema version ${typeof t.schemaVersion==`number`||typeof t.schemaVersion==`string`?String(t.schemaVersion):`unknown`}, but this viewer supports version 1. Update the viewer or re-run the scan with a matching noesis-lineage version.`]};let n=Pb.safeParse(t);if(!n.success){let e=n.error.issues,t=e.slice(0,Bb).map(e=>`${e.path.length>0?e.path.map(String).join(`.`):`(root)`}: ${e.message}`);return e.length>Bb&&t.push(`...and ${e.length-Bb} more problems.`),{ok:!1,errors:[`This file does not match the lineage graph schema.`,...t]}}return{ok:!0,graph:n.data}}function Ub(){return T(()=>new C)}function Wb({title:e,lines:t}){return(0,X.jsxs)(`main`,{className:`mx-auto max-w-2xl p-8 text-slate-900`,children:[(0,X.jsx)(`h1`,{className:`text-lg font-semibold`,children:e}),(0,X.jsx)(`ul`,{role:`alert`,className:`mt-3 list-disc space-y-1 pl-5 text-sm`,children:t.map((e,t)=>(0,X.jsx)(`li`,{children:e},t))})]})}function Gb({text:e}){if(e.trim()===``)return(0,X.jsx)(Wb,{title:`No lineage data in this file`,lines:[`This viewer expects a graph embedded by "noesis-lineage render".`]});let t=Hb(e);if(!t.ok)return(0,X.jsx)(Wb,{title:`This lineage file cannot be opened`,lines:t.errors});let{meta:n}=t.graph;return(0,X.jsxs)(`div`,{className:`flex h-full flex-col`,children:[(0,X.jsxs)(`header`,{className:`border-b border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700`,children:[(0,X.jsx)(`strong`,{children:`Noesis Lineage`}),(0,X.jsxs)(`span`,{className:`ml-2 text-slate-500`,children:[n.databaseName?`${n.databaseName} · `:``,`scanned `,n.scannedAt]})]}),(0,X.jsx)(`div`,{className:`min-h-0 flex-1`,children:(0,X.jsx)(N_,{graph:t.graph,createEngine:Ub,exportName:`lineage`})})]})}var Kb=document.getElementById(`root`);if(Kb){w_();let e=document.getElementById(`noesis-lineage-data`)?.textContent??``;(0,b.createRoot)(Kb).render((0,X.jsx)(y.StrictMode,{children:(0,X.jsx)(Gb,{text:e})}))}</script>
+    <style rel="stylesheet" crossorigin>@layer xyflow {
+
+/* these are the necessary styles for React/Svelte Flow, they get used by base.css and style.css */
+
+.react-flow {
+  direction: ltr;
+  color-scheme: light dark;
+
+  --xy-edge-stroke-default: light-dark(#b1b1b7, #3e3e3e);
+  --xy-edge-stroke-width-default: 1;
+  --xy-edge-stroke-selected-default: light-dark(#555, #727272);
+
+  --xy-connectionline-stroke-default: #b1b1b7;
+  --xy-connectionline-stroke-width-default: 1;
+
+  --xy-attribution-background-color-default: light-dark(rgba(255, 255, 255, 0.5), rgba(150, 150, 150, 0.25));
+
+  --xy-minimap-background-color-default: light-dark(#fff, #141414);
+  --xy-minimap-mask-background-color-default: light-dark(rgba(240, 240, 240, 0.6), rgba(60, 60, 60, 0.6));
+  --xy-minimap-mask-stroke-color-default: transparent;
+  --xy-minimap-mask-stroke-width-default: 1;
+  --xy-minimap-node-background-color-default: light-dark(#e2e2e2, #2b2b2b);
+  --xy-minimap-node-stroke-color-default: transparent;
+  --xy-minimap-node-stroke-width-default: 2;
+
+  --xy-background-color-default: light-dark(transparent, #141414);
+  --xy-background-pattern-dots-color-default: light-dark(#91919a, #555);
+  --xy-background-pattern-lines-color-default: light-dark(#eee, #333);
+  --xy-background-pattern-cross-color-default: light-dark(#e2e2e2, #333);
+  background-color: var(--xy-background-color, var(--xy-background-color-default));
+  --xy-node-color-default: light-dark(CanvasText, #f8f8f8);
+  --xy-node-border-default: 1px solid light-dark(#1a192b, #3c3c3c);
+  --xy-node-background-color-default: light-dark(#fff, #1e1e1e);
+  --xy-node-group-background-color-default: rgba(240, 240, 240, 0.25);
+  --xy-node-boxshadow-hover-default: 0 1px 4px 1px light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08));
+  --xy-node-boxshadow-selected-default: 0 0 0 0.5px light-dark(#1a192b, #999);
+  --xy-node-border-radius-default: 3px;
+
+  --xy-handle-background-color-default: light-dark(#1a192b, #bebebe);
+  --xy-handle-border-color-default: light-dark(#fff, #1e1e1e);
+
+  --xy-selection-background-color-default: light-dark(rgba(0, 89, 220, 0.08), rgba(200, 200, 220, 0.08));
+  --xy-selection-border-default: 1px dotted light-dark(rgba(0, 89, 220, 0.8), rgba(200, 200, 220, 0.8));
+
+  --xy-controls-button-background-color-default: light-dark(#fefefe, #2b2b2b);
+  --xy-controls-button-background-color-hover-default: light-dark(#f4f4f4, #3e3e3e);
+  --xy-controls-button-color-default: light-dark(CanvasText, #f8f8f8);
+  --xy-controls-button-color-hover-default: light-dark(CanvasText, #fff);
+  --xy-controls-button-border-color-default: light-dark(#eee, #5b5b5b);
+  --xy-controls-box-shadow-default: 0 0 2px 1px rgba(0, 0, 0, 0.08);
+
+  --xy-edge-label-background-color-default: light-dark(#ffffff, #141414);
+  --xy-edge-label-color-default: light-dark(CanvasText, #f8f8f8);
+  --xy-resize-background-color-default: #3367d9;
+}
+
+[data-theme='dark'] .react-flow,
+.dark .react-flow {
+  color-scheme: dark;
+}
+
+[data-theme='light'] .react-flow,
+.light .react-flow {
+  color-scheme: light;
+}
+
+/* forceColorMode: these must come last to override the theme */
+.react-flow.dark {
+  color-scheme: dark;
+}
+
+.react-flow.light {
+  color-scheme: light;
+}
+
+.react-flow__background {
+  background-color: var(--xy-background-color-props, var(--xy-background-color, var(--xy-background-color-default)));
+  pointer-events: none;
+  z-index: -1;
+}
+
+.react-flow__container {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+}
+
+.react-flow__pane {
+  z-index: 1;
+  touch-action: none;
+}
+
+  /* Keep cursor changes off the pane so they aren't inherited by the entire flow.
+   * A pseudo-element still targets the pane for pointer and mouse events. */
+  .react-flow__pane::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .react-flow__pane.draggable::before {
+    cursor: grab;
+  }
+
+  .react-flow__pane.dragging::before {
+    cursor: grabbing;
+  }
+
+  /* selection uses pointer capture on the pane, so the cursor has to be on the pane itself */
+  .react-flow__pane.selection,
+  .react-flow__pane.selection::before {
+    cursor: pointer;
+  }
+
+.react-flow__viewport {
+  transform-origin: 0 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.react-flow__renderer {
+  z-index: 4;
+}
+
+.react-flow__selection {
+  z-index: 6;
+}
+
+.react-flow__nodesselection-rect:focus,
+.react-flow__nodesselection-rect:focus-visible {
+  outline: none;
+}
+
+.react-flow__edge-path {
+  stroke: var(--xy-edge-stroke, var(--xy-edge-stroke-default));
+  stroke-width: var(--xy-edge-stroke-width, var(--xy-edge-stroke-width-default));
+  fill: none;
+}
+
+.react-flow__connection-path {
+  stroke: var(--xy-connectionline-stroke, var(--xy-connectionline-stroke-default));
+  stroke-width: var(--xy-connectionline-stroke-width, var(--xy-connectionline-stroke-width-default));
+  fill: none;
+}
+
+.react-flow .react-flow__edges {
+  position: absolute;
+}
+
+  .react-flow .react-flow__edges svg {
+    overflow: visible;
+    position: absolute;
+    pointer-events: none;
+  }
+
+.react-flow__edge {
+  pointer-events: visibleStroke;
+}
+
+  .react-flow__edge.selectable {
+    cursor: pointer;
+  }
+
+  .react-flow__edge.animated path {
+    stroke-dasharray: 5;
+    animation: dashdraw 0.5s linear infinite;
+  }
+
+  .react-flow__edge.animated path.react-flow__edge-interaction {
+    stroke-dasharray: none;
+    animation: none;
+  }
+
+  .react-flow__edge.inactive {
+    pointer-events: none;
+  }
+
+  .react-flow__edge.selected,
+  .react-flow__edge:focus,
+  .react-flow__edge:focus-visible {
+    outline: none;
+  }
+
+  .react-flow__edge.selected .react-flow__edge-path,
+  .react-flow__edge.selectable:focus .react-flow__edge-path,
+  .react-flow__edge.selectable:focus-visible .react-flow__edge-path {
+    stroke: var(--xy-edge-stroke-selected, var(--xy-edge-stroke-selected-default));
+  }
+
+  .react-flow__edge-textwrapper {
+    pointer-events: all;
+  }
+
+  .react-flow__edge .react-flow__edge-text {
+    pointer-events: none;
+    -webkit-user-select: none;
+       -moz-user-select: none;
+            user-select: none;
+  }
+
+/* Arrowhead marker styles - use CSS custom properties as default */
+.react-flow__arrowhead polyline {
+  stroke: var(--xy-edge-stroke, var(--xy-edge-stroke-default));
+}
+
+.react-flow__arrowhead polyline.arrowclosed {
+  fill: var(--xy-edge-stroke, var(--xy-edge-stroke-default));
+}
+
+.react-flow__connection {
+  pointer-events: none;
+}
+
+  .react-flow__connection .animated {
+    stroke-dasharray: 5;
+    animation: dashdraw 0.5s linear infinite;
+  }
+
+svg.react-flow__connectionline {
+  z-index: 1001;
+  overflow: visible;
+  position: absolute;
+}
+
+.react-flow__nodes {
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+.react-flow__node {
+  position: absolute;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+  pointer-events: all;
+  transform-origin: 0 0;
+  box-sizing: border-box;
+  cursor: default;
+}
+
+  .react-flow__node.selectable {
+    cursor: pointer;
+  }
+
+  .react-flow__node.draggable {
+    cursor: grab;
+    pointer-events: all;
+  }
+
+    .react-flow__node.draggable.dragging {
+      cursor: grabbing;
+    }
+
+.react-flow__nodesselection {
+  z-index: 3;
+  transform-origin: left top;
+  pointer-events: none;
+}
+
+  .react-flow__nodesselection-rect {
+    position: absolute;
+    pointer-events: all;
+    cursor: grab;
+  }
+
+.react-flow__handle {
+  position: absolute;
+  pointer-events: none;
+  min-width: 5px;
+  min-height: 5px;
+  width: 6px;
+  height: 6px;
+  background-color: var(--xy-handle-background-color, var(--xy-handle-background-color-default));
+  border: 1px solid var(--xy-handle-border-color, var(--xy-handle-border-color-default));
+  border-radius: 100%;
+}
+
+  .react-flow__handle.connectingfrom {
+    pointer-events: all;
+  }
+
+  .react-flow__handle.connectionindicator {
+    pointer-events: all;
+    cursor: crosshair;
+  }
+
+  .react-flow__handle-bottom {
+    top: auto;
+    left: 50%;
+    bottom: 0;
+    transform: translate(-50%, 50%);
+  }
+
+  .react-flow__handle-top {
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .react-flow__handle-left {
+    top: 50%;
+    left: 0;
+    transform: translate(-50%, -50%);
+  }
+
+  .react-flow__handle-right {
+    top: 50%;
+    right: 0;
+    transform: translate(50%, -50%);
+  }
+
+.react-flow__edgeupdater {
+  cursor: move;
+  pointer-events: all;
+}
+
+.react-flow__pane.selection .react-flow__panel {
+  pointer-events: none;
+}
+
+.react-flow__panel {
+  position: absolute;
+  z-index: 5;
+  margin: 15px;
+}
+
+  .react-flow__panel.top {
+    top: 0;
+  }
+
+  .react-flow__panel.bottom {
+    bottom: 0;
+  }
+    .react-flow__panel.top.center, .react-flow__panel.bottom.center {
+      left: 50%;
+      transform: translateX(-15px) translateX(-50%);
+    }
+
+  .react-flow__panel.left {
+    left: 0;
+  }
+
+  .react-flow__panel.right {
+    right: 0;
+  }
+    .react-flow__panel.left.center, .react-flow__panel.right.center {
+      top: 50%;
+      transform: translateY(-15px) translateY(-50%);
+    }
+
+.react-flow__attribution {
+  font-size: 10px;
+  background: var(--xy-attribution-background-color, var(--xy-attribution-background-color-default));
+  padding: 2px 3px;
+  margin: 0;
+}
+
+  .react-flow__attribution a {
+    text-decoration: none;
+    color: #999;
+  }
+
+@keyframes dashdraw {
+  from {
+    stroke-dashoffset: 10;
+  }
+}
+
+.react-flow__edgelabel-renderer {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+  left: 0;
+  top: 0;
+}
+
+.react-flow__viewport-portal {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}
+
+.react-flow__minimap {
+  background: var(
+    --xy-minimap-background-color-props,
+    var(--xy-minimap-background-color, var(--xy-minimap-background-color-default))
+  );
+}
+
+  .react-flow__minimap-svg {
+    display: block;
+  }
+
+  .react-flow__minimap-mask {
+    fill: var(
+      --xy-minimap-mask-background-color-props,
+      var(--xy-minimap-mask-background-color, var(--xy-minimap-mask-background-color-default))
+    );
+    stroke: var(
+      --xy-minimap-mask-stroke-color-props,
+      var(--xy-minimap-mask-stroke-color, var(--xy-minimap-mask-stroke-color-default))
+    );
+    stroke-width: var(
+      --xy-minimap-mask-stroke-width-props,
+      var(--xy-minimap-mask-stroke-width, var(--xy-minimap-mask-stroke-width-default))
+    );
+  }
+
+  .react-flow__minimap-node {
+    fill: var(
+      --xy-minimap-node-background-color-props,
+      var(--xy-minimap-node-background-color, var(--xy-minimap-node-background-color-default))
+    );
+    stroke: var(
+      --xy-minimap-node-stroke-color-props,
+      var(--xy-minimap-node-stroke-color, var(--xy-minimap-node-stroke-color-default))
+    );
+    stroke-width: var(
+      --xy-minimap-node-stroke-width-props,
+      var(--xy-minimap-node-stroke-width, var(--xy-minimap-node-stroke-width-default))
+    );
+  }
+  .react-flow__background-pattern.dots {
+    fill: var(
+      --xy-background-pattern-color-props,
+      var(--xy-background-pattern-color, var(--xy-background-pattern-dots-color-default))
+    );
+  }
+
+  .react-flow__background-pattern.lines {
+    stroke: var(
+      --xy-background-pattern-color-props,
+      var(--xy-background-pattern-color, var(--xy-background-pattern-lines-color-default))
+    );
+  }
+
+  .react-flow__background-pattern.cross {
+    stroke: var(
+      --xy-background-pattern-color-props,
+      var(--xy-background-pattern-color, var(--xy-background-pattern-cross-color-default))
+    );
+  }
+
+.react-flow__controls {
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--xy-controls-box-shadow, var(--xy-controls-box-shadow-default));
+}
+
+  .react-flow__controls.horizontal {
+    flex-direction: row;
+  }
+
+  .react-flow__controls-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 26px;
+    width: 26px;
+    padding: 4px;
+    border: none;
+    background: var(--xy-controls-button-background-color, var(--xy-controls-button-background-color-default));
+    border-bottom: 1px solid
+      var(
+        --xy-controls-button-border-color-props,
+        var(--xy-controls-button-border-color, var(--xy-controls-button-border-color-default))
+      );
+    color: var(
+      --xy-controls-button-color-props,
+      var(--xy-controls-button-color, var(--xy-controls-button-color-default))
+    );
+    cursor: pointer;
+    -webkit-user-select: none;
+       -moz-user-select: none;
+            user-select: none;
+  }
+
+    .react-flow__controls-button svg {
+      width: 100%;
+      max-width: 12px;
+      max-height: 12px;
+      fill: currentColor;
+    }
+}
+
+@layer xyflow {
+    .react-flow__edge.updating .react-flow__edge-path {
+      stroke: #777;
+    }
+
+  .react-flow__edge-text {
+    font-size: 10px;
+  }
+  .react-flow__node.selectable:focus,
+  .react-flow__node.selectable:focus-visible {
+    outline: none;
+  }
+
+.react-flow__node-input,
+.react-flow__node-default,
+.react-flow__node-output,
+.react-flow__node-group {
+  padding: 10px;
+  border-radius: var(--xy-node-border-radius, var(--xy-node-border-radius-default));
+  width: 150px;
+  font-size: 12px;
+  color: var(--xy-node-color, var(--xy-node-color-default));
+  text-align: center;
+  border: var(--xy-node-border, var(--xy-node-border-default));
+  background-color: var(--xy-node-background-color, var(--xy-node-background-color-default));
+}
+    .react-flow__node-input.selectable:hover, .react-flow__node-default.selectable:hover, .react-flow__node-output.selectable:hover, .react-flow__node-group.selectable:hover {
+      box-shadow: var(--xy-node-boxshadow-hover, var(--xy-node-boxshadow-hover-default));
+    }
+
+    .react-flow__node-input.selectable.selected,
+    .react-flow__node-input.selectable:focus,
+    .react-flow__node-input.selectable:focus-visible,
+    .react-flow__node-default.selectable.selected,
+    .react-flow__node-default.selectable:focus,
+    .react-flow__node-default.selectable:focus-visible,
+    .react-flow__node-output.selectable.selected,
+    .react-flow__node-output.selectable:focus,
+    .react-flow__node-output.selectable:focus-visible,
+    .react-flow__node-group.selectable.selected,
+    .react-flow__node-group.selectable:focus,
+    .react-flow__node-group.selectable:focus-visible {
+      box-shadow: var(--xy-node-boxshadow-selected, var(--xy-node-boxshadow-selected-default));
+    }
+
+.react-flow__node-group {
+  background-color: var(--xy-node-group-background-color, var(--xy-node-group-background-color-default));
+}
+
+.react-flow__nodesselection-rect,
+.react-flow__selection {
+  background: var(--xy-selection-background-color, var(--xy-selection-background-color-default));
+  border: var(--xy-selection-border, var(--xy-selection-border-default));
+}
+
+  .react-flow__nodesselection-rect:focus,
+  .react-flow__nodesselection-rect:focus-visible,
+  .react-flow__selection:focus,
+  .react-flow__selection:focus-visible {
+    outline: none;
+  }
+
+    .react-flow__controls-button:hover {
+      background: var(
+        --xy-controls-button-background-color-hover-props,
+        var(--xy-controls-button-background-color-hover, var(--xy-controls-button-background-color-hover-default))
+      );
+      color: var(
+        --xy-controls-button-color-hover-props,
+        var(--xy-controls-button-color-hover, var(--xy-controls-button-color-hover-default))
+      );
+    }
+
+    .react-flow__controls-button:disabled {
+      pointer-events: none;
+    }
+
+      .react-flow__controls-button:disabled svg {
+        fill-opacity: 0.4;
+      }
+
+  .react-flow__controls-button:last-child {
+    border-bottom: none;
+  }
+
+  .react-flow__controls.horizontal .react-flow__controls-button {
+    border-bottom: none;
+    border-right: 1px solid
+      var(
+        --xy-controls-button-border-color-props,
+        var(--xy-controls-button-border-color, var(--xy-controls-button-border-color-default))
+      );
+  }
+
+  .react-flow__controls.horizontal .react-flow__controls-button:last-child {
+    border-right: none;
+  }
+}
+
+@layer xyflow {
+
+.react-flow__resize-control {
+  position: absolute;
+}
+
+.react-flow__resize-control.left,
+.react-flow__resize-control.right {
+  cursor: ew-resize;
+}
+
+.react-flow__resize-control.top,
+.react-flow__resize-control.bottom {
+  cursor: ns-resize;
+}
+
+.react-flow__resize-control.top.left,
+.react-flow__resize-control.bottom.right {
+  cursor: nwse-resize;
+}
+
+.react-flow__resize-control.bottom.left,
+.react-flow__resize-control.top.right {
+  cursor: nesw-resize;
+}
+
+/* handle styles */
+.react-flow__resize-control.handle {
+  width: 5px;
+  height: 5px;
+  border: 1px solid #fff;
+  border-radius: 1px;
+  background-color: var(--xy-resize-background-color, var(--xy-resize-background-color-default));
+  translate: -50% -50%;
+}
+
+.react-flow__resize-control.handle.left {
+  left: 0;
+  top: 50%;
+}
+.react-flow__resize-control.handle.right {
+  left: 100%;
+  top: 50%;
+}
+.react-flow__resize-control.handle.top {
+  left: 50%;
+  top: 0;
+}
+.react-flow__resize-control.handle.bottom {
+  left: 50%;
+  top: 100%;
+}
+.react-flow__resize-control.handle.top.left {
+  left: 0;
+}
+.react-flow__resize-control.handle.bottom.left {
+  left: 0;
+}
+.react-flow__resize-control.handle.top.right {
+  left: 100%;
+}
+.react-flow__resize-control.handle.bottom.right {
+  left: 100%;
+}
+
+/* line styles */
+.react-flow__resize-control.line {
+  border-color: var(--xy-resize-background-color, var(--xy-resize-background-color-default));
+  border-width: 0;
+  border-style: solid;
+}
+
+.react-flow__resize-control.line.left,
+.react-flow__resize-control.line.right {
+  width: 1px;
+  transform: translate(-50%, 0);
+  top: 0;
+  height: 100%;
+}
+
+.react-flow__resize-control.line.left {
+  left: 0;
+  border-left-width: 1px;
+}
+
+.react-flow__resize-control.line.right {
+  left: 100%;
+  border-right-width: 1px;
+}
+
+.react-flow__resize-control.line.top,
+.react-flow__resize-control.line.bottom {
+  height: 1px;
+  transform: translate(0, -50%);
+  left: 0;
+  width: 100%;
+}
+
+.react-flow__resize-control.line.top {
+  top: 0;
+  border-top-width: 1px;
+}
+
+.react-flow__resize-control.line.bottom {
+  border-bottom-width: 1px;
+  top: 100%;
+}
+}
+
+@layer xyflow {
+  .react-flow__edge-textbg {
+    fill: var(--xy-edge-label-background-color, var(--xy-edge-label-background-color-default));
+  }
+
+  .react-flow__edge-text {
+    fill: var(--xy-edge-label-color, var(--xy-edge-label-color-default));
+  }
+}
+/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+@layer properties {
+  @supports (((-webkit-hyphens: none)) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color: rgb(from red r g b)))) {
+    *, :before, :after, ::backdrop {
+      --tw-rotate-x: initial;
+      --tw-rotate-y: initial;
+      --tw-rotate-z: initial;
+      --tw-skew-x: initial;
+      --tw-skew-y: initial;
+      --tw-space-y-reverse: 0;
+      --tw-border-style: solid;
+      --tw-font-weight: initial;
+      --tw-tracking: initial;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-color: initial;
+      --tw-shadow-alpha: 100%;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-color: initial;
+      --tw-inset-shadow-alpha: 100%;
+      --tw-ring-color: initial;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-inset-ring-color: initial;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-inset: initial;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-outline-style: solid;
+    }
+  }
+}
+
+@layer theme {
+  :root, :host {
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+      "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+      "Segoe UI Symbol", "Noto Color Emoji";
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+      "Courier New", monospace;
+    --color-red-100: oklch(93.6% .032 17.717);
+    --color-red-200: oklch(88.5% .062 18.334);
+    --color-red-700: oklch(50.5% .213 27.518);
+    --color-red-800: oklch(44.4% .177 26.899);
+    --color-red-900: oklch(39.6% .141 25.723);
+    --color-amber-100: oklch(96.2% .059 95.617);
+    --color-amber-200: oklch(92.4% .12 95.746);
+    --color-amber-500: oklch(76.9% .188 70.08);
+    --color-amber-900: oklch(41.4% .112 45.904);
+    --color-emerald-100: oklch(95% .052 163.051);
+    --color-emerald-200: oklch(90.5% .093 164.15);
+    --color-emerald-800: oklch(43.2% .095 166.913);
+    --color-emerald-900: oklch(37.8% .077 168.94);
+    --color-teal-500: oklch(70.4% .14 182.503);
+    --color-sky-500: oklch(68.5% .169 237.323);
+    --color-indigo-50: oklch(96.2% .018 272.314);
+    --color-indigo-100: oklch(93% .034 272.788);
+    --color-indigo-200: oklch(87% .065 274.039);
+    --color-indigo-300: oklch(78.5% .115 274.713);
+    --color-indigo-500: oklch(58.5% .233 277.117);
+    --color-indigo-600: oklch(51.1% .262 276.966);
+    --color-indigo-700: oklch(45.7% .24 277.023);
+    --color-indigo-900: oklch(35.9% .144 278.697);
+    --color-indigo-950: oklch(25.7% .09 281.288);
+    --color-violet-500: oklch(60.6% .25 292.717);
+    --color-slate-50: oklch(98.4% .003 247.858);
+    --color-slate-100: oklch(96.8% .007 247.896);
+    --color-slate-200: oklch(92.9% .013 255.508);
+    --color-slate-300: oklch(86.9% .022 252.894);
+    --color-slate-400: oklch(70.4% .04 256.788);
+    --color-slate-500: oklch(55.4% .046 257.417);
+    --color-slate-600: oklch(44.6% .043 257.281);
+    --color-slate-700: oklch(37.2% .044 257.287);
+    --color-slate-800: oklch(27.9% .041 260.031);
+    --color-slate-900: oklch(20.8% .042 265.755);
+    --color-slate-950: oklch(12.9% .042 264.695);
+    --color-white: #fff;
+    --spacing: .25rem;
+    --container-md: 28rem;
+    --container-2xl: 42rem;
+    --text-xs: .75rem;
+    --text-xs--line-height: calc(1 / .75);
+    --text-sm: .875rem;
+    --text-sm--line-height: calc(1.25 / .875);
+    --text-base: 1rem;
+    --text-base--line-height: calc(1.5 / 1);
+    --text-lg: 1.125rem;
+    --text-lg--line-height: calc(1.75 / 1.125);
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --tracking-wide: .025em;
+    --radius-md: .375rem;
+    --radius-lg: .5rem;
+    --default-font-family: var(--font-sans);
+    --default-mono-font-family: var(--font-mono);
+  }
+}
+
+@layer base {
+  *, :after, :before, ::backdrop {
+    box-sizing: border-box;
+    border: 0 solid;
+    margin: 0;
+    padding: 0;
+  }
+
+  ::file-selector-button {
+    box-sizing: border-box;
+    border: 0 solid;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, :host {
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    line-height: 1.5;
+    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+    font-feature-settings: var(--default-font-feature-settings, normal);
+    font-variation-settings: var(--default-font-variation-settings, normal);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+
+  abbr:where([title]) {
+    -webkit-text-decoration: underline dotted;
+    text-decoration: underline dotted;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  a {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    -webkit-text-decoration: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+
+  b, strong {
+    font-weight: bolder;
+  }
+
+  code, kbd, samp, pre {
+    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+    font-feature-settings: var(--default-mono-font-feature-settings, normal);
+    font-variation-settings: var(--default-mono-font-variation-settings, normal);
+    font-size: 1em;
+  }
+
+  small {
+    font-size: 80%;
+  }
+
+  sub, sup {
+    vertical-align: baseline;
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+  }
+
+  sub {
+    bottom: -.25em;
+  }
+
+  sup {
+    top: -.5em;
+  }
+
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+
+  :-moz-focusring:where(:not(iframe)) {
+    outline: auto;
+  }
+
+  progress {
+    vertical-align: baseline;
+  }
+
+  summary {
+    display: list-item;
+  }
+
+  ol, ul, menu {
+    list-style: none;
+  }
+
+  img, svg, video, canvas, audio, iframe, embed, object {
+    vertical-align: middle;
+    display: block;
+  }
+
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  button, input, select, optgroup, textarea {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    opacity: 1;
+    background-color: #0000;
+    border-radius: 0;
+  }
+
+  ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    opacity: 1;
+    background-color: #0000;
+    border-radius: 0;
+  }
+
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+
+  ::file-selector-button {
+    margin-inline-end: 4px;
+  }
+
+  ::placeholder {
+    opacity: 1;
+  }
+
+  @supports (not ((-webkit-appearance: -apple-pay-button))) or (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: currentColor;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      ::placeholder {
+        color: color-mix(in oklab, currentcolor 50%, transparent);
+      }
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+
+  ::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: inherit;
+  }
+
+  ::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+
+  ::-webkit-datetime-edit {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-year-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-month-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-day-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-hour-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-minute-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-second-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-millisecond-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-calendar-picker-indicator {
+    line-height: 1;
+  }
+
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+
+  button, input:where([type="button"], [type="reset"], [type="submit"]) {
+    appearance: button;
+  }
+
+  ::file-selector-button {
+    appearance: button;
+  }
+
+  ::-webkit-inner-spin-button {
+    height: auto;
+  }
+
+  ::-webkit-outer-spin-button {
+    height: auto;
+  }
+
+  [hidden]:where(:not([hidden="until-found"])) {
+    display: none !important;
+  }
+}
+
+@layer components;
+
+@layer utilities {
+  .sr-only {
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    position: absolute;
+    overflow: hidden;
+  }
+
+  .absolute {
+    position: absolute;
+  }
+
+  .relative {
+    position: relative;
+  }
+
+  .inset-0 {
+    inset: 0;
+  }
+
+  .top-3 {
+    top: calc(var(--spacing) * 3);
+  }
+
+  .right-3 {
+    right: calc(var(--spacing) * 3);
+  }
+
+  .bottom-3 {
+    bottom: calc(var(--spacing) * 3);
+  }
+
+  .left-0 {
+    left: 0;
+  }
+
+  .z-10 {
+    z-index: 10;
+  }
+
+  .z-20 {
+    z-index: 20;
+  }
+
+  .container {
+    width: 100%;
+  }
+
+  @media (min-width: 40rem) {
+    .container {
+      max-width: 40rem;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .container {
+      max-width: 48rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .container {
+      max-width: 64rem;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .container {
+      max-width: 80rem;
+    }
+  }
+
+  @media (min-width: 96rem) {
+    .container {
+      max-width: 96rem;
+    }
+  }
+
+  .mx-auto {
+    margin-inline: auto;
+  }
+
+  .mt-0\.5 {
+    margin-top: calc(var(--spacing) * .5);
+  }
+
+  .mt-1 {
+    margin-top: var(--spacing);
+  }
+
+  .mt-2 {
+    margin-top: calc(var(--spacing) * 2);
+  }
+
+  .mt-3 {
+    margin-top: calc(var(--spacing) * 3);
+  }
+
+  .mt-4 {
+    margin-top: calc(var(--spacing) * 4);
+  }
+
+  .mb-1 {
+    margin-bottom: var(--spacing);
+  }
+
+  .ml-1 {
+    margin-left: var(--spacing);
+  }
+
+  .ml-2 {
+    margin-left: calc(var(--spacing) * 2);
+  }
+
+  .ml-auto {
+    margin-left: auto;
+  }
+
+  .flex {
+    display: flex;
+  }
+
+  .grid {
+    display: grid;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  .table {
+    display: table;
+  }
+
+  .size-4 {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+
+  .h-14 {
+    height: calc(var(--spacing) * 14);
+  }
+
+  .h-full {
+    height: 100%;
+  }
+
+  .max-h-48 {
+    max-height: calc(var(--spacing) * 48);
+  }
+
+  .max-h-72 {
+    max-height: calc(var(--spacing) * 72);
+  }
+
+  .max-h-96 {
+    max-height: calc(var(--spacing) * 96);
+  }
+
+  .max-h-\[70vh\] {
+    max-height: 70vh;
+  }
+
+  .max-h-full {
+    max-height: 100%;
+  }
+
+  .min-h-0 {
+    min-height: 0;
+  }
+
+  .min-h-72 {
+    min-height: calc(var(--spacing) * 72);
+  }
+
+  .min-h-96 {
+    min-height: calc(var(--spacing) * 96);
+  }
+
+  .w-52 {
+    width: calc(var(--spacing) * 52);
+  }
+
+  .w-\[min\(92vw\,34rem\)\] {
+    width: min(92vw, 34rem);
+  }
+
+  .w-full {
+    width: 100%;
+  }
+
+  .max-w-2xl {
+    max-width: var(--container-2xl);
+  }
+
+  .max-w-md {
+    max-width: var(--container-md);
+  }
+
+  .min-w-0 {
+    min-width: 0;
+  }
+
+  .flex-1 {
+    flex: 1;
+  }
+
+  .transform {
+    transform: var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );
+  }
+
+  .cursor-pointer {
+    cursor: pointer;
+  }
+
+  .list-disc {
+    list-style-type: disc;
+  }
+
+  .list-none {
+    list-style-type: none;
+  }
+
+  .grid-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  .flex-col {
+    flex-direction: column;
+  }
+
+  .flex-wrap {
+    flex-wrap: wrap;
+  }
+
+  .items-center {
+    align-items: center;
+  }
+
+  .items-start {
+    align-items: flex-start;
+  }
+
+  .justify-between {
+    justify-content: space-between;
+  }
+
+  .justify-center {
+    justify-content: center;
+  }
+
+  .gap-1 {
+    gap: var(--spacing);
+  }
+
+  .gap-2 {
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .gap-4 {
+    gap: calc(var(--spacing) * 4);
+  }
+
+  :where(.space-y-1 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(var(--spacing) * var(--tw-space-y-reverse));
+    margin-block-end: calc(var(--spacing) * calc(1 - var(--tw-space-y-reverse)));
+  }
+
+  :where(.space-y-2 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 2) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 2) * calc(1 - var(--tw-space-y-reverse)));
+  }
+
+  .gap-x-3 {
+    column-gap: calc(var(--spacing) * 3);
+  }
+
+  .gap-y-1 {
+    row-gap: var(--spacing);
+  }
+
+  .truncate {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .overflow-auto {
+    overflow: auto;
+  }
+
+  .overflow-hidden {
+    overflow: hidden;
+  }
+
+  .rounded {
+    border-radius: .25rem;
+  }
+
+  .rounded-lg {
+    border-radius: var(--radius-lg);
+  }
+
+  .rounded-md {
+    border-radius: var(--radius-md);
+  }
+
+  .border {
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+  }
+
+  .border-2 {
+    border-style: var(--tw-border-style);
+    border-width: 2px;
+  }
+
+  .border-t {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 1px;
+  }
+
+  .border-b {
+    border-bottom-style: var(--tw-border-style);
+    border-bottom-width: 1px;
+  }
+
+  .border-l-4 {
+    border-left-style: var(--tw-border-style);
+    border-left-width: 4px;
+  }
+
+  .border-dashed {
+    --tw-border-style: dashed;
+    border-style: dashed;
+  }
+
+  .border-indigo-200 {
+    border-color: var(--color-indigo-200);
+  }
+
+  .border-indigo-500 {
+    border-color: var(--color-indigo-500);
+  }
+
+  .border-slate-300 {
+    border-color: var(--color-slate-300);
+  }
+
+  .border-slate-400 {
+    border-color: var(--color-slate-400);
+  }
+
+  .border-l-amber-500 {
+    border-left-color: var(--color-amber-500);
+  }
+
+  .border-l-sky-500 {
+    border-left-color: var(--color-sky-500);
+  }
+
+  .border-l-slate-400 {
+    border-left-color: var(--color-slate-400);
+  }
+
+  .border-l-teal-500 {
+    border-left-color: var(--color-teal-500);
+  }
+
+  .border-l-violet-500 {
+    border-left-color: var(--color-violet-500);
+  }
+
+  .bg-amber-100 {
+    background-color: var(--color-amber-100);
+  }
+
+  .bg-emerald-100 {
+    background-color: var(--color-emerald-100);
+  }
+
+  .bg-indigo-50 {
+    background-color: var(--color-indigo-50);
+  }
+
+  .bg-indigo-600 {
+    background-color: var(--color-indigo-600);
+  }
+
+  .bg-red-100 {
+    background-color: var(--color-red-100);
+  }
+
+  .bg-red-700 {
+    background-color: var(--color-red-700);
+  }
+
+  .bg-slate-50 {
+    background-color: var(--color-slate-50);
+  }
+
+  .bg-slate-100 {
+    background-color: var(--color-slate-100);
+  }
+
+  .bg-slate-100\/60 {
+    background-color: #f1f5f999;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-slate-100\/60 {
+      background-color: color-mix(in oklab, var(--color-slate-100) 60%, transparent);
+    }
+  }
+
+  .bg-slate-900\/80 {
+    background-color: #0f172bcc;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-slate-900\/80 {
+      background-color: color-mix(in oklab, var(--color-slate-900) 80%, transparent);
+    }
+  }
+
+  .bg-white {
+    background-color: var(--color-white);
+  }
+
+  .bg-white\/80 {
+    background-color: #fffc;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-white\/80 {
+      background-color: color-mix(in oklab, var(--color-white) 80%, transparent);
+    }
+  }
+
+  .bg-white\/90 {
+    background-color: #ffffffe6;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-white\/90 {
+      background-color: color-mix(in oklab, var(--color-white) 90%, transparent);
+    }
+  }
+
+  .p-2 {
+    padding: calc(var(--spacing) * 2);
+  }
+
+  .p-3 {
+    padding: calc(var(--spacing) * 3);
+  }
+
+  .p-4 {
+    padding: calc(var(--spacing) * 4);
+  }
+
+  .p-6 {
+    padding: calc(var(--spacing) * 6);
+  }
+
+  .p-8 {
+    padding: calc(var(--spacing) * 8);
+  }
+
+  .px-1 {
+    padding-inline: var(--spacing);
+  }
+
+  .px-1\.5 {
+    padding-inline: calc(var(--spacing) * 1.5);
+  }
+
+  .px-2 {
+    padding-inline: calc(var(--spacing) * 2);
+  }
+
+  .px-3 {
+    padding-inline: calc(var(--spacing) * 3);
+  }
+
+  .py-0\.5 {
+    padding-block: calc(var(--spacing) * .5);
+  }
+
+  .py-1 {
+    padding-block: var(--spacing);
+  }
+
+  .py-1\.5 {
+    padding-block: calc(var(--spacing) * 1.5);
+  }
+
+  .py-2 {
+    padding-block: calc(var(--spacing) * 2);
+  }
+
+  .pr-2 {
+    padding-right: calc(var(--spacing) * 2);
+  }
+
+  .pl-5 {
+    padding-left: calc(var(--spacing) * 5);
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .text-left {
+    text-align: left;
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  .text-base {
+    font-size: var(--text-base);
+    line-height: var(--tw-leading, var(--text-base--line-height));
+  }
+
+  .text-lg {
+    font-size: var(--text-lg);
+    line-height: var(--tw-leading, var(--text-lg--line-height));
+  }
+
+  .text-sm {
+    font-size: var(--text-sm);
+    line-height: var(--tw-leading, var(--text-sm--line-height));
+  }
+
+  .text-xs {
+    font-size: var(--text-xs);
+    line-height: var(--tw-leading, var(--text-xs--line-height));
+  }
+
+  .text-\[10px\] {
+    font-size: 10px;
+  }
+
+  .text-\[11px\] {
+    font-size: 11px;
+  }
+
+  .font-medium {
+    --tw-font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .font-normal {
+    --tw-font-weight: var(--font-weight-normal);
+    font-weight: var(--font-weight-normal);
+  }
+
+  .font-semibold {
+    --tw-font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .tracking-wide {
+    --tw-tracking: var(--tracking-wide);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .break-words {
+    overflow-wrap: break-word;
+  }
+
+  .break-all {
+    word-break: break-all;
+  }
+
+  .whitespace-pre-wrap {
+    white-space: pre-wrap;
+  }
+
+  .text-amber-900 {
+    color: var(--color-amber-900);
+  }
+
+  .text-emerald-800 {
+    color: var(--color-emerald-800);
+  }
+
+  .text-indigo-700 {
+    color: var(--color-indigo-700);
+  }
+
+  .text-indigo-900 {
+    color: var(--color-indigo-900);
+  }
+
+  .text-red-800 {
+    color: var(--color-red-800);
+  }
+
+  .text-slate-400 {
+    color: var(--color-slate-400);
+  }
+
+  .text-slate-500 {
+    color: var(--color-slate-500);
+  }
+
+  .text-slate-600 {
+    color: var(--color-slate-600);
+  }
+
+  .text-slate-700 {
+    color: var(--color-slate-700);
+  }
+
+  .text-slate-800 {
+    color: var(--color-slate-800);
+  }
+
+  .text-slate-900 {
+    color: var(--color-slate-900);
+  }
+
+  .text-white {
+    color: var(--color-white);
+  }
+
+  .uppercase {
+    text-transform: uppercase;
+  }
+
+  .underline-offset-2 {
+    text-underline-offset: 2px;
+  }
+
+  .accent-indigo-600 {
+    accent-color: var(--color-indigo-600);
+  }
+
+  .opacity-40 {
+    opacity: .4;
+  }
+
+  .shadow-lg {
+    --tw-shadow: 0 10px 15px -3px var(--tw-shadow-color, #0000001a), 0 4px 6px -4px var(--tw-shadow-color, #0000001a);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .shadow-sm {
+    --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, #0000001a), 0 1px 2px -1px var(--tw-shadow-color, #0000001a);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .ring-2 {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .ring-indigo-500 {
+    --tw-ring-color: var(--color-indigo-500);
+  }
+
+  .placeholder\:text-slate-400::placeholder {
+    color: var(--color-slate-400);
+  }
+
+  @media (hover: hover) {
+    .hover\:bg-indigo-700:hover {
+      background-color: var(--color-indigo-700);
+    }
+
+    .hover\:bg-slate-50:hover {
+      background-color: var(--color-slate-50);
+    }
+
+    .hover\:bg-slate-200:hover {
+      background-color: var(--color-slate-200);
+    }
+
+    .hover\:underline:hover {
+      text-decoration-line: underline;
+    }
+  }
+
+  .focus-visible\:outline-2:focus-visible {
+    outline-style: var(--tw-outline-style);
+    outline-width: 2px;
+  }
+
+  .focus-visible\:outline-offset-2:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .focus-visible\:outline-indigo-500:focus-visible {
+    outline-color: var(--color-indigo-500);
+  }
+
+  .disabled\:opacity-50:disabled {
+    opacity: .5;
+  }
+
+  @media (min-width: 40rem) {
+    .sm\:col-span-2 {
+      grid-column: span 2 / span 2;
+    }
+
+    .sm\:block {
+      display: block;
+    }
+
+    .sm\:w-72 {
+      width: calc(var(--spacing) * 72);
+    }
+
+    .sm\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .md\:w-96 {
+      width: calc(var(--spacing) * 96);
+    }
+
+    .md\:shrink-0 {
+      flex-shrink: 0;
+    }
+
+    .md\:flex-row {
+      flex-direction: row;
+    }
+
+    .md\:border-t-0 {
+      border-top-style: var(--tw-border-style);
+      border-top-width: 0;
+    }
+
+    .md\:border-l {
+      border-left-style: var(--tw-border-style);
+      border-left-width: 1px;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .lg\:inline {
+      display: inline;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .dark\:border-indigo-900 {
+      border-color: var(--color-indigo-900);
+    }
+
+    .dark\:border-slate-600 {
+      border-color: var(--color-slate-600);
+    }
+
+    .dark\:border-slate-700 {
+      border-color: var(--color-slate-700);
+    }
+
+    .dark\:bg-amber-900\/50 {
+      background-color: #7b330680;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .dark\:bg-amber-900\/50 {
+        background-color: color-mix(in oklab, var(--color-amber-900) 50%, transparent);
+      }
+    }
+
+    .dark\:bg-emerald-900\/50 {
+      background-color: #004e3b80;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .dark\:bg-emerald-900\/50 {
+        background-color: color-mix(in oklab, var(--color-emerald-900) 50%, transparent);
+      }
+    }
+
+    .dark\:bg-indigo-950 {
+      background-color: var(--color-indigo-950);
+    }
+
+    .dark\:bg-red-900\/50 {
+      background-color: #82181a80;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .dark\:bg-red-900\/50 {
+        background-color: color-mix(in oklab, var(--color-red-900) 50%, transparent);
+      }
+    }
+
+    .dark\:bg-slate-800 {
+      background-color: var(--color-slate-800);
+    }
+
+    .dark\:bg-slate-800\/40 {
+      background-color: #1d293d66;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .dark\:bg-slate-800\/40 {
+        background-color: color-mix(in oklab, var(--color-slate-800) 40%, transparent);
+      }
+    }
+
+    .dark\:bg-slate-900 {
+      background-color: var(--color-slate-900);
+    }
+
+    .dark\:bg-slate-900\/90 {
+      background-color: #0f172be6;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .dark\:bg-slate-900\/90 {
+        background-color: color-mix(in oklab, var(--color-slate-900) 90%, transparent);
+      }
+    }
+
+    .dark\:bg-slate-950 {
+      background-color: var(--color-slate-950);
+    }
+
+    .dark\:bg-slate-950\/80 {
+      background-color: #020618cc;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .dark\:bg-slate-950\/80 {
+        background-color: color-mix(in oklab, var(--color-slate-950) 80%, transparent);
+      }
+    }
+
+    .dark\:text-amber-200 {
+      color: var(--color-amber-200);
+    }
+
+    .dark\:text-emerald-200 {
+      color: var(--color-emerald-200);
+    }
+
+    .dark\:text-indigo-100 {
+      color: var(--color-indigo-100);
+    }
+
+    .dark\:text-indigo-300 {
+      color: var(--color-indigo-300);
+    }
+
+    .dark\:text-red-200 {
+      color: var(--color-red-200);
+    }
+
+    .dark\:text-slate-100 {
+      color: var(--color-slate-100);
+    }
+
+    .dark\:text-slate-200 {
+      color: var(--color-slate-200);
+    }
+
+    .dark\:text-slate-300 {
+      color: var(--color-slate-300);
+    }
+
+    .dark\:text-slate-400 {
+      color: var(--color-slate-400);
+    }
+
+    @media (hover: hover) {
+      .dark\:hover\:bg-slate-700:hover {
+        background-color: var(--color-slate-700);
+      }
+
+      .dark\:hover\:bg-slate-800:hover {
+        background-color: var(--color-slate-800);
+      }
+    }
+  }
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+@property --tw-rotate-x {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-rotate-y {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-rotate-z {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-skew-x {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-skew-y {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-space-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-border-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+
+@property --tw-font-weight {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-tracking {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-shadow-color {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --tw-inset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-inset-shadow-color {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-inset-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --tw-ring-color {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-inset-ring-color {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-inset-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-ring-inset {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-ring-offset-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-ring-offset-color {
+  syntax: "*";
+  inherits: false;
+  initial-value: #fff;
+}
+
+@property --tw-ring-offset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-outline-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
 /*$vite$:1*/</style>
   </head>
   <body>
