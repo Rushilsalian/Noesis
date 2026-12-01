@@ -45,7 +45,7 @@ Core migration applied unchanged. Two follow-up migrations (never edit the core 
 **`20261201000200_noesis_storage_lineage.sql`**
 `insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('noesis-lineage','noesis-lineage', false, 20971520, array['application/json']) on conflict (id) do nothing;` **No `storage.objects` policies**: all access via service client and signed URLs (Phase 1 decides the share flow; Vercel's 4.5 MB request body limit means Phase 1 must use signed *upload* URLs).
 
-**Applying (no Docker):** `pnpm supabase init` (creates `supabase/config.toml` only) → `pnpm supabase link --project-ref whegskwiqjcllpwkfiro` → `pnpm supabase migration list` → **STOP and ask the human if the remote history lists versions not in our folder** (shared project; other products may use CLI migrations). Never run `migration repair`, `db pull`, `db reset` or `config push` (config push would overwrite shared Auth settings). Then `pnpm supabase db push`. Before push, check whether `postgis` is already installed (`create extension if not exists` would otherwise create a non-prefixed shared object — Q6).
+**Applying (no Docker):** `pnpm supabase init` (creates `supabase/config.jsonc` only) → `pnpm supabase link --project-ref whegskwiqjcllpwkfiro` → `pnpm supabase migration list` → **STOP and ask the human if the remote history lists versions not in our folder** (shared project; other products may use CLI migrations). Never run `migration repair`, `db pull`, `db reset` or `config push` (config push would overwrite shared Auth settings). Then `pnpm supabase db push`. Before push, check whether `postgis` is already installed (`create extension if not exists` would otherwise create a non-prefixed shared object — Q6).
 
 **Types:** `scripts/gen-db-types.mjs` runs `supabase gen types typescript --project-id whegskwiqjcllpwkfiro --schema public` into `os.tmpdir()`, keeps only `noesis_*` keys under `Tables/Views/Functions/Enums/CompositeTypes`, fails if the format is unrecognised, writes `packages/db/src/types.ts`. Other products' table names must never reach this public repo.
 
@@ -117,7 +117,7 @@ Reserved, not set in Phase 0: `NOESIS_ENCRYPTION_KEY`, `NOESIS_EMBED_SIGNING_KEY
 |---|---|---|
 | 0.2 | fullstack | root `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `turbo.json`, `tsconfig.base.json`, `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `.npmrc`, `.nvmrc`, `vitest.config.ts`; every `*/package.json` + `*/tsconfig.json`; `apps/{web,atlas}/{next.config.ts,postcss.config.mjs,next-env.d.ts}`; `packages/{charts,embed-sdk,query-engine}/**` stubs; `tests/rls/package.json` |
 | 0.3 | db-engineer | `scripts/check-migration-prefix.mjs`, `scripts/check-migration-prefix.test.mjs`, `scripts/__fixtures__/**` |
-| 0.4 | db-engineer | `supabase/config.toml`, `supabase/migrations/20261201000100_noesis_create_workspace.sql`, `supabase/migrations/20261201000200_noesis_storage_lineage.sql`, `scripts/gen-db-types.mjs`, `packages/db/src/types.ts` |
+| 0.4 | db-engineer | `supabase/config.jsonc`, `supabase/migrations/20261201000100_noesis_create_workspace.sql`, `supabase/migrations/20261201000200_noesis_storage_lineage.sql`, `scripts/gen-db-types.mjs`, `packages/db/src/types.ts` |
 | 0.5 | fullstack | `packages/db/src/{browser,server,service,proxy,auth,env}.ts` + tests, `packages/shared/src/**`, `.env.example`, `apps/{web,atlas}/.env.example` |
 | 0.6 API | fullstack | `apps/web/proxy.ts`, `apps/web/app/api/**`, `apps/web/app/auth/**`, `apps/web/lib/server/**` |
 | 0.6 UI | frontend | `apps/web/app/{layout.tsx,globals.css,page.tsx}`, `apps/web/app/sign-in/**`, `apps/web/app/app/**`, `apps/web/components/**` |
@@ -136,3 +136,4 @@ Reserved, not set in Phase 0: `NOESIS_ENCRYPTION_KEY`, `NOESIS_EMBED_SIGNING_KEY
 7. Approved: `noesis_create_workspace` and the column-grant fix (authenticated may update `name` only).
 8. Approved: cap of 10 owned workspaces per user.
 9. Stay on ESLint 9 / TypeScript 5.9 for Phase 0.
+10. **Core schema was already applied by hand** to `whegskwiqjcllpwkfiro` (17 empty `noesis_` tables, 11 policies, 6 triggers, anon revokes — matching the core file by name; no CLI history table). Human approved (2026-12-01) a one-time `pnpm supabase migration repair --status applied 20261201000000` (history only, no schema change), then `db push` applies 0100 and 0200 after security review. `migration repair` remains forbidden otherwise. PostGIS 3.3.7 was already installed in schema `extensions` (not created by Noesis).
