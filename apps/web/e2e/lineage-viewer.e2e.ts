@@ -35,6 +35,9 @@ test.describe('lineage viewer (/lineage, local file)', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test('open golden fixture, search, detail panel, filter, PNG export', async ({ page }) => {
+    const golden = JSON.parse(readFileSync(GOLDEN, 'utf8')) as { nodes: { type: string }[] };
+    const total = golden.nodes.length;
+    const views = golden.nodes.filter((n) => n.type === 'view').length;
     await page.goto('/lineage');
     await expect(page.getByRole('heading', { name: 'Lineage viewer' })).toBeVisible();
     // Armed after load: nothing opened from here on may fetch, XHR or upload.
@@ -43,7 +46,9 @@ test.describe('lineage viewer (/lineage, local file)', () => {
     await page.locator('input[type=file]').setInputFiles(GOLDEN);
     await expect(page.getByText('Opened locally; nothing was uploaded.')).toBeVisible();
     await expect(page.getByLabel('Lineage graph')).toBeVisible();
-    await expect(page.getByText(/42 of 42 objects shown/)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(new RegExp(`${total} of ${total} objects shown`))).toBeVisible({
+      timeout: 30_000,
+    });
 
     // search -> select -> detail panel
     const search = page.getByRole('combobox');
@@ -60,10 +65,12 @@ test.describe('lineage viewer (/lineage, local file)', () => {
     // filter: hide views
     await page.getByText(/^Filters/).click();
     await page.getByRole('group', { name: 'Object type' }).getByLabel('view').uncheck();
-    await expect(page.getByText(/38 of 42 objects shown/)).toBeVisible();
+    await expect(
+      page.getByText(new RegExp(`${total - views} of ${total} objects shown`)),
+    ).toBeVisible();
     await expect(page.getByText(/^Filters \(\d+\)/)).toBeVisible();
     await page.getByRole('button', { name: 'Reset filters' }).click();
-    await expect(page.getByText(/42 of 42 objects shown/)).toBeVisible();
+    await expect(page.getByText(new RegExp(`${total} of ${total} objects shown`))).toBeVisible();
 
     // PNG export of the current view
     const [download] = await Promise.all([

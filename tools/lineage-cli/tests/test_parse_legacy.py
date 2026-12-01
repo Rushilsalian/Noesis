@@ -147,17 +147,29 @@ def test_gate_holds_with_encrypted_stub_excluded(fixture_graph: dict[str, Any]) 
 
 
 def test_gate_holds_on_the_original_20_objects(fixture_graph: dict[str, Any]) -> None:
+    """The first 20 yaml objects (everything before the encrypted stub) keep the 18/20 gate."""
+    stub_at = next(i for i, o in enumerate(OBJECTS) if o.get("encrypted"))
+    original = OBJECTS[:stub_at]
+    assert len(original) == 20
+    got = [node_by_id(fixture_graph, nid(o["name"]))["parseStatus"] for o in original]
+    assert got.count("ok") >= 18
+    assert got.count("ok") / len(got) >= SUMMARY["gate_threshold"]
+    for o in original:
+        n = node_by_id(fixture_graph, nid(o["name"]))
+        if n["parseStatus"] != "ok":
+            assert n["parseIssues"]
+
+
+def test_gate_holds_on_every_parseable_object(fixture_graph: dict[str, Any]) -> None:
     """Every yaml object except the encrypted stub (22 since the MERGE and linked-server cases)."""
     original = [o for o in OBJECTS if not o.get("encrypted")]
     assert len(original) == SUMMARY["total_objects"] - 1
     got = [node_by_id(fixture_graph, nid(o["name"]))["parseStatus"] for o in original]
     assert got.count("ok") / len(got) >= SUMMARY["gate_threshold"]
-    # Everything that is not ok must carry an issue (spec section 9).
     for o in original:
         n = node_by_id(fixture_graph, nid(o["name"]))
         if n["parseStatus"] != "ok":
             assert n["parseIssues"]
-    # The yaml's own accounting agrees with the actual statuses.
     expected_ok = sum(1 for o in original if o["status"] == "ok")
     assert expected_ok == got.count("ok")
 

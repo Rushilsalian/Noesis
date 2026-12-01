@@ -69,6 +69,7 @@ async function main(): Promise<void> {
   const browser = await chromium.launch();
   const openToInteractive: number[] = [];
   const clusterExpand: number[] = [];
+  const nodeClick: number[] = [];
   const expandAll: number[] = [];
   try {
     for (let run = 0; run < RUNS; run++) {
@@ -96,15 +97,37 @@ async function main(): Promise<void> {
       });
       openToInteractive.push(ms);
 
-      // Informational 1: expand the first schema cluster (per-cluster layout) and wait for its nodes.
-      const t1 = await page.evaluate(() => performance.now());
-      await page
-        .getByRole('button', { name: /^Expand schema / })
-        .first()
-        .click();
+      // Click latency (separate from the open budget): click -> `lineage:click-ready` (layout applied
+      // and a frame painted). First an expand click on a schema cluster, then an object node click.
+      const clickReady = async (act: () => Promise<void>): Promise<number> => {
+        await page.evaluate(() => performance.clearMarks('lineage:click-ready'));
+        const t0 = await page.evaluate(() => performance.now());
+        await act();
+        await page.waitForFunction(
+          () => performance.getEntriesByName('lineage:click-ready').length > 0,
+          undefined,
+          { timeout: 120_000 },
+        );
+        return await page.evaluate(
+          (start) =>
+            (performance.getEntriesByName('lineage:click-ready')[0]?.startTime ?? NaN) - start,
+          t0,
+        );
+      };
+      clusterExpand.push(
+        await clickReady(() =>
+          page
+            .getByRole('button', { name: /^Expand schema / })
+            .first()
+            .click(),
+        ),
+      );
       await page.waitForSelector('.react-flow__node-object', { timeout: 120_000 });
-      await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => r())));
-      clusterExpand.push((await page.evaluate(() => performance.now())) - t1);
+      nodeClick.push(
+        await clickReady(() =>
+          page.locator('.react-flow__node-object').first().dispatchEvent('click'),
+        ),
+      );
 
       // Informational 2: expand every cluster, wait until all objects are shown.
       const t2 = await page.evaluate(() => performance.now());
@@ -140,7 +163,8 @@ async function main(): Promise<void> {
     cpuThrottle: `${RATE}x (CDP Emulation.setCPUThrottlingRate)`,
     budgetMs: BUDGET_MS,
     openToInteractiveMs: summary(openToInteractive),
-    firstClusterExpandMs: summary(clusterExpand),
+    clusterExpandClickToReadyMs: summary(clusterExpand),
+    nodeClickToReadyMs: summary(nodeClick),
     fullyExpandedLayoutMs: summary(expandAll),
     pass: quantile(openToInteractive, 0.5) < BUDGET_MS && openToInteractive.every((x) => x >= 0),
   };

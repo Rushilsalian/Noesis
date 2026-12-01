@@ -416,6 +416,87 @@ describe('CLI token and device-code tables are server-only', () => {
   });
 });
 
+describe('report events table and reserve function are server-only (migration 0500)', () => {
+  const reserveArgs = (owner: string, id = randomUUID()) => ({
+    p_owner: owner,
+    p_id: id,
+    p_slug: `RLS${runId}rsv${randomUUID().replace(/-/g, '').slice(0, 8)}`.padEnd(22, 'x'),
+    p_title: 'reserve',
+    p_visibility: 'private',
+    p_size: 10,
+    p_sha256: SHA,
+    p_object_count: 1,
+  });
+
+  it('service role can reserve (control) and the event row exists', async () => {
+    const args = reserveArgs(a.id);
+    const res = await svc.rpc('noesis_lineage_reserve_report', args);
+    expect(res.error, res.error?.message).toBeNull();
+    reportIds.push(args.p_id);
+    const ev = await svc
+      .from('noesis_lineage_report_events')
+      .select('id,owner_id,kind')
+      .eq('report_id', args.p_id);
+    expect(ev.data).toHaveLength(1);
+    expect(ev.data?.[0]).toMatchObject({ owner_id: a.id, kind: 'created' });
+  });
+
+  it('anon and authenticated cannot select, insert, update or delete noesis_lineage_report_events', async () => {
+    const table = 'noesis_lineage_report_events';
+    for (const [label, client] of [
+      ['anon', anon],
+      ['a', ca],
+      ['b', cb],
+    ] as const) {
+      expect(rows(await client.from(table).select('*')), `${label} select`).toHaveLength(0);
+      denied(await client.from(table).select('id').eq('owner_id', a.id), `${label} select owner`);
+      denied(
+        await client
+          .from(table)
+          .insert({ owner_id: a.id, report_id: randomUUID(), kind: 'created' }),
+        `${label} insert`,
+      );
+      denied(
+        await client.from(table).update({ kind: 'created' }).not('id', 'is', null),
+        `${label} update`,
+      );
+      denied(await client.from(table).delete().not('id', 'is', null), `${label} delete`);
+    }
+    const count = await svc
+      .from(table)
+      .select('id', { count: 'exact', head: true })
+      .eq('owner_id', a.id);
+    expect(count.count ?? 0).toBeGreaterThan(0);
+  });
+
+  it('anon and authenticated cannot execute noesis_lineage_reserve_report', async () => {
+    for (const [label, client, owner] of [
+      ['anon', anon, a.id],
+      ['a (own id)', ca, a.id],
+      ['b (as A)', cb, a.id],
+      ['b (own id)', cb, b.id],
+    ] as const) {
+      const args = reserveArgs(owner);
+      const res = await client.rpc('noesis_lineage_reserve_report', args);
+      denied(res, `${label} rpc`);
+      const made = await svc.from('noesis_lineage_reports').select('id').eq('id', args.p_id);
+      expect(made.data, `${label} created nothing`).toHaveLength(0);
+    }
+  });
+
+  it('device-code context columns are not readable by clients', async () => {
+    for (const [label, client] of [
+      ['anon', anon],
+      ['a', ca],
+    ] as const) {
+      expect(
+        rows(await client.from('noesis_cli_device_codes').select('ip_hash,ip_country,user_agent')),
+        label,
+      ).toHaveLength(0);
+    }
+  });
+});
+
 describe('service role CHECK constraints', () => {
   const base = (over: Record<string, unknown>) => {
     const id = randomUUID();

@@ -124,8 +124,10 @@ test('device flow: pending, approve as A on /cli/device, token issued once', asy
   expect([401, 403]).toContain(noAuth.status());
 
   const page = await ctxA.newPage();
-  await page.goto(`/cli/device?code=${dev.userCode}`);
-  await page.getByRole('button', { name: 'Authorise' }).click();
+  await page.goto('/cli/device');
+  await page.getByLabel('Code').fill(dev.userCode);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Approve' }).click();
   await expect(page.getByText('CLI authorised.')).toBeVisible();
   await page.close();
 
