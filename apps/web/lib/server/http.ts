@@ -26,17 +26,6 @@ export function jsonError(
   });
 }
 
-/** CSRF guard: if an Origin header is present it must equal the request origin. */
-export function isSameOrigin(request: Request): boolean {
-  const origin = request.headers.get('origin');
-  if (origin === null) return true;
-  try {
-    return origin === new URL(request.url).origin;
-  } catch {
-    return false;
-  }
-}
-
 export function isJsonContentType(request: Request): boolean {
   const ct = request.headers.get('content-type');
   if (!ct) return false;

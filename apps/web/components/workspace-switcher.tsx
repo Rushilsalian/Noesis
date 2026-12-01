@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { MemberWorkspace } from './workspaces';
+import type { MemberWorkspace } from '../lib/server/workspaces-query';
 
 export function WorkspaceSwitcher({
   workspaces,

@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { WorkspaceSwitcher } from '../../../components/workspace-switcher';
-import { listMyWorkspaces } from '../../../components/workspaces';
+import { listMyWorkspaces } from '../../../lib/server/workspaces-query';
 
 const NAV = ['Datasources', 'Datasets', 'Dashboards', 'Settings'] as const;
 

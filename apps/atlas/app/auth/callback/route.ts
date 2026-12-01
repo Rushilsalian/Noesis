@@ -1,5 +1,8 @@
 import { handleAuthCallback } from '@noesis/db/auth';
 
-export async function GET(request: Request) {
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export async function GET(request: Request): Promise<Response> {
   return handleAuthCallback(request, { fallback: '/map' });
 }

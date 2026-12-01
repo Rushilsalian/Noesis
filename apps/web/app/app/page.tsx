@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { listMyWorkspaces } from '../../components/workspaces';
+import { listMyWorkspaces } from '../../lib/server/workspaces-query';
 
 export default async function ConsoleIndex() {
   const workspaces = await listMyWorkspaces();

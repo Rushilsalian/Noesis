@@ -9,14 +9,16 @@
     "./service": "./src/service.ts",
     "./proxy": "./src/proxy.ts",
     "./auth": "./src/auth.ts",
+    "./http": "./src/http.ts",
     "./types": "./src/types.ts"
   },
   "dependencies": {
+    "@noesis/shared": "workspace:*",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",
+    "next": "16.4.6",
     "server-only": "0.0.1",
-    "zod": "4.6.7",
-    "next": "16.4.6"
+    "zod": "4.6.7"
   },
   "scripts": {
     "lint": "eslint .",

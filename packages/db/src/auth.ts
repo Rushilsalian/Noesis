@@ -1,35 +1,10 @@
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
+// Relative on purpose: @noesis/db does not declare a dependency on @noesis/shared.
+import { safeNext } from '@noesis/shared';
 import { createServerSupabase } from './server';
 
-const CONTROL_OR_SPACE = /[\u0000- \u007f-\u009f]/;
-
-/**
- * Open-redirect guard. Accepts only same-origin absolute paths: starts with a
- * single '/', not '//' or '/\', no control chars/whitespace/backslashes, and
- * the percent-decoded form must satisfy the same rules.
- */
-export function safeNext(next: string | null | undefined, fallback: string): string {
-  if (typeof next !== 'string' || next.length === 0) return fallback;
-  if (!next.startsWith('/')) return fallback;
-  if (next.startsWith('//') || next.startsWith('/\\')) return fallback;
-  if (CONTROL_OR_SPACE.test(next) || next.includes('\\')) return fallback;
-  let decoded: string;
-  try {
-    decoded = decodeURIComponent(next);
-  } catch {
-    return fallback;
-  }
-  if (
-    decoded.startsWith('//') ||
-    decoded.startsWith('/\\') ||
-    decoded.includes('\\') ||
-    CONTROL_OR_SPACE.test(decoded)
-  ) {
-    return fallback;
-  }
-  return next;
-}
+export { safeNext };
 
 const OTP_TYPES: readonly string[] = [
   'signup',

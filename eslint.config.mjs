@@ -16,13 +16,18 @@ export default defineConfig([
         {
           patterns: [
             {
-              group: ['@noesis/db/service'],
+              group: ['@noesis/db/service', '**/db/src/service*'],
               message: 'The service-role client is server-only; do not import it from here.',
             },
           ],
         },
       ],
     },
+  },
+  {
+    // No Next pages directory in packages/tests; silence the lint noise.
+    files: ['packages/**', 'tests/**'],
+    rules: { '@next/next/no-html-link-for-pages': 'off' },
   },
   {
     files: [
@@ -45,7 +50,7 @@ export default defineConfig([
         {
           patterns: [
             {
-              group: ['@noesis/db/service', '@noesis/db/service/*'],
+              group: ['@noesis/db/service', '@noesis/db/service/*', '**/db/src/service*'],
               message: 'The service-role client must never reach client code or the embed SDK.',
             },
           ],

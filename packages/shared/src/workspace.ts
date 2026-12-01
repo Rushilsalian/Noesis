@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { Slug, Uuid, WorkspaceName } from './common';
+import { Slug, SlugFormat, Uuid, WorkspaceName } from './common';
 
 export const Workspace = z.object({
   id: Uuid,
   name: z.string(),
-  slug: Slug,
+  slug: SlugFormat,
   plan: z.string(),
   createdAt: z.iso.datetime({ offset: true }),
 });

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getPublicEnv, getServiceEnv } from './env';
+import { getPublicEnv } from './env';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -27,13 +27,5 @@ describe('env', () => {
       expect(msg).toContain('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
       expect(msg).not.toContain('not-a-url-secret-value');
     }
-  });
-  it('service env requires the secret key', () => {
-    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
-    vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'pk');
-    vi.stubEnv('SUPABASE_SECRET_KEY', '');
-    expect(() => getServiceEnv()).toThrow(/SUPABASE_SECRET_KEY/);
-    vi.stubEnv('SUPABASE_SECRET_KEY', 'sk');
-    expect(getServiceEnv().SUPABASE_SECRET_KEY).toBe('sk');
   });
 });

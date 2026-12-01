@@ -106,3 +106,11 @@ describe('ApiError', () => {
     ).toBe(false);
   });
 });
+
+describe('Workspace output slug', () => {
+  it('SlugFormat accepts reserved names that Slug rejects', async () => {
+    const { SlugFormat } = await import('./common');
+    expect(SlugFormat.safeParse('settings').success).toBe(true);
+    expect(Slug.safeParse('settings').success).toBe(false);
+  });
+});

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { listMyWorkspaces } from '../../../components/workspaces';
+import { listMyWorkspaces } from '../../../lib/server/workspaces-query';
 
 export default async function WorkspacePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

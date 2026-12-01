@@ -1,18 +1,28 @@
+import 'server-only';
+import { cache } from 'react';
 import { createServerSupabase } from '@noesis/db/server';
+import type { MemberRole } from '@noesis/shared';
 
 export interface MemberWorkspace {
   id: string;
   name: string;
   slug: string;
-  role: string;
+  role: MemberRole;
 }
 
-/** Lists the signed-in user's workspaces via the session client (RLS applies). */
-export async function listMyWorkspaces(): Promise<MemberWorkspace[]> {
+/**
+ * Lists the signed-in user's own workspaces via the session client (RLS applies).
+ * RLS also exposes other members' rows in shared workspaces, so filter by user_id.
+ * Memoised per request (called from layout and page).
+ */
+export const listMyWorkspaces = cache(async (): Promise<MemberWorkspace[]> => {
   const supabase = await createServerSupabase();
+  const { data: userData, error: authError } = await supabase.auth.getUser();
+  if (authError || !userData.user) throw new Error('Not authenticated');
   const { data, error } = await supabase
     .from('noesis_workspace_members')
     .select('workspace_id, role, noesis_workspaces(name, slug)')
+    .eq('user_id', userData.user.id)
     .order('created_at', { ascending: true });
   if (error) throw new Error('Failed to load workspaces');
   const out: MemberWorkspace[] = [];
@@ -21,4 +31,4 @@ export async function listMyWorkspaces(): Promise<MemberWorkspace[]> {
     if (ws) out.push({ id: row.workspace_id, name: ws.name, slug: ws.slug, role: row.role });
   }
   return out;
-}
+});

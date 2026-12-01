@@ -2,7 +2,9 @@
 
 import { useState, type FormEvent } from 'react';
 import { createBrowserSupabase } from '@noesis/db/browser';
-import { isValidEmail, isValidOtpCode } from './sign-in-helpers';
+import { buildCallbackUrl, isPlausibleEmail, isValidOtpCode, safeNext } from '@noesis/shared';
+
+const OTP_CODE_ENABLED = process.env.NEXT_PUBLIC_NOESIS_OTP_CODE === '1';
 
 type Status = 'idle' | 'sending' | 'sent' | 'verifying' | 'error';
 
@@ -24,35 +26,40 @@ export function SignInForm({ next, callbackError }: { next: string; callbackErro
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmed = email.trim();
-    if (!isValidEmail(trimmed)) {
+    if (!isPlausibleEmail(trimmed)) {
       setStatus('error');
       setError('Enter a valid email address.');
       return;
     }
     setStatus('sending');
     setError(null);
-    const supabase = createBrowserSupabase();
-    const { error: err } = await supabase.auth.signInWithOtp({
-      email: trimmed,
-      options: {
-        shouldCreateUser: true,
-        emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
-      },
-    });
-    if (err) {
+    try {
+      const supabase = createBrowserSupabase();
+      const { error: err } = await supabase.auth.signInWithOtp({
+        email: trimmed,
+        options: {
+          shouldCreateUser: true,
+          emailRedirectTo: buildCallbackUrl(location.origin, next),
+        },
+      });
+      if (err) {
+        setStatus('error');
+        setError('We could not send the sign-in email. Try again in a moment.');
+        return;
+      }
+      setSentTo(trimmed);
+      setStatus('sent');
+    } catch {
       setStatus('error');
       setError('We could not send the sign-in email. Try again in a moment.');
-      return;
     }
-    setSentTo(trimmed);
-    setStatus('sent');
   }
 
   async function onVerify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const token = code.trim();
     const address = email.trim();
-    if (!isValidEmail(address)) {
+    if (!isPlausibleEmail(address)) {
       setStatus('error');
       setError('Enter your email address first.');
       return;
@@ -64,14 +71,23 @@ export function SignInForm({ next, callbackError }: { next: string; callbackErro
     }
     setStatus('verifying');
     setError(null);
-    const supabase = createBrowserSupabase();
-    const { error: err } = await supabase.auth.verifyOtp({ email: address, token, type: 'email' });
-    if (err) {
+    try {
+      const supabase = createBrowserSupabase();
+      const { error: err } = await supabase.auth.verifyOtp({
+        email: address,
+        token,
+        type: 'email',
+      });
+      if (err) {
+        setStatus('error');
+        setError('That code is invalid or has expired.');
+        return;
+      }
+      location.assign(safeNext(next, '/map'));
+    } catch {
       setStatus('error');
-      setError('That code is invalid or has expired.');
-      return;
+      setError('We could not verify the code. Try again in a moment.');
     }
-    location.assign(next);
   }
 
   const busy = status === 'sending' || status === 'verifying';
@@ -109,7 +125,7 @@ export function SignInForm({ next, callbackError }: { next: string; callbackErro
         </button>
       </form>
 
-      {!showCode ? (
+      {!OTP_CODE_ENABLED ? null : !showCode ? (
         <button
           type="button"
           onClick={() => setShowCode(true)}

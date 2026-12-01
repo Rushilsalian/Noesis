@@ -1,19 +1,15 @@
+import { isSameOrigin } from '@noesis/db/http';
 import { createServerSupabase } from '@noesis/db/server';
 import { createServiceSupabase } from '@noesis/db/service';
 import { CreateWorkspaceRequest, CreateWorkspaceResponse } from '@noesis/shared';
 import {
   isJsonContentType,
-  isSameOrigin,
   jsonError,
   jsonOk,
   logEvent,
   newRequestId,
 } from '../../../../lib/server/http';
-import {
-  classifyPgError,
-  rowToWorkspace,
-  type WorkspaceRow,
-} from '../../../../lib/server/workspaces';
+import { classifyPgError, rowToWorkspace } from '../../../../lib/server/workspaces';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -79,7 +75,7 @@ export async function POST(request: Request): Promise<Response> {
         .maybeSingle();
       if (!membership) return null;
       const body = CreateWorkspaceResponse.parse({
-        workspace: rowToWorkspace(existing as WorkspaceRow),
+        workspace: rowToWorkspace(existing),
         role: 'owner',
         created: false,
       });
@@ -114,7 +110,7 @@ export async function POST(request: Request): Promise<Response> {
     const row = Array.isArray(data) ? data[0] : data;
     if (!row) return internal();
     const body = CreateWorkspaceResponse.parse({
-      workspace: rowToWorkspace(row as WorkspaceRow),
+      workspace: rowToWorkspace(row),
       role: 'owner',
       created: true,
     });

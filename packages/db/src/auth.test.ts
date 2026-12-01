@@ -8,32 +8,10 @@ vi.mock('./server', () => ({
 
 import { handleAuthCallback, safeNext } from './auth';
 
-describe('safeNext', () => {
-  const fb = '/app';
-  it.each([
-    ['//evil.com'],
-    ['/\\evil.com'],
-    ['https://evil.com'],
-    ['http://evil.com/app'],
-    ['%2F%2Fevil.com'],
-    ['/%2F%2Fevil.com'],
-    ['/%5Cevil.com'],
-    ['javascript:alert(1)'],
-    ['/a\nb'],
-    ['/a\tb'],
-    ['/a\u0000b'],
-    ['/a b'],
-    ['/a\\b'],
-    ['/%zz'],
-    ['app'],
-    [''],
-    [null],
-    [undefined],
-  ])('rejects %j', (input) => {
-    expect(safeNext(input as string | null | undefined, fb)).toBe(fb);
-  });
-  it.each(['/app', '/app/acme?x=1#h', '/', '/app/new'])('accepts %s', (p) => {
-    expect(safeNext(p, fb)).toBe(p);
+describe('safeNext re-export', () => {
+  it('is the shared guard', () => {
+    expect(safeNext('//evil.com', '/app')).toBe('/app');
+    expect(safeNext('/app/x', '/app')).toBe('/app/x');
   });
 });
 

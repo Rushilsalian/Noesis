@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
+import { isSameOrigin } from '@noesis/db/http';
 import { createServerSupabase } from '@noesis/db/server';
-import { isSameOrigin } from '../../../lib/server/http';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

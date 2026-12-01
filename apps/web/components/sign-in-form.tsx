@@ -3,14 +3,12 @@
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { createBrowserSupabase } from '@noesis/db/browser';
+import { buildCallbackUrl, isPlausibleEmail, isValidOtpCode, safeNext } from '@noesis/shared';
 import {
-  buildRedirectUrl,
   CALLBACK_ERROR_MESSAGE,
   GENERIC_SIGN_IN_ERROR,
-  isPlausibleEmail,
   normaliseCode,
-  resolveNext,
-  safeClientTarget,
+  OTP_CODE_ENABLED,
   type SignInStatus,
 } from './sign-in-logic';
 import { buttonClass, inputClass } from './ui';
@@ -22,7 +20,8 @@ interface Props {
 
 export function SignInForm({ next, callbackError = false }: Props) {
   const router = useRouter();
-  const target = resolveNext(next);
+  // The server already validated `next`; validate again before any navigation.
+  const target = safeNext(next, '/app');
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<SignInStatus>('idle');
   const [showCode, setShowCode] = useState(false);
@@ -45,7 +44,7 @@ export function SignInForm({ next, callbackError = false }: Props) {
       const { error } = await createBrowserSupabase().auth.signInWithOtp({
         email: email.trim(),
         options: {
-          emailRedirectTo: buildRedirectUrl(window.location.origin, target),
+          emailRedirectTo: buildCallbackUrl(window.location.origin, target),
           shouldCreateUser: true,
         },
       });
@@ -63,6 +62,11 @@ export function SignInForm({ next, callbackError = false }: Props) {
 
   async function onVerify(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!isPlausibleEmail(email) || !isValidOtpCode(code)) {
+      setCodeStatus('error');
+      setMessage('Enter the code from the email.');
+      return;
+    }
     setCodeStatus('sending');
     setMessage(null);
     try {
@@ -76,7 +80,7 @@ export function SignInForm({ next, callbackError = false }: Props) {
         setMessage('That code is invalid or expired.');
         return;
       }
-      router.push(safeClientTarget(target));
+      router.push(safeNext(target, '/app'));
       router.refresh();
     } catch {
       setCodeStatus('error');
@@ -123,7 +127,7 @@ export function SignInForm({ next, callbackError = false }: Props) {
         </form>
       )}
 
-      {status === 'sent' ? (
+      {status === 'sent' && OTP_CODE_ENABLED ? (
         <div className="flex flex-col gap-3">
           {!showCode ? (
             <button
@@ -136,22 +140,22 @@ export function SignInForm({ next, callbackError = false }: Props) {
           ) : (
             <form onSubmit={onVerify} className="flex flex-col gap-3">
               <label htmlFor="code" className="text-sm font-medium">
-                6-digit code
+                Code from the email
               </label>
               <input
                 id="code"
                 name="code"
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
+                pattern="[0-9]{6,10}"
+                maxLength={10}
                 value={code}
                 onChange={(e) => setCode(normaliseCode(e.target.value))}
                 className={inputClass}
               />
               <button
                 type="submit"
-                disabled={codeStatus === 'sending' || code.length !== 6}
+                disabled={codeStatus === 'sending' || !isValidOtpCode(code)}
                 className={buttonClass}
               >
                 {codeStatus === 'sending' ? 'Verifying…' : 'Verify code'}

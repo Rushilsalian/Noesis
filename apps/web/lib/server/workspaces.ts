@@ -1,13 +1,10 @@
+import type { Database } from '@noesis/db/types';
 import { Workspace } from '@noesis/shared';
 
-export interface WorkspaceRow {
-  id: string;
-  name: string;
-  slug: string;
-  plan: string;
-  created_at: string;
-  created_by: string | null;
-}
+export type WorkspaceRow = Pick<
+  Database['public']['Tables']['noesis_workspaces']['Row'],
+  'id' | 'name' | 'slug' | 'plan' | 'created_at'
+>;
 
 export function rowToWorkspace(row: WorkspaceRow): Workspace {
   return Workspace.parse({

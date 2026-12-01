@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { safeNext } from '@noesis/shared';
 import { SignInForm } from '../../components/sign-in-form';
 
 export const metadata: Metadata = { title: 'Sign in' };
@@ -19,7 +20,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
           We will email you a magic link. No password needed.
         </p>
       </div>
-      <SignInForm next={first(sp.next)} callbackError={first(sp.error) === 'callback'} />
+      <SignInForm next={safeNext(first(sp.next), '/app')} callbackError={first(sp.error) === 'callback'} />
     </main>
   );
 }

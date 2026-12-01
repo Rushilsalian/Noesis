@@ -39,10 +39,15 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
 /** Mirrors DB check: ^[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$ and no '--'. */
 export const SLUG_REGEX = /^[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$/;
 
-export const Slug = z
+/** Format only (output contract): regex + no consecutive hyphens. */
+export const SlugFormat = z
   .string()
   .regex(SLUG_REGEX, { message: 'Use 3-48 lowercase letters, digits or hyphens' })
-  .refine((s) => !s.includes('--'), { message: 'Must not contain consecutive hyphens' })
+  .refine((s) => !s.includes('--'), { message: 'Must not contain consecutive hyphens' });
+export type SlugFormat = z.infer<typeof SlugFormat>;
+
+/** Input slug: format plus reserved-name check. */
+export const Slug = SlugFormat
   .refine((s) => !RESERVED_SLUGS.has(s), { message: 'This slug is reserved' });
 export type Slug = z.infer<typeof Slug>;
 
@@ -50,7 +55,7 @@ export type Slug = z.infer<typeof Slug>;
 export function slugify(name: string): string {
   const base = name
     .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
