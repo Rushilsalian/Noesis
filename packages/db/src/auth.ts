@@ -1,10 +1,8 @@
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
-// Relative on purpose: @noesis/db does not declare a dependency on @noesis/shared.
 import { safeNext } from '@noesis/shared';
 import { createServerSupabase } from './server';
 
-export { safeNext };
 
 const OTP_TYPES: readonly string[] = [
   'signup',

@@ -1,5 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
+import { redirect } from 'next/navigation';
 import { createServerSupabase } from '@noesis/db/server';
 import type { MemberRole } from '@noesis/shared';
 
@@ -18,7 +19,7 @@ export interface MemberWorkspace {
 export const listMyWorkspaces = cache(async (): Promise<MemberWorkspace[]> => {
   const supabase = await createServerSupabase();
   const { data: userData, error: authError } = await supabase.auth.getUser();
-  if (authError || !userData.user) throw new Error('Not authenticated');
+  if (authError || !userData.user) redirect('/sign-in?next=/app');
   const { data, error } = await supabase
     .from('noesis_workspace_members')
     .select('workspace_id, role, noesis_workspaces(name, slug)')

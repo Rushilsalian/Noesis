@@ -37,3 +37,13 @@ describe('redirectToSignIn', () => {
     expect(res.headers.get('Cache-Control')).toBe('no-store');
   });
 });
+
+describe('isSameOrigin userinfo (security re-review INFO-B)', () => {
+  it('rejects an Origin carrying userinfo', () => {
+    const req = new Request('https://app.noesis.test/auth/sign-out', {
+      method: 'POST',
+      headers: { origin: 'https://evil.test@app.noesis.test' },
+    });
+    expect(isSameOrigin(req)).toBe(false);
+  });
+});

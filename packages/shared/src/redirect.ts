@@ -24,7 +24,16 @@ export function safeNext(next: string | null | undefined, fallback: string): str
   ) {
     return fallback;
   }
-  return next;
+  // Normalise dot segments ('/..//x', '/.//x') so the result can never start with '//'.
+  const base = 'http://n.invalid';
+  let resolved: URL;
+  try {
+    resolved = new URL(next, base);
+  } catch {
+    return fallback;
+  }
+  if (resolved.origin !== base || resolved.pathname.startsWith('//')) return fallback;
+  return resolved.pathname + resolved.search + resolved.hash;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

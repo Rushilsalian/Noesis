@@ -71,7 +71,7 @@ const expected = {
   [`${P}create_kind.sql`]: 'create-kind',
   [`${P}rename_table_users.sql`]: 'rename-name',
   [`${P}rename_function.sql`]: 'rename-name',
-  [`${P}rename_index_on.sql`]: 'rename-name',
+  [`${P}rename_policy_on.sql`]: 'rename-name',
   [`${P}set_schema_auth.sql`]: 'set-schema',
   [`${P}add_constraint_unprefixed.sql`]: 'constraint-name',
   [`${P}rename_constraint.sql`]: 'constraint-name',

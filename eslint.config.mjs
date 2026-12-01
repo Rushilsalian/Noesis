@@ -32,7 +32,7 @@ export default defineConfig([
   {
     files: [
       'apps/*/app/**/{page,layout,loading,error,not-found}.tsx',
-      '**/*.config.{ts,mjs,js}',
+      '**/*.config.{ts,mts,mjs,js,cjs}',
     ],
     rules: { 'import/no-default-export': 'off' },
   },

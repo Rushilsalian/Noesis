@@ -11,7 +11,7 @@ export function setup(): void {
 
 /**
  * Runs after all test files (and their afterAll cleanup). Fails the run if rows with this suite's
- * markers remain: workspaces with slug 'rls-%' lineage reports with share_slug 'rls-%', and the auth users recorded by this run.
+ * markers remain: workspaces with slug 'rls-%', lineage reports with share_slug 'rls-%', and the auth users recorded by this run.
  */
 export async function teardown(): Promise<void> {
   const env = loadTestEnv();

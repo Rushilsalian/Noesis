@@ -6,14 +6,7 @@ vi.mock('./server', () => ({
   createServerSupabase: async () => ({ auth: { exchangeCodeForSession, verifyOtp } }),
 }));
 
-import { handleAuthCallback, safeNext } from './auth';
-
-describe('safeNext re-export', () => {
-  it('is the shared guard', () => {
-    expect(safeNext('//evil.com', '/app')).toBe('/app');
-    expect(safeNext('/app/x', '/app')).toBe('/app/x');
-  });
-});
+import { handleAuthCallback } from './auth';
 
 describe('handleAuthCallback', () => {
   beforeEach(() => {

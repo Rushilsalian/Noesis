@@ -1,4 +1,4 @@
-import { safeNext } from '@noesis/db/auth';
+import { safeNext } from '@noesis/shared';
 import { SignInForm } from '../../components/sign-in-form';
 
 type SearchParams = Promise<{ next?: string | string[]; error?: string | string[] }>;

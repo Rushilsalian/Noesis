@@ -63,3 +63,17 @@ describe('auth helpers', () => {
     );
   });
 });
+
+describe('safeNext dot-segment normalisation (security re-review LOW-A)', () => {
+  it.each(['/..//evil.test', '/%2e%2e//evil.test', '/x/..//evil.test', '/.//evil.test'])(
+    'never returns a path starting with // for %s',
+    (p) => {
+      const out = safeNext(p, '/app');
+      expect(out.startsWith('//')).toBe(false);
+      expect(new URL(out, 'https://x.test').origin).toBe('https://x.test');
+    },
+  );
+  it('keeps normal paths and queries intact', () => {
+    expect(safeNext('/app/acme?tab=1#top', '/app')).toBe('/app/acme?tab=1#top');
+  });
+});

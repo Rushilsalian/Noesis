@@ -10,7 +10,10 @@ export function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get('origin');
   if (origin === null) return true;
   try {
-    return new URL(origin).origin === new URL(request.url).origin;
+    const parsed = new URL(origin);
+    // Browsers never send userinfo in Origin; reject it outright.
+    if (parsed.username !== '' || parsed.password !== '') return false;
+    return parsed.origin === new URL(request.url).origin;
   } catch {
     return false;
   }
