@@ -60,7 +60,7 @@ test.describe('lineage viewer (/lineage, local file)', () => {
     // filter: hide views
     await page.getByText(/^Filters/).click();
     await page.getByRole('group', { name: 'Object type' }).getByLabel('view').uncheck();
-    await expect(page.getByText(/38 of 38 objects shown/)).toBeVisible();
+    await expect(page.getByText(/38 of 42 objects shown/)).toBeVisible();
     await expect(page.getByText(/^Filters \(\d+\)/)).toBeVisible();
     await page.getByRole('button', { name: 'Reset filters' }).click();
     await expect(page.getByText(/42 of 42 objects shown/)).toBeVisible();

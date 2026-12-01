@@ -32,6 +32,7 @@ import { EDGE_STYLES, connectedNodeIds, toFlowEdges, toFlowNodes, type LineageFl
 import type { LayoutEngine } from './layout/types';
 import { layoutBounds } from './layout/view-layout';
 import { buildIndex, clusterKeyOf, type GraphIndex } from './model';
+import { formatStats } from './stats';
 import { useViewLayout } from './use-view-layout';
 
 export interface LineageViewerCoreProps {
@@ -269,11 +270,7 @@ function Viewer({
     needsFit.current = true;
   }
 
-  const fmt = (n: number): string => n.toLocaleString('en-US');
-  const stats =
-    view.mode === 'clustered' && view.visibleObjectCount === 0
-      ? `${fmt(view.totalNodes)} objects in ${fmt(view.clusters.length)} schemas (collapsed)`
-      : `${fmt(view.visibleObjectCount)} of ${fmt(view.totalNodes)} objects shown, ${fmt(view.edges.length)} edges`;
+  const stats = formatStats(view, index.graph.nodes.length, index.graph.edges.length);
 
   return (
     <NodeActionsContext.Provider value={actions}>
