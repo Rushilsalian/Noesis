@@ -27,6 +27,7 @@ export type Database = {
           revoked_at: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -69,6 +70,7 @@ export type Database = {
           started_at: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           error?: string | null
           finished_at?: string | null
@@ -106,6 +108,7 @@ export type Database = {
           name: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           city: string
           created_at?: string
@@ -135,12 +138,13 @@ export type Database = {
           micromarket_id: string | null
           name: string
           possession_date: string | null
-          raw: Json
+          raw: NonNullable<Json>
           source_id: string
           status: string | null
           total_units: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           city: string
           developer?: string | null
@@ -151,7 +155,7 @@ export type Database = {
           micromarket_id?: string | null
           name: string
           possession_date?: string | null
-          raw?: Json
+          raw?: NonNullable<Json>
           source_id: string
           status?: string | null
           total_units?: number | null
@@ -167,7 +171,7 @@ export type Database = {
           micromarket_id?: string | null
           name?: string
           possession_date?: string | null
-          raw?: Json
+          raw?: NonNullable<Json>
           source_id?: string
           status?: string | null
           total_units?: number | null
@@ -199,6 +203,7 @@ export type Database = {
           notes: string | null
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           last_ingested_at?: string | null
@@ -229,6 +234,7 @@ export type Database = {
           txn_count: number
           txn_month: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: never
@@ -274,17 +280,18 @@ export type Database = {
           actor_id: string | null
           created_at: string
           id: number
-          metadata: Json
+          metadata: NonNullable<Json>
           target_id: string | null
           target_type: string | null
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
           created_at?: string
           id?: never
-          metadata?: Json
+          metadata?: NonNullable<Json>
           target_id?: string | null
           target_type?: string | null
           workspace_id?: string | null
@@ -294,7 +301,7 @@ export type Database = {
           actor_id?: string | null
           created_at?: string
           id?: never
-          metadata?: Json
+          metadata?: NonNullable<Json>
           target_id?: string | null
           target_type?: string | null
           workspace_id?: string | null
@@ -316,23 +323,24 @@ export type Database = {
           dashboard_id: string
           dataset_id: string
           id: string
-          position: Json
-          query_spec: Json
+          position: NonNullable<Json>
+          query_spec: NonNullable<Json>
           title: string
           updated_at: string
-          viz_options: Json
+          viz_options: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           chart_type: string
           created_at?: string
           dashboard_id: string
           dataset_id: string
           id?: string
-          position?: Json
-          query_spec: Json
+          position?: NonNullable<Json>
+          query_spec: NonNullable<Json>
           title: string
           updated_at?: string
-          viz_options?: Json
+          viz_options?: NonNullable<Json>
         }
         Update: {
           chart_type?: string
@@ -340,11 +348,11 @@ export type Database = {
           dashboard_id?: string
           dataset_id?: string
           id?: string
-          position?: Json
-          query_spec?: Json
+          position?: NonNullable<Json>
+          query_spec?: NonNullable<Json>
           title?: string
           updated_at?: string
-          viz_options?: Json
+          viz_options?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -363,13 +371,87 @@ export type Database = {
           },
         ]
       }
+      noesis_cli_device_codes: {
+        Row: {
+          approved_at: string | null
+          created_at: string
+          device_code_hash: string
+          expires_at: string
+          id: string
+          status: string
+          user_code: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          created_at?: string
+          device_code_hash: string
+          expires_at: string
+          id?: string
+          status?: string
+          user_code: string
+          user_id?: string | null
+        }
+        Update: {
+          approved_at?: string | null
+          created_at?: string
+          device_code_hash?: string
+          expires_at?: string
+          id?: string
+          status?: string
+          user_code?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      noesis_cli_tokens: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          last_used_at: string | null
+          name: string
+          revoked_at: string | null
+          scopes: string[]
+          token_hash: string
+          token_prefix: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          last_used_at?: string | null
+          name: string
+          revoked_at?: string | null
+          scopes?: string[]
+          token_hash: string
+          token_prefix: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          last_used_at?: string | null
+          name?: string
+          revoked_at?: string | null
+          scopes?: string[]
+          token_hash?: string
+          token_prefix?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       noesis_dashboards: {
         Row: {
           created_at: string
           created_by: string | null
-          filters: Json
+          filters: NonNullable<Json>
           id: string
-          layout: Json
+          layout: NonNullable<Json>
           name: string
           published_at: string | null
           slug: string
@@ -377,12 +459,13 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
-          filters?: Json
+          filters?: NonNullable<Json>
           id?: string
-          layout?: Json
+          layout?: NonNullable<Json>
           name: string
           published_at?: string | null
           slug: string
@@ -393,9 +476,9 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string | null
-          filters?: Json
+          filters?: NonNullable<Json>
           id?: string
-          layout?: Json
+          layout?: NonNullable<Json>
           name?: string
           published_at?: string | null
           slug?: string
@@ -417,10 +500,10 @@ export type Database = {
         Row: {
           created_at: string
           datasource_id: string
-          default_filters: Json
-          dimensions: Json
+          default_filters: NonNullable<Json>
+          dimensions: NonNullable<Json>
           id: string
-          measures: Json
+          measures: NonNullable<Json>
           name: string
           source_kind: string
           source_ref: string
@@ -429,13 +512,14 @@ export type Database = {
           version: number
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           datasource_id: string
-          default_filters?: Json
-          dimensions?: Json
+          default_filters?: NonNullable<Json>
+          dimensions?: NonNullable<Json>
           id?: string
-          measures?: Json
+          measures?: NonNullable<Json>
           name: string
           source_kind: string
           source_ref: string
@@ -447,10 +531,10 @@ export type Database = {
         Update: {
           created_at?: string
           datasource_id?: string
-          default_filters?: Json
-          dimensions?: Json
+          default_filters?: NonNullable<Json>
+          dimensions?: NonNullable<Json>
           id?: string
-          measures?: Json
+          measures?: NonNullable<Json>
           name?: string
           source_kind?: string
           source_ref?: string
@@ -478,7 +562,7 @@ export type Database = {
       }
       noesis_datasources: {
         Row: {
-          config: Json
+          config: NonNullable<Json>
           created_at: string
           id: string
           last_error: string | null
@@ -491,8 +575,9 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           id?: string
           last_error?: string | null
@@ -506,7 +591,7 @@ export type Database = {
           workspace_id: string
         }
         Update: {
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           id?: string
           last_error?: string | null
@@ -535,20 +620,31 @@ export type Database = {
           id: string
           object_count: number | null
           owner_id: string
-          share_slug: string | null
+          schema_version: number
+          sha256: string | null
+          share_slug: string
+          size_bytes: number | null
+          status: string
           storage_path: string
           title: string
+          updated_at: string
           visibility: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           object_count?: number | null
           owner_id: string
-          share_slug?: string | null
+          schema_version?: number
+          sha256?: string | null
+          share_slug: string
+          size_bytes?: number | null
+          status?: string
           storage_path: string
           title: string
+          updated_at?: string
           visibility?: string
           workspace_id?: string | null
         }
@@ -557,9 +653,14 @@ export type Database = {
           id?: string
           object_count?: number | null
           owner_id?: string
-          share_slug?: string | null
+          schema_version?: number
+          sha256?: string | null
+          share_slug?: string
+          size_bytes?: number | null
+          status?: string
           storage_path?: string
           title?: string
+          updated_at?: string
           visibility?: string
           workspace_id?: string | null
         }
@@ -579,16 +680,17 @@ export type Database = {
           created_at: string
           dataset_id: string | null
           expires_at: string
-          result: Json
+          result: NonNullable<Json>
           row_count: number
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           cache_key: string
           created_at?: string
           dataset_id?: string | null
           expires_at: string
-          result: Json
+          result: NonNullable<Json>
           row_count: number
           workspace_id: string
         }
@@ -597,7 +699,7 @@ export type Database = {
           created_at?: string
           dataset_id?: string | null
           expires_at?: string
-          result?: Json
+          result?: NonNullable<Json>
           row_count?: number
           workspace_id?: string
         }
@@ -633,6 +735,7 @@ export type Database = {
           tenant_value_hash: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           chart_id?: string | null
           created_at?: string
@@ -675,15 +778,16 @@ export type Database = {
         Row: {
           event_type: string
           id: number
-          metadata: Json
+          metadata: NonNullable<Json>
           occurred_at: string
           quantity: number
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           event_type: string
           id?: never
-          metadata?: Json
+          metadata?: NonNullable<Json>
           occurred_at?: string
           quantity?: number
           workspace_id: string
@@ -691,7 +795,7 @@ export type Database = {
         Update: {
           event_type?: string
           id?: never
-          metadata?: Json
+          metadata?: NonNullable<Json>
           occurred_at?: string
           quantity?: number
           workspace_id?: string
@@ -713,6 +817,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           role?: Database["public"]["Enums"]["noesis_member_role"]
@@ -745,6 +850,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
