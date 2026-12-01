@@ -7,8 +7,7 @@
     "build": "next build",
     "start": "next start --port 3001",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@noesis/db": "workspace:*",

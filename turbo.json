@@ -23,7 +23,6 @@
     },
     "lint": {},
     "typecheck": {},
-    "test": {},
     "dev": {
       "persistent": true,
       "cache": false
