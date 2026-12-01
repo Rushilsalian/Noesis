@@ -170,6 +170,4 @@ test.describe('standalone lineage.html', () => {
   });
 });
 
-// TODO(1.9 part 2): share e2e once the share API lands: create a report with a test CLI token,
-// open /lineage/s/<slug> as owner, assert a private slug returns 404 for another user, and that
-// an unlisted/public slug renders for anon.
+// Share flow (CLI -> API -> /lineage/s/<slug>): see lineage-share.e2e.ts.
