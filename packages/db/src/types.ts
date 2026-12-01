@@ -374,32 +374,47 @@ export type Database = {
       noesis_cli_device_codes: {
         Row: {
           approved_at: string | null
+          client_name: string | null
+          client_version: string | null
           created_at: string
           device_code_hash: string
           expires_at: string
           id: string
+          ip_country: string | null
+          ip_hash: string | null
           status: string
+          user_agent: string | null
           user_code: string
           user_id: string | null
         }
         ComputedFields: never
         Insert: {
           approved_at?: string | null
+          client_name?: string | null
+          client_version?: string | null
           created_at?: string
           device_code_hash: string
           expires_at: string
           id?: string
+          ip_country?: string | null
+          ip_hash?: string | null
           status?: string
+          user_agent?: string | null
           user_code: string
           user_id?: string | null
         }
         Update: {
           approved_at?: string | null
+          client_name?: string | null
+          client_version?: string | null
           created_at?: string
           device_code_hash?: string
           expires_at?: string
           id?: string
+          ip_country?: string | null
+          ip_hash?: string | null
           status?: string
+          user_agent?: string | null
           user_code?: string
           user_id?: string | null
         }
@@ -613,6 +628,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      noesis_lineage_report_events: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          owner_id: string
+          report_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          owner_id: string
+          report_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          owner_id?: string
+          report_id?: string
+        }
+        Relationships: []
       }
       noesis_lineage_reports: {
         Row: {
@@ -900,6 +940,19 @@ export type Database = {
           ws: string
         }
         Returns: boolean
+      }
+      noesis_lineage_reserve_report: {
+        Args: {
+          p_id: string
+          p_object_count: number
+          p_owner: string
+          p_sha256: string
+          p_size: number
+          p_slug: string
+          p_title: string
+          p_visibility: string
+        }
+        Returns: string
       }
     }
     Enums: {
