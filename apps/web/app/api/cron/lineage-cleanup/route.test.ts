@@ -63,7 +63,7 @@ describe('GET /api/cron/lineage-cleanup', () => {
       'row:noesis_lineage_report_events',
       'row:noesis_cli_device_codes',
     ]);
-    const ev = fake.calls.find((c) => c.table === 'noesis_lineage_report_events' && c.op === 'select');
+    const ev = fake.calls.find((c) => c.table === 'noesis_lineage_report_events' && c.filters.some(([k]) => k === 'lt:created_at'));
     const cutoff = ev?.filters.find(([k]) => k === 'lt:created_at')?.[1] as string;
     const ageDays = (Date.now() - new Date(cutoff).getTime()) / 86_400_000;
     expect(ageDays).toBeGreaterThan(6.99);

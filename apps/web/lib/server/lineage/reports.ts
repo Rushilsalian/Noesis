@@ -13,9 +13,10 @@ import {
   type ReportVisibility,
 } from '@noesis/shared';
 import { generateSlug, sha256Hex } from './generators';
+import { BUCKET, sweepOwnerFolder } from './orphans';
 import { failResult, okResult, type Result } from './result';
 
-export const BUCKET = 'noesis-lineage';
+export { BUCKET };
 export const MAX_REPORTS_PER_USER = 50;
 export const SIGNED_DOWNLOAD_SECONDS = 300;
 /** Supabase signed upload URLs are valid for 2 hours. */
@@ -278,5 +279,11 @@ export async function deleteReport(userId: string, id: string): Promise<Result<{
     .eq('id', id)
     .eq('owner_id', userId);
   if (deleteError) return internal();
+  // Best-effort: also clear this owner's orphaned uploads (same safety rules as the cron).
+  try {
+    await sweepOwnerFolder(service, userId, { remaining: 200, deadline: Date.now() + 5000 });
+  } catch {
+    // never fail a delete because of the sweep
+  }
   return okResult({ deleted: true });
 }

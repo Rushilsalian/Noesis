@@ -1,11 +1,12 @@
 import { timingSafeEqual } from 'node:crypto';
 import { createServiceSupabase } from '@noesis/db/service';
-import { BUCKET } from './reports';
+import { BUCKET, sweepAllOrphans } from './orphans';
 import { sha256Hex } from './generators';
 
 const BATCH = 200;
-const MAX_OWNER_FOLDERS = 500;
-const MAX_ORPHANS_PER_RUN = 500;
+/** Per-run caps; the cron has maxDuration 30s, so stop starting work well before that. */
+const MAX_ORPHANS_PER_RUN = 2000;
+const SWEEP_WALL_CLOCK_MS = 15_000;
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
@@ -24,48 +25,6 @@ export interface CleanupCounts {
   orphanObjects: number;
   events: number;
   deviceCodes: number;
-}
-
-type Service = ReturnType<typeof createServiceSupabase>;
-
-const REPORT_FILE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.json$/;
-
-/**
- * Removes objects under reports/ older than 3h (the upload URL lives 2h) that have no row,
- * e.g. uploads whose row was deleted or whose reserve call failed after a signed URL was issued.
- */
-async function sweepOrphans(service: Service, now: number): Promise<number> {
-  const store = service.storage.from(BUCKET);
-  const cutoff = now - 3 * HOUR;
-  const { data: folders } = await store.list('reports', { limit: MAX_OWNER_FOLDERS });
-  if (!folders) return 0;
-
-  let removedTotal = 0;
-  for (const folder of folders) {
-    if (removedTotal >= MAX_ORPHANS_PER_RUN) break;
-    const { data: files } = await store.list(`reports/${folder.name}`, { limit: 1000 });
-    if (!files) continue;
-    const old = files.flatMap((f) => {
-      const m = REPORT_FILE.exec(f.name);
-      const created = f.created_at ? new Date(f.created_at).getTime() : NaN;
-      return m?.[1] && Number.isFinite(created) && created < cutoff ? [{ id: m[1], name: f.name }] : [];
-    });
-    if (old.length === 0) continue;
-    const { data: rows, error } = await service
-      .from('noesis_lineage_reports')
-      .select('id')
-      .in(
-        'id',
-        old.map((o) => o.id),
-      );
-    if (error || !rows) continue;
-    const known = new Set(rows.map((r) => r.id));
-    const orphans = old.filter((o) => !known.has(o.id));
-    if (orphans.length === 0) continue;
-    const removed = await store.remove(orphans.map((o) => `reports/${folder.name}/${o.name}`));
-    if (!removed.error) removedTotal += orphans.length;
-  }
-  return removedTotal;
 }
 
 /**
@@ -98,7 +57,11 @@ export async function runCleanup(now = Date.now()): Promise<CleanupCounts> {
     }
   }
 
-  const orphanObjects = await sweepOrphans(service, now);
+  const orphanObjects = await sweepAllOrphans(
+    service,
+    { remaining: MAX_ORPHANS_PER_RUN, deadline: Date.now() + SWEEP_WALL_CLOCK_MS },
+    now,
+  );
 
   let events = 0;
   const { data: oldEvents } = await service

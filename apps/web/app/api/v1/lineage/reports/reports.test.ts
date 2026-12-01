@@ -47,6 +47,7 @@ function setup() {
   });
   fake.storage.remove.mockResolvedValue({ data: [], error: null });
   fake.rpc.mockResolvedValue({ data: REPORT_ID, error: null });
+  fake.storage.list.mockResolvedValue({ data: [], error: null });
 }
 
 const futureIso = () => new Date(Date.now() + 86_400_000).toISOString();
@@ -258,6 +259,10 @@ describe('GET /api/v1/lineage/reports', () => {
   });
 });
 
+const ORPHAN = '00000000-0000-4000-8000-0000000000a1';
+const KNOWN = '00000000-0000-4000-8000-0000000000a2';
+const YOUNG_ID = '00000000-0000-4000-8000-0000000000a3';
+
 describe('PATCH / DELETE /api/v1/lineage/reports/:id', () => {
   const ctx = { params: Promise.resolve({ id: REPORT_ID }) };
   const patch = (body: unknown, headers: Record<string, string> = {}) =>
@@ -339,6 +344,33 @@ describe('PATCH / DELETE /api/v1/lineage/reports/:id', () => {
     expect(res.status).toBe(200);
     expect(order).toEqual(['object', 'row']);
     expect(fake.storage.remove).toHaveBeenCalledWith([ownerRow.storage_path]);
+  });
+
+  it('delete also sweeps that owner folder for old orphans, never touching young or known objects', async () => {
+    replies = (c) =>
+      c.table === 'noesis_lineage_reports' && c.filters.some(([k]) => k === 'in:id')
+        ? { data: [{ id: KNOWN }] }
+        : { data: ownerRow };
+    const old = new Date(Date.now() - 4 * 3600_000).toISOString();
+    const young = new Date(Date.now() - 3600_000).toISOString();
+    fake.storage.list.mockResolvedValue({
+      data: [
+        { name: `${ORPHAN}.json`, created_at: old },
+        { name: `${KNOWN}.json`, created_at: old },
+        { name: `${YOUNG_ID}.json`, created_at: young },
+      ],
+      error: null,
+    });
+    const res = await del();
+    expect(res.status).toBe(200);
+    expect(fake.storage.list).toHaveBeenCalledWith(`reports/${USER}`, expect.anything());
+    expect(fake.storage.remove).toHaveBeenCalledWith([`reports/${USER}/${ORPHAN}.json`]);
+  });
+
+  it('a failing sweep never fails the delete', async () => {
+    replies = () => ({ data: ownerRow });
+    fake.storage.list.mockRejectedValue(new Error('boom'));
+    expect((await del()).status).toBe(200);
   });
 
   it('keeps the row when object removal fails', async () => {
