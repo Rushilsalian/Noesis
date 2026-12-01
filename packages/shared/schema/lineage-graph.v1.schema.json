@@ -1,0 +1,325 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "edges": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "from": {
+            "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "reads",
+              "writes",
+              "calls",
+              "fk",
+              "references"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "parsed",
+              "dependency",
+              "catalog"
+            ],
+            "type": "string"
+          },
+          "to": {
+            "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "to",
+          "kind",
+          "source"
+        ],
+        "type": "object"
+      },
+      "maxItems": 200000,
+      "type": "array"
+    },
+    "meta": {
+      "additionalProperties": false,
+      "properties": {
+        "databaseHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "databaseName": {
+          "type": "string"
+        },
+        "objectCounts": {
+          "additionalProperties": false,
+          "properties": {
+            "functions": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "procedures": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "tables": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "views": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "tables",
+            "views",
+            "procedures",
+            "functions"
+          ],
+          "type": "object"
+        },
+        "parseSummary": {
+          "additionalProperties": false,
+          "properties": {
+            "failed": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "ok": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "partial": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "ok",
+            "partial",
+            "failed"
+          ],
+          "type": "object"
+        },
+        "scannedAt": {
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+          "type": "string"
+        },
+        "serverName": {
+          "type": "string"
+        },
+        "serverVersionHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "toolVersion": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "toolVersion",
+        "scannedAt",
+        "serverVersionHash",
+        "databaseHash",
+        "objectCounts",
+        "parseSummary"
+      ],
+      "type": "object"
+    },
+    "nodes": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "dataType": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "nullable": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "dataType",
+                "nullable"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parseIssues": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "enum": [
+                    "dynamic_sql",
+                    "parse_error",
+                    "unsupported_statement",
+                    "encrypted",
+                    "unresolved_reference",
+                    "dependency_fallback",
+                    "temp_table_unresolved",
+                    "truncated"
+                  ],
+                  "type": "string"
+                },
+                "line": {
+                  "maximum": 9007199254740991,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "message": {
+                  "maxLength": 500,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "parseStatus": {
+            "enum": [
+              "ok",
+              "partial",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "rowCount": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "sql": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "table",
+              "view",
+              "procedure",
+              "function",
+              "external"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "schema",
+          "name"
+        ],
+        "type": "object"
+      },
+      "maxItems": 50000,
+      "type": "array"
+    },
+    "rules": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "filter",
+              "join",
+              "aggregation"
+            ],
+            "type": "string"
+          },
+          "nodeId": {
+            "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+            "type": "string"
+          },
+          "sql": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "statementIndex": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tables": {
+            "items": {
+              "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "nodeId",
+          "kind",
+          "sql",
+          "tables",
+          "columns",
+          "statementIndex"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schemaVersion": {
+      "const": 1,
+      "type": "number"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "meta",
+    "nodes",
+    "edges",
+    "rules"
+  ],
+  "type": "object"
+}

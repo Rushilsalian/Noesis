@@ -8,6 +8,12 @@ export const ApiErrorCode = z.enum([
   'slug_taken',
   'workspace_limit',
   'unsupported_media_type',
+  'authorization_pending',
+  'expired_token',
+  'payload_too_large',
+  'invalid_graph',
+  'report_limit',
+  'rate_limited',
   'internal',
 ]);
 export type ApiErrorCode = z.infer<typeof ApiErrorCode>;

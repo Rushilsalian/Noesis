@@ -10,6 +10,7 @@
     "zod": "4.6.7"
   },
   "scripts": {
+    "gen:lineage-schema": "node scripts/gen-lineage-schema.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   }
