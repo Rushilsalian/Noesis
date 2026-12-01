@@ -248,3 +248,19 @@ def test_parse_summary_ignores_modules_outside_the_schema_filter() -> None:
     assert sum(summary.values()) == len(legacy_modules)
     full = scan_fixtures().graph["meta"]["parseSummary"]
     assert sum(full.values()) == sum(summary.values()) + 2  # dbo.uspLogError / uspPrintError
+
+
+def test_lower_case_delete_top_and_update_top_are_writes() -> None:
+    g = scan_module("delete top (5) from dbo.t2 where a = 1")
+    assert edges(g, "writes") == {("[dbo].[p]", "[dbo].[t2]")}
+    assert edges(g, "reads") == set()
+    assert "unresolved_reference" not in issue_codes(g)
+    g2 = scan_module("update top (5) dbo.t2 set a = 1")
+    assert edges(g2, "writes") == {("[dbo].[p]", "[dbo].[t2]")}
+
+
+def test_node_id_check_rejects_a_trailing_newline() -> None:
+    from noesis_lineage.parse.resolve import is_valid_node_id
+
+    assert is_valid_node_id("[a].[b]")
+    assert not is_valid_node_id("[a].[b]\n")

@@ -49,6 +49,9 @@ dev = [
 [tool.hatch.version]
 path = "src/noesis_lineage/__init__.py"
 
+[tool.hatch.build.targets.sdist]
+exclude = ["docs"]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/noesis_lineage"]
 include = [

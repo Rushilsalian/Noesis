@@ -71,7 +71,9 @@ def test_rate_limited_keeps_backing_off(monkeypatch: pytest.MonkeyPatch) -> None
     use_transport(monkeypatch, handler)
     sleeps: list[float] = []
     with auth.make_client() as http:
-        token, _ = auth.device_login(http, BASE, announce=lambda *_: None, sleep=sleeps.append)
+        token, _, _account = auth.device_login(
+            http, BASE, announce=lambda *_: None, sleep=sleeps.append
+        )
     assert token == TOKEN
     assert sleeps == [5.0, 10.0, 15.0]
 
@@ -222,3 +224,68 @@ def test_http_upload_url_is_allowed_only_for_a_localhost_api() -> None:
 def test_visibility_is_validated_by_the_cli() -> None:
     result = invoke("share", "-i", str(GOLDEN), "--yes", "--visibility", "everyone")
     assert result.exit_code == 2
+
+
+# -- follow-ups: logout without a trusted address, masked account ---------------------------------
+def test_logout_never_sends_the_token_to_the_current_api_url(
+    monkeypatch: pytest.MonkeyPatch, isolated: Path
+) -> None:
+    seen: list[httpx.Request] = []
+    use_transport(monkeypatch, lambda r: (seen.append(r), httpx.Response(204))[1])
+    for stored_base in ("", "http://evil.example.test"):
+        auth.save_credentials(TOKEN, "2099-01-01T00:00:00+00:00", stored_base)
+        result = invoke("logout")
+        assert result.exit_code == 0, result.output
+        assert "/cli/tokens" in result.output
+        assert TOKEN not in result.output
+        assert not isolated.exists()
+    assert seen == []
+
+
+def test_masked_account_is_validated() -> None:
+    assert auth.masked_account("r***@g***.com") == "r***@g***.com"
+    assert auth.masked_account("r***@g***.com\x1b[31m") is None
+    assert auth.masked_account("<script>@x") is None
+    assert auth.masked_account("a@b\nc") is None
+    assert auth.masked_account(None) is None
+
+
+def test_login_shows_and_stores_the_masked_account_and_share_prints_it(
+    monkeypatch: pytest.MonkeyPatch, isolated: Path
+) -> None:
+    approved = httpx.Response(
+        200,
+        json={
+            "token": TOKEN,
+            "expiresAt": "2099-01-01T00:00:00+00:00",
+            "accountEmail": "r***@g***.com",
+        },
+    )
+    handler, _ = device_handler([approved])
+    use_transport(monkeypatch, handler)
+    no_sleep(monkeypatch)
+    result = invoke("login")
+    assert result.exit_code == 0, result.output
+    assert "Logged in as r***@g***.com" in result.output
+    assert json.loads(isolated.read_text(encoding="utf-8"))["accountEmail"] == "r***@g***.com"
+    use_transport(monkeypatch, Server())
+    shared = invoke("share", "-i", str(GOLDEN), "--yes")
+    assert "account:    r***@g***.com, token nlc_" in shared.output
+    monkeypatch.setenv("NOESIS_TOKEN", "nlc_explicit0000")
+    env_shared = invoke("share", "-i", str(GOLDEN), "--yes")
+    assert "r***@g***.com" not in env_shared.output
+
+
+def test_a_hostile_account_value_is_dropped(
+    monkeypatch: pytest.MonkeyPatch, isolated: Path
+) -> None:
+    bad = httpx.Response(
+        200,
+        json={"token": TOKEN, "expiresAt": "2099-01-01T00:00:00+00:00", "accountEmail": "x\x1b[2J"},
+    )
+    handler, _ = device_handler([bad])
+    use_transport(monkeypatch, handler)
+    no_sleep(monkeypatch)
+    result = invoke("login")
+    assert "Logged in as" not in result.output
+    assert "accountEmail" not in json.loads(isolated.read_text(encoding="utf-8"))

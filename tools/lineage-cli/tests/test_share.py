@@ -83,7 +83,7 @@ def test_login_polls_through_pending_then_stores_token(
     sleeps: list[float] = []
     use_transport(monkeypatch, handler)
     with auth.make_client() as http:
-        token, expires = auth.device_login(
+        token, expires, _account = auth.device_login(
             http, BASE, announce=lambda *_: None, sleep=sleeps.append
         )
     assert token == TOKEN

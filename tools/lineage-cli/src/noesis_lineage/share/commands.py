@@ -32,8 +32,10 @@ def login() -> None:
         typer.echo("Waiting for approval (the code expires in 10 minutes)...", err=True)
 
     with auth.make_client() as http:
-        token, expires_at = auth.device_login(http, base, announce=announce)
-    auth.save_credentials(token, expires_at, base)
+        token, expires_at, account = auth.device_login(http, base, announce=announce)
+    auth.save_credentials(token, expires_at, base, account)
+    if account:
+        typer.echo(f"Logged in as {account}")
     typer.echo(
         f"Logged in to {auth.host_of(base)}. Token {auth.token_prefix(token)}... stored, "
         f"expires {auth.clean(expires_at)}."
@@ -47,22 +49,29 @@ def logout() -> None:
         return
     token, stored_base = stored
     base = stored_base.rstrip("/")
-    if not auth.is_safe_url(base, base):
-        base = auth.api_base_url()
-    try:
-        with auth.make_client() as http:
-            result = auth.revoke_current_token(http, base, token)
+    if not base or not auth.is_safe_url(base, base):
+        # Never send the token to a server it was not issued by (e.g. the current NOESIS_API_URL).
+        where = f"{auth.api_base_url()}/cli/tokens"
         typer.echo(
-            "Token revoked on the server."
-            if result == "revoked"
-            else "The server had already revoked this token."
-        )
-    except auth.ShareError as exc:
-        typer.echo(
-            f"warning: could not revoke the token on the server ({exc}); "
-            "revoke it from your Noesis account if needed.",
+            f"warning: the stored login has no trusted server address, so the token was not "
+            f"revoked online. Revoke it at {where}.",
             err=True,
         )
+    else:
+        try:
+            with auth.make_client() as http:
+                result = auth.revoke_current_token(http, base, token)
+            typer.echo(
+                "Token revoked on the server."
+                if result == "revoked"
+                else "The server had already revoked this token."
+            )
+        except auth.ShareError as exc:
+            typer.echo(
+                f"warning: could not revoke the token on the server ({exc}); "
+                f"revoke it at {base}/cli/tokens if needed.",
+                err=True,
+            )
     auth.delete_credentials()
     typer.echo("Logged out; local credentials deleted.")
 
@@ -83,8 +92,9 @@ def share(path: Path, title: str | None, visibility: str, yes: bool) -> None:
     typer.echo(f"  visibility: {visibility}", err=True)
     typer.echo(f"  objects:    {prepared.object_count}", err=True)
     typer.echo(f"  size:       {len(prepared.data)} bytes", err=True)
+    who = f"{creds.account}, " if creds.account else ""
     typer.echo(
-        f"  account:    token {auth.token_prefix(creds.token)}... ({creds.source})", err=True
+        f"  account:    {who}token {auth.token_prefix(creds.token)}... ({creds.source})", err=True
     )
     if not yes:
         if not interactive():

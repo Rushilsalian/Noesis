@@ -23,7 +23,7 @@ MAX_SYNONYM_HOPS = 5
 
 
 def is_valid_node_id(value: str) -> bool:
-    return NODE_ID_RE.match(value) is not None
+    return NODE_ID_RE.fullmatch(value) is not None
 
 
 def node_id(*parts: str) -> str:

@@ -250,10 +250,11 @@ class _Extractor:
         aliases = [
             t
             for t in (root.args.get("tables") or [])
-            if isinstance(t, exp.Table) and _ident(t.this) != "TOP"  # DELETE TOP (n) FROM x
+            if isinstance(t, exp.Table)
+            and (_ident(t.this) or "").upper() != "TOP"  # DELETE TOP (n) FROM x
         ]
         for t in root.args.get("tables") or []:
-            if isinstance(t, exp.Table) and _ident(t.this) == "TOP":
+            if isinstance(t, exp.Table) and (_ident(t.this) or "").upper() == "TOP":
                 self.skip_nodes.add(id(t))
         this = root.this
         if aliases and isinstance(this, exp.Table):

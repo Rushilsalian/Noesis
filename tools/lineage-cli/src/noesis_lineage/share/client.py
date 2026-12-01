@@ -94,7 +94,7 @@ def share_report(
         upload_token = str(info["uploadToken"])
     except (ValueError, KeyError, TypeError, AttributeError):
         raise ShareError("The server sent an unexpected response to the create request.") from None
-    if not UUID_RE.match(report_id) or not SLUG_RE.match(slug) or not upload_token:
+    if not UUID_RE.fullmatch(report_id) or not SLUG_RE.fullmatch(slug) or not upload_token:
         raise ShareError("The server sent an invalid report id or slug; nothing was uploaded.")
     if not is_safe_url(upload_url, base):
         raise ShareError("The server sent an unsafe upload URL; nothing was uploaded.")

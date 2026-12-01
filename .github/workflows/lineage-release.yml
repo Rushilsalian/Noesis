@@ -53,6 +53,22 @@ jobs:
         env:
           VERSION: ${{ steps.check.outputs.version }}
         run: ls dist | grep -F "noesis_lineage-${VERSION}"
+      - name: Check the wheel contents
+        run: |
+          python3 - <<'PY'
+          import glob, hashlib, zipfile
+          wheel = glob.glob("dist/*.whl")
+          assert len(wheel) == 1, wheel
+          with zipfile.ZipFile(wheel[0]) as z:
+              names = set(z.namelist())
+              assert any(n.startswith("noesis_lineage/schema/") and n.endswith(".json") for n in names), "schema json missing"
+              for need in ("noesis_lineage/viewer/viewer.html", "noesis_lineage/viewer/viewer.sha256"):
+                  assert need in names, need + " missing"
+              want = z.read("noesis_lineage/viewer/viewer.sha256").decode().split()[0]
+              got = hashlib.sha256(z.read("noesis_lineage/viewer/viewer.html")).hexdigest()
+              assert got == want, "viewer.html does not match viewer.sha256"
+          print("wheel contents ok")
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist

@@ -24,6 +24,7 @@ DEFAULT_API_URL = "https://noesis-web-six.vercel.app"
 APP_NAME = "noesis-lineage"
 REQUEST_TIMEOUT = 30.0
 USER_CODE_RE = re.compile(r"^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$")
+EMAIL_MASK_RE = re.compile(r"[A-Za-z0-9*._%+-]{1,64}@[A-Za-z0-9*.-]{1,100}")
 SLUG_RE = re.compile(r"^[A-Za-z0-9]{22}$")
 UUID_RE = re.compile(
     r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -81,10 +82,20 @@ def token_prefix(token: str) -> str:
     return token[:8]
 
 
-def save_credentials(token: str, expires_at: str, api_url: str) -> Path:
+def masked_account(value: object) -> str | None:
+    """A masked e-mail such as ``r***@g***.com``; anything else is dropped."""
+    if not isinstance(value, str):
+        return None
+    return clean(value) if EMAIL_MASK_RE.fullmatch(value) else None
+
+
+def save_credentials(token: str, expires_at: str, api_url: str, account: str | None = None) -> Path:
     path = credentials_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps({"token": token, "expiresAt": expires_at, "apiUrl": api_url})
+    data = {"token": token, "expiresAt": expires_at, "apiUrl": api_url}
+    if account:
+        data["accountEmail"] = account
+    payload = json.dumps(data)
     tmp = path.with_name(path.name + ".tmp")
     with contextlib.suppress(FileNotFoundError):
         tmp.unlink()
@@ -109,6 +120,7 @@ def delete_credentials() -> bool:
 class Credentials:
     token: str
     source: str  # "env" or "file"
+    account: str | None = None  # masked e-mail; unknown for NOESIS_TOKEN
 
 
 def load_stored_token() -> tuple[str, str] | None:
@@ -130,6 +142,7 @@ def load_credentials(base: str, now: datetime | None = None) -> Credentials:
         token = str(raw["token"])
         expires = datetime.fromisoformat(str(raw["expiresAt"]))
         stored_base = str(raw.get("apiUrl", "")).rstrip("/")
+        account = masked_account(raw.get("accountEmail"))
     except (FileNotFoundError, KeyError, ValueError, TypeError):
         raise ShareError("Not logged in. Run `noesis-lineage login` first.") from None
     if stored_base != base:
@@ -140,7 +153,7 @@ def load_credentials(base: str, now: datetime | None = None) -> Credentials:
         )
     if expires <= (now or datetime.now(UTC)):
         raise ShareError("Your login has expired. Run `noesis-lineage login` again.")
-    return Credentials(token, "file")
+    return Credentials(token, "file", account)
 
 
 def error_code(response: httpx.Response) -> str | None:
@@ -191,8 +204,8 @@ def device_login(
     announce: Callable[[str, str], None],
     sleep: Callable[[float], None] | None = None,
     monotonic: Callable[[], float] | None = None,
-) -> tuple[str, str]:
-    """Run the device-code flow. Returns (token, expiresAt)."""
+) -> tuple[str, str, str | None]:
+    """Run the device-code flow. Returns (token, expiresAt, masked account or None)."""
     sleep = sleep or time.sleep
     monotonic = monotonic or time.monotonic
     resp = post(
@@ -211,7 +224,7 @@ def device_login(
         expires_in = float(start.get("expiresIn", 600))
     except (ValueError, KeyError, TypeError, AttributeError):
         raise ShareError("The server sent an unexpected login response.") from None
-    if not USER_CODE_RE.match(user_code):
+    if not USER_CODE_RE.fullmatch(user_code):
         raise ShareError("The server sent an unexpected login code.")
     if not (verification == base or verification.startswith(base + "/")):
         raise ShareError("The server sent a verification URL on a different host; stopping.")
@@ -225,11 +238,12 @@ def device_login(
             try:
                 body = poll.json()
                 token, expires_at = str(body["token"]), str(body["expiresAt"])
+                account = masked_account(body.get("accountEmail"))
             except (ValueError, KeyError, TypeError):
                 raise ShareError("The server sent an unexpected token response.") from None
             if not token.startswith("nlc_"):
                 raise ShareError("The server sent an unexpected token response.")
-            return token, expires_at
+            return token, expires_at, account
         code = error_code(poll)
         if code == "authorization_pending":
             continue
