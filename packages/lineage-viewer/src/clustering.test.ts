@@ -27,6 +27,24 @@ describe('computeView', () => {
     expect(model.mode).toBe('clustered');
     expect(model.clusters.every((c) => c.expanded)).toBe(true);
     expect(model.objects).toHaveLength(40);
+    // Edges inside a schema stay individual; cross-schema ones are bundled per (cluster pair, kind).
+    const intra = model.edges.filter((e) => !e.aggregated);
+    expect(intra.every((e) => e.from.split(']')[0] === e.to.split(']')[0])).toBe(true);
+    const bundles = model.edges.filter((e) => e.id.startsWith('bundle:'));
+    expect(bundles.length).toBeGreaterThan(0);
+    expect(bundles.every((b) => b.from !== b.to && b.kinds.length === 1)).toBe(true);
+    expect(new Set(bundles.map((b) => b.id)).size).toBe(bundles.length);
+    // Every cross-schema edge is kept for reveal, and bundle counts add up to them.
+    expect(bundles.reduce((n, b) => n + b.count, 0)).toBe(model.crossEdges.length);
+    expect(model.crossEdges.every((e) => !e.aggregated && e.from.split(']')[0] !== e.to.split(']')[0])).toBe(true);
+    expect(model.edges.length).toBe(intra.length + bundles.length);
+  });
+
+  it('shows individual edges, not bundles, in focus mode', () => {
+    const { model } = view(makeGraph({ tables: 30, procs: 10, schemas: 3 }), {
+      focus: { nodeId: '[s0].[usp_0]', hops: 2, direction: 'both' },
+    });
+    expect(model.crossEdges).toEqual([]);
     expect(model.edges.every((e) => !e.aggregated)).toBe(true);
   });
 

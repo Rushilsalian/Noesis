@@ -89,6 +89,8 @@ function GroupNodeView({ data }: NodeProps<GroupFlowNode>) {
   const { toggleCluster } = useContext(NodeActionsContext);
   return (
     <div className="h-full w-full rounded-lg border border-dashed border-slate-400 bg-slate-100/60 dark:border-slate-600 dark:bg-slate-800/40">
+      <Handle type="target" position={Position.Left} isConnectable={false} style={handleStyle} />
+      <Handle type="source" position={Position.Right} isConnectable={false} style={handleStyle} />
       <div className="flex items-center justify-between gap-2 px-3 py-2">
         <span className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100" title={data.clusterKey}>
           {data.clusterKey}

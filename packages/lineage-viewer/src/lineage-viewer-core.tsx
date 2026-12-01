@@ -28,7 +28,7 @@ import {
 } from './clustering';
 import { exportViewport, type ExportFormat } from './export-image';
 import { applyFilters, createDefaultFilters, type Filters } from './filters';
-import { EDGE_STYLES, toFlow, type LineageFlowNode } from './flow';
+import { EDGE_STYLES, connectedNodeIds, toFlowEdges, toFlowNodes, type LineageFlowNode } from './flow';
 import type { LayoutEngine } from './layout/types';
 import { layoutBounds } from './layout/view-layout';
 import { buildIndex, clusterKeyOf, type GraphIndex } from './model';
@@ -104,18 +104,45 @@ function Viewer({
     [index, filtered, toggles, focus, anchorId, progressiveHops],
   );
   const layoutState = useViewLayout(view, index.sha, createEngine, attempt);
+  const markedInteractive = useRef(false);
   const shown = layoutState.ready;
 
-  const flow = useMemo(() => (shown ? toFlow(shown.view, shown.layout) : null), [shown]);
-  const nodes = useMemo<LineageFlowNode[]>(
-    () =>
-      flow
-        ? flow.nodes.map((n) => (n.type === 'object' && n.id === selectedId ? { ...n, selected: true } : n))
-        : [],
-    [flow, selectedId],
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const baseNodes = useMemo(() => (shown ? toFlowNodes(shown.view, shown.layout) : []), [shown]);
+  // Cross-schema edges are bundled; the individual ones appear for the selected/hovered node.
+  const revealed = useMemo(() => {
+    if (!shown) return [];
+    return shown.view.crossEdges.filter(
+      (e) =>
+        (selectedId !== null && (e.from === selectedId || e.to === selectedId)) ||
+        (hoveredId !== null && (e.from === hoveredId || e.to === hoveredId)),
+    );
+  }, [shown, selectedId, hoveredId]);
+  const edges = useMemo(
+    () => (shown ? toFlowEdges(shown.view, { revealed, selectedId }) : []),
+    [shown, revealed, selectedId],
   );
+  const nodes = useMemo<LineageFlowNode[]>(() => {
+    if (!shown || selectedId === null) return baseNodes;
+    const objectEdges = [...shown.view.edges.filter((e) => !e.aggregated), ...shown.view.crossEdges];
+    const connected = connectedNodeIds(objectEdges, selectedId);
+    return baseNodes.map((n) => {
+      if (n.type !== 'object') return n;
+      if (n.id === selectedId) return { ...n, selected: true };
+      return connected.has(n.id) ? n : { ...n, className: 'opacity-40' };
+    });
+  }, [baseNodes, shown, selectedId]);
 
   const selectedNode = selectedId !== null ? (index.nodeById.get(selectedId) ?? null) : null;
+
+  // Performance mark: first layout applied and one frame painted.
+  useEffect(() => {
+    if (layoutState.status !== 'ready' || markedInteractive.current) return;
+    markedInteractive.current = true;
+    requestAnimationFrame(() => {
+      if (typeof performance !== 'undefined') performance.mark('lineage:interactive');
+    });
+  }, [layoutState.status]);
 
   // Fit the viewport after a layout lands, when something asked for it.
   useEffect(() => {
@@ -317,13 +344,15 @@ function Viewer({
 
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
           <div className="relative min-h-72 flex-1">
-            {flow && !isEmptyGraph && !noMatches ? (
+            {shown && !isEmptyGraph && !noMatches ? (
               <ReactFlow<LineageFlowNode>
                 nodes={nodes}
-                edges={flow.edges}
+                edges={edges}
                 nodeTypes={nodeTypes}
                 onNodesChange={onNodesChange}
                 onNodeClick={onNodeClick}
+                onNodeMouseEnter={(_e, node) => setHoveredId(isClusterId(node.id) ? null : node.id)}
+                onNodeMouseLeave={() => setHoveredId(null)}
                 onPaneClick={() => setSelectedId(null)}
                 nodesDraggable={false}
                 nodesConnectable={false}
@@ -337,7 +366,7 @@ function Viewer({
                 <Background />
                 <Controls showInteractive={false} />
                 {view.visibleObjectCount <= 500 ? <MiniMap pannable zoomable ariaLabel="Graph overview" /> : null}
-                <Panel position="bottom-left" className="hidden rounded bg-white/90 p-2 text-xs sm:block dark:bg-slate-900/90">
+                <Panel position="top-left" className="hidden rounded bg-white/90 p-2 text-xs sm:block dark:bg-slate-900/90">
                   <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label="Edge legend">
                     {Object.entries(EDGE_STYLES).map(([kind, style]) => (
                       <li key={kind} className="flex items-center gap-1 text-slate-700 dark:text-slate-200">
@@ -419,6 +448,9 @@ function Viewer({
 
 export function LineageViewerCore({ graph, createEngine, className, exportName }: LineageViewerCoreProps) {
   const index = useMemo(() => buildIndex(graph), [graph]);
+  useEffect(() => {
+    if (typeof performance !== 'undefined') performance.mark('lineage:open');
+  }, [graph]);
   return (
     <div className={className ?? 'h-full w-full'}>
       <ReactFlowProvider>

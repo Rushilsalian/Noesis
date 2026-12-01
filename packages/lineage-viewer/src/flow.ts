@@ -1,6 +1,6 @@
 import { MarkerType, type Edge, type Node } from '@xyflow/react';
 import type { LineageEdgeKind, LineageNodeType, ParseStatus } from '@noesis/shared';
-import type { ViewModel } from './clustering';
+import type { ViewEdge, ViewModel } from './clustering';
 import { OBJECT_SIZE, type ViewLayout } from './layout/view-layout';
 
 export type ObjectNodeData = {
@@ -33,16 +33,18 @@ export const EDGE_STYLES: Record<LineageEdgeKind, { stroke: string; dash?: strin
 };
 
 const AGGREGATED_STROKE = '#94a3b8';
+const DIMMED_OPACITY = 0.12;
 
 function edgeLabel(kinds: readonly LineageEdgeKind[], count: number): string {
   return `${count} ${count === 1 ? 'edge' : 'edges'} (${kinds.join(', ')})`;
 }
 
-/** Pure transform: view model + layout -> React Flow nodes/edges. Parents come before children. */
-export function toFlow(
-  view: ViewModel,
-  layout: ViewLayout,
-): { nodes: LineageFlowNode[]; edges: Edge[] } {
+export function isBundleEdgeId(id: string): boolean {
+  return id.startsWith('bundle:');
+}
+
+/** Pure transform: view model + layout -> React Flow nodes. Parents come before children. */
+export function toFlowNodes(view: ViewModel, layout: ViewLayout): LineageFlowNode[] {
   const nodes: LineageFlowNode[] = [];
 
   for (const cluster of view.clusters) {
@@ -90,25 +92,74 @@ export function toFlow(
       },
     });
   }
+  return nodes;
+}
 
-  const edges: Edge[] = view.edges.map((e) => {
+export interface EdgeOptions {
+  /** Individual cross-schema edges to show on top of the bundles (selected/hovered node). */
+  revealed?: readonly ViewEdge[];
+  /** When set, edges touching this node are highlighted and the rest dimmed. */
+  selectedId?: string | null;
+}
+
+/** Ids of nodes directly connected to `id` through the given edges. */
+export function connectedNodeIds(edges: readonly ViewEdge[], id: string): Set<string> {
+  const out = new Set<string>([id]);
+  for (const e of edges) {
+    if (e.from === id) out.add(e.to);
+    else if (e.to === id) out.add(e.from);
+  }
+  return out;
+}
+
+export function toFlowEdges(view: ViewModel, options: EdgeOptions = {}): Edge[] {
+  const selectedId = options.selectedId ?? null;
+  const all: ViewEdge[] = [...view.edges, ...(options.revealed ?? [])];
+  return all.map((e) => {
     const primary = e.kinds[0] ?? 'reads';
-    const style = e.aggregated
-      ? { stroke: AGGREGATED_STROKE, strokeWidth: Math.min(1 + Math.log2(e.count) * 0.4, 3) }
-      : { stroke: EDGE_STYLES[primary].stroke, strokeDasharray: EDGE_STYLES[primary].dash };
-    return {
+    const touches = selectedId !== null && (e.from === selectedId || e.to === selectedId);
+    const dimmed = selectedId !== null && !touches;
+    const base = isBundleEdgeId(e.id)
+      ? {
+          stroke: EDGE_STYLES[primary].stroke,
+          strokeDasharray: EDGE_STYLES[primary].dash,
+          strokeWidth: Math.min(1.5 + Math.log2(e.count) * 0.6, 5),
+        }
+      : e.aggregated
+        ? { stroke: AGGREGATED_STROKE, strokeWidth: Math.min(1 + Math.log2(e.count) * 0.4, 3) }
+        : { stroke: EDGE_STYLES[primary].stroke, strokeDasharray: EDGE_STYLES[primary].dash };
+    const style = {
+      ...base,
+      ...(touches ? { strokeWidth: 2.5 } : {}),
+      opacity: dimmed ? DIMMED_OPACITY : 1,
+    };
+    const edge: Edge = {
       id: e.id,
       source: e.from,
       target: e.to,
       type: 'default',
       animated: false,
       focusable: false,
-      zIndex: 1,
+      zIndex: touches ? 5 : 1,
       ariaLabel: e.aggregated ? edgeLabel(e.kinds, e.count) : `${primary} edge`,
       style,
-      markerEnd: { type: MarkerType.ArrowClosed, color: style.stroke, width: 14, height: 14 },
+      markerEnd: { type: MarkerType.ArrowClosed, color: base.stroke, width: 14, height: 14 },
     };
+    if (isBundleEdgeId(e.id)) {
+      edge.label = `${e.count}`;
+      edge.labelStyle = { fontSize: 11, fontWeight: 600, fill: '#334155' };
+      edge.labelBgStyle = { fill: '#ffffff', fillOpacity: dimmed ? 0.3 : 0.9 };
+      edge.labelBgPadding = [4, 2];
+      edge.labelBgBorderRadius = 4;
+    }
+    return edge;
   });
+}
 
-  return { nodes, edges };
+export function toFlow(
+  view: ViewModel,
+  layout: ViewLayout,
+  options: EdgeOptions = {},
+): { nodes: LineageFlowNode[]; edges: Edge[] } {
+  return { nodes: toFlowNodes(view, layout), edges: toFlowEdges(view, options) };
 }

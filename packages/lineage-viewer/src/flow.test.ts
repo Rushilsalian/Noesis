@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { goldenGraph } from '../../shared/src/__fixtures__/lineage-golden';
 import { computeView, type ViewOptions } from './clustering';
 import { applyFilters, createDefaultFilters } from './filters';
-import { toFlow } from './flow';
+import { connectedNodeIds, toFlow, toFlowEdges } from './flow';
 import { createInProcessEngine } from './layout/engines';
 import { ViewLayouter, layoutBounds } from './layout/view-layout';
 import { buildIndex } from './model';
@@ -81,5 +81,31 @@ describe('layout and toFlow', () => {
     const { index, view } = viewOf(makeGraph({ tables: 30, procs: 10, schemas: 3 }));
     const layouter = new ViewLayouter(createInProcessEngine(new ELK()));
     await expect(layouter.layout(view, index.sha, () => true)).rejects.toThrow('Layout cancelled');
+  });
+});
+
+describe('edge bundling and highlighting', () => {
+  it('draws bundles with count labels and reveals individual cross edges on request', () => {
+    const { view } = viewOf(makeGraph({ tables: 30, procs: 10, schemas: 3 }));
+    const base = toFlowEdges(view);
+    const bundles = base.filter((e) => e.id.startsWith('bundle:'));
+    expect(bundles.length).toBeGreaterThan(0);
+    expect(bundles.every((e) => typeof e.label === 'string')).toBe(true);
+    expect(base.some((e) => e.id.startsWith('reads:') && view.crossEdges.some((c) => c.id === e.id))).toBe(false);
+    const revealed = view.crossEdges.slice(0, 2);
+    const withRevealed = toFlowEdges(view, { revealed });
+    expect(withRevealed).toHaveLength(base.length + revealed.length);
+  });
+
+  it('highlights edges of the selected node and dims the rest', () => {
+    const { view } = viewOf(makeGraph({ tables: 30, procs: 10, schemas: 3 }));
+    const selected = '[s0].[usp_0]';
+    const edges = toFlowEdges(view, { selectedId: selected });
+    const touching = edges.filter((e) => e.source === selected || e.target === selected);
+    const others = edges.filter((e) => e.source !== selected && e.target !== selected);
+    expect(touching.length).toBeGreaterThan(0);
+    expect(touching.every((e) => e.style?.opacity === 1 && e.style.strokeWidth === 2.5)).toBe(true);
+    expect(others.every((e) => (e.style?.opacity as number) < 0.5)).toBe(true);
+    expect(connectedNodeIds(view.edges, selected).has(selected)).toBe(true);
   });
 });

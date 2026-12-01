@@ -52,7 +52,10 @@ export interface ViewModel {
   mode: ViewMode;
   clusters: ViewCluster[];
   objects: ViewObject[];
+  /** Edges drawn by default: inside a schema, to collapsed clusters, and bundled cross-schema edges. */
   edges: ViewEdge[];
+  /** Individual object-to-object edges between different schemas (clustered mode only); revealed for the selected/hovered node. */
+  crossEdges: ViewEdge[];
   /** Nodes passing the filters. */
   totalNodes: number;
   /** Real nodes drawn (objects). */
@@ -236,6 +239,7 @@ export function computeView(index: GraphIndex, filtered: FilteredGraph, options:
       clusters,
       objects,
       edges,
+      crossEdges: [],
       totalNodes: total,
       visibleObjectCount: objects.length,
       focus,
@@ -261,13 +265,36 @@ export function computeView(index: GraphIndex, filtered: FilteredGraph, options:
   };
 
   const edges: ViewEdge[] = [];
+  const crossEdges: ViewEdge[] = [];
   const aggregated = new Map<string, ViewEdge>();
   for (const edge of filtered.edges) {
     const from = endpoint(edge.from);
     const to = endpoint(edge.to);
     if (from === null || to === null || from === to) continue;
     if (!isClusterId(from) && !isClusterId(to)) {
-      edges.push(objectEdge(edge));
+      const fromNode = index.nodeById.get(edge.from);
+      const toNode = index.nodeById.get(edge.to);
+      if (!fromNode || !toNode) continue;
+      const fromKey = clusterKeyOf(fromNode);
+      const toKey = clusterKeyOf(toNode);
+      if (fromKey === toKey) {
+        edges.push(objectEdge(edge));
+        continue;
+      }
+      // Cross-schema: one bundle per (cluster pair, kind); the individual edge is kept for reveal.
+      crossEdges.push(objectEdge(edge));
+      const bundleId = `bundle:${clusterId(fromKey)}->${clusterId(toKey)}:${edge.kind}`;
+      const bundle = aggregated.get(bundleId);
+      if (bundle) bundle.count++;
+      else
+        aggregated.set(bundleId, {
+          id: bundleId,
+          from: clusterId(fromKey),
+          to: clusterId(toKey),
+          aggregated: true,
+          kinds: [edge.kind],
+          count: 1,
+        });
       continue;
     }
     const aggId = `agg:${from}->${to}`;
@@ -286,6 +313,7 @@ export function computeView(index: GraphIndex, filtered: FilteredGraph, options:
     clusters,
     objects,
     edges,
+    crossEdges,
     totalNodes: total,
     visibleObjectCount: objects.length,
     focus: null,
