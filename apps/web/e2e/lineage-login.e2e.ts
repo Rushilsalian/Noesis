@@ -192,6 +192,10 @@ test('login -> approve -> token stored (never printed) -> share works -> logout 
   const res = await login.done;
   expect(res.code, res.err).toBe(0);
   expect(res.out).toContain('Logged in to');
+  // The account is shown masked (n***@e***.com), never the full e-mail.
+  expect(res.out).toContain('Logged in as n***@e***.com');
+  expect(res.out + res.err).not.toContain(a.email);
+  expect(readFileSync(credentialsFile(), 'utf8')).not.toContain(a.email);
   expect(existsSync(credentialsFile())).toBe(true);
   const stored = JSON.parse(readFileSync(credentialsFile(), 'utf8')) as Record<string, unknown>;
   const token = JSON.stringify(stored).match(/nlc_[A-Za-z0-9]+/)?.[0] ?? '';
@@ -203,6 +207,7 @@ test('login -> approve -> token stored (never printed) -> share works -> logout 
   expect(shared.code, shared.err).toBe(0);
   expect(shared.out).toMatch(/\/lineage\/s\/[A-Za-z0-9]{22}/);
   expect(shared.out + shared.err).not.toContain(token);
+  expect(shared.err).toContain('n***@e***.com');
 
   // The token works against the API until logout.
   const hdr = { Authorization: `Bearer ${token}` };
@@ -246,7 +251,7 @@ test('/cli/tokens lists the token and revoking there gives 401 on next use', asy
   await page.goto('/cli/tokens');
   const item = page.locator('li', { hasText: prefix });
   await expect(item).toBeVisible();
-  await expect(item).toContainText('Noesis CLI');
+  await expect(item).toContainText('noesis-lineage');
   await item.getByRole('button', { name: 'Revoke' }).click();
   await expect(page.locator('li', { hasText: prefix })).toContainText('Revoked');
   await page.close();

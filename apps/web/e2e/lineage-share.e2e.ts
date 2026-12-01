@@ -223,9 +223,8 @@ test('unlisted and public open for B (signed in, non-owner) and anon', async ({ 
         expect(body.downloadUrl).toContain('/storage/v1/object/sign/noesis-lineage/');
         expect(body.report).not.toHaveProperty('ownerId');
         expect(body.report).not.toHaveProperty('storagePath');
-        expect(api.headers()['x-robots-tag'] ?? '', `${label} ${v}`).toBe(
-          v === 'public' ? '' : 'noindex',
-        );
+        // All visibilities are noindex (public reports are reachable by link, not by search).
+        expect(api.headers()['x-robots-tag'] ?? '', `${label} ${v}`).toBe('noindex');
 
         const page = await ctx.newPage();
         const nav = await page.goto(`/lineage/s/${slugs[v]}`);
@@ -234,8 +233,7 @@ test('unlisted and public open for B (signed in, non-owner) and anon', async ({ 
           timeout: 30_000,
         });
         const robots = await page.locator('meta[name=robots]').first().getAttribute('content');
-        if (v === 'unlisted') expect(robots ?? '').toContain('noindex');
-        else expect(robots ?? '').not.toContain('noindex');
+        expect(robots ?? '', `${label} ${v} meta`).toContain('noindex');
         await page.close();
       }
     }
