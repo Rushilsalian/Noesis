@@ -1,0 +1,126 @@
+# CLAUDE.md — Noesis
+
+Noesis is a family of data-visualisation products:
+- **Noesis Lineage** — open-source CLI + viewer that maps SQL Server tables and stored procedures.
+- **Noesis Embed** — embedded, multi-tenant dashboards for SaaS products.
+- **Noesis Atlas** — real-estate market maps and trends.
+
+Read before non-trivial work: `TechnicalArchitecture.md`, `Execution.md`, `docs/handoffs/INDEX.md` + latest handoff, and the relevant `docs/specs/` file.
+
+---
+
+## Non-negotiable rules
+
+1. **No Docker.** Do not add Dockerfiles, compose files or commands that need Docker (this includes `supabase start`, `supabase db reset` and `supabase db diff` locally). Use the remote Supabase dev project.
+2. **Hosting is Vercel.** Server code runs as Next.js route handlers in the Node.js runtime. Scheduled work uses Vercel Cron. No long-running servers.
+3. **Shared Supabase database.** Every database object Noesis creates is prefixed `noesis_` (tables, enums, functions, triggers, indexes, policies). Storage buckets use `noesis-`. Never create, alter, drop or query non-prefixed objects except `auth.users` / `auth.uid()`.
+4. **Schema changes only through migrations** in `supabase/migrations/`, with RLS enabled on every new table.
+5. **Service-role key is server-only.** Never import the service client in client components or the embed SDK.
+6. **Tenant isolation (Embed):** the tenant filter comes only from a verified embed token, is injected server-side, and every embeddable dataset must have a `tenant_column`.
+7. **Customer database access is read-only**, with statement timeouts and row caps. Values are always bound parameters; never build SQL by string concatenation.
+8. **Lineage CLI never uploads anything** unless the user runs an explicit share command.
+9. **Atlas ingests no source** without its licence/terms recorded in `noesis_atlas_sources` and permitting the use.
+10. **No secrets in code, logs or the repo.** Use Vercel env vars and `.env.local` (git-ignored).
+
+If a task seems to need breaking a rule, stop and ask.
+
+---
+
+## Stack
+
+| Area | Tech |
+|---|---|
+| Apps | Next.js (App Router), React, TypeScript strict, Tailwind |
+| Charts / graph / maps | Apache ECharts, React Flow + ELK.js, MapLibre GL JS |
+| Server | Next.js route handlers (Node.js runtime), Zod, Kysely, `pg`, `mysql2`, `mssql` |
+| Data | Supabase Postgres (+ PostGIS), Supabase Auth, Supabase Storage |
+| Lineage CLI | Python 3.12, uv, sqlglot, pyodbc, typer |
+| Monorepo | pnpm workspaces + Turborepo |
+| Tests | Vitest, Playwright, pytest |
+| Deploy | Vercel (projects: `noesis-web`, `noesis-atlas`) |
+
+---
+
+## Repository layout
+
+```
+apps/web              console (Embed), marketing, /lineage viewer
+apps/atlas            Noesis Atlas
+packages/charts       ECharts React components
+packages/embed-sdk    @noesis/embed (React + web component)
+packages/query-engine dataset → SQL, connectors, tenant filter, cache
+packages/db           Supabase clients + generated types
+packages/shared       Zod contracts
+tools/lineage-cli     Python CLI (PyPI: noesis-lineage)
+supabase/migrations   SQL migrations (noesis_ only)
+docs/specs            feature specs
+docs/handoffs         phase handoffs + INDEX.md
+prompts               phase prompts
+```
+
+---
+
+## Commands
+
+```bash
+pnpm install
+pnpm dev                      # all apps (turbo)
+pnpm -F web dev               # console at localhost:3000
+pnpm -F atlas dev             # atlas at localhost:3001
+pnpm lint && pnpm typecheck && pnpm test
+pnpm test:e2e                 # Playwright
+
+# database (remote dev project, no Docker)
+supabase link --project-ref <dev-ref>
+supabase migration new noesis_<change>
+supabase db push              # after review
+supabase gen types typescript --project-id <dev-ref> > packages/db/src/types.ts
+
+# lineage CLI
+cd tools/lineage-cli && uv sync && uv run pytest
+uv run noesis-lineage scan --help
+
+# deploy
+vercel                        # preview
+vercel --prod                 # production (only from main, after gates)
+```
+
+---
+
+## Conventions
+
+- Contracts first in `packages/shared` (Zod); infer TS types from schemas.
+- Migration file names: `<timestamp>_noesis_<change>.sql`. Object names per `TechnicalArchitecture.md` §7.1.
+- Route handlers: validate input with Zod, check auth and membership first, return typed errors.
+- Supabase clients: `createBrowserClient` (client), `createServerClient` (session), `createServiceClient` (server-only, explicit membership checks).
+- TypeScript: no `any`, no default exports except Next.js pages/layouts.
+- Python: type hints, `ruff`, `mypy --strict`.
+- Commits: Conventional Commits; one feature per branch.
+
+---
+
+## Agents and workflow
+
+Subagents in `.claude/agents/`: architect, db-engineer, fullstack, frontend, data-engineer, qa-engineer, security-reviewer, code-reviewer, handoff-writer.
+
+- Start or resume a phase: `/phase <name>` (reads latest handoff first).
+- New feature: `/spec` → approve → `/build` → `/gate`.
+- security-reviewer is mandatory for: migrations, RLS, auth, API keys, embed tokens, datasources, query engine.
+- Before ending any session mid-phase: `/handoff <phase>`.
+
+---
+
+## Phases and handoffs
+
+- Always read `docs/handoffs/INDEX.md` and the latest handoff at session start.
+- Never end a phase without a handoff from `handoff-writer` using `docs/handoffs/TEMPLATE.md`.
+- Handoffs report only verified facts (commands run, outputs, commits).
+
+---
+
+## Don'ts
+
+- Don't add Docker, or any dependency, without a note in the PR description explaining why.
+- Don't query or modify non-`noesis_` tables in the shared database.
+- Don't log query results or tenant values; log counts and hashes.
+- Don't commit `.env*` files, customer data, or Atlas data without a recorded licence.
