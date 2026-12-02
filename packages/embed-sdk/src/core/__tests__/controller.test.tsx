@@ -286,3 +286,38 @@ describe('rendering escapes tenant-controlled text', () => {
     s.controller.dispose();
   });
 });
+
+describe('chart grain', () => {
+  it('formats date dimensions by EmbedChart.grain', async () => {
+    const dateResult: QueryResult = {
+      columns: [
+        { key: 'd', label: 'Month', role: 'dimension', type: 'date' },
+        { key: 'm', label: 'Revenue', role: 'measure', type: 'measure' },
+      ],
+      rows: [['2026-01-01', 5]],
+      rowCount: 1,
+      truncated: false,
+      cache: 'miss',
+      durationMs: 1,
+    };
+    const render = async (grain?: 'month' | 'quarter' | 'year') => {
+      const chart = { ...dashboard().charts[1]!, ...(grain ? { grain } : {}) };
+      const dash = dashboard({ charts: [chart], filters: [], prefetched: { [chart.id]: dateResult } });
+      const onLoad = vi.fn();
+      const s = make(routes(dash), { onLoad });
+      s.controller.load();
+      await settled(s.controller, () => onLoad.mock.calls.length > 0);
+      const html = renderToStaticMarkup(
+        <DashboardView controller={s.controller} theme={theme} locale="en-IN" hideFilterBar onFilters={() => undefined} />,
+      );
+      s.controller.dispose();
+      return html;
+    };
+    expect(await render()).toContain('2026-01-01');
+    const month = await render('month');
+    expect(month).toContain('>2026-01<');
+    expect(month).not.toContain('2026-01-01');
+    expect(await render('quarter')).toContain('2026-Q1');
+    expect(await render('year')).toContain('>2026<');
+  });
+});

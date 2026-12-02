@@ -16,16 +16,19 @@ export interface DashboardViewProps {
 
 /**
  * The public chart description carries no query (spec section 2), so the chart builders get an empty
- * one. Consequence: date dimensions render at day grain.
+ * stub carrying only the time grain of the first dimension (`EmbedChart.grain`), which is all the
+ * builders read to format date labels (month `2026-01`, quarter `2026-Q1`, year `2026`).
  */
-const NO_QUERY = {
-  datasetId: '00000000-0000-4000-8000-000000000000',
-  dimensions: [],
-  measures: [],
-  filters: [],
-  sort: [],
-  limit: 1,
-};
+export function stubQuery(grain?: 'day' | 'week' | 'month' | 'quarter' | 'year') {
+  return {
+    datasetId: '00000000-0000-4000-8000-000000000000',
+    dimensions: grain ? [{ field: 'x', grain }] : [],
+    measures: [],
+    filters: [],
+    sort: [],
+    limit: 1,
+  };
+}
 
 /** Row height unit in px for `position.h`. */
 const ROW_PX = 56;
@@ -181,7 +184,7 @@ function ChartCard({
     () => ({
       type: chart.type,
       title: chart.title,
-      query: NO_QUERY,
+      query: stubQuery(chart.grain),
       viz: numberNotation
         ? { ...chart.viz, valueFormat: { ...chart.viz.valueFormat, notation: numberNotation } }
         : chart.viz,
