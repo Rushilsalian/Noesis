@@ -5,7 +5,6 @@ const nextConfig: NextConfig = {
     '@noesis/db',
     '@noesis/shared',
     '@noesis/charts',
-    '@noesis/embed-sdk',
     '@noesis/query-engine',
   ],
 };

@@ -11,7 +11,7 @@ suite({
     quarter: `date_trunc('quarter', "order_date"::timestamp)`,
     year: `date_trunc('year', "order_date"::timestamp)`,
   },
-  like: `"region" ilike $2 escape '\\'`,
+  like: `"region" ilike $3 escape '\\'`,
   limitPattern: () => /limit \$\d+$/,
   limitIsParam: true,
 });

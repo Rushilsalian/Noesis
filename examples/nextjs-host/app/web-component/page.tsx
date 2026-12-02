@@ -1,0 +1,30 @@
+import { redirect } from 'next/navigation';
+import { currentTenant } from '../../lib/current';
+import { WebComponentClient } from './WebComponentClient';
+
+export const dynamic = 'force-dynamic';
+
+const SNIPPET = `<noesis-dashboard dashboard-id="..." base-url="https://..."></noesis-dashboard>
+<script type="module">
+  import '@noesis/embed';
+  document.querySelector('noesis-dashboard').getToken = async () => {
+    const r = await fetch('/api/noesis-token', { method: 'POST' });
+    return (await r.json()).token;
+  };
+</script>`;
+
+export default async function WebComponentPage() {
+  const tenant = await currentTenant();
+  if (!tenant) redirect('/');
+  const dashboardId = process.env.NOESIS_DASHBOARD_ID;
+  const baseUrl = process.env.NOESIS_BASE_URL;
+  if (!dashboardId || !baseUrl) return <p role="alert">The demo is not configured (see README).</p>;
+  return (
+    <>
+      <h1>Web component usage</h1>
+      <p>The same dashboard through the framework-neutral element:</p>
+      <pre style={{ background: '#f4f4f4', padding: 12, overflow: 'auto' }}>{SNIPPET}</pre>
+      <WebComponentClient key={tenant} dashboardId={dashboardId} baseUrl={baseUrl} />
+    </>
+  );
+}

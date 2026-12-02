@@ -1,0 +1,27 @@
+{
+  "name": "nextjs-host-example",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Sample SaaS app that mints Noesis embed tokens server-side and embeds a dashboard for two demo tenants.",
+  "scripts": {
+    "dev": "next dev --port 3002",
+    "build": "next build",
+    "start": "next start --port 3002",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noesis/embed": "workspace:*",
+    "next": "16.4.6",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

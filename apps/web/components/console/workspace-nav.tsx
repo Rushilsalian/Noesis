@@ -20,7 +20,7 @@ export function WorkspaceNav({ slug, editable }: { slug: string; editable: boole
           <Link
             key={item.href}
             href={href}
-            data-testid={`nav-${item.href}`}
+            data-testid={`nav-${item.href.replace('/', '-')}`}
             aria-current={active ? 'page' : undefined}
             className="whitespace-nowrap rounded px-1 py-0.5 text-sm text-muted hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
           >
@@ -28,13 +28,6 @@ export function WorkspaceNav({ slug, editable }: { slug: string; editable: boole
           </Link>
         );
       })}
-      <span
-        aria-disabled="true"
-        title="Coming soon"
-        className="cursor-not-allowed whitespace-nowrap px-1 py-0.5 text-sm text-muted"
-      >
-        Settings <span className="text-xs">(coming soon)</span>
-      </span>
     </nav>
   );
 }

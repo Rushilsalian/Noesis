@@ -28,6 +28,7 @@ import { POST as PUBLISH } from '../../app/api/v1/dashboards/[id]/publish/route'
 import { POST as UNPUBLISH } from '../../app/api/v1/dashboards/[id]/unpublish/route';
 import { dashboardsApi } from './resources';
 import { installBridge } from './test-bridge';
+import { configureEmbedEngine } from '../../lib/server/embed/engine';
 
 let role: string | null;
 let charts: Record<string, unknown>[];
@@ -142,3 +143,10 @@ describe('console <-> dashboards routes', () => {
     expect(r).toMatchObject({ ok: false, error: { code: 'version_conflict' } });
   });
 });
+
+beforeEach(() =>
+  configureEmbedEngine({
+    getConnector: async () => ({ dialect: 'postgres', execute: async () => ({ columns: [], rows: [], truncated: false }) }),
+    columnTypes: async () => new Map([['tenant_id', 'text']]),
+  }),
+);

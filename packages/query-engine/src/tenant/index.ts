@@ -19,7 +19,7 @@ export function createConsoleScope(role: MemberRole, preview: PreviewTenant): Te
 }
 
 /** Embed scope: always a concrete tenant from a verified token (Phase 3). */
-export function createEmbedScope(verifiedTenant: TenantValue): TenantScope {
+export function createEmbedScope(verifiedTenant: TenantValue): Extract<TenantScope, { kind: 'tenant' }> {
   return { kind: 'tenant', value: verifiedTenant };
 }
 
@@ -65,3 +65,4 @@ export function coerceTenantValue(
       return String(value);
   }
 }
+export * from './column-type';

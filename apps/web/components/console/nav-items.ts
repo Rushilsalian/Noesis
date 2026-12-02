@@ -1,5 +1,5 @@
 export interface NavItem {
-  href: 'datasources' | 'datasets' | 'dashboards';
+  href: 'datasources' | 'datasets' | 'dashboards' | 'settings/embed';
   label: string;
 }
 
@@ -7,9 +7,16 @@ const ALL: readonly NavItem[] = [
   { href: 'datasources', label: 'Datasources' },
   { href: 'datasets', label: 'Datasets' },
   { href: 'dashboards', label: 'Dashboards' },
+  { href: 'settings/embed', label: 'Embed settings' },
 ];
 
-/** Viewers are redirected away from Datasources, so the link is only shown to editors and above. */
+const EDITOR_ONLY: ReadonlySet<NavItem['href']> = new Set(['datasources', 'settings/embed']);
+
+/**
+ * Viewers are redirected away from Datasources and have no use for Embed settings, so those links are
+ * only shown to editors and above. Editors who open Embed settings see an ask-an-admin note; only
+ * owners and admins can manage keys and origins.
+ */
 export function navItems(editable: boolean): readonly NavItem[] {
-  return editable ? ALL : ALL.filter((i) => i.href !== 'datasources');
+  return editable ? ALL : ALL.filter((i) => !EDITOR_ONLY.has(i.href));
 }

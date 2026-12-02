@@ -1,13 +1,57 @@
 {
-  "name": "@noesis/embed-sdk",
+  "name": "@noesis/embed",
   "version": "0.0.0",
   "private": true,
+  "description": "Embed Noesis dashboards in your product: <noesis-dashboard> web component and React component.",
   "type": "module",
+  "license": "Apache-2.0",
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/noesis-embed.global.js"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./package.json": "./package.json"
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsup",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "echarts": "6.1.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@noesis/charts": "workspace:*",
+    "@noesis/shared": "workspace:*",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "tsup": "9.0.0"
   }
 }

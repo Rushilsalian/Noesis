@@ -1,9 +1,9 @@
 'use client';
 
 import { lazy, Suspense, type CSSProperties, type ReactNode } from 'react';
-import type { ChartSpec, QueryResult } from '@noesis/shared';
+import type { QueryResult } from '@noesis/shared';
 import { ChartState } from './ChartState';
-import { describeChart } from './options';
+import { describeChart, type ChartSpecInput } from './options';
 import { defaultTheme, type ChartTheme } from './theme';
 import { KpiView, SR_ONLY, TableView } from './views';
 
@@ -21,7 +21,7 @@ export function preloadChartCanvas(): void {
 }
 
 export interface NoesisChartProps {
-  spec: ChartSpec;
+  spec: ChartSpecInput;
   /** Undefined/null with no `loading` or `error` renders the empty state. */
   result?: QueryResult | null;
   theme?: ChartTheme;

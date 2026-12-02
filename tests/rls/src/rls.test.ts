@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { appendFileSync } from 'node:fs';
@@ -145,7 +145,7 @@ async function mkFixtures(tag: string, ws: string, owner: string): Promise<Fx> {
   ok(
     await svc
       .from('noesis_api_keys')
-      .insert({ workspace_id: ws, name: 'k', key_prefix: `rls_${runId}_${tag}`, key_hash: 'x' })
+      .insert({ workspace_id: ws, name: 'k', key_prefix: `nk_${randomBytes(4).toString('hex')}`, key_hash: randomBytes(32).toString('hex') })
       .select('id')
       .single(),
     'api_key',

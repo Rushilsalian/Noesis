@@ -83,6 +83,8 @@ export function resolveDashboardFilters(
   spec: QuerySpec,
   declared: readonly DashboardFilter[],
   values: DashboardFilterValues | undefined,
+  /** Filter ids whose empty multi_select means "match nothing" (token-fixed filters). */
+  emptyMeansNone: ReadonlySet<string> = new Set(),
 ): QuerySpec {
   if (!values) return spec;
   const extra: Filter[] = [];
@@ -98,6 +100,8 @@ export function resolveDashboardFilters(
       } else if (def.control === 'multi_select') {
         if (!Array.isArray(raw)) throw invalid(`filterValues.${id}`, 'Expected a list of values');
         if (raw.length > 0) extra.push({ field: t.field, op: 'in', values: raw });
+        // Not schema-valid on purpose: the compiler turns an empty `in` into a false predicate.
+        else if (emptyMeansNone.has(id)) extra.push({ field: t.field, op: 'in', values: [] });
       } else {
         if (Array.isArray(raw) || typeof raw !== 'object') {
           throw invalid(`filterValues.${id}`, 'Expected a date range');

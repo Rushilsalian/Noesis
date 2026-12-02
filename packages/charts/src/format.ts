@@ -1,4 +1,16 @@
-import { DEFAULT_NUMBER_FORMAT, type NumberFormat } from '@noesis/shared';
+import type { NumberFormat } from '@noesis/shared';
+
+/**
+ * Mirrors `DEFAULT_NUMBER_FORMAT` in @noesis/shared. Declared locally so this package (and the embed
+ * SDK that bundles it) pulls no runtime code, such as Zod, from shared. escape.test.ts asserts they match.
+ */
+const DEFAULT_NUMBER_FORMAT: NumberFormat = {
+  style: 'currency',
+  currency: 'INR',
+  notation: 'indian',
+  compact: false,
+  decimals: 2,
+};
 
 /** Shown for null, NaN and non-numeric input. */
 export const EMPTY_VALUE = '—';

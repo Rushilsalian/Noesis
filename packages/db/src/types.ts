@@ -25,6 +25,8 @@ export type Database = {
           last_used_at: string | null
           name: string
           revoked_at: string | null
+          revoked_by: string | null
+          scopes: string[]
           workspace_id: string
         }
         ComputedFields: never
@@ -37,6 +39,8 @@ export type Database = {
           last_used_at?: string | null
           name: string
           revoked_at?: string | null
+          revoked_by?: string | null
+          scopes?: string[]
           workspace_id: string
         }
         Update: {
@@ -48,6 +52,8 @@ export type Database = {
           last_used_at?: string | null
           name?: string
           revoked_at?: string | null
+          revoked_by?: string | null
+          scopes?: string[]
           workspace_id?: string
         }
         Relationships: [
@@ -763,6 +769,39 @@ export type Database = {
           },
         ]
       }
+      noesis_embed_origins: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          origin: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          origin: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          origin?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "noesis_embed_origins_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       noesis_lineage_report_events: {
         Row: {
           created_at: string
@@ -1021,6 +1060,25 @@ export type Database = {
           },
         ]
       }
+      noesis_rate_limits: {
+        Row: {
+          bucket_key: string
+          hits: number
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket_key: string
+          hits: number
+          window_start: string
+        }
+        Update: {
+          bucket_key?: string
+          hits?: number
+          window_start?: string
+        }
+        Relationships: []
+      }
       noesis_usage_events: {
         Row: {
           event_type: string
@@ -1141,6 +1199,19 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      noesis_embed_authorize: {
+        Args: {
+          p_api_key_id: string
+          p_dashboard_id: string
+          p_origin: string
+          p_workspace_id: string
+        }
+        Returns: {
+          published_spec: Json
+          published_version: number
+          status: string
+        }[]
+      }
       noesis_is_member: {
         Args: {
           min_role?: Database["public"]["Enums"]["noesis_member_role"]
@@ -1162,6 +1233,17 @@ export type Database = {
         Returns: string
       }
       noesis_purge_query_cache: { Args: { p_limit?: number }; Returns: number }
+      noesis_purge_rate_limits: {
+        Args: { p_limit?: number; p_max_batches?: number }
+        Returns: number
+      }
+      noesis_rate_limit_hit: {
+        Args: { p_keys: string[]; p_limits: number[]; p_window_seconds: number }
+        Returns: {
+          allowed: boolean
+          retry_after_s: number
+        }[]
+      }
       noesis_rollup_query_log: {
         Args: { p_keep_days?: number; p_max_days?: number }
         Returns: number

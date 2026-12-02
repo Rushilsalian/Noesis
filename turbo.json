@@ -14,7 +14,8 @@
       ],
       "outputs": [
         ".next/**",
-        "!.next/cache/**"
+        "!.next/cache/**",
+        "dist/**"
       ],
       "env": [
         "NEXT_PUBLIC_SUPABASE_URL",
@@ -22,8 +23,8 @@
         "NEXT_PUBLIC_NOESIS_OTP_CODE"
       ]
     },
-    "lint": {},
-    "typecheck": {},
+    "lint": { "dependsOn": ["^build"] },
+    "typecheck": { "dependsOn": ["^build"] },
     "dev": {
       "persistent": true,
       "cache": false

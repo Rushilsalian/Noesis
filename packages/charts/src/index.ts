@@ -22,4 +22,5 @@ export {
   type ChartSpecInput,
   type NoesisOption,
 } from './options';
+export { escapeHtml } from './data';
 export { kpiParts, tableCell, type KpiParts, type TableCell } from './views';
