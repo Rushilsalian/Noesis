@@ -193,7 +193,7 @@ describe('tenant dual predicate (exact bytes)', () => {
       expect(c.sql).not.toContain(v);
     }
   });
-  it.each(DIALECTS)('%s: integer and uuid tenants keep a single equality', (dialect) => {
+  it.each(DIALECTS)('%s: integer and uuid tenants never use the string byte predicate', (dialect) => {
     const i = compileQuery({
       spec: shapes.every_agg!,
       dataset: { ...dataset, tenantColumnType: 'integer' },
@@ -203,5 +203,29 @@ describe('tenant dual predicate (exact bytes)', () => {
     expect(i.parameters[0]).toBe(7);
     expect(i.sql.toLowerCase()).not.toContain('binary');
     expect(i.sql).not.toContain('collate');
+  });
+});
+
+describe('MySQL integer tenants (varchar column coercion guard)', () => {
+  const ds = { ...dataset, tenantColumnType: 'integer' as const };
+  const mk = (dialect: Dialect) =>
+    compileQuery({ spec: shapes.every_agg!, dataset: ds, dialect, scope: { kind: 'tenant', value: 12 } });
+  it('adds an exact string term after the indexable equality', () => {
+    const c = mk('mysql');
+    expect({ sql: c.sql, parameters: c.parameters }).toMatchSnapshot();
+    expect(c.sql).toContain('`tenant_id` = ? and cast(`tenant_id` as char) = cast(? as char)');
+    expect(c.parameters.slice(0, 2)).toEqual([12, 12]);
+  });
+  it.each(['postgres', 'mssql'] as const)('%s keeps a single typed equality', (d) => {
+    expect(mk(d).parameters.filter((p) => p === 12)).toHaveLength(1);
+  });
+});
+
+describe('empty in / not_in lists are constant predicates, never "no filter"', () => {
+  const f = (op: 'in' | 'not_in') =>
+    ({ ...shapes.every_agg!, filters: [{ field: 'region', op, values: [] }] }) as unknown as QuerySpec;
+  it.each(DIALECTS)('%s: in [] is 1 = 0 and not_in [] is 1 = 1', (dialect) => {
+    expect(compileQuery({ spec: f('in'), dataset, dialect, scope: tenant }).sql).toContain('and 1 = 0');
+    expect(compileQuery({ spec: f('not_in'), dataset, dialect, scope: tenant }).sql).toContain('and 1 = 1');
   });
 });

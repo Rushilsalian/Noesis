@@ -3,15 +3,17 @@ import { getDb } from '../../../../lib/server/db';
 import { fail, rateLimited, respond } from '../../../../lib/server/embed/result';
 import { verifyApiKey } from '../../../../lib/server/embed-public/api-key-adapter';
 import { loadSigningKeys } from '../../../../lib/server/embed-public/jwt';
+import { readCappedJson } from '../../../../lib/server/embed-public/body';
 import { apiKeyFromHeader, mintToken } from '../../../../lib/server/embed-public/mint';
 import { jsonError, logEvent, newRequestId } from '../../../../lib/server/http';
-import { guarded, readJson } from '../../../../lib/server/lineage/route-helpers';
+import { guarded } from '../../../../lib/server/lineage/route-helpers';
 import { allowUnauthenticatedFailure } from '../../../../lib/server/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 10;
 
+const MAX_BODY_BYTES = 8 * 1024;
 const ROUTE = 'POST /api/v1/embed-tokens';
 
 /**
@@ -28,8 +30,14 @@ export async function POST(request: Request): Promise<Response> {
     if (!apiKey) {
       return respond(allowUnauthenticatedFailure(request) ? fail('invalid_api_key') : rateLimited(30), requestId);
     }
-    const parsed = await readJson(request, MintTokenRequest, requestId);
-    if (!parsed.ok) return parsed.response;
+    // Authenticate BEFORE reading the body: an unauthenticated caller costs one key lookup.
+    // verifyApiKey throws when the lookup itself fails: that is a 500, not a 401 (guarded()).
+    const key = await verifyApiKey(apiKey);
+    if (!key) {
+      return respond(allowUnauthenticatedFailure(request) ? fail('invalid_api_key') : rateLimited(30), requestId);
+    }
+    const parsed = await readCappedJson(request, MintTokenRequest, MAX_BODY_BYTES);
+    if (!parsed.ok) return respond(parsed.result, requestId);
 
     let keys;
     try {
@@ -38,11 +46,7 @@ export async function POST(request: Request): Promise<Response> {
       logEvent({ requestId, route: ROUTE, event: 'signing_key_config_error' });
       return respond(fail('internal'), requestId);
     }
-    // verifyApiKey throws when the lookup itself fails: that is a 500, not a 401 (guarded()).
-    const result = await mintToken(apiKey, parsed.data, { db: getDb(), verifyApiKey, keys, requestId });
-    if (!result.ok && result.code === 'invalid_api_key' && !allowUnauthenticatedFailure(request)) {
-      return respond(rateLimited(30), requestId);
-    }
+    const result = await mintToken(key, parsed.data, { db: getDb(), keys, requestId });
     return respond(result, requestId);
   });
 }

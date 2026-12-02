@@ -22,6 +22,7 @@ export function filterValueIssue(
         coerceScalar(dim, value, path);
       } else if (filter.control === 'multi_select') {
         if (!Array.isArray(value)) return 'Expected a list of values';
+        if (value.length === 0) return 'A fixed multi-select filter needs at least one value';
         for (const v of value) coerceScalar(dim, v, path);
       } else {
         if (Array.isArray(value) || typeof value !== 'object') return 'Expected a date range';

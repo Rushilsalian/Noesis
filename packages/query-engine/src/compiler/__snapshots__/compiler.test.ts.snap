@@ -1,5 +1,16 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`MySQL integer tenants (varchar column coercion guard) > adds an exact string term after the indexable equality 1`] = `
+{
+  "parameters": [
+    12,
+    12,
+    501,
+  ],
+  "sql": "select count(*) as \`orders\`, count(distinct \`customer_id\`) as \`customers\`, sum(\`amount_inr\`) as \`revenue\`, avg(\`amount_inr\`) as \`avg_amount\`, min(\`amount_inr\`) as \`min_amount\`, max(\`amount_inr\`) as \`max_amount\` from \`public\`.\`noesis_demo_orders\` as \`t\` where \`tenant_id\` = ? and cast(\`tenant_id\` as char) = cast(? as char) limit ?",
+}
+`;
+
 exports[`compileQuery snapshots > mssql > console_all has no tenant predicate 1`] = `
 {
   "parameters": [],

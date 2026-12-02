@@ -14,6 +14,7 @@ import { createRunDeps, getEngineHooks, loadDatasource } from './engine';
 import { engineFail, fail, ok, requireRole, type Detail, type EResult } from './result';
 import { DATASET_TENANTS_LIMIT, enforceRateLimit } from '../datasources/rate-limit';
 import { tenantTypeIssue } from './tenant-type';
+import { publishedDatasetIds } from './published-datasets';
 
 /**
  * Charts and dashboard filters that would break under the new dataset shape, or `'error'` when
@@ -82,6 +83,7 @@ async function checkSource(
   workspaceId: string,
   datasourceId: string,
   d: Pick<Dataset, 'source' | 'dimensions' | 'measures' | 'tenantColumn' | 'embeddable' | 'tenantColumnType'>,
+  datasetId?: string,
 ): Promise<EResult<never> | null> {
   const ds = await loadDatasource(db, datasourceId, workspaceId);
   if (!ds) return fail('not_found');
@@ -103,9 +105,16 @@ async function checkSource(
         r.missing.map((m) => ({ path: 'source', message: m === '*' ? 'Table not found' : 'Column not found' })),
       );
     }
-    const typeIssue = await tenantTypeIssue(ds, d, false);
-    if (typeIssue) return fail('validation_failed', [typeIssue]);
   }
+  // Strict (fail closed when unverifiable) when a published dashboard already serves this
+  // dataset; for a draft dataset an inactive datasource is skipped and publish re-checks.
+  let strict = false;
+  if (d.embeddable && datasetId !== undefined) {
+    const used = await publishedDatasetIds(db, workspaceId);
+    strict = used === null || used.has(datasetId);
+  }
+  const typeIssue = await tenantTypeIssue(ds, d, strict);
+  if (typeIssue) return fail('validation_failed', [typeIssue]);
   return null;
 }
 
@@ -184,7 +193,7 @@ export async function updateDataset(
     );
   }
   const next = merged.data;
-  const blocked = await checkSource(db, current.workspaceId, current.datasourceId, next);
+  const blocked = await checkSource(db, current.workspaceId, current.datasourceId, next, id);
   if (blocked) return blocked;
 
   if (req.dimensions !== undefined || req.measures !== undefined) {

@@ -12,7 +12,6 @@ import { fail, ok, rateLimited, type Detail, type EResult } from '../embed/resul
 import { logEvent } from '../http';
 import type { Db } from '../db';
 import { rateLimitHit } from '../rate-limit';
-import type { VerifyApiKey } from './api-key-adapter';
 import { filterValueIssue } from './filters';
 import { signEmbedToken, type SigningKeys } from './jwt';
 
@@ -21,7 +20,6 @@ export const MINT_WORKSPACE_LIMIT = 3000;
 
 export interface MintDeps {
   db: Db;
-  verifyApiKey: VerifyApiKey;
   keys: SigningKeys;
   requestId: string;
   now?: () => number;
@@ -59,19 +57,16 @@ async function datasetsOf(db: Db, workspaceId: string, spec: Dashboard): Promise
  * Does NOT call `noesis_embed_authorize` (it denies a null origin; minting has none).
  */
 export async function mintToken(
-  apiKey: string,
+  key: { apiKeyId: string; workspaceId: string },
   req: MintTokenRequest,
   deps: MintDeps,
 ): Promise<EResult<{ token: string; expiresAt: string; dashboardId: string }>> {
   const { db } = deps;
-  const key = await deps.verifyApiKey(apiKey);
-  if (!key) return fail('invalid_api_key');
-
-  const verdict = await rateLimitHit([
-    { bucket: 'mint.key', id: key.apiKeyId, limit: MINT_KEY_LIMIT },
-    { bucket: 'mint.ws', id: key.workspaceId, limit: MINT_WORKSPACE_LIMIT },
-  ]);
-  if (verdict.state !== 'ok') return rateLimited(verdict.retryAfterS);
+  // Narrow to wide, one at a time: a denied key bucket never increments the workspace bucket.
+  const keyVerdict = await rateLimitHit([{ bucket: 'mint.key', id: key.apiKeyId, limit: MINT_KEY_LIMIT }]);
+  if (keyVerdict.state !== 'ok') return rateLimited(keyVerdict.retryAfterS);
+  const wsVerdict = await rateLimitHit([{ bucket: 'mint.ws', id: key.workspaceId, limit: MINT_WORKSPACE_LIMIT }]);
+  if (wsVerdict.state !== 'ok') return rateLimited(wsVerdict.retryAfterS);
 
   const { data: dash, error } = await db
     .from('noesis_dashboards')
@@ -133,7 +128,11 @@ export async function mintToken(
       deps.keys,
       deps.now ? { nowMs: deps.now() } : {},
     );
-  } catch {
+  } catch (e) {
+    // A token over the 4 KB cap is a caller error (too many or too large claims), not a 500.
+    if (e instanceof Error && e.message === 'token_too_large') {
+      return fail('validation_failed', [{ path: 'fixedFilters', message: 'The token would be too large' }]);
+    }
     logEvent({ requestId: deps.requestId, route: 'embed-tokens', event: 'sign_failed' });
     return fail('internal');
   }

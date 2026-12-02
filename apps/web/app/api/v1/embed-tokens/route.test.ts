@@ -214,6 +214,61 @@ describe('POST /api/v1/embed-tokens: filters and lifetime', () => {
   });
 });
 
+describe('POST /api/v1/embed-tokens: ordering, size and limits', () => {
+  it('authenticates the key before reading or validating the body', async () => {
+    h.verify.mockResolvedValue(null);
+    const res = await POST(
+      new Request('https://noesis.test/api/v1/embed-tokens', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}`, 'content-length': '999999' },
+        body: '{not json',
+      }),
+    );
+    expect(res.status).toBe(401);
+  });
+  it('413 by Content-Length, and by streamed bytes when Content-Length is absent', async () => {
+    const big = JSON.stringify({ ...good, userId: 'x'.repeat(20_000) });
+    const declared = await POST(
+      new Request('https://noesis.test/api/v1/embed-tokens', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}`, 'content-length': String(big.length) },
+        body: big,
+      }),
+    );
+    expect(declared.status).toBe(413);
+    const stream = new ReadableStream({
+      start(c) {
+        c.enqueue(new TextEncoder().encode(big));
+        c.close();
+      },
+    });
+    const streamed = await POST(
+      new Request('https://noesis.test/api/v1/embed-tokens', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` },
+        body: stream,
+        duplex: 'half',
+      } as RequestInit),
+    );
+    expect(streamed.status).toBe(413);
+  });
+  it('a token over 4 KB is a 400 validation_failed, not a 500', async () => {
+    const values = Array.from({ length: 12 }, (_, i) => `${i}`.padEnd(500, 'x'));
+    const res = await mint({ ...good, fixedFilters: { [FILTER2]: values } });
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe('validation_failed');
+  });
+  it('an empty fixed multi_select is rejected', async () => {
+    expect((await mint({ ...good, fixedFilters: { [FILTER2]: [] } })).status).toBe(400);
+  });
+  it('counts the key bucket before the workspace bucket and stops at the first denial', async () => {
+    const seen: number[] = [];
+    setLimitStore({ hit: async (_k, l) => (seen.push(l[0]!), { allowed: l[0] !== 600, retryAfterS: 2 }) });
+    expect((await mint(good)).status).toBe(429);
+    expect(seen).toEqual([600]);
+  });
+});
+
 describe('POST /api/v1/embed-tokens: the token', () => {
   it('has exactly the specified claims and no CORS headers', async () => {
     const res = await mint({ ...good, userId: 'user-9' });

@@ -71,19 +71,29 @@ export async function rateLimitHit(limits: Limit[], windowSeconds = 60): Promise
   }
 }
 
-/** Keyed hash of a client IP (NOESIS_RATE_LIMIT_IP_SECRET). Raw IPs are never stored or logged. */
+export const IP_SECRET_MIN_LENGTH = 32;
+
+/** True when the IP secret is usable. Production without it must fail closed. */
+export function ipSecretConfigured(secret = process.env.NOESIS_RATE_LIMIT_IP_SECRET): boolean {
+  return typeof secret === 'string' && secret.length >= IP_SECRET_MIN_LENGTH;
+}
+
+/** Keyed hash of a client IP (NOESIS_RATE_LIMIT_IP_SECRET, >= 32 chars). Raw IPs are never stored or logged. */
 export function ipBucketId(request: Request, secret = process.env.NOESIS_RATE_LIMIT_IP_SECRET): string {
   const fwd = request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0] ?? '';
   const ip = fwd.trim().slice(0, 64) || 'unknown';
-  // A missing secret collapses every client into one (stricter) bucket instead of hashing unkeyed.
-  if (!secret || secret.length < 16) return 'unkeyed';
-  return createHmac('sha256', secret).update(ip).digest('hex');
+  // Outside production a missing secret collapses every client into one (stricter) bucket
+  // instead of hashing unkeyed. Production never gets here: see allowUnauthenticatedFailure.
+  if (!ipSecretConfigured(secret)) return 'unkeyed';
+  return createHmac('sha256', secret as string).update(ip).digest('hex');
 }
 
 /**
  * Best-effort, per-instance flood guard for UNAUTHENTICATED failures only (bad token / bad key).
- * Durable limits apply once a request is authenticated. Returns false when the IP is over budget.
+ * Durable limits apply once a request is authenticated. Returns false when the IP is over budget,
+ * and ALWAYS false in production when the IP secret is missing or short (fail closed).
  */
 export function allowUnauthenticatedFailure(request: Request, now = Date.now()): boolean {
+  if (process.env.VERCEL_ENV === 'production' && !ipSecretConfigured()) return false;
   return allow(`unauth:${ipBucketId(request)}`, 60, 60_000, now);
 }

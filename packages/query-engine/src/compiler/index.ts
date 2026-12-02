@@ -86,6 +86,9 @@ function filterExpr(
       return sql<boolean>`${c} <> ${coerceScalar(dim, f.value, `${p}.value`)}`;
     case 'in':
     case 'not_in': {
+      // An empty list is a false (in) / true (not in) predicate, never "no filter": a fixed
+      // multi_select [] must restrict to nothing rather than fail open.
+      if (f.values.length === 0) return f.op === 'in' ? sql<boolean>`1 = 0` : sql<boolean>`1 = 1`;
       const vals = f.values.map((v, j) => coerceScalar(dim, v, `${p}.values.${j}`));
       const list = sql.join(vals);
       return f.op === 'in' ? sql<boolean>`${c} in (${list})` : sql<boolean>`${c} not in (${list})`;

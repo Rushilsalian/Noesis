@@ -65,6 +65,7 @@ export async function embedQuery(
       spec: querySpec,
       filterValues,
       dashboardFilters: spec.filters,
+      emptyMeansNone: new Set(Object.keys(fixed ?? {})),
       dashboardId: spec.id,
       ...(chartId ? { chartId } : {}),
       cache: 'default',

@@ -55,9 +55,11 @@ const params = (id: string) => ({ params: Promise.resolve({ id }) });
 let memberships: Record<string, string>; // workspace id -> role of USER
 let keyRows: Record<string, unknown>[];
 let insertError: Reply['error'];
+let auditError: Reply['error'];
 let fake: ReturnType<typeof makeFakeService>;
 
 function replies(c: Call): Reply {
+  if (c.table === 'noesis_audit_log' && auditError) return { error: auditError };
   if (c.table === 'noesis_workspace_members') {
     const ws = c.filters.find(([k]) => k === 'eq:workspace_id')?.[1] as string;
     const role = memberships[ws];
@@ -86,6 +88,7 @@ beforeEach(() => {
   memberships = { [WS]: 'admin' };
   keyRows = [keyRow()];
   insertError = null;
+  auditError = null;
   fake = makeFakeService(replies);
   h.client = fake.client;
 });
@@ -238,5 +241,17 @@ describe('embed origins routes', () => {
     const del = await ORIGIN_DELETE(req('DELETE', `/api/v1/embed-origins/${ORIGIN_ID}`), params(ORIGIN_ID));
     expect(del.status).toBe(204);
     expect(ops('noesis_embed_origins', 'delete')).toHaveLength(1);
+  });
+});
+
+describe('audit failures', () => {
+  it('a failed audit insert (returned, not thrown) is logged as audit_failed without secrets and does not fail the request', async () => {
+    auditError = { code: '42501', message: 'secret detail' };
+    const res = await POST(req('POST', '/api/v1/api-keys', { workspaceId: WS, name: 'Prod' }));
+    expect(res.status).toBe(201);
+    const logged = JSON.stringify(vi.mocked(console.error).mock.calls);
+    expect(logged).toContain('audit_failed');
+    expect(logged).not.toContain('secret detail');
+    expect(logged).not.toContain('nk_');
   });
 });

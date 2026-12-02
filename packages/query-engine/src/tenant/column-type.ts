@@ -23,7 +23,8 @@ const ALLOWED: Record<Dialect, Record<DeclaredType, readonly string[]>> = {
   mssql: {
     integer: ['tinyint', 'smallint', 'int', 'bigint'],
     uuid: ['uniqueidentifier'],
-    string: ['char', 'varchar', 'nchar', 'nvarchar'],
+    // char/nchar are blank-padded, so the exact-bytes term could never match: block them.
+    string: ['varchar', 'nvarchar'],
   },
 };
 

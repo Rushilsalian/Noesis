@@ -81,7 +81,7 @@ export type VerifyResult =
   /** Bad signature, algorithm, kid, issuer, audience, nbf or shape: uniformly `invalid_token`. */
   | { ok: false; reason: 'invalid' }
   /** Signature valid but past `exp` (plus tolerance): `expired_token`. */
-  | { ok: false; reason: 'expired' };
+  | { ok: false; reason: 'expired'; claims: EmbedClaims };
 
 const INVALID: VerifyResult = { ok: false, reason: 'invalid' };
 
@@ -116,6 +116,12 @@ export async function verifyEmbedToken(
     const claims = EmbedClaims.safeParse(payload);
     return claims.success ? { ok: true, claims: claims.data } : INVALID;
   } catch (e) {
-    return e instanceof errors.JWTExpired ? { ok: false, reason: 'expired' } : INVALID;
+    if (e instanceof errors.JWTExpired) {
+      // jose verifies the signature before it checks `exp`, so this payload is authentic. It lets
+      // the route authorize the origin and answer `expired_token` where the SDK can read it.
+      const claims = EmbedClaims.safeParse(e.payload);
+      return claims.success ? { ok: false, reason: 'expired', claims: claims.data } : INVALID;
+    }
+    return INVALID;
   }
 }

@@ -90,7 +90,12 @@ async function prefetch(
       if (!ds || !src || src.status !== 'active' || !ds.embeddable || ds.cacheTtlSeconds <= 0) continue;
       try {
         const dialect = dialectOf(src.type);
-        const resolved = resolveDashboardFilters(c.query, spec.filters, claims.fixed_filters);
+        const resolved = resolveDashboardFilters(
+          c.query,
+          spec.filters,
+          claims.fixed_filters,
+          new Set(Object.keys(claims.fixed_filters ?? {})),
+        );
         const compiled = compileQuery({
           spec: resolved,
           dataset: ds,

@@ -223,7 +223,7 @@ function loadEnvFile(path) {
     record("NOESIS_EMBED_SIGNING_KEY_PREVIOUS", ok, ok ? `valid (${signPrev.split(":")[0]})` : "malformed or same version as current");
   }
   const ipSecret = cfg.NOESIS_RATE_LIMIT_IP_SECRET;
-  if (!ipSecret) record("NOESIS_RATE_LIMIT_IP_SECRET", null, "not set (needed to key client IPs for unauthenticated rate limits)");
+  if (!ipSecret) record("NOESIS_RATE_LIMIT_IP_SECRET", cfg.VERCEL_ENV === "production" ? false : null, cfg.VERCEL_ENV === "production" ? "required in Production (fail closed without it)" : "not set (needed to key client IPs for unauthenticated rate limits)");
   else record("NOESIS_RATE_LIMIT_IP_SECRET", ipSecret.length >= 32, ipSecret.length >= 32 ? "set" : "too short (>= 32 chars)");
 
   // Private hosts must never be allowed on Vercel.

@@ -18,6 +18,7 @@ vi.mock('@noesis/db/service', () => ({ createServiceSupabase: () => h.db }));
 import { rowToChart } from '../../../../lib/server/embed/mappers';
 import { configureEmbedEngine } from '../../../../lib/server/embed/engine';
 import { resetSigningKeyCache } from '../../../../lib/server/embed-public/common';
+import { tenantBucketId } from '../../../../lib/server/embed-public/common';
 import { loadSigningKeys, signEmbedToken, type UnsignedClaims } from '../../../../lib/server/embed-public/jwt';
 import { setLimitStore } from '../../../../lib/server/rate-limit';
 import { createMemoryStore } from '../../../../lib/server/rate-limit/memory-store';
@@ -214,15 +215,133 @@ describe('rate limits fail closed', () => {
     expect(res.headers.get('retry-after')).toBeTruthy();
     expect(execute).not.toHaveBeenCalled();
   });
-  it('limits per jti, key and workspace+tenant (3 hashed buckets in one call)', async () => {
+  it('counts buckets one at a time, narrow to wide (jti, tenant, key), each hashed', async () => {
     const hit = vi.fn().mockResolvedValue({ allowed: true, retryAfterS: 1 });
     setLimitStore({ hit });
     await getDash(await token());
-    const [keys, limits, window] = hit.mock.calls[0]!;
-    expect(keys).toHaveLength(3);
-    expect(keys.every((k: string) => /^[0-9a-f]{64}$/.test(k))).toBe(true);
-    expect(limits).toEqual([300, 3000, 1200]);
-    expect(window).toBe(60);
+    expect(hit.mock.calls.map((c) => [c[0].length, c[1], c[2]])).toEqual([
+      [1, [300], 60],
+      [1, [1200], 60],
+      [1, [3000], 60],
+    ]);
+    for (const c of hit.mock.calls) expect(c[0][0]).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('a denied narrower bucket never increments a wider one', async () => {
+    const seen: number[] = [];
+    setLimitStore({
+      hit: async (_k, limits) => {
+        seen.push(limits[0]!);
+        return { allowed: limits[0] !== 1200, retryAfterS: 3 };
+      },
+    });
+    expect((await getDash(await token())).status).toBe(429);
+    expect(seen).toEqual([300, 1200]);
+  });
+
+  it('nothing shared is counted when authorize denies (disallowed origin)', async () => {
+    authz = { status: 'origin_not_allowed' };
+    const seen: number[] = [];
+    setLimitStore({ hit: async (_k, limits) => (seen.push(limits[0]!), { allowed: true, retryAfterS: 1 }) });
+    expect((await getDash(await token())).status).toBe(403);
+    expect(seen).toEqual([300]); // only the token's own jti bucket
+  });
+
+  it('a limiter failure on any bucket denies', async () => {
+    let n = 0;
+    setLimitStore({ hit: async () => (++n === 3 ? Promise.reject(new Error('down')) : { allowed: true, retryAfterS: 1 }) });
+    expect((await getDash(await token())).status).toBe(429);
+  });
+});
+
+describe('tenant bucket ids', () => {
+  it('are keyed hashes of the coerced string value: 12 and "12" share a bucket, the raw value is absent', () => {
+    vi.stubEnv('NOESIS_TENANT_HASH_SECRET', 'h'.repeat(32));
+    const a = tenantBucketId(WS, 12);
+    expect(tenantBucketId(WS, '12')).toBe(a);
+    expect(tenantBucketId(WS, 13)).not.toBe(a);
+    expect(a).not.toContain('12');
+    vi.stubEnv('NOESIS_TENANT_HASH_SECRET', 'g'.repeat(32));
+    expect(tenantBucketId(WS, 12)).not.toBe(a);
+    vi.unstubAllEnvs();
+  });
+});
+
+describe('request body caps', () => {
+  it('counts bytes, not characters, and rejects before parsing', async () => {
+    const body = JSON.stringify({ kind: 'chart', chartId: CHART, filterValues: { [FILTER]: 'é'.repeat(9000) } }); // ~18 KB, ~9 K chars
+    const res = await POST_Q(
+      new Request('https://noesis.test/api/v1/embed/query', {
+        method: 'POST',
+        headers: { ...headers(await token()), 'content-length': '5' },
+        body,
+      }),
+    );
+    expect(res.status).toBe(413);
+    expect(execute).not.toHaveBeenCalled();
+  });
+});
+
+describe('expired tokens', () => {
+  const expired = async () =>
+    (
+      await signEmbedToken(
+        { v: 1, aud: DASHBOARD, sub: 'anon', ws: WS, akid: AKID, tenant_value: 'acme', allowed_filters: [] },
+        60,
+        loadSigningKeys({ NOESIS_EMBED_SIGNING_KEY: SIGNING }),
+        { nowMs: Date.now() - 3_600_000 },
+      )
+    ).token;
+
+  it('expired_token carries ACAO when the origin is allowed, so the SDK can read it', async () => {
+    const res = await getDash(await expired());
+    expect(res.status).toBe(401);
+    expect((await res.json()).error.code).toBe('expired_token');
+    expect(res.headers.get('access-control-allow-origin')).toBe(ORIGIN);
+  });
+  it('and no ACAO when the origin is not allowed or the key is gone', async () => {
+    for (const status of ['origin_not_allowed', 'key_revoked', 'not_found']) {
+      authz = { status };
+      const res = await getDash(await expired());
+      expect(res.status).toBe(401);
+      expect(res.headers.get('access-control-allow-origin')).toBeNull();
+    }
+  });
+  it('an expired token with a forged signature is plain invalid_token with no database work', async () => {
+    const t = await expired();
+    const bad = `${t.split('.').slice(0, 2).join('.')}.${Buffer.from('q'.repeat(32)).toString('base64url')}`;
+    const res = await getDash(bad);
+    expect((await res.json()).error.code).toBe('invalid_token');
+    expect(fake.calls).toHaveLength(0);
+  });
+});
+
+describe('shared bucket isolation (reviewer PoC)', () => {
+  it('3000 hits from a disallowed origin with ONE token do not 429 another tenant on the same key', async () => {
+    authz = { status: 'ok' };
+    h.db = makeFakeDb((c) => {
+      if (c.table === 'noesis_embed_authorize') {
+        const origin = (c.values as { p_origin: string }).p_origin;
+        return { data: [{ status: origin === ORIGIN ? 'ok' : 'origin_not_allowed', published_spec: spec, published_version: 4 }] };
+      }
+      return replies(c);
+    }).db;
+    setLimitStore(createMemoryStore(() => 1_000_000));
+    const attacker = await token({ tenant_value: 'evil-tenant' });
+    for (let i = 0; i < 3000; i += 1) {
+      expect((await getDash(attacker, DASHBOARD, 'https://evil.example')).status).toBe(403);
+    }
+    const victim = await getDash(await token({ tenant_value: 'victim-tenant' }));
+    expect(victim.status).toBe(200);
+  }, 60_000);
+
+  it('a tenant over its own limit is denied without exhausting other tenants', async () => {
+    h.db = makeFakeDb(replies).db;
+    setLimitStore(createMemoryStore(() => 2_000_000));
+    let last = 200;
+    for (let i = 0; i < 1300; i += 1) last = (await getDash(await token({ tenant_value: 'noisy' }))).status;
+    expect(last).toBe(429);
+    expect((await getDash(await token({ tenant_value: 'calm' }))).status).toBe(200);
   });
 });
 
