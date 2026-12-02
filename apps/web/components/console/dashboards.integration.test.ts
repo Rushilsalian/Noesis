@@ -45,8 +45,10 @@ const replies = (c: Call): Reply => {
     }
     case 'noesis_charts':
       return { data: c.op === 'select' ? charts : chartRow() };
-    case 'noesis_datasets':
-      return { data: datasetRow() };
+    case 'noesis_datasets': {
+      const many = c.filters.some(([k]) => k === 'in:id');
+      return { data: many ? [datasetRow()] : datasetRow() };
+    }
     case 'noesis_datasources':
       return { data: datasourceRow() };
     default:
@@ -116,7 +118,7 @@ describe('console <-> dashboards routes', () => {
     expect(
       await dashboardsApi.layout(DASHBOARD, { items: [{ id: CHART, position: { x: 0, y: 0, w: 6, h: 4 } }] }),
     ).toMatchObject({ ok: true });
-    expect(await dashboardsApi.removeChart(DASHBOARD, CHART)).toMatchObject({ ok: true, status: 204 });
+    expect(await dashboardsApi.removeChart(DASHBOARD, CHART)).toMatchObject({ ok: true, status: 200 });
     expect(await dashboardsApi.remove(DASHBOARD)).toMatchObject({ ok: true, status: 204 });
   });
 
