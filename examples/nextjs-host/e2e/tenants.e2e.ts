@@ -12,11 +12,14 @@ test.use({ baseURL: host || undefined });
 
 async function kpi(page: Page, tenant: RegExp, path: string): Promise<string> {
   await page.goto('/');
-  await page.getByRole('button', { name: tenant }).click();
+  // The sign-in is a server action that redirects to /dashboard; navigating before it lands
+  // aborts it (no session cookie), so wait for the redirect first.
+  await Promise.all([page.waitForURL(/\/dashboard$/), page.getByRole('button', { name: /^Sign in as/i }).filter({ hasText: tenant }).click()]);
   await page.goto(path);
   const el = page.locator('section[data-kpi]').first();
   await expect(el).toBeVisible({ timeout: 30_000 });
-  await expect(el).toContainText(/\d/);
+  // Correctness check, not a latency budget (that is embed-sdk-perf): allow slow cold queries.
+  await expect(el).toContainText(/\d/, { timeout: 60_000 });
   return (await el.innerText()).replace(/\s+/g, ' ').trim();
 }
 
