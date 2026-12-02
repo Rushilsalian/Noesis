@@ -6,3 +6,12 @@ export function isProtectedPath(pathname: string): boolean {
 export function needsNoindex(pathname: string): boolean {
   return pathname === '/lineage/s' || pathname.startsWith('/lineage/s/');
 }
+
+/**
+ * Embed API routes authenticate with a bearer token or API key and never use cookies, so the
+ * proxy skips the Supabase session refresh (one fewer auth call per request). Exact paths:
+ * `/api/v1/embed-origins` is session based and must NOT match.
+ */
+export function skipsSessionRefresh(pathname: string): boolean {
+  return pathname === '/api/v1/embed-tokens' || pathname === '/api/v1/embed' || pathname.startsWith('/api/v1/embed/');
+}

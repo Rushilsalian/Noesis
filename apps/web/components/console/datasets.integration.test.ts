@@ -27,6 +27,8 @@ import { describeError } from './api';
 import { datasetsApi } from './resources';
 import { installBridge } from './test-bridge';
 import { loadEditor } from './dataset-editor';
+import { createMemoryStore } from '../../lib/server/rate-limit/memory-store';
+import { setLimitStore } from '../../lib/server/rate-limit';
 
 let role: string | null;
 let bridge: ReturnType<typeof installBridge>;
@@ -134,3 +136,5 @@ describe('console <-> datasets routes', () => {
     expect(await datasetsApi.tenants(DATASET)).toMatchObject({ ok: false, error: { code: 'forbidden' } });
   });
 });
+
+beforeEach(() => setLimitStore(createMemoryStore()));

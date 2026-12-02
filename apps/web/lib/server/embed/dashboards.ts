@@ -8,6 +8,7 @@ import {
   type Dataset,
   type UpdateChartRequest,
   type UpdateDashboardRequest,
+  type MemberRole,
   type UpdateLayoutRequest,
 } from '@noesis/shared';
 import {
@@ -20,6 +21,7 @@ import {
 import type { Json } from '@noesis/db/types';
 import { getDb, type Db } from '../db';
 import { loadDatasource } from './engine';
+import { tenantTypeIssue } from './tenant-type';
 import {
   CHART_COLUMNS,
   DASHBOARD_COLUMNS,
@@ -55,10 +57,17 @@ async function loadCharts(db: Db, dashboardId: string, workspaceId: string): Pro
   return charts;
 }
 
-async function loadDashboard(db: Db, id: string): Promise<Loaded> {
+/**
+ * Loads a dashboard for a signed-in member. Membership is checked BEFORE the charts are read or
+ * parsed, so a non-member gets the same 404 whether the dashboard exists, is unreadable or is
+ * absent (no existence oracle through a 500). Callers must not re-check access.
+ */
+async function loadDashboard(db: Db, id: string, userId: string, min: MemberRole): Promise<Loaded> {
   const { data, error } = await db.from('noesis_dashboards').select(DASHBOARD_COLUMNS).eq('id', id).maybeSingle();
   if (error) return { ok: false, result: fail('internal') };
   if (!data) return { ok: false, result: fail('not_found') };
+  const access = await requireRole(db, userId, data.workspace_id, min);
+  if (!access.ok) return { ok: false, result: access.result };
   const charts = await loadCharts(db, id, data.workspace_id);
   if (!charts) return { ok: false, result: fail('internal') };
   const d = rowToDashboard(data, charts);
@@ -148,10 +157,8 @@ export async function listDashboards(
 
 export async function getDashboard(userId: string, id: string): Promise<EResult<Dashboard>> {
   const db = getDb();
-  const cur = await loadDashboard(db, id);
+  const cur = await loadDashboard(db, id, userId, 'viewer');
   if (!cur.ok) return cur.result;
-  const access = await requireRole(db, userId, cur.d.workspaceId, 'viewer');
-  if (!access.ok) return access.result;
   return ok(cur.d);
 }
 
@@ -183,11 +190,9 @@ export async function updateDashboard(
   req: UpdateDashboardRequest,
 ): Promise<EResult<Dashboard>> {
   const db = getDb();
-  const loaded = await loadDashboard(db, id);
+  const loaded = await loadDashboard(db, id, userId, 'editor');
   if (!loaded.ok) return loaded.result;
   const cur = loaded.d;
-  const access = await requireRole(db, userId, cur.workspaceId, 'editor');
-  if (!access.ok) return access.result;
   if (cur.version !== req.version) return fail('version_conflict');
 
   if (req.filters) {
@@ -249,11 +254,9 @@ export async function addChart(
   req: CreateChartRequest,
 ): Promise<EResult<ChartSpec & { version: number }>> {
   const db = getDb();
-  const loaded = await loadDashboard(db, dashboardId);
+  const loaded = await loadDashboard(db, dashboardId, userId, 'editor');
   if (!loaded.ok) return loaded.result;
   const cur = loaded.d;
-  const access = await requireRole(db, userId, cur.workspaceId, 'editor');
-  if (!access.ok) return access.result;
   if (cur.charts.length >= MAX_CHARTS) {
     return fail('validation_failed', [{ path: 'charts', message: `At most ${MAX_CHARTS} charts` }]);
   }
@@ -278,12 +281,10 @@ export async function updateChart(
   req: UpdateChartRequest,
 ): Promise<EResult<ChartSpec & { version: number }>> {
   const db = getDb();
-  const loaded = await loadDashboard(db, dashboardId);
+  const loaded = await loadDashboard(db, dashboardId, userId, 'editor');
   if (!loaded.ok) return loaded.result;
   const cur = loaded.d;
   if (!cur.charts.some((c) => c.id === chartId)) return fail('not_found');
-  const access = await requireRole(db, userId, cur.workspaceId, 'editor');
-  if (!access.ok) return access.result;
   const bad = await validateChart(db, cur.workspaceId, req);
   if (bad) return bad;
   const { workspace_id: _w, dashboard_id: _d, ...row } = chartToRow(cur.workspaceId, dashboardId, req);
@@ -310,12 +311,10 @@ export async function deleteChart(
   chartId: string,
 ): Promise<EResult<{ version: number }>> {
   const db = getDb();
-  const loaded = await loadDashboard(db, dashboardId);
+  const loaded = await loadDashboard(db, dashboardId, userId, 'editor');
   if (!loaded.ok) return loaded.result;
   const cur = loaded.d;
   if (!cur.charts.some((c) => c.id === chartId)) return fail('not_found');
-  const access = await requireRole(db, userId, cur.workspaceId, 'editor');
-  if (!access.ok) return access.result;
   const { error } = await db
     .from('noesis_charts')
     .delete()
@@ -343,11 +342,9 @@ export async function updateLayout(
   req: UpdateLayoutRequest,
 ): Promise<EResult<{ updated: number; version: number }>> {
   const db = getDb();
-  const loaded = await loadDashboard(db, dashboardId);
+  const loaded = await loadDashboard(db, dashboardId, userId, 'editor');
   if (!loaded.ok) return loaded.result;
   const cur = loaded.d;
-  const access = await requireRole(db, userId, cur.workspaceId, 'editor');
-  if (!access.ok) return access.result;
   if (req.version !== undefined && req.version !== cur.version) return fail('version_conflict');
   const byId = new Map(cur.charts.map((c) => [c.id, c]));
   const bad = req.items.filter((i) => !byId.has(i.id));
@@ -398,6 +395,7 @@ export async function publishBlockers(db: Db, d: Dashboard): Promise<Detail[]> {
   const datasets = await datasetsFor(db, d.workspaceId, d.charts.map((c) => c.datasetId));
   out.push(...filterTargetIssues(d.filters, datasets));
   const dialects = new Map<string, ReturnType<typeof dialectOf> | null>();
+  const typeChecked = new Set<string>();
   for (const c of d.charts) {
     const ds = datasets.get(c.datasetId);
     const path = `charts.${c.id}`;
@@ -415,6 +413,13 @@ export async function publishBlockers(db: Db, d: Dashboard): Promise<Detail[]> {
       out.push({ path, message: 'Datasource not found' });
       continue;
     }
+    // Declared tenant column type must match the real column (MySQL '12abc' = 12 coercion).
+    if (ds.embeddable && !typeChecked.has(ds.id)) {
+      typeChecked.add(ds.id);
+      const src = await loadDatasource(db, ds.datasourceId, d.workspaceId);
+      const issue = src ? await tenantTypeIssue(src, ds, true) : null;
+      if (issue) out.push({ path: `datasets.${ds.id}.${issue.path}`, message: issue.message });
+    }
     if (ds.embeddable) {
       try {
         compileQuery({ spec: c.query, dataset: ds, dialect, scope: probeScope(ds) });
@@ -428,11 +433,9 @@ export async function publishBlockers(db: Db, d: Dashboard): Promise<Detail[]> {
 
 export async function publishDashboard(userId: string, id: string): Promise<EResult<Dashboard>> {
   const db = getDb();
-  const loaded = await loadDashboard(db, id);
+  const loaded = await loadDashboard(db, id, userId, 'editor');
   if (!loaded.ok) return loaded.result;
   const cur = loaded.d;
-  const access = await requireRole(db, userId, cur.workspaceId, 'editor');
-  if (!access.ok) return access.result;
   const blockers = await publishBlockers(db, cur);
   if (blockers.length > 0) return fail('publish_blocked', blockers);
   const publishedAt = new Date().toISOString();
@@ -470,11 +473,9 @@ export async function publishDashboard(userId: string, id: string): Promise<ERes
 
 export async function unpublishDashboard(userId: string, id: string): Promise<EResult<Dashboard>> {
   const db = getDb();
-  const loaded = await loadDashboard(db, id);
+  const loaded = await loadDashboard(db, id, userId, 'editor');
   if (!loaded.ok) return loaded.result;
   const cur = loaded.d;
-  const access = await requireRole(db, userId, cur.workspaceId, 'editor');
-  if (!access.ok) return access.result;
   const { data, error } = await db
     .from('noesis_dashboards')
     .update({

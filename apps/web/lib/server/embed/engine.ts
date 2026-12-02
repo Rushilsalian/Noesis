@@ -9,7 +9,7 @@ import {
   type RunDeps,
 } from '@noesis/query-engine';
 import { getConnector } from '@noesis/query-engine/connectors';
-import { createVerifySource } from '@noesis/query-engine/introspect';
+import { createVerifySource, introspectSchema } from '@noesis/query-engine/introspect';
 import type { Json } from '@noesis/db/types';
 import { getDb, type Db } from '../db';
 import { logEvent } from '../http';
@@ -28,11 +28,27 @@ export interface EmbedEngineHooks {
     source: TableRef,
     columns: string[],
   ) => Promise<{ ok: true } | { ok: false; missing: string[] }>;
+  /** Introspected `data_type` per column of the table, or null when the table is not visible. */
+  columnTypes?: (
+    ds: LoadedDatasource,
+    source: TableRef,
+  ) => Promise<Map<string, string> | null>;
 }
 
 let hooks: EmbedEngineHooks = {
   getConnector,
   verifySource: createVerifySource(getConnector),
+  columnTypes: async (ds, source) => {
+    const connector = await getConnector(ds);
+    const res = await introspectSchema(connector, {
+      type: ds.type,
+      schema: source.schema,
+      table: source.table,
+      ...(ds.config.type === 'mysql' ? { database: ds.config.database } : {}),
+    });
+    const t = res.tables.find((x) => x.schema === source.schema && x.name === source.table);
+    return t ? new Map(t.columns.map((c) => [c.name, c.dataType])) : null;
+  },
 };
 
 export function configureEmbedEngine(next: EmbedEngineHooks): void {
@@ -116,7 +132,11 @@ export function scheduleAfter(fn: () => Promise<void>): void {
 }
 
 /** Persists the query log row and usage event (ids, counts and hashes only; error codes only). */
-export async function writeQueryLog(db: Db, e: QueryLogEntry): Promise<void> {
+export async function writeQueryLog(
+  db: Db,
+  e: QueryLogEntry,
+  usageExtra: Record<string, string | number | boolean> = {},
+): Promise<void> {
   const log = await db.from('noesis_query_log').insert({
     workspace_id: e.workspaceId,
     dataset_id: e.datasetId,
@@ -138,7 +158,7 @@ export async function writeQueryLog(db: Db, e: QueryLogEntry): Promise<void> {
     workspace_id: e.workspaceId,
     event_type: `query.${e.source}`,
     quantity: 1,
-    metadata: { cacheHit: e.cacheHit, datasetId: e.datasetId },
+    metadata: { cacheHit: e.cacheHit, datasetId: e.datasetId, ...usageExtra },
   });
   if (usage.error) {
     logEvent({ requestId: e.requestId, route: 'query-log', event: 'usage_event_failed', pgCode: usage.error.code });

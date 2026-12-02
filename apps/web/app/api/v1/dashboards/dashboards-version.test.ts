@@ -24,6 +24,7 @@ import { POST as PUBLISH } from './[id]/publish/route';
 import { POST as UNPUBLISH } from './[id]/unpublish/route';
 import { POST as ADD_CHART } from './[id]/charts/route';
 import { DELETE as DEL_CHART, PATCH as PATCH_CHART } from './[id]/charts/[chartId]/route';
+import { configureEmbedEngine } from '../../../../lib/server/embed/engine';
 
 /** A tiny stateful backend: the dashboard version only moves through guarded updates. */
 let version: number;
@@ -255,3 +256,10 @@ describe('membership lookup failures', () => {
     expect((await GET(req(`/api/v1/dashboards/${DASHBOARD}`, 'GET'), ctx())).status).toBe(500);
   });
 });
+
+beforeEach(() =>
+  configureEmbedEngine({
+    getConnector: async () => ({ dialect: 'postgres', execute: async () => ({ columns: [], rows: [], truncated: false }) }),
+    columnTypes: async () => new Map([['tenant_id', 'text']]),
+  }),
+);

@@ -129,3 +129,27 @@ export function likeExpr(dialect: Dialect, c: RawBuilder<unknown>, pattern: stri
       return sql<boolean>`lower(${c}) like lower(${pattern}) escape '\\'`;
   }
 }
+
+/**
+ * Tenant equality. Integer and uuid tenants use a plain bound equality. String tenants use a
+ * dual predicate: the first term is index-friendly, the second compares exact bytes so that
+ * case-insensitive / PAD SPACE / accent-insensitive collations cannot match another tenant
+ * (`'acme' = 'ACME '`). Fixed templates only; `c` is a validated identifier and the value is
+ * always a bound parameter. A charset mismatch makes the byte comparison false (fail closed).
+ */
+export function tenantPredicate(
+  dialect: Dialect,
+  type: 'string' | 'integer' | 'uuid',
+  c: RawBuilder<unknown>,
+  value: string | number,
+): RawBuilder<boolean> {
+  if (type !== 'string') return sql<boolean>`${c} = ${value}`;
+  switch (dialect) {
+    case 'postgres':
+      return sql<boolean>`${c} = ${value} and ${c}::text collate "C" = ${value}`;
+    case 'mysql':
+      return sql<boolean>`${c} = ${value} and cast(${c} as binary) = cast(${value} as binary)`;
+    case 'mssql':
+      return sql<boolean>`${c} = ${value} and cast(cast(${c} as nvarchar(4000)) as varbinary(8000)) = cast(${value} as varbinary(8000))`;
+  }
+}

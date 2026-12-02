@@ -22,6 +22,8 @@ vi.mock('@noesis/db/server', () => ({
 
 import { configureEmbedEngine } from '../../../../lib/server/embed/engine';
 import { resetRateLimits } from '../../../../lib/server/lineage/rate-limit';
+import { createMemoryStore } from '../../../../lib/server/rate-limit/memory-store';
+import { setLimitStore } from '../../../../lib/server/rate-limit';
 import { POST as PREVIEW } from './preview/route';
 import { POST as CHART_Q } from './chart/route';
 
@@ -197,3 +199,5 @@ describe('cache write and logging are off the response path', () => {
     expect(logged).not.toContain('secret acme detail');
   });
 });
+
+beforeEach(() => setLimitStore(createMemoryStore()));

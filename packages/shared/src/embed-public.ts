@@ -3,7 +3,7 @@ import { Uuid } from './common';
 import { FieldName } from './datasource';
 import { ChartPosition, ChartTitle, ChartType, VizOptions } from './chart';
 import { DashboardFilter } from './dashboard';
-import { DashboardFilterValues, FilterValue, QueryResult } from './query';
+import { DashboardFilterValues, FilterValue, Grain, QueryResult } from './query';
 
 export const EmbedFilter = z.strictObject({
   id: FieldName,
@@ -21,6 +21,8 @@ export const EmbedChart = z.strictObject({
   type: ChartType,
   viz: VizOptions,
   position: ChartPosition,
+  /** Time grain of the chart's first date dimension (so the SDK formats month/quarter labels). */
+  grain: Grain.optional(),
 });
 export type EmbedChart = z.infer<typeof EmbedChart>;
 

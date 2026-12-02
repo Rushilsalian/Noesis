@@ -69,6 +69,36 @@ describe('GET /api/cron/embed-housekeeping', () => {
     expect(fake.calls).toHaveLength(0);
   });
 
+  it('purges rate limit windows with defaults, repeating only while full, at most 5 calls', async () => {
+    fake.rpc.mockImplementation(async (name: string) => ({
+      data: name === 'noesis_purge_rate_limits' ? 200_000 : 0,
+      error: null,
+    }));
+    const res = await ok();
+    const calls = fake.rpc.mock.calls.filter((c) => c[0] === 'noesis_purge_rate_limits');
+    expect(calls).toHaveLength(5);
+    expect(calls[0]).toEqual(['noesis_purge_rate_limits']);
+    expect(await res.json()).toMatchObject({ rateLimitsPurged: 1_000_000, failed: [] });
+
+    fake.rpc.mockClear();
+    let n = 0;
+    fake.rpc.mockImplementation(async (name: string) => ({
+      data: name === 'noesis_purge_rate_limits' ? (n++ === 0 ? 200_000 : 15) : 0,
+      error: null,
+    }));
+    await ok();
+    expect(fake.rpc.mock.calls.filter((c) => c[0] === 'noesis_purge_rate_limits')).toHaveLength(2);
+  });
+
+  it('a failing rate limit purge is reported and the other steps still run', async () => {
+    fake.rpc.mockImplementation(async (name: string) =>
+      name === 'noesis_purge_rate_limits' ? { data: null, error: { message: 'boom' } } : { data: 3, error: null },
+    );
+    const res = await ok();
+    expect(res.status).toBe(500);
+    expect(await res.json()).toMatchObject({ rateLimitsPurged: 0, logRolledUp: 3, failed: ['rateLimitPurge'] });
+  });
+
   it('stops purging when the time budget is spent', async () => {
     fake.rpc.mockResolvedValue({ data: 5000, error: null });
     let t = 0;
