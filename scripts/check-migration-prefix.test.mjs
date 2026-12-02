@@ -54,6 +54,33 @@ const expected = {
   [`${P}comment_on.sql`]: 'comment-name',
   [`${P}default_privileges.sql`]: 'forbidden',
   [`${P}role.sql`]: 'forbidden',
+  [`${P}dynamic_sql_fmt_s.sql`]: 'dynamic-sql',
+  [`${P}dynamic_sql_fmt_pos_s.sql`]: 'dynamic-sql',
+  [`${P}dynamic_sql_fmt_width_s.sql`]: 'dynamic-sql',
+  [`${P}dynamic_sql_fmt_mixed.sql`]: 'dynamic-sql',
+  [`${P}dynamic_sql_grant_prefix.sql`]: 'dynamic-sql',
+  [`${P}dynamic_sql_revoke_prefix.sql`]: 'dynamic-sql',
+  [`${P}set_config_quoted.sql`]: 'forbidden',
+  [`${P}set_config_qualified.sql`]: 'forbidden',
+  [`${P}dynamic_sql_concat.sql`]: 'dynamic-sql',
+  [`${P}dynamic_sql_convert_from.sql`]: 'dynamic-sql',
+  [`${P}dynamic_sql_variable.sql`]: 'dynamic-sql',
+  [`${P}dynamic_sql_format_var.sql`]: 'dynamic-sql',
+  [`${P}set_config_role.sql`]: 'forbidden',
+  [`${P}set_quoted_role.sql`]: 'forbidden',
+  [`${P}grant_role_quoted_on.sql`]: 'grant-role',
+  [`${P}set_role_after_then.sql`]: 'forbidden',
+  [`${P}role_demo_no_connlimit.sql`]: 'forbidden',
+  [`${P}role_demo_connlimit_10.sql`]: 'forbidden',
+  [`${P}grant_role_service.sql`]: 'grant-role',
+  [`${P}grant_role_postgres.sql`]: 'grant-role',
+  [`${P}grant_role_pg_read_all.sql`]: 'grant-role',
+  [`${P}grant_role_to_anon.sql`]: 'grant-role',
+  [`${P}revoke_role_membership.sql`]: 'grant-role',
+  [`${P}grant_role_in_execute.sql`]: 'grant-role',
+  [`${P}set_role.sql`]: 'forbidden',
+  [`${P}set_local_role.sql`]: 'forbidden',
+  [`${P}set_session_authorization.sql`]: 'forbidden',
   [`${P}role_demo_password.sql`]: 'forbidden',
   [`${P}role_demo_superuser.sql`]: 'forbidden',
   [`${P}role_demo_inherit.sql`]: 'forbidden',
@@ -170,7 +197,7 @@ test('CLI: default path checks supabase/migrations', () => {
 });
 
 test('allowed demo role statements pass; a trailing disallowed role in the same file still fails', () => {
-  const ok = 'create role noesis_demo_reader login noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls;';
+  const ok = 'create role noesis_demo_reader login noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls connection limit 3;';
   assert.deepEqual(inlineRules(ok), []);
   assert.deepEqual(inlineRules(ok + ' create role evil login;'), ['forbidden']);
   assert.deepEqual(inlineRules("alter role noesis_demo_reader set statement_timeout = '10s';"), []);

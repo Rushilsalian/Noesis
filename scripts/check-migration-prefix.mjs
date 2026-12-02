@@ -25,9 +25,10 @@ const NO_LIST_KINDS = new Set(['function', 'procedure', 'aggregate', 'operator']
 // statements (whitespace and case normalised). Anything else, including a
 // password, extra attributes or any other role name, is still rejected.
 const ALLOWED_ROLE_STATEMENTS = new Set([
-  'create role noesis_demo_reader login noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls',
+  'create role noesis_demo_reader login noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls connection limit 3',
   'alter role noesis_demo_reader set default_transaction_read_only = on',
   "alter role noesis_demo_reader set statement_timeout = '10s'",
+  "alter role noesis_demo_reader set idle_in_transaction_session_timeout = '15s'",
 ]);
 const ALLOWED_GRANT_STATEMENTS = new Set(['grant usage on schema public to noesis_demo_reader']);
 const normStmt = (s) => s.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -287,15 +288,42 @@ export function checkSql(file, text) {
     [/\balter\s+default\s+privileges\b/gi, 'alter default privileges is not allowed'],
     [/\b(?:create|alter|drop)\s+(?:role|user|group)\b/gi, 'role management is not allowed'],
     [/\balter\s+(?:database|system|extension)\b/gi, 'altering database/system/extension is not allowed'],
+    [/\b(?:set|reset)\s+(?:(?:session|local)\s+)?(?:role\b|"role"|session\s+authorization\b)/gi, 'set/reset role and session authorization are not allowed'],
     [/\bdrop\s+extension\b/gi, 'drop extension is not allowed'],
     [/\bdrop\s+schema\b/gi, 'drop schema is not allowed'],
     [/\b(?:drop|reassign)\s+owned\b/gi, 'drop/reassign owned is not allowed'],
   ];
   for (const [re, msg] of forbidden) {
     for (const m of code.matchAll(re)) {
+      if (msg.startsWith('set/reset role')) {
+        // `update t set role = ...` is a column assignment, not a session role switch.
+        const before = code.slice(stmtStart(m.index), m.index);
+        const after = code.slice(m.index + m[0].length);
+        const inUpdate =
+          /\bupdate\s+(?:only\s+)?(?:"(?:[^"]|"")+"|[\w$]+)(?:\s*\.\s*(?:"(?:[^"]|"")+"|[\w$]+))*(?:\s+(?:as\s+)?[\w$]+)?\s*$/i.test(before) ||
+          /\bdo\s+update\s*$/i.test(before);
+        if (inUpdate && /^\s*=/.test(after)) continue;
+      }
       if (msg === 'role management is not allowed' && ALLOWED_ROLE_STATEMENTS.has(normStmt(raw.slice(m.index, stmtEnd(m.index))))) continue;
       add(m.index, 'forbidden', msg);
     }
+  }
+
+  // set_config() can switch role / session authorization; it has no place in migrations.
+  for (const m of raw.matchAll(/"?set_config"?\s*\(/gi)) add(m.index, 'forbidden', 'set_config() is not allowed in migrations');
+
+  // Dynamic SQL: plpgsql `execute` must take a single string literal or format() with a literal
+  // template that uses only %I, %L, %% and positional %n$I / %n$L (never %s, in any form).
+  const STR = "'((?:[^']|'')*)'";
+  const execLiteral = new RegExp(String.raw`^\s*${STR}\s*(?:;|\binto\b|\busing\b)`, 'i');
+  const execFormat = new RegExp(String.raw`^\s*(?:pg_catalog\s*\.\s*)?format\s*\(\s*${STR}\s*[,)]`, 'i');
+  for (const m of code.matchAll(/\bexecute\b/gi)) {
+    const rest = code.slice(m.index + m[0].length);
+    if (/^\s*(?:function|procedure|on)\b/i.test(rest)) continue; // trigger / grant syntax
+    if (execLiteral.test(rest)) continue;
+    const f = execFormat.exec(rest);
+    if (f && f[1].replace(/%%|%(?:\d+\$)?[IL]/g, '').indexOf('%') === -1) continue;
+    add(m.index, 'dynamic-sql', 'execute must take a single string literal or format() with a literal template using only %I, %L, %%');
   }
 
   // Rules 3 and 5: create.
@@ -540,6 +568,13 @@ export function checkSql(file, text) {
     if (/^\s*option\b/i.test(code.slice(m.index + m[0].length))) continue;
     const end = stmtEnd(m.index);
     if (ALLOWED_GRANT_STATEMENTS.has(normStmt(raw.slice(m.index, end)))) continue;
+    // Role-membership grants/revokes (`grant r to u`) have no ON clause before TO/FROM.
+    const maskQuoted = (t) => t.replace(/"(?:[^"]|"")*"/g, (q) => '_'.repeat(q.length));
+    const first = /\b(on|to|from)\b/i.exec(maskQuoted(code.slice(m.index + m[0].length, end)));
+    if (!first || first[1].toLowerCase() !== 'on') {
+      add(m.index, 'grant-role', `${m[1].toLowerCase()} without an ON clause (role membership) is not allowed`);
+      continue;
+    }
     const onRe = /\bon\s+(?:(all\s+\w+\s+in\s+schema)|(schema|database|tablespace|language|foreign\s+(?:data\s+wrapper|server)|large\s+object|parameter)\b|(?:(?:table|sequence|function|procedure|routine|type|domain)\s+)?)/gi;
     onRe.lastIndex = m.index;
     const om = onRe.exec(code);

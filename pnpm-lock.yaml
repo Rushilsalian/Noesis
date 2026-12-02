@@ -130,9 +130,19 @@ importers:
 
   packages/charts:
     dependencies:
+      '@noesis/shared':
+        specifier: workspace:*
+        version: link:../shared
       echarts:
         specifier: 6.1.0
         version: 6.1.0
+    devDependencies:
+      '@types/react':
+        specifier: 19.2.18
+        version: 19.2.18
+      react:
+        specifier: 19.2.9
+        version: 19.2.9
 
   packages/db:
     dependencies:

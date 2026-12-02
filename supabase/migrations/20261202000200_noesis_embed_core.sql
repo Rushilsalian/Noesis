@@ -25,6 +25,29 @@ alter table public.noesis_datasources
   add constraint noesis_datasources_id_workspace_uniq
     unique (id, workspace_id);
 
+-- A datasource's type is immutable. Otherwise a dataset created on a postgres datasource
+-- (any source_ref) could be pointed at the demo database by flipping the type to 'demo'
+-- and bypass noesis_datasets_enforce_demo_pin. To change type, delete and recreate.
+create or replace function public.noesis_datasources_type_immutable()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if new.type is distinct from old.type then
+    raise exception 'datasource type cannot be changed'
+      using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.noesis_datasources_type_immutable() from public, anon, authenticated;
+
+drop trigger if exists noesis_datasources_type_immutable on public.noesis_datasources;
+create trigger noesis_datasources_type_immutable before update on public.noesis_datasources
+  for each row execute function public.noesis_datasources_type_immutable();
+
 -- One demo datasource per workspace.
 create unique index if not exists noesis_datasources_demo_uniq
   on public.noesis_datasources (workspace_id) where type = 'demo';
@@ -88,6 +111,61 @@ drop trigger if exists noesis_datasets_bump_version on public.noesis_datasets;
 create trigger noesis_datasets_bump_version before update on public.noesis_datasets
   for each row execute function public.noesis_datasets_bump_version();
 
+-- Backstop: a demo datasource may only expose the two demo tables. Routes and the shared
+-- contract enforce the same pin; this stops service-role code paths from bypassing it.
+-- source_ref is JSON text of {schema, table} (TableRef), never a dotted string; both the
+-- JSON form and the dotted form are accepted here so neither representation can slip through.
+create or replace function public.noesis_datasets_enforce_demo_pin()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_type   public.noesis_datasource_type;
+  v_schema text;
+  v_table  text;
+begin
+  select s.type into v_type
+  from public.noesis_datasources s
+  where s.id = new.datasource_id and s.workspace_id = new.workspace_id;
+
+  -- Fail closed: a dataset whose datasource cannot be found (or is in another workspace) is invalid.
+  if v_type is null then
+    raise exception 'datasource not found for dataset'
+      using errcode = '23503';
+  end if;
+
+  if v_type is distinct from 'demo'::public.noesis_datasource_type then
+    return new;
+  end if;
+
+  begin
+    v_schema := (new.source_ref::jsonb) ->> 'schema';
+    v_table  := (new.source_ref::jsonb) ->> 'table';
+  exception when others then
+    v_schema := null;
+    v_table  := null;
+  end;
+
+  if v_schema is distinct from 'public'
+     or v_table is null
+     or v_table not in ('noesis_demo_customers', 'noesis_demo_orders')
+  then
+    if new.source_ref not in ('public.noesis_demo_customers', 'public.noesis_demo_orders') then
+      raise exception 'demo datasource may only use the noesis demo tables'
+        using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.noesis_datasets_enforce_demo_pin() from public, anon, authenticated;
+
+drop trigger if exists noesis_datasets_enforce_demo_pin on public.noesis_datasets;
+create trigger noesis_datasets_enforce_demo_pin before insert or update on public.noesis_datasets
+  for each row execute function public.noesis_datasets_enforce_demo_pin();
+
 -- 3. noesis_dashboards --------------------------------------------------------
 alter table public.noesis_dashboards
   add column if not exists version            integer not null default 1,
@@ -138,8 +216,21 @@ create index if not exists noesis_charts_dataset_idx on public.noesis_charts (da
 
 -- 5. noesis_query_cache -------------------------------------------------------
 alter table public.noesis_query_cache
-  add column if not exists datasource_id uuid references public.noesis_datasources (id) on delete cascade,
+  add column if not exists datasource_id uuid,
   add column if not exists byte_size integer;
+
+-- Composite FKs keep cache rows inside one workspace (MATCH SIMPLE: null datasource/dataset skips the check).
+alter table public.noesis_query_cache
+  drop constraint if exists noesis_query_cache_dataset_id_fkey,
+  drop constraint if exists noesis_query_cache_dataset_workspace_fk,
+  drop constraint if exists noesis_query_cache_datasource_workspace_fk;
+alter table public.noesis_query_cache
+  add constraint noesis_query_cache_dataset_workspace_fk
+    foreign key (dataset_id, workspace_id)
+    references public.noesis_datasets (id, workspace_id) on delete cascade,
+  add constraint noesis_query_cache_datasource_workspace_fk
+    foreign key (datasource_id, workspace_id)
+    references public.noesis_datasources (id, workspace_id) on delete cascade;
 
 create index if not exists noesis_query_cache_datasource_idx on public.noesis_query_cache (datasource_id);
 
@@ -302,6 +393,15 @@ revoke insert, update, delete on public.noesis_dashboards from authenticated, an
 revoke insert, update, delete on public.noesis_charts     from authenticated, anon;
 
 revoke all on public.noesis_query_log_daily from anon, authenticated;
+revoke all on sequence public.noesis_query_log_daily_id_seq from anon, authenticated;
+
+-- Server-only tables: no client privileges at all (RLS stays on as the second layer).
+revoke all on public.noesis_datasources, public.noesis_query_cache, public.noesis_query_log
+  from anon, authenticated;
+
+-- noesis_is_member is only meaningful for signed-in users (no anon policy uses it).
+revoke execute on function public.noesis_is_member(uuid, public.noesis_member_role) from public, anon;
+grant execute on function public.noesis_is_member(uuid, public.noesis_member_role) to authenticated, service_role;
 
 -- Re-assert the 20261201000300 hardening on every touched table.
 revoke truncate, references, trigger, maintain on public.noesis_datasources     from authenticated, anon;

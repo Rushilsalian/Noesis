@@ -18,3 +18,4 @@ All versions are pinned exactly and were published at least 2 weeks before 2026-
 Config: `apps/web/next.config.ts` adds `serverExternalPackages: ['pg', 'mysql2', 'mssql', 'tedious']` so the drivers are not bundled.
 
 `mysql2` and `kysely` ship their own types. No Docker or other tooling added.
+- `@noesis/charts`: `@noesis/shared` (workspace) for `ChartSpec`/`QueryResult`/`NumberFormat` types; `react` as a `^19` peer + 19.2.9 / `@types/react` 19.2.18 dev — the package now ships React components and pnpm's strict layout requires declaring them.

@@ -90,7 +90,7 @@ async function mkFixtures(tag: string, ws: string, owner: string): Promise<Fx> {
         workspace_id: ws,
         name: `ds-${tag}`,
         type: 'postgres',
-        secret_ciphertext: 'dummy-ciphertext',
+        secret_ciphertext: 'v1.dummy-ciphertext',
       })
       .select('id')
       .single(),
@@ -123,6 +123,7 @@ async function mkFixtures(tag: string, ws: string, owner: string): Promise<Fx> {
     await svc
       .from('noesis_charts')
       .insert({
+        workspace_id: ws,
         dashboard_id: dashboard,
         dataset_id: dataset,
         title: `c-${tag}`,
