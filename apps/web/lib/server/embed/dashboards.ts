@@ -18,8 +18,6 @@ import {
   type TenantScope,
 } from '@noesis/query-engine';
 import type { Json } from '@noesis/db/types';
-
-type JsonValue = NonNullable<Json>;
 import { getDb, type Db } from '../db';
 import { loadDatasource } from './engine';
 import {
@@ -34,6 +32,8 @@ import {
   type DashboardListItem,
 } from './mappers';
 import { engineFail, fail, ok, requireRole, type Detail, type EResult } from './result';
+
+type JsonValue = NonNullable<Json>;
 
 type Loaded = { ok: true; d: Dashboard } | { ok: false; result: EResult<never> };
 
@@ -331,10 +331,11 @@ export async function deleteChart(
 /**
  * Layout save. The dashboard version is advanced first, guarded on the version the caller saw
  * (the optional `req.version`, else the version just read), so a lost race is a 409 before any
- * position is written. Positions then go in one upsert restricted to this dashboard's charts.
- * Residual risk: the upsert rewrites the other columns with the values read above, so a chart
- * PATCH landing between the read and the upsert can be overwritten (milliseconds; both bump
- * the version, and the editor reloads on the version change).
+ * position is written. Positions are then written as position-only UPDATEs scoped to this
+ * dashboard and workspace: they cannot overwrite a concurrent chart edit and cannot re-insert a
+ * chart deleted meanwhile. Positions are independent, so a partial failure is harmless (the
+ * version is already bumped and the client reloads on error). The optional `req.version` guard
+ * is not sent by the console today: position-only writes commute, so it is not required.
  */
 export async function updateLayout(
   userId: string,
@@ -367,16 +368,17 @@ export async function updateLayout(
 
   if (req.items.length > 0) {
     const now = new Date().toISOString();
-    const rows = req.items.map((item) => {
-      const chart = byId.get(item.id) as ChartSpec;
-      return {
-        id: item.id,
-        ...chartToRow(cur.workspaceId, dashboardId, { ...chart, position: item.position }),
-        updated_at: now,
-      };
-    });
-    const { error } = await db.from('noesis_charts').upsert(rows, { onConflict: 'id' });
-    if (error) return fail('internal');
+    const results = await Promise.all(
+      req.items.map((item) =>
+        db
+          .from('noesis_charts')
+          .update({ position: item.position as unknown as JsonValue, updated_at: now })
+          .eq('id', item.id)
+          .eq('dashboard_id', dashboardId)
+          .eq('workspace_id', cur.workspaceId),
+      ),
+    );
+    if (results.some((r) => r.error)) return fail('internal');
   }
   return ok({ updated: req.items.length, version: bumped.version });
 }

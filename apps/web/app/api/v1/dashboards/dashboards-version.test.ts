@@ -108,14 +108,21 @@ describe('PUT /layout', () => {
     expect(version).toBe(4);
   });
 
-  it('writes all positions in one upsert restricted to this dashboard and workspace', async () => {
+  it('writes position-only UPDATEs scoped to this dashboard and workspace (no upsert)', async () => {
     await layout({ items });
-    const ups = fake.calls.filter((c) => c.table === 'noesis_charts' && c.op === 'upsert');
-    expect(ups).toHaveLength(1);
-    const rows = ups[0]!.values as { id: string; dashboard_id: string; workspace_id: string; position: unknown }[];
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ id: CHART, dashboard_id: DASHBOARD, position: items[0]!.position });
-    expect(fake.calls.filter((c) => c.table === 'noesis_charts' && c.op === 'update')).toHaveLength(0);
+    const charts = fake.calls.filter((c) => c.table === 'noesis_charts' && c.op !== 'select');
+    expect(charts.every((c) => c.op === 'update')).toBe(true);
+    expect(charts).toHaveLength(1);
+    expect(Object.keys(charts[0]!.values as object).sort()).toEqual(['position', 'updated_at']);
+    expect(charts[0]!.values).toMatchObject({ position: items[0]!.position });
+    const keys = charts[0]!.filters.map(([k]) => k);
+    expect(keys).toEqual(expect.arrayContaining(['eq:id', 'eq:dashboard_id', 'eq:workspace_id']));
+  });
+
+  it('never inserts, so a chart deleted mid-flight is not recreated', async () => {
+    // The chart exists at read time; the position UPDATE then matches no row (deleted meanwhile).
+    await layout({ items });
+    expect(fake.calls.some((c) => c.table === 'noesis_charts' && (c.op === 'insert' || c.op === 'upsert'))).toBe(false);
   });
 
   it('layout followed by PATCH dashboard with the returned version succeeds (no self-inflicted 409)', async () => {

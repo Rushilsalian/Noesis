@@ -154,6 +154,12 @@ function BuilderBody({
   // instead of their stale closure.
   const dataRef = useRef(data);
   useEffect(() => {
+    // A reload that started before a newer write committed can resolve with an older version;
+    // keep the newer state instead of regressing (which would cause a spurious version_conflict).
+    if (data.dashboard.version < dataRef.current.dashboard.version) {
+      setData(dataRef.current);
+      return;
+    }
     dataRef.current = data;
   });
   const commit = useCallback(
