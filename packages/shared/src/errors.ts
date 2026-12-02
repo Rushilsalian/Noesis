@@ -15,6 +15,19 @@ export const ApiErrorCode = z.enum([
   'invalid_graph',
   'report_limit',
   'rate_limited',
+  'unknown_field',
+  'invalid_query',
+  'version_conflict',
+  'in_use',
+  'publish_blocked',
+  'datasource_inactive',
+  'blocked_host',
+  'datasource_not_read_only',
+  'dataset_not_embeddable',
+  'datasource_unreachable',
+  'datasource_auth_failed',
+  'query_failed',
+  'query_timeout',
   'internal',
 ]);
 export type ApiErrorCode = z.infer<typeof ApiErrorCode>;
@@ -28,6 +41,38 @@ export const ApiError = z.object({
   }),
 });
 export type ApiError = z.infer<typeof ApiError>;
+
+type EmbedErrorCode =
+  | 'unknown_field'
+  | 'invalid_query'
+  | 'version_conflict'
+  | 'in_use'
+  | 'publish_blocked'
+  | 'datasource_inactive'
+  | 'blocked_host'
+  | 'datasource_not_read_only'
+  | 'dataset_not_embeddable'
+  | 'datasource_unreachable'
+  | 'datasource_auth_failed'
+  | 'query_failed'
+  | 'query_timeout';
+
+/** HTTP status and fixed message per Embed error code. Raw driver messages are never used. */
+export const EMBED_ERRORS: Record<EmbedErrorCode, { status: number; message: string }> = {
+  unknown_field: { status: 400, message: 'The query references a field that does not exist' },
+  invalid_query: { status: 400, message: 'The query is not valid for this dataset' },
+  version_conflict: { status: 409, message: 'This item was changed by someone else' },
+  in_use: { status: 409, message: 'This item is in use and cannot be changed or removed' },
+  publish_blocked: { status: 409, message: 'The dashboard cannot be published yet' },
+  datasource_inactive: { status: 409, message: 'The datasource has not passed its connection test' },
+  blocked_host: { status: 422, message: 'This host is not allowed' },
+  datasource_not_read_only: { status: 422, message: 'The database user must be read-only' },
+  dataset_not_embeddable: { status: 422, message: 'The dataset is not enabled for embedding' },
+  datasource_unreachable: { status: 502, message: 'Could not connect to the datasource' },
+  datasource_auth_failed: { status: 502, message: 'The datasource rejected the credentials' },
+  query_failed: { status: 502, message: 'The query could not be completed' },
+  query_timeout: { status: 504, message: 'The query took too long' },
+};
 
 /** Builds an error body. Messages must never contain SQL, emails, tokens or stack traces. */
 export function apiErrorBody(

@@ -9,5 +9,17 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@noesis/shared": "workspace:*",
+    "ipaddr.js": "2.5.0",
+    "kysely": "0.29.9",
+    "mssql": "12.7.14",
+    "mysql2": "3.24.6",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/mssql": "12.3.0",
+    "@types/pg": "8.23.1"
   }
 }
