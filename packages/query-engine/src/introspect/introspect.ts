@@ -26,6 +26,8 @@ export interface IntrospectOptions {
   database?: string;
   /** Optional bound schema filter (ignored for demo, which is pinned). */
   schema?: string;
+  /** Optional bound table filter (requires `schema`); used for targeted verification. */
+  table?: string;
 }
 
 /** Fixed information_schema / sys queries; the only variable parts are bound parameters. */
@@ -47,10 +49,10 @@ limit ${MAX_COLUMNS + 1}`,
       sql: `select c.table_schema, c.table_name, t.table_type, c.column_name, c.data_type, c.is_nullable
 from information_schema.columns c
 join information_schema.tables t on t.table_schema = c.table_schema and t.table_name = c.table_name
-where ${filtered ? 'c.table_schema = $1' : "c.table_schema not in ('pg_catalog', 'information_schema')"}
+where ${filtered ? (o.table !== undefined ? 'c.table_schema = $1 and c.table_name = $2' : 'c.table_schema = $1') : "c.table_schema not in ('pg_catalog', 'information_schema')"}
 order by c.table_schema, c.table_name, c.ordinal_position
 limit ${MAX_COLUMNS + 1}`,
-      parameters: filtered ? [o.schema] : [],
+      parameters: filtered ? (o.table !== undefined ? [o.schema, o.table] : [o.schema]) : [],
     };
   }
   if (o.type === 'mysql') {
@@ -58,10 +60,10 @@ limit ${MAX_COLUMNS + 1}`,
       sql: `select c.table_schema, c.table_name, t.table_type, c.column_name, c.data_type, c.is_nullable
 from information_schema.columns c
 join information_schema.tables t on t.table_schema = c.table_schema and t.table_name = c.table_name
-where c.table_schema = ?
+where c.table_schema = ?${o.table !== undefined ? ' and c.table_name = ?' : ''}
 order by c.table_schema, c.table_name, c.ordinal_position
 limit ${MAX_COLUMNS + 1}`,
-      parameters: [o.schema ?? o.database ?? ''],
+      parameters: o.table !== undefined ? [o.schema ?? o.database ?? '', o.table] : [o.schema ?? o.database ?? ''],
     };
   }
   const filtered = o.schema !== undefined;
@@ -72,9 +74,9 @@ join sys.objects o on o.object_id = c.object_id
 join sys.schemas s on s.schema_id = o.schema_id
 join sys.types ty on ty.user_type_id = c.user_type_id
 where o.type in ('U', 'V') and o.is_ms_shipped = 0
-  and s.name not in ('sys', 'INFORMATION_SCHEMA')${filtered ? ' and s.name = @1' : ''}
+  and s.name not in ('sys', 'INFORMATION_SCHEMA')${filtered ? ' and s.name = @1' : ''}${filtered && o.table !== undefined ? ' and o.name = @2' : ''}
 order by s.name, o.name, c.column_id`,
-    parameters: filtered ? [o.schema] : [],
+    parameters: filtered ? (o.table !== undefined ? [o.schema, o.table] : [o.schema]) : [],
   };
 }
 

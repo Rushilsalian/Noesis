@@ -9,3 +9,5 @@ export {
   isDemoAllowedTable,
 } from './introspect';
 export type { IntrospectOptions } from './introspect';
+export { createVerifySource } from './verify-source';
+export type { VerifySourceResult } from './verify-source';

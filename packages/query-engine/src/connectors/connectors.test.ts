@@ -93,6 +93,17 @@ function fakePgPool(failOn?: (text: string) => boolean) {
   return { pool, log, released };
 }
 
+describe('UTC type parsers', () => {
+  it('reads timestamp without zone as UTC, date as a plain string, timestamptz as an instant', async () => {
+    const { utcTypes, parsePgTimestampUtc } = await import('./postgres');
+    expect(parsePgTimestampUtc('2026-03-31 23:30:00').toISOString()).toBe('2026-03-31T23:30:00.000Z');
+    expect(utcTypes.getTypeParser(1082)('2026-03-31')).toBe('2026-03-31');
+    expect(utcTypes.getTypeParser(1114)('2026-03-31 23:30:00')).toEqual(new Date('2026-03-31T23:30:00Z'));
+    const tz = utcTypes.getTypeParser(1184)('2026-03-31 23:30:00+00') as Date;
+    expect(tz.toISOString()).toBe('2026-03-31T23:30:00.000Z');
+  });
+});
+
 describe('postgres/demo connector transaction discipline', () => {
   it('wraps every query in BEGIN READ ONLY + set_config(statement_timeout) + ROLLBACK, with bound values', async () => {
     const { pool, log, released } = fakePgPool();
