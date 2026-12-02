@@ -25,9 +25,10 @@ const NO_LIST_KINDS = new Set(['function', 'procedure', 'aggregate', 'operator']
 // statements (whitespace and case normalised). Anything else, including a
 // password, extra attributes or any other role name, is still rejected.
 const ALLOWED_ROLE_STATEMENTS = new Set([
-  'create role noesis_demo_reader login noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls',
+  'create role noesis_demo_reader login noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls connection limit 3',
   'alter role noesis_demo_reader set default_transaction_read_only = on',
   "alter role noesis_demo_reader set statement_timeout = '10s'",
+  "alter role noesis_demo_reader set idle_in_transaction_session_timeout = '15s'",
 ]);
 const ALLOWED_GRANT_STATEMENTS = new Set(['grant usage on schema public to noesis_demo_reader']);
 const normStmt = (s) => s.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -287,6 +288,7 @@ export function checkSql(file, text) {
     [/\balter\s+default\s+privileges\b/gi, 'alter default privileges is not allowed'],
     [/\b(?:create|alter|drop)\s+(?:role|user|group)\b/gi, 'role management is not allowed'],
     [/\balter\s+(?:database|system|extension)\b/gi, 'altering database/system/extension is not allowed'],
+    [/\b(?:set|reset)\s+(?:(?:session|local)\s+)?(?:role\b|session\s+authorization\b)/gi, 'set/reset role and session authorization are not allowed'],
     [/\bdrop\s+extension\b/gi, 'drop extension is not allowed'],
     [/\bdrop\s+schema\b/gi, 'drop schema is not allowed'],
     [/\b(?:drop|reassign)\s+owned\b/gi, 'drop/reassign owned is not allowed'],
@@ -540,6 +542,12 @@ export function checkSql(file, text) {
     if (/^\s*option\b/i.test(code.slice(m.index + m[0].length))) continue;
     const end = stmtEnd(m.index);
     if (ALLOWED_GRANT_STATEMENTS.has(normStmt(raw.slice(m.index, end)))) continue;
+    // Role-membership grants/revokes (`grant r to u`) have no ON clause before TO/FROM.
+    const first = /\b(on|to|from)\b/i.exec(code.slice(m.index + m[0].length, end));
+    if (!first || first[1].toLowerCase() !== 'on') {
+      add(m.index, 'grant-role', `${m[1].toLowerCase()} without an ON clause (role membership) is not allowed`);
+      continue;
+    }
     const onRe = /\bon\s+(?:(all\s+\w+\s+in\s+schema)|(schema|database|tablespace|language|foreign\s+(?:data\s+wrapper|server)|large\s+object|parameter)\b|(?:(?:table|sequence|function|procedure|routine|type|domain)\s+)?)/gi;
     onRe.lastIndex = m.index;
     const om = onRe.exec(code);

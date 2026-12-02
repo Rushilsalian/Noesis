@@ -2,9 +2,12 @@
 -- Synthetic multi-tenant sales data: tenants acme, globex, initech. No real PII.
 -- Server-only: no anon/authenticated access. The only other reader is the narrow login
 -- role noesis_demo_reader (user decision Q1), used by the query engine for the demo datasource.
--- The role has NO password here. After applying, the human sets it once in the SQL editor
--- (alter role noesis_demo_reader password '<generated>') and stores the pooler URL in
--- NOESIS_DEMO_DATABASE_URL (Vercel env). Never put the password in this repo.
+-- The role has NO password here and cannot log in until a human sets one. Do it once, outside
+-- the repo: generate a SCRAM-SHA-256 verifier locally from 32+ random bytes (or use psql
+-- `\password noesis_demo_reader`) and apply it with `alter role ... password 'SCRAM-SHA-256$...'`
+-- in the SQL editor. Do not save that statement or the secret anywhere (no files, tickets or
+-- chat). Put the Supavisor URL (user `noesis_demo_reader.<project-ref>`) in
+-- NOESIS_DEMO_DATABASE_URL (Vercel env, Sensitive) only.
 
 -- 1. Tables -------------------------------------------------------------------
 create table public.noesis_demo_customers (
@@ -47,13 +50,40 @@ revoke all on public.noesis_demo_orders    from anon, authenticated;
 do $$
 begin
   if not exists (select 1 from pg_catalog.pg_roles where rolname = 'noesis_demo_reader') then
-    create role noesis_demo_reader login noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls;
+    create role noesis_demo_reader login noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls connection limit 3;
   end if;
 end;
 $$;
 
 alter role noesis_demo_reader set default_transaction_read_only = on;
 alter role noesis_demo_reader set statement_timeout = '10s';
+alter role noesis_demo_reader set idle_in_transaction_session_timeout = '15s';
+
+-- Fail closed: the role must have exactly the intended attributes and no memberships.
+do $$
+begin
+  if not exists (
+    select 1 from pg_catalog.pg_roles r
+    where r.rolname = 'noesis_demo_reader'
+      and r.rolcanlogin
+      and not r.rolsuper
+      and not r.rolinherit
+      and not r.rolcreaterole
+      and not r.rolcreatedb
+      and not r.rolreplication
+      and not r.rolbypassrls
+      and r.rolconnlimit = 3
+  ) then
+    raise exception 'noesis_demo_reader exists with unexpected attributes';
+  end if;
+  if exists (
+    select 1 from pg_catalog.pg_auth_members m
+    where m.member = 'noesis_demo_reader'::regrole
+  ) then
+    raise exception 'noesis_demo_reader must not be a member of any role';
+  end if;
+end;
+$$;
 
 grant usage on schema public to noesis_demo_reader;
 grant select on public.noesis_demo_customers, public.noesis_demo_orders to noesis_demo_reader;
