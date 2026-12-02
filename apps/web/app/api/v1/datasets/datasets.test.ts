@@ -19,6 +19,7 @@ vi.mock('@noesis/db/server', () => ({
   createServerSupabase: async () => ({ auth: { getUser: h.getUser } }),
 }));
 
+import { configureEmbedEngine } from '../../../../lib/server/embed/engine';
 import { GET, POST } from './route';
 import { DELETE, PATCH } from './[id]/route';
 
@@ -51,6 +52,10 @@ const validCreate = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  configureEmbedEngine({
+    getConnector: () => Promise.reject(new Error('no connector in route tests')),
+    verifySource: () => Promise.resolve({ ok: true }),
+  });
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   h.getUser.mockResolvedValue({ data: { user: { id: USER } }, error: null });
   role = 'editor';

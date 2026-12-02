@@ -4,7 +4,6 @@ import {
   type TableRef,
 } from '@noesis/shared';
 import {
-  QueryEngineError,
   type CacheEntry,
   type EngineStore,
   type GetConnector,
@@ -12,12 +11,14 @@ import {
   type QueryLogEntry,
   type RunDeps,
 } from '@noesis/query-engine';
+import { getConnector } from '@noesis/query-engine/connectors';
+import { createVerifySource } from '@noesis/query-engine/introspect';
 import { getEmbedDb, type EmbedDb } from './db';
 import { DATASET_COLUMNS, rowToDataset } from './mappers';
 
 /**
- * Seams filled in by the datasource workstream (2.4) at integration:
- * `getConnector` (decrypt + SSRF guard + pooled driver) and `verifySource` (schema browser).
+ * Engine hooks: `getConnector` (decrypt + SSRF guard + pooled driver) and `verifySource`
+ * (introspection). Defaults are the real implementations; tests override via `configureEmbedEngine`.
  */
 export interface EmbedEngineHooks {
   getConnector: GetConnector;
@@ -30,9 +31,8 @@ export interface EmbedEngineHooks {
 }
 
 let hooks: EmbedEngineHooks = {
-  getConnector: async () => {
-    throw new QueryEngineError('internal');
-  },
+  getConnector,
+  verifySource: createVerifySource(getConnector),
 };
 
 export function configureEmbedEngine(next: EmbedEngineHooks): void {
