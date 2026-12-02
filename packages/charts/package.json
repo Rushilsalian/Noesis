@@ -11,6 +11,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@noesis/shared": "workspace:*",
     "echarts": "6.1.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.18",
+    "react": "19.2.9"
   }
 }
