@@ -1,4 +1,4 @@
-import { createHash, createHmac } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 import { MAX_EMBED_TOKEN_TTL_S, Dashboard, EmbedClaims } from '@noesis/shared';
 import { jsonError, jsonOk, logEvent } from '../http';
 import { fail, rateLimited, type EResult } from '../embed/result';
@@ -90,10 +90,6 @@ export function tenantBucketId(ws: string, tenant: string | number): string {
   const secret = process.env.NOESIS_TENANT_HASH_SECRET;
   if (!tenantHashSecretOk(secret)) throw new Error('tenant_hash_secret_missing');
   return `${ws}:${createHmac('sha256', secret).update(`${ws}:${String(tenant)}`).digest('hex')}`;
-}
-
-export function hashId(v: string): string {
-  return createHash('sha256').update(v).digest('hex').slice(0, 16);
 }
 
 type Authz = { kind: 'ok'; spec: unknown; version: unknown } | { kind: 'deny'; result: EResult<never> };

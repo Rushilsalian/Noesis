@@ -212,7 +212,7 @@ function loadEnvFile(path) {
   else record("NOESIS_TENANT_HASH_SECRET", cfg.NOESIS_TENANT_HASH_SECRET.length >= 16, cfg.NOESIS_TENANT_HASH_SECRET.length >= 16 ? "set" : "too short (>= 16 chars)");
 
   // Embed token signing (Phase 3). Shape only; values are never printed.
-  const signShape = /^v[1-9][0-9]{0,3}:[A-Za-z0-9+/_-]+={0,2}$/;
+  const signShape = /^v[0-9]{1,4}:[A-Za-z0-9+/_-]+={0,2}$/;
   const signOk = (v) => signShape.test(v) && Buffer.from(v.split(":")[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").length >= 32;
   const signCur = cfg.NOESIS_EMBED_SIGNING_KEY;
   if (!signCur) record("NOESIS_EMBED_SIGNING_KEY", null, "not set (needed to mint and verify embed tokens)");

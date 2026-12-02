@@ -1,9 +1,12 @@
 import {
-  ApiKeyName,
+  CreateApiKeyRequest,
+  EmbedOriginSummary,
   MAX_ACTIVE_API_KEYS,
   MAX_EMBED_ORIGINS,
   Uuid,
   type ApiErrorCode,
+  type ApiKeySummary,
+  type CreateApiKeyResponse,
 } from '@noesis/shared';
 import { z } from 'zod';
 import type { Db } from '../db';
@@ -29,7 +32,8 @@ export interface ApiKeyDeps {
   log: (e: { requestId: string; route: string; userId?: string; pgCode?: string; event: string }) => void;
 }
 
-export const CreateApiKeyBody = z.strictObject({ workspaceId: Uuid, name: ApiKeyName });
+/** The shared contract: the body is exactly `CreateApiKeyRequest`. */
+export const CreateApiKeyBody = CreateApiKeyRequest;
 /** Origin is normalised server-side, so the body takes any string up to 255 chars. */
 export const CreateOriginBody = z.strictObject({ workspaceId: Uuid, origin: z.string().max(255) });
 
@@ -80,7 +84,11 @@ const isCap = (e: { message?: string }, name: string): boolean => (e.message ?? 
 
 // --- API keys -------------------------------------------------------------------------------
 
-export async function listApiKeys(deps: ApiKeyDeps, ctx: Ctx, workspaceId: string): Promise<EResult<unknown>> {
+export async function listApiKeys(
+  deps: ApiKeyDeps,
+  ctx: Ctx,
+  workspaceId: string,
+): Promise<EResult<{ keys: ApiKeySummary[] }>> {
   const access = await requireRole(deps.db, ctx.userId, workspaceId, 'admin');
   if (!access.ok) return access.result;
   const { data, error } = await deps.db
@@ -95,8 +103,8 @@ export async function listApiKeys(deps: ApiKeyDeps, ctx: Ctx, workspaceId: strin
 export async function createApiKey(
   deps: ApiKeyDeps,
   ctx: Ctx,
-  body: z.infer<typeof CreateApiKeyBody>,
-): Promise<EResult<unknown>> {
+  body: CreateApiKeyRequest,
+): Promise<EResult<CreateApiKeyResponse>> {
   const access = await requireRole(deps.db, ctx.userId, body.workspaceId, 'admin');
   if (!access.ok) return access.result;
 
@@ -130,7 +138,11 @@ export async function createApiKey(
 }
 
 /** Loads by id, then checks admin membership. Non-members get 404. Idempotent for revoked keys. */
-export async function revokeApiKey(deps: ApiKeyDeps, ctx: Ctx, id: string): Promise<EResult<unknown>> {
+export async function revokeApiKey(
+  deps: ApiKeyDeps,
+  ctx: Ctx,
+  id: string,
+): Promise<EResult<{ key: ApiKeySummary }>> {
   const { data, error } = await deps.db.from('noesis_api_keys').select(API_KEY_COLUMNS).eq('id', id).maybeSingle();
   if (error) return dbFail(deps, ctx, error.code);
   if (!data) return fail('not_found');
@@ -165,14 +177,19 @@ interface OriginRow {
   created_by: string | null;
 }
 
-const originSummary = (r: OriginRow) => ({
-  id: r.id,
-  origin: r.origin,
-  createdAt: new Date(r.created_at).toISOString(),
-  createdBy: r.created_by,
-});
+const originSummary = (r: OriginRow): EmbedOriginSummary =>
+  EmbedOriginSummary.parse({
+    id: r.id,
+    origin: r.origin,
+    createdAt: new Date(r.created_at).toISOString(),
+    createdBy: r.created_by,
+  });
 
-export async function listOrigins(deps: ApiKeyDeps, ctx: Ctx, workspaceId: string): Promise<EResult<unknown>> {
+export async function listOrigins(
+  deps: ApiKeyDeps,
+  ctx: Ctx,
+  workspaceId: string,
+): Promise<EResult<{ origins: EmbedOriginSummary[] }>> {
   const access = await requireRole(deps.db, ctx.userId, workspaceId, 'admin');
   if (!access.ok) return access.result;
   const { data, error } = await deps.db
@@ -188,7 +205,7 @@ export async function createOrigin(
   deps: ApiKeyDeps,
   ctx: Ctx,
   body: z.infer<typeof CreateOriginBody>,
-): Promise<EResult<unknown>> {
+): Promise<EResult<{ origin: EmbedOriginSummary }>> {
   const access = await requireRole(deps.db, ctx.userId, body.workspaceId, 'admin');
   if (!access.ok) return access.result;
   const origin = normalizeEmbedOrigin(body.origin);
@@ -203,7 +220,7 @@ export async function createOrigin(
     .select(ORIGIN_COLUMNS)
     .single();
   if (error) {
-    if (error.code === '23505') return custom(409, 'validation_failed', 'This origin is already allowed.', 'origin');
+    if (error.code === '23505') return custom(409, 'in_use', 'This origin is already allowed.', 'origin');
     if (isCap(error, 'noesis_embed_origins_cap')) {
       return custom(409, 'workspace_limit', `A workspace can have at most ${MAX_EMBED_ORIGINS} allowed origins.`);
     }
@@ -214,7 +231,7 @@ export async function createOrigin(
   return ok({ origin: originSummary(row) }, 201);
 }
 
-export async function deleteOrigin(deps: ApiKeyDeps, ctx: Ctx, id: string): Promise<EResult<unknown>> {
+export async function deleteOrigin(deps: ApiKeyDeps, ctx: Ctx, id: string): Promise<EResult<null>> {
   const { data, error } = await deps.db.from('noesis_embed_origins').select(ORIGIN_COLUMNS).eq('id', id).maybeSingle();
   if (error) return dbFail(deps, ctx, error.code);
   if (!data) return fail('not_found');

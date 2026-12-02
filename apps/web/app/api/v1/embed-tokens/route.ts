@@ -17,13 +17,16 @@ const MAX_BODY_BYTES = 8 * 1024;
 const ROUTE = 'POST /api/v1/embed-tokens';
 
 /**
- * Server-to-server only: a browser request (it carries Origin, or Fetch Metadata headers) is
+ * Server-to-server only: a browser request (it carries Origin or Sec-Fetch-Site) is
  * rejected, and no CORS headers are ever sent, so a browser can neither call nor read this route.
  */
 export async function POST(request: Request): Promise<Response> {
   const requestId = newRequestId();
   return guarded(ROUTE, requestId, async () => {
-    if (request.headers.has('origin') || request.headers.has('sec-fetch-site') || request.headers.has('sec-fetch-mode')) {
+    // `sec-fetch-mode` is NOT checked: Node's fetch (undici) sends `sec-fetch-mode: cors` on every
+    // request, so it cannot tell a server from a browser. `Origin` and `Sec-Fetch-Site` are only
+    // ever sent by browsers.
+    if (request.headers.has('origin') || request.headers.has('sec-fetch-site')) {
       return jsonError(403, 'forbidden', 'Mint tokens from your server, not from a browser.', requestId);
     }
     const apiKey = apiKeyFromHeader(request);

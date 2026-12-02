@@ -28,6 +28,34 @@ All versions are pinned exactly and were published at least 2 weeks before 2026-
 
 ## Other manifest changes (no new packages)
 
-- The SDK package is renamed `@noesis/embed-sdk` to `@noesis/embed` (directory stays `packages/embed-sdk`). `transpilePackages` in `apps/web/next.config.ts` and `apps/atlas/next.config.ts` is updated to match.
+- The SDK package is renamed `@noesis/embed-sdk` to `@noesis/embed` (directory stays `packages/embed-sdk`). `@noesis/embed` was later removed from `transpilePackages` in `apps/web/next.config.ts` and `apps/atlas/next.config.ts`, because neither app imports it (the example host builds it through its own workspace dependency).
 - `pnpm-workspace.yaml` adds `examples/*` (for `examples/nextjs-host`, workstream 3.5).
 - `turbo.json` `build` outputs gain `dist/**`.
+
+## Dependencies added to the SDK and the example host (manifest audit)
+
+All pinned exactly. Licences are those declared by each package.
+
+### `@noesis/embed` (`packages/embed-sdk`)
+
+| Package | Version | Licence | Kind | Why |
+|---|---|---|---|---|
+| `echarts` | 6.1.0 | Apache-2.0 | runtime dependency | Renders the charts. Imported only through `echarts/core` with the chart types and components in use, so unused parts are tree-shaken. It stays external in `react.js` (host installs it once) and is bundled in the web component entry. Same version as `@noesis/charts`. |
+| `react`, `react-dom` | `^19.0.0` | MIT | optional peer dependencies | Needed only by the `@noesis/embed/react` entry. The web component entry bundles its own React, so script-tag and non-React hosts need neither. |
+| `react`, `react-dom` | 19.2.9 | MIT | devDependency | Build and test the React entry and the web component. |
+| `@types/react`, `@types/react-dom` | 19.2.18 / 19.2.7 | MIT | devDependency | Type declarations for the React entry (same versions as `apps/web`). |
+
+Alternatives considered for `echarts`: `chart.js` and `uPlot` (would duplicate the chart set already used by the console and require a second theming layer). The SDK reuses `@noesis/charts`, which is ECharts based.
+
+### `nextjs-host-example` (`examples/nextjs-host`, private, never published)
+
+| Package | Version | Licence | Kind | Why |
+|---|---|---|---|---|
+| `@noesis/embed` | `workspace:*` | UNLICENSED (private, pending) | dependency | The SDK under demonstration. |
+| `next` | 16.4.6 | MIT | dependency | Same version as `apps/web`; hosts the token route and pages. |
+| `react`, `react-dom` | 19.2.9 | MIT | dependency | Same versions as `apps/web`. |
+| `@types/node`, `@types/react`, `@types/react-dom` | 24.19.4 / 19.2.18 / 19.2.7 | MIT | devDependency | Type declarations (same as `apps/web`). |
+| `typescript` | 5.9.3 | Apache-2.0 | devDependency | Type checking (same as the repo). |
+| `vitest` | 4.1.12 | MIT | devDependency | Unit tests for the example's token helper (same as the repo). |
+
+No dependency in the example is new to the repository: every version is already used elsewhere in the workspace.

@@ -80,7 +80,6 @@ describe('POST /api/v1/embed-tokens: access', () => {
   it.each([
     ['Origin', { origin: 'https://app.example.com' }],
     ['Sec-Fetch-Site', { 'sec-fetch-site': 'cross-site' }],
-    ['Sec-Fetch-Mode', { 'sec-fetch-mode': 'cors' }],
   ])('rejects browser requests (%s) with 403 and no CORS headers, before any lookup', async (_n, hdr) => {
     const res = await mint(good, hdr);
     expect(res.status).toBe(403);
@@ -88,6 +87,44 @@ describe('POST /api/v1/embed-tokens: access', () => {
     expect(res.headers.get('access-control-allow-origin')).toBeNull();
     expect(h.verify).not.toHaveBeenCalled();
     expect(fake.calls).toHaveLength(0);
+  });
+
+  it('accepts a request with the real undici default header set (Node fetch sends sec-fetch-mode: cors)', async () => {
+    const res = await mint(good, {
+      accept: '*/*',
+      'accept-language': '*',
+      'sec-fetch-mode': 'cors',
+      'user-agent': 'node',
+      'accept-encoding': 'gzip, deflate',
+    });
+    expect(res.status).toBe(201);
+  });
+
+  it('a request built by a real fetch() reaches the handler and is minted', async () => {
+    const { createServer } = await import('node:http');
+    const server = createServer((incoming, out) => {
+      const chunks: Buffer[] = [];
+      incoming.on('data', (c: Buffer) => chunks.push(c));
+      incoming.on('end', async () => {
+        const headers = new Headers();
+        for (const [k, v] of Object.entries(incoming.headers)) if (typeof v === 'string') headers.set(k, v);
+        const r = await POST(new Request('https://noesis.test/api/v1/embed-tokens', { method: 'POST', headers, body: Buffer.concat(chunks) }));
+        out.writeHead(r.status, { 'content-type': 'application/json' });
+        out.end(await r.text());
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    try {
+      const addr = server.address() as { port: number };
+      const res = await fetch(`http://127.0.0.1:${addr.port}/`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` },
+        body: JSON.stringify(good),
+      });
+      expect(res.status).toBe(201);
+    } finally {
+      server.close();
+    }
   });
 
   it('no or malformed key is 401 invalid_api_key without calling verify', async () => {

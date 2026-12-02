@@ -1,7 +1,6 @@
-import type { NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { redirectToSignIn } from '@noesis/db/http';
 import { updateSession } from '@noesis/db/proxy';
-import { NextResponse } from 'next/server';
 import { isProtectedPath, needsNoindex, skipsSessionRefresh } from './lib/server/proxy-logic';
 
 export async function proxy(request: NextRequest) {

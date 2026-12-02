@@ -691,7 +691,6 @@ describe('checklist 10: browser mint, production without IP secret, missing tena
   it.each([
     ['Origin', { origin: ORIGIN }],
     ['Sec-Fetch-Site', { 'sec-fetch-site': 'cross-site' }],
-    ['Sec-Fetch-Mode', { 'sec-fetch-mode': 'cors' }],
     ['Origin: null', { origin: 'null' }],
   ])('mint from a browser (%s) is 403 and does no key lookup or database work', async (_n, headers) => {
     const res = await mint({ dashboardId: DASHBOARD, tenantValue: 'acme' }, headers);

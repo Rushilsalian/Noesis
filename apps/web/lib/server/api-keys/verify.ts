@@ -1,7 +1,10 @@
 import { getDb, type Db } from '../db';
+import { scheduleAfter } from '../embed/engine';
+import { logEvent } from '../http';
 import { hashApiKey, isWellFormedApiKey } from './keys';
 
-export const LAST_USED_THROTTLE_MS = 60_000;
+/** `last_used_at` is written at most once per 5 minutes per key (spec section 5). */
+export const LAST_USED_THROTTLE_MS = 5 * 60_000;
 
 export interface VerifiedApiKey {
   apiKeyId: string;
@@ -20,7 +23,7 @@ export class ApiKeyLookupError extends Error {
  * done by the database), not revoked, scope `embed:mint`. Returns null for any invalid key.
  * Malformed input still does a hash and a lookup (of a fixed dummy hash), so timing does not
  * reveal why a key was rejected. Throws ApiKeyLookupError on a database failure (caller: 500,
- * not 401). `last_used_at` is updated at most once a minute per key; that write is best effort.
+ * not 401). `last_used_at` is updated at most once every 5 minutes per key, after the response.
  */
 export async function verifyApiKey(
   plaintext: string,
@@ -43,15 +46,18 @@ export async function verifyApiKey(
 
   const last = data.last_used_at === null ? null : new Date(data.last_used_at).getTime();
   if (last === null || now().getTime() - last >= LAST_USED_THROTTLE_MS) {
-    try {
-      await db
+    // Off the response path and best effort: usage tracking never fails or delays a mint.
+    const id = data.id;
+    scheduleAfter(async () => {
+      const { error: updateError } = await db
         .from('noesis_api_keys')
         .update({ last_used_at: now().toISOString() })
-        .eq('id', data.id)
+        .eq('id', id)
         .is('revoked_at', null);
-    } catch {
-      // Best effort: usage tracking must never fail a mint.
-    }
+      if (updateError) {
+        logEvent({ requestId: 'api-key-usage', route: 'verifyApiKey', event: 'last_used_update_failed', ...(updateError.code ? { pgCode: updateError.code } : {}) });
+      }
+    });
   }
   return { apiKeyId: data.id, workspaceId: data.workspace_id };
 }
