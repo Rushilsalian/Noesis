@@ -16,6 +16,7 @@ import {
   type UpdateDatasourceRequest,
 } from '@noesis/shared';
 import { failResult, okResult, type Result } from '../lineage/result';
+import { DATASOURCE_SCHEMA_LIMIT, DATASOURCE_TEST_LIMIT, enforceRateLimit } from './rate-limit';
 import {
   DATASOURCE_COLUMNS,
   roleAtLeast,
@@ -34,7 +35,7 @@ export interface DatasourceDeps {
   keyring: () => Keyring;
   getConnector: GetConnector;
   openTestSession: (ds: LoadedDatasource) => Promise<TestSession>;
-  assertHostAllowed: (host: string) => Promise<void>;
+  assertHostAllowed: (host: string, user?: string) => Promise<void>;
   log: (e: { requestId: string; route: string; userId?: string; event: string }) => void;
 }
 
@@ -129,7 +130,7 @@ async function checkConfig(deps: DatasourceDeps, config: DatasourceConfig): Prom
     };
   }
   try {
-    await deps.assertHostAllowed(config.host);
+    await deps.assertHostAllowed(config.host, config.user);
   } catch (e) {
     return errorToCode(e) === 'blocked_host' ? codeResult('blocked_host') : INTERNAL;
   }
@@ -338,6 +339,8 @@ export async function testDatasource(deps: DatasourceDeps, ctx: Ctx, id: string)
   const loaded = await loadForEditor(deps, ctx, id);
   if ('fail' in loaded) return loaded.fail;
   const row = loaded.row;
+  const limited = enforceRateLimit(DATASOURCE_TEST_LIMIT, ctx.userId, row.workspace_id, deps.now().getTime());
+  if (limited) return limited;
   const started = Date.now();
 
   const fail = async (code: ApiErrorCode) => {
@@ -380,6 +383,8 @@ export async function getSchema(deps: DatasourceDeps, ctx: Ctx, id: string, sche
   const loaded = await loadForEditor(deps, ctx, id);
   if ('fail' in loaded) return loaded.fail;
   const row = loaded.row;
+  const limited = enforceRateLimit(DATASOURCE_SCHEMA_LIMIT, ctx.userId, row.workspace_id, deps.now().getTime());
+  if (limited) return limited;
   if (row.status !== 'active') return codeResult('datasource_inactive');
 
   const ds = rowToLoaded(row);

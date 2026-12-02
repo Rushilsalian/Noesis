@@ -219,12 +219,12 @@ export function DatasourceForm({ slug, workspaceId }: { slug: string; workspaceI
                   onChange={(e) => set('sslMode', e.target.value as DatasourceFormValues['sslMode'])}
                   className={selectClass}
                 >
-                  <option value="require">Require TLS</option>
+                  <option value="require">Require TLS (certificates are verified in production)</option>
                   <option value="verify-full">Verify certificate and host name</option>
                 </select>
               )}
             </Field>
-            <Field label="CA certificate (PEM, optional)" error={errors.caPem}>
+            <Field label="CA certificate (PEM; paste your private CA here)" error={errors.caPem}>
               {(p) => (
                 <textarea
                   id={p.id}

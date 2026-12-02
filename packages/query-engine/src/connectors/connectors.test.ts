@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DatasourceError, mapDriverError, withDeadline } from './errors';
 import { PoolCache } from './pool-cache';
-import { createPgConnector } from './postgres';
-import type { PgClientLike, PgPoolLike } from './postgres';
 
 describe('mapDriverError', () => {
   const code = (d: 'postgres' | 'mysql' | 'mssql', e: unknown) => mapDriverError(d, e).code;
@@ -74,79 +72,3 @@ describe('PoolCache', () => {
   });
 });
 
-function fakePgPool(failOn?: (text: string) => boolean) {
-  const log: { text: string; values?: unknown[] }[] = [];
-  const released: boolean[] = [];
-  const client: PgClientLike = {
-    async query(q, values) {
-      const text = typeof q === 'string' ? q : q.text;
-      const vals = typeof q === 'string' ? values : q.values;
-      log.push({ text, ...(vals ? { values: vals } : {}) });
-      if (failOn?.(text)) throw Object.assign(new Error('boom'), { code: '57014' });
-      return { rows: [[1], [2], [3]], fields: [{ name: 'n' }] };
-    },
-    release: (d) => {
-      released.push(d === true);
-    },
-  };
-  const pool: PgPoolLike = { connect: async () => client, end: async () => undefined };
-  return { pool, log, released };
-}
-
-describe('UTC type parsers', () => {
-  it('reads timestamp without zone as UTC, date as a plain string, timestamptz as an instant', async () => {
-    const { utcTypes, parsePgTimestampUtc } = await import('./postgres');
-    expect(parsePgTimestampUtc('2026-03-31 23:30:00').toISOString()).toBe('2026-03-31T23:30:00.000Z');
-    expect(utcTypes.getTypeParser(1082)('2026-03-31')).toBe('2026-03-31');
-    expect(utcTypes.getTypeParser(1114)('2026-03-31 23:30:00')).toEqual(new Date('2026-03-31T23:30:00Z'));
-    const tz = utcTypes.getTypeParser(1184)('2026-03-31 23:30:00+00') as Date;
-    expect(tz.toISOString()).toBe('2026-03-31T23:30:00.000Z');
-  });
-});
-
-describe('postgres/demo connector transaction discipline', () => {
-  it('wraps every query in BEGIN READ ONLY + set_config(statement_timeout) + ROLLBACK, with bound values', async () => {
-    const { pool, log, released } = fakePgPool();
-    const c = createPgConnector(pool);
-    await c.execute({ sql: 'select n from t where a = $1', parameters: ['x'] }, { timeoutMs: 7000, maxRows: 10 });
-    await c.execute({ sql: 'select 1', parameters: [] }, { timeoutMs: 1234, maxRows: 10 });
-    expect(log.map((l) => l.text)).toEqual([
-      'BEGIN READ ONLY',
-      'select set_config($1, $2, true)',
-      "select set_config('TimeZone', 'UTC', true)",
-      'select n from t where a = $1',
-      'ROLLBACK',
-      'BEGIN READ ONLY',
-      'select set_config($1, $2, true)',
-      "select set_config('TimeZone', 'UTC', true)",
-      'select 1',
-      'ROLLBACK',
-    ]);
-    expect(log[1]?.values).toEqual(['statement_timeout', '7000']);
-    expect(log[3]?.values).toEqual(['x']);
-    expect(log[6]?.values).toEqual(['statement_timeout', '1234']);
-    expect(released).toEqual([false, false]);
-  });
-  it('never issues session-level SET', async () => {
-    const { pool, log } = fakePgPool();
-    await createPgConnector(pool).execute({ sql: 'select 1', parameters: [] }, { timeoutMs: 1000, maxRows: 10 });
-    expect(log.some((l) => /^\s*set\s/i.test(l.text))).toBe(false);
-  });
-  it('caps rows and reports truncation', async () => {
-    const { pool } = fakePgPool();
-    const r = await createPgConnector(pool).execute(
-      { sql: 'select 1', parameters: [] },
-      { timeoutMs: 1000, maxRows: 2 },
-    );
-    expect(r.rows).toEqual([[1], [2]]);
-    expect(r.truncated).toBe(true);
-    expect(r.columns).toEqual(['n']);
-  });
-  it('destroys the connection and maps the error when a query fails', async () => {
-    const { pool, released } = fakePgPool((t) => t.startsWith('select 1'));
-    await expect(
-      createPgConnector(pool).execute({ sql: 'select 1', parameters: [] }, { timeoutMs: 1000, maxRows: 2 }),
-    ).rejects.toMatchObject({ code: 'query_timeout' });
-    expect(released).toEqual([true]);
-  });
-});

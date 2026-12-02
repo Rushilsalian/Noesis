@@ -1,8 +1,10 @@
+import { isIP } from 'node:net';
 import pg from 'pg';
 import type { CompiledQuery, ExecuteOptions, RawResult } from '../types';
 import { DatasourceError, mapDriverError, withDeadline } from './errors';
 import type { PooledConnector, Row, TestSession, DdlProbeOutcome } from './session';
 import { assertProbeName, cleanVersion } from './session';
+import { FETCH_BATCH_ROWS, RowBudget } from './limits';
 
 export interface PgTarget {
   host: string;
@@ -28,6 +30,7 @@ export interface PgPoolLike {
 }
 
 export const DEADLINE_SLACK_MS = 2000;
+const CURSOR = 'noesis_cur';
 
 const OID_DATE = 1082;
 const OID_TIMESTAMP = 1114;
@@ -104,22 +107,34 @@ export function createPgConnector(pool: PgPoolLike): PooledConnector {
             await client.query('BEGIN READ ONLY');
             await client.query('select set_config($1, $2, true)', ['statement_timeout', String(o.timeoutMs)]);
             await client.query("select set_config('TimeZone', 'UTC', true)");
-            const r = await client.query({ text: q.sql, values: [...q.parameters], rowMode: 'array' });
+            // Rows are read through a server-side cursor in small batches, so a server that
+            // ignores LIMIT can never make us buffer more than maxRows + 1 rows / the byte budget.
+            // The cursor is declared on the already-compiled statement; values stay bound ($n).
+            await client.query(`DECLARE ${CURSOR} NO SCROLL CURSOR FOR ${q.sql}`, [...q.parameters]);
+            const budget = new RowBudget(o.maxRows);
+            let names: string[] = [];
+            for (;;) {
+              const n = Math.min(FETCH_BATCH_ROWS, o.maxRows + 1 - budget.rows.length);
+              const r = await client.query(`FETCH FORWARD ${n} FROM ${CURSOR}`);
+              if (names.length === 0) names = r.fields.map((f) => f.name);
+              let more = true;
+              for (const row of r.rows as Record<string, unknown>[]) {
+                if (!budget.push(names.map((k) => row[k]))) {
+                  more = false;
+                  break;
+                }
+              }
+              if (!more || r.rows.length < n) break;
+            }
             await client.query('ROLLBACK');
-            return r;
+            return { names, budget };
           })(),
           o.timeoutMs + DEADLINE_SLACK_MS,
           () => release(true),
           o.signal,
         );
-        const all = result.rows as unknown[][];
-        const truncated = all.length > o.maxRows;
         release(false);
-        return {
-          columns: result.fields.map((f) => f.name),
-          rows: truncated ? all.slice(0, o.maxRows) : all,
-          truncated,
-        };
+        return { columns: result.names, rows: result.budget.rows, truncated: result.budget.truncated };
       } catch (e) {
         release(true);
         throw mapDriverError('postgres', e);
@@ -188,7 +203,11 @@ export async function openPgSession(pool: PgPoolLike): Promise<TestSession> {
 }
 
 /** Demo target from `NOESIS_DEMO_DATABASE_URL` (Supavisor transaction-mode URL, role noesis_demo_reader). */
-export function demoTargetFromUrl(raw: string): PgTarget {
+export function demoTargetFromUrl(raw: string, caPem: string | undefined): PgTarget {
+  // Fail closed: the demo connection always verifies the server certificate against our CA.
+  // Env vars often carry PEM with escaped newlines; normalise them.
+  const ca = caPem?.replace(/\\n/g, '\n');
+  if (!ca || !ca.includes('BEGIN CERTIFICATE')) throw new DatasourceError('internal');
   let u: URL;
   try {
     u = new URL(raw);
@@ -202,7 +221,8 @@ export function demoTargetFromUrl(raw: string): PgTarget {
     database: decodeURIComponent(u.pathname.replace(/^\//, '')) || 'postgres',
     user: decodeURIComponent(u.username),
     password: decodeURIComponent(u.password),
-    // The Supabase pooler presents a Supabase-signed chain; this is our own infrastructure.
-    ssl: { rejectUnauthorized: false },
+    // Verified against NOESIS_DEMO_DATABASE_CA_PEM. pg negotiates SCRAM-SHA-256-PLUS (channel
+    // binding) automatically when the server offers it; pg 8.23 has no option to require it.
+    ssl: { ca, rejectUnauthorized: true, ...(isIP(u.hostname) ? {} : { servername: u.hostname }) },
   };
 }

@@ -4,6 +4,7 @@ import {
   assertHostAllowed,
   isBlockedAddress,
   isOwnSupabaseHost,
+  isOwnSupabasePooler,
   privateHostsAllowed,
   resolvePinnedHost,
 } from './guard';
@@ -30,6 +31,9 @@ describe('isBlockedAddress', () => {
     'fe80::1',
     'ff02::1',
     '::ffff:127.0.0.1',
+    '::7f00:1',
+    '::a9fe:a9fe',
+    '::a00:1',
     '::ffff:169.254.169.254',
     '::ffff:10.1.2.3',
     '64:ff9b::7f00:1',
@@ -54,6 +58,10 @@ describe('privateHostsAllowed', () => {
     expect(privateHostsAllowed({ NOESIS_ALLOW_PRIVATE_DATASOURCES: '1', VERCEL_ENV: 'preview' })).toBe(false);
     expect(privateHostsAllowed({ NOESIS_ALLOW_PRIVATE_DATASOURCES: '1', VERCEL_ENV: 'production' })).toBe(false);
     expect(privateHostsAllowed({ NOESIS_ALLOW_PRIVATE_DATASOURCES: '1', VERCEL: '1' })).toBe(false);
+  });
+  it('is never allowed in a production build', () => {
+    expect(privateHostsAllowed({ NOESIS_ALLOW_PRIVATE_DATASOURCES: '1', NODE_ENV: 'production' })).toBe(false);
+    expect(privateHostsAllowed({ NOESIS_ALLOW_PRIVATE_DATASOURCES: '1', NODE_ENV: 'development' })).toBe(true);
   });
 });
 
@@ -123,5 +131,26 @@ describe('assertHostAllowed', () => {
     };
     await expect(assertHostAllowed('nope.example.com', { env: {}, lookup: fail })).resolves.toBeUndefined();
     expect(await code(assertHostAllowed('10.0.0.1', { env: {} }))).toBe('blocked_host');
+  });
+});
+
+describe('own Supabase pooler', () => {
+  const env = { NEXT_PUBLIC_SUPABASE_URL: 'https://abcd1234.supabase.co' };
+  it('matches the pooler host only with our project ref in the username', () => {
+    expect(isOwnSupabasePooler('aws-0-ap-southeast-2.pooler.supabase.com', 'postgres.abcd1234', env)).toBe(true);
+    expect(isOwnSupabasePooler('aws-0-ap-southeast-2.pooler.supabase.com', 'postgres.ABCD1234', env)).toBe(true);
+    expect(isOwnSupabasePooler('aws-0-ap-southeast-2.pooler.supabase.com', 'postgres.zzzz9999', env)).toBe(false);
+    expect(isOwnSupabasePooler('aws-0-ap-southeast-2.pooler.supabase.com', 'postgres', env)).toBe(false);
+    expect(isOwnSupabasePooler('db.example.com', 'postgres.abcd1234', env)).toBe(false);
+    expect(isOwnSupabasePooler('x.pooler.supabase.com', 'postgres.abcd1234', {})).toBe(false);
+  });
+  it('is rejected by resolvePinnedHost', async () => {
+    const lookup = async () => [{ address: '8.8.8.8', family: 4 as const }];
+    expect(
+      await code(resolvePinnedHost('aws-0-x.pooler.supabase.com', { env, lookup, user: 'postgres.abcd1234' })),
+    ).toBe('blocked_host');
+    expect(
+      (await resolvePinnedHost('aws-0-x.pooler.supabase.com', { env, lookup, user: 'postgres.other' })).address,
+    ).toBe('8.8.8.8');
   });
 });

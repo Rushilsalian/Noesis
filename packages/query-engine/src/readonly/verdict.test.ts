@@ -73,6 +73,73 @@ describe('mssql verdict', () => {
   });
 });
 
+describe('mssql allow-list', () => {
+  const base = {
+    sysadmin: 0,
+    dbOwner: 0,
+    dbDatawriter: 0,
+    dbDdladmin: 0,
+    writableObject: 0,
+    probe: { kind: 'denied', code: '262' } as DdlProbeOutcome,
+  };
+  it('accepts the documented read-only set (including VIEW DATABASE STATE and SHOWPLAN)', () => {
+    expect(
+      mssqlFindings({
+        ...base,
+        permissions: ['CONNECT', 'SELECT', 'VIEW DEFINITION', 'SHOWPLAN', 'VIEW DATABASE STATE', 'VIEW DATABASE PERFORMANCE STATE', 'VIEW SECURITY DEFINITION', 'VIEW PERFORMANCE DEFINITION', 'VIEW DATABASE SECURITY STATE', 'VIEW ANY COLUMN MASTER KEY DEFINITION', 'VIEW ANY COLUMN ENCRYPTION KEY DEFINITION'],
+        serverPermissions: ['CONNECT SQL', 'VIEW ANY DATABASE'],
+      }),
+    ).toEqual([]);
+  });
+  it('flags db_securityadmin-style, EXECUTE, IMPERSONATE and unknown permissions', () => {
+    for (const p of ['ALTER ANY ROLE', 'ALTER ANY USER', 'CREATE SCHEMA', 'EXECUTE', 'IMPERSONATE', 'REFERENCES', 'TAKE OWNERSHIP', 'SOMETHING NEW']) {
+      expect(codes(mssqlFindings({ ...base, permissions: ['CONNECT', 'SELECT', p] }))).toEqual(['write_permission']);
+    }
+  });
+  it('flags server permissions outside CONNECT SQL / VIEW ANY DATABASE', () => {
+    for (const p of ['ALTER ANY LOGIN', 'VIEW SERVER STATE', 'CONTROL SERVER', 'IMPERSONATE ANY LOGIN']) {
+      expect(codes(mssqlFindings({ ...base, permissions: ['CONNECT'], serverPermissions: ['CONNECT SQL', p] }))).toEqual([
+        'server_permission',
+      ]);
+    }
+  });
+});
+
+describe('mysql allow-list', () => {
+  const grant = (privs: string) => `GRANT ${privs} ON *.* TO \`u\`@\`%\``;
+  it('accepts USAGE, SELECT, SHOW VIEW, SHOW DATABASES only', () => {
+    expect(
+      mysqlFindings({ grants: [grant('USAGE, SHOW DATABASES'), grant('SELECT, SHOW VIEW')], applicableRoles: 0 }),
+    ).toEqual([]);
+  });
+  it('flags EVENT, EXECUTE, PROXY, REFERENCES, LOCK TABLES, PROCESS and dynamic privileges', () => {
+    for (const p of ['EVENT', 'EXECUTE', 'PROXY', 'REFERENCES', 'LOCK TABLES', 'PROCESS', 'SET_USER_ID,SYSTEM_VARIABLES_ADMIN']) {
+      expect(codes(mysqlFindings({ grants: [grant(`SELECT, ${p}`)], applicableRoles: 0 }))).toEqual(['grant_write']);
+    }
+    expect(
+      codes(
+        mysqlFindings({
+          grants: ['GRANT SELECT, EVENT, EXECUTE ON `app`.* TO `ro`@`%`', 'GRANT PROXY ON ``@`` TO `ro`@`%`'],
+          applicableRoles: 0,
+        }),
+      ),
+    ).toEqual(['grant_write']);
+  });
+});
+
+describe('postgres membership', () => {
+  it('flags membership of non-pg roles', () => {
+    const clean = {
+      role: { rolsuper: false, rolcreaterole: false, rolbypassrls: false },
+      writableRelation: false,
+      schemaCreate: false,
+      probe: denied,
+    };
+    expect(codes(postgresFindings({ ...clean, roleMembership: true }))).toEqual(['role_membership']);
+    expect(postgresFindings({ ...clean, roleMembership: false })).toEqual([]);
+  });
+});
+
 describe('mysql verdict', () => {
   it('parses grants', () => {
     expect(parseMysqlGrant('GRANT SELECT, INSERT ON `db`.* TO `u`@`%`')).toEqual({
@@ -184,6 +251,7 @@ describe('checkReadOnly', () => {
       'mssql',
       (sql) => {
         if (sql.includes('IS_SRVROLEMEMBER')) return [{ sysadmin: 0, db_owner: 0, db_datawriter: 0, db_ddladmin: 0 }];
+        if (sql.includes("'SERVER'")) return [{ permission_name: 'CONNECT SQL' }, { permission_name: 'VIEW ANY DATABASE' }];
         if (sql.includes('fn_my_permissions')) return [{ permission_name: 'SELECT' }, { permission_name: 'CONNECT' }];
         return [{ writable: 0 }];
       },

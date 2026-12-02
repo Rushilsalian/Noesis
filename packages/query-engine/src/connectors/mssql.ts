@@ -1,7 +1,8 @@
-import { isIP } from 'node:net';
+import net, { isIP } from 'node:net';
 import sql from 'mssql';
 import type { CompiledQuery, ExecuteOptions, RawResult } from '../types';
-import { mapDriverError, withDeadline } from './errors';
+import { DatasourceError, mapDriverError, withDeadline } from './errors';
+import { RowBudget } from './limits';
 import type { DdlProbeOutcome, PooledConnector, Row, TestSession } from './session';
 import { assertProbeName, cleanVersion } from './session';
 import { DEADLINE_SLACK_MS } from './postgres';
@@ -16,6 +17,37 @@ export interface MssqlTarget {
   user: string;
   password: string;
   trustServerCertificate: boolean;
+  /**
+   * Re-runs the SSRF guard for a connection hop and returns the IP to connect to. Defaults to the
+   * pinned `host`; production wires `resolvePinnedHost(serverName)`.
+   */
+  revalidate?: () => Promise<string>;
+}
+
+/**
+ * tedious follows server routing redirects (and reconnects) with its own DNS lookup, which would
+ * bypass the SSRF guard. This connector is used for EVERY hop: it refuses any host other than
+ * the pinned one, re-validates, and connects with net.connect to the validated IP.
+ */
+export function createPinnedConnector(t: MssqlTarget) {
+  return async (opts: { host: string; port: number }, _lookup?: unknown, signal?: AbortSignal): Promise<net.Socket> => {
+    if (opts.host !== t.host) throw new DatasourceError('blocked_host');
+    const address = t.revalidate ? await t.revalidate() : t.host;
+    return new Promise<net.Socket>((resolve, reject) => {
+      const socket = net.connect({ host: address, port: opts.port });
+      const onAbort = () => socket.destroy(new Error('aborted'));
+      signal?.addEventListener('abort', onAbort, { once: true });
+      socket.once('connect', () => {
+        signal?.removeEventListener('abort', onAbort);
+        socket.removeAllListeners('error');
+        resolve(socket);
+      });
+      socket.once('error', (e) => {
+        signal?.removeEventListener('abort', onAbort);
+        reject(e);
+      });
+    });
+  };
 }
 
 function buildPool(t: MssqlTarget): sql.ConnectionPool {
@@ -32,6 +64,7 @@ function buildPool(t: MssqlTarget): sql.ConnectionPool {
     options: {
       encrypt: true,
       useUTC: true,
+      connector: createPinnedConnector(t) as unknown as () => Promise<net.Socket>,
       trustServerCertificate: t.trustServerCertificate,
       ...(isIP(t.serverName) ? {} : { serverName: t.serverName }),
     },
@@ -40,19 +73,51 @@ function buildPool(t: MssqlTarget): sql.ConnectionPool {
   return pool;
 }
 
+/** In arrayRowMode (mssql v12) column metadata is an array of { index, name }; older shapes are keyed by name. */
+export function columnNames(meta: unknown): string[] {
+  if (Array.isArray(meta)) {
+    return [...(meta as { index: number; name: string }[])].sort((a, b) => a.index - b.index).map((c) => c.name);
+  }
+  if (meta && typeof meta === 'object') {
+    return Object.entries(meta as Record<string, { index: number }>)
+      .sort((a, b) => a[1].index - b[1].index)
+      .map(([name]) => name);
+  }
+  return [];
+}
+
 function toColumnsAndRows(recordset: unknown): { columns: string[]; rows: unknown[][] } {
   if (!recordset || typeof recordset !== 'object') return { columns: [], rows: [] };
-  // In arrayRowMode (mssql v12) `columns` is an array of { index, name }; older shapes are keyed by name.
-  const rs = recordset as unknown as {
-    columns?: { index: number; name: string }[] | Record<string, { index: number }>;
-  } & unknown[][];
-  const meta = rs.columns ?? [];
-  const columns = Array.isArray(meta)
-    ? [...meta].sort((a, b) => a.index - b.index).map((c) => c.name)
-    : Object.entries(meta)
-        .sort((a, b) => a[1].index - b[1].index)
-        .map(([name]) => name);
-  return { columns, rows: Array.from(rs as unknown as unknown[][]) };
+  const rs = recordset as unknown as { columns?: unknown } & unknown[][];
+  return { columns: columnNames(rs.columns), rows: Array.from(rs as unknown as unknown[][]) };
+}
+
+/**
+ * Streams a request and cancels it as soon as maxRows + 1 rows or the byte budget is reached,
+ * so a server that ignores TOP/LIMIT cannot make us buffer unbounded data.
+ */
+export function streamRequest(req: sql.Request, text: string, maxRows: number): Promise<RawResult> {
+  req.arrayRowMode = true;
+  req.stream = true;
+  const budget = new RowBudget(maxRows);
+  let columns: string[] = [];
+  let stopped = false;
+  return new Promise<RawResult>((resolve, reject) => {
+    const finish = () => resolve({ columns, rows: budget.rows, truncated: budget.truncated });
+    req.on('recordset', (cols: unknown) => {
+      if (columns.length === 0) columns = columnNames(cols);
+    });
+    req.on('row', (row: unknown[]) => {
+      if (stopped) return;
+      if (!budget.push(row)) {
+        stopped = true;
+        req.cancel();
+      }
+    });
+    req.on('error', (e: unknown) => (stopped ? finish() : reject(e)));
+    req.on('done', finish);
+    req.query(text);
+  });
 }
 
 export function createMssqlConnector(t: MssqlTarget): PooledConnector {
@@ -70,13 +135,14 @@ export function createMssqlConnector(t: MssqlTarget): PooledConnector {
     async execute(q: CompiledQuery, o: ExecuteOptions): Promise<RawResult> {
       const p = await ensure();
       const req = p.request();
-      req.arrayRowMode = true;
       q.parameters.forEach((v, i) => req.input(String(i + 1), v));
       try {
-        const res = await withDeadline(req.query(q.sql), o.timeoutMs + DEADLINE_SLACK_MS, () => req.cancel(), o.signal);
-        const { columns, rows } = toColumnsAndRows(res.recordset);
-        const truncated = rows.length > o.maxRows;
-        return { columns, rows: truncated ? rows.slice(0, o.maxRows) : rows, truncated };
+        return await withDeadline(
+          streamRequest(req, q.sql, o.maxRows),
+          o.timeoutMs + DEADLINE_SLACK_MS,
+          () => req.cancel(),
+          o.signal,
+        );
       } catch (e) {
         throw mapDriverError('mssql', e);
       }

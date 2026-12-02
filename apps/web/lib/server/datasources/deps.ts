@@ -16,7 +16,7 @@ export function createDatasourceDeps(): DatasourceDeps {
     keyring: () => loadKeyring(process.env),
     getConnector,
     openTestSession: (ds) => openTestSession(ds),
-    assertHostAllowed: (host) => assertHostAllowed(host),
+    assertHostAllowed: (host, user) => assertHostAllowed(host, user ? { user } : {}),
     log: logEvent,
   };
 }
