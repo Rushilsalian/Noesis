@@ -1,0 +1,106 @@
+# Release for noesis-lineage (tools/lineage-cli) via PyPI trusted publishing (OIDC, no tokens).
+# The file name is registered as the trusted publisher workflow on TestPyPI and PyPI: do not rename.
+#
+# Release: bump __version__ in tools/lineage-cli/src/noesis_lineage/__init__.py, then
+#   git tag lineage-v<version> && git push origin lineage-v<version>
+name: lineage-release
+
+on:
+  push:
+    tags: ['lineage-v*']
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
+    defaults:
+      run:
+        working-directory: tools/lineage-cli
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Check tag against the package version
+        id: check
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/noesis_lineage/__init__.py)"
+          tag_version="${TAG#lineage-v}"
+          if [ -z "$version" ] || [ "$version" != "$tag_version" ]; then
+            echo "Tag version '$tag_version' does not match package version '$version'" >&2
+            exit 1
+          fi
+          # Final releases look like 1.2.3; anything with rc/a/b/dev is a pre-release.
+          if printf '%s' "$version" | grep -Eq '^[0-9]+(\.[0-9]+)*$'; then
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Test
+        run: uv run --frozen pytest -q
+      - name: Build
+        run: uv build
+      - name: Check the built version
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: ls dist | grep -F "noesis_lineage-${VERSION}"
+      - name: Check the wheel contents
+        run: |
+          python3 - <<'PY'
+          import glob, hashlib, zipfile
+          wheel = glob.glob("dist/*.whl")
+          assert len(wheel) == 1, wheel
+          with zipfile.ZipFile(wheel[0]) as z:
+              names = set(z.namelist())
+              assert any(n.startswith("noesis_lineage/schema/") and n.endswith(".json") for n in names), "schema json missing"
+              for need in ("noesis_lineage/viewer/viewer.html", "noesis_lineage/viewer/viewer.sha256"):
+                  assert need in names, need + " missing"
+              want = z.read("noesis_lineage/viewer/viewer.sha256").decode().split()[0]
+              got = hashlib.sha256(z.read("noesis_lineage/viewer/viewer.html")).hexdigest()
+              assert got == want, "viewer.html does not match viewer.sha256"
+          print("wheel contents ok")
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: tools/lineage-cli/dist/
+          if-no-files-found: error
+
+  publish-testpypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  publish-pypi:
+    # Final releases only (no rc/a/b/dev). Needs a pending publisher on pypi.org first.
+    if: needs.build.outputs.prerelease == 'false'
+    needs: [build, publish-testpypi]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

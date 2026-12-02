@@ -1,0 +1,2848 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "toolVersion": "0.1.0rc1",
+    "scannedAt": "2026-12-01T12:00:00+00:00",
+    "serverVersionHash": "c9dfbf5ecb2479f2f44fa256cc43a827c9be5b6ff2ea669cc32a16abcb943eee",
+    "databaseHash": "1ef87d029ef1ea2b91d17de1f39fdf88906bf1c50cd525fcc4e1e474e80ddae8",
+    "objectCounts": {
+      "tables": 19,
+      "views": 4,
+      "procedures": 19,
+      "functions": 2
+    },
+    "parseSummary": {
+      "ok": 22,
+      "partial": 2,
+      "failed": 1
+    }
+  },
+  "nodes": [
+    {
+      "id": "[dbo].[errorlog]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "ErrorLog",
+      "columns": [
+        {
+          "name": "ErrorLogID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "ErrorTime",
+          "dataType": "datetime",
+          "nullable": false
+        },
+        {
+          "name": "UserName",
+          "dataType": "nvarchar(128)",
+          "nullable": false
+        },
+        {
+          "name": "ErrorNumber",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "ErrorSeverity",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "ErrorState",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "ErrorProcedure",
+          "dataType": "nvarchar(126)",
+          "nullable": true
+        },
+        {
+          "name": "ErrorLine",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "ErrorMessage",
+          "dataType": "nvarchar(4000)",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[dbo].[usplogerror]",
+      "type": "procedure",
+      "schema": "dbo",
+      "name": "uspLogError",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[dbo].[uspprinterror]",
+      "type": "procedure",
+      "schema": "dbo",
+      "name": "uspPrintError",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[humanresources].[department]",
+      "type": "table",
+      "schema": "HumanResources",
+      "name": "Department",
+      "columns": [
+        {
+          "name": "DepartmentID",
+          "dataType": "smallint",
+          "nullable": false
+        },
+        {
+          "name": "Name",
+          "dataType": "nvarchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "GroupName",
+          "dataType": "nvarchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "ModifiedDate",
+          "dataType": "datetime",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[humanresources].[employee]",
+      "type": "table",
+      "schema": "HumanResources",
+      "name": "Employee",
+      "columns": [
+        {
+          "name": "BusinessEntityID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "NationalIDNumber",
+          "dataType": "nvarchar(15)",
+          "nullable": false
+        },
+        {
+          "name": "LoginID",
+          "dataType": "nvarchar(256)",
+          "nullable": false
+        },
+        {
+          "name": "OrganizationNode",
+          "dataType": "hierarchyid",
+          "nullable": true
+        },
+        {
+          "name": "OrganizationLevel",
+          "dataType": "smallint",
+          "nullable": true
+        },
+        {
+          "name": "JobTitle",
+          "dataType": "nvarchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "BirthDate",
+          "dataType": "date",
+          "nullable": false
+        },
+        {
+          "name": "MaritalStatus",
+          "dataType": "nchar(1)",
+          "nullable": false
+        },
+        {
+          "name": "Gender",
+          "dataType": "nchar(1)",
+          "nullable": false
+        },
+        {
+          "name": "HireDate",
+          "dataType": "date",
+          "nullable": false
+        },
+        {
+          "name": "SalariedFlag",
+          "dataType": "bit",
+          "nullable": false
+        },
+        {
+          "name": "VacationHours",
+          "dataType": "smallint",
+          "nullable": false
+        },
+        {
+          "name": "SickLeaveHours",
+          "dataType": "smallint",
+          "nullable": false
+        },
+        {
+          "name": "CurrentFlag",
+          "dataType": "bit",
+          "nullable": false
+        },
+        {
+          "name": "rowguid",
+          "dataType": "uniqueidentifier",
+          "nullable": false
+        },
+        {
+          "name": "ModifiedDate",
+          "dataType": "datetime",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[humanresources].[employeedepartmenthistory]",
+      "type": "table",
+      "schema": "HumanResources",
+      "name": "EmployeeDepartmentHistory",
+      "columns": [
+        {
+          "name": "BusinessEntityID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "DepartmentID",
+          "dataType": "smallint",
+          "nullable": false
+        },
+        {
+          "name": "ShiftID",
+          "dataType": "tinyint",
+          "nullable": false
+        },
+        {
+          "name": "StartDate",
+          "dataType": "date",
+          "nullable": false
+        },
+        {
+          "name": "EndDate",
+          "dataType": "date",
+          "nullable": true
+        },
+        {
+          "name": "ModifiedDate",
+          "dataType": "datetime",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[legacy].[fn_ord_net]",
+      "type": "function",
+      "schema": "legacy",
+      "name": "fn_ord_net",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[fn_sp_ord_tvf]",
+      "type": "function",
+      "schema": "legacy",
+      "name": "fn_sp_ord_tvf",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[sp_x_nightly_batch]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "sp_x_nightly_batch",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[sp_x_ord_upd]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "sp_x_ord_upd",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[stg_ord_x]",
+      "type": "table",
+      "schema": "legacy",
+      "name": "stg_ord_x",
+      "columns": [
+        {
+          "name": "OrdID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "CustID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "OrdDt",
+          "dataType": "datetime",
+          "nullable": false
+        },
+        {
+          "name": "StatCd",
+          "dataType": "tinyint",
+          "nullable": false
+        },
+        {
+          "name": "Amt",
+          "dataType": "money",
+          "nullable": true
+        },
+        {
+          "name": "LoadDt",
+          "dataType": "datetime",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[legacy].[tbl_audit_log]",
+      "type": "table",
+      "schema": "legacy",
+      "name": "tbl_audit_log",
+      "columns": [
+        {
+          "name": "LogID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "ProcNm",
+          "dataType": "nvarchar(128)",
+          "nullable": false
+        },
+        {
+          "name": "Msg",
+          "dataType": "nvarchar(400)",
+          "nullable": true
+        },
+        {
+          "name": "LogDt",
+          "dataType": "datetime",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[legacy].[tbl_cust_agg]",
+      "type": "table",
+      "schema": "legacy",
+      "name": "tbl_cust_agg",
+      "columns": [
+        {
+          "name": "CustID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "OrdCnt",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "TotAmt",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "LastOrdDt",
+          "dataType": "datetime",
+          "nullable": true
+        },
+        {
+          "name": "Tier",
+          "dataType": "char(1)",
+          "nullable": false
+        },
+        {
+          "name": "UpdDt",
+          "dataType": "datetime",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[legacy].[tbl_prod_snap]",
+      "type": "table",
+      "schema": "legacy",
+      "name": "tbl_prod_snap",
+      "columns": [
+        {
+          "name": "ProdID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "ProdNm",
+          "dataType": "nvarchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "ListPr",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "SnapDt",
+          "dataType": "datetime",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[legacy].[tmp_ord_dump]",
+      "type": "table",
+      "schema": "legacy",
+      "name": "tmp_ord_dump"
+    },
+    {
+      "id": "[legacy].[usp_cur_emp_vac]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "usp_cur_emp_vac",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[usp_cust_agg_all]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "usp_cust_agg_all",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[usp_del_stale_stg]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "usp_del_stale_stg",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[usp_dyn_ord_srch]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "usp_dyn_ord_srch",
+      "parseStatus": "partial",
+      "parseIssues": [
+        {
+          "code": "dynamic_sql",
+          "message": "sp_executesql runs SQL built at run time; the objects it touches are unknown",
+          "line": 24
+        }
+      ]
+    },
+    {
+      "id": "[legacy].[usp_dyn_rpt_by_tbl]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "usp_dyn_rpt_by_tbl",
+      "parseStatus": "partial",
+      "parseIssues": [
+        {
+          "code": "dynamic_sql",
+          "message": "EXEC(...) builds SQL at run time; the objects it touches are unknown",
+          "line": 21
+        }
+      ]
+    },
+    {
+      "id": "[legacy].[usp_enc_stub]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "usp_enc_stub",
+      "parseStatus": "failed",
+      "parseIssues": [
+        {
+          "code": "encrypted",
+          "message": "Module is WITH ENCRYPTION; its definition is not readable, so nothing was parsed"
+        },
+        {
+          "code": "dependency_fallback",
+          "message": "2 object(s) from sys.sql_expression_dependencies were added as 'references' edges because parsing did not cover them"
+        }
+      ]
+    },
+    {
+      "id": "[legacy].[usp_ld_stg_ord]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "usp_ld_stg_ord",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[usp_mrg_cust_agg]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "usp_mrg_cust_agg",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[usp_mrg_multi]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "usp_mrg_multi",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[usp_rd_linked]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "usp_rd_linked",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[usp_rptcustrev_v2_final]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "usp_RptCustRev_v2_FINAL",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[usp_sel_into_snap]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "usp_sel_into_snap",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[usp_sp_comm_calc]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "usp_sp_comm_calc",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[usp_tmp_tbl_rpt]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "usp_tmp_tbl_rpt",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[usp_tvar_emp]",
+      "type": "procedure",
+      "schema": "legacy",
+      "name": "usp_tvar_emp",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[vw_cst_ttl]",
+      "type": "view",
+      "schema": "legacy",
+      "name": "vw_cst_ttl",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[vw_cst_ttl_hi]",
+      "type": "view",
+      "schema": "legacy",
+      "name": "vw_cst_ttl_hi",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[vw_ord_union_x]",
+      "type": "view",
+      "schema": "legacy",
+      "name": "vw_ord_union_x",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[legacy].[vw_prod_cat_x]",
+      "type": "view",
+      "schema": "legacy",
+      "name": "vw_prod_cat_x",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[person].[person]",
+      "type": "table",
+      "schema": "Person",
+      "name": "Person",
+      "columns": [
+        {
+          "name": "BusinessEntityID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "PersonType",
+          "dataType": "nchar(2)",
+          "nullable": false
+        },
+        {
+          "name": "NameStyle",
+          "dataType": "bit",
+          "nullable": false
+        },
+        {
+          "name": "Title",
+          "dataType": "nvarchar(8)",
+          "nullable": true
+        },
+        {
+          "name": "FirstName",
+          "dataType": "nvarchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "MiddleName",
+          "dataType": "nvarchar(50)",
+          "nullable": true
+        },
+        {
+          "name": "LastName",
+          "dataType": "nvarchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "Suffix",
+          "dataType": "nvarchar(10)",
+          "nullable": true
+        },
+        {
+          "name": "EmailPromotion",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "AdditionalContactInfo",
+          "dataType": "xml",
+          "nullable": true
+        },
+        {
+          "name": "Demographics",
+          "dataType": "xml",
+          "nullable": true
+        },
+        {
+          "name": "rowguid",
+          "dataType": "uniqueidentifier",
+          "nullable": false
+        },
+        {
+          "name": "ModifiedDate",
+          "dataType": "datetime",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[production].[product]",
+      "type": "table",
+      "schema": "Production",
+      "name": "Product",
+      "columns": [
+        {
+          "name": "ProductID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "Name",
+          "dataType": "nvarchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "ProductNumber",
+          "dataType": "nvarchar(25)",
+          "nullable": false
+        },
+        {
+          "name": "MakeFlag",
+          "dataType": "bit",
+          "nullable": false
+        },
+        {
+          "name": "FinishedGoodsFlag",
+          "dataType": "bit",
+          "nullable": false
+        },
+        {
+          "name": "Color",
+          "dataType": "nvarchar(15)",
+          "nullable": true
+        },
+        {
+          "name": "SafetyStockLevel",
+          "dataType": "smallint",
+          "nullable": false
+        },
+        {
+          "name": "ReorderPoint",
+          "dataType": "smallint",
+          "nullable": false
+        },
+        {
+          "name": "StandardCost",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "ListPrice",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "Size",
+          "dataType": "nvarchar(5)",
+          "nullable": true
+        },
+        {
+          "name": "SizeUnitMeasureCode",
+          "dataType": "nchar(3)",
+          "nullable": true
+        },
+        {
+          "name": "WeightUnitMeasureCode",
+          "dataType": "nchar(3)",
+          "nullable": true
+        },
+        {
+          "name": "Weight",
+          "dataType": "decimal(8,2)",
+          "nullable": true
+        },
+        {
+          "name": "DaysToManufacture",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "ProductLine",
+          "dataType": "nchar(2)",
+          "nullable": true
+        },
+        {
+          "name": "Class",
+          "dataType": "nchar(2)",
+          "nullable": true
+        },
+        {
+          "name": "Style",
+          "dataType": "nchar(2)",
+          "nullable": true
+        },
+        {
+          "name": "ProductSubcategoryID",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "ProductModelID",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "SellStartDate",
+          "dataType": "datetime",
+          "nullable": false
+        },
+        {
+          "name": "SellEndDate",
+          "dataType": "datetime",
+          "nullable": true
+        },
+        {
+          "name": "DiscontinuedDate",
+          "dataType": "datetime",
+          "nullable": true
+        },
+        {
+          "name": "rowguid",
+          "dataType": "uniqueidentifier",
+          "nullable": false
+        },
+        {
+          "name": "ModifiedDate",
+          "dataType": "datetime",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[production].[productcategory]",
+      "type": "table",
+      "schema": "Production",
+      "name": "ProductCategory",
+      "columns": [
+        {
+          "name": "ProductCategoryID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "Name",
+          "dataType": "nvarchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "rowguid",
+          "dataType": "uniqueidentifier",
+          "nullable": false
+        },
+        {
+          "name": "ModifiedDate",
+          "dataType": "datetime",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[production].[productsubcategory]",
+      "type": "table",
+      "schema": "Production",
+      "name": "ProductSubcategory",
+      "columns": [
+        {
+          "name": "ProductSubcategoryID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "ProductCategoryID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "Name",
+          "dataType": "nvarchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "rowguid",
+          "dataType": "uniqueidentifier",
+          "nullable": false
+        },
+        {
+          "name": "ModifiedDate",
+          "dataType": "datetime",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[purchasing].[purchaseorderheader]",
+      "type": "table",
+      "schema": "Purchasing",
+      "name": "PurchaseOrderHeader",
+      "columns": [
+        {
+          "name": "PurchaseOrderID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "RevisionNumber",
+          "dataType": "tinyint",
+          "nullable": false
+        },
+        {
+          "name": "Status",
+          "dataType": "tinyint",
+          "nullable": false
+        },
+        {
+          "name": "EmployeeID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "VendorID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "ShipMethodID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "OrderDate",
+          "dataType": "datetime",
+          "nullable": false
+        },
+        {
+          "name": "ShipDate",
+          "dataType": "datetime",
+          "nullable": true
+        },
+        {
+          "name": "SubTotal",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "TaxAmt",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "Freight",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "TotalDue",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "ModifiedDate",
+          "dataType": "datetime",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[sales].[customer]",
+      "type": "table",
+      "schema": "Sales",
+      "name": "Customer",
+      "columns": [
+        {
+          "name": "CustomerID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "PersonID",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "StoreID",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "TerritoryID",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "AccountNumber",
+          "dataType": "varchar(10)",
+          "nullable": false
+        },
+        {
+          "name": "rowguid",
+          "dataType": "uniqueidentifier",
+          "nullable": false
+        },
+        {
+          "name": "ModifiedDate",
+          "dataType": "datetime",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[sales].[salesorderdetail]",
+      "type": "table",
+      "schema": "Sales",
+      "name": "SalesOrderDetail",
+      "columns": [
+        {
+          "name": "SalesOrderID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "SalesOrderDetailID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "CarrierTrackingNumber",
+          "dataType": "nvarchar(25)",
+          "nullable": true
+        },
+        {
+          "name": "OrderQty",
+          "dataType": "smallint",
+          "nullable": false
+        },
+        {
+          "name": "ProductID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "SpecialOfferID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "UnitPrice",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "UnitPriceDiscount",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "LineTotal",
+          "dataType": "numeric(38,6)",
+          "nullable": false
+        },
+        {
+          "name": "rowguid",
+          "dataType": "uniqueidentifier",
+          "nullable": false
+        },
+        {
+          "name": "ModifiedDate",
+          "dataType": "datetime",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[sales].[salesorderheader]",
+      "type": "table",
+      "schema": "Sales",
+      "name": "SalesOrderHeader",
+      "columns": [
+        {
+          "name": "SalesOrderID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "RevisionNumber",
+          "dataType": "tinyint",
+          "nullable": false
+        },
+        {
+          "name": "OrderDate",
+          "dataType": "datetime",
+          "nullable": false
+        },
+        {
+          "name": "DueDate",
+          "dataType": "datetime",
+          "nullable": false
+        },
+        {
+          "name": "ShipDate",
+          "dataType": "datetime",
+          "nullable": true
+        },
+        {
+          "name": "Status",
+          "dataType": "tinyint",
+          "nullable": false
+        },
+        {
+          "name": "OnlineOrderFlag",
+          "dataType": "bit",
+          "nullable": false
+        },
+        {
+          "name": "SalesOrderNumber",
+          "dataType": "nvarchar(25)",
+          "nullable": false
+        },
+        {
+          "name": "PurchaseOrderNumber",
+          "dataType": "nvarchar(25)",
+          "nullable": true
+        },
+        {
+          "name": "AccountNumber",
+          "dataType": "nvarchar(15)",
+          "nullable": true
+        },
+        {
+          "name": "CustomerID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "SalesPersonID",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "TerritoryID",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "BillToAddressID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "ShipToAddressID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "ShipMethodID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "CreditCardID",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "CreditCardApprovalCode",
+          "dataType": "varchar(15)",
+          "nullable": true
+        },
+        {
+          "name": "CurrencyRateID",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "SubTotal",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "TaxAmt",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "Freight",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "TotalDue",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "Comment",
+          "dataType": "nvarchar(128)",
+          "nullable": true
+        },
+        {
+          "name": "rowguid",
+          "dataType": "uniqueidentifier",
+          "nullable": false
+        },
+        {
+          "name": "ModifiedDate",
+          "dataType": "datetime",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[sales].[salesperson]",
+      "type": "table",
+      "schema": "Sales",
+      "name": "SalesPerson",
+      "columns": [
+        {
+          "name": "BusinessEntityID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "TerritoryID",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "SalesQuota",
+          "dataType": "money",
+          "nullable": true
+        },
+        {
+          "name": "Bonus",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "CommissionPct",
+          "dataType": "smallmoney",
+          "nullable": false
+        },
+        {
+          "name": "SalesYTD",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "SalesLastYear",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "rowguid",
+          "dataType": "uniqueidentifier",
+          "nullable": false
+        },
+        {
+          "name": "ModifiedDate",
+          "dataType": "datetime",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[sales].[salesterritory]",
+      "type": "table",
+      "schema": "Sales",
+      "name": "SalesTerritory",
+      "columns": [
+        {
+          "name": "TerritoryID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "Name",
+          "dataType": "nvarchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "CountryRegionCode",
+          "dataType": "nvarchar(3)",
+          "nullable": false
+        },
+        {
+          "name": "Group",
+          "dataType": "nvarchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "SalesYTD",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "SalesLastYear",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "CostYTD",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "CostLastYear",
+          "dataType": "money",
+          "nullable": false
+        },
+        {
+          "name": "rowguid",
+          "dataType": "uniqueidentifier",
+          "nullable": false
+        },
+        {
+          "name": "ModifiedDate",
+          "dataType": "datetime",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[srv].[(default)].[dbo].[t]",
+      "type": "external",
+      "schema": "dbo",
+      "name": "t"
+    }
+  ],
+  "edges": [
+    {
+      "id": "calls:[dbo].[usplogerror]->[dbo].[uspprinterror]",
+      "from": "[dbo].[usplogerror]",
+      "to": "[dbo].[uspprinterror]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "calls:[legacy].[sp_x_nightly_batch]->[dbo].[usplogerror]",
+      "from": "[legacy].[sp_x_nightly_batch]",
+      "to": "[dbo].[usplogerror]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "calls:[legacy].[sp_x_nightly_batch]->[legacy].[usp_cust_agg_all]",
+      "from": "[legacy].[sp_x_nightly_batch]",
+      "to": "[legacy].[usp_cust_agg_all]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "calls:[legacy].[sp_x_nightly_batch]->[legacy].[usp_del_stale_stg]",
+      "from": "[legacy].[sp_x_nightly_batch]",
+      "to": "[legacy].[usp_del_stale_stg]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "calls:[legacy].[sp_x_nightly_batch]->[legacy].[usp_sel_into_snap]",
+      "from": "[legacy].[sp_x_nightly_batch]",
+      "to": "[legacy].[usp_sel_into_snap]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "calls:[legacy].[usp_cust_agg_all]->[legacy].[sp_x_ord_upd]",
+      "from": "[legacy].[usp_cust_agg_all]",
+      "to": "[legacy].[sp_x_ord_upd]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "calls:[legacy].[usp_cust_agg_all]->[legacy].[usp_ld_stg_ord]",
+      "from": "[legacy].[usp_cust_agg_all]",
+      "to": "[legacy].[usp_ld_stg_ord]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "calls:[legacy].[usp_cust_agg_all]->[legacy].[usp_mrg_cust_agg]",
+      "from": "[legacy].[usp_cust_agg_all]",
+      "to": "[legacy].[usp_mrg_cust_agg]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "calls:[legacy].[usp_sp_comm_calc]->[legacy].[fn_ord_net]",
+      "from": "[legacy].[usp_sp_comm_calc]",
+      "to": "[legacy].[fn_ord_net]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "calls:[legacy].[usp_sp_comm_calc]->[legacy].[fn_sp_ord_tvf]",
+      "from": "[legacy].[usp_sp_comm_calc]",
+      "to": "[legacy].[fn_sp_ord_tvf]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "fk:[humanresources].[employee]->[person].[person]",
+      "from": "[humanresources].[employee]",
+      "to": "[person].[person]",
+      "kind": "fk",
+      "columns": [
+        "BusinessEntityID"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[humanresources].[employeedepartmenthistory]->[humanresources].[department]",
+      "from": "[humanresources].[employeedepartmenthistory]",
+      "to": "[humanresources].[department]",
+      "kind": "fk",
+      "columns": [
+        "DepartmentID"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[humanresources].[employeedepartmenthistory]->[humanresources].[employee]",
+      "from": "[humanresources].[employeedepartmenthistory]",
+      "to": "[humanresources].[employee]",
+      "kind": "fk",
+      "columns": [
+        "BusinessEntityID"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[production].[product]->[production].[productsubcategory]",
+      "from": "[production].[product]",
+      "to": "[production].[productsubcategory]",
+      "kind": "fk",
+      "columns": [
+        "ProductSubcategoryID"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[production].[productsubcategory]->[production].[productcategory]",
+      "from": "[production].[productsubcategory]",
+      "to": "[production].[productcategory]",
+      "kind": "fk",
+      "columns": [
+        "ProductCategoryID"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[purchasing].[purchaseorderheader]->[humanresources].[employee]",
+      "from": "[purchasing].[purchaseorderheader]",
+      "to": "[humanresources].[employee]",
+      "kind": "fk",
+      "columns": [
+        "EmployeeID"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[sales].[customer]->[person].[person]",
+      "from": "[sales].[customer]",
+      "to": "[person].[person]",
+      "kind": "fk",
+      "columns": [
+        "PersonID"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[sales].[customer]->[sales].[salesterritory]",
+      "from": "[sales].[customer]",
+      "to": "[sales].[salesterritory]",
+      "kind": "fk",
+      "columns": [
+        "TerritoryID"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[sales].[salesorderdetail]->[sales].[salesorderheader]",
+      "from": "[sales].[salesorderdetail]",
+      "to": "[sales].[salesorderheader]",
+      "kind": "fk",
+      "columns": [
+        "SalesOrderID"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[sales].[salesorderheader]->[sales].[customer]",
+      "from": "[sales].[salesorderheader]",
+      "to": "[sales].[customer]",
+      "kind": "fk",
+      "columns": [
+        "CustomerID"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[sales].[salesorderheader]->[sales].[salesperson]",
+      "from": "[sales].[salesorderheader]",
+      "to": "[sales].[salesperson]",
+      "kind": "fk",
+      "columns": [
+        "SalesPersonID"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[sales].[salesorderheader]->[sales].[salesterritory]",
+      "from": "[sales].[salesorderheader]",
+      "to": "[sales].[salesterritory]",
+      "kind": "fk",
+      "columns": [
+        "TerritoryID"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[sales].[salesperson]->[humanresources].[employee]",
+      "from": "[sales].[salesperson]",
+      "to": "[humanresources].[employee]",
+      "kind": "fk",
+      "columns": [
+        "BusinessEntityID"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[sales].[salesperson]->[sales].[salesterritory]",
+      "from": "[sales].[salesperson]",
+      "to": "[sales].[salesterritory]",
+      "kind": "fk",
+      "columns": [
+        "TerritoryID"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "reads:[humanresources].[department]->[legacy].[usp_tvar_emp]",
+      "from": "[humanresources].[department]",
+      "to": "[legacy].[usp_tvar_emp]",
+      "kind": "reads",
+      "columns": [
+        "DepartmentID",
+        "Name"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[humanresources].[employee]->[legacy].[usp_cur_emp_vac]",
+      "from": "[humanresources].[employee]",
+      "to": "[legacy].[usp_cur_emp_vac]",
+      "kind": "reads",
+      "columns": [
+        "BusinessEntityID",
+        "CurrentFlag",
+        "VacationHours"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[humanresources].[employee]->[legacy].[usp_sp_comm_calc]",
+      "from": "[humanresources].[employee]",
+      "to": "[legacy].[usp_sp_comm_calc]",
+      "kind": "reads",
+      "columns": [
+        "BusinessEntityID",
+        "CurrentFlag"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[humanresources].[employee]->[legacy].[usp_tvar_emp]",
+      "from": "[humanresources].[employee]",
+      "to": "[legacy].[usp_tvar_emp]",
+      "kind": "reads",
+      "columns": [
+        "BusinessEntityID",
+        "CurrentFlag",
+        "HireDate",
+        "JobTitle"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[humanresources].[employeedepartmenthistory]->[legacy].[usp_tvar_emp]",
+      "from": "[humanresources].[employeedepartmenthistory]",
+      "to": "[legacy].[usp_tvar_emp]",
+      "kind": "reads",
+      "columns": [
+        "BusinessEntityID",
+        "DepartmentID",
+        "EndDate"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[legacy].[vw_cst_ttl]->[legacy].[vw_cst_ttl_hi]",
+      "from": "[legacy].[vw_cst_ttl]",
+      "to": "[legacy].[vw_cst_ttl_hi]",
+      "kind": "reads",
+      "columns": [
+        "cst_id",
+        "cst_nm",
+        "ttl"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[person].[person]->[legacy].[usp_dyn_ord_srch]",
+      "from": "[person].[person]",
+      "to": "[legacy].[usp_dyn_ord_srch]",
+      "kind": "reads",
+      "columns": [
+        "LastName"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[person].[person]->[legacy].[usp_rptcustrev_v2_final]",
+      "from": "[person].[person]",
+      "to": "[legacy].[usp_rptcustrev_v2_final]",
+      "kind": "reads",
+      "columns": [
+        "BusinessEntityID",
+        "LastName",
+        "PersonType"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[person].[person]->[legacy].[usp_sp_comm_calc]",
+      "from": "[person].[person]",
+      "to": "[legacy].[usp_sp_comm_calc]",
+      "kind": "reads",
+      "columns": [
+        "BusinessEntityID",
+        "LastName"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[person].[person]->[legacy].[usp_tvar_emp]",
+      "from": "[person].[person]",
+      "to": "[legacy].[usp_tvar_emp]",
+      "kind": "reads",
+      "columns": [
+        "BusinessEntityID",
+        "FirstName",
+        "LastName"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[person].[person]->[legacy].[vw_cst_ttl]",
+      "from": "[person].[person]",
+      "to": "[legacy].[vw_cst_ttl]",
+      "kind": "reads",
+      "columns": [
+        "BusinessEntityID",
+        "FirstName",
+        "LastName"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[production].[product]->[legacy].[usp_mrg_multi]",
+      "from": "[production].[product]",
+      "to": "[legacy].[usp_mrg_multi]",
+      "kind": "reads",
+      "columns": [
+        "ListPrice",
+        "Name",
+        "ProductID",
+        "SellEndDate"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[production].[product]->[legacy].[usp_rptcustrev_v2_final]",
+      "from": "[production].[product]",
+      "to": "[legacy].[usp_rptcustrev_v2_final]",
+      "kind": "reads",
+      "columns": [
+        "Name",
+        "ProductID"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[production].[product]->[legacy].[usp_sel_into_snap]",
+      "from": "[production].[product]",
+      "to": "[legacy].[usp_sel_into_snap]",
+      "kind": "reads",
+      "columns": [
+        "DiscontinuedDate",
+        "ListPrice",
+        "Name",
+        "ProductID"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[production].[product]->[legacy].[usp_tmp_tbl_rpt]",
+      "from": "[production].[product]",
+      "to": "[legacy].[usp_tmp_tbl_rpt]",
+      "kind": "reads",
+      "columns": [
+        "Color",
+        "Name",
+        "ProductID",
+        "ProductNumber",
+        "StandardCost"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[production].[product]->[legacy].[vw_prod_cat_x]",
+      "from": "[production].[product]",
+      "to": "[legacy].[vw_prod_cat_x]",
+      "kind": "reads",
+      "columns": [
+        "FinishedGoodsFlag",
+        "ListPrice",
+        "Name",
+        "ProductID",
+        "ProductSubcategoryID",
+        "SellEndDate",
+        "StandardCost"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[production].[productcategory]->[legacy].[vw_prod_cat_x]",
+      "from": "[production].[productcategory]",
+      "to": "[legacy].[vw_prod_cat_x]",
+      "kind": "reads",
+      "columns": [
+        "Name",
+        "ProductCategoryID"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[production].[productsubcategory]->[legacy].[vw_prod_cat_x]",
+      "from": "[production].[productsubcategory]",
+      "to": "[legacy].[vw_prod_cat_x]",
+      "kind": "reads",
+      "columns": [
+        "Name",
+        "ProductCategoryID",
+        "ProductSubcategoryID"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[purchasing].[purchaseorderheader]->[legacy].[vw_ord_union_x]",
+      "from": "[purchasing].[purchaseorderheader]",
+      "to": "[legacy].[vw_ord_union_x]",
+      "kind": "reads",
+      "columns": [
+        "OrderDate",
+        "PurchaseOrderID",
+        "Status",
+        "TotalDue"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[customer]->[legacy].[usp_del_stale_stg]",
+      "from": "[sales].[customer]",
+      "to": "[legacy].[usp_del_stale_stg]",
+      "kind": "reads",
+      "columns": [
+        "CustomerID"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[customer]->[legacy].[usp_rd_linked]",
+      "from": "[sales].[customer]",
+      "to": "[legacy].[usp_rd_linked]",
+      "kind": "reads",
+      "columns": [
+        "CustomerID",
+        "TerritoryID"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[customer]->[legacy].[usp_rptcustrev_v2_final]",
+      "from": "[sales].[customer]",
+      "to": "[legacy].[usp_rptcustrev_v2_final]",
+      "kind": "reads",
+      "columns": [
+        "CustomerID",
+        "PersonID"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[customer]->[legacy].[vw_cst_ttl]",
+      "from": "[sales].[customer]",
+      "to": "[legacy].[vw_cst_ttl]",
+      "kind": "reads",
+      "columns": [
+        "CustomerID",
+        "PersonID"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[salesorderdetail]->[legacy].[fn_ord_net]",
+      "from": "[sales].[salesorderdetail]",
+      "to": "[legacy].[fn_ord_net]",
+      "kind": "reads",
+      "columns": [
+        "LineTotal",
+        "SalesOrderID",
+        "UnitPriceDiscount"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[salesorderdetail]->[legacy].[usp_rptcustrev_v2_final]",
+      "from": "[sales].[salesorderdetail]",
+      "to": "[legacy].[usp_rptcustrev_v2_final]",
+      "kind": "reads",
+      "columns": [
+        "OrderQty",
+        "ProductID",
+        "SalesOrderID",
+        "UnitPrice",
+        "UnitPriceDiscount"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[salesorderdetail]->[legacy].[usp_tmp_tbl_rpt]",
+      "from": "[sales].[salesorderdetail]",
+      "to": "[legacy].[usp_tmp_tbl_rpt]",
+      "kind": "reads",
+      "columns": [
+        "LineTotal",
+        "ModifiedDate",
+        "OrderQty",
+        "ProductID"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[salesorderheader]->[legacy].[fn_sp_ord_tvf]",
+      "from": "[sales].[salesorderheader]",
+      "to": "[legacy].[fn_sp_ord_tvf]",
+      "kind": "reads",
+      "columns": [
+        "OrderDate",
+        "SalesOrderID",
+        "SalesPersonID",
+        "Status",
+        "SubTotal",
+        "TerritoryID"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[salesorderheader]->[legacy].[sp_x_ord_upd]",
+      "from": "[sales].[salesorderheader]",
+      "to": "[legacy].[sp_x_ord_upd]",
+      "kind": "reads",
+      "columns": [
+        "ModifiedDate",
+        "SalesOrderID",
+        "Status",
+        "TotalDue"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[salesorderheader]->[legacy].[usp_del_stale_stg]",
+      "from": "[sales].[salesorderheader]",
+      "to": "[legacy].[usp_del_stale_stg]",
+      "kind": "reads",
+      "columns": [
+        "OrderDate",
+        "SalesOrderID",
+        "Status"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[salesorderheader]->[legacy].[usp_ld_stg_ord]",
+      "from": "[sales].[salesorderheader]",
+      "to": "[legacy].[usp_ld_stg_ord]",
+      "kind": "reads",
+      "columns": [
+        "CustomerID",
+        "OnlineOrderFlag",
+        "OrderDate",
+        "SalesOrderID",
+        "Status",
+        "TotalDue"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[salesorderheader]->[legacy].[usp_mrg_cust_agg]",
+      "from": "[sales].[salesorderheader]",
+      "to": "[legacy].[usp_mrg_cust_agg]",
+      "kind": "reads",
+      "columns": [
+        "CustomerID",
+        "OrderDate",
+        "Status",
+        "TotalDue"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[salesorderheader]->[legacy].[usp_rptcustrev_v2_final]",
+      "from": "[sales].[salesorderheader]",
+      "to": "[legacy].[usp_rptcustrev_v2_final]",
+      "kind": "reads",
+      "columns": [
+        "CustomerID",
+        "OnlineOrderFlag",
+        "OrderDate",
+        "SalesOrderID",
+        "Status"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[salesorderheader]->[legacy].[usp_sel_into_snap]",
+      "from": "[sales].[salesorderheader]",
+      "to": "[legacy].[usp_sel_into_snap]",
+      "kind": "reads",
+      "columns": [
+        "CustomerID",
+        "SalesOrderID",
+        "Status",
+        "TotalDue"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[salesorderheader]->[legacy].[vw_cst_ttl]",
+      "from": "[sales].[salesorderheader]",
+      "to": "[legacy].[vw_cst_ttl]",
+      "kind": "reads",
+      "columns": [
+        "CustomerID",
+        "OrderDate",
+        "Status",
+        "TotalDue"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[salesorderheader]->[legacy].[vw_ord_union_x]",
+      "from": "[sales].[salesorderheader]",
+      "to": "[legacy].[vw_ord_union_x]",
+      "kind": "reads",
+      "columns": [
+        "OrderDate",
+        "SalesOrderID",
+        "Status",
+        "TotalDue"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[salesperson]->[legacy].[usp_sp_comm_calc]",
+      "from": "[sales].[salesperson]",
+      "to": "[legacy].[usp_sp_comm_calc]",
+      "kind": "reads",
+      "columns": [
+        "BusinessEntityID",
+        "CommissionPct",
+        "SalesQuota",
+        "TerritoryID"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[salesterritory]->[legacy].[usp_dyn_rpt_by_tbl]",
+      "from": "[sales].[salesterritory]",
+      "to": "[legacy].[usp_dyn_rpt_by_tbl]",
+      "kind": "reads",
+      "columns": [
+        "CountryRegionCode",
+        "Name",
+        "TerritoryID"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[salesterritory]->[legacy].[usp_sp_comm_calc]",
+      "from": "[sales].[salesterritory]",
+      "to": "[legacy].[usp_sp_comm_calc]",
+      "kind": "reads",
+      "columns": [
+        "Name",
+        "TerritoryID"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[srv].[(default)].[dbo].[t]->[legacy].[usp_rd_linked]",
+      "from": "[srv].[(default)].[dbo].[t]",
+      "to": "[legacy].[usp_rd_linked]",
+      "kind": "reads",
+      "columns": [
+        "CustID",
+        "RefCd"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "references:[legacy].[usp_enc_stub]->[sales].[customer]",
+      "from": "[legacy].[usp_enc_stub]",
+      "to": "[sales].[customer]",
+      "kind": "references",
+      "source": "dependency"
+    },
+    {
+      "id": "references:[legacy].[usp_enc_stub]->[sales].[salesterritory]",
+      "from": "[legacy].[usp_enc_stub]",
+      "to": "[sales].[salesterritory]",
+      "kind": "references",
+      "source": "dependency"
+    },
+    {
+      "id": "writes:[dbo].[usplogerror]->[dbo].[errorlog]",
+      "from": "[dbo].[usplogerror]",
+      "to": "[dbo].[errorlog]",
+      "kind": "writes",
+      "columns": [
+        "ErrorLine",
+        "ErrorMessage",
+        "ErrorNumber",
+        "ErrorProcedure",
+        "ErrorSeverity",
+        "ErrorState",
+        "UserName"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[legacy].[sp_x_ord_upd]->[legacy].[stg_ord_x]",
+      "from": "[legacy].[sp_x_ord_upd]",
+      "to": "[legacy].[stg_ord_x]",
+      "kind": "writes",
+      "columns": [
+        "Amt",
+        "LoadDt",
+        "StatCd"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[legacy].[usp_cur_emp_vac]->[legacy].[tbl_audit_log]",
+      "from": "[legacy].[usp_cur_emp_vac]",
+      "to": "[legacy].[tbl_audit_log]",
+      "kind": "writes",
+      "columns": [
+        "Msg",
+        "ProcNm"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[legacy].[usp_del_stale_stg]->[legacy].[stg_ord_x]",
+      "from": "[legacy].[usp_del_stale_stg]",
+      "to": "[legacy].[stg_ord_x]",
+      "kind": "writes",
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[legacy].[usp_ld_stg_ord]->[legacy].[stg_ord_x]",
+      "from": "[legacy].[usp_ld_stg_ord]",
+      "to": "[legacy].[stg_ord_x]",
+      "kind": "writes",
+      "columns": [
+        "Amt",
+        "CustID",
+        "OrdDt",
+        "OrdID",
+        "StatCd"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[legacy].[usp_ld_stg_ord]->[legacy].[tbl_audit_log]",
+      "from": "[legacy].[usp_ld_stg_ord]",
+      "to": "[legacy].[tbl_audit_log]",
+      "kind": "writes",
+      "columns": [
+        "Msg",
+        "ProcNm"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[legacy].[usp_mrg_cust_agg]->[legacy].[tbl_cust_agg]",
+      "from": "[legacy].[usp_mrg_cust_agg]",
+      "to": "[legacy].[tbl_cust_agg]",
+      "kind": "writes",
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[legacy].[usp_mrg_multi]->[legacy].[tbl_prod_snap]",
+      "from": "[legacy].[usp_mrg_multi]",
+      "to": "[legacy].[tbl_prod_snap]",
+      "kind": "writes",
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[legacy].[usp_sel_into_snap]->[legacy].[tbl_prod_snap]",
+      "from": "[legacy].[usp_sel_into_snap]",
+      "to": "[legacy].[tbl_prod_snap]",
+      "kind": "writes",
+      "columns": [
+        "ListPr",
+        "ProdID",
+        "ProdNm",
+        "SnapDt"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[legacy].[usp_sel_into_snap]->[legacy].[tmp_ord_dump]",
+      "from": "[legacy].[usp_sel_into_snap]",
+      "to": "[legacy].[tmp_ord_dump]",
+      "kind": "writes",
+      "source": "parsed"
+    }
+  ],
+  "rules": [
+    {
+      "nodeId": "[legacy].[fn_ord_net]",
+      "kind": "filter",
+      "sql": "d.SalesOrderID = @OrdID AND d.UnitPriceDiscount < 0.5",
+      "tables": [
+        "[sales].[salesorderdetail]"
+      ],
+      "columns": [
+        "SalesOrderID",
+        "UnitPriceDiscount"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[fn_sp_ord_tvf]",
+      "kind": "filter",
+      "sql": "h.SalesPersonID = @SpID AND h.OrderDate >= @From AND NOT h.Status IN (4, 6)",
+      "tables": [
+        "[sales].[salesorderheader]"
+      ],
+      "columns": [
+        "OrderDate",
+        "SalesPersonID",
+        "Status"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[legacy].[sp_x_ord_upd]",
+      "kind": "filter",
+      "sql": "h.Status IN (1, 2, 3) AND h.ModifiedDate > DATEADD(DAY, -30, GETDATE()) AND h.TotalDue <> ISNULL(s.Amt, -1)",
+      "tables": [
+        "[sales].[salesorderheader]",
+        "[legacy].[stg_ord_x]"
+      ],
+      "columns": [
+        "Amt",
+        "ModifiedDate",
+        "Status",
+        "TotalDue"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[sp_x_ord_upd]",
+      "kind": "join",
+      "sql": "h.SalesOrderID = s.OrdID",
+      "tables": [
+        "[sales].[salesorderheader]",
+        "[legacy].[stg_ord_x]"
+      ],
+      "columns": [
+        "OrdID",
+        "SalesOrderID"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_cur_emp_vac]",
+      "kind": "filter",
+      "sql": "e.VacationHours > 80 AND e.CurrentFlag = 1",
+      "tables": [
+        "[humanresources].[employee]"
+      ],
+      "columns": [
+        "CurrentFlag",
+        "VacationHours"
+      ],
+      "statementIndex": 3
+    },
+    {
+      "nodeId": "[legacy].[usp_del_stale_stg]",
+      "kind": "filter",
+      "sql": "h.Status = 6 OR h.OrderDate < '20110601'",
+      "tables": [
+        "[legacy].[stg_ord_x]"
+      ],
+      "columns": [
+        "OrderDate",
+        "Status"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_del_stale_stg]",
+      "kind": "join",
+      "sql": "h.SalesOrderID = s.OrdID",
+      "tables": [
+        "[legacy].[stg_ord_x]"
+      ],
+      "columns": [
+        "OrdID",
+        "SalesOrderID"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_del_stale_stg]",
+      "kind": "filter",
+      "sql": "NOT EXISTS(SELECT 1 FROM Sales.Customer AS c WHERE c.CustomerID = s.CustID)",
+      "tables": [
+        "[legacy].[stg_ord_x]"
+      ],
+      "columns": [
+        "CustID",
+        "CustomerID"
+      ],
+      "statementIndex": 3
+    },
+    {
+      "nodeId": "[legacy].[usp_del_stale_stg]",
+      "kind": "filter",
+      "sql": "c.CustomerID = s.CustID",
+      "tables": [
+        "[sales].[customer]",
+        "[legacy].[stg_ord_x]"
+      ],
+      "columns": [
+        "CustID",
+        "CustomerID"
+      ],
+      "statementIndex": 3
+    },
+    {
+      "nodeId": "[legacy].[usp_dyn_ord_srch]",
+      "kind": "filter",
+      "sql": "p.LastName = @LastNm",
+      "tables": [
+        "[person].[person]"
+      ],
+      "columns": [
+        "LastName"
+      ],
+      "statementIndex": 4
+    },
+    {
+      "nodeId": "[legacy].[usp_dyn_rpt_by_tbl]",
+      "kind": "filter",
+      "sql": "t.CountryRegionCode = 'US'",
+      "tables": [
+        "[sales].[salesterritory]"
+      ],
+      "columns": [
+        "CountryRegionCode"
+      ],
+      "statementIndex": 8
+    },
+    {
+      "nodeId": "[legacy].[usp_ld_stg_ord]",
+      "kind": "filter",
+      "sql": "OrdDt >= @SinceDt",
+      "tables": [
+        "[legacy].[stg_ord_x]"
+      ],
+      "columns": [
+        "OrdDt"
+      ],
+      "statementIndex": 5
+    },
+    {
+      "nodeId": "[legacy].[usp_ld_stg_ord]",
+      "kind": "filter",
+      "sql": "h.OrderDate >= @SinceDt AND h.Status IN (1, 2, 3, 5) AND h.OnlineOrderFlag = 0 AND h.TotalDue > 0",
+      "tables": [
+        "[sales].[salesorderheader]"
+      ],
+      "columns": [
+        "OnlineOrderFlag",
+        "OrderDate",
+        "Status",
+        "TotalDue"
+      ],
+      "statementIndex": 6
+    },
+    {
+      "nodeId": "[legacy].[usp_mrg_cust_agg]",
+      "kind": "join",
+      "sql": "tgt.CustID = src.CustomerID",
+      "tables": [
+        "[legacy].[tbl_cust_agg]"
+      ],
+      "columns": [
+        "CustID",
+        "CustomerID"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_mrg_cust_agg]",
+      "kind": "filter",
+      "sql": "h.Status = 5 AND h.OrderDate >= '20110101'",
+      "tables": [
+        "[sales].[salesorderheader]"
+      ],
+      "columns": [
+        "OrderDate",
+        "Status"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_mrg_cust_agg]",
+      "kind": "aggregation",
+      "sql": "GROUP BY h.CustomerID",
+      "tables": [
+        "[sales].[salesorderheader]"
+      ],
+      "columns": [
+        "CustomerID",
+        "OrderDate",
+        "TotalDue"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_mrg_multi]",
+      "kind": "join",
+      "sql": "tgt.ProdID = src.ProductID",
+      "tables": [
+        "[legacy].[tbl_prod_snap]"
+      ],
+      "columns": [
+        "ProdID",
+        "ProductID"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_mrg_multi]",
+      "kind": "filter",
+      "sql": "pr.SellEndDate IS NULL",
+      "tables": [
+        "[production].[product]"
+      ],
+      "columns": [
+        "SellEndDate"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_rd_linked]",
+      "kind": "filter",
+      "sql": "c.TerritoryID = 1",
+      "tables": [
+        "[sales].[customer]"
+      ],
+      "columns": [
+        "TerritoryID"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_rd_linked]",
+      "kind": "join",
+      "sql": "r.CustID = c.CustomerID",
+      "tables": [
+        "[srv].[(default)].[dbo].[t]",
+        "[sales].[customer]"
+      ],
+      "columns": [
+        "CustID",
+        "CustomerID"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_rptcustrev_v2_final]",
+      "kind": "filter",
+      "sql": "p.PersonType = 'IN'",
+      "tables": [
+        "[person].[person]"
+      ],
+      "columns": [
+        "PersonType"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_rptcustrev_v2_final]",
+      "kind": "filter",
+      "sql": "SUM(l.rev) > 5000",
+      "tables": [
+        "[sales].[customer]",
+        "[person].[person]",
+        "[production].[product]"
+      ],
+      "columns": [
+        "rev"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_rptcustrev_v2_final]",
+      "kind": "join",
+      "sql": "l.SalesOrderID = o.SalesOrderID",
+      "tables": [
+        "[sales].[customer]",
+        "[person].[person]",
+        "[production].[product]"
+      ],
+      "columns": [
+        "SalesOrderID"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_rptcustrev_v2_final]",
+      "kind": "join",
+      "sql": "c.CustomerID = o.CustomerID",
+      "tables": [
+        "[sales].[customer]"
+      ],
+      "columns": [
+        "CustomerID"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_rptcustrev_v2_final]",
+      "kind": "join",
+      "sql": "p.BusinessEntityID = c.PersonID",
+      "tables": [
+        "[person].[person]",
+        "[sales].[customer]"
+      ],
+      "columns": [
+        "BusinessEntityID",
+        "PersonID"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_rptcustrev_v2_final]",
+      "kind": "join",
+      "sql": "pr.ProductID = l.ProductID",
+      "tables": [
+        "[production].[product]"
+      ],
+      "columns": [
+        "ProductID"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_rptcustrev_v2_final]",
+      "kind": "aggregation",
+      "sql": "GROUP BY c.CustomerID, p.LastName, pr.Name",
+      "tables": [
+        "[sales].[customer]",
+        "[person].[person]",
+        "[production].[product]"
+      ],
+      "columns": [
+        "CustomerID",
+        "LastName",
+        "Name",
+        "rev"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_rptcustrev_v2_final]",
+      "kind": "filter",
+      "sql": "h.OrderDate BETWEEN @FromDt AND @ToDt AND h.Status IN (5) AND h.OnlineOrderFlag = 1",
+      "tables": [
+        "[sales].[salesorderheader]"
+      ],
+      "columns": [
+        "OnlineOrderFlag",
+        "OrderDate",
+        "Status"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_rptcustrev_v2_final]",
+      "kind": "aggregation",
+      "sql": "GROUP BY d.SalesOrderID, d.ProductID",
+      "tables": [
+        "[sales].[salesorderdetail]"
+      ],
+      "columns": [
+        "OrderQty",
+        "ProductID",
+        "SalesOrderID",
+        "UnitPrice",
+        "UnitPriceDiscount"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_sel_into_snap]",
+      "kind": "filter",
+      "sql": "pr.ListPrice > 0 AND pr.DiscontinuedDate IS NULL",
+      "tables": [
+        "[production].[product]"
+      ],
+      "columns": [
+        "DiscontinuedDate",
+        "ListPrice"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_sel_into_snap]",
+      "kind": "filter",
+      "sql": "h.Status = 5",
+      "tables": [
+        "[sales].[salesorderheader]"
+      ],
+      "columns": [
+        "Status"
+      ],
+      "statementIndex": 5
+    },
+    {
+      "nodeId": "[legacy].[usp_sp_comm_calc]",
+      "kind": "filter",
+      "sql": "e.CurrentFlag = 1 AND NOT sp.SalesQuota IS NULL",
+      "tables": [
+        "[humanresources].[employee]",
+        "[sales].[salesperson]"
+      ],
+      "columns": [
+        "CurrentFlag",
+        "SalesQuota"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_sp_comm_calc]",
+      "kind": "filter",
+      "sql": "SUM(o.SubTotal) > 250000",
+      "tables": [
+        "[sales].[salesperson]",
+        "[humanresources].[employee]",
+        "[person].[person]",
+        "[sales].[salesterritory]"
+      ],
+      "columns": [
+        "SubTotal"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_sp_comm_calc]",
+      "kind": "join",
+      "sql": "e.BusinessEntityID = sp.BusinessEntityID",
+      "tables": [
+        "[humanresources].[employee]",
+        "[sales].[salesperson]"
+      ],
+      "columns": [
+        "BusinessEntityID"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_sp_comm_calc]",
+      "kind": "join",
+      "sql": "p.BusinessEntityID = sp.BusinessEntityID",
+      "tables": [
+        "[person].[person]",
+        "[sales].[salesperson]"
+      ],
+      "columns": [
+        "BusinessEntityID"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_sp_comm_calc]",
+      "kind": "join",
+      "sql": "st.TerritoryID = sp.TerritoryID",
+      "tables": [
+        "[sales].[salesterritory]",
+        "[sales].[salesperson]"
+      ],
+      "columns": [
+        "TerritoryID"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_sp_comm_calc]",
+      "kind": "aggregation",
+      "sql": "GROUP BY sp.BusinessEntityID, p.LastName, st.Name, sp.CommissionPct",
+      "tables": [
+        "[sales].[salesperson]",
+        "[person].[person]",
+        "[sales].[salesterritory]"
+      ],
+      "columns": [
+        "BusinessEntityID",
+        "CommissionPct",
+        "LastName",
+        "Name",
+        "SalesOrderID",
+        "SubTotal"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[legacy].[usp_tmp_tbl_rpt]",
+      "kind": "filter",
+      "sql": "d.ModifiedDate >= '20130101' AND d.OrderQty > 1",
+      "tables": [
+        "[sales].[salesorderdetail]"
+      ],
+      "columns": [
+        "ModifiedDate",
+        "OrderQty"
+      ],
+      "statementIndex": 3
+    },
+    {
+      "nodeId": "[legacy].[usp_tmp_tbl_rpt]",
+      "kind": "aggregation",
+      "sql": "GROUP BY d.ProductID",
+      "tables": [
+        "[sales].[salesorderdetail]"
+      ],
+      "columns": [
+        "LineTotal",
+        "OrderQty",
+        "ProductID"
+      ],
+      "statementIndex": 3
+    },
+    {
+      "nodeId": "[legacy].[usp_tmp_tbl_rpt]",
+      "kind": "filter",
+      "sql": "NOT pr.Color IS NULL",
+      "tables": [
+        "[production].[product]"
+      ],
+      "columns": [
+        "Color"
+      ],
+      "statementIndex": 4
+    },
+    {
+      "nodeId": "[legacy].[usp_tmp_tbl_rpt]",
+      "kind": "join",
+      "sql": "pr.ProductID = t.ProductID",
+      "tables": [
+        "[production].[product]",
+        "[sales].[salesorderdetail]"
+      ],
+      "columns": [
+        "ProductID"
+      ],
+      "statementIndex": 4
+    },
+    {
+      "nodeId": "[legacy].[usp_tvar_emp]",
+      "kind": "filter",
+      "sql": "e.CurrentFlag = 1 AND e.HireDate < '20100101'",
+      "tables": [
+        "[humanresources].[employee]"
+      ],
+      "columns": [
+        "CurrentFlag",
+        "HireDate"
+      ],
+      "statementIndex": 3
+    },
+    {
+      "nodeId": "[legacy].[usp_tvar_emp]",
+      "kind": "join",
+      "sql": "p.BusinessEntityID = e.BusinessEntityID",
+      "tables": [
+        "[person].[person]",
+        "[humanresources].[employee]"
+      ],
+      "columns": [
+        "BusinessEntityID"
+      ],
+      "statementIndex": 3
+    },
+    {
+      "nodeId": "[legacy].[usp_tvar_emp]",
+      "kind": "join",
+      "sql": "edh.BusinessEntityID = e.BusinessEntityID AND edh.EndDate IS NULL",
+      "tables": [
+        "[humanresources].[employeedepartmenthistory]",
+        "[humanresources].[employee]"
+      ],
+      "columns": [
+        "BusinessEntityID",
+        "EndDate"
+      ],
+      "statementIndex": 3
+    },
+    {
+      "nodeId": "[legacy].[usp_tvar_emp]",
+      "kind": "join",
+      "sql": "d.DepartmentID = edh.DepartmentID",
+      "tables": [
+        "[humanresources].[department]",
+        "[humanresources].[employeedepartmenthistory]"
+      ],
+      "columns": [
+        "DepartmentID"
+      ],
+      "statementIndex": 3
+    },
+    {
+      "nodeId": "[legacy].[usp_tvar_emp]",
+      "kind": "filter",
+      "sql": "x.DeptNm IN (N'Sales', N'Marketing')",
+      "tables": [
+        "[humanresources].[department]",
+        "[humanresources].[employee]",
+        "[humanresources].[employeedepartmenthistory]",
+        "[person].[person]"
+      ],
+      "columns": [
+        "DeptNm"
+      ],
+      "statementIndex": 4
+    },
+    {
+      "nodeId": "[legacy].[vw_cst_ttl]",
+      "kind": "filter",
+      "sql": "h.Status = 5 AND h.OrderDate >= '20130101'",
+      "tables": [
+        "[sales].[salesorderheader]"
+      ],
+      "columns": [
+        "OrderDate",
+        "Status"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[legacy].[vw_cst_ttl]",
+      "kind": "filter",
+      "sql": "SUM(h.TotalDue) > 1000",
+      "tables": [
+        "[sales].[salesorderheader]"
+      ],
+      "columns": [
+        "TotalDue"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[legacy].[vw_cst_ttl]",
+      "kind": "join",
+      "sql": "h.CustomerID = c.CustomerID",
+      "tables": [
+        "[sales].[salesorderheader]",
+        "[sales].[customer]"
+      ],
+      "columns": [
+        "CustomerID"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[legacy].[vw_cst_ttl]",
+      "kind": "join",
+      "sql": "p.BusinessEntityID = c.PersonID",
+      "tables": [
+        "[person].[person]",
+        "[sales].[customer]"
+      ],
+      "columns": [
+        "BusinessEntityID",
+        "PersonID"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[legacy].[vw_cst_ttl]",
+      "kind": "aggregation",
+      "sql": "GROUP BY c.CustomerID, p.FirstName, p.LastName",
+      "tables": [
+        "[sales].[customer]",
+        "[person].[person]",
+        "[sales].[salesorderheader]"
+      ],
+      "columns": [
+        "CustomerID",
+        "FirstName",
+        "LastName",
+        "TotalDue"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[legacy].[vw_cst_ttl_hi]",
+      "kind": "filter",
+      "sql": "v.ttl > 25000",
+      "tables": [
+        "[legacy].[vw_cst_ttl]"
+      ],
+      "columns": [
+        "ttl"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[legacy].[vw_ord_union_x]",
+      "kind": "filter",
+      "sql": "h.Status IN (3, 5)",
+      "tables": [
+        "[sales].[salesorderheader]"
+      ],
+      "columns": [
+        "Status"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[legacy].[vw_ord_union_x]",
+      "kind": "filter",
+      "sql": "po.Status <> 1",
+      "tables": [
+        "[purchasing].[purchaseorderheader]"
+      ],
+      "columns": [
+        "Status"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[legacy].[vw_prod_cat_x]",
+      "kind": "filter",
+      "sql": "pr.ListPrice > 0 AND pr.SellEndDate IS NULL AND pr.FinishedGoodsFlag = 1",
+      "tables": [
+        "[production].[product]"
+      ],
+      "columns": [
+        "FinishedGoodsFlag",
+        "ListPrice",
+        "SellEndDate"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[legacy].[vw_prod_cat_x]",
+      "kind": "join",
+      "sql": "sc.ProductSubcategoryID = pr.ProductSubcategoryID",
+      "tables": [
+        "[production].[productsubcategory]",
+        "[production].[product]"
+      ],
+      "columns": [
+        "ProductSubcategoryID"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[legacy].[vw_prod_cat_x]",
+      "kind": "join",
+      "sql": "pc.ProductCategoryID = sc.ProductCategoryID",
+      "tables": [
+        "[production].[productcategory]",
+        "[production].[productsubcategory]"
+      ],
+      "columns": [
+        "ProductCategoryID"
+      ],
+      "statementIndex": 0
+    }
+  ]
+}

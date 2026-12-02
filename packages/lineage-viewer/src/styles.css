@@ -1,0 +1,13 @@
+@import "tailwindcss" source(none);
+/* Explicit sources only: untracked or generated files must not change the build. */
+@source "./components";
+@source "./lineage-viewer-core.tsx";
+@source "./standalone/main.tsx";
+@source "./flow.ts";
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}

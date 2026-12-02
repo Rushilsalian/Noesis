@@ -1,0 +1,473 @@
+'use client';
+
+import '@xyflow/react/dist/style.css';
+import {
+  Background,
+  Controls,
+  MiniMap,
+  Panel,
+  ReactFlow,
+  ReactFlowProvider,
+  useReactFlow,
+  type OnNodesChange,
+  type NodeMouseHandler,
+} from '@xyflow/react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { LineageGraph } from '@noesis/shared';
+import { DetailPanel } from './components/detail-panel';
+import { FilterPanel } from './components/filter-panel';
+import { NodeActionsContext, nodeTypes, type NodeActions } from './components/nodes';
+import { SearchBox } from './components/search-box';
+import {
+  DEFAULT_PROGRESSIVE_HOPS,
+  MAX_HOPS,
+  computeView,
+  isClusterId,
+  type FocusDirection,
+  type FocusState,
+} from './clustering';
+import { exportViewport, type ExportFormat } from './export-image';
+import { applyFilters, createDefaultFilters, type Filters } from './filters';
+import { EDGE_STYLES, connectedNodeIds, toFlowEdges, toFlowNodes, type LineageFlowNode } from './flow';
+import type { LayoutEngine } from './layout/types';
+import { layoutBounds } from './layout/view-layout';
+import { buildIndex, clusterKeyOf, type GraphIndex } from './model';
+import { formatStats } from './stats';
+import { markClickReadyAfterPaint, markLineageInteractive, markLineageOpenIfMissing } from './perf';
+import { useViewLayout } from './use-view-layout';
+
+export interface LineageViewerCoreProps {
+  graph: LineageGraph;
+  /** Creates the layout engine (a Web Worker in the app). Called lazily, and again after a failure. */
+  createEngine: () => LayoutEngine;
+  className?: string;
+  /** File name (without extension) for PNG/SVG export. */
+  exportName?: string;
+}
+
+const DIRECTION_LABEL: Record<FocusDirection, string> = {
+  both: 'up and downstream',
+  up: 'upstream',
+  down: 'downstream',
+};
+
+const buttonClass =
+  'rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 hover:bg-slate-50 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800';
+
+function StatePanel({
+  title,
+  children,
+  role,
+}: {
+  title: string;
+  children?: ReactNode;
+  role?: 'alert' | 'status';
+}) {
+  return (
+    <div
+      role={role}
+      className="absolute inset-0 z-10 flex items-center justify-center bg-white/80 p-6 text-center dark:bg-slate-950/80"
+    >
+      <div className="max-w-md">
+        <p className="text-base font-medium text-slate-900 dark:text-slate-100">{title}</p>
+        {children ? <div className="mt-2 text-sm text-slate-600 dark:text-slate-300">{children}</div> : null}
+      </div>
+    </div>
+  );
+}
+
+function Viewer({
+  index,
+  createEngine,
+  exportName,
+}: {
+  index: GraphIndex;
+  createEngine: () => LayoutEngine;
+  exportName: string;
+}) {
+  const [filters, setFilters] = useState<Filters>(() => createDefaultFilters(index));
+  const [toggles, setToggles] = useState<ReadonlyMap<string, boolean>>(() => new Map());
+  const [focus, setFocus] = useState<FocusState | null>(null);
+  const [anchorId, setAnchorId] = useState<string | null>(null);
+  const [progressiveHops, setProgressiveHops] = useState(DEFAULT_PROGRESSIVE_HOPS);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [exportState, setExportState] = useState<'idle' | 'working' | { error: string }>('idle');
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const pendingFit = useRef<string | null>(null);
+  const needsFit = useRef(true);
+  const { fitView } = useReactFlow();
+
+  const filtered = useMemo(() => applyFilters(index, filters), [index, filters]);
+  const view = useMemo(
+    () => computeView(index, filtered, { toggles, focus, anchorId, progressiveHops }),
+    [index, filtered, toggles, focus, anchorId, progressiveHops],
+  );
+  const layoutState = useViewLayout(view, index.sha, createEngine, attempt);
+  const markedInteractive = useRef(false);
+  const pendingClusterClick = useRef(false);
+  const shown = layoutState.ready;
+
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const baseNodes = useMemo(() => (shown ? toFlowNodes(shown.view, shown.layout) : []), [shown]);
+  // Cross-schema edges are bundled; the individual ones appear for the selected/hovered node.
+  const revealed = useMemo(() => {
+    if (!shown) return [];
+    return shown.view.crossEdges.filter(
+      (e) =>
+        (selectedId !== null && (e.from === selectedId || e.to === selectedId)) ||
+        (hoveredId !== null && (e.from === hoveredId || e.to === hoveredId)),
+    );
+  }, [shown, selectedId, hoveredId]);
+  const edges = useMemo(
+    () => (shown ? toFlowEdges(shown.view, { revealed, selectedId }) : []),
+    [shown, revealed, selectedId],
+  );
+  const nodes = useMemo<LineageFlowNode[]>(() => {
+    if (!shown || selectedId === null) return baseNodes;
+    const objectEdges = [...shown.view.edges.filter((e) => !e.aggregated), ...shown.view.crossEdges];
+    const connected = connectedNodeIds(objectEdges, selectedId);
+    return baseNodes.map((n) => {
+      if (n.type !== 'object') return n;
+      if (n.id === selectedId) return { ...n, selected: true };
+      return connected.has(n.id) ? n : { ...n, className: 'opacity-40' };
+    });
+  }, [baseNodes, shown, selectedId]);
+
+  const selectedNode = selectedId !== null ? (index.nodeById.get(selectedId) ?? null) : null;
+
+  // Performance mark: first layout applied and one frame painted.
+  useEffect(() => {
+    if (layoutState.status !== 'ready' || markedInteractive.current) return;
+    markedInteractive.current = true;
+    requestAnimationFrame(markLineageInteractive);
+  }, [layoutState.status]);
+
+  // Performance mark: a cluster click has been laid out and painted.
+  useEffect(() => {
+    if (layoutState.status !== 'ready' || !pendingClusterClick.current) return;
+    pendingClusterClick.current = false;
+    markClickReadyAfterPaint();
+  }, [layoutState.status, shown]);
+
+  // Fit the viewport after a layout lands, when something asked for it.
+  useEffect(() => {
+    if (layoutState.status !== 'ready') return;
+    const target = pendingFit.current;
+    if (target === null && !needsFit.current) return;
+    pendingFit.current = null;
+    needsFit.current = false;
+    requestAnimationFrame(() => {
+      void fitView(
+        target !== null
+          ? { nodes: [{ id: target }], duration: 250, maxZoom: 1, padding: 0.5 }
+          : { duration: 0, padding: 0.1 },
+      );
+    });
+  }, [layoutState.status, shown, fitView]);
+
+  const expandedNow = useMemo(
+    () => new Map(view.clusters.map((c) => [c.key, c.expanded])),
+    [view.clusters],
+  );
+  const toggleByView = useCallback(
+    (key: string) => {
+      pendingClusterClick.current = true;
+      setToggles((prev) => new Map(prev).set(key, !(expandedNow.get(key) ?? false)));
+    },
+    [expandedNow],
+  );
+  const actions = useMemo<NodeActions>(() => ({ toggleCluster: toggleByView }), [toggleByView]);
+
+  const goTo = useCallback(
+    (id: string) => {
+      const node = index.nodeById.get(id);
+      if (!node) return;
+      setToggles((prev) => new Map(prev).set(clusterKeyOf(node), true));
+      setAnchorId(id);
+      setSelectedId(id);
+      setFocus((prev) => (prev !== null && !view.objects.some((o) => o.id === id) ? { ...prev, nodeId: id } : prev));
+      pendingFit.current = id;
+    },
+    [index, view.objects],
+  );
+
+  const startFocus = useCallback((nodeId: string, hops: number, direction: FocusDirection) => {
+    setFocus({ nodeId, hops, direction });
+    setAnchorId(nodeId);
+    pendingFit.current = nodeId;
+  }, []);
+
+  const changeFilters = useCallback((next: Filters) => {
+    setFilters(next);
+    needsFit.current = true;
+  }, []);
+
+  const exitFocus = useCallback(() => {
+    setFocus(null);
+    needsFit.current = true;
+  }, []);
+
+  const setAllClusters = useCallback(
+    (expanded: boolean) => {
+      setToggles(new Map(index.schemas.map((s) => [s, expanded] as const)));
+      needsFit.current = true;
+    },
+    [index],
+  );
+
+  const onNodesChange = useCallback<OnNodesChange<LineageFlowNode>>((changes) => {
+    for (const change of changes.getByType('select')) {
+      if (change.selected) {
+        setSelectedId(change.id);
+        markClickReadyAfterPaint();
+      }
+    }
+  }, []);
+
+  const onNodeClick = useCallback<NodeMouseHandler<LineageFlowNode>>((_event, node) => {
+    if (!isClusterId(node.id)) {
+      setSelectedId(node.id);
+      markClickReadyAfterPaint();
+    }
+  }, []);
+
+  const doExport = useCallback(
+    async (format: ExportFormat) => {
+      const viewportEl = rootRef.current?.querySelector<HTMLElement>('.react-flow__viewport') ?? null;
+      const bounds = shown ? layoutBounds(shown.layout) : null;
+      if (!viewportEl || !bounds) return;
+      setExportState('working');
+      try {
+        await exportViewport(viewportEl, bounds, format, exportName);
+        setExportState('idle');
+      } catch (error) {
+        setExportState({ error: error instanceof Error ? error.message : 'Export failed' });
+      }
+    },
+    [shown, exportName],
+  );
+
+  // Shortcuts are page-wide while the viewer is mounted: / or Ctrl+K searches, Escape clears.
+  const shortcutState = useRef({ selectedId, focus });
+  useEffect(() => {
+    shortcutState.current = { selectedId, focus };
+  }, [selectedId, focus]);
+  useEffect(() => {
+    function onKeyDown(event: globalThis.KeyboardEvent): void {
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      const typing = target?.matches('input, select, textarea') ?? false;
+      if ((event.key === '/' && !typing) || (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey))) {
+        event.preventDefault();
+        searchRef.current?.focus();
+      } else if (event.key === 'Escape' && !typing) {
+        const current = shortcutState.current;
+        if (current.selectedId !== null) setSelectedId(null);
+        else if (current.focus !== null) exitFocus();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [exitFocus]);
+
+  const isEmptyGraph = index.graph.nodes.length === 0;
+  const noMatches = !isEmptyGraph && filtered.nodeIds.size === 0;
+  const focusNode = view.focus ? index.nodeById.get(view.focus.nodeId) : undefined;
+  const hopsValue = view.mode === 'progressive' ? progressiveHops : (focus?.hops ?? 1);
+
+  function setHops(next: number): void {
+    const hops = Math.max(1, Math.min(MAX_HOPS, next));
+    if (view.mode === 'progressive') setProgressiveHops(hops);
+    else setFocus((prev) => (prev ? { ...prev, hops } : prev));
+    needsFit.current = true;
+  }
+
+  const stats = formatStats(view, index.graph.nodes.length, index.graph.edges.length);
+
+  return (
+    <NodeActionsContext.Provider value={actions}>
+      <div
+        ref={rootRef}
+        className="flex h-full min-h-96 w-full flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100"
+      >
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-300 p-2 dark:border-slate-700">
+          <SearchBox ref={searchRef} index={index} allowed={filtered.nodeIds} onSelect={goTo} />
+          <FilterPanel index={index} filters={filters} onChange={changeFilters} />
+          {view.mode !== 'focus' ? (
+            <>
+              <button type="button" className={buttonClass} onClick={() => setAllClusters(true)}>
+                Expand all
+              </button>
+              <button type="button" className={buttonClass} onClick={() => setAllClusters(false)}>
+                Collapse all
+              </button>
+            </>
+          ) : null}
+          <div className="ml-auto flex items-center gap-2">
+            <span className="hidden text-xs text-slate-500 lg:inline dark:text-slate-400">{stats}</span>
+            <button
+              type="button"
+              className={buttonClass}
+              disabled={!shown || exportState === 'working'}
+              onClick={() => void doExport('png')}
+            >
+              Export PNG
+            </button>
+            <button
+              type="button"
+              className={buttonClass}
+              disabled={!shown || exportState === 'working'}
+              onClick={() => void doExport('svg')}
+            >
+              Export SVG
+            </button>
+          </div>
+        </div>
+
+        {view.mode !== 'clustered' && view.focus ? (
+          <div
+            role="status"
+            className="flex flex-wrap items-center gap-2 border-b border-indigo-200 bg-indigo-50 px-3 py-1.5 text-sm text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950 dark:text-indigo-100"
+          >
+            <span>
+              {view.mode === 'progressive'
+                ? `Large graph: showing the ${view.focus.hops}-hop neighbourhood of `
+                : `Focus: ${DIRECTION_LABEL[view.focus.direction]}, ${view.focus.hops} ${view.focus.hops === 1 ? 'hop' : 'hops'} from `}
+              <strong>{focusNode ? `${focusNode.schema}.${focusNode.name}` : view.focus.nodeId}</strong> (
+              {stats}
+              {view.truncated ? '; cut off at the 2,000 node limit' : ''}).
+            </span>
+            <button type="button" className={buttonClass} disabled={hopsValue <= 1} onClick={() => setHops(hopsValue - 1)}>
+              Fewer hops
+            </button>
+            <button type="button" className={buttonClass} disabled={hopsValue >= MAX_HOPS} onClick={() => setHops(hopsValue + 1)}>
+              More hops
+            </button>
+            {view.mode === 'focus' ? (
+              <button type="button" className={buttonClass} onClick={exitFocus}>
+                Exit focus
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
+        <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+          <div className="relative min-h-72 flex-1">
+            {shown && !isEmptyGraph && !noMatches ? (
+              <ReactFlow<LineageFlowNode>
+                nodes={nodes}
+                edges={edges}
+                nodeTypes={nodeTypes}
+                onNodesChange={onNodesChange}
+                onNodeClick={onNodeClick}
+                onNodeMouseEnter={(_e, node) => setHoveredId(isClusterId(node.id) ? null : node.id)}
+                onNodeMouseLeave={() => setHoveredId(null)}
+                onPaneClick={() => setSelectedId(null)}
+                nodesDraggable={false}
+                nodesConnectable={false}
+                edgesFocusable={false}
+                deleteKeyCode={null}
+                onlyRenderVisibleElements
+                minZoom={0.02}
+                maxZoom={2}
+                aria-label="Lineage graph"
+              >
+                <Background />
+                <Controls showInteractive={false} />
+                {view.visibleObjectCount <= 500 ? <MiniMap pannable zoomable ariaLabel="Graph overview" /> : null}
+                <Panel position="top-left" className="hidden rounded bg-white/90 p-2 text-xs sm:block dark:bg-slate-900/90">
+                  <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label="Edge legend">
+                    {Object.entries(EDGE_STYLES).map(([kind, style]) => (
+                      <li key={kind} className="flex items-center gap-1 text-slate-700 dark:text-slate-200">
+                        <svg width="22" height="6" aria-hidden="true">
+                          <line
+                            x1="0"
+                            y1="3"
+                            x2="22"
+                            y2="3"
+                            stroke={style.stroke}
+                            strokeWidth="2"
+                            strokeDasharray={style.dash}
+                          />
+                        </svg>
+                        {kind}
+                      </li>
+                    ))}
+                  </ul>
+                </Panel>
+              </ReactFlow>
+            ) : null}
+
+            {isEmptyGraph ? (
+              <StatePanel title="This graph has no objects" role="status">
+                The scan did not find any tables, views, procedures or functions.
+              </StatePanel>
+            ) : noMatches ? (
+              <StatePanel title="No objects match the current filters" role="status">
+                <button type="button" className={buttonClass} onClick={() => changeFilters(createDefaultFilters(index))}>
+                  Reset filters
+                </button>
+              </StatePanel>
+            ) : layoutState.status === 'error' ? (
+              <StatePanel title="The layout could not be computed" role="alert">
+                <p>{layoutState.message}</p>
+                <button type="button" className={`${buttonClass} mt-3`} onClick={() => setAttempt((a) => a + 1)}>
+                  Try again
+                </button>
+              </StatePanel>
+            ) : layoutState.status === 'loading' && !shown ? (
+              <StatePanel title="Laying out the graph..." role="status" />
+            ) : null}
+
+            {layoutState.status === 'loading' && shown ? (
+              <div
+                role="status"
+                className="absolute right-3 top-3 z-10 rounded bg-slate-900/80 px-3 py-1 text-xs text-white"
+              >
+                Updating layout...
+              </div>
+            ) : null}
+            <div aria-live="polite" className="sr-only">
+              {exportState === 'working' ? 'Exporting image' : ''}
+              {typeof exportState === 'object' ? `Export failed: ${exportState.error}` : ''}
+            </div>
+            {typeof exportState === 'object' ? (
+              <div
+                role="alert"
+                className="absolute bottom-3 right-3 z-10 rounded bg-red-700 px-3 py-1 text-xs text-white"
+              >
+                Export failed: {exportState.error}
+              </div>
+            ) : null}
+          </div>
+          {selectedNode ? (
+            <DetailPanel
+              index={index}
+              node={selectedNode}
+              onSelect={goTo}
+              onFocus={startFocus}
+              onClose={() => setSelectedId(null)}
+            />
+          ) : null}
+        </div>
+      </div>
+    </NodeActionsContext.Provider>
+  );
+}
+
+export function LineageViewerCore({ graph, createEngine, className, exportName }: LineageViewerCoreProps) {
+  const index = useMemo(() => buildIndex(graph), [graph]);
+  // Fallback only: hosts mark `lineage:open` before parsing (see markLineageOpen).
+  useEffect(() => {
+    markLineageOpenIfMissing();
+  }, [graph]);
+  return (
+    <div className={className ?? 'h-full w-full'}>
+      <ReactFlowProvider>
+        <Viewer key={index.sha} index={index} createEngine={createEngine} exportName={exportName ?? 'lineage'} />
+      </ReactFlowProvider>
+    </div>
+  );
+}

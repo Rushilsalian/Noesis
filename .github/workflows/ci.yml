@@ -39,6 +39,24 @@ jobs:
       - name: Script tests
         run: node --test "scripts/*.test.mjs"
 
+      - name: Lineage schema drift check
+        run: |
+          pnpm -F @noesis/shared gen:lineage-schema
+          git diff --exit-code -- packages/shared/schema/lineage-graph.v1.schema.json tools/lineage-cli/src/noesis_lineage/schema/lineage-graph.v1.schema.json
+
+      - name: Lineage viewer drift check
+        run: |
+          pnpm -F @noesis/lineage-viewer build:standalone
+          node scripts/sync-lineage-viewer.mjs --check
+
+      - name: Upload rebuilt viewer on drift
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: viewer-drift
+          path: packages/lineage-viewer/dist/viewer.html
+          retention-days: 3
+
       - name: Lint
         run: pnpm lint
 
@@ -53,3 +71,34 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder
+
+  lineage-cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/lineage-cli
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: tools/lineage-cli/uv.lock
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Mypy
+        run: uv run mypy --strict src
+
+      - name: Pytest (no live SQL Server)
+        run: uv run pytest -m "not live_mssql"

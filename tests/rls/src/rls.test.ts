@@ -180,17 +180,22 @@ async function mkFixtures(tag: string, ws: string, owner: string): Promise<Fx> {
     'query_cache',
   );
   lineageOwners.push(owner);
-  const path = `${owner}/${runId}-${tag}-private.json`;
-  const pubPath = `${owner}/${runId}-${tag}-public.json`;
+  const privId = randomUUID();
+  const pubId = randomUUID();
+  const path = `reports/${owner}/${privId}.json`;
+  const pubPath = `reports/${owner}/${pubId}.json`;
+  const slug = (suffix: string) => `RLS${runId}${tag}${suffix}`.padEnd(22, 'x');
   const privReport = ok(
     await svc
       .from('noesis_lineage_reports')
       .insert({
+        id: privId,
         owner_id: owner,
         workspace_id: ws,
         title: `priv-${tag}`,
         storage_path: path,
         visibility: 'private',
+        share_slug: slug('priv'),
       })
       .select('id')
       .single(),
@@ -200,12 +205,16 @@ async function mkFixtures(tag: string, ws: string, owner: string): Promise<Fx> {
     await svc
       .from('noesis_lineage_reports')
       .insert({
+        id: pubId,
         owner_id: owner,
         workspace_id: ws,
         title: `pub-${tag}`,
         storage_path: pubPath,
         visibility: 'public',
-        share_slug: `rls-${runId}-${tag}-pub`,
+        share_slug: slug('pub'),
+        status: 'ready',
+        size_bytes: 10,
+        sha256: 'a'.repeat(64),
       })
       .select('id')
       .single(),
@@ -393,10 +402,10 @@ describe('cross-workspace isolation (b vs WS-A)', () => {
     for (const [table, col, key] of POLICY_TABLES) {
       expect(visibleCount(await cb.from(table).select('*').eq(col, A[key])), table).toBe(0);
     }
-    // The public report of A is intentionally visible to everyone.
+    // Public reports are readable by anon only (column-limited); authenticated sees owned rows only.
     expect(
-      (await cb.from('noesis_lineage_reports').select('id').eq('id', A.pubReport)).data,
-    ).toHaveLength(1);
+      visibleCount(await cb.from('noesis_lineage_reports').select('id').eq('id', A.pubReport)),
+    ).toBe(0);
   });
 
   it('b cannot insert a dashboard into WS-A', async () => {
@@ -536,17 +545,10 @@ describe('server-only and anonymous access', () => {
     }
   });
 
-  it('anon gets 42501 or 0 rows on every noesis_ table, except public lineage', async () => {
+  it('anon gets 42501 or 0 rows on every noesis_ table (lineage needs explicit columns)', async () => {
     for (const table of ALL_TABLES) {
       const res = await anon.from(table).select('*').limit(50);
-      if (table === 'noesis_lineage_reports') {
-        expect(res.error).toBeNull();
-        const rows = res.data as { id: string; visibility: string }[];
-        expect(rows.every((r) => r.visibility === 'public')).toBe(true);
-        const ids = rows.map((r) => r.id);
-        expect(ids).not.toContain(A.privReport);
-        expect(ids).not.toContain(B.privReport);
-      } else {
+      {
         expect(visibleCount(res), table).toBe(0);
       }
     }
@@ -571,23 +573,23 @@ describe('storage bucket noesis-lineage', () => {
       ['a', ca],
       ['b', cb],
     ] as const) {
-      for (const folder of ['', a.id]) {
+      for (const folder of ['', 'reports', `reports/${a.id}`]) {
         const list = await client.storage.from(BUCKET).list(folder);
         expect(list.error ? [] : list.data, `${label} list '${folder}'`).toEqual([]);
       }
       const dl = await client.storage.from(BUCKET).download(A.path);
       expect(dl.error, `${label} download`).not.toBeNull();
-      const evil = `${a.id}/${runId}-evil-${label}.json`;
+      const evil = `reports/${a.id}/${runId}-evil-${label}.json`;
       storagePaths.push(evil);
       const up = await client.storage.from(BUCKET).upload(evil, jsonBlob(), {
         contentType: 'application/json',
       });
       expect(up.error, `${label} upload`).not.toBeNull();
     }
-    const listed = await svc.storage.from(BUCKET).list(a.id);
+    const listed = await svc.storage.from(BUCKET).list(`reports/${a.id}`);
     const names = (listed.data ?? []).map((o) => o.name);
     expect(names.filter((n) => n.includes('evil'))).toEqual([]);
-    expect(names).toContain(`${runId}-a-private.json`);
+    expect(names).toContain(A.path.split('/').pop());
   });
 });
 

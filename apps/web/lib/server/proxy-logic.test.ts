@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isProtectedPath } from './proxy-logic';
+import { isProtectedPath, needsNoindex } from './proxy-logic';
 
 describe('isProtectedPath', () => {
   it.each([
@@ -11,5 +11,17 @@ describe('isProtectedPath', () => {
     ['/api/v1/workspaces', false],
   ])('%s -> %s', (p, expected) => {
     expect(isProtectedPath(p)).toBe(expected);
+  });
+});
+
+describe('needsNoindex', () => {
+  it.each([
+    ['/lineage/s/abc', true],
+    ['/lineage/s', true],
+    ['/lineage', false],
+    ['/lineage/sx', false],
+    ['/app', false],
+  ])('%s -> %s', (p, expected) => {
+    expect(needsNoindex(p)).toBe(expected);
   });
 });

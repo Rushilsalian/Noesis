@@ -11,7 +11,7 @@ export function setup(): void {
 
 /**
  * Runs after all test files (and their afterAll cleanup). Fails the run if rows with this suite's
- * markers remain: workspaces with slug 'rls-%', lineage reports with share_slug 'rls-%', and the auth users recorded by this run.
+ * markers remain: workspaces with slug 'rls-%', lineage reports with share_slug 'RLS%', and the auth users recorded by this run.
  */
 export async function teardown(): Promise<void> {
   const env = loadTestEnv();
@@ -28,9 +28,9 @@ export async function teardown(): Promise<void> {
   const lr = await svc
     .from('noesis_lineage_reports')
     .select('id', { count: 'exact', head: true })
-    .like('share_slug', 'rls-%');
+    .like('share_slug', 'RLS%');
   if (lr.error) left.push(`lineage query failed: ${lr.error.message}`);
-  else if ((lr.count ?? 0) > 0) left.push(`${lr.count} lineage reports with share_slug rls-%`);
+  else if ((lr.count ?? 0) > 0) left.push(`${lr.count} lineage reports with share_slug RLS%`);
   // Test users: verify only the ids this run recorded (never list auth.users).
   let ids: string[] = [];
   if (existsSync(USER_ID_FILE)) {

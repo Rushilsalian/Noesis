@@ -1,0 +1,1440 @@
+{
+  "formatVersion": 1,
+  "serverVersion": "Microsoft SQL Server 2025 (fixture snapshot, AdventureWorks2022 subset)",
+  "databaseName": "AdventureWorks2022",
+  "objects": [
+    {
+      "schema": "Sales",
+      "name": "Customer",
+      "type": "U"
+    },
+    {
+      "schema": "Sales",
+      "name": "SalesOrderHeader",
+      "type": "U"
+    },
+    {
+      "schema": "Sales",
+      "name": "SalesOrderDetail",
+      "type": "U"
+    },
+    {
+      "schema": "Sales",
+      "name": "SalesTerritory",
+      "type": "U"
+    },
+    {
+      "schema": "Sales",
+      "name": "SalesPerson",
+      "type": "U"
+    },
+    {
+      "schema": "Person",
+      "name": "Person",
+      "type": "U"
+    },
+    {
+      "schema": "Production",
+      "name": "Product",
+      "type": "U"
+    },
+    {
+      "schema": "Production",
+      "name": "ProductSubcategory",
+      "type": "U"
+    },
+    {
+      "schema": "Production",
+      "name": "ProductCategory",
+      "type": "U"
+    },
+    {
+      "schema": "Purchasing",
+      "name": "PurchaseOrderHeader",
+      "type": "U"
+    },
+    {
+      "schema": "HumanResources",
+      "name": "Employee",
+      "type": "U"
+    },
+    {
+      "schema": "HumanResources",
+      "name": "EmployeeDepartmentHistory",
+      "type": "U"
+    },
+    {
+      "schema": "HumanResources",
+      "name": "Department",
+      "type": "U"
+    },
+    {
+      "schema": "dbo",
+      "name": "ErrorLog",
+      "type": "U"
+    },
+    {
+      "schema": "dbo",
+      "name": "uspLogError",
+      "type": "P"
+    },
+    {
+      "schema": "dbo",
+      "name": "uspPrintError",
+      "type": "P"
+    }
+  ],
+  "columns": [
+    {
+      "schema": "Sales",
+      "table": "Customer",
+      "name": "CustomerID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "Customer",
+      "name": "PersonID",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "Sales",
+      "table": "Customer",
+      "name": "StoreID",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "Sales",
+      "table": "Customer",
+      "name": "TerritoryID",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "Sales",
+      "table": "Customer",
+      "name": "AccountNumber",
+      "dataType": "varchar(10)",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "Customer",
+      "name": "rowguid",
+      "dataType": "uniqueidentifier",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "Customer",
+      "name": "ModifiedDate",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "SalesOrderID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "RevisionNumber",
+      "dataType": "tinyint",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "OrderDate",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "DueDate",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "ShipDate",
+      "dataType": "datetime",
+      "nullable": true
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "Status",
+      "dataType": "tinyint",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "OnlineOrderFlag",
+      "dataType": "bit",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "SalesOrderNumber",
+      "dataType": "nvarchar(25)",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "PurchaseOrderNumber",
+      "dataType": "nvarchar(25)",
+      "nullable": true
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "AccountNumber",
+      "dataType": "nvarchar(15)",
+      "nullable": true
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "CustomerID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "SalesPersonID",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "TerritoryID",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "BillToAddressID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "ShipToAddressID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "ShipMethodID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "CreditCardID",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "CreditCardApprovalCode",
+      "dataType": "varchar(15)",
+      "nullable": true
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "CurrencyRateID",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "SubTotal",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "TaxAmt",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "Freight",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "TotalDue",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "Comment",
+      "dataType": "nvarchar(128)",
+      "nullable": true
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "rowguid",
+      "dataType": "uniqueidentifier",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "name": "ModifiedDate",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderDetail",
+      "name": "SalesOrderID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderDetail",
+      "name": "SalesOrderDetailID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderDetail",
+      "name": "CarrierTrackingNumber",
+      "dataType": "nvarchar(25)",
+      "nullable": true
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderDetail",
+      "name": "OrderQty",
+      "dataType": "smallint",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderDetail",
+      "name": "ProductID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderDetail",
+      "name": "SpecialOfferID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderDetail",
+      "name": "UnitPrice",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderDetail",
+      "name": "UnitPriceDiscount",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderDetail",
+      "name": "LineTotal",
+      "dataType": "numeric(38,6)",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderDetail",
+      "name": "rowguid",
+      "dataType": "uniqueidentifier",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderDetail",
+      "name": "ModifiedDate",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesTerritory",
+      "name": "TerritoryID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesTerritory",
+      "name": "Name",
+      "dataType": "nvarchar(50)",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesTerritory",
+      "name": "CountryRegionCode",
+      "dataType": "nvarchar(3)",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesTerritory",
+      "name": "Group",
+      "dataType": "nvarchar(50)",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesTerritory",
+      "name": "SalesYTD",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesTerritory",
+      "name": "SalesLastYear",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesTerritory",
+      "name": "CostYTD",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesTerritory",
+      "name": "CostLastYear",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesTerritory",
+      "name": "rowguid",
+      "dataType": "uniqueidentifier",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesTerritory",
+      "name": "ModifiedDate",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesPerson",
+      "name": "BusinessEntityID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesPerson",
+      "name": "TerritoryID",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesPerson",
+      "name": "SalesQuota",
+      "dataType": "money",
+      "nullable": true
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesPerson",
+      "name": "Bonus",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesPerson",
+      "name": "CommissionPct",
+      "dataType": "smallmoney",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesPerson",
+      "name": "SalesYTD",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesPerson",
+      "name": "SalesLastYear",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesPerson",
+      "name": "rowguid",
+      "dataType": "uniqueidentifier",
+      "nullable": false
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesPerson",
+      "name": "ModifiedDate",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "Person",
+      "table": "Person",
+      "name": "BusinessEntityID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Person",
+      "table": "Person",
+      "name": "PersonType",
+      "dataType": "nchar(2)",
+      "nullable": false
+    },
+    {
+      "schema": "Person",
+      "table": "Person",
+      "name": "NameStyle",
+      "dataType": "bit",
+      "nullable": false
+    },
+    {
+      "schema": "Person",
+      "table": "Person",
+      "name": "Title",
+      "dataType": "nvarchar(8)",
+      "nullable": true
+    },
+    {
+      "schema": "Person",
+      "table": "Person",
+      "name": "FirstName",
+      "dataType": "nvarchar(50)",
+      "nullable": false
+    },
+    {
+      "schema": "Person",
+      "table": "Person",
+      "name": "MiddleName",
+      "dataType": "nvarchar(50)",
+      "nullable": true
+    },
+    {
+      "schema": "Person",
+      "table": "Person",
+      "name": "LastName",
+      "dataType": "nvarchar(50)",
+      "nullable": false
+    },
+    {
+      "schema": "Person",
+      "table": "Person",
+      "name": "Suffix",
+      "dataType": "nvarchar(10)",
+      "nullable": true
+    },
+    {
+      "schema": "Person",
+      "table": "Person",
+      "name": "EmailPromotion",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Person",
+      "table": "Person",
+      "name": "AdditionalContactInfo",
+      "dataType": "xml",
+      "nullable": true
+    },
+    {
+      "schema": "Person",
+      "table": "Person",
+      "name": "Demographics",
+      "dataType": "xml",
+      "nullable": true
+    },
+    {
+      "schema": "Person",
+      "table": "Person",
+      "name": "rowguid",
+      "dataType": "uniqueidentifier",
+      "nullable": false
+    },
+    {
+      "schema": "Person",
+      "table": "Person",
+      "name": "ModifiedDate",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "ProductID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "Name",
+      "dataType": "nvarchar(50)",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "ProductNumber",
+      "dataType": "nvarchar(25)",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "MakeFlag",
+      "dataType": "bit",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "FinishedGoodsFlag",
+      "dataType": "bit",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "Color",
+      "dataType": "nvarchar(15)",
+      "nullable": true
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "SafetyStockLevel",
+      "dataType": "smallint",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "ReorderPoint",
+      "dataType": "smallint",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "StandardCost",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "ListPrice",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "Size",
+      "dataType": "nvarchar(5)",
+      "nullable": true
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "SizeUnitMeasureCode",
+      "dataType": "nchar(3)",
+      "nullable": true
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "WeightUnitMeasureCode",
+      "dataType": "nchar(3)",
+      "nullable": true
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "Weight",
+      "dataType": "decimal(8,2)",
+      "nullable": true
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "DaysToManufacture",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "ProductLine",
+      "dataType": "nchar(2)",
+      "nullable": true
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "Class",
+      "dataType": "nchar(2)",
+      "nullable": true
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "Style",
+      "dataType": "nchar(2)",
+      "nullable": true
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "ProductSubcategoryID",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "ProductModelID",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "SellStartDate",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "SellEndDate",
+      "dataType": "datetime",
+      "nullable": true
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "DiscontinuedDate",
+      "dataType": "datetime",
+      "nullable": true
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "rowguid",
+      "dataType": "uniqueidentifier",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "name": "ModifiedDate",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "ProductSubcategory",
+      "name": "ProductSubcategoryID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "ProductSubcategory",
+      "name": "ProductCategoryID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "ProductSubcategory",
+      "name": "Name",
+      "dataType": "nvarchar(50)",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "ProductSubcategory",
+      "name": "rowguid",
+      "dataType": "uniqueidentifier",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "ProductSubcategory",
+      "name": "ModifiedDate",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "ProductCategory",
+      "name": "ProductCategoryID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "ProductCategory",
+      "name": "Name",
+      "dataType": "nvarchar(50)",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "ProductCategory",
+      "name": "rowguid",
+      "dataType": "uniqueidentifier",
+      "nullable": false
+    },
+    {
+      "schema": "Production",
+      "table": "ProductCategory",
+      "name": "ModifiedDate",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "Purchasing",
+      "table": "PurchaseOrderHeader",
+      "name": "PurchaseOrderID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Purchasing",
+      "table": "PurchaseOrderHeader",
+      "name": "RevisionNumber",
+      "dataType": "tinyint",
+      "nullable": false
+    },
+    {
+      "schema": "Purchasing",
+      "table": "PurchaseOrderHeader",
+      "name": "Status",
+      "dataType": "tinyint",
+      "nullable": false
+    },
+    {
+      "schema": "Purchasing",
+      "table": "PurchaseOrderHeader",
+      "name": "EmployeeID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Purchasing",
+      "table": "PurchaseOrderHeader",
+      "name": "VendorID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Purchasing",
+      "table": "PurchaseOrderHeader",
+      "name": "ShipMethodID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "Purchasing",
+      "table": "PurchaseOrderHeader",
+      "name": "OrderDate",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "Purchasing",
+      "table": "PurchaseOrderHeader",
+      "name": "ShipDate",
+      "dataType": "datetime",
+      "nullable": true
+    },
+    {
+      "schema": "Purchasing",
+      "table": "PurchaseOrderHeader",
+      "name": "SubTotal",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Purchasing",
+      "table": "PurchaseOrderHeader",
+      "name": "TaxAmt",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Purchasing",
+      "table": "PurchaseOrderHeader",
+      "name": "Freight",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Purchasing",
+      "table": "PurchaseOrderHeader",
+      "name": "TotalDue",
+      "dataType": "money",
+      "nullable": false
+    },
+    {
+      "schema": "Purchasing",
+      "table": "PurchaseOrderHeader",
+      "name": "ModifiedDate",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Employee",
+      "name": "BusinessEntityID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Employee",
+      "name": "NationalIDNumber",
+      "dataType": "nvarchar(15)",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Employee",
+      "name": "LoginID",
+      "dataType": "nvarchar(256)",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Employee",
+      "name": "OrganizationNode",
+      "dataType": "hierarchyid",
+      "nullable": true
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Employee",
+      "name": "OrganizationLevel",
+      "dataType": "smallint",
+      "nullable": true
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Employee",
+      "name": "JobTitle",
+      "dataType": "nvarchar(50)",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Employee",
+      "name": "BirthDate",
+      "dataType": "date",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Employee",
+      "name": "MaritalStatus",
+      "dataType": "nchar(1)",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Employee",
+      "name": "Gender",
+      "dataType": "nchar(1)",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Employee",
+      "name": "HireDate",
+      "dataType": "date",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Employee",
+      "name": "SalariedFlag",
+      "dataType": "bit",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Employee",
+      "name": "VacationHours",
+      "dataType": "smallint",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Employee",
+      "name": "SickLeaveHours",
+      "dataType": "smallint",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Employee",
+      "name": "CurrentFlag",
+      "dataType": "bit",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Employee",
+      "name": "rowguid",
+      "dataType": "uniqueidentifier",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Employee",
+      "name": "ModifiedDate",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "EmployeeDepartmentHistory",
+      "name": "BusinessEntityID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "EmployeeDepartmentHistory",
+      "name": "DepartmentID",
+      "dataType": "smallint",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "EmployeeDepartmentHistory",
+      "name": "ShiftID",
+      "dataType": "tinyint",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "EmployeeDepartmentHistory",
+      "name": "StartDate",
+      "dataType": "date",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "EmployeeDepartmentHistory",
+      "name": "EndDate",
+      "dataType": "date",
+      "nullable": true
+    },
+    {
+      "schema": "HumanResources",
+      "table": "EmployeeDepartmentHistory",
+      "name": "ModifiedDate",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Department",
+      "name": "DepartmentID",
+      "dataType": "smallint",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Department",
+      "name": "Name",
+      "dataType": "nvarchar(50)",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Department",
+      "name": "GroupName",
+      "dataType": "nvarchar(50)",
+      "nullable": false
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Department",
+      "name": "ModifiedDate",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "dbo",
+      "table": "ErrorLog",
+      "name": "ErrorLogID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "dbo",
+      "table": "ErrorLog",
+      "name": "ErrorTime",
+      "dataType": "datetime",
+      "nullable": false
+    },
+    {
+      "schema": "dbo",
+      "table": "ErrorLog",
+      "name": "UserName",
+      "dataType": "nvarchar(128)",
+      "nullable": false
+    },
+    {
+      "schema": "dbo",
+      "table": "ErrorLog",
+      "name": "ErrorNumber",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "dbo",
+      "table": "ErrorLog",
+      "name": "ErrorSeverity",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "dbo",
+      "table": "ErrorLog",
+      "name": "ErrorState",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "dbo",
+      "table": "ErrorLog",
+      "name": "ErrorProcedure",
+      "dataType": "nvarchar(126)",
+      "nullable": true
+    },
+    {
+      "schema": "dbo",
+      "table": "ErrorLog",
+      "name": "ErrorLine",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "dbo",
+      "table": "ErrorLog",
+      "name": "ErrorMessage",
+      "dataType": "nvarchar(4000)",
+      "nullable": false
+    }
+  ],
+  "modules": [
+    {
+      "schema": "dbo",
+      "name": "uspLogError",
+      "definition": "CREATE PROCEDURE [dbo].[uspLogError]\n    @ErrorLogID [int] = 0 OUTPUT\nAS\nBEGIN\n    SET NOCOUNT ON;\n    SET @ErrorLogID = 0;\n    BEGIN TRY\n        IF ERROR_NUMBER() IS NULL\n            RETURN;\n        IF XACT_STATE() = -1\n        BEGIN\n            PRINT 'Cannot log error since the current transaction is in an uncommittable state.';\n            RETURN;\n        END\n        INSERT [dbo].[ErrorLog] ([UserName], [ErrorNumber], [ErrorSeverity], [ErrorState], [ErrorProcedure], [ErrorLine], [ErrorMessage])\n        VALUES (CONVERT(sysname, CURRENT_USER), ERROR_NUMBER(), ERROR_SEVERITY(), ERROR_STATE(), ERROR_PROCEDURE(), ERROR_LINE(), ERROR_MESSAGE());\n        SET @ErrorLogID = @@IDENTITY;\n    END TRY\n    BEGIN CATCH\n        PRINT 'An error occurred in stored procedure uspLogError: ';\n        EXECUTE [dbo].[uspPrintError];\n        RETURN -1;\n    END CATCH\nEND;"
+    },
+    {
+      "schema": "dbo",
+      "name": "uspPrintError",
+      "definition": "CREATE PROCEDURE [dbo].[uspPrintError]\nAS\nBEGIN\n    SET NOCOUNT ON;\n    PRINT 'Error ' + CONVERT(varchar(50), ERROR_NUMBER()) + ', Severity ' + CONVERT(varchar(5), ERROR_SEVERITY());\nEND;"
+    }
+  ],
+  "dependencies": [
+    {
+      "referencingSchema": "dbo",
+      "referencingName": "uspLogError",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "dbo",
+      "referencedName": "ErrorLog"
+    },
+    {
+      "referencingSchema": "dbo",
+      "referencingName": "uspLogError",
+      "referencedServer": null,
+      "referencedDatabase": null,
+      "referencedSchema": "dbo",
+      "referencedName": "uspPrintError"
+    }
+  ],
+  "foreignKeys": [
+    {
+      "name": "FK_Customer_Person_PersonID",
+      "parentSchema": "Sales",
+      "parentTable": "Customer",
+      "refSchema": "Person",
+      "refTable": "Person",
+      "columns": [
+        "PersonID"
+      ]
+    },
+    {
+      "name": "FK_Customer_SalesTerritory_TerritoryID",
+      "parentSchema": "Sales",
+      "parentTable": "Customer",
+      "refSchema": "Sales",
+      "refTable": "SalesTerritory",
+      "columns": [
+        "TerritoryID"
+      ]
+    },
+    {
+      "name": "FK_SalesOrderHeader_Customer_CustomerID",
+      "parentSchema": "Sales",
+      "parentTable": "SalesOrderHeader",
+      "refSchema": "Sales",
+      "refTable": "Customer",
+      "columns": [
+        "CustomerID"
+      ]
+    },
+    {
+      "name": "FK_SalesOrderHeader_SalesPerson_SalesPersonID",
+      "parentSchema": "Sales",
+      "parentTable": "SalesOrderHeader",
+      "refSchema": "Sales",
+      "refTable": "SalesPerson",
+      "columns": [
+        "SalesPersonID"
+      ]
+    },
+    {
+      "name": "FK_SalesOrderHeader_SalesTerritory_TerritoryID",
+      "parentSchema": "Sales",
+      "parentTable": "SalesOrderHeader",
+      "refSchema": "Sales",
+      "refTable": "SalesTerritory",
+      "columns": [
+        "TerritoryID"
+      ]
+    },
+    {
+      "name": "FK_SalesOrderDetail_SalesOrderHeader_SalesOrderID",
+      "parentSchema": "Sales",
+      "parentTable": "SalesOrderDetail",
+      "refSchema": "Sales",
+      "refTable": "SalesOrderHeader",
+      "columns": [
+        "SalesOrderID"
+      ]
+    },
+    {
+      "name": "FK_SalesPerson_Employee_BusinessEntityID",
+      "parentSchema": "Sales",
+      "parentTable": "SalesPerson",
+      "refSchema": "HumanResources",
+      "refTable": "Employee",
+      "columns": [
+        "BusinessEntityID"
+      ]
+    },
+    {
+      "name": "FK_SalesPerson_SalesTerritory_TerritoryID",
+      "parentSchema": "Sales",
+      "parentTable": "SalesPerson",
+      "refSchema": "Sales",
+      "refTable": "SalesTerritory",
+      "columns": [
+        "TerritoryID"
+      ]
+    },
+    {
+      "name": "FK_Employee_Person_BusinessEntityID",
+      "parentSchema": "HumanResources",
+      "parentTable": "Employee",
+      "refSchema": "Person",
+      "refTable": "Person",
+      "columns": [
+        "BusinessEntityID"
+      ]
+    },
+    {
+      "name": "FK_EmployeeDepartmentHistory_Employee_BusinessEntityID",
+      "parentSchema": "HumanResources",
+      "parentTable": "EmployeeDepartmentHistory",
+      "refSchema": "HumanResources",
+      "refTable": "Employee",
+      "columns": [
+        "BusinessEntityID"
+      ]
+    },
+    {
+      "name": "FK_EmployeeDepartmentHistory_Department_DepartmentID",
+      "parentSchema": "HumanResources",
+      "parentTable": "EmployeeDepartmentHistory",
+      "refSchema": "HumanResources",
+      "refTable": "Department",
+      "columns": [
+        "DepartmentID"
+      ]
+    },
+    {
+      "name": "FK_Product_ProductSubcategory_ProductSubcategoryID",
+      "parentSchema": "Production",
+      "parentTable": "Product",
+      "refSchema": "Production",
+      "refTable": "ProductSubcategory",
+      "columns": [
+        "ProductSubcategoryID"
+      ]
+    },
+    {
+      "name": "FK_ProductSubcategory_ProductCategory_ProductCategoryID",
+      "parentSchema": "Production",
+      "parentTable": "ProductSubcategory",
+      "refSchema": "Production",
+      "refTable": "ProductCategory",
+      "columns": [
+        "ProductCategoryID"
+      ]
+    },
+    {
+      "name": "FK_PurchaseOrderHeader_Employee_EmployeeID",
+      "parentSchema": "Purchasing",
+      "parentTable": "PurchaseOrderHeader",
+      "refSchema": "HumanResources",
+      "refTable": "Employee",
+      "columns": [
+        "EmployeeID"
+      ]
+    }
+  ],
+  "synonyms": [],
+  "rowCounts": [
+    {
+      "schema": "Sales",
+      "name": "Customer",
+      "rows": 19820
+    },
+    {
+      "schema": "Sales",
+      "name": "SalesOrderHeader",
+      "rows": 31465
+    },
+    {
+      "schema": "Sales",
+      "name": "SalesOrderDetail",
+      "rows": 121317
+    },
+    {
+      "schema": "Sales",
+      "name": "SalesTerritory",
+      "rows": 10
+    },
+    {
+      "schema": "Sales",
+      "name": "SalesPerson",
+      "rows": 17
+    },
+    {
+      "schema": "Person",
+      "name": "Person",
+      "rows": 19972
+    },
+    {
+      "schema": "Production",
+      "name": "Product",
+      "rows": 504
+    },
+    {
+      "schema": "Production",
+      "name": "ProductSubcategory",
+      "rows": 37
+    },
+    {
+      "schema": "Production",
+      "name": "ProductCategory",
+      "rows": 4
+    },
+    {
+      "schema": "Purchasing",
+      "name": "PurchaseOrderHeader",
+      "rows": 4012
+    },
+    {
+      "schema": "HumanResources",
+      "name": "Employee",
+      "rows": 290
+    },
+    {
+      "schema": "HumanResources",
+      "name": "EmployeeDepartmentHistory",
+      "rows": 296
+    },
+    {
+      "schema": "HumanResources",
+      "name": "Department",
+      "rows": 16
+    },
+    {
+      "schema": "dbo",
+      "name": "ErrorLog",
+      "rows": 0
+    }
+  ]
+}

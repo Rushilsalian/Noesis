@@ -1,0 +1,150 @@
+"""Name resolution: default schema ``dbo`` -> synonyms -> catalog; 3/4-part names -> external."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+
+from noesis_lineage.catalog.source import ObjectRow, SynonymRow
+
+DEFAULT_DB = "(default)"  # database part of ``server..schema.name``
+NODE_ID_RE = re.compile(r"^(\[([^\]]|\]\])+\]\.){1,3}\[([^\]]|\]\])+\]$")
+SYSTEM_SCHEMAS = frozenset({"sys", "information_schema"})
+_TYPE_BY_CODE = {
+    "U": "table",
+    "V": "view",
+    "P": "procedure",
+    "FN": "function",
+    "IF": "function",
+    "TF": "function",
+}
+MAX_SYNONYM_HOPS = 5
+
+
+def is_valid_node_id(value: str) -> bool:
+    return NODE_ID_RE.fullmatch(value) is not None
+
+
+def node_id(*parts: str) -> str:
+    """Lower-cased bracket-quoted parts joined by '.', ']' escaped as ']]'."""
+    return ".".join("[" + p.lower().replace("]", "]]") + "]" for p in parts)
+
+
+def split_object_name(text: str) -> tuple[str, ...]:
+    """Split ``[a].[b]`` / ``a.b.c`` (as stored in sys.synonyms.base_object_name)."""
+    parts: list[str] = []
+    buf: list[str] = []
+    i = 0
+    in_bracket = False
+    while i < len(text):
+        ch = text[i]
+        if in_bracket:
+            if ch == "]":
+                if i + 1 < len(text) and text[i + 1] == "]":
+                    buf.append("]")
+                    i += 1
+                else:
+                    in_bracket = False
+            else:
+                buf.append(ch)
+        elif ch == "[":
+            in_bracket = True
+        elif ch == ".":
+            parts.append("".join(buf))
+            buf = []
+        else:
+            buf.append(ch)
+        i += 1
+    parts.append("".join(buf))
+    return tuple(parts)
+
+
+@dataclass(frozen=True, slots=True)
+class NodeInfo:
+    id: str
+    type: str  # table | view | procedure | function | external
+    schema: str
+    name: str
+
+
+class Resolver:
+    def __init__(
+        self,
+        objects: Iterable[ObjectRow],
+        synonyms: Iterable[SynonymRow],
+        database_name: str,
+    ) -> None:
+        self._db = database_name.lower()
+        self._local: dict[tuple[str, str], NodeInfo] = {}
+        self._synonyms: dict[tuple[str, str], str] = {}
+        for o in objects:
+            if o.type_code in _TYPE_BY_CODE:
+                key = (o.schema.lower(), o.name.lower())
+                self._local.setdefault(
+                    key,
+                    NodeInfo(
+                        node_id(o.schema, o.name), _TYPE_BY_CODE[o.type_code], o.schema, o.name
+                    ),
+                )
+        for s in synonyms:
+            self._synonyms[(s.schema.lower(), s.name.lower())] = s.base_object_name
+        self.extra_nodes: dict[str, NodeInfo] = {}  # external and synthesised nodes
+
+    def local_nodes(self) -> list[NodeInfo]:
+        return list(self._local.values())
+
+    def lookup(self, schema: str, name: str) -> NodeInfo | None:
+        return self._local.get((schema.lower(), name.lower()))
+
+    def is_system(self, parts: Sequence[str]) -> bool:
+        return len(parts) >= 2 and parts[-2].lower() in SYSTEM_SCHEMAS
+
+    def resolve(self, parts: Sequence[str], *, _hops: int = 0) -> NodeInfo | None:
+        """Return the node a name refers to, or None when it is not in the catalog."""
+        if not parts or _hops > MAX_SYNONYM_HOPS:
+            return None
+        if len(parts) > 4:
+            return None
+        if len(parts) == 4 or (len(parts) == 3 and parts[0].lower() != self._db):
+            return self._external(parts)
+        if len(parts) == 3:
+            parts = parts[1:]
+        schema, name = (parts[-2] or "dbo", parts[-1]) if len(parts) == 2 else ("dbo", parts[0])
+        hit = self.lookup(schema, name)
+        if hit is not None:
+            return hit
+        base = self._synonyms.get((schema.lower(), name.lower()))
+        if base is not None:
+            return self.resolve(split_object_name(base), _hops=_hops + 1)
+        return None
+
+    def _external(self, parts: Sequence[str]) -> NodeInfo | None:
+        """``[server].[db].[schema].[name]`` as written. Empty parts get fixed placeholders:
+        an omitted schema is ``dbo`` and an omitted database is ``(default)``."""
+        last_schema = len(parts) - 2
+        clean = [p or ("dbo" if i == last_schema else DEFAULT_DB) for i, p in enumerate(parts)]
+        nid = node_id(*clean)
+        if not is_valid_node_id(nid):
+            return None
+        info = self.extra_nodes.get(nid)
+        if info is None:
+            info = NodeInfo(nid, "external", clean[-2], clean[-1])
+            self.extra_nodes[nid] = info
+        return info
+
+    def synthesize_table(self, parts: Sequence[str]) -> NodeInfo | None:
+        """A table created at run time (SELECT INTO / CREATE TABLE) that the catalog lacks."""
+        if len(parts) == 3 and parts[0].lower() == self._db:
+            parts = parts[1:]
+        if len(parts) > 2:
+            return None
+        schema, name = (parts[0] or "dbo", parts[1]) if len(parts) == 2 else ("dbo", parts[0])
+        nid = node_id(schema, name)
+        if not is_valid_node_id(nid):
+            return None
+        info = self.extra_nodes.get(nid)
+        if info is None:
+            info = NodeInfo(nid, "table", schema, name)
+            self.extra_nodes[nid] = info
+        return info
