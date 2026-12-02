@@ -23,7 +23,7 @@ import {
   type CacheStore,
   type CachedPayload,
 } from '../cache';
-import { compileQuery } from '../compiler';
+import { compileQuery, compileTenantList, TENANT_LIST_CAP } from '../compiler';
 import { hashTenant, logLine, sqlHash, type LogStatus, type QueryLogEntry } from '../log';
 import { assertEmbeddable, assertScopeAllowed } from '../tenant';
 import {
@@ -51,7 +51,7 @@ export interface RunDeps {
   /** Called exactly once per run (success or failure) with counts and hashes only. */
   onLog?: (entry: QueryLogEntry) => void;
   /** HMAC secret for tenant hashes (NOESIS_TENANT_HASH_SECRET). */
-  tenantHashSecret?: string;
+  tenantHashSecret?: string | undefined;
   timeoutMs?: number;
   now?: () => number;
   random?: () => number;
@@ -60,7 +60,7 @@ export interface RunDeps {
 interface RunInputBase {
   workspaceId: string;
   spec: QuerySpec;
-  filterValues?: DashboardFilterValues;
+  filterValues?: DashboardFilterValues | undefined;
   dashboardFilters?: readonly DashboardFilter[];
   cache: CacheMode;
   requestId: string;
@@ -233,5 +233,47 @@ export async function runQuery(deps: RunDeps, input: RunQueryInput): Promise<Que
     log.errorCode = err.code;
     finish(err.code === 'query_timeout' ? 'timeout' : 'error');
     throw err;
+  }
+}
+
+/**
+ * Distinct tenant values for the console preview picker (cap 100). Not logged.
+ * Console-only: the caller has already verified editor access.
+ */
+export async function listTenantValues(
+  deps: Pick<RunDeps, 'store' | 'getConnector' | 'timeoutMs'>,
+  input: { workspaceId: string; datasetId: string },
+): Promise<(string | number)[]> {
+  const dataset = await deps.store.loadDataset(input.datasetId, input.workspaceId);
+  if (!dataset) throw new QueryEngineError('not_found');
+  const datasource = await deps.store.loadDatasource(dataset.datasourceId, input.workspaceId);
+  if (!datasource) throw new QueryEngineError('not_found');
+  if (datasource.status !== 'active') throw new QueryEngineError('datasource_inactive');
+  assertDatasetSourceAllowed(datasource.type, dataset.source);
+  const compiled = compileTenantList(dataset, dialectOf(datasource.type));
+  const timeoutMs = deps.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  let connector: Connector;
+  try {
+    connector = await deps.getConnector(datasource);
+  } catch (e) {
+    throw toEngineError(e, 'datasource_unreachable');
+  }
+  const ac = new AbortController();
+  try {
+    const raw = await withDeadline(
+      connector.execute(compiled, { timeoutMs, maxRows: TENANT_LIST_CAP, signal: ac.signal }),
+      timeoutMs + ABORT_GRACE_MS,
+      ac,
+    );
+    const out: (string | number)[] = [];
+    for (const r of raw.rows.slice(0, TENANT_LIST_CAP)) {
+      const v = r[0];
+      if (typeof v === 'number') out.push(v);
+      else if (typeof v === 'bigint') out.push(Number(v));
+      else if (typeof v === 'string') out.push(v);
+    }
+    return out;
+  } catch (e) {
+    throw toEngineError(e, 'query_failed');
   }
 }

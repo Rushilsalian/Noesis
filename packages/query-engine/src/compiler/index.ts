@@ -181,3 +181,22 @@ export function compileQuery(input: CompileInput): CompiledSelect {
     limit,
   };
 }
+
+export const TENANT_LIST_CAP = 100;
+
+/** `select distinct <tenant_column> ... order by 1 limit 100` for the console preview picker. */
+export function compileTenantList(dataset: Dataset, dialect: Dialect): CompiledQuery {
+  const source = TableRef.safeParse(dataset.source);
+  if (!source.success || dataset.tenantColumn === null) {
+    throw new QueryEngineError('dataset_not_embeddable');
+  }
+  const col = ident(dataset.tenantColumn);
+  let q = builderFor(dialect)
+    .selectFrom(sql.id(source.data.schema, source.data.table).as('t'))
+    .select(col.as('tenant'))
+    .distinct()
+    .orderBy(sql.id('tenant'));
+  q = dialect === 'mssql' ? q.top(TENANT_LIST_CAP) : q.limit(TENANT_LIST_CAP);
+  const c = q.compile();
+  return { sql: c.sql, parameters: c.parameters };
+}
