@@ -32,6 +32,7 @@ export default defineConfig([
   {
     files: [
       'apps/*/app/**/{page,layout,loading,error,not-found}.tsx',
+      'apps/*/app/**/{sitemap,robots,opengraph-image}.{ts,tsx}',
       '**/*.config.{ts,mts,mjs,js,cjs}',
     ],
     rules: { 'import/no-default-export': 'off' },

@@ -226,6 +226,23 @@ function loadEnvFile(path) {
   if (!ipSecret) record("NOESIS_RATE_LIMIT_IP_SECRET", cfg.VERCEL_ENV === "production" ? false : null, cfg.VERCEL_ENV === "production" ? "required in Production (fail closed without it)" : "not set (needed to key client IPs for unauthenticated rate limits)");
   else record("NOESIS_RATE_LIMIT_IP_SECRET", ipSecret.length >= 32, ipSecret.length >= 32 ? "set" : "too short (>= 32 chars)");
 
+  // Marketing contact (public, optional). Shape only; unset is fine (falls back to GitHub issues).
+  const contactForm = cfg.NEXT_PUBLIC_CONTACT_FORM_URL;
+  if (contactForm) {
+    let ok = false;
+    try {
+      ok = new URL(contactForm).protocol === "https:";
+    } catch {
+      ok = false;
+    }
+    record("NEXT_PUBLIC_CONTACT_FORM_URL", ok, ok ? "valid https URL" : "must be an https URL");
+  }
+  const contactEmail = cfg.NEXT_PUBLIC_CONTACT_EMAIL;
+  if (contactEmail) {
+    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail);
+    record("NEXT_PUBLIC_CONTACT_EMAIL", ok, ok ? "set" : "not an email address");
+  }
+
   // Private hosts must never be allowed on Vercel.
   const risky = cfg.NOESIS_ALLOW_PRIVATE_DATASOURCES === "1" && cfg.VERCEL_ENV;
   record("Private datasource hosts are local-only", !risky, risky ? "NOESIS_ALLOW_PRIVATE_DATASOURCES is set in a Vercel environment" : cfg.NOESIS_ALLOW_PRIVATE_DATASOURCES === "1" ? "enabled (local dev)" : "disabled");
