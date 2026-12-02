@@ -1,0 +1,387 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`compileQuery snapshots > mssql > console_all has no tenant predicate 1`] = `
+{
+  "parameters": [],
+  "sql": "select top(11) "region" as "region", sum("amount_inr") as "revenue" from "public"."noesis_demo_orders" as "t" group by "region" order by "revenue" desc",
+}
+`;
+
+exports[`compileQuery snapshots > mssql > dim_measure_sort (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+  ],
+  "sql": "select top(11) "region" as "region", sum("amount_inr") as "revenue" from "public"."noesis_demo_orders" as "t" where "tenant_id" = @1 group by "region" order by "revenue" desc",
+}
+`;
+
+exports[`compileQuery snapshots > mssql > dims_only (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+  ],
+  "sql": "select top(501) "region" as "region", "is_paid" as "paid" from "public"."noesis_demo_orders" as "t" where "tenant_id" = @1 group by "region", "is_paid"",
+}
+`;
+
+exports[`compileQuery snapshots > mssql > every_agg (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+  ],
+  "sql": "select top(501) count(*) as "orders", count(distinct "customer_id") as "customers", sum("amount_inr") as "revenue", avg("amount_inr") as "avg_amount", min("amount_inr") as "min_amount", max("amount_inr") as "max_amount" from "public"."noesis_demo_orders" as "t" where "tenant_id" = @1",
+}
+`;
+
+exports[`compileQuery snapshots > mssql > filter_contains (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    "%50\\%\\_off\\\\\\[x]' or 1=1--%",
+  ],
+  "sql": "select top(501) count(*) as "orders" from "public"."noesis_demo_orders" as "t" where "tenant_id" = @1 and "region" like @2 escape '\\'",
+}
+`;
+
+exports[`compileQuery snapshots > mssql > filters_scalar (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    "West",
+    "East",
+    1,
+    2,
+    9,
+    8,
+  ],
+  "sql": "select top(501) count(*) as "orders" from "public"."noesis_demo_orders" as "t" where "tenant_id" = @1 and "region" = @2 and "region" <> @3 and "quantity" > @4 and "quantity" >= @5 and "quantity" < @6 and "quantity" <= @7",
+}
+`;
+
+exports[`compileQuery snapshots > mssql > filters_sets (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    "A",
+    "B",
+    "C",
+    "D",
+    "2026-01-01",
+    "2026-03-31",
+    true,
+  ],
+  "sql": "select top(501) count(*) as "orders" from "public"."noesis_demo_orders" as "t" where "tenant_id" = @1 and "region" in (@2, @3, @4) and "region" not in (@5) and "order_date" between @6 and @7 and "region" is null and "region" is not null and "is_paid" = @8",
+}
+`;
+
+exports[`compileQuery snapshots > mssql > grain_day (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+  ],
+  "sql": "select top(501) CAST("order_date" AS date) as "order_date", count(*) as "orders" from "public"."noesis_demo_orders" as "t" where "tenant_id" = @1 group by CAST("order_date" AS date)",
+}
+`;
+
+exports[`compileQuery snapshots > mssql > grain_month (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+  ],
+  "sql": "select top(501) DATEFROMPARTS(YEAR("order_date"), MONTH("order_date"), 1) as "order_date", sum("amount_inr") as "revenue" from "public"."noesis_demo_orders" as "t" where "tenant_id" = @1 group by DATEFROMPARTS(YEAR("order_date"), MONTH("order_date"), 1) order by "order_date" asc",
+}
+`;
+
+exports[`compileQuery snapshots > mssql > grain_quarter (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+  ],
+  "sql": "select top(501) DATEFROMPARTS(YEAR("order_date"), (DATEPART(quarter, "order_date") - 1) * 3 + 1, 1) as "order_date", count(*) as "orders" from "public"."noesis_demo_orders" as "t" where "tenant_id" = @1 group by DATEFROMPARTS(YEAR("order_date"), (DATEPART(quarter, "order_date") - 1) * 3 + 1, 1)",
+}
+`;
+
+exports[`compileQuery snapshots > mssql > grain_week (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+  ],
+  "sql": "select top(501) DATEADD(day, -((DATEPART(weekday, "order_date") + @@DATEFIRST - 2) % 7), CAST("order_date" AS date)) as "order_date", count(*) as "orders" from "public"."noesis_demo_orders" as "t" where "tenant_id" = @1 group by DATEADD(day, -((DATEPART(weekday, "order_date") + @@DATEFIRST - 2) % 7), CAST("order_date" AS date))",
+}
+`;
+
+exports[`compileQuery snapshots > mssql > grain_year (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+  ],
+  "sql": "select top(501) DATEFROMPARTS(YEAR("order_date"), 1, 1) as "order_date", count(*) as "orders" from "public"."noesis_demo_orders" as "t" where "tenant_id" = @1 group by DATEFROMPARTS(YEAR("order_date"), 1, 1)",
+}
+`;
+
+exports[`compileQuery snapshots > mysql > console_all has no tenant predicate 1`] = `
+{
+  "parameters": [
+    11,
+  ],
+  "sql": "select \`region\` as \`region\`, sum(\`amount_inr\`) as \`revenue\` from \`public\`.\`noesis_demo_orders\` as \`t\` group by \`region\` order by \`revenue\` desc limit ?",
+}
+`;
+
+exports[`compileQuery snapshots > mysql > dim_measure_sort (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    11,
+  ],
+  "sql": "select \`region\` as \`region\`, sum(\`amount_inr\`) as \`revenue\` from \`public\`.\`noesis_demo_orders\` as \`t\` where \`tenant_id\` = ? group by \`region\` order by \`revenue\` desc limit ?",
+}
+`;
+
+exports[`compileQuery snapshots > mysql > dims_only (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    501,
+  ],
+  "sql": "select \`region\` as \`region\`, \`is_paid\` as \`paid\` from \`public\`.\`noesis_demo_orders\` as \`t\` where \`tenant_id\` = ? group by \`region\`, \`is_paid\` limit ?",
+}
+`;
+
+exports[`compileQuery snapshots > mysql > every_agg (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    501,
+  ],
+  "sql": "select count(*) as \`orders\`, count(distinct \`customer_id\`) as \`customers\`, sum(\`amount_inr\`) as \`revenue\`, avg(\`amount_inr\`) as \`avg_amount\`, min(\`amount_inr\`) as \`min_amount\`, max(\`amount_inr\`) as \`max_amount\` from \`public\`.\`noesis_demo_orders\` as \`t\` where \`tenant_id\` = ? limit ?",
+}
+`;
+
+exports[`compileQuery snapshots > mysql > filter_contains (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    "%50\\%\\_off\\\\\\[x]' or 1=1--%",
+    501,
+  ],
+  "sql": "select count(*) as \`orders\` from \`public\`.\`noesis_demo_orders\` as \`t\` where \`tenant_id\` = ? and \`region\` like ? escape '\\\\' limit ?",
+}
+`;
+
+exports[`compileQuery snapshots > mysql > filters_scalar (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    "West",
+    "East",
+    1,
+    2,
+    9,
+    8,
+    501,
+  ],
+  "sql": "select count(*) as \`orders\` from \`public\`.\`noesis_demo_orders\` as \`t\` where \`tenant_id\` = ? and \`region\` = ? and \`region\` <> ? and \`quantity\` > ? and \`quantity\` >= ? and \`quantity\` < ? and \`quantity\` <= ? limit ?",
+}
+`;
+
+exports[`compileQuery snapshots > mysql > filters_sets (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    "A",
+    "B",
+    "C",
+    "D",
+    "2026-01-01",
+    "2026-03-31",
+    true,
+    501,
+  ],
+  "sql": "select count(*) as \`orders\` from \`public\`.\`noesis_demo_orders\` as \`t\` where \`tenant_id\` = ? and \`region\` in (?, ?, ?) and \`region\` not in (?) and \`order_date\` between ? and ? and \`region\` is null and \`region\` is not null and \`is_paid\` = ? limit ?",
+}
+`;
+
+exports[`compileQuery snapshots > mysql > grain_day (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    501,
+  ],
+  "sql": "select DATE(\`order_date\`) as \`order_date\`, count(*) as \`orders\` from \`public\`.\`noesis_demo_orders\` as \`t\` where \`tenant_id\` = ? group by DATE(\`order_date\`) limit ?",
+}
+`;
+
+exports[`compileQuery snapshots > mysql > grain_month (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    501,
+  ],
+  "sql": "select DATE_ADD(MAKEDATE(YEAR(\`order_date\`), 1), INTERVAL (MONTH(\`order_date\`) - 1) MONTH) as \`order_date\`, sum(\`amount_inr\`) as \`revenue\` from \`public\`.\`noesis_demo_orders\` as \`t\` where \`tenant_id\` = ? group by DATE_ADD(MAKEDATE(YEAR(\`order_date\`), 1), INTERVAL (MONTH(\`order_date\`) - 1) MONTH) order by \`order_date\` asc limit ?",
+}
+`;
+
+exports[`compileQuery snapshots > mysql > grain_quarter (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    501,
+  ],
+  "sql": "select DATE_ADD(MAKEDATE(YEAR(\`order_date\`), 1), INTERVAL (QUARTER(\`order_date\`) - 1) * 3 MONTH) as \`order_date\`, count(*) as \`orders\` from \`public\`.\`noesis_demo_orders\` as \`t\` where \`tenant_id\` = ? group by DATE_ADD(MAKEDATE(YEAR(\`order_date\`), 1), INTERVAL (QUARTER(\`order_date\`) - 1) * 3 MONTH) limit ?",
+}
+`;
+
+exports[`compileQuery snapshots > mysql > grain_week (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    501,
+  ],
+  "sql": "select DATE_SUB(DATE(\`order_date\`), INTERVAL WEEKDAY(\`order_date\`) DAY) as \`order_date\`, count(*) as \`orders\` from \`public\`.\`noesis_demo_orders\` as \`t\` where \`tenant_id\` = ? group by DATE_SUB(DATE(\`order_date\`), INTERVAL WEEKDAY(\`order_date\`) DAY) limit ?",
+}
+`;
+
+exports[`compileQuery snapshots > mysql > grain_year (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    501,
+  ],
+  "sql": "select MAKEDATE(YEAR(\`order_date\`), 1) as \`order_date\`, count(*) as \`orders\` from \`public\`.\`noesis_demo_orders\` as \`t\` where \`tenant_id\` = ? group by MAKEDATE(YEAR(\`order_date\`), 1) limit ?",
+}
+`;
+
+exports[`compileQuery snapshots > postgres > console_all has no tenant predicate 1`] = `
+{
+  "parameters": [
+    11,
+  ],
+  "sql": "select "region" as "region", sum("amount_inr") as "revenue" from "public"."noesis_demo_orders" as "t" group by "region" order by "revenue" desc limit $1",
+}
+`;
+
+exports[`compileQuery snapshots > postgres > dim_measure_sort (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    11,
+  ],
+  "sql": "select "region" as "region", sum("amount_inr") as "revenue" from "public"."noesis_demo_orders" as "t" where "tenant_id" = $1 group by "region" order by "revenue" desc limit $2",
+}
+`;
+
+exports[`compileQuery snapshots > postgres > dims_only (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    501,
+  ],
+  "sql": "select "region" as "region", "is_paid" as "paid" from "public"."noesis_demo_orders" as "t" where "tenant_id" = $1 group by "region", "is_paid" limit $2",
+}
+`;
+
+exports[`compileQuery snapshots > postgres > every_agg (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    501,
+  ],
+  "sql": "select count(*) as "orders", count(distinct "customer_id") as "customers", sum("amount_inr") as "revenue", avg("amount_inr") as "avg_amount", min("amount_inr") as "min_amount", max("amount_inr") as "max_amount" from "public"."noesis_demo_orders" as "t" where "tenant_id" = $1 limit $2",
+}
+`;
+
+exports[`compileQuery snapshots > postgres > filter_contains (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    "%50\\%\\_off\\\\\\[x]' or 1=1--%",
+    501,
+  ],
+  "sql": "select count(*) as "orders" from "public"."noesis_demo_orders" as "t" where "tenant_id" = $1 and "region" ilike $2 escape '\\' limit $3",
+}
+`;
+
+exports[`compileQuery snapshots > postgres > filters_scalar (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    "West",
+    "East",
+    1,
+    2,
+    9,
+    8,
+    501,
+  ],
+  "sql": "select count(*) as "orders" from "public"."noesis_demo_orders" as "t" where "tenant_id" = $1 and "region" = $2 and "region" <> $3 and "quantity" > $4 and "quantity" >= $5 and "quantity" < $6 and "quantity" <= $7 limit $8",
+}
+`;
+
+exports[`compileQuery snapshots > postgres > filters_sets (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    "A",
+    "B",
+    "C",
+    "D",
+    "2026-01-01",
+    "2026-03-31",
+    true,
+    501,
+  ],
+  "sql": "select count(*) as "orders" from "public"."noesis_demo_orders" as "t" where "tenant_id" = $1 and "region" in ($2, $3, $4) and "region" not in ($5) and "order_date" between $6 and $7 and "region" is null and "region" is not null and "is_paid" = $8 limit $9",
+}
+`;
+
+exports[`compileQuery snapshots > postgres > grain_day (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    501,
+  ],
+  "sql": "select date_trunc('day', "order_date"::timestamp) as "order_date", count(*) as "orders" from "public"."noesis_demo_orders" as "t" where "tenant_id" = $1 group by date_trunc('day', "order_date"::timestamp) limit $2",
+}
+`;
+
+exports[`compileQuery snapshots > postgres > grain_month (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    501,
+  ],
+  "sql": "select date_trunc('month', "order_date"::timestamp) as "order_date", sum("amount_inr") as "revenue" from "public"."noesis_demo_orders" as "t" where "tenant_id" = $1 group by date_trunc('month', "order_date"::timestamp) order by "order_date" asc limit $2",
+}
+`;
+
+exports[`compileQuery snapshots > postgres > grain_quarter (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    501,
+  ],
+  "sql": "select date_trunc('quarter', "order_date"::timestamp) as "order_date", count(*) as "orders" from "public"."noesis_demo_orders" as "t" where "tenant_id" = $1 group by date_trunc('quarter', "order_date"::timestamp) limit $2",
+}
+`;
+
+exports[`compileQuery snapshots > postgres > grain_week (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    501,
+  ],
+  "sql": "select date_trunc('week', "order_date"::timestamp) as "order_date", count(*) as "orders" from "public"."noesis_demo_orders" as "t" where "tenant_id" = $1 group by date_trunc('week', "order_date"::timestamp) limit $2",
+}
+`;
+
+exports[`compileQuery snapshots > postgres > grain_year (tenant) 1`] = `
+{
+  "parameters": [
+    "acme",
+    501,
+  ],
+  "sql": "select date_trunc('year', "order_date"::timestamp) as "order_date", count(*) as "orders" from "public"."noesis_demo_orders" as "t" where "tenant_id" = $1 group by date_trunc('year', "order_date"::timestamp) limit $2",
+}
+`;

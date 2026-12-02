@@ -39,7 +39,29 @@ export type Measure = z.infer<typeof Measure>;
 export const TenantColumnType = z.enum(['string', 'integer', 'uuid']);
 export type TenantColumnType = z.infer<typeof TenantColumnType>;
 
-export const DatasetName = z.string().trim().min(1).max(120);
+/**
+ * A `demo` datasource connects as a role that can also read shared catalogs, so datasets on it
+ * are pinned to exactly these two tables. Comparison is exact (case-sensitive, no quoting, no
+ * trimming): anything else is rejected.
+ */
+export const DEMO_SOURCE_TABLES = [
+  { schema: 'public', table: 'noesis_demo_customers' },
+  { schema: 'public', table: 'noesis_demo_orders' },
+] as const;
+
+export function isAllowedDemoSource(source: { schema: string; table: string }): boolean {
+  return DEMO_SOURCE_TABLES.some((t) => t.schema === source.schema && t.table === source.table);
+}
+
+/** True when the source is acceptable for the datasource type (only `demo` is restricted). */
+export function isDatasetSourceAllowed(
+  datasourceType: string,
+  source: { schema: string; table: string },
+): boolean {
+  return datasourceType !== 'demo' || isAllowedDemoSource(source);
+}
+
+export const DatasetName =z.string().trim().min(1).max(120);
 
 const DatasetShape = {
   datasourceId: Uuid,
