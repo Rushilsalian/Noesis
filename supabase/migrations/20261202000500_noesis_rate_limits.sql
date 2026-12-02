@@ -1,7 +1,7 @@
 -- Phase 3 (Embed SDK): durable fixed-window rate limiter in Postgres (spec Q1).
 -- Spec: docs/specs/embed-sdk.md section 4. Server-only: RLS on, no policies.
 
-create table public.noesis_rate_limits (
+create table if not exists public.noesis_rate_limits (
   bucket_key    text not null,
   window_start  timestamptz not null,
   hits          integer not null,

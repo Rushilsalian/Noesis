@@ -16,7 +16,10 @@ alter table public.noesis_api_keys
   drop constraint if exists noesis_api_keys_key_hash_key,
   drop constraint if exists noesis_api_keys_id_workspace_key,
   add constraint noesis_api_keys_scopes_check
-    check (pg_catalog.cardinality(scopes) >= 1 and scopes <@ array['embed:mint']::text[]),
+    -- Exactly one scope, one-dimensional (so no duplicates). Widen this check together
+    -- with any new scope.
+    check (pg_catalog.array_ndims(scopes) = 1 and pg_catalog.cardinality(scopes) = 1
+           and scopes <@ array['embed:mint']::text[]),
   add constraint noesis_api_keys_key_prefix_check
     check (key_prefix ~ '^nk_[A-Za-z0-9]{8}$'),
   add constraint noesis_api_keys_key_hash_check
@@ -67,7 +70,7 @@ create trigger noesis_api_keys_active_cap
   for each row execute function public.noesis_api_keys_active_cap();
 
 -- 2. noesis_embed_origins ----------------------------------------------------
-create table public.noesis_embed_origins (
+create table if not exists public.noesis_embed_origins (
   id            uuid primary key default gen_random_uuid(),
   workspace_id  uuid not null references public.noesis_workspaces (id) on delete cascade,
   origin        text not null,
@@ -161,6 +164,7 @@ begin
     where k.id = p_api_key_id
       and k.workspace_id = p_workspace_id
       and k.revoked_at is null
+      and 'embed:mint' = any (k.scopes)
   ) then
     return query select 'key_revoked'::text, null::jsonb, null::integer;
     return;
