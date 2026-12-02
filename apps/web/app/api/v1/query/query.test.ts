@@ -21,6 +21,7 @@ vi.mock('@noesis/db/server', () => ({
 }));
 
 import { configureEmbedEngine } from '../../../../lib/server/embed/engine';
+import { resetRateLimits } from '../../../../lib/server/lineage/rate-limit';
 import { POST as PREVIEW } from './preview/route';
 import { POST as CHART_Q } from './chart/route';
 
@@ -145,5 +146,54 @@ describe('POST /api/v1/query/chart', () => {
     const res = await CHART_Q(post('/api/v1/query/chart', { ...body, filterValues: { sneaky: 'x' } }));
     expect(res.status).toBe(400);
     expect(DASHBOARD).toBeTruthy();
+  });
+});
+
+describe('rate limits (S5)', () => {
+  beforeEach(() => resetRateLimits());
+
+  it('a 24-chart dashboard refresh (twice) does not trip the saved-chart limit', async () => {
+    const body = { chartId: CHART, previewTenant: { mode: 'value', value: 'globex' } };
+    const statuses: number[] = [];
+    for (let i = 0; i < 48; i += 1) statuses.push((await CHART_Q(post('/api/v1/query/chart', body))).status);
+    expect(statuses.every((s) => s === 200)).toBe(true);
+  });
+
+  it('preview is limited per user before the connector is touched', async () => {
+    let last = 0;
+    for (let i = 0; i < 121; i += 1) last = (await PREVIEW(post('/api/v1/query/preview', previewBody))).status;
+    expect(last).toBe(429);
+    expect(getConnector).toHaveBeenCalledTimes(120);
+  });
+});
+
+describe('cache write and logging are off the response path', () => {
+  beforeEach(() => resetRateLimits());
+
+  it('writes the cache entry after the response and purges via the rpc', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0); // always purge
+    const rpc = vi.fn().mockResolvedValue({ data: 0, error: null });
+    (h.db as { rpc: typeof rpc }).rpc = rpc;
+    const res = await PREVIEW(post('/api/v1/query/preview', previewBody));
+    expect(res.status).toBe(200);
+    await vi.waitFor(() =>
+      expect(fake.calls.some((c) => c.table === 'noesis_query_cache' && c.op === 'upsert')).toBe(true),
+    );
+    await vi.waitFor(() => expect(rpc).toHaveBeenCalledWith('noesis_purge_query_cache', { p_limit: 200 }));
+    expect(fake.calls.some((c) => c.table === 'noesis_query_cache' && c.op === 'delete')).toBe(false);
+  });
+
+  it('a failing query-log insert is logged by code only', async () => {
+    fake = makeFakeDb((c) =>
+      c.table === 'noesis_query_log' ? { error: { code: '42501', message: 'secret acme detail' } } : replies(c),
+    );
+    h.db = fake.db;
+    expect((await PREVIEW(post('/api/v1/query/preview', previewBody))).status).toBe(200);
+    await vi.waitFor(() =>
+      expect(vi.mocked(console.error).mock.calls.flat().join('\n')).toContain('query_log_failed'),
+    );
+    const logged = vi.mocked(console.error).mock.calls.flat().join('\n');
+    expect(logged).toContain('42501');
+    expect(logged).not.toContain('secret acme detail');
   });
 });

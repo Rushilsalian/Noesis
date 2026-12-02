@@ -7,7 +7,7 @@ interface CoreQuery {
   stream(opts?: { highWaterMark?: number }): Readable;
 }
 interface CoreConnection {
-  query(opts: { sql: string; values: unknown[]; rowsAsArray: true }): CoreQuery;
+  execute(opts: { sql: string; values: unknown[]; rowsAsArray: true }): CoreQuery;
 }
 
 export interface StreamedRows {
@@ -21,8 +21,10 @@ export interface StreamedRows {
  * Streams rows from mysql2 and stops (destroying the stream) as soon as maxRows + 1 rows or the
  * byte budget is reached, so a server that ignores LIMIT cannot make us buffer unbounded data.
  *
- * mysql2 can only stream through `query()`, which interpolates values client-side. The caller
- * must first clear NO_BACKSLASH_ESCAPES from the session sql_mode so escaping is exact.
+ * Values travel in a server-side prepared statement (COM_STMT_EXECUTE), never interpolated into the
+ * SQL text, so the session charset cannot be used to break out of a literal. mysql2's Execute
+ * command shares Query's stream(). Safe integers are sent as strings so `LIMIT ?` is not
+ * transmitted as a DOUBLE.
  */
 export async function streamMysqlRows(
   conn: mysql.PoolConnection,
@@ -31,7 +33,8 @@ export async function streamMysqlRows(
   maxRows: number,
 ): Promise<StreamedRows> {
   const core = (conn as unknown as { connection: CoreConnection }).connection;
-  const query = core.query({ sql, values: values.map((v) => (v === undefined ? null : v)), rowsAsArray: true });
+  const bound = values.map((v) => (v === undefined ? null : typeof v === 'number' && Number.isSafeInteger(v) ? String(v) : v));
+  const query = core.execute({ sql, values: bound, rowsAsArray: true });
   let columns: string[] = [];
   query.on('fields', (f) => {
     columns = f.map((x) => x.name);

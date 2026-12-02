@@ -1,5 +1,5 @@
 import { allow } from '../lineage/rate-limit';
-import { failResult, type Result } from '../lineage/result';
+import { fail, type EResult } from '../embed/result';
 
 /**
  * Reusable per-user + per-workspace rate limit for routes that open connections to customer
@@ -29,14 +29,35 @@ export const DATASOURCE_SCHEMA_LIMIT: RateLimitSpec = {
   windowMs: 60_000,
 };
 
+/** Console preview queries: interactive, one per edit. */
+export const QUERY_PREVIEW_LIMIT: RateLimitSpec = {
+  bucket: 'query.preview',
+  perUser: 120,
+  perWorkspace: 400,
+  windowMs: 60_000,
+};
+/** Saved-chart runs: a 24-chart dashboard refresh is 24 calls, so this is deliberately generous. */
+export const QUERY_CHART_LIMIT: RateLimitSpec = {
+  bucket: 'query.chart',
+  perUser: 600,
+  perWorkspace: 1800,
+  windowMs: 60_000,
+};
+export const DATASET_TENANTS_LIMIT: RateLimitSpec = {
+  bucket: 'dataset.tenants',
+  perUser: 60,
+  perWorkspace: 240,
+  windowMs: 60_000,
+};
+
 /** Returns a 429 result when either limit is exceeded, otherwise null. Keys are opaque ids only. */
 export function enforceRateLimit(
   spec: RateLimitSpec,
   userId: string,
   workspaceId: string,
   now: number = Date.now(),
-): Result<never> | null {
+): EResult<never> | null {
   const userOk = allow(`${spec.bucket}:u:${userId}`, spec.perUser, spec.windowMs, now);
   const wsOk = allow(`${spec.bucket}:w:${workspaceId}`, spec.perWorkspace, spec.windowMs, now);
-  return userOk && wsOk ? null : failResult(429, 'rate_limited', 'Too many requests. Try again shortly.');
+  return userOk && wsOk ? null : fail('rate_limited');
 }

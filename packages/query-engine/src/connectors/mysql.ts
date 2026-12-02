@@ -25,6 +25,7 @@ export function buildMysqlPool(t: MysqlTarget): mysql.Pool {
     ssl: t.ssl,
     connectTimeout: 5_000,
     connectionLimit: 2,
+    maxPreparedStatements: 64,
     maxIdle: 2,
     idleTimeout: 10_000,
     supportBigNumbers: true,
@@ -58,8 +59,7 @@ export function createMysqlConnector(pool: mysql.Pool): PooledConnector {
           (async () => {
             await conn.execute('SET SESSION max_execution_time = ?', [o.timeoutMs]);
             await conn.execute('SET SESSION time_zone = ?', ['+00:00']);
-            // Streaming needs query() (client-side interpolation); make escaping exact first.
-            await conn.query("SET SESSION sql_mode = REPLACE(@@SESSION.sql_mode, 'NO_BACKSLASH_ESCAPES', '')");
+            await conn.query('SET NAMES utf8mb4');
             await conn.query('START TRANSACTION READ ONLY');
             const streamed = await streamMysqlRows(conn, q.sql, q.parameters, o.maxRows);
             // An early stop leaves a result in flight: the connection is destroyed, not reused.

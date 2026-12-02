@@ -11,7 +11,7 @@ suite({
     quarter: 'DATEFROMPARTS(YEAR("order_date"), (DATEPART(quarter, "order_date") - 1) * 3 + 1, 1)',
     year: 'DATEFROMPARTS(YEAR("order_date"), 1, 1)',
   },
-  like: `"region" like @2 escape '\\'`,
+  like: `lower("region") like lower(@2) escape '\\'`,
   limitPattern: (n) => new RegExp(`^select (distinct )?top\\(${n}\\)`),
   limitIsParam: false,
 });

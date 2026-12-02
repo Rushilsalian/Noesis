@@ -1,8 +1,5 @@
 import { after } from 'next/server';
-import {
-  DatasourceConfig,
-  type TableRef,
-} from '@noesis/shared';
+import { type TableRef } from '@noesis/shared';
 import {
   type CacheEntry,
   type EngineStore,
@@ -13,7 +10,10 @@ import {
 } from '@noesis/query-engine';
 import { getConnector } from '@noesis/query-engine/connectors';
 import { createVerifySource } from '@noesis/query-engine/introspect';
-import { getEmbedDb, type EmbedDb } from './db';
+import type { Json } from '@noesis/db/types';
+import { getDb, type Db } from '../db';
+import { logEvent } from '../http';
+import { DATASOURCE_COLUMNS, rowToLoaded } from '../datasources/store';
 import { DATASET_COLUMNS, rowToDataset } from './mappers';
 
 /**
@@ -43,33 +43,20 @@ export function getEngineHooks(): EmbedEngineHooks {
 }
 
 export async function loadDatasource(
-  db: EmbedDb,
+  db: Db,
   id: string,
   workspaceId: string,
 ): Promise<LoadedDatasource | null> {
   const { data } = await db
     .from('noesis_datasources')
-    .select('id, workspace_id, type, status, config, config_version, secret_ciphertext, secret_key_version')
+    .select(DATASOURCE_COLUMNS)
     .eq('id', id)
     .eq('workspace_id', workspaceId)
     .maybeSingle();
-  const r = data as Record<string, unknown> | null;
-  if (!r) return null;
-  const config = DatasourceConfig.safeParse({ ...(r.config as object), type: r.type });
-  if (!config.success) return null;
-  return {
-    id: String(r.id),
-    workspaceId: String(r.workspace_id),
-    type: config.data.type,
-    config: config.data,
-    configVersion: Number(r.config_version),
-    status: r.status as LoadedDatasource['status'],
-    secretCiphertext: (r.secret_ciphertext as string | null) ?? null,
-    secretKeyVersion: (r.secret_key_version as number | null) ?? null,
-  };
+  return data ? rowToLoaded(data) : null;
 }
 
-export function createStore(db: EmbedDb): EngineStore {
+export function createStore(db: Db): EngineStore {
   return {
     async loadDataset(id, workspaceId) {
       const { data } = await db
@@ -89,7 +76,7 @@ export function createStore(db: EmbedDb): EngineStore {
         .eq('workspace_id', workspaceId)
         .gt('expires_at', new Date().toISOString())
         .maybeSingle();
-      return (data as { result?: unknown } | null)?.result ?? null;
+      return data?.result ?? null;
     },
     async put(e: CacheEntry) {
       await db.from('noesis_query_cache').upsert(
@@ -98,7 +85,7 @@ export function createStore(db: EmbedDb): EngineStore {
           workspace_id: e.workspaceId,
           dataset_id: e.datasetId,
           datasource_id: e.datasourceId,
-          result: e.payload,
+          result: e.payload as unknown as NonNullable<Json>,
           row_count: e.payload.rowCount,
           byte_size: e.byteSize,
           expires_at: e.expiresAt.toISOString(),
@@ -107,13 +94,7 @@ export function createStore(db: EmbedDb): EngineStore {
       );
     },
     async purgeExpired(limit) {
-      const { data } = await db
-        .from('noesis_query_cache')
-        .select('cache_key')
-        .lt('expires_at', new Date().toISOString())
-        .limit(limit);
-      const keys = ((data as { cache_key: string }[] | null) ?? []).map((r) => r.cache_key);
-      if (keys.length > 0) await db.from('noesis_query_cache').delete().in('cache_key', keys);
+      await db.rpc('noesis_purge_query_cache', { p_limit: limit });
     },
   };
 }
@@ -134,9 +115,9 @@ export function scheduleAfter(fn: () => Promise<void>): void {
   }
 }
 
-/** Persists the query log row and usage event (ids, counts and hashes only). */
-export async function writeQueryLog(db: EmbedDb, e: QueryLogEntry): Promise<void> {
-  await db.from('noesis_query_log').insert({
+/** Persists the query log row and usage event (ids, counts and hashes only; error codes only). */
+export async function writeQueryLog(db: Db, e: QueryLogEntry): Promise<void> {
+  const log = await db.from('noesis_query_log').insert({
     workspace_id: e.workspaceId,
     dataset_id: e.datasetId,
     datasource_id: e.datasourceId,
@@ -150,19 +131,26 @@ export async function writeQueryLog(db: EmbedDb, e: QueryLogEntry): Promise<void
     error_code: e.errorCode,
     sql_hash: e.sqlHash,
   });
-  await db.from('noesis_usage_events').insert({
+  if (log.error) {
+    logEvent({ requestId: e.requestId, route: 'query-log', event: 'query_log_failed', pgCode: log.error.code });
+  }
+  const usage = await db.from('noesis_usage_events').insert({
     workspace_id: e.workspaceId,
     event_type: `query.${e.source}`,
     quantity: 1,
     metadata: { cacheHit: e.cacheHit, datasetId: e.datasetId },
   });
+  if (usage.error) {
+    logEvent({ requestId: e.requestId, route: 'query-log', event: 'usage_event_failed', pgCode: usage.error.code });
+  }
 }
 
-export function createRunDeps(db: EmbedDb = getEmbedDb()): RunDeps {
+export function createRunDeps(db: Db = getDb()): RunDeps {
   return {
     store: createStore(db),
     getConnector: (ds) => hooks.getConnector(ds),
     tenantHashSecret: process.env.NOESIS_TENANT_HASH_SECRET,
+    after: scheduleAfter,
     onLog: (entry) => scheduleAfter(() => writeQueryLog(db, entry)),
   };
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Json, TablesInsert } from '@noesis/db/types';
 import {
   ChartSpec,
   Dashboard,
@@ -59,7 +60,7 @@ export function rowToDataset(row: unknown): Dataset | null {
 
 export function datasetToRow(
   d: Omit<CreateDatasetRequest, 'workspaceId'> & { workspaceId: string },
-): Record<string, unknown> {
+): TablesInsert<'noesis_datasets'> {
   return {
     workspace_id: d.workspaceId,
     datasource_id: d.datasourceId,
@@ -68,8 +69,8 @@ export function datasetToRow(
     source_ref: JSON.stringify(d.source),
     tenant_column: d.tenantColumn,
     tenant_column_type: d.tenantColumnType,
-    dimensions: d.dimensions,
-    measures: d.measures,
+    dimensions: d.dimensions as unknown as NonNullable<Json>,
+    measures: d.measures as unknown as NonNullable<Json>,
     embeddable: d.embeddable,
     cache_ttl_seconds: d.cacheTtlSeconds,
   };
@@ -106,16 +107,16 @@ export function chartToRow(
   workspaceId: string,
   dashboardId: string,
   c: CreateChartRequest,
-): Record<string, unknown> {
+): TablesInsert<'noesis_charts'> {
   return {
     workspace_id: workspaceId,
     dashboard_id: dashboardId,
     dataset_id: c.datasetId,
     title: c.title,
     chart_type: c.type,
-    query_spec: c.query,
-    viz_options: c.viz,
-    position: c.position,
+    query_spec: c.query as unknown as NonNullable<Json>,
+    viz_options: c.viz as unknown as NonNullable<Json>,
+    position: c.position as unknown as NonNullable<Json>,
   };
 }
 

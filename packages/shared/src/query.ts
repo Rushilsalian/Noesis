@@ -37,6 +37,8 @@ export const SortSpec = z.strictObject({ field: FieldName, dir: z.enum(['asc', '
 export type SortSpec = z.infer<typeof SortSpec>;
 
 export const MAX_QUERY_LIMIT = 5000;
+/** The tenant list endpoint returns at most this many distinct values. */
+export const TENANT_LIST_CAP = 100;
 
 /**
  * Strict: there is deliberately NO tenant field. A `tenant` key (or any extra key) is

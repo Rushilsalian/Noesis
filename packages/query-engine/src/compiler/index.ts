@@ -3,6 +3,7 @@ import {
   ColumnName,
   FieldName,
   MAX_QUERY_LIMIT,
+  TENANT_LIST_CAP,
   TableRef,
   type Dataset,
   type Dimension,
@@ -181,8 +182,6 @@ export function compileQuery(input: CompileInput): CompiledSelect {
     limit,
   };
 }
-
-export const TENANT_LIST_CAP = 100;
 
 /** `select distinct <tenant_column> ... order by 1 limit 100` for the console preview picker. */
 export function compileTenantList(dataset: Dataset, dialect: Dialect): CompiledQuery {

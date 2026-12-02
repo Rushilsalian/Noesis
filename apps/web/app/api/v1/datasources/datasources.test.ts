@@ -180,11 +180,11 @@ describe('POST /datasources', () => {
     expect(ops('noesis_audit_log', 'insert')).toHaveLength(1);
     expect(JSON.stringify(ops('noesis_audit_log', 'insert')[0]?.values)).not.toContain(PASSWORD);
   });
-  it('403 for viewers and non-members (no insert)', async () => {
+  it('403 for viewers, 404 for non-members (no insert)', async () => {
     role = 'viewer';
     expect((await POST(req('POST', createBody))).status).toBe(403);
     role = null;
-    expect((await POST(req('POST', createBody))).status).toBe(403);
+    expect((await POST(req('POST', createBody))).status).toBe(404);
     expect(ops('noesis_datasources', 'insert')).toHaveLength(0);
   });
   it('422 blocked_host and no insert', async () => {
@@ -241,6 +241,17 @@ describe('GET', () => {
     expect(
       (await GET(req('GET', undefined, {}, `https://app.example.com/api/v1/datasources?workspaceId=${WS}`))).status,
     ).toBe(403);
+    role = null;
+    expect(
+      (await GET(req('GET', undefined, {}, `https://app.example.com/api/v1/datasources?workspaceId=${WS}`))).status,
+    ).toBe(404);
+  });
+  it('a membership lookup failure is a 500, not "not a member"', async () => {
+    fake = makeFakeService((c) =>
+      c.table === 'noesis_workspace_members' ? { error: { code: 'XX000' } } : replies(c),
+    );
+    h.deps = buildDeps();
+    expect((await GET_ONE(req('GET'), params())).status).toBe(500);
   });
   it('404 for non-members of the datasource workspace', async () => {
     role = null;

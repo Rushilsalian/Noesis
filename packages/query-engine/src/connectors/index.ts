@@ -39,6 +39,11 @@ export function poolKey(ds: LoadedDatasource): string {
   return ds.type === 'demo' ? 'demo' : `${ds.id}:${ds.configVersion}`;
 }
 
+/** Live pool keys (diagnostics and tests; never contains secrets). */
+export function poolKeys(): string[] {
+  return pools.keys();
+}
+
 type Target =
   | { kind: 'postgres'; target: PgTarget; poolMax?: number }
   | { kind: 'mysql'; target: MysqlTarget }
@@ -172,7 +177,19 @@ export function createGetConnector(deps: ConnectorDeps = {}): GetConnector {
     if (pending) return pending;
     const p = (async () => {
       const target = await buildTarget(ds, deps);
-      const connector = makeConnector(target);
+      const inner = makeConnector(target);
+      // Lease wrapper: eviction can never close the pool under a running query.
+      const connector: PooledConnector = {
+        dialect: inner.dialect,
+        execute: (q, o) => pools.run(connector, () => inner.execute(q, o)),
+        close: () => inner.close(),
+      };
+      // A config change makes every older `id:version` pool unreachable: drop them now.
+      if (ds.type !== 'demo') {
+        for (const k of pools.keys()) {
+          if (k !== key && k.startsWith(`${ds.id}:`)) pools.delete(k);
+        }
+      }
       pools.set(key, connector);
       return connector;
     })();

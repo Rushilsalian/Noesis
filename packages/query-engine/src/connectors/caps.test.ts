@@ -300,7 +300,7 @@ describe('mysql streaming row cap', () => {
       },
     });
     const query = Object.assign(new EventEmitter(), { stream: () => stream });
-    const conn = { connection: { query: () => query } } as unknown as Parameters<typeof streamMysqlRows>[0];
+    const conn = { connection: { execute: () => query } } as unknown as Parameters<typeof streamMysqlRows>[0];
     const r = await streamMysqlRows(conn, 'select 1', [], 4);
     expect(r.aborted).toBe(true);
     expect(r.budget.rows).toHaveLength(4);

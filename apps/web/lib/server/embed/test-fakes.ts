@@ -1,47 +1,71 @@
-import type { DbQuery, DbResult, EmbedDb } from './db';
+import type { Db } from '../db';
 
-/** Test-only fake of the service-role client, shaped like EmbedDb. */
+/** Test-only fake of the service-role client; structural, cast to the typed `Db` at the edge. */
 export interface Call {
   table: string;
-  op: 'select' | 'insert' | 'update' | 'upsert' | 'delete';
+  op: 'select' | 'insert' | 'update' | 'upsert' | 'delete' | 'rpc';
   values?: unknown;
   filters: [string, unknown][];
 }
 export interface Reply {
   data?: unknown;
   error?: { code?: string; message?: string } | null;
+  count?: number | null;
 }
 
-export function makeFakeDb(reply: (call: Call) => Reply): { db: EmbedDb; calls: Call[] } {
+interface FakeResult {
+  data: unknown;
+  error: { code?: string; message?: string } | null;
+  count: number | null;
+}
+interface FakeQuery extends PromiseLike<FakeResult> {
+  select(...a: unknown[]): FakeQuery;
+  insert(values: unknown): FakeQuery;
+  update(values: unknown): FakeQuery;
+  upsert(values: unknown, opts?: unknown): FakeQuery;
+  delete(): FakeQuery;
+  eq(col: string, v: unknown): FakeQuery;
+  in(col: string, v: unknown): FakeQuery;
+  gt(col: string, v: unknown): FakeQuery;
+  lt(col: string, v: unknown): FakeQuery;
+  is(col: string, v: unknown): FakeQuery;
+  order(...a: unknown[]): FakeQuery;
+  limit(n: number): FakeQuery;
+  range(from: number, to: number): FakeQuery;
+  maybeSingle(): PromiseLike<FakeResult>;
+  single(): PromiseLike<FakeResult>;
+}
+
+export function makeFakeDb(reply: (call: Call) => Reply): { db: Db; calls: Call[] } {
   const calls: Call[] = [];
-  function builder(table: string): DbQuery {
-    const call: Call = { table, op: 'select', filters: [] };
-    const run = (): Promise<DbResult> => {
+  function builder(table: string, op: Call['op'] = 'select', values?: unknown): FakeQuery {
+    const call: Call = { table, op, filters: [], ...(values === undefined ? {} : { values }) };
+    const run = (): Promise<FakeResult> => {
       calls.push(call);
       const r = reply(call);
-      return Promise.resolve({ data: r.data ?? null, error: r.error ?? null });
+      return Promise.resolve({ data: r.data ?? null, error: r.error ?? null, count: r.count ?? null });
     };
     const filter =
       (name: string) =>
-      (col: string, v: unknown): DbQuery => {
+      (col: string, v: unknown): FakeQuery => {
         call.filters.push([`${name}:${col}`, v]);
         return b;
       };
-    const b: DbQuery = {
+    const b: FakeQuery = {
       select: () => b,
-      insert(values) {
+      insert(v) {
         call.op = 'insert';
-        call.values = values;
+        call.values = v;
         return b;
       },
-      update(values) {
+      update(v) {
         call.op = 'update';
-        call.values = values;
+        call.values = v;
         return b;
       },
-      upsert(values) {
+      upsert(v) {
         call.op = 'upsert';
-        call.values = values;
+        call.values = v;
         return b;
       },
       delete() {
@@ -55,13 +79,21 @@ export function makeFakeDb(reply: (call: Call) => Reply): { db: EmbedDb; calls: 
       is: filter('is'),
       order: () => b,
       limit: () => b,
+      range: (from, to) => {
+        call.filters.push(['range', [from, to]]);
+        return b;
+      },
       maybeSingle: run,
       single: run,
       then: (ok, err) => run().then(ok, err),
     };
     return b;
   }
-  return { db: { from: builder }, calls };
+  const fake = {
+    from: (table: string) => builder(table),
+    rpc: (fn: string, args: unknown) => builder(fn, 'rpc', args),
+  };
+  return { db: fake as unknown as Db, calls };
 }
 
 export const USER = '11111111-1111-4111-8111-111111111111';

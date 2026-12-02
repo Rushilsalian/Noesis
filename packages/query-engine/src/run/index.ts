@@ -3,9 +3,9 @@ import {
   type Connector,
   type GetConnector,
   type LoadedDatasource,
-  type QuerySource,
   type TenantScope,
 } from '../types';
+import { TENANT_LIST_CAP } from '@noesis/shared';
 import type {
   CacheMode,
   DashboardFilter,
@@ -23,7 +23,7 @@ import {
   type CacheStore,
   type CachedPayload,
 } from '../cache';
-import { compileQuery, compileTenantList, TENANT_LIST_CAP } from '../compiler';
+import { compileQuery, compileTenantList } from '../compiler';
 import { hashTenant, logLine, sqlHash, type LogStatus, type QueryLogEntry } from '../log';
 import { assertEmbeddable, assertScopeAllowed } from '../tenant';
 import {
@@ -52,6 +52,8 @@ export interface RunDeps {
   onLog?: (entry: QueryLogEntry) => void;
   /** HMAC secret for tenant hashes (NOESIS_TENANT_HASH_SECRET). */
   tenantHashSecret?: string | undefined;
+  /** Schedules work after the response is sent (cache write and purge). Inline when absent. */
+  after?: (fn: () => Promise<void>) => void;
   timeoutMs?: number;
   now?: () => number;
   random?: () => number;
@@ -102,7 +104,7 @@ export async function runQuery(deps: RunDeps, input: RunQueryInput): Promise<Que
     datasourceId: null,
     dashboardId: input.dashboardId ?? null,
     chartId: input.chartId ?? null,
-    source: input.source as QuerySource,
+    source: input.source,
     dialect: null,
     status: 'error',
     rowCount: null,
@@ -207,22 +209,28 @@ export async function runQuery(deps: RunDeps, input: RunQueryInput): Promise<Que
     if (dataset.cacheTtlSeconds > 0) {
       const size = cacheableSize(payload);
       if (size !== null) {
-        try {
-          await deps.store.put({
-            key,
-            workspaceId: input.workspaceId,
-            datasetId: dataset.id,
-            datasourceId: datasource.id,
-            payload,
-            byteSize: size,
-            expiresAt: new Date(now() + dataset.cacheTtlSeconds * 1000),
-          });
-          if ((deps.random ?? Math.random)() < 1 / PURGE_ONE_IN) {
-            await deps.store.purgeExpired(PURGE_BATCH);
+        const entry = {
+          key,
+          workspaceId: input.workspaceId,
+          datasetId: dataset.id,
+          datasourceId: datasource.id,
+          payload,
+          byteSize: size,
+          expiresAt: new Date(now() + dataset.cacheTtlSeconds * 1000),
+        };
+        const persist = async (): Promise<void> => {
+          try {
+            await deps.store.put(entry);
+            if ((deps.random ?? Math.random)() < 1 / PURGE_ONE_IN) {
+              await deps.store.purgeExpired(PURGE_BATCH);
+            }
+          } catch {
+            /* cache failures never fail a query */
           }
-        } catch {
-          /* cache failures never fail a query */
-        }
+        };
+        // Off the response path when the host supports it (Next.js after()); inline otherwise.
+        if (deps.after) deps.after(persist);
+        else await persist();
       }
     }
 

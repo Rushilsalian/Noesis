@@ -11,7 +11,7 @@ suite({
     quarter: 'DATE_ADD(MAKEDATE(YEAR(`order_date`), 1), INTERVAL (QUARTER(`order_date`) - 1) * 3 MONTH)',
     year: 'MAKEDATE(YEAR(`order_date`), 1)',
   },
-  like: "`region` like ? escape '\\\\'",
+  like: "lower(`region`) like lower(?) escape '\\\\'",
   limitPattern: () => /limit \?$/,
   limitIsParam: true,
 });

@@ -16,6 +16,10 @@
 //   sql-interpolation  a template literal with `${}` whose static text looks like SQL, or a
 //                      `+` concatenation of a SQL-looking string with a non-literal.
 //
+//   client-interpolation  (connectors/ only, not Postgres) .query({ sql, values }) or .query(sql, values):
+//                      mysql2 query() interpolates values into the SQL text client-side, which a
+//                      multibyte session charset can break out of. Use execute() (server-side prepared).
+//
 // Kysely's tagged `sql` template is the sanctioned way to embed values and identifiers
 // (`${value}` becomes a bound parameter, `sql.id()` a quoted identifier) and is not flagged.
 //
@@ -89,6 +93,10 @@ export const ALLOWLIST = [
     reason: 'DDL probe: table name is generated server-side and validated by assertProbeName',
   },
 ];
+
+/** Where the client-interpolation rule applies (fixtures use a client_interp_ prefix). */
+const CLIENT_INTERP_SCOPE = new RegExp(String.raw`/connectors/|/client_interp_`);
+const PG_PROTOCOL_FILE = new RegExp(String.raw`/postgres[^/]*$`);
 
 const isStringLike = (n) =>
   ts.isStringLiteralLike(n) || ts.isTemplateExpression(n) || ts.isNoSubstitutionTemplateLiteral(n);
@@ -231,6 +239,15 @@ export function checkSource(file, text) {
       const name = node.expression.name.text;
       if (RAW_CALLS.has(name) && !(name === 'raw' && ts.isIdentifier(node.expression.expression) && node.expression.expression.text === 'sql')) {
         report(node, 'raw-api', `.${name}() executes or embeds unparameterised SQL`);
+      }
+      if (name === 'query' && CLIENT_INTERP_SCOPE.test(norm) && !PG_PROTOCOL_FILE.test(norm)) {
+        const [a0, a1] = node.arguments;
+        const objWithValues =
+          a0 && ts.isObjectLiteralExpression(unwrap(a0)) &&
+          unwrap(a0).properties.some((p) => p.name && p.name.getText(sf) === 'values');
+        if (objWithValues || a1) {
+          report(node, 'client-interpolation', '.query() with values interpolates client-side; use .execute() (server-side prepared statement)');
+        }
       }
       if (SQL_CALLS.has(name)) {
         const first = node.arguments[0];

@@ -1,77 +1,83 @@
 import {
+  DashboardFilter,
   Dataset,
   QuerySpec,
   isDatasetSourceAllowed,
   type CreateDatasetRequest,
   type UpdateDatasetRequest,
 } from '@noesis/shared';
-import { listTenantValues } from '@noesis/query-engine';
-import { getEmbedDb, type EmbedDb } from './db';
-import { createRunDeps, getEngineHooks, loadDatasource } from './engine';
+import { QueryEngineError, filterTargetIssues, listTenantValues, validateQuery } from '@noesis/query-engine';
+import { z } from 'zod';
+import { getDb, type Db } from '../db';
 import { DATASET_COLUMNS, datasetToRow, rowToDataset } from './mappers';
+import { createRunDeps, getEngineHooks, loadDatasource } from './engine';
 import { engineFail, fail, ok, requireRole, type Detail, type EResult } from './result';
+import { DATASET_TENANTS_LIMIT, enforceRateLimit } from '../datasources/rate-limit';
 
-interface FieldRefs {
-  dims: Set<string>;
-  measures: Set<string>;
-}
-
-function names(d: Pick<Dataset, 'dimensions' | 'measures'>): FieldRefs {
-  return {
-    dims: new Set(d.dimensions.map((x) => x.name)),
-    measures: new Set(d.measures.map((x) => x.name)),
-  };
-}
-
-/** Fields a stored chart query references that no longer exist in the dataset. */
-function missingInSpec(spec: QuerySpec, f: FieldRefs): boolean {
-  const all = (n: string): boolean => f.dims.has(n) || f.measures.has(n);
-  return (
-    spec.dimensions.some((d) => !f.dims.has(d.field)) ||
-    spec.measures.some((m) => !f.measures.has(m)) ||
-    spec.filters.some((x) => !f.dims.has(x.field)) ||
-    spec.sort.some((s) => !all(s.field))
-  );
-}
-
-/** Charts and dashboard filters that would break if the dataset lost fields. */
+/**
+ * Charts and dashboard filters that would break under the new dataset shape, or `'error'` when
+ * usage could not be read. `next === null` means the dataset is being deleted: any use blocks.
+ * Re-validation uses the same `validateQuery` / `filterTargetIssues` the write paths use.
+ */
 async function usageConflicts(
-  db: EmbedDb,
+  db: Db,
   workspaceId: string,
   datasetId: string,
-  next: FieldRefs | null,
-): Promise<Detail[]> {
+  next: Dataset | null,
+): Promise<Detail[] | 'error'> {
   const out: Detail[] = [];
   const charts = await db
     .from('noesis_charts')
     .select('id, query_spec')
     .eq('dataset_id', datasetId)
     .eq('workspace_id', workspaceId);
-  for (const c of (charts.data as { id: string; query_spec: unknown }[] | null) ?? []) {
-    const spec = QuerySpec.safeParse(c.query_spec);
-    if (next === null || !spec.success || missingInSpec(spec.data, next)) {
-      out.push({ path: `charts.${c.id}`, message: 'Chart uses a removed field' });
+  if (charts.error) return 'error';
+  for (const c of charts.data ?? []) {
+    const path = `charts.${c.id}`;
+    if (next === null) {
+      out.push({ path, message: 'Chart uses this dataset' });
+      continue;
+    }
+    const parsed = QuerySpec.safeParse(c.query_spec);
+    if (!parsed.success) {
+      out.push({ path, message: 'Chart query cannot be read' });
+      continue;
+    }
+    try {
+      validateQuery(parsed.data, next);
+    } catch (e) {
+      if (!(e instanceof QueryEngineError)) return 'error';
+      out.push({ path, message: 'Chart uses a removed or changed field' });
+      for (const d of e.details) out.push({ path: `${path}.${d.path}`, message: d.message });
     }
   }
-  const dashes = await db
-    .from('noesis_dashboards')
-    .select('id, filters')
-    .eq('workspace_id', workspaceId);
-  for (const d of (dashes.data as { id: string; filters: unknown }[] | null) ?? []) {
-    const filters = Array.isArray(d.filters) ? (d.filters as unknown[]) : [];
-    for (const f of filters) {
-      const targets = (f as { targets?: { datasetId?: string; field?: string }[] }).targets ?? [];
-      if (targets.some((t) => t.datasetId === datasetId && (next === null || !next.dims.has(t.field ?? '')))) {
-        out.push({ path: `dashboards.${d.id}`, message: 'Dashboard filter uses a removed field' });
-        break;
-      }
+
+  const dashes = await db.from('noesis_dashboards').select('id, filters').eq('workspace_id', workspaceId);
+  if (dashes.error) return 'error';
+  for (const d of dashes.data ?? []) {
+    const filters = z.array(DashboardFilter).safeParse(d.filters);
+    if (!filters.success) {
+      out.push({ path: `dashboards.${d.id}`, message: 'Dashboard filters cannot be read' });
+      continue;
+    }
+    // Only this dataset's targets are re-checked; other datasets are not under change.
+    const mine = filters.data
+      .map((f) => ({ ...f, targets: f.targets.filter((t) => t.datasetId === datasetId) }))
+      .filter((f) => f.targets.length > 0);
+    if (mine.length === 0) continue;
+    const issues =
+      next === null
+        ? [{ path: '', message: 'Dashboard filter uses this dataset' }]
+        : filterTargetIssues(mine, new Map([[datasetId, next]]));
+    if (issues.length > 0) {
+      out.push({ path: `dashboards.${d.id}`, message: 'Dashboard filter uses a removed or changed field' });
     }
   }
   return out;
 }
 
 async function checkSource(
-  db: EmbedDb,
+  db: Db,
   workspaceId: string,
   datasourceId: string,
   d: Pick<Dataset, 'source' | 'dimensions' | 'measures' | 'tenantColumn'>,
@@ -101,7 +107,7 @@ async function checkSource(
 }
 
 export async function listDatasets(userId: string, workspaceId: string): Promise<EResult<{ datasets: Dataset[] }>> {
-  const db = getEmbedDb();
+  const db = getDb();
   const access = await requireRole(db, userId, workspaceId, 'viewer');
   if (!access.ok) return access.result;
   const { data, error } = await db
@@ -110,20 +116,26 @@ export async function listDatasets(userId: string, workspaceId: string): Promise
     .eq('workspace_id', workspaceId)
     .order('created_at', { ascending: false });
   if (error) return fail('internal');
-  const datasets = ((data as unknown[] | null) ?? [])
-    .map(rowToDataset)
-    .filter((d): d is Dataset => d !== null);
+  const rows = data ?? [];
+  const datasets = rows.map(rowToDataset).filter((d): d is Dataset => d !== null);
+  // An unreadable row is a data fault, not an absent dataset: never drop it silently.
+  if (datasets.length !== rows.length) {
+    console.error(JSON.stringify({ event: 'unparseable_dataset_rows', count: rows.length - datasets.length }));
+    return fail('internal');
+  }
   return ok({ datasets });
 }
 
-async function loadOwned(db: EmbedDb, id: string): Promise<Dataset | null> {
-  const { data } = await db.from('noesis_datasets').select(DATASET_COLUMNS).eq('id', id).maybeSingle();
+async function loadOwned(db: Db, id: string): Promise<Dataset | null | 'error'> {
+  const { data, error } = await db.from('noesis_datasets').select(DATASET_COLUMNS).eq('id', id).maybeSingle();
+  if (error) return 'error';
   return data ? rowToDataset(data) : null;
 }
 
 export async function getDataset(userId: string, id: string): Promise<EResult<Dataset>> {
-  const db = getEmbedDb();
+  const db = getDb();
   const d = await loadOwned(db, id);
+  if (d === 'error') return fail('internal');
   if (!d) return fail('not_found');
   const access = await requireRole(db, userId, d.workspaceId, 'viewer');
   if (!access.ok) return access.result;
@@ -131,7 +143,7 @@ export async function getDataset(userId: string, id: string): Promise<EResult<Da
 }
 
 export async function createDataset(userId: string, req: CreateDatasetRequest): Promise<EResult<Dataset>> {
-  const db = getEmbedDb();
+  const db = getDb();
   const access = await requireRole(db, userId, req.workspaceId, 'editor');
   if (!access.ok) return access.result;
   const blocked = await checkSource(db, req.workspaceId, req.datasourceId, req);
@@ -150,8 +162,9 @@ export async function updateDataset(
   id: string,
   req: UpdateDatasetRequest,
 ): Promise<EResult<Dataset>> {
-  const db = getEmbedDb();
+  const db = getDb();
   const current = await loadOwned(db, id);
+  if (current === 'error') return fail('internal');
   if (!current) return fail('not_found');
   const access = await requireRole(db, userId, current.workspaceId, 'editor');
   if (!access.ok) return access.result;
@@ -172,16 +185,21 @@ export async function updateDataset(
   if (blocked) return blocked;
 
   if (req.dimensions !== undefined || req.measures !== undefined) {
-    const conflicts = await usageConflicts(db, current.workspaceId, id, names(next));
+    const conflicts = await usageConflicts(db, current.workspaceId, id, next);
+    if (conflicts === 'error') return fail('internal');
     if (conflicts.length > 0) return fail('in_use', conflicts);
   }
 
-  const row = datasetToRow({ ...next, workspaceId: current.workspaceId });
-  delete row.workspace_id;
-  delete row.datasource_id;
+  const { workspace_id: _w, datasource_id: _d, ...row } = datasetToRow({ ...next, workspaceId: current.workspaceId });
+  void _w;
+  void _d;
+  // Every successful edit advances `version` explicitly (name, embeddable and TTL edits too), so the
+  // `.eq('version', n)` guard serialises all writers. The DB trigger noesis_datasets_bump_version
+  // computes `old.version + 1` (not `new.version + 1`), so for query-affecting edits it yields the
+  // same value: no double bump.
   const { data, error } = await db
     .from('noesis_datasets')
-    .update({ ...row, updated_at: new Date().toISOString() })
+    .update({ ...row, version: current.version + 1, updated_at: new Date().toISOString() })
     .eq('id', id)
     .eq('workspace_id', current.workspaceId)
     .eq('version', req.version)
@@ -194,12 +212,14 @@ export async function updateDataset(
 }
 
 export async function deleteDataset(userId: string, id: string): Promise<EResult<null>> {
-  const db = getEmbedDb();
+  const db = getDb();
   const current = await loadOwned(db, id);
+  if (current === 'error') return fail('internal');
   if (!current) return fail('not_found');
   const access = await requireRole(db, userId, current.workspaceId, 'editor');
   if (!access.ok) return access.result;
   const conflicts = await usageConflicts(db, current.workspaceId, id, null);
+  if (conflicts === 'error') return fail('internal');
   if (conflicts.length > 0) return fail('in_use', conflicts);
   const { error } = await db
     .from('noesis_datasets')
@@ -214,11 +234,14 @@ export async function listDatasetTenants(
   userId: string,
   id: string,
 ): Promise<EResult<{ values: (string | number)[] }>> {
-  const db = getEmbedDb();
+  const db = getDb();
   const d = await loadOwned(db, id);
+  if (d === 'error') return fail('internal');
   if (!d) return fail('not_found');
   const access = await requireRole(db, userId, d.workspaceId, 'editor');
   if (!access.ok) return access.result;
+  const limited = enforceRateLimit(DATASET_TENANTS_LIMIT, userId, d.workspaceId);
+  if (limited) return limited;
   try {
     const values = await listTenantValues(createRunDeps(db), {
       workspaceId: d.workspaceId,

@@ -7,8 +7,9 @@ import {
 } from '@noesis/shared';
 import { createConsoleScope, runQuery } from '@noesis/query-engine';
 import { z } from 'zod';
-import { getEmbedDb } from './db';
+import { getDb } from '../db';
 import { createRunDeps } from './engine';
+import { QUERY_CHART_LIMIT, QUERY_PREVIEW_LIMIT, enforceRateLimit } from '../datasources/rate-limit';
 import { engineFail, fail, ok, requireRole, type EResult } from './result';
 
 /** Ad-hoc console preview. Editor only. Dashboard filter values need a dashboard: not accepted here. */
@@ -17,9 +18,11 @@ export async function previewQuery(
   req: PreviewQueryRequest,
   requestId: string,
 ): Promise<EResult<QueryResult>> {
-  const db = getEmbedDb();
+  const db = getDb();
   const access = await requireRole(db, userId, req.workspaceId, 'editor');
   if (!access.ok) return access.result;
+  const limited = enforceRateLimit(QUERY_PREVIEW_LIMIT, userId, req.workspaceId);
+  if (limited) return limited;
   if (req.filterValues && Object.keys(req.filterValues).length > 0) {
     return fail('validation_failed', [
       { path: 'filterValues', message: 'Filter values apply to saved charts only' },
@@ -46,27 +49,30 @@ export async function chartQuery(
   req: ChartQueryRequest,
   requestId: string,
 ): Promise<EResult<QueryResult>> {
-  const db = getEmbedDb();
-  const { data: chart } = await db
+  const db = getDb();
+  const { data: c, error: chartError } = await db
     .from('noesis_charts')
     .select('id, dashboard_id, workspace_id, query_spec')
     .eq('id', req.chartId)
     .maybeSingle();
-  const c = chart as { id: string; dashboard_id: string; workspace_id: string; query_spec: unknown } | null;
+  if (chartError) return fail('internal');
   if (!c) return fail('not_found');
   const access = await requireRole(db, userId, c.workspace_id, 'viewer');
   if (!access.ok) return access.result;
+  const limited = enforceRateLimit(QUERY_CHART_LIMIT, userId, c.workspace_id);
+  if (limited) return limited;
 
   const spec = QuerySpec.safeParse(c.query_spec);
   if (!spec.success) return fail('internal');
-  const { data: dash } = await db
+  const { data: dash, error: dashError } = await db
     .from('noesis_dashboards')
     .select('filters')
     .eq('id', c.dashboard_id)
     .eq('workspace_id', c.workspace_id)
     .maybeSingle();
+  if (dashError) return fail('internal');
   if (!dash) return fail('not_found');
-  const filters = z.array(DashboardFilter).safeParse((dash as { filters: unknown }).filters);
+  const filters = z.array(DashboardFilter).safeParse(dash.filters);
   if (!filters.success) return fail('internal');
 
   try {

@@ -114,14 +114,18 @@ export function grainExpr(dialect: Dialect, grain: Grain, c: RawBuilder<unknown>
   throw new Error('unreachable');
 }
 
-/** `col LIKE ? ESCAPE '\'` per dialect (MySQL needs the backslash doubled in the literal). */
+/**
+ * Case-insensitive contains on every dialect: pg `ilike`; mysql and mssql
+ * `lower(col) like lower(?)` (no COLLATE, so the bound value stays a plain parameter).
+ * MySQL needs the backslash doubled in the ESCAPE literal.
+ */
 export function likeExpr(dialect: Dialect, c: RawBuilder<unknown>, pattern: string): RawBuilder<boolean> {
   switch (dialect) {
     case 'postgres':
       return sql<boolean>`${c} ilike ${pattern} escape '\\'`;
     case 'mysql':
-      return sql<boolean>`${c} like ${pattern} escape '\\\\'`;
+      return sql<boolean>`lower(${c}) like lower(${pattern}) escape '\\\\'`;
     case 'mssql':
-      return sql<boolean>`${c} like ${pattern} escape '\\'`;
+      return sql<boolean>`lower(${c}) like lower(${pattern}) escape '\\'`;
   }
 }
