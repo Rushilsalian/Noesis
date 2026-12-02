@@ -172,6 +172,43 @@ function loadEnvFile(path) {
   record("No Docker dependency in repo", hits.length === 0, hits.length ? hits.join(", ") : "none found");
 }
 
+// 9. Embed datasource settings (apps/web/.env.local or the process environment). Values are
+// validated for shape only and never printed. Missing values are DEFERRED, malformed ones FAIL.
+{
+  const cfg = { ...loadEnvFile(join(repoRoot, "apps", "web", ".env.local")), ...process.env };
+  const keyShape = /^v[1-9][0-9]{0,5}:[A-Za-z0-9+/_-]+={0,2}$/;
+  const keyOk = (v) => keyShape.test(v) && Buffer.from(v.split(":")[1], "base64").length === 32;
+
+  const current = cfg.NOESIS_ENCRYPTION_KEY;
+  if (!current) record("NOESIS_ENCRYPTION_KEY", null, "not set (needed before creating non-demo datasources)");
+  else record("NOESIS_ENCRYPTION_KEY", keyOk(current), keyOk(current) ? `valid (${current.split(":")[0]})` : "malformed (expected v<n>:<base64 of 32 bytes>)");
+
+  const previous = cfg.NOESIS_ENCRYPTION_KEY_PREVIOUS;
+  if (previous) {
+    const ok = keyOk(previous) && previous.split(":")[0] !== (current ?? "").split(":")[0];
+    record("NOESIS_ENCRYPTION_KEY_PREVIOUS", ok, ok ? `valid (${previous.split(":")[0]})` : "malformed or same version as current");
+  }
+
+  const demo = cfg.NOESIS_DEMO_DATABASE_URL;
+  if (!demo) record("NOESIS_DEMO_DATABASE_URL", null, "not set (needed for the demo datasource)");
+  else {
+    let ok = false;
+    try {
+      ok = /^postgres(ql)?:$/.test(new URL(demo).protocol);
+    } catch {
+      ok = false;
+    }
+    record("NOESIS_DEMO_DATABASE_URL", ok, ok ? "valid postgres URL" : "not a postgres URL");
+  }
+
+  if (!cfg.NOESIS_TENANT_HASH_SECRET) record("NOESIS_TENANT_HASH_SECRET", null, "not set (needed for query logging)");
+  else record("NOESIS_TENANT_HASH_SECRET", cfg.NOESIS_TENANT_HASH_SECRET.length >= 16, cfg.NOESIS_TENANT_HASH_SECRET.length >= 16 ? "set" : "too short (>= 16 chars)");
+
+  // Private hosts must never be allowed on Vercel.
+  const risky = cfg.NOESIS_ALLOW_PRIVATE_DATASOURCES === "1" && cfg.VERCEL_ENV;
+  record("Private datasource hosts are local-only", !risky, risky ? "NOESIS_ALLOW_PRIVATE_DATASOURCES is set in a Vercel environment" : cfg.NOESIS_ALLOW_PRIVATE_DATASOURCES === "1" ? "enabled (local dev)" : "disabled");
+}
+
 // Report
 const width = Math.max(...results.map((r) => r.name.length));
 for (const r of results) {

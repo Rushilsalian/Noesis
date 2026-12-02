@@ -1,0 +1,164 @@
+import { isIP } from 'node:net';
+import type { Connector, GetConnector, LoadedDatasource } from '../types';
+import { NetError, privateHostsAllowed, resolvePinnedHost } from '../net/guard';
+import type { EnvLike, LookupAll } from '../net/guard';
+import { SecretError, decryptSecret, loadKeyring } from '../secrets/crypto';
+import type { Keyring } from '../secrets/crypto';
+import { DatasourceError } from './errors';
+import { createMssqlConnector, openMssqlSession } from './mssql';
+import type { MssqlTarget } from './mssql';
+import { buildMysqlPool, createMysqlConnector, openMysqlSession } from './mysql';
+import type { MysqlTarget } from './mysql';
+import { PoolCache } from './pool-cache';
+import { buildPgPool, createPgConnector, demoTargetFromUrl, openPgSession } from './postgres';
+import type { PgTarget } from './postgres';
+import type { PooledConnector, TestSession } from './session';
+
+export { DatasourceError, mapDriverError, withDeadline } from './errors';
+export type { DatasourceErrorCode } from './errors';
+export { PoolCache } from './pool-cache';
+export type { DdlProbeOutcome, PooledConnector, Row, TestSession } from './session';
+export { createPgConnector, demoTargetFromUrl } from './postgres';
+export type { PgClientLike, PgPoolLike } from './postgres';
+
+export interface ConnectorDeps {
+  env?: EnvLike;
+  lookup?: LookupAll;
+  keyring?: () => Keyring;
+}
+
+const pools = new PoolCache<PooledConnector>(20, 5 * 60_000);
+
+/** Pool key: datasourceId:configVersion (demo shares one pool). */
+export function poolKey(ds: LoadedDatasource): string {
+  return ds.type === 'demo' ? 'demo' : `${ds.id}:${ds.configVersion}`;
+}
+
+type Target =
+  | { kind: 'postgres'; target: PgTarget }
+  | { kind: 'mysql'; target: MysqlTarget }
+  | { kind: 'mssql'; target: MssqlTarget };
+
+/** Decrypts the secret and resolves the host to a pinned IP. Plaintext stays in this scope. */
+async function buildTarget(ds: LoadedDatasource, deps: ConnectorDeps): Promise<Target> {
+  const env = deps.env ?? process.env;
+  const cfg = ds.config;
+
+  if (cfg.type === 'demo') {
+    const url = env.NOESIS_DEMO_DATABASE_URL;
+    if (!url) throw new DatasourceError('internal');
+    return { kind: 'postgres', target: demoTargetFromUrl(url) };
+  }
+
+  if (ds.secretCiphertext === null) throw new DatasourceError('internal');
+  let password: string;
+  try {
+    const keyring = deps.keyring ? deps.keyring() : loadKeyring(env);
+    password = decryptSecret(ds.secretCiphertext, { datasourceId: ds.id, workspaceId: ds.workspaceId }, keyring);
+  } catch (e) {
+    if (e instanceof SecretError) throw new DatasourceError('internal');
+    throw e;
+  }
+
+  let pinned;
+  try {
+    pinned = await resolvePinnedHost(cfg.host, {
+      env,
+      ...(deps.lookup ? { lookup: deps.lookup } : {}),
+    });
+  } catch (e) {
+    if (e instanceof NetError) {
+      throw new DatasourceError(e.code === 'blocked_host' ? 'blocked_host' : 'datasource_unreachable');
+    }
+    throw e;
+  }
+  const allowPrivate = privateHostsAllowed(env);
+  const servername = isIP(cfg.host) ? undefined : cfg.host;
+
+  if (cfg.type === 'postgres') {
+    return {
+      kind: 'postgres',
+      target: {
+        host: pinned.address,
+        port: cfg.port,
+        database: cfg.database,
+        user: cfg.user,
+        password,
+        ssl: {
+          ...(servername ? { servername } : {}),
+          // Both modes verify the certificate on Vercel; `require` is relaxed only for local dev.
+          rejectUnauthorized: !(allowPrivate && cfg.ssl.mode === 'require'),
+          ...(cfg.ssl.caPem ? { ca: cfg.ssl.caPem } : {}),
+        },
+      },
+    };
+  }
+  if (cfg.type === 'mysql') {
+    return {
+      kind: 'mysql',
+      target: {
+        host: pinned.address,
+        port: cfg.port,
+        database: cfg.database,
+        user: cfg.user,
+        password,
+        ssl: {
+          ...(servername ? { servername } : {}),
+          rejectUnauthorized: !(allowPrivate && cfg.ssl.mode === 'require'),
+          ...(cfg.ssl.caPem ? { ca: cfg.ssl.caPem } : {}),
+        },
+      },
+    };
+  }
+  return {
+    kind: 'mssql',
+    target: {
+      host: pinned.address,
+      serverName: cfg.host,
+      port: cfg.port,
+      database: cfg.database,
+      user: cfg.user,
+      password,
+      trustServerCertificate: cfg.trustServerCertificate && allowPrivate,
+    },
+  };
+}
+
+function makeConnector(t: Target): PooledConnector {
+  switch (t.kind) {
+    case 'postgres':
+      return createPgConnector(buildPgPool(t.target));
+    case 'mysql':
+      return createMysqlConnector(buildMysqlPool(t.target));
+    case 'mssql':
+      return createMssqlConnector(t.target);
+  }
+}
+
+/** Pooled connector for query execution (LRU keyed by datasourceId:configVersion). */
+export function createGetConnector(deps: ConnectorDeps = {}): GetConnector {
+  return async (ds: LoadedDatasource): Promise<Connector> => {
+    const key = poolKey(ds);
+    const hit = pools.get(key);
+    if (hit) return hit;
+    const target = await buildTarget(ds, deps);
+    const connector = makeConnector(target);
+    pools.set(key, connector);
+    return connector;
+  };
+}
+
+export const getConnector: GetConnector = createGetConnector();
+
+/** One-off, non-pooled connection for the connection test. Caller must `close()`. */
+export async function openTestSession(ds: LoadedDatasource, deps: ConnectorDeps = {}): Promise<TestSession> {
+  const t = await buildTarget(ds, deps);
+  switch (t.kind) {
+    case 'postgres':
+      return openPgSession(buildPgPool(t.target));
+    case 'mysql':
+      return openMysqlSession(buildMysqlPool(t.target));
+    case 'mssql':
+      return openMssqlSession(t.target);
+  }
+}
