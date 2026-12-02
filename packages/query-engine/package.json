@@ -4,7 +4,12 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./secrets": "./src/secrets/index.ts",
+    "./net": "./src/net/index.ts",
+    "./connectors": "./src/connectors/index.ts",
+    "./readonly": "./src/readonly/index.ts",
+    "./introspect": "./src/introspect/index.ts"
   },
   "scripts": {
     "lint": "eslint .",
