@@ -9,8 +9,8 @@
 // ECharts is excluded by construction (external). The IIFE (dist/noesis-embed.global.js) bundles
 // ECharts for script-tag use and is reported for information only, never gated.
 //
-// Uses node:zlib only. NOTE: the build writes into packages/embed-sdk/dist, so a normal
-// `pnpm build` afterwards restores the regular (ECharts-bundled) output.
+// Uses node:zlib only. It builds ECharts-external into dist/, measures, then rebuilds normally so
+// dist/ is left as a regular, working build.
 //
 // Usage:
 //   node scripts/check-embed-size.mjs            build, measure, gate
@@ -19,7 +19,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync, constants as zc } from 'node:zlib';
 
@@ -111,25 +111,52 @@ export function measure(distDir, limits = LIMITS, io = {}) {
   return { rows, pass: rows.every((r) => !r.error && r.pass) };
 }
 
-function build() {
-  const r = spawnSync('pnpm -F @noesis/embed build', {
-    cwd: resolve(here, '..'),
-    stdio: 'inherit',
-    shell: true,
-    env: { ...process.env, NOESIS_EMBED_ECHARTS_EXTERNAL: '1' },
-  });
+function build(external) {
+  const env = { ...process.env };
+  delete env.NOESIS_EMBED_ECHARTS_EXTERNAL;
+  if (external) env.NOESIS_EMBED_ECHARTS_EXTERNAL = '1';
+  const r = spawnSync('pnpm -F @noesis/embed build', { cwd: resolve(here, '..'), stdio: 'inherit', shell: true, env });
   if (r.status !== 0) {
     console.error('check-embed-size: build failed');
     process.exit(r.status ?? 1);
   }
 }
 
+/** ECharts (lazy) chunk of the NORMAL build, for information: the largest lazy chunk of index.js. */
+function echartsInfo(distDir) {
+  const entry = join(distDir, 'index.js');
+  if (!existsSync(entry)) return null;
+  const sizes = [];
+  for (const f of closureOf(entry)) {
+    for (const s of lazyImportsOf(readFileSync(f, 'utf8'))) {
+      const file = resolve(dirname(f), s);
+      if (existsSync(file)) sizes.push({ file: basename(file), gzip: gzipOfFiles(closureOf(file)) });
+    }
+  }
+  sizes.sort((x, y) => y.gzip - x.gzip);
+  return sizes[0] ?? null;
+}
+
 function main(argv) {
   const di = argv.indexOf('--dist');
   const distDir = di >= 0 ? resolve(argv[di + 1] ?? '') : join(SDK_DIR, 'dist');
-  if (di < 0 && !argv.includes('--no-build')) build();
-
-  const { rows, pass } = measure(distDir);
+  const builds = di < 0 && !argv.includes('--no-build');
+  let result;
+  let info = null;
+  if (builds) {
+    // The size build is ECharts-external and would leave a broken IIFE in dist/, so measure it,
+    // then rebuild normally (restores a correct dist/ and gives the ECharts chunk size).
+    try {
+      build(true);
+      result = measure(distDir);
+    } finally {
+      build(false);
+    }
+    info = echartsInfo(distDir);
+  } else {
+    result = measure(distDir);
+  }
+  const { rows, pass } = result;
   console.log(`\n@noesis/embed size gate (gzip, ECharts external) in ${distDir}`);
   for (const r of rows) {
     if (r.error) {
@@ -141,6 +168,7 @@ function main(argv) {
   }
   const iife = join(distDir, 'noesis-embed.global.js');
   if (existsSync(iife)) console.log(`  info IIFE noesis-embed.global.js: ${kb(gzipSize(readFileSync(iife)))} gzip (not gated)`);
+  if (info) console.log(`  info ECharts lazy chunk (normal build): ${info.file} ${kb(info.gzip)} gzip (not gated)`);
   if (!pass) {
     console.error('\ncheck-embed-size: FAILED');
     process.exit(1);
