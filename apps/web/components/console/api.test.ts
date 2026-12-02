@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { call, describeError, parseErrorBody, unwrap } from './api';
+import { call, describeError, inUseRefs, parseErrorBody, unwrap } from './api';
 
 function mockFetch(status: number, body: unknown) {
   vi.stubGlobal(
@@ -57,5 +57,25 @@ describe('call', () => {
   it('falls back by status for non-envelope errors', () => {
     expect(parseErrorBody(403, null).code).toBe('forbidden');
     expect(parseErrorBody(500, '<html>').code).toBe('internal');
+  });
+});
+
+describe('in_use details', () => {
+  const ids = Array.from({ length: 12 }, (_, i) => `c${i}`);
+  const error = {
+    status: 409,
+    code: 'in_use' as const,
+    message: 'In use',
+    details: [...ids.map((id) => ({ path: `charts.${id}`, message: 'x' })), { path: 'dashboards.d1', message: 'y' }],
+  };
+  it('extracts chart and dashboard ids', () => {
+    expect(inUseRefs(error)).toEqual({ charts: ids, dashboards: ['d1'] });
+    expect(inUseRefs({ ...error, code: 'forbidden' })).toEqual({ charts: [], dashboards: [] });
+  });
+  it('lists the ids in the message, capped', () => {
+    const text = describeError(error);
+    expect(text).toContain('Chart ids: c0, c1');
+    expect(text).toContain('and 2 more');
+    expect(text).toContain('Dashboard ids: d1');
   });
 });

@@ -22,9 +22,10 @@ import { TenantPicker } from './tenant-picker';
 import { EmptyState, ErrorState, LoadingState, ResourceView, useKeyedQuery, useResource } from './use-resource';
 import { buttonClass, inputClass } from '../ui';
 
-interface EditorData {
+export interface EditorData {
   dataset: Dataset | null;
-  datasource: DatasourceSummary;
+  /** Null for viewers: the datasource and schema routes are editor-only. */
+  datasource: DatasourceSummary | null;
   tables: TableOption[];
   table: TableOption | null;
 }
@@ -37,7 +38,7 @@ export interface DatasetEditorProps {
   initial?: { datasourceId?: string | undefined; schema?: string | undefined; table?: string | undefined };
 }
 
-async function loadEditor(p: DatasetEditorProps): Promise<ApiResult<EditorData | { pickDatasource: true }>> {
+export async function loadEditor(p: DatasetEditorProps): Promise<ApiResult<EditorData | { pickDatasource: true }>> {
   let dataset: Dataset | null = null;
   let datasourceId = p.initial?.datasourceId;
   if (p.datasetId) {
@@ -45,6 +46,10 @@ async function loadEditor(p: DatasetEditorProps): Promise<ApiResult<EditorData |
     if (!r.ok) return r;
     dataset = r.data;
     datasourceId = r.data.datasourceId;
+  }
+  if (dataset && !p.editable) {
+    // Viewers may read datasets but not datasources or schemas (editor-only routes).
+    return { ok: true, status: 200, data: { dataset, datasource: null, tables: [], table: null } };
   }
   if (!datasourceId) return { ok: true, status: 200, data: { pickDatasource: true } };
   const ds = await datasourcesApi.get(datasourceId);
@@ -120,13 +125,14 @@ function DatasourcePicker({ slug, workspaceId }: { slug: string; workspaceId: st
   );
 }
 
-function TablePicker({ slug, data }: { slug: string; data: EditorData }): ReactNode {
+function TablePicker({ slug, data: { datasource, ...data } }: { slug: string; data: EditorData }): ReactNode {
+  if (!datasource) return null;
   return (
     <>
-      <PageHeader title="New dataset" description={`Step 2 of 2: choose a table from ${data.datasource.name}.`} />
+      <PageHeader title="New dataset" description={`Step 2 of 2: choose a table from ${datasource.name}.`} />
       {data.tables.length === 0 ? (
         <EmptyState title="No tables available">
-          {data.datasource.config.type === 'demo'
+          {datasource.config.type === 'demo'
             ? 'The demo tables were not found. Try testing the datasource again.'
             : 'This database has no tables or views visible to the user.'}
         </EmptyState>
@@ -135,7 +141,7 @@ function TablePicker({ slug, data }: { slug: string; data: EditorData }): ReactN
           {data.tables.map((t) => (
             <li key={`${t.schema}.${t.name}`}>
               <Link
-                href={`/app/${slug}/datasets/new?datasource=${data.datasource.id}&schema=${encodeURIComponent(t.schema)}&table=${encodeURIComponent(t.name)}`}
+                href={`/app/${slug}/datasets/new?datasource=${datasource.id}&schema=${encodeURIComponent(t.schema)}&table=${encodeURIComponent(t.name)}`}
                 data-testid="choose-table"
                 className="block rounded-md border border-border p-3 hover:bg-surface"
               >
@@ -193,7 +199,7 @@ function EditorForm({
       return;
     }
     const source = table ?? (data.table as TableOption);
-    const built = buildCreateDatasetRequest(workspaceId, datasource.id, source, draft);
+    const built = buildCreateDatasetRequest(workspaceId, datasource?.id ?? '', source, draft);
     if (!built.ok) return setIssues(built.issues);
     setIssues([]);
     setSaving(true);
@@ -210,10 +216,16 @@ function EditorForm({
     <>
       <PageHeader
         title={dataset ? dataset.name : 'New dataset'}
-        description={`${datasource.name} · ${table ? `${table.schema}.${table.name}` : 'table not found'}`}
+        description={`${datasource?.name ?? 'Datasource'} · ${
+          table
+            ? `${table.schema}.${table.name}`
+            : dataset
+              ? `${dataset.source.schema}.${dataset.source.table}`
+              : 'table not found'
+        }`}
         actions={dataset ? <Badge tone={dataset.embeddable ? 'ok' : 'neutral'}>{dataset.embeddable ? 'embeddable' : 'not embeddable'}</Badge> : null}
       />
-      {dataset && !table ? (
+      {dataset && !table && editable ? (
         <p role="alert" className="mb-4 text-sm text-danger">
           The source table was not found in the datasource. Existing fields are kept, but you cannot add new columns.
         </p>

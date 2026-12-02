@@ -28,10 +28,36 @@ const FALLBACK_MESSAGES: Partial<Record<ClientError['code'], string>> = {
   version_conflict: 'Someone else changed this. Reload to see the latest version.',
 };
 
+const MAX_LISTED_REFS = 10;
+
+/** Ids referenced by an `in_use` error, from `details` paths like `charts.<id>` / `dashboards.<id>`. */
+export function inUseRefs(e: Pick<ClientError, 'code' | 'details'>): { charts: string[]; dashboards: string[] } {
+  const out = { charts: [] as string[], dashboards: [] as string[] };
+  if (e.code !== 'in_use') return out;
+  for (const d of e.details ?? []) {
+    if (d.path.startsWith('charts.')) out.charts.push(d.path.slice('charts.'.length));
+    else if (d.path.startsWith('dashboards.')) out.dashboards.push(d.path.slice('dashboards.'.length));
+  }
+  return out;
+}
+
+function describeInUse(e: ClientError): string | null {
+  const refs = inUseRefs(e);
+  if (refs.charts.length === 0 && refs.dashboards.length === 0) return null;
+  const list = (label: string, ids: string[]): string =>
+    ids.length === 0
+      ? ''
+      : ` ${label}: ${ids.slice(0, MAX_LISTED_REFS).join(', ')}${ids.length > MAX_LISTED_REFS ? ` and ${ids.length - MAX_LISTED_REFS} more` : ''}.`;
+  return `${list('Chart ids', refs.charts)}${list('Dashboard ids', refs.dashboards)}`;
+}
+
 /** Single user-facing string for an error: server message, details and request id. */
 export function describeError(e: ClientError): string {
   const base = e.message || FALLBACK_MESSAGES[e.code] || 'Something went wrong.';
-  const details = e.details?.length
+  const inUse = describeInUse(e);
+  const details = inUse
+    ? inUse
+    : e.details?.length
     ? ` (${e.details
         .slice(0, 3)
         .map((d) => (d.path ? `${d.path}: ${d.message}` : d.message))
