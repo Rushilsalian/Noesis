@@ -2,6 +2,7 @@ import type { EmbedChart, EmbedDashboard, EmbedFilter, EmbedQueryRequest, QueryR
 import { EmbedError, isAbort } from './errors';
 import { decodeClaims } from './jwt';
 import type { TokenManager } from './token-manager';
+import { KNOWN_CODES } from './codes';
 import type { EmbedErrorCode } from './types';
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
@@ -12,25 +13,6 @@ export interface ApiClientOptions {
   fetch?: FetchLike;
 }
 
-const KNOWN_CODES: ReadonlySet<string> = new Set([
-  'validation_failed',
-  'unauthenticated',
-  'forbidden',
-  'not_found',
-  'expired_token',
-  'rate_limited',
-  'unknown_field',
-  'invalid_query',
-  'datasource_inactive',
-  'datasource_unreachable',
-  'query_failed',
-  'query_timeout',
-  'invalid_token',
-  'origin_not_allowed',
-  'payload_too_large',
-  'unsupported_media_type',
-  'internal',
-]);
 
 const MESSAGES: Record<number, string> = {
   401: 'The embed token was rejected.',

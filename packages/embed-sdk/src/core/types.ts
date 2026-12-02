@@ -1,3 +1,5 @@
+import type { EmbedApiErrorCode } from './codes';
+
 // Public types are self-contained (no imports) so the published .d.ts files need no other package.
 
 export type FilterScalar = string | number | boolean;
@@ -7,27 +9,7 @@ export type FilterValue = FilterScalar | FilterScalar[] | { from: string; to: st
 export type FilterValues = Record<string, FilterValue>;
 
 /** API error codes the SDK can surface, plus client-side ones. */
-export type EmbedErrorCode =
-  | 'validation_failed'
-  | 'unauthenticated'
-  | 'forbidden'
-  | 'not_found'
-  | 'expired_token'
-  | 'rate_limited'
-  | 'unknown_field'
-  | 'invalid_query'
-  | 'datasource_inactive'
-  | 'datasource_unreachable'
-  | 'query_failed'
-  | 'query_timeout'
-  | 'invalid_token'
-  | 'origin_not_allowed'
-  | 'payload_too_large'
-  | 'unsupported_media_type'
-  | 'internal'
-  | 'network_error'
-  | 'invalid_response'
-  | 'config_error';
+export type EmbedErrorCode = EmbedApiErrorCode | 'network_error' | 'invalid_response' | 'config_error';
 
 export interface EmbedErrorInfo {
   code: EmbedErrorCode;
