@@ -19,11 +19,19 @@ const pct = (xs: number[], p: number) =>
 
 async function firstChartMs(page: Page): Promise<number> {
   await page.goto('/');
-  await page.getByRole('button', { name: /acme/i }).click();
-  await page.waitForLoadState('load');
+  // Sign-in is a server action that redirects to /dashboard; wait for it so the session cookie lands.
+  await Promise.all([
+    page.waitForURL(/\/dashboard$/),
+    page.getByRole('button', { name: /^Sign in as/i }).filter({ hasText: /acme/i }).click(),
+  ]);
   const t0 = Date.now();
   await page.goto('/dashboard');
-  await page.locator('section[data-chart-id] canvas, section[data-kpi]').first().waitFor({ timeout: 30_000 });
+  // "Painted" = a chart canvas, or a KPI tile showing a number (not the "Loading chart…" placeholder).
+  await page
+    .locator('section[data-chart-id] canvas')
+    .or(page.locator('section[data-kpi]').filter({ hasText: /\d/ }))
+    .first()
+    .waitFor({ timeout: 30_000 });
   return Date.now() - t0;
 }
 
