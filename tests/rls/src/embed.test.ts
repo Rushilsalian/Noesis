@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { loadTestEnv } from './env';
@@ -831,8 +832,12 @@ describe('dataset version bump trigger', () => {
   });
 });
 
-describe('noesis_demo_reader (needs NOESIS_DEMO_DATABASE_URL; skipped until the role password is set)', () => {
+describe('noesis_demo_reader (needs NOESIS_DEMO_DATABASE_URL and CA from apps/web/.env.local)', () => {
+  // The demo role URL and CA live in apps/web/.env.local (same file the app reads); never printed.
+  const webEnv = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'apps', 'web', '.env.local');
+  if (existsSync(webEnv)) process.loadEnvFile(webEnv);
   const url = process.env.NOESIS_DEMO_DATABASE_URL;
+  const ca = (process.env.NOESIS_DEMO_DATABASE_CA_PEM ?? '').replace(/\\n/g, '\n');
 
   type PgClient = {
     connect(): Promise<void>;
@@ -841,15 +846,15 @@ describe('noesis_demo_reader (needs NOESIS_DEMO_DATABASE_URL; skipped until the 
   };
 
   async function connect(): Promise<PgClient> {
-    const here = dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+    const here = dirname(fileURLToPath(import.meta.url));
     const req = createRequire(join(here, '..', '..', '..', 'packages', 'query-engine', 'package.json'));
-    const pg = req('pg') as { Client: new (o: { connectionString: string; ssl?: { rejectUnauthorized: boolean } }) => PgClient };
-    const c = new pg.Client({ connectionString: url as string, ssl: { rejectUnauthorized: false } });
+    const pg = req('pg') as { Client: new (o: { connectionString: string; ssl?: { ca: string; rejectUnauthorized: boolean } }) => PgClient };
+    const c = new pg.Client({ connectionString: url as string, ssl: { ca, rejectUnauthorized: true } });
     await c.connect();
     return c;
   }
 
-  it.skipIf(!url)('reads the two demo tables only and cannot write', async () => {
+  it.skipIf(!url || !ca.includes('BEGIN CERTIFICATE'))('reads the two demo tables only and cannot write', async () => {
     const c = await connect();
     try {
       const who = await c.query('select current_user as u');
