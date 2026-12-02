@@ -4,6 +4,9 @@ import type { TestSession } from '@noesis/query-engine/connectors';
 import { NetError } from '@noesis/query-engine/net';
 import { encryptSecret, generateKey, loadKeyring } from '@noesis/query-engine/secrets';
 import type { Connector } from '@noesis/query-engine';
+import { chartRow, datasetRow, DASHBOARD, WS as EWS } from '../../../../lib/server/embed/test-fakes';
+import { rowToChart } from '../../../../lib/server/embed/mappers';
+import { configureEmbedEngine } from '../../../../lib/server/embed/engine';
 import { USER, makeFakeService, type Call, type Reply } from '../../../../lib/server/lineage/test-fakes';
 import type { DatasourceDeps } from '../../../../lib/server/datasources/service';
 import { resetRateLimits } from '../../../../lib/server/lineage/rate-limit';
@@ -457,3 +460,48 @@ describe('logging', () => {
 });
 
 beforeEach(() => setLimitStore(createMemoryStore()));
+
+describe('POST /datasources/:id/test rechecks tenant column types of published datasets', () => {
+  const published = {
+    id: DASHBOARD,
+    workspaceId: EWS,
+    name: 'Sales',
+    slug: 'sales',
+    status: 'published',
+    version: 4,
+    publishedAt: '2026-12-02T00:00:00.000Z',
+    filters: [],
+    charts: [rowToChart(chartRow())],
+  };
+  const withPublished = (types: () => Promise<Map<string, string> | null>) => {
+    configureEmbedEngine({ getConnector: async () => Promise.reject(new Error('x')), columnTypes: types });
+    const base = fake.client as unknown as { from: (t: string) => unknown };
+    const prev = replies;
+    fake = makeFakeService((c) => {
+      if (c.table === 'noesis_dashboards') return { data: [{ published_spec: published }] };
+      if (c.table === 'noesis_datasets') return { data: [datasetRow()] };
+      return prev(c);
+    });
+    void base;
+    h.deps = buildDeps();
+  };
+
+  it('a mismatch keeps the datasource inactive (status error) and reports ok=false', async () => {
+    withPublished(async () => new Map([['tenant_id', 'integer']]));
+    const res = await TEST(req('POST'), params());
+    expect((await res.json()).ok).toBe(false);
+    expect(ops('noesis_datasources', 'update')[0]?.values).toMatchObject({
+      status: 'error',
+      last_error: 'dataset_tenant_type_mismatch',
+    });
+  });
+  it('an unverifiable column type fails closed too', async () => {
+    withPublished(async () => Promise.reject(new Error('unreachable')));
+    expect((await (await TEST(req('POST'), params())).json()).ok).toBe(false);
+  });
+  it('a matching type activates the datasource', async () => {
+    withPublished(async () => new Map([['tenant_id', 'text']]));
+    expect((await (await TEST(req('POST'), params())).json()).ok).toBe(true);
+    expect(ops('noesis_datasources', 'update')[0]?.values).toMatchObject({ status: 'active', last_error: null });
+  });
+});

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@noesis/db/service', () => ({ createServiceSupabase: () => ({}) }));
 
 import { enforceRateLimit, QUERY_PREVIEW_LIMIT } from '../datasources/rate-limit';
-import { bucketKey, ipBucketId, rateLimitHit, setLimitStore, type LimitStore } from './index';
+import { allowUnauthenticatedFailure, bucketKey, ipBucketId, rateLimitHit, setLimitStore, type LimitStore } from './index';
 import { createMemoryStore } from './memory-store';
 
 afterEach(() => setLimitStore(null));
@@ -78,5 +78,29 @@ describe('enforceRateLimit (console routes)', () => {
   it('null when allowed', async () => {
     setLimitStore(createMemoryStore());
     expect(await enforceRateLimit(QUERY_PREVIEW_LIMIT, 'u', 'w')).toBeNull();
+  });
+});
+
+describe('IP secret', () => {
+  const req = new Request('https://x.test', { headers: { 'x-forwarded-for': '1.2.3.4' } });
+  it('requires at least 32 characters', () => {
+    expect(ipBucketId(req, 'short-secret')).toBe('unkeyed');
+    expect(ipBucketId(req, 'k'.repeat(32))).toMatch(/^[0-9a-f]{64}$/);
+  });
+  it('production without a usable secret denies unauthenticated failures (fail closed)', () => {
+    vi.stubEnv('VERCEL_ENV', 'production');
+    vi.stubEnv('NOESIS_RATE_LIMIT_IP_SECRET', '');
+    expect(allowUnauthenticatedFailure(req)).toBe(false);
+    vi.stubEnv('NOESIS_RATE_LIMIT_IP_SECRET', 'short');
+    expect(allowUnauthenticatedFailure(req)).toBe(false);
+    vi.stubEnv('NOESIS_RATE_LIMIT_IP_SECRET', 'k'.repeat(32));
+    expect(allowUnauthenticatedFailure(req)).toBe(true);
+    vi.unstubAllEnvs();
+  });
+  it('outside production a missing secret falls back to one shared bucket', () => {
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    vi.stubEnv('NOESIS_RATE_LIMIT_IP_SECRET', '');
+    expect(allowUnauthenticatedFailure(req, 5_000_000)).toBe(true);
+    vi.unstubAllEnvs();
   });
 });

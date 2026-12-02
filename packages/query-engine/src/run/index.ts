@@ -64,6 +64,8 @@ interface RunInputBase {
   spec: QuerySpec;
   filterValues?: DashboardFilterValues | undefined;
   dashboardFilters?: readonly DashboardFilter[];
+  /** Filter ids (token-fixed) for which an empty multi_select matches nothing. */
+  emptyMeansNone?: ReadonlySet<string>;
   cache: CacheMode;
   requestId: string;
   dashboardId?: string;
@@ -145,7 +147,12 @@ export async function runQuery(deps: RunDeps, input: RunQueryInput): Promise<Que
 
     const dialect = dialectOf(datasource.type);
     log.dialect = dialect;
-    const spec = resolveDashboardFilters(input.spec, input.dashboardFilters ?? [], input.filterValues);
+    const spec = resolveDashboardFilters(
+      input.spec,
+      input.dashboardFilters ?? [],
+      input.filterValues,
+      input.emptyMeansNone,
+    );
     const compiled = compileQuery({ spec, dataset, dialect, scope: input.scope });
     log.sqlHash = sqlHash(compiled.sql);
 

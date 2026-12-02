@@ -154,7 +154,7 @@ describe('verifyEmbedToken', () => {
     const { token } = await sign({}, 60);
     // 60 s ttl + 29 s: still inside the clock tolerance.
     expect((await verifyEmbedToken(token, keys, { ...opts, nowMs: NOW + 89_000 })).ok).toBe(true);
-    expect(await verifyEmbedToken(token, keys, { ...opts, nowMs: NOW + 95_000 })).toEqual({ ok: false, reason: 'expired' });
+    expect(await verifyEmbedToken(token, keys, { ...opts, nowMs: NOW + 95_000 })).toMatchObject({ ok: false, reason: 'expired' });
     // An expired token with a bad signature is just invalid (no signature oracle).
     const parts = token.split('.');
     const bad = `${parts[0]}.${parts[1]}.${Buffer.from('y'.repeat(32)).toString('base64url')}`;

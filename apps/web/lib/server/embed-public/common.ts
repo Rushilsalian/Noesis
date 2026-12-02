@@ -1,9 +1,9 @@
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { Dashboard, EmbedClaims } from '@noesis/shared';
 import { jsonError, jsonOk, logEvent } from '../http';
 import { fail, rateLimited, type EResult } from '../embed/result';
 import type { Db } from '../db';
-import { allowUnauthenticatedFailure, rateLimitHit } from '../rate-limit';
+import { allowUnauthenticatedFailure, rateLimitHit, type LimitVerdict } from '../rate-limit';
 import { loadSigningKeys, verifyEmbedToken, type SigningKeys } from './jwt';
 
 export const EMBED_JTI_LIMIT = 300;
@@ -69,18 +69,55 @@ export function resetSigningKeyCache(): void {
   cachedKeys = null;
 }
 
+/**
+ * Tenant bucket id: HMAC (NOESIS_TENANT_HASH_SECRET) over the workspace and the tenant value as a
+ * string, so `12` and `'12'` share a bucket. The raw value never reaches the database.
+ */
 export function tenantBucketId(ws: string, tenant: string | number): string {
-  return `${ws}:${createHash('sha256').update(`${typeof tenant}:${String(tenant)}`).digest('hex')}`;
+  return `${ws}:${createHmac('sha256', process.env.NOESIS_TENANT_HASH_SECRET ?? '').update(`${ws}:${String(tenant)}`).digest('hex')}`;
 }
 
 export function hashId(v: string): string {
   return createHash('sha256').update(v).digest('hex').slice(0, 16);
 }
 
+type Authz = { kind: 'ok'; spec: unknown; version: unknown } | { kind: 'deny'; result: EResult<never> };
+
+async function authorizeOrigin(db: Db, claims: EmbedClaims, origin: string, requestId: string, route: string): Promise<Authz> {
+  const authz = await db.rpc('noesis_embed_authorize', {
+    p_workspace_id: claims.ws,
+    p_dashboard_id: claims.aud,
+    p_api_key_id: claims.akid,
+    p_origin: origin,
+  });
+  if (authz.error) {
+    logEvent({ requestId, route, event: 'authorize_failed', ...(authz.error.code ? { pgCode: authz.error.code } : {}) });
+    return { kind: 'deny', result: fail('internal') };
+  }
+  const row = Array.isArray(authz.data) ? authz.data[0] : undefined;
+  switch (row?.status) {
+    case 'ok':
+      return { kind: 'ok', spec: row.published_spec, version: row.published_version };
+    case 'key_revoked':
+      // Indistinguishable from a bad token.
+      return { kind: 'deny', result: fail('invalid_token') };
+    case 'not_found':
+      return { kind: 'deny', result: fail('not_found') };
+    case 'origin_not_allowed':
+      return { kind: 'deny', result: fail('origin_not_allowed') };
+    default:
+      return { kind: 'deny', result: fail('internal') };
+  }
+}
+
 /**
  * Both embed routes: verify the JWT first (uniform errors before the signature passes), then
- * authorize (key, dashboard, origin) in parallel with the durable rate limits. Values come only
- * from verified claims and the request Origin. Any limiter failure denies (fail closed).
+ * authorize (key, dashboard, origin) with the jti limit in parallel. Only AFTER the origin is
+ * authorized are the wider buckets counted, narrow to wide and one at a time (tenant, then API
+ * key), stopping at the first denial: a denied narrow bucket never burns a wider one, and a
+ * request from a disallowed origin burns nothing shared. Any limiter failure denies (fail closed).
+ *
+ * Round trips for an authorized request: 3 sequential (authorize || jti, tenant, akid).
  */
 export async function authenticateEmbed(
   request: Request,
@@ -104,57 +141,40 @@ export async function authenticateEmbed(
     return { ok: false, allowedOrigin: null, result: fail('internal') };
   }
   const verified = await verifyEmbedToken(token, keys, audience ? { audience } : {});
+  const origin = request.headers.get('origin') ?? '';
   if (!verified.ok) {
     if (verified.reason === 'expired') {
-      return {
-        ok: false,
-        allowedOrigin: null,
-        result: allowUnauthenticatedFailure(request) ? fail('expired_token') : rateLimited(30),
-      };
+      if (audience && verified.claims.aud !== audience) return invalid();
+      if (!allowUnauthenticatedFailure(request)) return { ok: false, allowedOrigin: null, result: rateLimited(30) };
+      // The signature is valid, so the claims are authentic: let an allowed origin read the code.
+      const a = await authorizeOrigin(db, verified.claims, origin, requestId, route);
+      return { ok: false, allowedOrigin: a.kind === 'ok' ? origin : null, result: fail('expired_token') };
     }
     return invalid();
   }
   const claims = verified.claims;
-  const origin = request.headers.get('origin') ?? '';
 
-  const [authz, verdict] = await Promise.all([
-    db.rpc('noesis_embed_authorize', {
-      p_workspace_id: claims.ws,
-      p_dashboard_id: claims.aud,
-      p_api_key_id: claims.akid,
-      p_origin: origin,
-    }),
-    rateLimitHit([
-      { bucket: 'embed.jti', id: claims.jti, limit: EMBED_JTI_LIMIT },
-      { bucket: 'embed.akid', id: claims.akid, limit: EMBED_KEY_LIMIT },
-      { bucket: 'embed.tenant', id: tenantBucketId(claims.ws, claims.tenant_value), limit: EMBED_TENANT_LIMIT },
-    ]),
+  const [authz, jti] = await Promise.all([
+    authorizeOrigin(db, claims, origin, requestId, route),
+    rateLimitHit([{ bucket: 'embed.jti', id: claims.jti, limit: EMBED_JTI_LIMIT }]),
   ]);
-  if (authz.error) {
-    logEvent({ requestId, route, event: 'authorize_failed', ...(authz.error.code ? { pgCode: authz.error.code } : {}) });
-    return { ok: false, allowedOrigin: null, result: fail('internal') };
-  }
-  const row = Array.isArray(authz.data) ? authz.data[0] : undefined;
-  switch (row?.status) {
-    case 'ok':
-      break;
-    case 'key_revoked':
-      // Indistinguishable from a bad token.
-      return { ok: false, allowedOrigin: null, result: fail('invalid_token') };
-    case 'not_found':
-      return { ok: false, allowedOrigin: null, result: fail('not_found') };
-    case 'origin_not_allowed':
-      return { ok: false, allowedOrigin: null, result: fail('origin_not_allowed') };
-    default:
-      return { ok: false, allowedOrigin: null, result: fail('internal') };
-  }
-  if (verdict.state !== 'ok') {
-    logEvent({ requestId, route, event: verdict.state === 'limited' ? 'rate_limited' : 'rate_limit_unavailable' });
-    return { ok: false, allowedOrigin: origin, result: rateLimited(verdict.retryAfterS) };
-  }
-  const spec = Dashboard.safeParse(row.published_spec);
-  if (!spec.success || typeof row.published_version !== 'number') {
+  if (authz.kind === 'deny') return { ok: false, allowedOrigin: null, result: authz.result };
+
+  const limited = (v: Exclude<LimitVerdict, { state: 'ok' }>): AuthOutcome => {
+    logEvent({ requestId, route, event: v.state === 'limited' ? 'rate_limited' : 'rate_limit_unavailable' });
+    return { ok: false, allowedOrigin: origin, result: rateLimited(v.retryAfterS) };
+  };
+  if (jti.state !== 'ok') return limited(jti);
+  const tenant = await rateLimitHit([
+    { bucket: 'embed.tenant', id: tenantBucketId(claims.ws, claims.tenant_value), limit: EMBED_TENANT_LIMIT },
+  ]);
+  if (tenant.state !== 'ok') return limited(tenant);
+  const key = await rateLimitHit([{ bucket: 'embed.akid', id: claims.akid, limit: EMBED_KEY_LIMIT }]);
+  if (key.state !== 'ok') return limited(key);
+
+  const spec = Dashboard.safeParse(authz.spec);
+  if (!spec.success || typeof authz.version !== 'number') {
     return { ok: false, allowedOrigin: origin, result: fail('internal') };
   }
-  return { ok: true, auth: { claims, spec: spec.data, publishedVersion: row.published_version, origin } };
+  return { ok: true, auth: { claims, spec: spec.data, publishedVersion: authz.version, origin } };
 }

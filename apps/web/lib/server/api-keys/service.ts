@@ -50,7 +50,7 @@ async function audit(
   metadata: Record<string, string>,
 ): Promise<void> {
   try {
-    await deps.db.from('noesis_audit_log').insert({
+    const { error } = await deps.db.from('noesis_audit_log').insert({
       workspace_id: workspaceId,
       actor_id: ctx.userId,
       action,
@@ -58,6 +58,8 @@ async function audit(
       target_id: targetId,
       metadata,
     });
+    // supabase-js returns errors, it does not throw: check explicitly (no secrets are logged).
+    if (error) throw new Error('audit_insert_failed');
   } catch {
     deps.log({ requestId: ctx.requestId, route: ctx.route, userId: ctx.userId, event: 'audit_failed' });
   }

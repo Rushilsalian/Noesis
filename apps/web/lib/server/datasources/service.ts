@@ -18,6 +18,7 @@ import {
 import type { Json, TablesUpdate } from '@noesis/db/types';
 import type { Db } from '../db';
 import { fail, ok, requireRole, type EResult } from '../embed/result';
+import { datasourceHasTenantTypeProblem } from '../embed/published-datasets';
 import { DATASOURCE_SCHEMA_LIMIT, DATASOURCE_TEST_LIMIT, enforceRateLimit } from './rate-limit';
 import { DATASOURCE_COLUMNS, rowToLoaded, rowToSummary, type DatasourceRow } from './store';
 
@@ -329,14 +330,19 @@ export async function testDatasource(deps: DatasourceDeps, ctx: Ctx, id: string)
     const serverVersion = await session.serverVersion();
     const findings = await checkReadOnly(session);
     const readOnlyOk = findings.length === 0;
-    await persistTest(deps, row, readOnlyOk ? 'active' : 'error', readOnlyOk ? null : 'datasource_not_read_only');
+    // A (re)configured datasource may point at another database: published embeddable datasets
+    // must still match their declared tenant column type, else it stays inactive (fail closed).
+    const tenantTypeBad = readOnlyOk && (await datasourceHasTenantTypeProblem(deps.db, loadedDs));
+    const passed = readOnlyOk && !tenantTypeBad;
+    const lastError = !readOnlyOk ? 'datasource_not_read_only' : tenantTypeBad ? 'dataset_tenant_type_mismatch' : null;
+    await persistTest(deps, row, passed ? 'active' : 'error', lastError);
     await audit(deps, ctx, row.workspace_id, 'datasource.test', row.id, {
-      ok: readOnlyOk,
-      code: readOnlyOk ? null : 'datasource_not_read_only',
+      ok: passed,
+      code: lastError,
     });
     return ok(
       TestDatasourceResponse.parse({
-        ok: readOnlyOk,
+        ok: passed,
         latencyMs: Date.now() - started,
         serverVersion,
         readOnly: { ok: readOnlyOk, findings },

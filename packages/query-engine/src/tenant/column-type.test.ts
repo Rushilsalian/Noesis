@@ -22,6 +22,9 @@ describe('tenantColumnTypeMatches', () => {
     ['mssql', 'uuid', 'uniqueidentifier', true],
     ['mssql', 'string', 'nvarchar', true],
     ['mssql', 'string', 'ntext', false],
+    ['mssql', 'string', 'char', false],
+    ['mssql', 'string', 'nchar', false],
+    ['mssql', 'string', 'varchar', true],
     ['mssql', 'string', 'int', false],
   ] as const)('%s %s on %s -> %s', (dialect, declared, actual, expected) => {
     expect(tenantColumnTypeMatches(dialect, declared, actual)).toBe(expected);
