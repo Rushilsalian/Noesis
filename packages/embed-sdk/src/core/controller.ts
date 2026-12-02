@@ -39,22 +39,25 @@ export interface ControllerOptions {
   now?: () => number;
 }
 
-class Limiter {
+export class Limiter {
   private active = 0;
   private readonly waiting: (() => void)[] = [];
   constructor(private readonly max: number) {}
 
   async run<T>(fn: () => Promise<T>, signal: AbortSignal): Promise<T> {
     if (this.active >= this.max) {
+      // The releasing caller hands its slot over, so `active` never changes hands through zero.
       await new Promise<void>((resolve) => this.waiting.push(resolve));
+    } else {
+      this.active += 1;
     }
-    this.active += 1;
     try {
       if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
       return await fn();
     } finally {
-      this.active -= 1;
-      this.waiting.shift()?.();
+      const next = this.waiting.shift();
+      if (next) next();
+      else this.active -= 1;
     }
   }
 }
