@@ -498,8 +498,7 @@ export function suite(f: DialectFacts): void {
         },
       );
 
-      it('a dataset whose own field name (alias) is hostile never compiles', () => {
-        const ds = { ...dataset, dimensions: [{ ...dataset.dimensions[0]!, name: 'a"; drop' }] };
+      it('a dataset whose own field name (alias) is hostile is rejected or safely escaped', () => {
         const run1 = (name: string) => {
           const d = { ...dataset, dimensions: [{ ...dataset.dimensions[0]!, name }] };
           return codeOf(() => run(dialect, spec({ dimensions: [{ field: name }] }), tenant, d));
