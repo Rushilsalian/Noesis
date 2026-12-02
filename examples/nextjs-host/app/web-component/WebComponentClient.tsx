@@ -12,6 +12,7 @@ declare module 'react' {
         'dashboard-id': string;
         'base-url': string;
         height?: string;
+        token?: string;
       };
     }
   }
@@ -25,7 +26,16 @@ async function getToken(): Promise<string> {
   return body.token;
 }
 
-export function WebComponentClient({ dashboardId, baseUrl }: { dashboardId: string; baseUrl: string }) {
+export function WebComponentClient({
+  dashboardId,
+  baseUrl,
+  initialToken,
+}: {
+  dashboardId: string;
+  baseUrl: string;
+  /** First token minted during server render; getToken handles refreshes (and the first token if null). */
+  initialToken: string | null;
+}) {
   const ref = useRef<DashboardElement | null>(null);
 
   useEffect(() => {
@@ -39,5 +49,13 @@ export function WebComponentClient({ dashboardId, baseUrl }: { dashboardId: stri
     };
   }, []);
 
-  return <noesis-dashboard ref={ref} dashboard-id={dashboardId} base-url={baseUrl} height="720" />;
+  return (
+    <noesis-dashboard
+      ref={ref}
+      dashboard-id={dashboardId}
+      base-url={baseUrl}
+      height="720"
+      {...(initialToken ? { token: initialToken } : {})}
+    />
+  );
 }
