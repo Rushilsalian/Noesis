@@ -27,7 +27,12 @@ export interface ConnectorDeps {
   keyring?: () => Keyring;
 }
 
+/** Connections per instance for the demo datasource (role connection limit is 3). */
+export const DEMO_POOL_MAX = 1;
+
 const pools = new PoolCache<PooledConnector>(20, 5 * 60_000);
+
+const building = new Map<string, Promise<PooledConnector>>();
 
 /** Pool key: datasourceId:configVersion (demo shares one pool). */
 export function poolKey(ds: LoadedDatasource): string {
@@ -35,7 +40,7 @@ export function poolKey(ds: LoadedDatasource): string {
 }
 
 type Target =
-  | { kind: 'postgres'; target: PgTarget }
+  | { kind: 'postgres'; target: PgTarget; poolMax?: number }
   | { kind: 'mysql'; target: MysqlTarget }
   | { kind: 'mssql'; target: MssqlTarget };
 
@@ -47,7 +52,9 @@ async function buildTarget(ds: LoadedDatasource, deps: ConnectorDeps): Promise<T
   if (cfg.type === 'demo') {
     const url = env.NOESIS_DEMO_DATABASE_URL;
     if (!url) throw new DatasourceError('internal');
-    return { kind: 'postgres', target: demoTargetFromUrl(url, env.NOESIS_DEMO_DATABASE_CA_PEM) };
+    // The shared demo role has `connection limit 3` behind Supavisor, and several serverless
+    // instances may be warm at once: one connection per instance, extra queries queue.
+    return { kind: 'postgres', target: demoTargetFromUrl(url, env.NOESIS_DEMO_DATABASE_CA_PEM), poolMax: DEMO_POOL_MAX };
   }
 
   if (ds.secretCiphertext === null) throw new DatasourceError('internal');
@@ -145,7 +152,7 @@ async function buildTarget(ds: LoadedDatasource, deps: ConnectorDeps): Promise<T
 function makeConnector(t: Target): PooledConnector {
   switch (t.kind) {
     case 'postgres':
-      return createPgConnector(buildPgPool(t.target));
+      return createPgConnector(buildPgPool(t.target, t.poolMax ? { max: t.poolMax } : {}));
     case 'mysql':
       return createMysqlConnector(buildMysqlPool(t.target));
     case 'mssql':
@@ -159,10 +166,22 @@ export function createGetConnector(deps: ConnectorDeps = {}): GetConnector {
     const key = poolKey(ds);
     const hit = pools.get(key);
     if (hit) return hit;
-    const target = await buildTarget(ds, deps);
-    const connector = makeConnector(target);
-    pools.set(key, connector);
-    return connector;
+    // Concurrent cold callers (a dashboard fires one request per chart) share one build.
+    // Without this each built its own pool and PoolCache.set closed the previous one mid-use.
+    const pending = building.get(key);
+    if (pending) return pending;
+    const p = (async () => {
+      const target = await buildTarget(ds, deps);
+      const connector = makeConnector(target);
+      pools.set(key, connector);
+      return connector;
+    })();
+    building.set(key, p);
+    try {
+      return await p;
+    } finally {
+      building.delete(key);
+    }
   };
 }
 
@@ -173,7 +192,7 @@ export async function openTestSession(ds: LoadedDatasource, deps: ConnectorDeps 
   const t = await buildTarget(ds, deps);
   switch (t.kind) {
     case 'postgres':
-      return openPgSession(buildPgPool(t.target));
+      return openPgSession(buildPgPool(t.target, { max: 1 }));
     case 'mysql':
       return openMysqlSession(buildMysqlPool(t.target));
     case 'mssql':

@@ -213,29 +213,29 @@ function fakeSession(dialect: TestSession['dialect'], rows: (sql: string) => Row
 }
 
 describe('checkReadOnly', () => {
-  it('accepts a read-only postgres session', async () => {
-    const s = fakeSession(
-      'postgres',
-      (sql) => {
-        if (sql.includes('pg_roles')) return [{ rolsuper: false, rolcreaterole: false, rolbypassrls: false }];
-        if (sql.includes('has_table_privilege')) return [{ writable: false }];
-        return [{ can_create: false }];
-      },
-      denied,
-    );
+  const pgRow = (o: Row = {}): Row => ({
+    rolsuper: false,
+    rolcreaterole: false,
+    rolbypassrls: false,
+    role_found: true,
+    writable: false,
+    can_create: false,
+    member_of_roles: false,
+    ...o,
+  });
+  it('accepts a read-only postgres session in a single catalog round trip', async () => {
+    const seen: string[] = [];
+    const s = fakeSession('postgres', (sql) => (seen.push(sql), [pgRow()]), denied);
     expect(await checkReadOnly(s)).toEqual([]);
+    expect(seen).toHaveLength(1);
   });
   it('rejects a writable postgres session', async () => {
-    const s = fakeSession(
-      'postgres',
-      (sql) => {
-        if (sql.includes('pg_roles')) return [{ rolsuper: false, rolcreaterole: false, rolbypassrls: false }];
-        if (sql.includes('has_table_privilege')) return [{ writable: true }];
-        return [{ can_create: true }];
-      },
-      { kind: 'allowed' },
-    );
+    const s = fakeSession('postgres', () => [pgRow({ writable: true, can_create: true })], { kind: 'allowed' });
     expect(codes(await checkReadOnly(s))).toEqual(['ddl_probe_allowed', 'schema_create', 'writable_relation']);
+  });
+  it('fails closed when the role row is missing', async () => {
+    const s = fakeSession('postgres', () => [pgRow({ role_found: false })], denied);
+    expect(codes(await checkReadOnly(s))).toEqual(['check_failed']);
   });
   it('fails closed when a catalog query errors', async () => {
     const s = fakeSession('postgres', () => new Error('boom'), denied);

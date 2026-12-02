@@ -50,7 +50,12 @@ export const utcTypes = {
   },
 };
 
-export function buildPgPool(target: PgTarget): PgPoolLike {
+export interface PgPoolOptions {
+  /** Max connections per instance (default 2; the demo uses 1 because its role has connection limit 3). */
+  max?: number;
+}
+
+export function buildPgPool(target: PgTarget, opts: PgPoolOptions = {}): PgPoolLike {
   const pool = new pg.Pool({
     host: target.host,
     port: target.port,
@@ -59,7 +64,7 @@ export function buildPgPool(target: PgTarget): PgPoolLike {
     password: target.password,
     ssl: target.ssl,
     types: utcTypes,
-    max: 2,
+    max: opts.max ?? 2,
     idleTimeoutMillis: 10_000,
     connectionTimeoutMillis: 5_000,
   });
@@ -79,22 +84,75 @@ export function buildPgPool(target: PgTarget): PgPoolLike {
   };
 }
 
+export interface PgConnectorOptions {
+  /** Test seams. */
+  sleep?: (ms: number) => Promise<void>;
+  random?: () => number;
+  now?: () => number;
+}
+
+const RETRY_BACKOFF_MIN_MS = 50;
+const RETRY_BACKOFF_JITTER_MS = 150;
+/** A retry is only attempted if at least this much of the query deadline is left afterwards. */
+const RETRY_MIN_REMAINING_MS = 1_000;
+
+/**
+ * Acquires a client, queueing behind the pool's max when busy, bounded by `budgetMs`.
+ * A connection-establishment failure (unreachable/timeout while connecting) is retried once
+ * after a short jittered backoff, if the deadline allows. Auth failures are never retried.
+ * Query errors never reach this function, so mid-query failures are never retried.
+ */
+async function acquireClient(
+  pool: PgPoolLike,
+  budgetMs: number,
+  signal: AbortSignal | undefined,
+  opt: PgConnectorOptions,
+): Promise<PgClientLike> {
+  const now = opt.now ?? Date.now;
+  const sleep = opt.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const random = opt.random ?? Math.random;
+  const start = now();
+  const attempt = async (): Promise<PgClientLike> => {
+    const remaining = Math.max(1, budgetMs - (now() - start));
+    const pending = pool.connect();
+    try {
+      return await withDeadline(
+        pending,
+        remaining,
+        () => {
+          // A late connection must go back (destroyed) instead of leaking a pool slot.
+          pending.then((c) => c.release(true), () => undefined);
+        },
+        signal,
+      );
+    } catch (e) {
+      throw mapDriverError('postgres', e);
+    }
+  };
+  try {
+    return await attempt();
+  } catch (e) {
+    const mapped = mapDriverError('postgres', e);
+    if (mapped.code !== 'datasource_unreachable' || signal?.aborted) throw mapped;
+    const backoff = RETRY_BACKOFF_MIN_MS + Math.floor(random() * RETRY_BACKOFF_JITTER_MS);
+    if (budgetMs - (now() - start) - backoff < RETRY_MIN_REMAINING_MS) throw mapped;
+    await sleep(backoff);
+    return attempt();
+  }
+}
+
 /**
  * Every query, for every Postgres-protocol datasource (including the shared-database demo):
  * `BEGIN READ ONLY` + transaction-local `statement_timeout` via set_config, then ROLLBACK.
  * Nothing relies on session-level state, so Supavisor transaction mode and in-session
  * overrides of the role defaults cannot weaken it.
  */
-export function createPgConnector(pool: PgPoolLike): PooledConnector {
+export function createPgConnector(pool: PgPoolLike, opt: PgConnectorOptions = {}): PooledConnector {
   return {
     dialect: 'postgres',
     async execute(q: CompiledQuery, o: ExecuteOptions): Promise<RawResult> {
-      let client: PgClientLike;
-      try {
-        client = await pool.connect();
-      } catch (e) {
-        throw mapDriverError('postgres', e);
-      }
+      // Queueing behind a busy pool counts against the same deadline as the query itself.
+      const client = await acquireClient(pool, o.timeoutMs + DEADLINE_SLACK_MS, o.signal, opt);
       let released = false;
       const release = (destroy: boolean) => {
         if (released) return;
@@ -163,8 +221,7 @@ export async function openPgSession(pool: PgPoolLike): Promise<TestSession> {
     async query(sql, params) {
       try {
         await client.query('BEGIN READ ONLY');
-        await client.query("select set_config('statement_timeout', '5000', true)");
-        await client.query("select set_config('TimeZone', 'UTC', true)");
+        await client.query("select set_config('statement_timeout', '5000', true), set_config('TimeZone', 'UTC', true)");
         const r = await client.query({ text: sql, values: [...(params ?? [])], rowMode: 'array' });
         await client.query('ROLLBACK');
         const names = r.fields.map((f) => f.name);
@@ -182,15 +239,22 @@ export async function openPgSession(pool: PgPoolLike): Promise<TestSession> {
     },
     async ddlProbe(tableName): Promise<DdlProbeOutcome> {
       assertProbeName(tableName);
+      let created = false;
       try {
-        await client.query('BEGIN');
+        // Explicit READ WRITE: a role default of default_transaction_read_only=on would otherwise
+        // fail the CREATE with 25006 and hide the real privilege. We test the privilege itself;
+        // a session can override the default, so the default is not proof of read-only.
+        await client.query('BEGIN READ WRITE');
         await client.query("SET LOCAL lock_timeout = '1s'");
         // Name validated against /^noesis_ro_probe_[0-9a-f]{8}$/ above; no user input.
         await client.query(`CREATE TABLE ${tableName} (x int)`);
+        created = true;
         await client.query('ROLLBACK');
         return { kind: 'allowed' };
       } catch (e) {
         await client.query('ROLLBACK').catch(() => undefined);
+        // The CREATE succeeded: that is the finding, even if the ROLLBACK itself failed.
+        if (created) return { kind: 'allowed' };
         const code = typeof e === 'object' && e !== null ? (e as { code?: unknown }).code : undefined;
         if (code === '42501') return { kind: 'denied', code };
         return { kind: 'error', code: typeof code === 'string' ? code : null };
