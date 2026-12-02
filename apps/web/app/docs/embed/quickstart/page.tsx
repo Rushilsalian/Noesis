@@ -77,22 +77,20 @@ export default function QuickstartPage() {
 
       <H2 id="api-key">1. Create an API key</H2>
       <P>
-        In the console, open your workspace settings, then Embed, and create an API key. Only
-        workspace owners and admins can do this. The full key (<C>nk_</C> followed by 43
+        In the console, open Settings, then <strong>Embed settings</strong> (<C>/app/&lt;slug&gt;/settings/embed</C>), and create an API key. Only workspace owners and admins can see this page. The full key (<C>nk_</C> followed by 43
         characters) is shown <strong>once</strong>. Copy it into your server&apos;s secret store,
         for example as <C>NOESIS_API_KEY</C>.
       </P>
       <Callout tone="warning" title="Keep the key on your server">
         A key can mint tokens for any tenant of any published dashboard in the workspace. Never
-        ship it to a browser, a mobile app or a public repository. Revoke it in the console if it
-        leaks.
+        ship it to a browser, a mobile app or a public repository. If it leaks, revoke it in Embed settings: every token it minted stops working at its next request.
       </Callout>
 
       <H2 id="origin">2. Add an allowed origin</H2>
       <P>
         In the same settings page, add the exact origin of the site that will show the dashboard,
         for example <C>https://app.example.com</C>. Origins are matched exactly: no wildcards, no
-        path, no trailing slash. <C>http://</C> is accepted only for <C>localhost</C> and{' '}
+        path, no trailing slash. Input is normalised, so <C>https://X.com:443/</C> is stored as <C>https://x.com</C>. <C>http://</C> is accepted only for <C>localhost</C> and{' '}
         <C>127.0.0.1</C>, so add <C>http://localhost:3000</C> for local development. A workspace
         can have up to 20 origins, and an empty list denies every embed.
       </P>
@@ -101,7 +99,7 @@ export default function QuickstartPage() {
       <P>
         Call <C>POST /api/v1/embed-tokens</C> from your backend, after you have identified the
         signed-in user and worked out which tenant they belong to. The tenant value must come from
-        your own session, not from anything the browser sends.
+        your own session, not from anything the browser sends. This call must be server to server: a request that carries an <C>Origin</C> or <C>Sec-Fetch-*</C> header is rejected with 403. The body is limited to 8 KB.
       </P>
       <CodeBlock title="app/api/noesis-token/route.ts">{MINT_SERVER}</CodeBlock>
       <P>
@@ -113,7 +111,7 @@ export default function QuickstartPage() {
 
       <H2 id="react">4a. Embed with React</H2>
       <P>
-        Install <C>@noesis/embed</C>. The React entry needs React 19 as a peer dependency.
+        Install <C>@noesis/embed</C>. The React entry needs React 19 as a peer dependency. <C>baseUrl</C> defaults to <C>https://noesis-web-six.vercel.app</C>; set it explicitly so a future change of default cannot affect you.
       </P>
       <CodeBlock title="Install">{'pnpm add @noesis/embed'}</CodeBlock>
       <CodeBlock title="components/sales-dashboard.tsx">{REACT}</CodeBlock>
@@ -122,8 +120,7 @@ export default function QuickstartPage() {
       <P>
         The default entry registers <C>&lt;noesis-dashboard&gt;</C> and bundles its own React, so
         it works in any framework or plain HTML. <C>getToken</C> and <C>theme</C> are element
-        properties; <C>token</C>, <C>dashboard-id</C>, <C>base-url</C> and <C>locale</C> are
-        attributes.
+        properties (as are <C>filters</C> and <C>defaultFilters</C>); <C>token</C>, <C>dashboard-id</C>, <C>base-url</C>, <C>locale</C>, <C>number-notation</C>, <C>hide-filter-bar</C> and <C>height</C> are attributes.
       </P>
       <CodeBlock title="index.html">{WEBC}</CodeBlock>
 
@@ -133,6 +130,13 @@ export default function QuickstartPage() {
         stylesheets, so no inline-style allowance is needed.
       </P>
       <CodeBlock>{CSP}</CodeBlock>
+
+      <H2 id="example">Working example</H2>
+      <P>
+        <C>examples/nextjs-host</C> in the Noesis repository is a small Next.js app that embeds one
+        dashboard for two synthetic tenants, with a server-side token route, a React page and a web
+        component page. See its <C>README.md</C> for setup.
+      </P>
 
       <H2 id="troubleshooting">Troubleshooting</H2>
       <Ul>
@@ -148,6 +152,10 @@ export default function QuickstartPage() {
         <li>
           <C>invalid_tenant_value</C> (422): the value does not fit the tenant column type of
           every dataset in the dashboard.
+        </li>
+        <li>
+          <C>validation_failed</C> (400): the body is invalid, for example an empty fixed
+          multi-select filter or an unknown filter id. See <C>details</C> in the response.
         </li>
         <li>
           <C>invalid_token</C> (401): the token is malformed, for the wrong dashboard or

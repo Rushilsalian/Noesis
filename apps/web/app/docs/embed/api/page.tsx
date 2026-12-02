@@ -62,8 +62,7 @@ export default function ApiPage() {
       <H2 id="mint">POST /api/v1/embed-tokens</H2>
       <P>
         Server to server. Authenticate with <C>Authorization: Bearer nk_…</C>. A request that
-        carries an <C>Origin</C> header is rejected with 403 <C>forbidden</C>, and no CORS headers
-        are sent.
+        carries an <C>Origin</C> or <C>Sec-Fetch-*</C> header is rejected with 403 <C>forbidden</C>, and no CORS headers are sent. The body must be <C>application/json</C> and at most 8 KB.
       </P>
       <Table
         caption="Mint request body"
@@ -83,25 +82,31 @@ export default function ApiPage() {
           [
             <C key="a">allowedFilters</C>,
             'string[], max 8',
-            'Optional. Defaults to all declared dashboard filters.',
+            'Optional. Defaults to all declared filters that are not fixed.',
           ],
           [
             <C key="f">fixedFilters</C>,
             'object, max 8',
-            'Optional. Keys must be declared filters and must not be in allowedFilters. Values are type-checked.',
+            'Optional. Keys must be declared filters and must not be in allowedFilters. Values are type-checked against the filter targets; an empty multi-select list is rejected. Fixed filters always win over client values.',
           ],
           [<C key="e">expiresIn</C>, 'integer seconds', 'Optional, 60 to 900, default 600.'],
         ]}
       />
-      <P>The request body is strict: unknown keys are rejected.</P>
+      <P>
+        The request body is strict: unknown keys are rejected. Invalid bodies return 400{' '}
+        <C>validation_failed</C> with <C>details</C>.
+      </P>
       <CodeBlock title="Request">{MINT_REQ}</CodeBlock>
       <CodeBlock title="Response">{MINT_RES}</CodeBlock>
-      <P>Limits: 600 per minute per API key and 3000 per minute per workspace.</P>
+      <P>
+        Limits: 600 per minute per API key and 3000 per minute per workspace. The token is at most
+        4 KB.
+      </P>
 
       <H2 id="dashboard">GET /api/v1/embed/dashboards/:id</H2>
       <P>
         Authenticate with <C>Authorization: Bearer &lt;embed token&gt;</C>. <C>:id</C> must equal
-        the token&apos;s <C>aud</C>, otherwise 401 <C>invalid_token</C>. Returns the public
+        the token&apos;s <C>aud</C>, otherwise 401 <C>invalid_token</C>. Requests need an <C>Origin</C> header on the workspace list (browsers add it for you). Returns the public
         description of the published dashboard. It never contains queries, dataset ids or field
         names. Only allowed and fixed filters are listed; fixed filters carry a read-only{' '}
         <C>fixedValue</C>.
@@ -116,7 +121,7 @@ export default function ApiPage() {
       <P>
         Authenticate with the embed token. The dashboard is the token&apos;s <C>aud</C>. The body
         is a union on <C>kind</C>, and is strict: <C>query</C>, <C>tenant</C> and{' '}
-        <C>datasetId</C> keys are rejected.
+        <C>datasetId</C> keys are rejected. It must be <C>application/json</C> and at most 16 KB.
       </P>
       <Ul>
         <li>
@@ -137,7 +142,7 @@ export default function ApiPage() {
         headers <C>authorization, content-type</C>, and send no credentials. A preflight carries
         no data, so it does not reveal which origins are allowed. The real request checks the
         origin against your list. Successful responses, and errors for allowed origins, include{' '}
-        <C>Access-Control-Allow-Origin</C> so the SDK can read error codes.
+        <C>Access-Control-Allow-Origin</C> so the SDK can read error codes. <C>expired_token</C> is readable only by allowed origins and only up to 15 minutes after expiry.
       </P>
 
       <H2 id="errors">Error codes</H2>
@@ -145,13 +150,13 @@ export default function ApiPage() {
         caption="Error codes"
         head={['Code', 'HTTP', 'Meaning']}
         rows={[
-          [<C key="1">invalid_api_key</C>, '401', 'Mint: missing, unknown or revoked API key.'],
+          [<C key="1">invalid_api_key</C>, '401', 'Mint: missing, unknown or revoked API key. Repeated failures are rate limited (429).'],
           [
             <C key="2">invalid_token</C>,
             '401',
             'Token malformed, forged, wrong audience or issuer, over-long lifetime, or its API key was revoked.',
           ],
-          [<C key="3">expired_token</C>, '401', 'The token is valid but has expired. Mint a new one.'],
+          [<C key="3">expired_token</C>, '401', 'Validly signed token that expired within the last 15 minutes, from an allowed origin. Older tokens get invalid_token.'],
           [
             <C key="4">origin_not_allowed</C>,
             '403',
@@ -163,6 +168,9 @@ export default function ApiPage() {
             '404',
             'Dashboard or chart is not in the published dashboard.',
           ],
+          [<C key="16">payload_too_large</C>, '413', 'Body over the cap (8 KB mint, 16 KB query).'],
+          [<C key="17">unsupported_media_type</C>, '415', 'Content-Type is not application/json.'],
+          [<C key="18">dataset_not_embeddable</C>, '422', 'Mint only. A dataset in the dashboard is not enabled for embedding.'],
           [
             <C key="7">dashboard_not_published</C>,
             '409',
@@ -171,7 +179,7 @@ export default function ApiPage() {
           [
             <C key="8">validation_failed</C>,
             '400',
-            'Body fails validation, has unknown keys, or uses a filter that is not allowed.',
+            'Body fails validation, has unknown keys, uses a filter that is not allowed, or a mint would produce a token over 4 KB.',
           ],
           [
             <C key="9">invalid_tenant_value</C>,
@@ -182,7 +190,8 @@ export default function ApiPage() {
             <C key="10">rate_limited</C>,
             '429',
             <>
-              Too many requests. See the <C>Retry-After</C> header.
+              Too many requests, or the rate limiter is unavailable (fail closed). Wait for the{' '}
+              <C>Retry-After</C> seconds.
             </>,
           ],
           [
@@ -219,7 +228,7 @@ export default function ApiPage() {
         caption="SDK props"
         head={['Prop', 'Web component', 'Notes']}
         rows={[
-          [<C key="b">baseUrl</C>, 'attribute base-url', 'Noesis host. Defaults to production.'],
+          [<C key="b">baseUrl</C>, 'attribute base-url', 'Noesis host. Defaults to https://noesis-web-six.vercel.app; set it explicitly.'],
           [
             <C key="d">dashboardId</C>,
             'attribute dashboard-id',
@@ -239,17 +248,17 @@ export default function ApiPage() {
           [<C key="l">locale</C>, 'attribute locale', 'Default en-IN.'],
           [
             <C key="n">numberNotation</C>,
-            'not specified',
+            'attribute number-notation',
             "'indian' or 'international'. Overrides per-measure notation.",
           ],
-          [<C key="fl">filters</C>, 'not specified', 'Controlled filter values.'],
+          [<C key="fl">filters</C>, 'property', 'Controlled filter values.'],
           [
             <C key="df">defaultFilters</C>,
-            'not specified',
+            'property',
             'Initial filter values when uncontrolled.',
           ],
-          [<C key="hf">hideFilterBar</C>, 'not specified', 'Hide the built-in filter bar.'],
-          [<C key="h">height</C>, 'not specified', 'Dashboard height.'],
+          [<C key="hf">hideFilterBar</C>, 'attribute hide-filter-bar', 'Hide the built-in filter bar (presence of the attribute).'],
+          [<C key="h">height</C>, 'attribute height', 'Number of px, or any CSS length.'],
         ]}
       />
 
@@ -281,12 +290,16 @@ export default function ApiPage() {
         ]}
       />
       <P>
-        On <C>expired_token</C> the SDK refreshes once through <C>getToken</C> and retries. If
-        that fails it raises <C>onError</C>.
+        The SDK refreshes the token through <C>getToken</C> 60 seconds before expiry, after calling{' '}
+        <C>onTokenExpiring</C>. On <C>expired_token</C> it refreshes once and retries; if that
+        fails it raises <C>onError</C>. It also retries once on 502 and 504. Besides API codes,{' '}
+        <C>onError</C> can report the client-side codes <C>network_error</C>,{' '}
+        <C>invalid_response</C> and <C>config_error</C> (for example a missing{' '}
+        <C>dashboard-id</C>). A bad theme value reports <C>validation_failed</C>.
       </P>
 
       <H2 id="sdk-methods">Methods</H2>
-      <P>Available on the React ref and on the element.</P>
+      <P>Available on the React ref (<C>ref</C> prop) and on the element.</P>
       <Ul>
         <li>
           <C>setFilters(values)</C> and <C>getFilters()</C>

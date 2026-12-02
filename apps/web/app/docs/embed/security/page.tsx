@@ -26,8 +26,7 @@ export default function SecurityPage() {
         </li>
         <li>
           <strong>The API key never leaves your server.</strong> It can mint tokens for any tenant.
-          The mint endpoint rejects any request carrying an <C>Origin</C> header and sends no CORS
-          headers.
+          The mint endpoint rejects any request carrying an <C>Origin</C> or <C>Sec-Fetch-*</C> header (403) and sends no CORS headers, so a browser can neither call it nor read its answer.
         </li>
       </Ul>
 
@@ -81,7 +80,13 @@ export default function SecurityPage() {
         Tokens last 10 minutes by default and never more than 15 minutes (<C>expiresIn</C> accepts
         60 to 900 seconds). The SDK refreshes through your <C>getToken</C> about 60 seconds before
         expiry and keeps the token in memory only, never in storage or the URL. Encoded tokens are
-        at most 4 KB.
+        at most 4 KB. If a request still arrives with an expired token, the SDK refreshes once and
+        retries.
+      </P>
+      <P>
+        An expired token is answered with <C>expired_token</C> only when its signature is valid, it
+        expired no more than 15 minutes ago, and the request comes from an allowed origin.
+        Anything older, or from any other origin, gets the uniform <C>invalid_token</C>.
       </P>
 
       <H2 id="tenant-filter">How the tenant filter works</H2>
@@ -102,6 +107,10 @@ export default function SecurityPage() {
         <li>
           Embed queries read charts only from the published version of the dashboard, never from
           drafts.
+        </li>
+        <li>
+          Fixed filters you set at mint time always win. An empty fixed multi-select filter is
+          rejected at mint time, so a fixed filter can never silently mean &quot;no restriction&quot;.
         </li>
         <li>Cached results are keyed per tenant.</li>
       </Ul>
@@ -135,7 +144,7 @@ export default function SecurityPage() {
               Ask for a chart by id with <C>filterValues</C>, or for filter options by filter id.
             </>,
             <>
-              Use a filter that is not in <C>allowed_filters</C> (400), or override a fixed filter.
+              Use a filter that is not in <C>allowed_filters</C> (400), or override a fixed filter (fixed filters always win).
             </>,
           ],
           [
@@ -165,22 +174,30 @@ export default function SecurityPage() {
         rows={[
           ['Mint, per API key', '600'],
           ['Mint, per workspace', '3000'],
-          ['Embed requests, per token (jti)', '300'],
-          ['Embed requests, per API key', '3000'],
-          ['Embed requests, per workspace and tenant', '1200'],
+          ['Embed requests, per token (hard limit)', '300'],
+          ['Embed requests, per workspace and tenant (hard limit)', '1200'],
+          ['Embed requests, per API key (safety ceiling only)', '30000'],
         ]}
       />
       <P>
-        When a limit is hit the response is 429 <C>rate_limited</C> with a <C>Retry-After</C>{' '}
-        header. Loading a dashboard counts as one request.
+        The per-key embed limit is shared by all of your tenants, so it is only a safety ceiling;
+        the per-token and per-tenant limits are the ones you will meet. When a limit is hit the
+        response is 429 <C>rate_limited</C> with a <C>Retry-After</C> header. If the rate limiter
+        itself is unavailable, requests are refused with the same 429 (fail closed). Loading a
+        dashboard counts as one request.
       </P>
+      <H2 id="size-limits">Size limits</H2>
+      <Ul>
+        <li>Mint request body: 8 KB. Query request body: 16 KB. Larger bodies get 413 <C>payload_too_large</C>.</li>
+        <li>Token: at most 4 KB. A mint that would exceed this (too many or too large fixed filters) fails with 400 <C>validation_failed</C>. An oversize token presented to an embed endpoint gets <C>invalid_token</C>.</li>
+      </Ul>
 
       <H2 id="uniform-errors">Uniform errors</H2>
       <P>
         Authentication failures do not reveal why. A forged token, an <C>alg</C> other than HS256,
         an unknown signing key id, a wrong issuer or audience, an over-long lifetime, a future{' '}
         <C>iat</C>, an oversize token and a revoked key all return the same 401{' '}
-        <C>invalid_token</C>. Messages are fixed strings and never contain SQL, driver errors,
+        <C>invalid_token</C>. Repeated failures from one client address are rate limited with 429. Messages are fixed strings and never contain SQL, driver errors,
         tokens or tenant values. Only an expired but otherwise valid token returns{' '}
         <C>expired_token</C>, so the SDK can refresh and retry once.
       </P>
