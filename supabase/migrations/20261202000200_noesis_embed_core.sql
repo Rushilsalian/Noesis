@@ -25,6 +25,29 @@ alter table public.noesis_datasources
   add constraint noesis_datasources_id_workspace_uniq
     unique (id, workspace_id);
 
+-- A datasource's type is immutable. Otherwise a dataset created on a postgres datasource
+-- (any source_ref) could be pointed at the demo database by flipping the type to 'demo'
+-- and bypass noesis_datasets_enforce_demo_pin. To change type, delete and recreate.
+create or replace function public.noesis_datasources_type_immutable()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if new.type is distinct from old.type then
+    raise exception 'datasource type cannot be changed'
+      using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.noesis_datasources_type_immutable() from public, anon, authenticated;
+
+drop trigger if exists noesis_datasources_type_immutable on public.noesis_datasources;
+create trigger noesis_datasources_type_immutable before update on public.noesis_datasources
+  for each row execute function public.noesis_datasources_type_immutable();
+
 -- One demo datasource per workspace.
 create unique index if not exists noesis_datasources_demo_uniq
   on public.noesis_datasources (workspace_id) where type = 'demo';

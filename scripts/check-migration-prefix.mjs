@@ -288,16 +288,43 @@ export function checkSql(file, text) {
     [/\balter\s+default\s+privileges\b/gi, 'alter default privileges is not allowed'],
     [/\b(?:create|alter|drop)\s+(?:role|user|group)\b/gi, 'role management is not allowed'],
     [/\balter\s+(?:database|system|extension)\b/gi, 'altering database/system/extension is not allowed'],
-    [/\b(?:set|reset)\s+(?:(?:session|local)\s+)?(?:role\b|session\s+authorization\b)/gi, 'set/reset role and session authorization are not allowed'],
+    [/\b(?:set|reset)\s+(?:(?:session|local)\s+)?(?:role\b|"role"|session\s+authorization\b)/gi, 'set/reset role and session authorization are not allowed'],
     [/\bdrop\s+extension\b/gi, 'drop extension is not allowed'],
     [/\bdrop\s+schema\b/gi, 'drop schema is not allowed'],
     [/\b(?:drop|reassign)\s+owned\b/gi, 'drop/reassign owned is not allowed'],
   ];
   for (const [re, msg] of forbidden) {
     for (const m of code.matchAll(re)) {
+      if (msg.startsWith('set/reset role')) {
+        // `update t set role = ...` is a column assignment, not a session role switch.
+        const before = code.slice(stmtStart(m.index), m.index);
+        const after = code.slice(m.index + m[0].length);
+        const inUpdate =
+          /\bupdate\s+(?:only\s+)?(?:"(?:[^"]|"")+"|[\w$]+)(?:\s*\.\s*(?:"(?:[^"]|"")+"|[\w$]+))*(?:\s+(?:as\s+)?[\w$]+)?\s*$/i.test(before) ||
+          /\bdo\s+update\s*$/i.test(before);
+        if (inUpdate && /^\s*=/.test(after)) continue;
+      }
       if (msg === 'role management is not allowed' && ALLOWED_ROLE_STATEMENTS.has(normStmt(raw.slice(m.index, stmtEnd(m.index))))) continue;
       add(m.index, 'forbidden', msg);
     }
+  }
+
+  // set_config() can switch role / session authorization; it has no place in migrations.
+  for (const m of raw.matchAll(/\bset_config\s*\(/gi)) add(m.index, 'forbidden', 'set_config() is not allowed in migrations');
+
+  // Dynamic SQL: plpgsql `execute` must take a single string literal or format() with a literal template.
+  const STR = "'(?:[^']|'')*'";
+  const staticExec = new RegExp(
+    `^\\s*(?:${STR}\\s*(?:;|\\binto\\b|\\busing\\b)|(?:pg_catalog\\s*\\.\\s*)?format\\s*\\(\\s*${STR}\\s*[,)])`,
+    'i',
+  );
+  for (const m of code.matchAll(/\bexecute\b/gi)) {
+    const before = code.slice(stmtStart(m.index), m.index);
+    if (/\b(?:grant|revoke)\b[^;]*$/i.test(before)) continue;
+    const rest = code.slice(m.index + m[0].length);
+    if (/^\s*(?:function|procedure|on)\b/i.test(rest)) continue; // trigger / grant syntax
+    if (!staticExec.test(rest))
+      add(m.index, 'dynamic-sql', 'execute must take a single string literal or format() with a literal template');
   }
 
   // Rules 3 and 5: create.
@@ -543,7 +570,8 @@ export function checkSql(file, text) {
     const end = stmtEnd(m.index);
     if (ALLOWED_GRANT_STATEMENTS.has(normStmt(raw.slice(m.index, end)))) continue;
     // Role-membership grants/revokes (`grant r to u`) have no ON clause before TO/FROM.
-    const first = /\b(on|to|from)\b/i.exec(code.slice(m.index + m[0].length, end));
+    const maskQuoted = (t) => t.replace(/"(?:[^"]|"")*"/g, (q) => '_'.repeat(q.length));
+    const first = /\b(on|to|from)\b/i.exec(maskQuoted(code.slice(m.index + m[0].length, end)));
     if (!first || first[1].toLowerCase() !== 'on') {
       add(m.index, 'grant-role', `${m[1].toLowerCase()} without an ON clause (role membership) is not allowed`);
       continue;
