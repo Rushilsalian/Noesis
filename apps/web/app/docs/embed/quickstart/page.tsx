@@ -4,7 +4,8 @@ import { C, Callout, CodeBlock, H1, H2, Lead, P, Ul } from '../../../../componen
 
 export const metadata: Metadata = { title: 'Embed quickstart' };
 
-const MINT_SERVER = `// Server only (for example a Next.js route handler). Never run this in the browser.
+const MINT_SERVER = `// Server code only (for example a Next.js route handler). Plain fetch: do not set Origin or
+  // Sec-Fetch-Site. Never run this in the browser.
 export async function POST() {
   // Take the tenant from YOUR session, never from the request body.
   const tenantValue = await getTenantForSignedInUser();
@@ -99,7 +100,7 @@ export default function QuickstartPage() {
       <P>
         Call <C>POST /api/v1/embed-tokens</C> from your backend, after you have identified the
         signed-in user and worked out which tenant they belong to. The tenant value must come from
-        your own session, not from anything the browser sends. This call must be server to server: a request that carries an <C>Origin</C> or <C>Sec-Fetch-*</C> header is rejected with 403. The body is limited to 8 KB.
+        your own session, not from anything the browser sends. This call must be server to server: a request that carries an <C>Origin</C> or <C>Sec-Fetch-Site</C> header is rejected with 403. Use a plain server-side <C>fetch</C> as below and do not set either header. The body is limited to 8 KB.
       </P>
       <CodeBlock title="app/api/noesis-token/route.ts">{MINT_SERVER}</CodeBlock>
       <P>
@@ -127,9 +128,16 @@ export default function QuickstartPage() {
       <H2 id="csp">5. Check your Content Security Policy</H2>
       <P>
         If your site sends a CSP, allow the SDK to call Noesis. Styles use constructable
-        stylesheets, so no inline-style allowance is needed.
+        stylesheets (<C>adoptedStyleSheets</C>), so no inline-style allowance is needed in current
+        browsers.
       </P>
       <CodeBlock>{CSP}</CodeBlock>
+      <Callout title="Strict style-src">
+        Browsers without <C>adoptedStyleSheets</C> get one inline <C>&lt;style&gt;</C> element
+        instead. A <C>style-src</C> that does not allow <C>&apos;unsafe-inline&apos;</C> blocks that
+        fallback, and the dashboard will render unstyled in those browsers. If you must support
+        them, allow inline styles (or a nonce policy that covers it) for your embed page.
+      </Callout>
 
       <H2 id="example">Working example</H2>
       <P>

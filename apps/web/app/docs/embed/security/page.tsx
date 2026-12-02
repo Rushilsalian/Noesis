@@ -26,7 +26,7 @@ export default function SecurityPage() {
         </li>
         <li>
           <strong>The API key never leaves your server.</strong> It can mint tokens for any tenant.
-          The mint endpoint rejects any request carrying an <C>Origin</C> or <C>Sec-Fetch-*</C> header (403) and sends no CORS headers, so a browser can neither call it nor read its answer.
+          The mint endpoint rejects any request carrying an <C>Origin</C> or <C>Sec-Fetch-Site</C> header (403) and sends no CORS headers, so a browser can neither call it nor read its answer.
         </li>
       </Ul>
 
@@ -124,6 +124,11 @@ export default function SecurityPage() {
         Tenant values with leading or trailing whitespace, control characters or format characters
         are rejected at mint time.
       </P>
+      <P>
+        In practice, string tenants match exactly: case, accents and trailing spaces all matter. On
+        MySQL, <C>uuid</C> tenants are also matched exactly and case-sensitively, so pass UUIDs in
+        the case in which they are stored.
+      </P>
 
       <H2 id="client-can">What the browser can and cannot send</H2>
       <Table
@@ -207,7 +212,9 @@ export default function SecurityPage() {
         <li>Derive the tenant from your own authenticated session when you mint.</li>
         <li>Keep the API key in server-side secrets and revoke it if it may have leaked.</li>
         <li>
-          Add <C>connect-src</C> for the Noesis host to your Content Security Policy.
+          Add <C>connect-src</C> for the Noesis host to your Content Security Policy. A strict{' '}
+          <C>style-src</C> without <C>&apos;unsafe-inline&apos;</C> blocks the SDK&apos;s inline style
+          fallback in browsers that lack <C>adoptedStyleSheets</C>.
         </li>
         <li>List only origins you control.</li>
       </Ul>
