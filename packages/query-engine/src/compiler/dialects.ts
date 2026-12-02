@@ -1,0 +1,127 @@
+import {
+  DummyDriver,
+  Kysely,
+  MssqlAdapter,
+  MssqlIntrospector,
+  MssqlQueryCompiler,
+  MysqlAdapter,
+  MysqlIntrospector,
+  MysqlQueryCompiler,
+  PostgresAdapter,
+  PostgresIntrospector,
+  PostgresQueryCompiler,
+  sql,
+  type RawBuilder,
+} from 'kysely';
+import type { Grain } from '@noesis/shared';
+import type { Dialect } from '../types';
+
+/** Kysely is a SQL builder only: dummy driver, nothing is ever executed through it. */
+export type BuilderDb = Kysely<Record<string, Record<string, unknown>>>;
+
+const cache = new Map<Dialect, BuilderDb>();
+
+export function builderFor(dialect: Dialect): BuilderDb {
+  const hit = cache.get(dialect);
+  if (hit) return hit;
+  let db: BuilderDb;
+  switch (dialect) {
+    case 'postgres':
+      db = new Kysely({
+        dialect: {
+          createAdapter: () => new PostgresAdapter(),
+          createDriver: () => new DummyDriver(),
+          createIntrospector: (k) => new PostgresIntrospector(k),
+          createQueryCompiler: () => new PostgresQueryCompiler(),
+        },
+      });
+      break;
+    case 'mysql':
+      db = new Kysely({
+        dialect: {
+          createAdapter: () => new MysqlAdapter(),
+          createDriver: () => new DummyDriver(),
+          createIntrospector: (k) => new MysqlIntrospector(k),
+          createQueryCompiler: () => new MysqlQueryCompiler(),
+        },
+      });
+      break;
+    case 'mssql':
+      db = new Kysely({
+        dialect: {
+          createAdapter: () => new MssqlAdapter(),
+          createDriver: () => new DummyDriver(),
+          createIntrospector: (k) => new MssqlIntrospector(k),
+          createQueryCompiler: () => new MssqlQueryCompiler(),
+        },
+      });
+      break;
+  }
+  cache.set(dialect, db);
+  return db;
+}
+
+/**
+ * Fixed per-dialect grain templates (UTC, ISO weeks starting Monday). The grain literal is
+ * part of the static template text, never a bound value, so the SELECT and GROUP BY
+ * expressions are identical. `c` is an identifier already validated against the allow-list.
+ */
+export function grainExpr(dialect: Dialect, grain: Grain, c: RawBuilder<unknown>): RawBuilder<unknown> {
+  switch (dialect) {
+    case 'postgres':
+      switch (grain) {
+        case 'day':
+          return sql`date_trunc('day', ${c}::timestamp)`;
+        case 'week':
+          return sql`date_trunc('week', ${c}::timestamp)`;
+        case 'month':
+          return sql`date_trunc('month', ${c}::timestamp)`;
+        case 'quarter':
+          return sql`date_trunc('quarter', ${c}::timestamp)`;
+        case 'year':
+          return sql`date_trunc('year', ${c}::timestamp)`;
+      }
+      break;
+    case 'mysql':
+      switch (grain) {
+        case 'day':
+          return sql`DATE(${c})`;
+        case 'week':
+          return sql`DATE_SUB(DATE(${c}), INTERVAL WEEKDAY(${c}) DAY)`;
+        case 'month':
+          return sql`DATE_ADD(MAKEDATE(YEAR(${c}), 1), INTERVAL (MONTH(${c}) - 1) MONTH)`;
+        case 'quarter':
+          return sql`DATE_ADD(MAKEDATE(YEAR(${c}), 1), INTERVAL (QUARTER(${c}) - 1) * 3 MONTH)`;
+        case 'year':
+          return sql`MAKEDATE(YEAR(${c}), 1)`;
+      }
+      break;
+    case 'mssql':
+      switch (grain) {
+        case 'day':
+          return sql`CAST(${c} AS date)`;
+        case 'week':
+          return sql`DATEADD(day, -((DATEPART(weekday, ${c}) + @@DATEFIRST - 2) % 7), CAST(${c} AS date))`;
+        case 'month':
+          return sql`DATEFROMPARTS(YEAR(${c}), MONTH(${c}), 1)`;
+        case 'quarter':
+          return sql`DATEFROMPARTS(YEAR(${c}), (DATEPART(quarter, ${c}) - 1) * 3 + 1, 1)`;
+        case 'year':
+          return sql`DATEFROMPARTS(YEAR(${c}), 1, 1)`;
+      }
+      break;
+  }
+  throw new Error('unreachable');
+}
+
+/** `col LIKE ? ESCAPE '\'` per dialect (MySQL needs the backslash doubled in the literal). */
+export function likeExpr(dialect: Dialect, c: RawBuilder<unknown>, pattern: string): RawBuilder<boolean> {
+  switch (dialect) {
+    case 'postgres':
+      return sql<boolean>`${c} ilike ${pattern} escape '\\'`;
+    case 'mysql':
+      return sql<boolean>`${c} like ${pattern} escape '\\\\'`;
+    case 'mssql':
+      return sql<boolean>`${c} like ${pattern} escape '\\'`;
+  }
+}
