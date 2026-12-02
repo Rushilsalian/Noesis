@@ -28,6 +28,35 @@ export const PG_MEMBERSHIP_SQL = `select exists (
   where me.rolname = current_user and r.rolname not like 'pg\\_%'
 ) as member_of_roles`;
 
+/**
+ * The four Postgres catalog checks in one round trip (each separate query costs a full
+ * BEGIN/set_config/query/ROLLBACK cycle). Same predicates as the constants above.
+ */
+export const PG_CATALOG_SQL = `select
+  r.rolsuper, r.rolcreaterole, r.rolbypassrls, (r.rolname is not null) as role_found,
+  (select exists (
+    select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where c.relkind in ('r', 'p', 'v', 'm', 'f')
+      and n.nspname not in ('pg_catalog', 'information_schema')
+      and n.nspname not like 'pg\\_%'
+      and (has_table_privilege(c.oid, 'INSERT,UPDATE,DELETE,TRUNCATE')
+        or has_any_column_privilege(c.oid, 'INSERT,UPDATE'))
+  )) as writable,
+  (select exists (
+    select 1 from pg_namespace n
+    where n.nspname not in ('pg_catalog', 'information_schema')
+      and n.nspname not like 'pg\\_%'
+      and has_schema_privilege(n.oid, 'CREATE')
+  )) as can_create,
+  (select exists (
+    select 1 from pg_auth_members m
+    join pg_roles r2 on r2.oid = m.roleid
+    join pg_roles me on me.oid = m.member
+    where me.rolname = current_user and r2.rolname not like 'pg\\_%'
+  )) as member_of_roles
+from (select 1) one
+left join pg_roles r on r.rolname = current_user`;
+
 export const MSSQL_ROLES_SQL = `select
   IS_SRVROLEMEMBER('sysadmin') as sysadmin,
   IS_ROLEMEMBER('db_owner') as db_owner,
@@ -48,6 +77,8 @@ export const MYSQL_ROLES_SQL = 'select count(*) as n from information_schema.APP
 
 export const READ_ONLY_BUDGET_MS = 5_000;
 
+const truthy1 = (v: unknown): boolean => v === true || v === 1 || v === 't';
+
 function first(rows: Row[], key: string): unknown {
   return rows[0]?.[key];
 }
@@ -55,10 +86,11 @@ function first(rows: Row[], key: string): unknown {
 async function runChecks(session: TestSession): Promise<ReadOnlyFinding[]> {
   switch (session.dialect) {
     case 'postgres': {
-      const role = (await session.query(PG_ROLE_SQL))[0] ?? null;
-      const writable = first(await session.query(PG_WRITABLE_SQL), 'writable');
-      const canCreate = first(await session.query(PG_SCHEMA_CREATE_SQL), 'can_create');
-      const membership = first(await session.query(PG_MEMBERSHIP_SQL), 'member_of_roles');
+      const c = (await session.query(PG_CATALOG_SQL))[0];
+      const role = c && truthy1(c.role_found) ? { rolsuper: c.rolsuper, rolcreaterole: c.rolcreaterole, rolbypassrls: c.rolbypassrls } : null;
+      const writable = c?.writable;
+      const canCreate = c?.can_create;
+      const membership = c?.member_of_roles;
       const probe = await session.ddlProbe(`noesis_ro_probe_${randomBytes(4).toString('hex')}`);
       return postgresFindings({
         role,
