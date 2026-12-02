@@ -8,7 +8,17 @@ import { defaultTheme, type ChartTheme } from './theme';
 import { KpiView, SR_ONLY, TableView } from './views';
 
 // ECharts is only fetched when a canvas chart actually renders.
-const ChartCanvas = lazy(() => import('./ChartCanvas').then((m) => ({ default: m.ChartCanvas })));
+const loadCanvas = () => import('./ChartCanvas').then((m) => ({ default: m.ChartCanvas }));
+const ChartCanvas = lazy(loadCanvas);
+
+/**
+ * Starts fetching the ECharts chunk without rendering anything. Call it as soon as a page knows it
+ * will draw a canvas chart so the download overlaps the data request. Safe to call repeatedly: the
+ * module is cached and `lazy` reuses the same import.
+ */
+export function preloadChartCanvas(): void {
+  void loadCanvas().catch(() => undefined);
+}
 
 export interface NoesisChartProps {
   spec: ChartSpec;

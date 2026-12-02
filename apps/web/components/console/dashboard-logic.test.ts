@@ -10,6 +10,7 @@ import {
   emptyDraft,
   filterIdFor,
   layoutChanges,
+  needsCanvas,
   nextPosition,
   previewSpec,
   publishChecklist,
@@ -174,4 +175,14 @@ describe('publishChecklist', () => {
     const chart = { datasetId: DS } as never;
     expect(publishChecklist({ charts: [chart] }, [ds])).toEqual(['Dataset "Orders" is not enabled for embedding.']);
   });
+});
+
+describe('needsCanvas', () => {
+  it('is false for no charts and for DOM-only chart types', () => {
+    expect(needsCanvas([])).toBe(false);
+    expect(needsCanvas([{ type: 'kpi' }, { type: 'table' }])).toBe(false);
+  });
+  it('is true when any chart draws on a canvas', () => {
+    expect(needsCanvas([{ type: 'kpi' }, { type: 'bar' }])).toBe(true);
+  }); 
 });

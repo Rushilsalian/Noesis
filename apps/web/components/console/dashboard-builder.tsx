@@ -2,7 +2,8 @@
 
 import 'react-grid-layout/css/styles.css';
 import Link from 'next/link';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { preloadChartCanvas } from '@noesis/charts';
 import ReactGridLayout, { useContainerWidth, verticalCompactor, type Layout } from 'react-grid-layout';
 import type {
   ChartSpec,
@@ -26,15 +27,17 @@ import {
   cleanFilterValues,
   dashboardDatasets,
   layoutChanges,
+  needsCanvas,
   publishChecklist,
 } from './dashboard-logic';
 import { Badge, PageHeader, secondaryButton } from './console-ui';
 import { dashboardsApi, datasetsApi } from './resources';
 import { TenantPicker } from './tenant-picker';
+import { parseStoredTenant, serializeTenant, tenantStorageKey } from './tenant-logic';
 import { LoadingState, ResourceView, useResource } from './use-resource';
 import { buttonClass, inputClass } from '../ui';
 
-interface BuilderData {
+export interface BuilderData {
   dashboard: Dashboard;
   datasets: Dataset[];
 }
@@ -46,6 +49,26 @@ async function loadBuilder(dashboardId: string, workspaceId: string): Promise<Ap
   return { ok: true, status: 200, data: { dashboard: d.data, datasets: ds.data } };
 }
 
+function noopSubscribe(): () => void {
+  return () => undefined;
+}
+
+function readStorage(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Private mode or quota: the preference is optional.
+  }
+}
+
 /** Narrow screens get a stacked, read-only-layout list instead of the 12-column grid. */
 const STACK_BELOW_PX = 640;
 
@@ -54,14 +77,17 @@ export function DashboardBuilder({
   workspaceId,
   dashboardId,
   editable,
+  initial,
 }: {
   slug: string;
   workspaceId: string;
   dashboardId: string;
   /** False renders the read-only viewer (no edit controls, no drag). */
   editable: boolean;
+  /** Dashboard and datasets the server page already loaded; skips the client round trips. */
+  initial?: BuilderData;
 }): ReactNode {
-  const { state, reload, setData } = useResource(() => loadBuilder(dashboardId, workspaceId));
+  const { state, reload, setData } = useResource(() => loadBuilder(dashboardId, workspaceId), initial);
   return (
     <section data-testid={editable ? 'dashboard-builder' : 'dashboard-view'}>
       <ResourceView state={state} reload={reload} loadingLabel="Loading dashboard">
@@ -96,7 +122,16 @@ function BuilderBody({
   setData: (d: BuilderData) => void;
 }): ReactNode {
   const { dashboard, datasets } = data;
-  const [tenant, setTenant] = useState<PreviewTenant | null>(null);
+  // Last-used tenant for this workspace, so chart queries start at first paint instead of waiting
+  // for the tenant list. A server snapshot of null keeps hydration identical to the server render.
+  const storedRaw = useSyncExternalStore(
+    noopSubscribe,
+    () => readStorage(tenantStorageKey(workspaceId)),
+    () => null,
+  );
+  const stored = useMemo(() => parseStoredTenant(storedRaw), [storedRaw]);
+  const [picked, setPicked] = useState<PreviewTenant | null>(null);
+  const tenant = picked ?? stored;
   const [rawFilters, setRawFilters] = useState<RawFilterValues>({});
   const [nonce, setNonce] = useState(0);
   const [editing, setEditing] = useState<ChartSpec | 'new' | null>(null);
@@ -112,7 +147,19 @@ function BuilderBody({
     () => cleanFilterValues(dashboard.filters, rawFilters),
     [dashboard.filters, rawFilters],
   );
-  const onTenant = useCallback((t: PreviewTenant | null) => setTenant(t), []);
+  const onTenant = useCallback(
+    (t: PreviewTenant | null) => {
+      setPicked(t);
+      const raw = serializeTenant(t);
+      if (raw !== null) writeStorage(tenantStorageKey(workspaceId), raw);
+    },
+    [workspaceId],
+  );
+  // Overlap the ECharts download with the data requests instead of starting it after the first result.
+  const canvasNeeded = needsCanvas(dashboard.charts);
+  useEffect(() => {
+    if (canvasNeeded) preloadChartCanvas();
+  }, [canvasNeeded]);
   const layout = useMemo(() => chartsToLayout(dashboard.charts), [dashboard.charts]);
   const checklist = useMemo(() => publishChecklist(dashboard, datasets), [dashboard, datasets]);
   const published = dashboard.status === 'published';
