@@ -5,6 +5,7 @@ import type { PreviewTenant } from '@noesis/shared';
 import { describeError, type ApiResult } from './api';
 import { selectClass } from './console-ui';
 import { datasetsApi } from './resources';
+import { reconcileTenant } from './tenant-logic';
 import { useKeyedQuery } from './use-resource';
 
 /** Console-only: which tenant the preview runs as. Never sent by the embed path. */
@@ -51,10 +52,13 @@ export function TenantPicker({
   datasetIds,
   value,
   onChange,
+  testIdPrefix = '',
 }: {
   datasetIds: readonly string[];
   value: PreviewTenant | null;
   onChange: (t: PreviewTenant | null) => void;
+  /** Prefixes every data-testid so a second picker (chart editor) does not collide with the page's. */
+  testIdPrefix?: string;
 }): ReactNode {
   const id = useId();
   const [typed, setTyped] = useState('');
@@ -65,18 +69,21 @@ export function TenantPicker({
   const list = q.phase === 'ready' ? q.data : null;
   const options = useMemo(() => list?.values ?? [], [list]);
 
-  // Default to the first tenant once known (explicit choice, never an implicit "all").
+  const manual = list?.manual ?? false;
+
+  // Default to the first tenant once known (explicit choice, never an implicit "all"). A remembered
+  // tenant that this dataset set does not have is replaced too.
   useEffect(() => {
-    const first = options[0];
-    if (first !== undefined && value === null) onChange({ mode: 'value', value: first });
-  }, [options, value, onChange]);
+    if (list === null) return;
+    const next = reconcileTenant(value, options, manual);
+    if (next !== undefined) onChange(next);
+  }, [list, options, manual, value, onChange]);
 
   const all = value?.mode === 'all';
-  const manual = list?.manual ?? false;
   const selected = value?.mode === 'value' ? `${typeof value.value}:${String(value.value)}` : '';
 
   return (
-    <div className="flex flex-wrap items-center gap-3" data-testid="tenant-picker">
+    <div className="flex flex-wrap items-center gap-3" data-testid={`${testIdPrefix}tenant-picker`}>
       <label htmlFor={`${id}-tenant`} className="text-sm font-medium">
         Preview as tenant
       </label>
@@ -84,7 +91,7 @@ export function TenantPicker({
         <>
           <input
             id={`${id}-tenant`}
-            data-testid="tenant-input"
+            data-testid={`${testIdPrefix}tenant-input`}
             value={typed}
             disabled={all}
             onChange={(e) => setTyped(e.target.value)}
@@ -105,7 +112,7 @@ export function TenantPicker({
       ) : (
         <select
           id={`${id}-tenant`}
-          data-testid="tenant-select"
+          data-testid={`${testIdPrefix}tenant-select`}
           disabled={all || list === null || options.length === 0}
           value={all ? '' : selected}
           onChange={(e) => {
@@ -127,7 +134,7 @@ export function TenantPicker({
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
-          data-testid="all-tenants-toggle"
+          data-testid={`${testIdPrefix}all-tenants-toggle`}
           checked={all}
           onChange={(e) => {
             if (e.target.checked) onChange({ mode: 'all' });
@@ -140,7 +147,7 @@ export function TenantPicker({
         All tenants
       </label>
       {all ? (
-        <span role="status" className="text-xs text-muted" data-testid="all-tenants-warning">
+        <span role="status" className="text-xs text-muted" data-testid={`${testIdPrefix}all-tenants-warning`}>
           Console preview only. Embedded dashboards always show a single tenant.
         </span>
       ) : null}

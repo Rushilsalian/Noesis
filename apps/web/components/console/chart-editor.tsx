@@ -22,6 +22,7 @@ import {
   type FilterDraft,
 } from './dashboard-logic';
 import { queryApi } from './resources';
+import { TenantPicker } from './tenant-picker';
 import { useKeyedQuery } from './use-resource';
 import { buttonClass, inputClass } from '../ui';
 
@@ -78,10 +79,17 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
   );
   const problem = selectionProblem(draft);
 
+  // The preview has its own tenant picker, driven by the selected dataset, so it works on an empty
+  // dashboard (whose page-level picker has no datasets). It starts from the dashboard's tenant and
+  // switches to the dataset's first tenant when that tenant does not exist there.
+  const [ownTenant, setOwnTenant] = useState<PreviewTenant | null>(null);
+  const previewTenant = ownTenant ?? p.previewTenant;
+  const pickerDatasetIds = useMemo(() => (dataset ? [dataset.id] : []), [dataset]);
+
   // Live preview (debounced).
   const [nonce, setNonce] = useState(0);
   const previewKey =
-    spec && !problem && p.previewTenant ? JSON.stringify([spec.type, spec.query, p.previewTenant, nonce]) : null;
+    spec && !problem && previewTenant ? JSON.stringify([spec.type, spec.query, previewTenant, nonce]) : null;
   const preview = useKeyedQuery<QueryResult>(
     previewKey,
     (signal) =>
@@ -89,7 +97,7 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
         {
           workspaceId: p.workspaceId,
           query: spec?.query,
-          previewTenant: p.previewTenant,
+          previewTenant,
           cache: nonce > 0 ? 'bypass' : 'default',
         },
         signal,
@@ -452,15 +460,23 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
           <div>
             <div className="mb-1 flex items-center justify-between">
               <h3 className="text-sm font-medium">Live preview</h3>
-              <button type="button" onClick={() => setNonce((n) => n + 1)} className={secondaryButton} disabled={Boolean(problem) || !p.previewTenant}>
+              <button type="button" onClick={() => setNonce((n) => n + 1)} className={secondaryButton} disabled={Boolean(problem) || !previewTenant}>
                 Refresh
               </button>
+            </div>
+            <div className="mb-2">
+              <TenantPicker
+                datasetIds={pickerDatasetIds}
+                value={previewTenant}
+                onChange={setOwnTenant}
+                testIdPrefix="preview-"
+              />
             </div>
             <div className="rounded-md border border-border p-2" data-testid="chart-preview">
               {problem ? (
                 <p className="p-4 text-sm text-muted">{problem}</p>
-              ) : !p.previewTenant ? (
-                <p className="p-4 text-sm text-muted">Pick a preview tenant on the dashboard to see data.</p>
+              ) : !previewTenant ? (
+                <p className="p-4 text-sm text-muted">Pick a preview tenant above to see data.</p>
               ) : spec ? (
                 <NoesisChart
                   spec={spec}

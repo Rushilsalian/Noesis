@@ -415,6 +415,11 @@ export function dashboardDatasets(d: Pick<Dashboard, 'charts'>, all: readonly Da
   return all.filter((x) => ids.has(x.id));
 }
 
+/** True when any chart draws on an ECharts canvas (KPI tiles and tables are plain DOM). */
+export function needsCanvas(charts: readonly Pick<ChartSpec, 'type'>[]): boolean {
+  return charts.some((c) => c.type !== 'kpi' && c.type !== 'table');
+}
+
 /** Short reasons shown when a dashboard cannot be published yet. */
 export function publishChecklist(d: Pick<Dashboard, 'charts'>, datasets: readonly Dataset[]): string[] {
   const reasons: string[] = [];

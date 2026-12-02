@@ -64,20 +64,37 @@ export type ResourceState<T> =
   | { status: 'error'; error: ClientError }
   | { status: 'ready'; data: T };
 
-/** Loads on mount and on `reload()`. Keeps stale data visible while reloading. */
-export function useResource<T>(load: () => Promise<ApiResult<T>>): {
+/**
+ * Loads on mount and on `reload()`. Keeps stale data visible while reloading.
+ * With `initial` (data the server already fetched) the mount-time request is skipped, so the
+ * page renders ready on first paint; `reload()` still refetches.
+ */
+export function useResource<T>(
+  load: () => Promise<ApiResult<T>>,
+  initial?: T,
+): {
   state: ResourceState<T>;
   reload: () => void;
   setData: (data: T) => void;
 } {
   const [n, setN] = useState(0);
-  const q = useKeyedQuery<T>(`load:${n}`, () => load());
+  const [seed, setSeed] = useState<T | null>(initial ?? null);
+  const skip = n === 0 && initial !== undefined;
+  const q = useKeyedQuery<T>(skip ? null : `load:${n}`, () => load());
   const reload = useCallback(() => setN((x) => x + 1), []);
+  const setData = useCallback(
+    (data: T) => {
+      setSeed(data);
+      q.set(data);
+    },
+    [q],
+  );
+  const data = q.phase === 'error' ? null : (q.data ?? seed);
   let state: ResourceState<T>;
-  if (q.data !== null) state = { status: 'ready', data: q.data };
+  if (data !== null) state = { status: 'ready', data };
   else if (q.phase === 'error' && q.error) state = { status: 'error', error: q.error };
   else state = { status: 'loading' };
-  return { state, reload, setData: q.set };
+  return { state, reload, setData };
 }
 
 export function LoadingState({ label = 'Loading' }: { label?: string | undefined }): ReactNode {

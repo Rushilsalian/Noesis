@@ -4,20 +4,16 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-const ITEMS = [
-  { href: 'datasources', label: 'Datasources' },
-  { href: 'datasets', label: 'Datasets' },
-  { href: 'dashboards', label: 'Dashboards' },
-] as const;
+import { navItems } from './nav-items';
 
-export function WorkspaceNav({ slug }: { slug: string }): ReactNode {
+export function WorkspaceNav({ slug, editable }: { slug: string; editable: boolean }): ReactNode {
   const pathname = usePathname();
   return (
     <nav
       aria-label="Workspace"
       className="order-last flex w-full gap-4 overflow-x-auto sm:order-none sm:w-auto"
     >
-      {ITEMS.map((item) => {
+      {navItems(editable).map((item) => {
         const href = `/app/${slug}/${item.href}`;
         const active = pathname === href || pathname.startsWith(`${href}/`);
         return (

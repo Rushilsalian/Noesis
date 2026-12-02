@@ -100,9 +100,6 @@ export function DashboardsList({
                     >
                       {d.name}
                     </Link>
-                    {d.charts || d.chartCount !== undefined ? (
-                      <p className="text-sm text-muted">{d.charts?.length ?? d.chartCount} charts</p>
-                    ) : null}
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge tone={d.status === 'published' ? 'ok' : 'neutral'}>{d.status}</Badge>
