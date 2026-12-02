@@ -1,0 +1,69 @@
+'use client';
+
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { QueryResult } from '@noesis/shared';
+import { echarts } from './echarts-setup';
+import { buildOption, type ChartSpecInput } from './options';
+import { resolveTheme, type ChartTheme } from './theme';
+
+export interface ChartCanvasProps {
+  spec: ChartSpecInput;
+  result: QueryResult;
+  theme: ChartTheme;
+  height: number | string;
+  ariaLabel: string;
+}
+
+type EChartsInstance = ReturnType<typeof echarts.init>;
+
+/** The only module that touches ECharts at runtime; NoesisChart loads it lazily. */
+export function ChartCanvas({ spec, result, theme, height, ariaLabel }: ChartCanvasProps) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const chartRef = useRef<EChartsInstance | null>(null);
+  const [resolved, setResolved] = useState<ChartTheme | null>(null);
+
+  // Create once, resize with the container, dispose on unmount.
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return undefined;
+    const chart = echarts.init(host, undefined, { renderer: 'canvas' });
+    chartRef.current = chart;
+    const ro = new ResizeObserver(() => {
+      chart.resize();
+    });
+    ro.observe(host);
+    return () => {
+      ro.disconnect();
+      chart.dispose();
+      chartRef.current = null;
+    };
+  }, []);
+
+  // Canvas cannot read CSS variables: resolve tokens now and whenever the colour scheme flips.
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return undefined;
+    const apply = (): void => {
+      const style = getComputedStyle(host);
+      setResolved(resolveTheme(theme, (name) => style.getPropertyValue(name)));
+    };
+    apply();
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    mq.addEventListener('change', apply);
+    return () => {
+      mq.removeEventListener('change', apply);
+    };
+  }, [theme]);
+
+  useEffect(() => {
+    const chart = chartRef.current;
+    if (!chart || !resolved) return;
+    const option = buildOption(spec, result, resolved);
+    if (!option) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    chart.setOption({ ...option, animation: !reduced }, { notMerge: true });
+  }, [spec, result, resolved]);
+
+  const style: CSSProperties = { width: '100%', height };
+  return <div ref={hostRef} style={style} role="img" aria-label={ariaLabel} />;
+}
