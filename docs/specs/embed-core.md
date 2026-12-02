@@ -123,3 +123,5 @@ Plus route-handler unit tests (auth order, role, 404 vs 403, version conflict, p
 - **Q4** Gate item 1 on Vercel: **the built-in demo datasource satisfies it**; an external cloud database (e.g. a free Neon/Azure SQL account you create) is optional extra evidence.
 
 **Decisions (user, 2026-12-02):** Q1 create `noesis_demo_reader` with a narrow checker allow-list · Q2 picked tenant + explicit "All tenants" toggle (console only) · Q3 custom-SQL datasets deferred to Phase 3.x · Q4 built-in demo datasource satisfies gate item 1.
+
+**Risk acceptance (user, 2026-12-02):** the residual risk of a leaked `noesis_demo_reader` password (session can override read-only/timeout defaults within 3 connections, read the shared catalog, and call PUBLIC-executable SECURITY DEFINER functions with a forged `request.jwt.claims`) is accepted. Controls: engine runs `BEGIN READ ONLY` + per-transaction `statement_timeout`; password set as a locally generated SCRAM verifier; URL only in Vercel env `NOESIS_DEMO_DATABASE_URL`.

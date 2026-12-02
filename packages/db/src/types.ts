@@ -328,6 +328,7 @@ export type Database = {
           title: string
           updated_at: string
           viz_options: NonNullable<Json>
+          workspace_id: string
         }
         ComputedFields: never
         Insert: {
@@ -341,6 +342,7 @@ export type Database = {
           title: string
           updated_at?: string
           viz_options?: NonNullable<Json>
+          workspace_id: string
         }
         Update: {
           chart_type?: string
@@ -353,6 +355,7 @@ export type Database = {
           title?: string
           updated_at?: string
           viz_options?: NonNullable<Json>
+          workspace_id?: string
         }
         Relationships: [
           {
@@ -363,10 +366,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "noesis_charts_dashboard_workspace_fk"
+            columns: ["dashboard_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_dashboards"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
             foreignKeyName: "noesis_charts_dataset_id_fkey"
             columns: ["dataset_id"]
             isOneToOne: false
             referencedRelation: "noesis_datasets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "noesis_charts_dataset_workspace_fk"
+            columns: ["dataset_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_datasets"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "noesis_charts_workspace_fk"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_workspaces"
             referencedColumns: ["id"]
           },
         ]
@@ -469,9 +493,12 @@ export type Database = {
           layout: NonNullable<Json>
           name: string
           published_at: string | null
+          published_spec: Json | null
+          published_version: number | null
           slug: string
           status: string
           updated_at: string
+          version: number
           workspace_id: string
         }
         ComputedFields: never
@@ -483,9 +510,12 @@ export type Database = {
           layout?: NonNullable<Json>
           name: string
           published_at?: string | null
+          published_spec?: Json | null
+          published_version?: number | null
           slug: string
           status?: string
           updated_at?: string
+          version?: number
           workspace_id: string
         }
         Update: {
@@ -496,9 +526,12 @@ export type Database = {
           layout?: NonNullable<Json>
           name?: string
           published_at?: string | null
+          published_spec?: Json | null
+          published_version?: number | null
           slug?: string
           status?: string
           updated_at?: string
+          version?: number
           workspace_id?: string
         }
         Relationships: [
@@ -513,47 +546,56 @@ export type Database = {
       }
       noesis_datasets: {
         Row: {
+          cache_ttl_seconds: number
           created_at: string
           datasource_id: string
           default_filters: NonNullable<Json>
           dimensions: NonNullable<Json>
+          embeddable: boolean
           id: string
           measures: NonNullable<Json>
           name: string
           source_kind: string
           source_ref: string
           tenant_column: string | null
+          tenant_column_type: string | null
           updated_at: string
           version: number
           workspace_id: string
         }
         ComputedFields: never
         Insert: {
+          cache_ttl_seconds?: number
           created_at?: string
           datasource_id: string
           default_filters?: NonNullable<Json>
           dimensions?: NonNullable<Json>
+          embeddable?: boolean
           id?: string
           measures?: NonNullable<Json>
           name: string
           source_kind: string
           source_ref: string
           tenant_column?: string | null
+          tenant_column_type?: string | null
           updated_at?: string
           version?: number
           workspace_id: string
         }
         Update: {
+          cache_ttl_seconds?: number
           created_at?: string
           datasource_id?: string
           default_filters?: NonNullable<Json>
           dimensions?: NonNullable<Json>
+          embeddable?: boolean
           id?: string
           measures?: NonNullable<Json>
           name?: string
           source_kind?: string
           source_ref?: string
           tenant_column?: string | null
+          tenant_column_type?: string | null
           updated_at?: string
           version?: number
           workspace_id?: string
@@ -567,6 +609,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "noesis_datasets_datasource_workspace_fk"
+            columns: ["datasource_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_datasources"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
             foreignKeyName: "noesis_datasets_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -578,12 +627,13 @@ export type Database = {
       noesis_datasources: {
         Row: {
           config: NonNullable<Json>
+          config_version: number
           created_at: string
           id: string
           last_error: string | null
           last_tested_at: string | null
           name: string
-          secret_ciphertext: string
+          secret_ciphertext: string | null
           secret_key_version: number
           status: Database["public"]["Enums"]["noesis_datasource_status"]
           type: Database["public"]["Enums"]["noesis_datasource_type"]
@@ -593,12 +643,13 @@ export type Database = {
         ComputedFields: never
         Insert: {
           config?: NonNullable<Json>
+          config_version?: number
           created_at?: string
           id?: string
           last_error?: string | null
           last_tested_at?: string | null
           name: string
-          secret_ciphertext: string
+          secret_ciphertext?: string | null
           secret_key_version?: number
           status?: Database["public"]["Enums"]["noesis_datasource_status"]
           type: Database["public"]["Enums"]["noesis_datasource_type"]
@@ -607,12 +658,13 @@ export type Database = {
         }
         Update: {
           config?: NonNullable<Json>
+          config_version?: number
           created_at?: string
           id?: string
           last_error?: string | null
           last_tested_at?: string | null
           name?: string
-          secret_ciphertext?: string
+          secret_ciphertext?: string | null
           secret_key_version?: number
           status?: Database["public"]["Enums"]["noesis_datasource_status"]
           type?: Database["public"]["Enums"]["noesis_datasource_type"]
@@ -626,6 +678,88 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "noesis_workspaces"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      noesis_demo_customers: {
+        Row: {
+          city: string
+          customer_id: number
+          name: string
+          segment: string
+          signup_date: string
+          state: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          city: string
+          customer_id: number
+          name: string
+          segment: string
+          signup_date: string
+          state: string
+          tenant_id: string
+        }
+        Update: {
+          city?: string
+          customer_id?: number
+          name?: string
+          segment?: string
+          signup_date?: string
+          state?: string
+          tenant_id?: string
+        }
+        Relationships: []
+      }
+      noesis_demo_orders: {
+        Row: {
+          amount_inr: number
+          category: string
+          channel: string
+          city: string
+          customer_id: number
+          order_date: string
+          order_id: number
+          quantity: number
+          region: string
+          status: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_inr: number
+          category: string
+          channel: string
+          city: string
+          customer_id: number
+          order_date: string
+          order_id: number
+          quantity: number
+          region: string
+          status: string
+          tenant_id: string
+        }
+        Update: {
+          amount_inr?: number
+          category?: string
+          channel?: string
+          city?: string
+          customer_id?: number
+          order_date?: string
+          order_id?: number
+          quantity?: number
+          region?: string
+          status?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "noesis_demo_orders_tenant_id_customer_id_fkey"
+            columns: ["tenant_id", "customer_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_demo_customers"
+            referencedColumns: ["tenant_id", "customer_id"]
           },
         ]
       }
@@ -716,9 +850,11 @@ export type Database = {
       }
       noesis_query_cache: {
         Row: {
+          byte_size: number | null
           cache_key: string
           created_at: string
           dataset_id: string | null
+          datasource_id: string | null
           expires_at: string
           result: NonNullable<Json>
           row_count: number
@@ -726,18 +862,22 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          byte_size?: number | null
           cache_key: string
           created_at?: string
           dataset_id?: string | null
+          datasource_id?: string | null
           expires_at: string
           result: NonNullable<Json>
           row_count: number
           workspace_id: string
         }
         Update: {
+          byte_size?: number | null
           cache_key?: string
           created_at?: string
           dataset_id?: string | null
+          datasource_id?: string | null
           expires_at?: string
           result?: NonNullable<Json>
           row_count?: number
@@ -745,11 +885,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "noesis_query_cache_dataset_id_fkey"
-            columns: ["dataset_id"]
+            foreignKeyName: "noesis_query_cache_dataset_workspace_fk"
+            columns: ["dataset_id", "workspace_id"]
             isOneToOne: false
             referencedRelation: "noesis_datasets"
-            referencedColumns: ["id"]
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "noesis_query_cache_datasource_workspace_fk"
+            columns: ["datasource_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_datasources"
+            referencedColumns: ["id", "workspace_id"]
           },
           {
             foreignKeyName: "noesis_query_cache_workspace_id_fkey"
@@ -766,11 +913,13 @@ export type Database = {
           created_at: string
           dashboard_id: string | null
           dataset_id: string | null
+          datasource_id: string | null
           error_code: string | null
           id: number
           latency_ms: number | null
           row_count: number | null
           source: string
+          sql_hash: string | null
           status: string
           tenant_value_hash: string | null
           workspace_id: string
@@ -781,11 +930,13 @@ export type Database = {
           created_at?: string
           dashboard_id?: string | null
           dataset_id?: string | null
+          datasource_id?: string | null
           error_code?: string | null
           id?: never
           latency_ms?: number | null
           row_count?: number | null
           source: string
+          sql_hash?: string | null
           status: string
           tenant_value_hash?: string | null
           workspace_id: string
@@ -795,11 +946,13 @@ export type Database = {
           created_at?: string
           dashboard_id?: string | null
           dataset_id?: string | null
+          datasource_id?: string | null
           error_code?: string | null
           id?: never
           latency_ms?: number | null
           row_count?: number | null
           source?: string
+          sql_hash?: string | null
           status?: string
           tenant_value_hash?: string | null
           workspace_id?: string
@@ -807,6 +960,60 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "noesis_query_log_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      noesis_query_log_daily: {
+        Row: {
+          cache_hits: number
+          dataset_id: string | null
+          day: string
+          error_count: number
+          id: number
+          latency_p50_ms: number | null
+          latency_p95_ms: number | null
+          query_count: number
+          row_count_sum: number
+          source: string
+          timeout_count: number
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cache_hits?: number
+          dataset_id?: string | null
+          day: string
+          error_count?: number
+          id?: never
+          latency_p50_ms?: number | null
+          latency_p95_ms?: number | null
+          query_count?: number
+          row_count_sum?: number
+          source: string
+          timeout_count?: number
+          workspace_id: string
+        }
+        Update: {
+          cache_hits?: number
+          dataset_id?: string | null
+          day?: string
+          error_count?: number
+          id?: never
+          latency_p50_ms?: number | null
+          latency_p95_ms?: number | null
+          query_count?: number
+          row_count_sum?: number
+          source?: string
+          timeout_count?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "noesis_query_log_daily_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "noesis_workspaces"
@@ -954,10 +1161,15 @@ export type Database = {
         }
         Returns: string
       }
+      noesis_purge_query_cache: { Args: { p_limit?: number }; Returns: number }
+      noesis_rollup_query_log: {
+        Args: { p_keep_days?: number; p_max_days?: number }
+        Returns: number
+      }
     }
     Enums: {
       noesis_datasource_status: "pending" | "active" | "error" | "disabled"
-      noesis_datasource_type: "postgres" | "mysql" | "mssql"
+      noesis_datasource_type: "postgres" | "mysql" | "mssql" | "demo"
       noesis_member_role: "owner" | "admin" | "editor" | "viewer"
     }
     CompositeTypes: {
@@ -1087,7 +1299,7 @@ export const Constants = {
   public: {
     Enums: {
       noesis_datasource_status: ["pending", "active", "error", "disabled"],
-      noesis_datasource_type: ["postgres", "mysql", "mssql"],
+      noesis_datasource_type: ["postgres", "mysql", "mssql", "demo"],
       noesis_member_role: ["owner", "admin", "editor", "viewer"],
     },
   },
