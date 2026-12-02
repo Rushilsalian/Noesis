@@ -172,7 +172,29 @@ importers:
         version: 4.6.7
 
   packages/embed-sdk:
+    dependencies:
+      echarts:
+        specifier: 6.1.0
+        version: 6.1.0
     devDependencies:
+      '@noesis/charts':
+        specifier: workspace:*
+        version: link:../charts
+      '@noesis/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@types/react':
+        specifier: 19.2.18
+        version: 19.2.18
+      '@types/react-dom':
+        specifier: 19.2.7
+        version: 19.2.7(@types/react@19.2.18)
+      react:
+        specifier: 19.2.9
+        version: 19.2.9
+      react-dom:
+        specifier: 19.2.9
+        version: 19.2.9(react@19.2.9)
       tsup:
         specifier: 9.0.0
         version: 9.0.0(jiti@2.7.0)(postcss@8.5.34)(typescript@5.9.3)
