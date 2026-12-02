@@ -310,21 +310,20 @@ export function checkSql(file, text) {
   }
 
   // set_config() can switch role / session authorization; it has no place in migrations.
-  for (const m of raw.matchAll(/\bset_config\s*\(/gi)) add(m.index, 'forbidden', 'set_config() is not allowed in migrations');
+  for (const m of raw.matchAll(/"?set_config"?\s*\(/gi)) add(m.index, 'forbidden', 'set_config() is not allowed in migrations');
 
-  // Dynamic SQL: plpgsql `execute` must take a single string literal or format() with a literal template.
-  const STR = "'(?:[^']|'')*'";
-  const staticExec = new RegExp(
-    `^\\s*(?:${STR}\\s*(?:;|\\binto\\b|\\busing\\b)|(?:pg_catalog\\s*\\.\\s*)?format\\s*\\(\\s*${STR}\\s*[,)])`,
-    'i',
-  );
+  // Dynamic SQL: plpgsql `execute` must take a single string literal or format() with a literal
+  // template that uses only %I, %L, %% and positional %n$I / %n$L (never %s, in any form).
+  const STR = "'((?:[^']|'')*)'";
+  const execLiteral = new RegExp(String.raw`^\s*${STR}\s*(?:;|\binto\b|\busing\b)`, 'i');
+  const execFormat = new RegExp(String.raw`^\s*(?:pg_catalog\s*\.\s*)?format\s*\(\s*${STR}\s*[,)]`, 'i');
   for (const m of code.matchAll(/\bexecute\b/gi)) {
-    const before = code.slice(stmtStart(m.index), m.index);
-    if (/\b(?:grant|revoke)\b[^;]*$/i.test(before)) continue;
     const rest = code.slice(m.index + m[0].length);
     if (/^\s*(?:function|procedure|on)\b/i.test(rest)) continue; // trigger / grant syntax
-    if (!staticExec.test(rest))
-      add(m.index, 'dynamic-sql', 'execute must take a single string literal or format() with a literal template');
+    if (execLiteral.test(rest)) continue;
+    const f = execFormat.exec(rest);
+    if (f && f[1].replace(/%%|%(?:\d+\$)?[IL]/g, '').indexOf('%') === -1) continue;
+    add(m.index, 'dynamic-sql', 'execute must take a single string literal or format() with a literal template using only %I, %L, %%');
   }
 
   // Rules 3 and 5: create.

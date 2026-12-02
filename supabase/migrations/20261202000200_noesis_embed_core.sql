@@ -130,6 +130,12 @@ begin
   from public.noesis_datasources s
   where s.id = new.datasource_id and s.workspace_id = new.workspace_id;
 
+  -- Fail closed: a dataset whose datasource cannot be found (or is in another workspace) is invalid.
+  if v_type is null then
+    raise exception 'datasource not found for dataset'
+      using errcode = '23503';
+  end if;
+
   if v_type is distinct from 'demo'::public.noesis_datasource_type then
     return new;
   end if;
