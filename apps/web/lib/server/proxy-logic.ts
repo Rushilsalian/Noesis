@@ -13,29 +13,5 @@ export function needsNoindex(pathname: string): boolean {
  * `/api/v1/embed-origins` is session based and must NOT match.
  */
 export function skipsSessionRefresh(pathname: string): boolean {
-  return (
-    pathname === '/api/v1/embed-tokens' ||
-    pathname === '/api/v1/embed' ||
-    pathname.startsWith('/api/v1/embed/') ||
-    isMarketingPath(pathname)
-  );
-}
-
-/**
- * Public static marketing pages read no session. Exact matches only (no prefixes, except the
- * generated Open Graph image): `/lineage/view`, `/lineage/s/*` and `/app/*` are NOT included.
- */
-const MARKETING_EXACT: ReadonlySet<string> = new Set([
-  '/',
-  '/lineage',
-  '/embed',
-  '/atlas',
-  '/about',
-  '/contact',
-  '/robots.txt',
-  '/sitemap.xml',
-]);
-
-export function isMarketingPath(pathname: string): boolean {
-  return MARKETING_EXACT.has(pathname) || pathname === '/opengraph-image' || pathname.startsWith('/opengraph-image-');
+  return pathname === '/api/v1/embed-tokens' || pathname === '/api/v1/embed' || pathname.startsWith('/api/v1/embed/');
 }

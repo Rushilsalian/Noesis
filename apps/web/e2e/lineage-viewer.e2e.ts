@@ -31,14 +31,14 @@ function trackDataRequests(page: Page): Request[] {
   return seen;
 }
 
-test.describe('lineage viewer (/lineage/view, local file)', () => {
+test.describe('lineage viewer (/lineage, local file)', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test('open golden fixture, search, detail panel, filter, PNG export', async ({ page }) => {
     const golden = JSON.parse(readFileSync(GOLDEN, 'utf8')) as { nodes: { type: string }[] };
     const total = golden.nodes.length;
     const views = golden.nodes.filter((n) => n.type === 'view').length;
-    await page.goto('/lineage/view');
+    await page.goto('/lineage');
     await expect(page.getByRole('heading', { name: 'Lineage viewer' })).toBeVisible();
     // Armed after load: nothing opened from here on may fetch, XHR or upload.
     const dataRequests = trackDataRequests(page);
@@ -87,7 +87,7 @@ test.describe('lineage viewer (/lineage/view, local file)', () => {
   });
 
   test('a schema-invalid file shows an error and makes no fetch or XHR', async ({ page }) => {
-    await page.goto('/lineage/view');
+    await page.goto('/lineage');
     const dataRequests = trackDataRequests(page);
 
     const good = JSON.parse(readFileSync(GOLDEN, 'utf8')) as Record<string, unknown>;
