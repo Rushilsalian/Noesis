@@ -88,6 +88,11 @@ export default function ThemingPage() {
         from your own stylesheet. Anything you do not set falls back to the built-in light theme.
       </P>
 
+      <P>
+        Styles are installed with <C>adoptedStyleSheets</C>. Browsers without it get one inline{' '}
+        <C>&lt;style&gt;</C> element, which a strict <C>style-src</C> (no <C>&apos;unsafe-inline&apos;</C>)         blocks; see the quickstart CSP note.
+      </P>
+
       <H2 id="locale">Locale</H2>
       <P>
         <C>locale</C> (attribute <C>locale</C>) is a BCP 47 tag and defaults to <C>en-IN</C>.

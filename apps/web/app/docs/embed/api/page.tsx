@@ -62,7 +62,7 @@ export default function ApiPage() {
       <H2 id="mint">POST /api/v1/embed-tokens</H2>
       <P>
         Server to server. Authenticate with <C>Authorization: Bearer nk_…</C>. A request that
-        carries an <C>Origin</C> or <C>Sec-Fetch-*</C> header is rejected with 403 <C>forbidden</C>, and no CORS headers are sent. The body must be <C>application/json</C> and at most 8 KB.
+        carries an <C>Origin</C> or <C>Sec-Fetch-Site</C> header is rejected with 403 <C>forbidden</C>, and no CORS headers are sent. The body must be <C>application/json</C> and at most 8 KB.
       </P>
       <Table
         caption="Mint request body"
