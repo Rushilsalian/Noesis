@@ -11,7 +11,15 @@ export interface Detail {
 
 export type EResult<T> =
   | { ok: true; status: number; body: T }
-  | { ok: false; status: number; code: ApiErrorCode; message: string; details?: Detail[] };
+  | {
+      ok: false;
+      status: number;
+      code: ApiErrorCode;
+      message: string;
+      details?: Detail[];
+      /** Seconds for the `Retry-After` header (429 responses). */
+      retryAfterS?: number;
+    };
 
 export const ok = <T>(body: T, status = 200): EResult<T> => ({ ok: true, status, body });
 
@@ -23,6 +31,9 @@ const FIXED: Partial<Record<ApiErrorCode, { status: number; message: string }>> 
   internal: { status: 500, message: 'Something went wrong.' },
   slug_taken: { status: 409, message: 'This slug is already in use.' },
   rate_limited: { status: 429, message: 'Too many requests. Try again shortly.' },
+  expired_token: { status: 401, message: 'The embed token has expired' },
+  unsupported_media_type: { status: 415, message: 'Content-Type must be application/json.' },
+  payload_too_large: { status: 413, message: 'The request is too large.' },
 };
 
 /** Typed failure with the fixed status and message for the code. */
@@ -31,13 +42,22 @@ export function fail(code: ApiErrorCode, details?: Detail[]): EResult<never> {
   return { ok: false, status: f.status, code, message: f.message, ...(details ? { details } : {}) };
 }
 
+/** 429 with `Retry-After`. Also used when the limiter is unavailable (fail closed). */
+export function rateLimited(retryAfterS: number): EResult<never> {
+  return { ok: false, status: 429, code: 'rate_limited', message: FIXED.rate_limited?.message ?? 'Too many requests.', retryAfterS };
+}
+
 export function engineFail(e: unknown): EResult<never> {
   if (e instanceof QueryEngineError) return fail(e.code, e.details.length ? e.details : undefined);
   return fail('internal');
 }
 
 export function respond<T>(r: EResult<T>, requestId: string): Response {
-  if (!r.ok) return jsonError(r.status, r.code, r.message, requestId, r.details);
+  if (!r.ok) {
+    const res = jsonError(r.status, r.code, r.message, requestId, r.details);
+    if (r.retryAfterS !== undefined) res.headers.set('Retry-After', String(Math.max(1, Math.ceil(r.retryAfterS))));
+    return res;
+  }
   if (r.status === 204) {
     return new Response(null, {
       status: 204,

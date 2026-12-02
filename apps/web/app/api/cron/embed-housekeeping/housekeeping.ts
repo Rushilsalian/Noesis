@@ -12,10 +12,11 @@ const ROTATE_MAX_PAGES = 10;
 const ROTATE_BUDGET_MS = 20_000;
 const ROTATE_CHUNK = 25;
 
-export type HousekeepingStep = 'cachePurge' | 'logRollup' | 'rotation';
+export type HousekeepingStep = 'cachePurge' | 'rateLimitPurge' | 'logRollup' | 'rotation';
 
 export interface HousekeepingResult {
   cachePurged: number;
+  rateLimitsPurged: number;
   logRolledUp: number;
   secretsRotated: number;
   /** Rows that needed rotation but could not be updated (lost the race, or failed to decrypt). */
@@ -37,6 +38,29 @@ async function purgeCache(service: Service, now: () => number): Promise<number> 
     const n = typeof data === 'number' ? data : 0;
     total += n;
     if (n < PURGE_BATCH) break;
+  }
+  return total;
+}
+
+/** Rows per batch and batches per call used by `noesis_purge_rate_limits` (its defaults). */
+const RL_PURGE_LIMIT = 20_000;
+const RL_PURGE_BATCHES = 10;
+const RL_PURGE_MAX_CALLS = 5;
+const RL_PURGE_BUDGET_MS = 20_000;
+
+/**
+ * Calls the purge with its defaults and repeats while it reports a full run (count equals
+ * limit x batches, so more expired rows may remain), at most 5 calls and within a time budget.
+ */
+export async function purgeRateLimits(service: Service, now: () => number): Promise<number> {
+  const started = now();
+  let total = 0;
+  for (let i = 0; i < RL_PURGE_MAX_CALLS && now() - started < RL_PURGE_BUDGET_MS; i += 1) {
+    const { data, error } = await service.rpc('noesis_purge_rate_limits');
+    if (error) throw new Error('rate_limit_purge_failed');
+    const n = typeof data === 'number' ? data : 0;
+    total += n;
+    if (n < RL_PURGE_LIMIT * RL_PURGE_BATCHES) break;
   }
   return total;
 }
@@ -134,6 +158,7 @@ export async function runHousekeeping(now: () => number = Date.now): Promise<Hou
   const service = createServiceSupabase();
   const result: HousekeepingResult = {
     cachePurged: 0,
+    rateLimitsPurged: 0,
     logRolledUp: 0,
     secretsRotated: 0,
     secretsSkipped: 0,
@@ -145,6 +170,11 @@ export async function runHousekeeping(now: () => number = Date.now): Promise<Hou
     result.cachePurged = await purgeCache(service, now);
   } catch {
     result.failed.push('cachePurge');
+  }
+  try {
+    result.rateLimitsPurged = await purgeRateLimits(service, now);
+  } catch {
+    result.failed.push('rateLimitPurge');
   }
   try {
     result.logRolledUp = await rollupLog(service);

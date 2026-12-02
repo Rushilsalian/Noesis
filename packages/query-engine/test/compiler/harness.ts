@@ -149,8 +149,8 @@ export function suite(f: DialectFacts): void {
         ['neq', '<>'],
       ] as const)('%s', (op, sym) => {
         const c = where({ field: 'region', op, value: 'West' });
-        expect(c.sql).toContain(`${f.q('region')} ${sym} ${f.ph(2)}`);
-        expect(c.parameters).toEqual(f.limitIsParam ? ['acme', 'West', 501] : ['acme', 'West']);
+        expect(c.sql).toContain(`${f.q('region')} ${sym} ${f.ph(3)}`);
+        expect(c.parameters).toEqual(f.limitIsParam ? ['acme', 'acme', 'West', 501] : ['acme', 'acme', 'West']);
       });
 
       it.each([
@@ -158,8 +158,8 @@ export function suite(f: DialectFacts): void {
         ['not_in', 'not in'],
       ] as const)('%s binds each value', (op, kw) => {
         const c = where({ field: 'region', op, values: ['A', 'B', 'C'] });
-        expect(c.sql).toContain(`${f.q('region')} ${kw} (${f.ph(2)}, ${f.ph(3)}, ${f.ph(4)})`);
-        expect(c.parameters.slice(0, 4)).toEqual(['acme', 'A', 'B', 'C']);
+        expect(c.sql).toContain(`${f.q('region')} ${kw} (${f.ph(3)}, ${f.ph(4)}, ${f.ph(5)})`);
+        expect(c.parameters.slice(0, 5)).toEqual(['acme', 'acme', 'A', 'B', 'C']);
       });
 
       it.each([
@@ -169,29 +169,29 @@ export function suite(f: DialectFacts): void {
         ['lte', '<='],
       ] as const)('%s on a number and a date', (op, sym) => {
         const n = where({ field: 'qty', op, value: 5 });
-        expect(n.sql).toContain(`${f.q('quantity')} ${sym} ${f.ph(2)}`);
-        expect(n.parameters[1]).toBe(5);
+        expect(n.sql).toContain(`${f.q('quantity')} ${sym} ${f.ph(3)}`);
+        expect(n.parameters[2]).toBe(5);
         const d = where({ field: 'order_date', op, value: '2026-01-01' });
-        expect(d.sql).toContain(`${f.q('order_date')} ${sym} ${f.ph(2)}`);
-        expect(d.parameters[1]).toBe('2026-01-01');
+        expect(d.sql).toContain(`${f.q('order_date')} ${sym} ${f.ph(3)}`);
+        expect(d.parameters[2]).toBe('2026-01-01');
       });
 
       it('between binds both bounds', () => {
         const c = where({ field: 'order_date', op: 'between', from: '2026-01-01', to: '2026-03-31' });
-        expect(c.sql).toContain(`${f.q('order_date')} between ${f.ph(2)} and ${f.ph(3)}`);
-        expect(c.parameters.slice(0, 3)).toEqual(['acme', '2026-01-01', '2026-03-31']);
+        expect(c.sql).toContain(`${f.q('order_date')} between ${f.ph(3)} and ${f.ph(4)}`);
+        expect(c.parameters.slice(0, 4)).toEqual(['acme', 'acme', '2026-01-01', '2026-03-31']);
       });
 
       it('is_null / not_null take no parameter', () => {
         expect(where({ field: 'region', op: 'is_null' }).sql).toContain(`${f.q('region')} is null`);
         expect(where({ field: 'region', op: 'not_null' }).sql).toContain(`${f.q('region')} is not null`);
-        expect(where({ field: 'region', op: 'is_null' }).parameters).toEqual(f.limitIsParam ? ['acme', 501] : ['acme']);
+        expect(where({ field: 'region', op: 'is_null' }).parameters).toEqual(f.limitIsParam ? ['acme', 'acme', 501] : ['acme', 'acme']);
       });
 
       it('contains escapes wildcards and uses the dialect LIKE form', () => {
         const c = where({ field: 'region', op: 'contains', value: '50%_[x]\\' });
         expect(c.sql).toContain(f.like);
-        expect(c.parameters[1]).toBe('%50\\%\\_\\[x]\\\\%');
+        expect(c.parameters[2]).toBe('%50\\%\\_\\[x]\\\\%');
       });
 
       it('coerces numeric strings and boolean strings for typed dimensions', () => {
@@ -205,7 +205,7 @@ export function suite(f: DialectFacts): void {
             ],
           }),
         );
-        expect(c.parameters.slice(1, 3)).toEqual([7, true]);
+        expect(c.parameters.slice(2, 4)).toEqual([7, true]);
       });
 
       it('multiple filters are ANDed after the tenant predicate and never ORed', () => {
@@ -339,7 +339,7 @@ export function suite(f: DialectFacts): void {
         const mk = (v: string) => spec({ measures: ['orders'], filters: [{ field: 'region', op: 'contains', value: v }] });
         const c = run(dialect, mk(h));
         expect(c.sql).toBe(run(dialect, mk('x')).sql);
-        const bound = c.parameters[1] as string;
+        const bound = c.parameters[2] as string;
         expect(bound.startsWith('%') && bound.endsWith('%')).toBe(true);
         // After removing the escape characters the original value is intact.
         expect(bound.slice(1, -1).replace(/\\([\\%_[])/g, '$1')).toBe(h);

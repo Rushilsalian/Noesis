@@ -307,7 +307,7 @@ export async function testDatasource(deps: DatasourceDeps, ctx: Ctx, id: string)
   const loaded = await loadForEditor(deps, ctx, id);
   if ('fail' in loaded) return loaded.fail;
   const row = loaded.row;
-  const limited = enforceRateLimit(DATASOURCE_TEST_LIMIT, ctx.userId, row.workspace_id, deps.now().getTime());
+  const limited = await enforceRateLimit(DATASOURCE_TEST_LIMIT, ctx.userId, row.workspace_id);
   if (limited) return limited;
   const started = Date.now();
 
@@ -353,7 +353,7 @@ export async function getSchema(deps: DatasourceDeps, ctx: Ctx, id: string, sche
   const loaded = await loadForEditor(deps, ctx, id);
   if ('fail' in loaded) return loaded.fail;
   const row = loaded.row;
-  const limited = enforceRateLimit(DATASOURCE_SCHEMA_LIMIT, ctx.userId, row.workspace_id, deps.now().getTime());
+  const limited = await enforceRateLimit(DATASOURCE_SCHEMA_LIMIT, ctx.userId, row.workspace_id);
   if (limited) return limited;
   if (row.status !== 'active') return codeResult('datasource_inactive');
 

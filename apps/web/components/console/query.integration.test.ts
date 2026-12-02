@@ -25,6 +25,8 @@ import { POST as PREVIEW } from '../../app/api/v1/query/preview/route';
 import { POST as CHART_Q } from '../../app/api/v1/query/chart/route';
 import { queryApi } from './resources';
 import { installBridge } from './test-bridge';
+import { createMemoryStore } from '../../lib/server/rate-limit/memory-store';
+import { setLimitStore } from '../../lib/server/rate-limit';
 
 let role: string | null;
 const execute = vi.fn();
@@ -86,3 +88,5 @@ describe('console <-> query routes', () => {
     expect(r).toMatchObject({ ok: false, error: { code: 'forbidden' } });
   });
 });
+
+beforeEach(() => setLimitStore(createMemoryStore()));

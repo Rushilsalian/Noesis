@@ -19,6 +19,8 @@ vi.mock('@noesis/db/server', () => ({
 
 import { configureEmbedEngine } from '../../../../lib/server/embed/engine';
 import { resetRateLimits } from '../../../../lib/server/lineage/rate-limit';
+import { createMemoryStore } from '../../../../lib/server/rate-limit/memory-store';
+import { setLimitStore } from '../../../../lib/server/rate-limit';
 import { PATCH } from './[id]/route';
 import { GET as TENANTS } from './[id]/tenants/route';
 
@@ -191,3 +193,4 @@ describe('GET /api/v1/datasets/:id/tenants', () => {
   });
 });
 
+beforeEach(() => setLimitStore(createMemoryStore()));

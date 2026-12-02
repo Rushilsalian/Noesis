@@ -13,6 +13,7 @@ import { DATASET_COLUMNS, datasetToRow, rowToDataset } from './mappers';
 import { createRunDeps, getEngineHooks, loadDatasource } from './engine';
 import { engineFail, fail, ok, requireRole, type Detail, type EResult } from './result';
 import { DATASET_TENANTS_LIMIT, enforceRateLimit } from '../datasources/rate-limit';
+import { tenantTypeIssue } from './tenant-type';
 
 /**
  * Charts and dashboard filters that would break under the new dataset shape, or `'error'` when
@@ -80,7 +81,7 @@ async function checkSource(
   db: Db,
   workspaceId: string,
   datasourceId: string,
-  d: Pick<Dataset, 'source' | 'dimensions' | 'measures' | 'tenantColumn'>,
+  d: Pick<Dataset, 'source' | 'dimensions' | 'measures' | 'tenantColumn' | 'embeddable' | 'tenantColumnType'>,
 ): Promise<EResult<never> | null> {
   const ds = await loadDatasource(db, datasourceId, workspaceId);
   if (!ds) return fail('not_found');
@@ -102,6 +103,8 @@ async function checkSource(
         r.missing.map((m) => ({ path: 'source', message: m === '*' ? 'Table not found' : 'Column not found' })),
       );
     }
+    const typeIssue = await tenantTypeIssue(ds, d, false);
+    if (typeIssue) return fail('validation_failed', [typeIssue]);
   }
   return null;
 }
@@ -240,7 +243,7 @@ export async function listDatasetTenants(
   if (!d) return fail('not_found');
   const access = await requireRole(db, userId, d.workspaceId, 'editor');
   if (!access.ok) return access.result;
-  const limited = enforceRateLimit(DATASET_TENANTS_LIMIT, userId, d.workspaceId);
+  const limited = await enforceRateLimit(DATASET_TENANTS_LIMIT, userId, d.workspaceId);
   if (limited) return limited;
   try {
     const values = await listTenantValues(createRunDeps(db), {

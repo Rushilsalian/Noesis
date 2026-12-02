@@ -1,12 +1,12 @@
-import { allow } from '../lineage/rate-limit';
-import { fail, type EResult } from '../embed/result';
+import { rateLimitHit } from '../rate-limit';
+import { rateLimited, type EResult } from '../embed/result';
 
 /**
  * Reusable per-user + per-workspace rate limit for routes that open connections to customer
  * databases or run expensive work (connection test, schema browser, tenant picker, preview).
  *
- * KNOWN LIMITATION (v1): in-memory sliding window, per warm Vercel instance. It is a speed
- * bump against hammering, not a global guarantee; a database-backed counter is the follow-up.
+ * Durable fixed-window counters in Postgres (`noesis_rate_limit_hit`), shared by every instance.
+ * If the limiter cannot be consulted the request is denied (fail closed), never allowed.
  */
 export interface RateLimitSpec {
   /** Stable bucket name, e.g. 'datasource.test'. */
@@ -50,14 +50,21 @@ export const DATASET_TENANTS_LIMIT: RateLimitSpec = {
   windowMs: 60_000,
 };
 
-/** Returns a 429 result when either limit is exceeded, otherwise null. Keys are opaque ids only. */
-export function enforceRateLimit(
+/**
+ * Returns a 429 result when either limit is exceeded or the limiter is unavailable, otherwise
+ * null. Keys are opaque ids only (hashed before they reach the database).
+ */
+export async function enforceRateLimit(
   spec: RateLimitSpec,
   userId: string,
   workspaceId: string,
-  now: number = Date.now(),
-): EResult<never> | null {
-  const userOk = allow(`${spec.bucket}:u:${userId}`, spec.perUser, spec.windowMs, now);
-  const wsOk = allow(`${spec.bucket}:w:${workspaceId}`, spec.perWorkspace, spec.windowMs, now);
-  return userOk && wsOk ? null : fail('rate_limited');
+): Promise<EResult<never> | null> {
+  const verdict = await rateLimitHit(
+    [
+      { bucket: `${spec.bucket}:u`, id: userId, limit: spec.perUser },
+      { bucket: `${spec.bucket}:w`, id: workspaceId, limit: spec.perWorkspace },
+    ],
+    Math.max(1, Math.round(spec.windowMs / 1000)),
+  );
+  return verdict.state === 'ok' ? null : rateLimited(verdict.retryAfterS);
 }

@@ -23,6 +23,7 @@ import { POST } from './route';
 import { DELETE, GET, PATCH } from './[id]/route';
 import { POST as PUBLISH } from './[id]/publish/route';
 import { POST as ADD_CHART } from './[id]/charts/route';
+import { configureEmbedEngine } from '../../../../lib/server/embed/engine';
 
 let role: string | null;
 let dataset: Record<string, unknown>;
@@ -177,5 +178,61 @@ describe('publish', () => {
     const upd = fake.calls.find((c) => c.table === 'noesis_dashboards' && c.op === 'update')!;
     expect(upd.values).toMatchObject({ status: 'published', published_version: 3 });
     expect((upd.values as { published_spec: { charts: unknown[] } }).published_spec.charts).toHaveLength(1);
+  });
+});
+
+beforeEach(() =>
+  configureEmbedEngine({
+    getConnector: async () => ({ dialect: 'postgres', execute: async () => ({ columns: [], rows: [], truncated: false }) }),
+    columnTypes: async () => new Map([['tenant_id', 'text']]),
+  }),
+);
+
+describe('no existence oracle (Phase 2 carry-over)', () => {
+  it('a non-member gets the same 404 whether the dashboard is healthy, has unreadable charts or is missing', async () => {
+    role = null;
+    const healthy = await GET(req(`/api/v1/dashboards/${DASHBOARD}`, 'GET'), ctx());
+    charts = [{ garbage: true }];
+    const broken = await GET(req(`/api/v1/dashboards/${DASHBOARD}`, 'GET'), ctx());
+    dashboard = null as unknown as Record<string, unknown>;
+    const missing = await GET(req(`/api/v1/dashboards/${DASHBOARD}`, 'GET'), ctx());
+    expect([healthy.status, broken.status, missing.status]).toEqual([404, 404, 404]);
+    expect(await broken.json()).toMatchObject({ error: { code: 'not_found' } });
+  });
+
+  it('write routes also check membership before reading charts', async () => {
+    role = null;
+    charts = [{ garbage: true }];
+    const res = await PATCH(req(`/api/v1/dashboards/${DASHBOARD}`, 'PATCH', { version: 3, name: 'n' }), ctx());
+    expect(res.status).toBe(404);
+    expect(fake.calls.some((c) => c.table === 'noesis_charts')).toBe(false);
+  });
+
+  it('a member still gets a 500 for unreadable chart rows (a data fault, not an oracle)', async () => {
+    role = 'viewer';
+    charts = [{ garbage: true }];
+    expect((await GET(req(`/api/v1/dashboards/${DASHBOARD}`, 'GET'), ctx())).status).toBe(500);
+  });
+});
+
+describe('publish checks the tenant column type', () => {
+  it('blocks publish when the declared tenant type does not match the real column', async () => {
+    configureEmbedEngine({
+      getConnector: async () => ({ dialect: 'postgres', execute: async () => ({ columns: [], rows: [], truncated: false }) }),
+      columnTypes: async () => new Map([['tenant_id', 'integer']]),
+    });
+    const res = await PUBLISH(req(`/api/v1/dashboards/${DASHBOARD}/publish`, 'POST'), ctx());
+    expect(res.status).toBe(409);
+    expect((await res.json()).error.code).toBe('publish_blocked');
+    expect(fake.calls.some((c) => c.table === 'noesis_dashboards' && c.op === 'update')).toBe(false);
+  });
+
+  it('blocks publish when the column type cannot be verified (fail closed)', async () => {
+    configureEmbedEngine({
+      getConnector: async () => ({ dialect: 'postgres', execute: async () => ({ columns: [], rows: [], truncated: false }) }),
+      columnTypes: async () => Promise.reject(new Error('unreachable')),
+    });
+    const res = await PUBLISH(req(`/api/v1/dashboards/${DASHBOARD}/publish`, 'POST'), ctx());
+    expect(res.status).toBe(409);
   });
 });

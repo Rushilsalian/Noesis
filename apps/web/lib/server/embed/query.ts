@@ -21,7 +21,7 @@ export async function previewQuery(
   const db = getDb();
   const access = await requireRole(db, userId, req.workspaceId, 'editor');
   if (!access.ok) return access.result;
-  const limited = enforceRateLimit(QUERY_PREVIEW_LIMIT, userId, req.workspaceId);
+  const limited = await enforceRateLimit(QUERY_PREVIEW_LIMIT, userId, req.workspaceId);
   if (limited) return limited;
   if (req.filterValues && Object.keys(req.filterValues).length > 0) {
     return fail('validation_failed', [
@@ -59,7 +59,7 @@ export async function chartQuery(
   if (!c) return fail('not_found');
   const access = await requireRole(db, userId, c.workspace_id, 'viewer');
   if (!access.ok) return access.result;
-  const limited = enforceRateLimit(QUERY_CHART_LIMIT, userId, c.workspace_id);
+  const limited = await enforceRateLimit(QUERY_CHART_LIMIT, userId, c.workspace_id);
   if (limited) return limited;
 
   const spec = QuerySpec.safeParse(c.query_spec);

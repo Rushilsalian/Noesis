@@ -18,6 +18,8 @@ import { POST as TEST } from '../../app/api/v1/datasources/[id]/test/route';
 import { GET as SCHEMA } from '../../app/api/v1/datasources/[id]/schema/route';
 import { datasourcesApi } from './resources';
 import { installBridge } from './test-bridge';
+import { createMemoryStore } from '../../lib/server/rate-limit/memory-store';
+import { setLimitStore } from '../../lib/server/rate-limit';
 
 const WS = '44444444-4444-4444-8444-444444444444';
 const DS = '55555555-5555-4555-8555-555555555555';
@@ -156,3 +158,5 @@ describe('console <-> datasources routes', () => {
     expect(await datasourcesApi.list(WS)).toMatchObject({ ok: false, error: { code: 'forbidden' } });
   });
 });
+
+beforeEach(() => setLimitStore(createMemoryStore()));

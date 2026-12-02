@@ -22,6 +22,8 @@ vi.mock('@noesis/db/server', () => ({
 import { configureEmbedEngine } from '../../../../lib/server/embed/engine';
 import { GET, POST } from './route';
 import { DELETE, PATCH } from './[id]/route';
+import { createMemoryStore } from '../../../../lib/server/rate-limit/memory-store';
+import { setLimitStore } from '../../../../lib/server/rate-limit';
 
 let role: string | null;
 let datasourceType: string;
@@ -228,5 +230,49 @@ describe('DELETE /api/v1/datasets/:id', () => {
   it('204 when unused; bad id is 400', async () => {
     expect((await DELETE(json(`/api/v1/datasets/${DATASET}`, 'DELETE'), ctx())).status).toBe(204);
     expect((await DELETE(json('/api/v1/datasets/nope', 'DELETE'), ctx('nope'))).status).toBe(400);
+  });
+});
+
+beforeEach(() => setLimitStore(createMemoryStore()));
+
+describe('tenant column type check on save (MySQL "12abc" = 12 coercion)', () => {
+  const withTypes = (types: Map<string, string> | null) =>
+    configureEmbedEngine({
+      getConnector: () => Promise.reject(new Error('no connector in route tests')),
+      verifySource: () => Promise.resolve({ ok: true }),
+      columnTypes: async () => types,
+    });
+
+  it('rejects an embeddable dataset whose declared type does not match the real column', async () => {
+    withTypes(new Map([['tenant_id', 'integer']]));
+    const res = await POST(json('/api/v1/datasets', 'POST', validCreate));
+    expect(res.status).toBe(400);
+    expect(JSON.stringify(await res.json())).toContain('tenantColumnType');
+    expect(writes()).toHaveLength(0);
+  });
+
+  it('accepts a matching type', async () => {
+    withTypes(new Map([['tenant_id', 'character varying']]));
+    expect((await POST(json('/api/v1/datasets', 'POST', validCreate))).status).toBe(201);
+  });
+
+  it('rejects when the column type cannot be determined', async () => {
+    withTypes(new Map());
+    expect((await POST(json('/api/v1/datasets', 'POST', validCreate))).status).toBe(400);
+    withTypes(null);
+    expect((await POST(json('/api/v1/datasets', 'POST', validCreate))).status).toBe(400);
+  });
+
+  it('is not applied to non-embeddable datasets', async () => {
+    withTypes(new Map([['tenant_id', 'integer']]));
+    const res = await POST(json('/api/v1/datasets', 'POST', { ...validCreate, embeddable: false }));
+    expect(res.status).toBe(201);
+  });
+
+  it('is applied on PATCH too', async () => {
+    withTypes(new Map([['tenant_id', 'integer']]));
+    const res = await PATCH(json(`/api/v1/datasets/${DATASET}`, 'PATCH', { version: 2, embeddable: true }), ctx());
+    expect(res.status).toBe(400);
+    expect(writes()).toHaveLength(0);
   });
 });

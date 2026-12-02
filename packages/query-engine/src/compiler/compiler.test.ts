@@ -126,7 +126,7 @@ describe('injection and validation', () => {
 
   it('escapes LIKE wildcards in the bound value', () => {
     const c = compileQuery({ spec: shapes.filter_contains!, dataset, dialect: 'postgres', scope: tenant });
-    expect(c.parameters[1]).toBe("%50\\%\\_off\\\\\\[x]' or 1=1--%");
+    expect(c.parameters[2]).toBe("%50\\%\\_off\\\\\\[x]' or 1=1--%");
   });
 
   it.each(['a;drop', '"x"', 'a.b', 'Ã©', 'x'.repeat(200)])('unknown field %j is rejected', (field) => {
@@ -165,5 +165,43 @@ describe('injection and validation', () => {
     expect(pg.parameters).toContain(11);
     const ms = compileQuery({ spec: shapes.dim_measure_sort!, dataset, dialect: 'mssql', scope: tenant });
     expect(ms.sql.toLowerCase()).toMatch(/select top\s*\(?11\)?/);
+  });
+});
+
+describe('tenant dual predicate (exact bytes)', () => {
+  const expected: Record<Dialect, RegExp> = {
+    postgres: /"tenant_id" = \$1 and "tenant_id"::text collate "C" = \$2/,
+    mysql: /`tenant_id` = \? and cast\(`tenant_id` as binary\) = cast\(\? as binary\)/,
+    mssql:
+      /"tenant_id" = @1 and cast\(cast\("tenant_id" as nvarchar\(4000\)\) as varbinary\(8000\)\) = cast\(@2 as varbinary\(8000\)\)/,
+  };
+  it.each(DIALECTS)('%s: string tenants get both predicates, both bound', (dialect) => {
+    const c = compileQuery({ spec: shapes.every_agg!, dataset, dialect, scope: tenant });
+    expect(c.sql).toMatch(expected[dialect]);
+    expect(c.parameters.slice(0, 2)).toEqual(['acme', 'acme']);
+    expect(c.sql).not.toContain('acme');
+  });
+  it.each(DIALECTS)('%s: tricky tenant strings stay bound parameters', (dialect) => {
+    for (const v of ["' or 1=1 --", 'ACME ', 'ácme', '%']) {
+      const c = compileQuery({
+        spec: shapes.every_agg!,
+        dataset,
+        dialect,
+        scope: { kind: 'tenant', value: v },
+      });
+      expect(c.parameters.slice(0, 2)).toEqual([v, v]);
+      expect(c.sql).not.toContain(v);
+    }
+  });
+  it.each(DIALECTS)('%s: integer and uuid tenants keep a single equality', (dialect) => {
+    const i = compileQuery({
+      spec: shapes.every_agg!,
+      dataset: { ...dataset, tenantColumnType: 'integer' },
+      dialect,
+      scope: { kind: 'tenant', value: 7 },
+    });
+    expect(i.parameters[0]).toBe(7);
+    expect(i.sql.toLowerCase()).not.toContain('binary');
+    expect(i.sql).not.toContain('collate');
   });
 });

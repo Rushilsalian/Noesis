@@ -7,6 +7,8 @@ import type { Connector } from '@noesis/query-engine';
 import { USER, makeFakeService, type Call, type Reply } from '../../../../lib/server/lineage/test-fakes';
 import type { DatasourceDeps } from '../../../../lib/server/datasources/service';
 import { resetRateLimits } from '../../../../lib/server/lineage/rate-limit';
+import { createMemoryStore } from '../../../../lib/server/rate-limit/memory-store';
+import { setLimitStore } from '../../../../lib/server/rate-limit';
 
 const h = vi.hoisted(() => ({ deps: null as unknown, getUser: vi.fn() }));
 vi.mock('@noesis/db/service', () => ({ createServiceSupabase: () => ({}) }));
@@ -453,3 +455,5 @@ describe('logging', () => {
     expect(vi.mocked(console.error).mock.calls.flat().join('\n')).not.toContain(PASSWORD);
   });
 });
+
+beforeEach(() => setLimitStore(createMemoryStore()));

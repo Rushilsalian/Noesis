@@ -20,7 +20,7 @@ import {
   QueryEngineError,
   validateQuery,
 } from '../validate';
-import { builderFor, grainExpr, likeExpr } from './dialects';
+import { builderFor, grainExpr, likeExpr, tenantPredicate } from './dialects';
 
 export interface CompileInput {
   spec: QuerySpec;
@@ -154,7 +154,7 @@ export function compileQuery(input: CompileInput): CompiledSelect {
       throw new QueryEngineError('dataset_not_embeddable');
     }
     const value = coerceTenantValue(dataset.tenantColumnType, scope.value);
-    sel = sel.where(sql<boolean>`${ident(dataset.tenantColumn)} = ${value}`);
+    sel = sel.where(tenantPredicate(dialect, dataset.tenantColumnType, ident(dataset.tenantColumn), value));
   }
 
   spec.filters.forEach((f, i) => {

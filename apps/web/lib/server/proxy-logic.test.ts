@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isProtectedPath, needsNoindex } from './proxy-logic';
+import { isProtectedPath, needsNoindex, skipsSessionRefresh } from './proxy-logic';
 
 describe('isProtectedPath', () => {
   it.each([
@@ -23,5 +23,19 @@ describe('needsNoindex', () => {
     ['/app', false],
   ])('%s -> %s', (p, expected) => {
     expect(needsNoindex(p)).toBe(expected);
+  });
+});
+
+describe('skipsSessionRefresh', () => {
+  it.each([
+    ['/api/v1/embed-tokens', true],
+    ['/api/v1/embed/query', true],
+    ['/api/v1/embed/dashboards/abc', true],
+    ['/api/v1/embed-origins', false],
+    ['/api/v1/embedded', false],
+    ['/api/v1/dashboards', false],
+    ['/app', false],
+  ])('%s -> %s', (p, expected) => {
+    expect(skipsSessionRefresh(p)).toBe(expected);
   });
 });
