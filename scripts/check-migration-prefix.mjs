@@ -20,6 +20,18 @@ const KINDS =
 const KIND_SET = new Set(KINDS.split('|'));
 const NO_LIST_KINDS = new Set(['function', 'procedure', 'aggregate', 'operator']);
 
+// Narrow exception (spec docs/specs/embed-core.md section 5, user decision Q1):
+// exactly one cluster-level role may be created, and only with these exact
+// statements (whitespace and case normalised). Anything else, including a
+// password, extra attributes or any other role name, is still rejected.
+const ALLOWED_ROLE_STATEMENTS = new Set([
+  'create role noesis_demo_reader login noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls',
+  'alter role noesis_demo_reader set default_transaction_read_only = on',
+  "alter role noesis_demo_reader set statement_timeout = '10s'",
+]);
+const ALLOWED_GRANT_STATEMENTS = new Set(['grant usage on schema public to noesis_demo_reader']);
+const normStmt = (s) => s.replace(/\s+/g, ' ').trim().toLowerCase();
+
 const IDENT = '(?:"(?:[^"]|"")+"|[a-z_][a-z0-9_$]*)';
 const NAME_STICKY = new RegExp(`${IDENT}(?:\\s*\\.\\s*${IDENT}){0,2}`, 'iy');
 const DYN_STICKY = new RegExp(`(?:${IDENT}\\s*\\.\\s*)?%[IsL]`, 'iy');
@@ -280,7 +292,10 @@ export function checkSql(file, text) {
     [/\b(?:drop|reassign)\s+owned\b/gi, 'drop/reassign owned is not allowed'],
   ];
   for (const [re, msg] of forbidden) {
-    for (const m of code.matchAll(re)) add(m.index, 'forbidden', msg);
+    for (const m of code.matchAll(re)) {
+      if (msg === 'role management is not allowed' && ALLOWED_ROLE_STATEMENTS.has(normStmt(raw.slice(m.index, stmtEnd(m.index))))) continue;
+      add(m.index, 'forbidden', msg);
+    }
   }
 
   // Rules 3 and 5: create.
@@ -524,6 +539,7 @@ export function checkSql(file, text) {
     if (/\balter\s+default\s+privileges\b/i.test(code.slice(stmtStart(m.index), m.index))) continue; // already forbidden
     if (/^\s*option\b/i.test(code.slice(m.index + m[0].length))) continue;
     const end = stmtEnd(m.index);
+    if (ALLOWED_GRANT_STATEMENTS.has(normStmt(raw.slice(m.index, end)))) continue;
     const onRe = /\bon\s+(?:(all\s+\w+\s+in\s+schema)|(schema|database|tablespace|language|foreign\s+(?:data\s+wrapper|server)|large\s+object|parameter)\b|(?:(?:table|sequence|function|procedure|routine|type|domain)\s+)?)/gi;
     onRe.lastIndex = m.index;
     const om = onRe.exec(code);
