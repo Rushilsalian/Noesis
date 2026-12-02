@@ -1,0 +1,376 @@
+'use client';
+
+import 'react-grid-layout/css/styles.css';
+import Link from 'next/link';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import ReactGridLayout, { useContainerWidth, verticalCompactor, type Layout } from 'react-grid-layout';
+import type {
+  ChartSpec,
+  CreateChartRequest,
+  Dashboard,
+  DashboardFilter,
+  Dataset,
+  PreviewTenant,
+} from '@noesis/shared';
+import { describeError, type ApiResult, type ClientError } from './api';
+import { ChartCard } from './chart-card';
+import { ChartEditor } from './chart-editor';
+import { FilterBar, FilterEditor, type RawFilterValues } from './dashboard-filters';
+import {
+  GRID_COLS,
+  GRID_MARGIN,
+  ROW_HEIGHT,
+  applyLayout,
+  chartHeightPx,
+  chartsToLayout,
+  cleanFilterValues,
+  dashboardDatasets,
+  layoutChanges,
+  publishChecklist,
+} from './dashboard-logic';
+import { Badge, PageHeader, secondaryButton } from './console-ui';
+import { dashboardsApi, datasetsApi } from './resources';
+import { TenantPicker } from './tenant-picker';
+import { LoadingState, ResourceView, useResource } from './use-resource';
+import { buttonClass, inputClass } from '../ui';
+
+interface BuilderData {
+  dashboard: Dashboard;
+  datasets: Dataset[];
+}
+
+async function loadBuilder(dashboardId: string, workspaceId: string): Promise<ApiResult<BuilderData>> {
+  const [d, ds] = await Promise.all([dashboardsApi.get(dashboardId), datasetsApi.list(workspaceId)]);
+  if (!d.ok) return d;
+  if (!ds.ok) return ds;
+  return { ok: true, status: 200, data: { dashboard: d.data, datasets: ds.data } };
+}
+
+/** Narrow screens get a stacked, read-only-layout list instead of the 12-column grid. */
+const STACK_BELOW_PX = 640;
+
+export function DashboardBuilder({
+  slug,
+  workspaceId,
+  dashboardId,
+  editable,
+}: {
+  slug: string;
+  workspaceId: string;
+  dashboardId: string;
+  /** False renders the read-only viewer (no edit controls, no drag). */
+  editable: boolean;
+}): ReactNode {
+  const { state, reload, setData } = useResource(() => loadBuilder(dashboardId, workspaceId));
+  return (
+    <section data-testid={editable ? 'dashboard-builder' : 'dashboard-view'}>
+      <ResourceView state={state} reload={reload} loadingLabel="Loading dashboard">
+        {(data) => (
+          <BuilderBody
+            slug={slug}
+            workspaceId={workspaceId}
+            editable={editable}
+            data={data}
+            reload={reload}
+            setData={setData}
+          />
+        )}
+      </ResourceView>
+    </section>
+  );
+}
+
+function BuilderBody({
+  slug,
+  workspaceId,
+  editable,
+  data,
+  reload,
+  setData,
+}: {
+  slug: string;
+  workspaceId: string;
+  editable: boolean;
+  data: BuilderData;
+  reload: () => void;
+  setData: (d: BuilderData) => void;
+}): ReactNode {
+  const { dashboard, datasets } = data;
+  const [tenant, setTenant] = useState<PreviewTenant | null>(null);
+  const [rawFilters, setRawFilters] = useState<RawFilterValues>({});
+  const [nonce, setNonce] = useState(0);
+  const [editing, setEditing] = useState<ChartSpec | 'new' | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ClientError | null>(null);
+  const [name, setName] = useState(dashboard.name);
+  const { width, containerRef, mounted } = useContainerWidth();
+
+  const usedDatasets = useMemo(() => dashboardDatasets(dashboard, datasets), [dashboard, datasets]);
+  const tenantDatasetIds = useMemo(() => usedDatasets.map((d) => d.id), [usedDatasets]);
+  const filterValues = useMemo(
+    () => cleanFilterValues(dashboard.filters, rawFilters),
+    [dashboard.filters, rawFilters],
+  );
+  const onTenant = useCallback((t: PreviewTenant | null) => setTenant(t), []);
+  const layout = useMemo(() => chartsToLayout(dashboard.charts), [dashboard.charts]);
+  const checklist = useMemo(() => publishChecklist(dashboard, datasets), [dashboard, datasets]);
+  const published = dashboard.status === 'published';
+  const stacked = mounted && width < STACK_BELOW_PX;
+
+  /** Runs a write, then reloads to pick up the new `version` and server-side normalisation. */
+  async function mutate(fn: () => Promise<ApiResult<unknown>>): Promise<ClientError | null> {
+    setBusy(true);
+    setError(null);
+    const r = await fn();
+    setBusy(false);
+    if (!r.ok) {
+      setError(r.error);
+      if (r.error.code === 'version_conflict') reload();
+      return r.error;
+    }
+    reload();
+    return null;
+  }
+
+  async function saveChart(body: CreateChartRequest, chartId: string | null): Promise<ClientError | null> {
+    const err = await mutate(() =>
+      chartId ? dashboardsApi.updateChart(dashboard.id, chartId, body) : dashboardsApi.addChart(dashboard.id, body),
+    );
+    if (!err) setEditing(null);
+    return err;
+  }
+
+  async function removeChart(c: ChartSpec) {
+    if (!window.confirm(`Remove chart "${c.title}"?`)) return;
+    await mutate(() => dashboardsApi.removeChart(dashboard.id, c.id));
+  }
+
+  async function saveFilters(filters: DashboardFilter[]) {
+    const err = await mutate(() => dashboardsApi.update(dashboard.id, { filters, version: dashboard.version }));
+    if (!err) setShowFilters(false);
+  }
+
+  async function rename() {
+    const next = name.trim();
+    if (next === '' || next === dashboard.name) {
+      setName(dashboard.name);
+      return;
+    }
+    const err = await mutate(() => dashboardsApi.update(dashboard.id, { name: next, version: dashboard.version }));
+    if (err) setName(dashboard.name);
+  }
+
+  function onLayoutStop(next: Layout) {
+    if (!editable) return;
+    const req = layoutChanges(dashboard.charts, next);
+    if (!req) return;
+    // Optimistic: show the new positions now, persist, and reload only on failure.
+    setData({ ...data, dashboard: { ...dashboard, charts: applyLayout(dashboard.charts, next) } });
+    void dashboardsApi.layout(dashboard.id, req).then((r) => {
+      if (!r.ok) {
+        setError(r.error);
+        reload();
+      }
+    });
+  }
+
+  const conflict = error?.code === 'version_conflict';
+
+  return (
+    <>
+      <PageHeader
+        title={dashboard.name}
+        description={editable ? 'Drag charts by their title to rearrange; drag a corner to resize.' : 'Read-only view'}
+        actions={
+          <>
+            <Badge tone={published ? 'ok' : 'neutral'} testId="dashboard-status">
+              {published ? 'published' : 'draft'}
+            </Badge>
+            {editable ? (
+              <>
+                <button
+                  type="button"
+                  data-testid="add-chart"
+                  onClick={() => setEditing('new')}
+                  disabled={datasets.length === 0}
+                  className={secondaryButton}
+                >
+                  Add chart
+                </button>
+                <button
+                  type="button"
+                  data-testid="edit-filters"
+                  onClick={() => setShowFilters((s) => !s)}
+                  aria-expanded={showFilters}
+                  className={secondaryButton}
+                >
+                  Filters
+                </button>
+                {published ? (
+                  <button
+                    type="button"
+                    data-testid="unpublish"
+                    disabled={busy}
+                    onClick={() => void mutate(() => dashboardsApi.unpublish(dashboard.id))}
+                    className={secondaryButton}
+                  >
+                    Unpublish
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    data-testid="publish"
+                    disabled={busy || checklist.length > 0}
+                    onClick={() => void mutate(() => dashboardsApi.publish(dashboard.id))}
+                    className={buttonClass}
+                  >
+                    {busy ? 'Working…' : 'Publish'}
+                  </button>
+                )}
+              </>
+            ) : null}
+          </>
+        }
+      />
+      {editable ? (
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <label htmlFor="dashboard-name" className="text-sm font-medium">
+            Rename
+          </label>
+          <input
+            id="dashboard-name"
+            data-testid="dashboard-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onBlur={() => void rename()}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') e.currentTarget.blur();
+            }}
+            className={`${inputClass} !w-auto min-w-64 text-lg font-semibold`}
+          />
+          <Link href={`/app/${slug}/dashboards/${dashboard.id}/view`} className="text-sm text-muted underline">
+            Open read-only view
+          </Link>
+        </div>
+      ) : null}
+
+      {editable && !published && checklist.length > 0 ? (
+        <ul className="mb-4 list-disc pl-5 text-sm text-muted" data-testid="publish-checklist">
+          {checklist.map((r) => (
+            <li key={r}>{r}</li>
+          ))}
+        </ul>
+      ) : null}
+
+      {error ? (
+        <div role="alert" data-testid="builder-error" data-error-code={error.code} className="mb-4 rounded-md border border-danger p-3 text-sm text-danger">
+          <p>{describeError(error)}</p>
+          {error.code === 'publish_blocked' ? <p className="mt-1">Fix the items above, then publish again.</p> : null}
+          {conflict ? <p className="mt-1">The latest version has been loaded. Your change was not saved; try again.</p> : null}
+        </div>
+      ) : null}
+
+      <div className="mb-4 flex flex-col gap-3 rounded-md border border-border bg-surface p-3">
+        <TenantPicker datasetIds={tenantDatasetIds} value={tenant} onChange={onTenant} />
+        <FilterBar filters={dashboard.filters} values={rawFilters} onChange={setRawFilters} />
+        <div>
+          <button
+            type="button"
+            data-testid="refresh-dashboard"
+            onClick={() => setNonce((n) => n + 1)}
+            disabled={tenant === null}
+            className={secondaryButton}
+          >
+            Refresh data
+          </button>
+        </div>
+      </div>
+
+      {editable && showFilters ? (
+        <div className="mb-4">
+          <FilterEditor
+            filters={dashboard.filters}
+            datasets={usedDatasets}
+            saving={busy}
+            onSave={(f) => void saveFilters(f)}
+            onClose={() => setShowFilters(false)}
+          />
+        </div>
+      ) : null}
+
+      <div ref={containerRef} data-testid="dashboard-grid">
+        {!mounted ? (
+          <LoadingState label="Preparing layout" />
+        ) : dashboard.charts.length === 0 ? (
+          <div data-testid="state-empty" className="flex flex-col items-center gap-2 rounded-md border border-dashed border-border px-4 py-12 text-center">
+            <p className="font-medium">This dashboard has no charts</p>
+            <p className="text-sm text-muted">
+              {editable
+                ? datasets.length === 0
+                  ? 'Create a dataset first, then add charts here.'
+                  : 'Use Add chart to build your first chart.'
+                : 'An editor has not added any charts yet.'}
+            </p>
+          </div>
+        ) : stacked ? (
+          <ul className="flex flex-col gap-3">
+            {dashboard.charts.map((c) => (
+              <li key={c.id}>
+                <ChartCard
+                  chart={c}
+                  tenant={tenant}
+                  filterValues={filterValues}
+                  nonce={nonce}
+                  heightPx={260}
+                  editable={editable}
+                  onEdit={() => setEditing(c)}
+                  onRemove={() => void removeChart(c)}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ReactGridLayout
+            width={width}
+            layout={layout}
+            gridConfig={{ cols: GRID_COLS, rowHeight: ROW_HEIGHT, margin: [GRID_MARGIN, GRID_MARGIN] }}
+            dragConfig={{ enabled: editable, handle: '.chart-drag-handle', cancel: 'button' }}
+            resizeConfig={{ enabled: editable }}
+            compactor={verticalCompactor}
+            onDragStop={(l) => onLayoutStop(l)}
+            onResizeStop={(l) => onLayoutStop(l)}
+          >
+            {dashboard.charts.map((c) => (
+              <div key={c.id}>
+                <ChartCard
+                  chart={c}
+                  tenant={tenant}
+                  filterValues={filterValues}
+                  nonce={nonce}
+                  heightPx={chartHeightPx(c.position.h)}
+                  editable={editable}
+                  onEdit={() => setEditing(c)}
+                  onRemove={() => void removeChart(c)}
+                />
+              </div>
+            ))}
+          </ReactGridLayout>
+        )}
+      </div>
+
+      {editable && editing !== null ? (
+        <ChartEditor
+          workspaceId={workspaceId}
+          dashboardId={dashboard.id}
+          datasets={datasets}
+          chart={editing === 'new' ? null : editing}
+          existing={dashboard.charts}
+          previewTenant={tenant}
+          onSave={saveChart}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
+    </>
+  );
+}

@@ -78,6 +78,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@noesis/charts':
+        specifier: workspace:*
+        version: link:../../packages/charts
       '@noesis/db':
         specifier: workspace:*
         version: link:../../packages/db

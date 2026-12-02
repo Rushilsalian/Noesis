@@ -11,6 +11,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@noesis/charts": "workspace:*",
     "@noesis/db": "workspace:*",
     "@noesis/lineage-viewer": "workspace:*",
     "@noesis/shared": "workspace:*",
