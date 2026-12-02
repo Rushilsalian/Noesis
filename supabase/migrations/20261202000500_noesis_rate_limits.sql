@@ -10,7 +10,7 @@ create table public.noesis_rate_limits (
   constraint noesis_rate_limits_hits_check check (hits >= 1)
 );
 alter table public.noesis_rate_limits enable row level security;
-create index noesis_rate_limits_window_idx on public.noesis_rate_limits (window_start);
+create index if not exists noesis_rate_limits_window_idx on public.noesis_rate_limits (window_start);
 
 revoke all on public.noesis_rate_limits from anon, authenticated;
 
@@ -47,13 +47,13 @@ begin
   end if;
 
   v_start := pg_catalog.to_timestamp(
-    pg_catalog.floor(pg_catalog.extract(epoch from v_now) / p_window_seconds) * p_window_seconds
+    pg_catalog.floor(extract(epoch from v_now) / p_window_seconds) * p_window_seconds
   );
   v_end := v_start + pg_catalog.make_interval(secs => p_window_seconds);
 
   with input as (
     select u.key, u.lim
-    from pg_catalog.unnest(p_keys, p_limits) as u(key, lim)
+    from rows from (pg_catalog.unnest(p_keys), pg_catalog.unnest(p_limits)) as u(key, lim)
   ),
   bumped as (
     insert into public.noesis_rate_limits as r (bucket_key, window_start, hits)
@@ -67,37 +67,52 @@ begin
 
   return query select
     coalesce(v_allowed, false),
-    greatest(1, pg_catalog.ceil(pg_catalog.extract(epoch from (v_end - v_now)))::integer);
+    greatest(1, pg_catalog.ceil(extract(epoch from (v_end - v_now)))::integer);
 end;
 $$;
 
--- Deletes windows older than 1 hour. Called by the embed-housekeeping cron.
-create or replace function public.noesis_purge_rate_limits(p_limit integer default 20000)
+-- Deletes windows older than 1 hour, in batches of p_limit rows (clamped 1..100000), running
+-- at most p_max_batches batches (clamped 1..50) per call, and stops early when a batch comes
+-- back short. Each batch uses FOR UPDATE SKIP LOCKED. Returns the total rows deleted.
+-- Intended call pattern for the route workstream: the embed-housekeeping cron calls this with
+-- the defaults (up to 200000 rows per call) and, if the returned count equals
+-- p_limit * p_max_batches, calls it again (a small bounded number of times) in the same run.
+create or replace function public.noesis_purge_rate_limits(
+  p_limit       integer default 20000,
+  p_max_batches integer default 10
+)
 returns integer
 language plpgsql
 security invoker
 set search_path = ''
 as $$
 declare
+  v_batch   integer := least(greatest(coalesce(p_limit, 20000), 1), 100000);
+  v_batches integer := least(greatest(coalesce(p_max_batches, 10), 1), 50);
   v_deleted integer;
+  v_total   integer := 0;
 begin
-  with doomed as (
-    select r.ctid as row_id
-    from public.noesis_rate_limits r
-    where r.window_start < pg_catalog.now() - interval '1 hour'
-    order by r.window_start
-    limit least(greatest(coalesce(p_limit, 20000), 1), 100000)
-    for update skip locked
-  )
-  delete from public.noesis_rate_limits q
-  using doomed d
-  where q.ctid = d.row_id;
-  get diagnostics v_deleted = row_count;
-  return v_deleted;
+  for i in 1 .. v_batches loop
+    with doomed as (
+      select r.ctid as row_id
+      from public.noesis_rate_limits r
+      where r.window_start < pg_catalog.now() - interval '1 hour'
+      order by r.window_start
+      limit v_batch
+      for update skip locked
+    )
+    delete from public.noesis_rate_limits q
+    using doomed d
+    where q.ctid = d.row_id;
+    get diagnostics v_deleted = row_count;
+    v_total := v_total + v_deleted;
+    exit when v_deleted < v_batch;
+  end loop;
+  return v_total;
 end;
 $$;
 
 revoke execute on function public.noesis_rate_limit_hit(text[], integer[], integer) from public, anon, authenticated;
-revoke execute on function public.noesis_purge_rate_limits(integer) from public, anon, authenticated;
+revoke execute on function public.noesis_purge_rate_limits(integer, integer) from public, anon, authenticated;
 grant execute on function public.noesis_rate_limit_hit(text[], integer[], integer) to service_role;
-grant execute on function public.noesis_purge_rate_limits(integer) to service_role;
+grant execute on function public.noesis_purge_rate_limits(integer, integer) to service_role;

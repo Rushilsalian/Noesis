@@ -8,9 +8,15 @@ alter table public.noesis_api_keys
   add column if not exists scopes     text[] not null default '{embed:mint}',
   add column if not exists revoked_by uuid references auth.users (id) on delete set null;
 
+-- Constraints are dropped first so the migration can be re-run safely.
 alter table public.noesis_api_keys
+  drop constraint if exists noesis_api_keys_scopes_check,
+  drop constraint if exists noesis_api_keys_key_prefix_check,
+  drop constraint if exists noesis_api_keys_key_hash_check,
+  drop constraint if exists noesis_api_keys_key_hash_key,
+  drop constraint if exists noesis_api_keys_id_workspace_key,
   add constraint noesis_api_keys_scopes_check
-    check (scopes <@ array['embed:mint']::text[]),
+    check (pg_catalog.cardinality(scopes) >= 1 and scopes <@ array['embed:mint']::text[]),
   add constraint noesis_api_keys_key_prefix_check
     check (key_prefix ~ '^nk_[A-Za-z0-9]{8}$'),
   add constraint noesis_api_keys_key_hash_check
@@ -55,8 +61,9 @@ $$;
 
 revoke execute on function public.noesis_api_keys_active_cap() from public, anon, authenticated;
 
+drop trigger if exists noesis_api_keys_active_cap on public.noesis_api_keys;
 create trigger noesis_api_keys_active_cap
-  before insert or update of revoked_at, workspace_id on public.noesis_api_keys
+  before insert or update of revoked_at on public.noesis_api_keys
   for each row execute function public.noesis_api_keys_active_cap();
 
 -- 2. noesis_embed_origins ----------------------------------------------------
@@ -98,9 +105,37 @@ $$;
 
 revoke execute on function public.noesis_embed_origins_cap() from public, anon, authenticated;
 
+drop trigger if exists noesis_embed_origins_cap on public.noesis_embed_origins;
 create trigger noesis_embed_origins_cap
   before insert on public.noesis_embed_origins
   for each row execute function public.noesis_embed_origins_cap();
+
+-- workspace_id is immutable on both tables, so the caps cannot be bypassed by moving rows.
+create or replace function public.noesis_embed_workspace_immutable()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if new.workspace_id is distinct from old.workspace_id then
+    raise exception 'noesis: workspace_id is immutable' using errcode = 'check_violation';
+  end if;
+  return new;
+end;
+$$;
+
+revoke execute on function public.noesis_embed_workspace_immutable() from public, anon, authenticated;
+
+drop trigger if exists noesis_api_keys_workspace_immutable on public.noesis_api_keys;
+create trigger noesis_api_keys_workspace_immutable
+  before update of workspace_id on public.noesis_api_keys
+  for each row execute function public.noesis_embed_workspace_immutable();
+
+drop trigger if exists noesis_embed_origins_workspace_immutable on public.noesis_embed_origins;
+create trigger noesis_embed_origins_workspace_immutable
+  before update of workspace_id on public.noesis_embed_origins
+  for each row execute function public.noesis_embed_workspace_immutable();
 
 -- 3. Authorize function (called by embed routes after JWT verification) ---------
 -- Always returns exactly one row. Precedence: key_revoked, not_found, origin_not_allowed, ok.
