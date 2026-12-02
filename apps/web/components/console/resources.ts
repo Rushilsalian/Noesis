@@ -8,6 +8,7 @@ import {
   TestDatasourceResponse,
 } from '@noesis/shared';
 import { call, type ApiResult } from './api';
+import { extractVersion } from './dashboard-logic';
 
 /**
  * Typed wrappers over the v1 routes (spec section 6). List/item bodies may be `{ key: ... }`
@@ -63,6 +64,9 @@ export const datasetsApi = {
     call(`/api/v1/datasets/${id}/tenants`, { schema: Tenants, key: 'values' }),
 };
 
+/** Lenient: yields the new dashboard version when the server returns one, else undefined. */
+const NewVersion = z.unknown().transform((body) => extractVersion(body));
+
 export const dashboardsApi = {
   list: (ws: string): Promise<ApiResult<DashboardListItem[]>> =>
     call(`/api/v1/dashboards${q(ws)}`, { schema: z.array(DashboardListItem), key: 'dashboards' }),
@@ -73,14 +77,14 @@ export const dashboardsApi = {
   update: (id: string, body: unknown): Promise<ApiResult<undefined>> =>
     call(`/api/v1/dashboards/${id}`, { method: 'PATCH', body }),
   remove: (id: string): Promise<ApiResult<undefined>> => call(`/api/v1/dashboards/${id}`, { method: 'DELETE' }),
-  addChart: (id: string, body: unknown): Promise<ApiResult<undefined>> =>
-    call(`/api/v1/dashboards/${id}/charts`, { method: 'POST', body }),
-  updateChart: (id: string, chartId: string, body: unknown): Promise<ApiResult<undefined>> =>
-    call(`/api/v1/dashboards/${id}/charts/${chartId}`, { method: 'PATCH', body }),
-  removeChart: (id: string, chartId: string): Promise<ApiResult<undefined>> =>
-    call(`/api/v1/dashboards/${id}/charts/${chartId}`, { method: 'DELETE' }),
-  layout: (id: string, body: unknown): Promise<ApiResult<undefined>> =>
-    call(`/api/v1/dashboards/${id}/layout`, { method: 'PUT', body }),
+  addChart: (id: string, body: unknown): Promise<ApiResult<number | undefined>> =>
+    call(`/api/v1/dashboards/${id}/charts`, { method: 'POST', body, schema: NewVersion }),
+  updateChart: (id: string, chartId: string, body: unknown): Promise<ApiResult<number | undefined>> =>
+    call(`/api/v1/dashboards/${id}/charts/${chartId}`, { method: 'PATCH', body, schema: NewVersion }),
+  removeChart: (id: string, chartId: string): Promise<ApiResult<number | undefined>> =>
+    call(`/api/v1/dashboards/${id}/charts/${chartId}`, { method: 'DELETE', schema: NewVersion }),
+  layout: (id: string, body: unknown): Promise<ApiResult<number | undefined>> =>
+    call(`/api/v1/dashboards/${id}/layout`, { method: 'PUT', body, schema: NewVersion }),
   publish: (id: string): Promise<ApiResult<undefined>> =>
     call(`/api/v1/dashboards/${id}/publish`, { method: 'POST', body: {} }),
   unpublish: (id: string): Promise<ApiResult<undefined>> =>

@@ -52,6 +52,10 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
   const [problems, setProblems] = useState<string[]>([]);
   const titleRef = useRef<HTMLInputElement>(null);
   const returnFocus = useRef<Element | null>(null);
+  const onCloseRef = useRef(p.onClose);
+  useEffect(() => {
+    onCloseRef.current = p.onClose;
+  });
 
   const dataset = datasets.find((d) => d.id === draft.datasetId) ?? null;
   const position = chart?.position ?? nextPosition(draft.type, p.existing);
@@ -61,14 +65,13 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
     returnFocus.current = document.activeElement;
     titleRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') p.onClose();
+      if (e.key === 'Escape') onCloseRef.current();
     };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
       if (returnFocus.current instanceof HTMLElement) returnFocus.current.focus();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const set = (patch: Partial<ChartDraft>) => setDraft((d) => ({ ...d, ...patch }));
