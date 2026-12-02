@@ -37,15 +37,16 @@ If a task seems to need breaking a rule, stop and ask.
 | Lineage CLI | Python 3.12, uv, sqlglot, pyodbc, typer |
 | Monorepo | pnpm workspaces + Turborepo |
 | Tests | Vitest, Playwright, pytest |
-| Deploy | Vercel (projects: `noesis-web`, `noesis-atlas`) |
+| Deploy | Vercel (projects: `noesis-web`, `noesis-atlas`, `noesis-site`) |
 
 ---
 
 ## Repository layout
 
 ```
-apps/web              console (Embed), marketing, /lineage viewer
+apps/web              console (Embed), /lineage viewer
 apps/atlas            Noesis Atlas
+apps/main-site        marketing site (static)
 packages/charts       ECharts React components
 packages/embed-sdk    @noesis/embed (React + web component)
 packages/query-engine dataset → SQL, connectors, tenant filter, cache
@@ -67,6 +68,7 @@ pnpm install
 pnpm dev                      # all apps (turbo)
 pnpm -F web dev               # console at localhost:3000
 pnpm -F atlas dev             # atlas at localhost:3001
+pnpm -F main-site dev         # marketing at localhost:3002
 pnpm lint && pnpm typecheck && pnpm test
 pnpm test:e2e                 # Playwright
 
