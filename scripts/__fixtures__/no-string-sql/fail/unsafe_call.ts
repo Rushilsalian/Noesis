@@ -1,0 +1,3 @@
+// Fixture for scripts/check-no-string-sql.test.mjs (not compiled).
+declare const client: any; declare const v: string;
+export const a = client.unsafe(v);

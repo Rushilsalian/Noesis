@@ -1,0 +1,252 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { describeError } from './api';
+import { Field, PageHeader, selectClass, secondaryButton } from './console-ui';
+import {
+  EMPTY_DATASOURCE_FORM,
+  buildCreateDatasourceRequest,
+  buildDemoDatasourceRequest,
+  portForTypeChange,
+  TYPE_LABELS,
+  type DatasourceFormErrors,
+  type DatasourceFormValues,
+  type RealDatasourceType,
+} from './datasource-logic';
+import { datasourcesApi } from './resources';
+import { buttonClass, inputClass } from '../ui';
+
+export function DatasourceForm({ slug, workspaceId }: { slug: string; workspaceId: string }): ReactNode {
+  const router = useRouter();
+  const [v, setV] = useState<DatasourceFormValues>(EMPTY_DATASOURCE_FORM);
+  const [errors, setErrors] = useState<DatasourceFormErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const set = <K extends keyof DatasourceFormValues>(k: K, val: DatasourceFormValues[K]) =>
+    setV((p) => ({ ...p, [k]: val }));
+
+  async function afterCreate(id: string) {
+    router.push(`/app/${slug}/datasources/${id}`);
+    router.refresh();
+  }
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setFormError(null);
+    const built = buildCreateDatasourceRequest(workspaceId, v);
+    if (!built.ok) {
+      setErrors(built.errors);
+      return;
+    }
+    setErrors({});
+    setSubmitting(true);
+    const r = await datasourcesApi.create(built.value);
+    setSubmitting(false);
+    if (!r.ok) {
+      setFormError(describeError(r.error));
+      return;
+    }
+    // Never keep the password around after it has been sent.
+    set('password', '');
+    await afterCreate(r.data.id);
+  }
+
+  async function addDemo() {
+    setSubmitting(true);
+    setFormError(null);
+    const r = await datasourcesApi.create(buildDemoDatasourceRequest(workspaceId));
+    setSubmitting(false);
+    if (!r.ok) setFormError(describeError(r.error));
+    else await afterCreate(r.data.id);
+  }
+
+  const isMssql = v.type === 'mssql';
+
+  return (
+    <section className="mx-auto w-full max-w-xl" data-testid="datasource-form-page">
+      <PageHeader
+        title="New datasource"
+        description="Use a database user with read-only permissions. Noesis checks this and refuses writable users."
+      />
+      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-md border border-border bg-surface p-4">
+        <div className="min-w-0 flex-1">
+          <p className="font-medium">Just exploring?</p>
+          <p className="text-sm text-muted">Use the built-in demo orders and customers data.</p>
+        </div>
+        <button
+          type="button"
+          data-testid="form-add-demo"
+          onClick={() => void addDemo()}
+          disabled={submitting}
+          className={secondaryButton}
+        >
+          Add demo data
+        </button>
+      </div>
+      <form onSubmit={(e) => void onSubmit(e)} className="flex flex-col gap-4" noValidate data-testid="datasource-form">
+        {formError ? (
+          <p role="alert" data-testid="form-error" className="text-sm text-danger">
+            {formError}
+          </p>
+        ) : null}
+        <Field label="Name" error={errors.name}>
+          {(p) => (
+            <input
+              id={p.id}
+              name="name"
+              value={v.name}
+              onChange={(e) => set('name', e.target.value)}
+              aria-invalid={p.invalid}
+              aria-describedby={p.describedBy}
+              className={inputClass}
+            />
+          )}
+        </Field>
+        <Field label="Type">
+          {(p) => (
+            <select
+              id={p.id}
+              name="type"
+              value={v.type}
+              onChange={(e) => {
+                const to = e.target.value as RealDatasourceType;
+                setV((prev) => ({ ...prev, type: to, port: portForTypeChange(prev.port, prev.type, to) }));
+              }}
+              className={selectClass}
+            >
+              {(['postgres', 'mysql', 'mssql'] as const).map((t) => (
+                <option key={t} value={t}>
+                  {TYPE_LABELS[t]}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_8rem]">
+          <Field label="Host" error={errors.host} hint="Hostname or IP address, without a scheme.">
+            {(p) => (
+              <input
+                id={p.id}
+                name="host"
+                autoComplete="off"
+                value={v.host}
+                onChange={(e) => set('host', e.target.value)}
+                aria-invalid={p.invalid}
+                aria-describedby={p.describedBy}
+                className={inputClass}
+              />
+            )}
+          </Field>
+          <Field label="Port" error={errors.port}>
+            {(p) => (
+              <input
+                id={p.id}
+                name="port"
+                inputMode="numeric"
+                value={v.port}
+                onChange={(e) => set('port', e.target.value)}
+                aria-invalid={p.invalid}
+                aria-describedby={p.describedBy}
+                className={inputClass}
+              />
+            )}
+          </Field>
+        </div>
+        <Field label="Database" error={errors.database}>
+          {(p) => (
+            <input
+              id={p.id}
+              name="database"
+              autoComplete="off"
+              value={v.database}
+              onChange={(e) => set('database', e.target.value)}
+              aria-invalid={p.invalid}
+              aria-describedby={p.describedBy}
+              className={inputClass}
+            />
+          )}
+        </Field>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="User" error={errors.user}>
+            {(p) => (
+              <input
+                id={p.id}
+                name="user"
+                autoComplete="off"
+                value={v.user}
+                onChange={(e) => set('user', e.target.value)}
+                aria-invalid={p.invalid}
+                aria-describedby={p.describedBy}
+                className={inputClass}
+              />
+            )}
+          </Field>
+          <Field label="Password" error={errors.password} hint="Stored encrypted. It is never shown again.">
+            {(p) => (
+              <input
+                id={p.id}
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                value={v.password}
+                onChange={(e) => set('password', e.target.value)}
+                aria-invalid={p.invalid}
+                aria-describedby={p.describedBy}
+                className={inputClass}
+              />
+            )}
+          </Field>
+        </div>
+        {isMssql ? (
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={v.trustServerCertificate}
+              onChange={(e) => set('trustServerCertificate', e.target.checked)}
+            />
+            Trust the server certificate (local development only)
+          </label>
+        ) : (
+          <>
+            <Field label="TLS mode">
+              {(p) => (
+                <select
+                  id={p.id}
+                  value={v.sslMode}
+                  onChange={(e) => set('sslMode', e.target.value as DatasourceFormValues['sslMode'])}
+                  className={selectClass}
+                >
+                  <option value="require">Require TLS (certificates are verified in production)</option>
+                  <option value="verify-full">Verify certificate and host name</option>
+                </select>
+              )}
+            </Field>
+            <Field label="CA certificate (PEM; paste your private CA here)" error={errors.caPem}>
+              {(p) => (
+                <textarea
+                  id={p.id}
+                  rows={3}
+                  value={v.caPem}
+                  onChange={(e) => set('caPem', e.target.value)}
+                  aria-describedby={p.describedBy}
+                  className={`${inputClass} font-mono text-xs`}
+                />
+              )}
+            </Field>
+          </>
+        )}
+        <div className="flex items-center gap-3">
+          <button type="submit" disabled={submitting} data-testid="create-datasource" className={buttonClass}>
+            {submitting ? 'Creating…' : 'Create datasource'}
+          </button>
+          <Link href={`/app/${slug}/datasources`} className="text-sm text-muted underline">
+            Cancel
+          </Link>
+        </div>
+      </form>
+    </section>
+  );
+}

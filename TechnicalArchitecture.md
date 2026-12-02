@@ -87,7 +87,7 @@ apps/web /lineage  → open lineage.json locally in the browser (no upload)
 ```
 
 ### 4.2 Graph format (`packages/shared/lineage.ts`, versioned)
-- `nodes[]`: `id`, `type` (`table|view|procedure|function`), `schema`, `name`, `columns?`, `rowCount?`, `parseStatus` (`ok|partial|failed`)
+- `nodes[]`: `id`, `type` (`table|view|procedure|function`), `schema`, `name`, `columns?`, `rowCount?`, `parseStatus` (`ok|partial|failed`), plus the v1 fields added in Phase 1 (see `packages/shared/src/lineage.ts` and `packages/shared/schema/lineage-graph.v1.schema.json`, the source of truth)
 - `edges[]`: `from`, `to`, `kind` (`reads|writes|calls|fk`), `columns?`
 - `rules[]` per procedure: extracted `WHERE` filters, joins, aggregations
 - `meta`: tool version, scanned_at, server version hash (no server name unless the user opts in)
@@ -123,9 +123,9 @@ POST /api/v1/embed/query              (verify JWT → compile → tenant filter 
 1. Load dataset (measures, dimensions, default filters, `tenant_column`).
 2. Validate the chart's `query_spec` (Zod) against the dataset: only known fields, allowed aggregations, `limit ≤ 5,000`.
 3. Compile with **Kysely** for the datasource dialect (`postgres | mysql | mssql`). Values are always bound parameters.
-4. **Inject the tenant filter** `tenant_column = :tenant_value` from the verified token. A dataset without `tenant_column` cannot be embedded.
-5. Cache lookup: `cache_key = sha256(dataset_id, dataset.version, compiled_sql, params)` in `noesis_query_cache`.
-6. Execute through the connector with a statement timeout (default 10 s) and row cap.
+4. **Inject the tenant filter** `tenant_column = :tenant_value` from the verified token. A dataset without `tenant_column` cannot be embedded. The console may preview one picked tenant or, explicitly, all tenants (`console_all`); the embed path can never request all tenants.
+5. Cache lookup: `cache_key = sha256(datasource_id, datasource.config_version, dataset_id, dataset.version, dialect, compiled_sql, params)` in `noesis_query_cache` (workspace-scoped).
+6. Execute through the connector with a statement timeout (default 10 s) and a row cap enforced while streaming (5,000 + 1 to detect truncation). Postgres/demo run in `BEGIN READ ONLY`.
 7. Log to `noesis_query_log` (tenant value hashed, never stored raw), count usage in `noesis_usage_events`.
 
 ### 5.3 Connectors
@@ -134,13 +134,16 @@ POST /api/v1/embed/query              (verify JWT → compile → tenant filter 
 | PostgreSQL | `pg` | `statement_timeout` per query, SSL required |
 | MySQL | `mysql2` | `MAX_EXECUTION_TIME` hint, SSL |
 | SQL Server | `mssql` (tedious) | request timeout, `encrypt: true` |
+| Demo (built-in) | `pg` | `NOESIS_DEMO_DATABASE_URL`, role `noesis_demo_reader`, CA-pinned TLS; datasets pinned to `public.noesis_demo_customers` / `public.noesis_demo_orders` (contract, route, engine and DB trigger) |
 
 - All connectors run in the **Node.js runtime** (not Edge).
 - Connections are created per invocation with small pools and closed or reused within the warm instance; caching keeps load on customer databases low.
 - Credentials: AES-256-GCM encrypted with `NOESIS_ENCRYPTION_KEY` (Vercel env), stored in `noesis_datasources.secret_ciphertext`, key version tracked for rotation. Decrypted only inside the query function.
-- Setup requires a **read-only database user**; the connection test verifies it cannot write (attempts a harmless write inside a rolled-back transaction and expects failure).
+- Setup requires a **read-only database user**; the connection test verifies it per dialect (catalog/privilege allow-lists, plus a rolled-back write attempt where supported) and rejects writable users.
+- An SSRF guard resolves and pins the target IP and blocks private, loopback, link-local and metadata ranges (every hop, including MSSQL redirects). `NOESIS_ALLOW_PRIVATE_DATASOURCES=1` relaxes it for local `pnpm dev` only.
 
 ### 5.4 Custom SQL datasets
+**Deferred to Phase 3.x** (user decision, Phase 2 spec Q3). Phase 2 datasets are table/view + allow-listed fields only. Planned design:
 - Allowed only for workspace editors, wrapped as a subquery: `SELECT … FROM (<custom sql>) AS noesis_src`.
 - Rejected unless it parses as a single `SELECT` (node-sql-parser, evaluate dialect coverage) and passes a deny-list (`;`, DDL/DML keywords, `EXEC`, `INTO`).
 - The read-only database user remains the real guarantee.
@@ -204,12 +207,14 @@ Migration: `supabase/migrations/20261201000000_noesis_core.sql` (tested on Postg
 | `noesis_workspaces` | Tenants of Noesis | members read, admins update |
 | `noesis_workspace_members` | User ↔ workspace with role | members read |
 | `noesis_api_keys` | Hashed server keys for embed tokens | server only |
-| `noesis_datasources` | Customer DB configs + encrypted secrets | server only |
-| `noesis_datasets` | Semantic layer: measures, dimensions, tenant column | members read, editors write |
-| `noesis_dashboards` | Layout, filters, publish state | members read, editors write |
-| `noesis_charts` | Chart query spec + viz options | via dashboard membership |
+| `noesis_datasources` | Customer DB configs + encrypted secrets; type `postgres|mysql|mssql|demo` (immutable), `config_version` | server only |
+| `noesis_datasets` | Semantic layer: measures, dimensions, tenant column, `embeddable`, cache TTL | members read; writes via route handlers only |
+| `noesis_dashboards` | Layout, filters, publish state, frozen `published_spec` | members read; writes via route handlers only |
+| `noesis_charts` | Chart query spec + viz options (`workspace_id`, composite FKs) | members read; writes via route handlers only |
 | `noesis_query_cache` | Cached results with expiry | server only |
 | `noesis_query_log` | Every query (tenant hashed) | server only |
+| `noesis_query_log_daily` | Daily rollup of the query log | server only |
+| `noesis_demo_customers`, `noesis_demo_orders` | Multi-tenant demo data | server only; read by `noesis_demo_reader` |
 | `noesis_usage_events` | Billing and limits | server only |
 | `noesis_audit_log` | Admin actions | server only |
 | `noesis_lineage_reports` | Shared lineage graphs | owner all, public read if public |
@@ -235,10 +240,22 @@ Migration: `supabase/migrations/20261201000000_noesis_core.sql` (tested on Postg
 | POST | `/api/v1/embed-tokens` | API key | Mint embed JWT |
 | GET | `/api/v1/embed/dashboards/:id` | Embed JWT | Dashboard layout + chart specs |
 | POST | `/api/v1/embed/query` | Embed JWT | Run one chart query |
+| GET/POST | `/api/v1/datasources` | Session (editor) | List / create datasources (incl. built-in demo) |
+| GET/PATCH/DELETE | `/api/v1/datasources/:id` | Session (editor) | Read / update config or password (type immutable) / delete |
 | POST | `/api/v1/datasources/:id/test` | Session (editor) | Test connection + read-only check |
 | GET | `/api/v1/datasources/:id/schema` | Session (editor) | Browse tables/columns |
+| GET/POST | `/api/v1/datasets` | Session (member / editor) | List / create datasets |
+| GET/PATCH/DELETE | `/api/v1/datasets/:id` | Session (member / editor) | Read / update (optimistic `version`) / delete |
+| GET | `/api/v1/datasets/:id/tenants` | Session (editor) | Distinct tenant values for the preview picker |
+| GET/POST | `/api/v1/dashboards` | Session (member / editor) | List / create dashboards |
+| GET/PATCH/DELETE | `/api/v1/dashboards/:id` | Session (member / editor) | Read / update / delete |
+| POST, PATCH/DELETE | `/api/v1/dashboards/:id/charts`, `…/charts/:chartId` | Session (editor) | Chart CRUD |
+| PUT | `/api/v1/dashboards/:id/layout` | Session (editor) | Save grid layout |
+| POST | `/api/v1/dashboards/:id/publish`, `…/unpublish` | Session (editor) | Freeze / clear `published_spec` |
 | POST | `/api/v1/query/preview` | Session (editor) | Run a query from the builder |
-| POST | `/api/v1/lineage/reports` | Session | Create shared lineage report |
+| POST | `/api/v1/query/chart` | Session (member) | Run a saved chart's query |
+| POST | `/api/v1/lineage/reports` (+ `/:id`, `/:id/complete`, `/by-slug/:slug`) | Session / CLI token | Shared lineage reports |
+| POST/GET/DELETE | `/api/v1/cli/device*`, `/api/v1/cli/tokens*` | Session / device code | Lineage CLI device login and tokens |
 | GET | `/api/v1/atlas/micromarkets` | Session + Atlas plan | GeoJSON |
 | GET | `/api/v1/atlas/tiles/:z/:x/:y` | Session + Atlas plan | Vector tiles |
 | GET | `/api/v1/atlas/trends` | Session + Atlas plan | Time series |

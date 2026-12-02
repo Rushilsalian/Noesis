@@ -1,0 +1,1 @@
+create role noesis_demo_reader2 login noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls;

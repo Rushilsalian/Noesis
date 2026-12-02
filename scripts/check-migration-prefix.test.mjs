@@ -54,6 +54,45 @@ const expected = {
   [`${P}comment_on.sql`]: 'comment-name',
   [`${P}default_privileges.sql`]: 'forbidden',
   [`${P}role.sql`]: 'forbidden',
+  [`${P}dynamic_sql_fmt_s.sql`]: 'dynamic-sql',
+  [`${P}dynamic_sql_fmt_pos_s.sql`]: 'dynamic-sql',
+  [`${P}dynamic_sql_fmt_width_s.sql`]: 'dynamic-sql',
+  [`${P}dynamic_sql_fmt_mixed.sql`]: 'dynamic-sql',
+  [`${P}dynamic_sql_grant_prefix.sql`]: 'dynamic-sql',
+  [`${P}dynamic_sql_revoke_prefix.sql`]: 'dynamic-sql',
+  [`${P}set_config_quoted.sql`]: 'forbidden',
+  [`${P}set_config_qualified.sql`]: 'forbidden',
+  [`${P}dynamic_sql_concat.sql`]: 'dynamic-sql',
+  [`${P}dynamic_sql_convert_from.sql`]: 'dynamic-sql',
+  [`${P}dynamic_sql_variable.sql`]: 'dynamic-sql',
+  [`${P}dynamic_sql_format_var.sql`]: 'dynamic-sql',
+  [`${P}set_config_role.sql`]: 'forbidden',
+  [`${P}set_quoted_role.sql`]: 'forbidden',
+  [`${P}grant_role_quoted_on.sql`]: 'grant-role',
+  [`${P}set_role_after_then.sql`]: 'forbidden',
+  [`${P}role_demo_no_connlimit.sql`]: 'forbidden',
+  [`${P}role_demo_connlimit_10.sql`]: 'forbidden',
+  [`${P}grant_role_service.sql`]: 'grant-role',
+  [`${P}grant_role_postgres.sql`]: 'grant-role',
+  [`${P}grant_role_pg_read_all.sql`]: 'grant-role',
+  [`${P}grant_role_to_anon.sql`]: 'grant-role',
+  [`${P}revoke_role_membership.sql`]: 'grant-role',
+  [`${P}grant_role_in_execute.sql`]: 'grant-role',
+  [`${P}set_role.sql`]: 'forbidden',
+  [`${P}set_local_role.sql`]: 'forbidden',
+  [`${P}set_session_authorization.sql`]: 'forbidden',
+  [`${P}role_demo_password.sql`]: 'forbidden',
+  [`${P}role_demo_superuser.sql`]: 'forbidden',
+  [`${P}role_demo_inherit.sql`]: 'forbidden',
+  [`${P}role_demo_lookalike.sql`]: 'forbidden',
+  [`${P}role_demo_alter_password.sql`]: 'forbidden',
+  [`${P}role_demo_alter_off.sql`]: 'forbidden',
+  [`${P}role_alter_other.sql`]: 'forbidden',
+  [`${P}role_demo_drop.sql`]: 'forbidden',
+  [`${P}role_demo_trailing.sql`]: 'forbidden',
+  [`${P}grant_usage_other_role.sql`]: 'grant-target',
+  [`${P}grant_usage_other_schema.sql`]: 'grant-target',
+  [`${P}grant_usage_extra.sql`]: 'grant-target',
   [`${P}alter_database.sql`]: 'forbidden',
   [`${P}drop_schema.sql`]: 'forbidden',
   [`${P}ext_other.sql`]: 'extension',
@@ -155,4 +194,13 @@ test('CLI: exit codes and output format', () => {
 test('CLI: default path checks supabase/migrations', () => {
   const r = spawnSync(process.execPath, [script], { encoding: 'utf8', cwd: root });
   assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test('allowed demo role statements pass; a trailing disallowed role in the same file still fails', () => {
+  const ok = 'create role noesis_demo_reader login noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls connection limit 3;';
+  assert.deepEqual(inlineRules(ok), []);
+  assert.deepEqual(inlineRules(ok + ' create role evil login;'), ['forbidden']);
+  assert.deepEqual(inlineRules("alter role noesis_demo_reader set statement_timeout = '10s';"), []);
+  assert.deepEqual(inlineRules("alter role noesis_demo_reader set statement_timeout = '10 min';"), ['forbidden']);
+  assert.deepEqual(inlineRules('grant usage on schema public to noesis_demo_reader;'), []);
 });
