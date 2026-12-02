@@ -10,3 +10,5 @@ export * from './dataset';
 export * from './query';
 export * from './chart';
 export * from './dashboard';
+export * from './embed-auth';
+export * from './embed-public';

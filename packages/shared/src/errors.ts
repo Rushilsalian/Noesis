@@ -28,6 +28,11 @@ export const ApiErrorCode = z.enum([
   'datasource_auth_failed',
   'query_failed',
   'query_timeout',
+  'invalid_api_key',
+  'invalid_token',
+  'origin_not_allowed',
+  'dashboard_not_published',
+  'invalid_tenant_value',
   'internal',
 ]);
 export type ApiErrorCode = z.infer<typeof ApiErrorCode>;
@@ -55,7 +60,12 @@ type EmbedErrorCode =
   | 'datasource_unreachable'
   | 'datasource_auth_failed'
   | 'query_failed'
-  | 'query_timeout';
+  | 'query_timeout'
+  | 'invalid_api_key'
+  | 'invalid_token'
+  | 'origin_not_allowed'
+  | 'dashboard_not_published'
+  | 'invalid_tenant_value';
 
 /** HTTP status and fixed message per Embed error code. Raw driver messages are never used. */
 export const EMBED_ERRORS: Record<EmbedErrorCode, { status: number; message: string }> = {
@@ -72,6 +82,11 @@ export const EMBED_ERRORS: Record<EmbedErrorCode, { status: number; message: str
   datasource_auth_failed: { status: 502, message: 'The datasource rejected the credentials' },
   query_failed: { status: 502, message: 'The query could not be completed' },
   query_timeout: { status: 504, message: 'The query took too long' },
+  invalid_api_key: { status: 401, message: 'The API key is not valid' },
+  invalid_token: { status: 401, message: 'The embed token is not valid' },
+  origin_not_allowed: { status: 403, message: 'This origin is not allowed to embed' },
+  dashboard_not_published: { status: 409, message: 'The dashboard is not published' },
+  invalid_tenant_value: { status: 422, message: 'The tenant value is not valid for this dashboard' },
 };
 
 /** Builds an error body. Messages must never contain SQL, emails, tokens or stack traces. */

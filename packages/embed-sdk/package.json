@@ -1,5 +1,5 @@
 {
-  "name": "@noesis/embed-sdk",
+  "name": "@noesis/embed",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,5 +9,8 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "tsup": "9.0.0"
   }
 }
