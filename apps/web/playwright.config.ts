@@ -48,6 +48,13 @@ export default defineConfig({
   retries: 0,
   timeout: 60_000,
   reporter: [['list']],
-  use: { baseURL, trace: 'retain-on-failure' },
+  use: {
+    baseURL,
+    trace: 'retain-on-failure',
+    // Vercel Deployment Protection on preview URLs (never set for localhost; the token is never logged).
+    ...(!isLocal && process.env.VERCEL_OIDC_TOKEN
+      ? { extraHTTPHeaders: { 'x-vercel-trusted-oidc-idp-token': process.env.VERCEL_OIDC_TOKEN } }
+      : {}),
+  },
   ...(isLocal ? { webServer: webServers } : {}),
 });
