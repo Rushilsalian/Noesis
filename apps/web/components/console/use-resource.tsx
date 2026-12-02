@@ -82,12 +82,13 @@ export function useResource<T>(
   const skip = n === 0 && initial !== undefined;
   const q = useKeyedQuery<T>(skip ? null : `load:${n}`, () => load());
   const reload = useCallback(() => setN((x) => x + 1), []);
+  const setQuery = q.set;
   const setData = useCallback(
     (data: T) => {
       setSeed(data);
-      q.set(data);
+      setQuery(data);
     },
-    [q],
+    [setQuery],
   );
   const data = q.phase === 'error' ? null : (q.data ?? seed);
   let state: ResourceState<T>;

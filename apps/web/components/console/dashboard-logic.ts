@@ -470,3 +470,37 @@ export function numberFormatFromChoice(
     ? { style, currency: 'INR', notation, compact, decimals: 2 }
     : { style, notation, compact, decimals: style === 'percent' ? 1 : 2 };
 }
+
+// ---------------------------------------------------------------- versions and cache mode
+
+/** Reads the new dashboard `version` from a write response, tolerating servers that omit it. */
+export function extractVersion(body: unknown): number | undefined {
+  if (body && typeof body === 'object' && !Array.isArray(body)) {
+    const v = (body as Record<string, unknown>).version;
+    if (typeof v === 'number' && Number.isInteger(v) && v >= 0) return v;
+  }
+  return undefined;
+}
+
+/** Returns the same object when the version is absent or unchanged. */
+export function withVersion<D extends { dashboard: { version: number } }>(data: D, version: number | undefined): D {
+  if (version === undefined || version === data.dashboard.version) return data;
+  return { ...data, dashboard: { ...data.dashboard, version } };
+}
+
+export interface CacheTrigger {
+  nonce: number;
+  retry: number;
+}
+
+/**
+ * Cache bypass applies only to the fetch caused by a new Refresh or Retry. `consumed` is the
+ * trigger the previous fetch already honoured; later fetches (filter or tenant changes) use the cache.
+ */
+export function cacheModeFor(
+  trigger: CacheTrigger,
+  consumed: CacheTrigger,
+): { mode: 'bypass' | 'default'; consumed: CacheTrigger } {
+  const fresh = trigger.nonce !== consumed.nonce || trigger.retry !== consumed.retry;
+  return { mode: fresh ? 'bypass' : 'default', consumed: { nonce: trigger.nonce, retry: trigger.retry } };
+}

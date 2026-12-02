@@ -2,7 +2,7 @@
 
 import 'react-grid-layout/css/styles.css';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { preloadChartCanvas } from '@noesis/charts';
 import ReactGridLayout, { useContainerWidth, verticalCompactor, type Layout } from 'react-grid-layout';
 import type {
@@ -12,6 +12,7 @@ import type {
   DashboardFilter,
   Dataset,
   PreviewTenant,
+  UpdateLayoutRequest,
 } from '@noesis/shared';
 import { describeError, type ApiResult, type ClientError } from './api';
 import { ChartCard } from './chart-card';
@@ -29,6 +30,7 @@ import {
   layoutChanges,
   needsCanvas,
   publishChecklist,
+  withVersion,
 } from './dashboard-logic';
 import { Badge, PageHeader, secondaryButton } from './console-ui';
 import { dashboardsApi, datasetsApi } from './resources';
@@ -45,6 +47,10 @@ export interface BuilderData {
 async function loadBuilder(dashboardId: string, workspaceId: string): Promise<ApiResult<BuilderData>> {
   const [d, ds] = await Promise.all([dashboardsApi.get(dashboardId), datasetsApi.list(workspaceId)]);
   if (!d.ok) return d;
+  // Same check as the server path (builder-data.ts): a dashboard of another workspace is not found.
+  if (d.data.workspaceId !== workspaceId) {
+    return { ok: false, error: { status: 404, code: 'not_found', message: 'That dashboard does not exist in this workspace.' } };
+  }
   if (!ds.ok) return ds;
   return { ok: true, status: 200, data: { dashboard: d.data, datasets: ds.data } };
 }
@@ -71,6 +77,9 @@ function writeStorage(key: string, value: string): void {
 
 /** Narrow screens get a stacked, read-only-layout list instead of the 12-column grid. */
 const STACK_BELOW_PX = 640;
+
+/** Layout writes are debounced so a burst of drags becomes one request. */
+const LAYOUT_DEBOUNCE_MS = 400;
 
 export function DashboardBuilder({
   slug,
@@ -141,6 +150,61 @@ function BuilderBody({
   const [name, setName] = useState(dashboard.name);
   const { width, containerRef, mounted } = useContainerWidth();
 
+  // Always the latest data, including optimistic edits not yet re-rendered; async callbacks read it
+  // instead of their stale closure.
+  const dataRef = useRef(data);
+  useEffect(() => {
+    dataRef.current = data;
+  });
+  const commit = useCallback(
+    (next: BuilderData) => {
+      dataRef.current = next;
+      setData(next);
+    },
+    [setData],
+  );
+  const pendingLayout = useRef<UpdateLayoutRequest | null>(null);
+  const layoutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const drainRef = useRef<Promise<void> | null>(null);
+
+  /** Sends the latest queued layout, one request at a time, merging each returned version. */
+  const drain = useCallback(async (): Promise<void> => {
+    for (;;) {
+      const req = pendingLayout.current;
+      if (!req) return;
+      pendingLayout.current = null;
+      const r = await dashboardsApi.layout(dataRef.current.dashboard.id, req);
+      if (!r.ok) {
+        pendingLayout.current = null;
+        setError(r.error);
+        reload();
+        return;
+      }
+      if (r.data === undefined) {
+        if (pendingLayout.current === null) reload();
+      } else {
+        commit(withVersion(dataRef.current, r.data));
+      }
+    }
+  }, [commit, reload]);
+
+  /** Sends any debounced layout now and resolves once nothing is queued or in flight. */
+  const flushLayout = useCallback(async (): Promise<void> => {
+    if (layoutTimer.current !== null) {
+      clearTimeout(layoutTimer.current);
+      layoutTimer.current = null;
+    }
+    if (drainRef.current === null && pendingLayout.current !== null) {
+      drainRef.current = drain().finally(() => {
+        drainRef.current = null;
+      });
+    }
+    while (drainRef.current !== null) await drainRef.current;
+  }, [drain]);
+
+  // Persist a pending layout if the user navigates away mid-debounce.
+  useEffect(() => () => void flushLayout(), [flushLayout]);
+
   const usedDatasets = useMemo(() => dashboardDatasets(dashboard, datasets), [dashboard, datasets]);
   const tenantDatasetIds = useMemo(() => usedDatasets.map((d) => d.id), [usedDatasets]);
   const filterValues = useMemo(
@@ -165,10 +229,14 @@ function BuilderBody({
   const published = dashboard.status === 'published';
   const stacked = mounted && width < STACK_BELOW_PX;
 
-  /** Runs a write, then reloads to pick up the new `version` and server-side normalisation. */
+  /**
+   * Runs a write after any queued layout has landed (so the version it sends is current), merges
+   * the returned `version` when present, then reloads for server-side normalisation.
+   */
   async function mutate(fn: () => Promise<ApiResult<unknown>>): Promise<ClientError | null> {
     setBusy(true);
     setError(null);
+    await flushLayout();
     const r = await fn();
     setBusy(false);
     if (!r.ok) {
@@ -176,6 +244,7 @@ function BuilderBody({
       if (r.error.code === 'version_conflict') reload();
       return r.error;
     }
+    if (typeof r.data === 'number') commit(withVersion(dataRef.current, r.data));
     reload();
     return null;
   }
@@ -194,7 +263,7 @@ function BuilderBody({
   }
 
   async function saveFilters(filters: DashboardFilter[]) {
-    const err = await mutate(() => dashboardsApi.update(dashboard.id, { filters, version: dashboard.version }));
+    const err = await mutate(() => dashboardsApi.update(dashboard.id, { filters, version: dataRef.current.dashboard.version }));
     if (!err) setShowFilters(false);
   }
 
@@ -204,22 +273,20 @@ function BuilderBody({
       setName(dashboard.name);
       return;
     }
-    const err = await mutate(() => dashboardsApi.update(dashboard.id, { name: next, version: dashboard.version }));
+    const err = await mutate(() => dashboardsApi.update(dashboard.id, { name: next, version: dataRef.current.dashboard.version }));
     if (err) setName(dashboard.name);
   }
 
   function onLayoutStop(next: Layout) {
     if (!editable) return;
-    const req = layoutChanges(dashboard.charts, next);
+    const current = dataRef.current;
+    const req = layoutChanges(current.dashboard.charts, next);
     if (!req) return;
-    // Optimistic: show the new positions now, persist, and reload only on failure.
-    setData({ ...data, dashboard: { ...dashboard, charts: applyLayout(dashboard.charts, next) } });
-    void dashboardsApi.layout(dashboard.id, req).then((r) => {
-      if (!r.ok) {
-        setError(r.error);
-        reload();
-      }
-    });
+    // Optimistic: show the new positions now; persist the latest layout after a short quiet period.
+    commit({ ...current, dashboard: { ...current.dashboard, charts: applyLayout(current.dashboard.charts, next) } });
+    pendingLayout.current = req;
+    if (layoutTimer.current !== null) clearTimeout(layoutTimer.current);
+    layoutTimer.current = setTimeout(() => void flushLayout(), LAYOUT_DEBOUNCE_MS);
   }
 
   const conflict = error?.code === 'version_conflict';

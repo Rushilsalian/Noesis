@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { NoesisChart } from '@noesis/charts';
 import type { ChartSpec, DashboardFilterValues, PreviewTenant, QueryResult } from '@noesis/shared';
 import { describeError } from './api';
+import { cacheModeFor } from './dashboard-logic';
 import { dangerButton, secondaryButton, useChartTheme } from './console-ui';
 import { queryApi } from './resources';
 import { tenantKey } from './tenant-picker';
@@ -32,21 +33,25 @@ export function ChartCard({
 }): ReactNode {
   const theme = useChartTheme();
   const [retry, setRetry] = useState(0);
+  // The Refresh/Retry bypass applies to the fetch it triggers only; later fetches use the cache.
+  const consumed = useRef({ nonce, retry: 0 });
   const key =
     tenant === null
       ? null
       : JSON.stringify([chart.id, chart.type, chart.query, filterValues, tenantKey(tenant), nonce, retry]);
-  const q = useKeyedQuery<QueryResult>(key, (signal) =>
-    queryApi.chart(
+  const q = useKeyedQuery<QueryResult>(key, (signal) => {
+    const cache = cacheModeFor({ nonce, retry }, consumed.current);
+    consumed.current = cache.consumed;
+    return queryApi.chart(
       {
         chartId: chart.id,
         ...(Object.keys(filterValues).length > 0 ? { filterValues } : {}),
         previewTenant: tenant,
-        cache: nonce > 0 || retry > 0 ? 'bypass' : 'default',
+        cache: cache.mode,
       },
       signal,
-    ),
-  );
+    );
+  });
   const result = q.data;
   const loading = q.phase === 'loading';
   const error = q.error ? describeError(q.error) : null;
