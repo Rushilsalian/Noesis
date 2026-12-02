@@ -14,9 +14,11 @@ const MESSAGES = {
   check_timeout: 'The read-only check took too long.',
   sysadmin: 'The login is a member of the sysadmin server role.',
   privileged_role: 'The database user is in a privileged database role.',
-  write_permission: 'The database user holds write or administrative permissions.',
+  write_permission: 'The database user holds permissions beyond read-only access.',
   writable_object: 'The database user can modify at least one table or view.',
-  grant_write: 'The account holds write or administrative privileges.',
+  grant_write: 'The account holds privileges beyond read-only access.',
+  server_permission: 'The login holds server-level permissions beyond connecting.',
+  role_membership: 'The database user is a member of other roles.',
   roles_unverifiable: 'The account uses roles, which cannot be verified. Use a plain user.',
 } as const;
 
@@ -34,6 +36,8 @@ export interface PgVerdictInput {
   role: { rolsuper?: unknown; rolcreaterole?: unknown; rolbypassrls?: unknown } | null;
   writableRelation: unknown;
   schemaCreate: unknown;
+  /** Direct membership of any non-`pg_*` role. */
+  roleMembership?: unknown;
   probe: DdlProbeOutcome;
 }
 
@@ -47,6 +51,7 @@ export function postgresFindings(i: PgVerdictInput): ReadOnlyFinding[] {
   }
   if (truthy(i.writableRelation)) out.push(finding('writable_relation'));
   if (truthy(i.schemaCreate)) out.push(finding('schema_create'));
+  if (truthy(i.roleMembership)) out.push(finding('role_membership'));
   out.push(...probeFinding(i.probe, ['42501']));
   return out;
 }
@@ -59,22 +64,32 @@ function probeFinding(p: DdlProbeOutcome, deniedCodes: string[]): ReadOnlyFindin
 
 // ---- mssql -----------------------------------------------------------------------------
 
-export const MSSQL_FORBIDDEN_PERMISSIONS = [
-  'INSERT',
-  'UPDATE',
-  'DELETE',
-  'ALTER',
-  'CONTROL',
-  'CREATE TABLE',
-  'ALTER ANY SCHEMA',
-] as const;
+/** Allow-lists: anything not listed is a finding. */
+export const MSSQL_ALLOWED_DATABASE_PERMISSIONS: ReadonlySet<string> = new Set([
+  'CONNECT',
+  'SELECT',
+  'VIEW DEFINITION',
+  'SHOWPLAN',
+  'VIEW DATABASE STATE',
+  'VIEW DATABASE PERFORMANCE STATE',
+  // Read-only metadata permissions implied by VIEW DEFINITION / VIEW DATABASE STATE on SQL Server 2022+.
+  'VIEW SECURITY DEFINITION',
+  'VIEW PERFORMANCE DEFINITION',
+  'VIEW DATABASE SECURITY STATE',
+  'VIEW ANY COLUMN MASTER KEY DEFINITION',
+  'VIEW ANY COLUMN ENCRYPTION KEY DEFINITION',
+]);
+export const MSSQL_ALLOWED_SERVER_PERMISSIONS: ReadonlySet<string> = new Set(['CONNECT SQL', 'VIEW ANY DATABASE']);
 
 export interface MssqlVerdictInput {
   sysadmin: unknown;
   dbOwner: unknown;
   dbDatawriter: unknown;
   dbDdladmin: unknown;
+  /** fn_my_permissions(NULL, 'DATABASE') */
   permissions: string[];
+  /** fn_my_permissions(NULL, 'SERVER') */
+  serverPermissions?: string[];
   writableObject: unknown;
   probe: DdlProbeOutcome;
 }
@@ -83,8 +98,11 @@ export function mssqlFindings(i: MssqlVerdictInput): ReadOnlyFinding[] {
   const out: ReadOnlyFinding[] = [];
   if (truthy(i.sysadmin)) out.push(finding('sysadmin'));
   if (truthy(i.dbOwner) || truthy(i.dbDatawriter) || truthy(i.dbDdladmin)) out.push(finding('privileged_role'));
-  const held = new Set(i.permissions.map((p) => p.trim().toUpperCase()));
-  if (MSSQL_FORBIDDEN_PERMISSIONS.some((p) => held.has(p))) out.push(finding('write_permission'));
+  const norm = (p: string) => p.trim().toUpperCase();
+  if (i.permissions.some((p) => !MSSQL_ALLOWED_DATABASE_PERMISSIONS.has(norm(p)))) out.push(finding('write_permission'));
+  if ((i.serverPermissions ?? []).some((p) => !MSSQL_ALLOWED_SERVER_PERMISSIONS.has(norm(p)))) {
+    out.push(finding('server_permission'));
+  }
   if (truthy(i.writableObject)) out.push(finding('writable_object'));
   out.push(...probeFinding(i.probe, ['262', '229']));
   return out;
@@ -92,27 +110,8 @@ export function mssqlFindings(i: MssqlVerdictInput): ReadOnlyFinding[] {
 
 // ---- mysql -----------------------------------------------------------------------------
 
-export const MYSQL_FORBIDDEN_PRIVILEGES = new Set([
-  'INSERT',
-  'UPDATE',
-  'DELETE',
-  'CREATE',
-  'DROP',
-  'ALTER',
-  'INDEX',
-  'TRIGGER',
-  'CREATE VIEW',
-  'FILE',
-  'SUPER',
-  'ALL PRIVILEGES',
-  'ALL',
-  // Beyond the spec list: object-creating or account-administering privileges.
-  'CREATE ROUTINE',
-  'ALTER ROUTINE',
-  'CREATE USER',
-  'CREATE ROLE',
-  'DROP ROLE',
-]);
+/** Allow-list: any other privilege (including dynamic privileges, PROXY, EVENT, EXECUTE) is a finding. */
+export const MYSQL_ALLOWED_PRIVILEGES: ReadonlySet<string> = new Set(['USAGE', 'SELECT', 'SHOW VIEW', 'SHOW DATABASES']);
 
 /** Splits on top-level commas (column lists such as `SELECT (a, b)` stay intact). */
 function splitPrivileges(list: string): string[] {
@@ -153,7 +152,7 @@ export function mysqlFindings(i: MysqlVerdictInput): ReadOnlyFinding[] {
   for (const line of i.grants) {
     const g = parseMysqlGrant(line);
     if (g.kind === 'privileges') {
-      if (g.privileges.some((p) => MYSQL_FORBIDDEN_PRIVILEGES.has(p))) writable = true;
+      if (g.privileges.some((p) => !MYSQL_ALLOWED_PRIVILEGES.has(p))) writable = true;
     } else if (g.kind === 'role') rolesSeen = true;
     else unparsed = true;
   }

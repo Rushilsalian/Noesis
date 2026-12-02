@@ -29,6 +29,8 @@ export type EnvLike = Record<string, string | undefined>;
 export function privateHostsAllowed(env: EnvLike = process.env): boolean {
   if (env.NOESIS_ALLOW_PRIVATE_DATASOURCES !== '1') return false;
   if (env.VERCEL_ENV || env.VERCEL) return false;
+  // Relaxed TLS and private hosts are never acceptable in a production build, wherever it runs.
+  if (env.NODE_ENV === 'production') return false;
   return true;
 }
 
@@ -40,6 +42,9 @@ export function privateHostsAllowed(env: EnvLike = process.env): boolean {
  */
 export function isBlockedAddress(ip: string): boolean {
   if (!ipaddr.isValid(ip)) return true;
+  const raw = ipaddr.parse(ip);
+  // ::/96 (IPv4-compatible, e.g. ::7f00:1) can embed any IPv4 address, including private ones.
+  if (raw.kind() === 'ipv6' && (raw as ipaddr.IPv6).parts.slice(0, 6).every((p) => p === 0)) return true;
   let addr: ipaddr.IPv4 | ipaddr.IPv6;
   try {
     addr = ipaddr.process(ip);
@@ -74,6 +79,22 @@ export function isOwnSupabaseHost(host: string, env: EnvLike = process.env): boo
   return Boolean(ref) && own.endsWith('.supabase.co') && h.endsWith(`.${ref}.supabase.co`);
 }
 
+/**
+ * True for Supabase shared-pooler hosts (*.pooler.supabase.com) when the connection username
+ * carries our own project ref (`user.<ref>`). The ref is derived from the same env var as
+ * `isOwnSupabaseHost`.
+ */
+export function isOwnSupabasePooler(host: string, user: string | undefined, env: EnvLike = process.env): boolean {
+  const own = ownSupabaseHost(env);
+  if (!own || !user) return false;
+  const ref = own.split('.')[0];
+  if (!ref) return false;
+  const h = host.toLowerCase().replace(/\.$/, '');
+  if (!h.endsWith('.pooler.supabase.com')) return false;
+  const dot = user.lastIndexOf('.');
+  return dot >= 0 && user.slice(dot + 1).toLowerCase() === ref;
+}
+
 const defaultLookup: LookupAll = async (host) => {
   const rows = await dnsLookup(host, { all: true, verbatim: true });
   return rows.map((r) => ({ address: r.address, family: r.family === 6 ? 6 : 4 }));
@@ -81,6 +102,8 @@ const defaultLookup: LookupAll = async (host) => {
 
 export interface ResolveOptions {
   env?: EnvLike;
+  /** Datasource username; lets the guard recognise our own project on a shared pooler. */
+  user?: string;
   lookup?: LookupAll;
 }
 
@@ -92,7 +115,9 @@ export interface ResolveOptions {
 export async function resolvePinnedHost(host: string, opts: ResolveOptions = {}): Promise<ResolvedAddress> {
   const env = opts.env ?? process.env;
   const allowPrivate = privateHostsAllowed(env);
-  if (!allowPrivate && isOwnSupabaseHost(host, env)) throw new NetError('blocked_host');
+  if (!allowPrivate && (isOwnSupabaseHost(host, env) || isOwnSupabasePooler(host, opts.user, env))) {
+    throw new NetError('blocked_host');
+  }
 
   let addresses: ResolvedAddress[];
   const literal = isIP(host);

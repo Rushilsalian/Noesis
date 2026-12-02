@@ -4,6 +4,7 @@ import { mapDriverError, withDeadline } from './errors';
 import type { DdlProbeOutcome, PooledConnector, Row, TestSession } from './session';
 import { cleanVersion } from './session';
 import { DEADLINE_SLACK_MS } from './postgres';
+import { streamMysqlRows } from './mysql-stream';
 
 export interface MysqlTarget {
   host: string;
@@ -57,26 +58,20 @@ export function createMysqlConnector(pool: mysql.Pool): PooledConnector {
           (async () => {
             await conn.execute('SET SESSION max_execution_time = ?', [o.timeoutMs]);
             await conn.execute('SET SESSION time_zone = ?', ['+00:00']);
+            // Streaming needs query() (client-side interpolation); make escaping exact first.
+            await conn.query("SET SESSION sql_mode = REPLACE(@@SESSION.sql_mode, 'NO_BACKSLASH_ESCAPES', '')");
             await conn.query('START TRANSACTION READ ONLY');
-            const [rows, fields] = await conn.execute({
-              sql: q.sql,
-              values: q.parameters.map((v) => (v === undefined ? null : v)) as never,
-              rowsAsArray: true,
-            });
-            await conn.query('ROLLBACK');
-            return { rows: rows as unknown as unknown[][], fields: fields as unknown as { name: string }[] };
+            const streamed = await streamMysqlRows(conn, q.sql, q.parameters, o.maxRows);
+            // An early stop leaves a result in flight: the connection is destroyed, not reused.
+            if (!streamed.aborted) await conn.query('ROLLBACK');
+            return streamed;
           })(),
           o.timeoutMs + DEADLINE_SLACK_MS,
           () => finish(true),
           o.signal,
         );
-        const truncated = out.rows.length > o.maxRows;
-        finish(false);
-        return {
-          columns: out.fields.map((f) => f.name),
-          rows: truncated ? out.rows.slice(0, o.maxRows) : out.rows,
-          truncated,
-        };
+        finish(out.aborted);
+        return { columns: out.columns, rows: out.budget.rows, truncated: out.budget.truncated };
       } catch (e) {
         finish(true);
         throw mapDriverError('mysql', e);

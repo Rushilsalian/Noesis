@@ -11,7 +11,8 @@ export const PG_WRITABLE_SQL = `select exists (
   where c.relkind in ('r', 'p', 'v', 'm', 'f')
     and n.nspname not in ('pg_catalog', 'information_schema')
     and n.nspname not like 'pg\\_%'
-    and has_table_privilege(c.oid, 'INSERT,UPDATE,DELETE,TRUNCATE')
+    and (has_table_privilege(c.oid, 'INSERT,UPDATE,DELETE,TRUNCATE')
+      or has_any_column_privilege(c.oid, 'INSERT,UPDATE'))
 ) as writable`;
 export const PG_SCHEMA_CREATE_SQL = `select exists (
   select 1 from pg_namespace n
@@ -20,12 +21,20 @@ export const PG_SCHEMA_CREATE_SQL = `select exists (
     and has_schema_privilege(n.oid, 'CREATE')
 ) as can_create`;
 
+export const PG_MEMBERSHIP_SQL = `select exists (
+  select 1 from pg_auth_members m
+  join pg_roles r on r.oid = m.roleid
+  join pg_roles me on me.oid = m.member
+  where me.rolname = current_user and r.rolname not like 'pg\\_%'
+) as member_of_roles`;
+
 export const MSSQL_ROLES_SQL = `select
   IS_SRVROLEMEMBER('sysadmin') as sysadmin,
   IS_ROLEMEMBER('db_owner') as db_owner,
   IS_ROLEMEMBER('db_datawriter') as db_datawriter,
   IS_ROLEMEMBER('db_ddladmin') as db_ddladmin`;
 export const MSSQL_PERMS_SQL = "select permission_name from fn_my_permissions(NULL, 'DATABASE')";
+export const MSSQL_SERVER_PERMS_SQL = "select permission_name from fn_my_permissions(NULL, 'SERVER')";
 export const MSSQL_WRITABLE_SQL = `select case when exists (
   select 1 from sys.objects o
   where o.is_ms_shipped = 0 and o.type in ('U', 'V')
@@ -49,12 +58,20 @@ async function runChecks(session: TestSession): Promise<ReadOnlyFinding[]> {
       const role = (await session.query(PG_ROLE_SQL))[0] ?? null;
       const writable = first(await session.query(PG_WRITABLE_SQL), 'writable');
       const canCreate = first(await session.query(PG_SCHEMA_CREATE_SQL), 'can_create');
+      const membership = first(await session.query(PG_MEMBERSHIP_SQL), 'member_of_roles');
       const probe = await session.ddlProbe(`noesis_ro_probe_${randomBytes(4).toString('hex')}`);
-      return postgresFindings({ role, writableRelation: writable, schemaCreate: canCreate, probe });
+      return postgresFindings({
+        role,
+        writableRelation: writable,
+        schemaCreate: canCreate,
+        roleMembership: membership,
+        probe,
+      });
     }
     case 'mssql': {
       const r = (await session.query(MSSQL_ROLES_SQL))[0] ?? {};
       const perms = (await session.query(MSSQL_PERMS_SQL)).map((row) => String(row.permission_name ?? ''));
+      const serverPerms = (await session.query(MSSQL_SERVER_PERMS_SQL)).map((row) => String(row.permission_name ?? ''));
       const writable = first(await session.query(MSSQL_WRITABLE_SQL), 'writable');
       const probe = await session.ddlProbe(`noesis_ro_probe_${randomBytes(4).toString('hex')}`);
       return mssqlFindings({
@@ -63,6 +80,7 @@ async function runChecks(session: TestSession): Promise<ReadOnlyFinding[]> {
         dbDatawriter: r.db_datawriter,
         dbDdladmin: r.db_ddladmin,
         permissions: perms,
+        serverPermissions: serverPerms,
         writableObject: writable,
         probe,
       });

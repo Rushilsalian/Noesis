@@ -19,3 +19,12 @@ Config: `apps/web/next.config.ts` adds `serverExternalPackages: ['pg', 'mysql2',
 
 `mysql2` and `kysely` ship their own types. No Docker or other tooling added.
 - `@noesis/charts`: `@noesis/shared` (workspace) for `ChartSpec`/`QueryResult`/`NumberFormat` types; `react` as a `^19` peer + 19.2.9 / `@types/react` 19.2.18 dev — the package now ships React components and pnpm's strict layout requires declaring them.
+
+## Security-review follow-up (2.4): no new dependencies
+
+Row caps are enforced while streaming without adding `pg-cursor` / `pg-query-stream`:
+- **pg / demo:** a server-side cursor in the read-only transaction (`DECLARE ... NO SCROLL CURSOR FOR <compiled sql>` with bound parameters, then `FETCH FORWARD n` in batches of 200), stopping at `maxRows + 1` rows or the 16 MB byte budget.
+- **mysql2:** `query().stream()` (already in `mysql2`), destroyed at the cap; the session `sql_mode` has `NO_BACKSLASH_ESCAPES` cleared first because streaming uses client-side interpolation.
+- **mssql:** `request.stream = true` with `cancel()` at the cap.
+
+pg 8.23 negotiates SCRAM-SHA-256-PLUS (channel binding) automatically when the server offers it; it has no option to require it.

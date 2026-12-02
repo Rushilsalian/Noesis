@@ -3,6 +3,7 @@ export {
   assertHostAllowed,
   isBlockedAddress,
   isOwnSupabaseHost,
+  isOwnSupabasePooler,
   privateHostsAllowed,
   resolvePinnedHost,
 } from './guard';

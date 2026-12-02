@@ -6,6 +6,7 @@ import { encryptSecret, generateKey, loadKeyring } from '@noesis/query-engine/se
 import type { Connector } from '@noesis/query-engine';
 import { USER, makeFakeService, type Call, type Reply } from '../../../../lib/server/lineage/test-fakes';
 import type { DatasourceDeps } from '../../../../lib/server/datasources/service';
+import { resetRateLimits } from '../../../../lib/server/lineage/rate-limit';
 
 const h = vi.hoisted(() => ({ deps: null as unknown, getUser: vi.fn() }));
 vi.mock('@noesis/db/service', () => ({ createServiceSupabase: () => ({}) }));
@@ -123,6 +124,7 @@ const ops = (table: string, op: Call['op']) => fake.calls.filter((c) => c.table 
 
 beforeEach(() => {
   vi.clearAllMocks();
+  resetRateLimits();
   logs.length = 0;
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   h.getUser.mockResolvedValue({ data: { user: { id: USER } }, error: null });
@@ -402,6 +404,31 @@ describe('GET /datasources/:id/schema', () => {
   });
   it('400 on an invalid schema filter', async () => {
     expect((await SCHEMA(req('GET', undefined, {}, `${url}?schema=a;drop`), params())).status).toBe(400);
+  });
+});
+
+describe('rate limits (test and schema routes)', () => {
+  it('429 rate_limited after the per-user limit, before any customer-database work', async () => {
+    let opened = 0;
+    h.deps = {
+      ...buildDeps(),
+      openTestSession: async () => {
+        opened++;
+        return mysqlSession(['GRANT SELECT ON `app`.* TO `u`@`%`']);
+      },
+    };
+    let last = 200;
+    for (let i = 0; i < 11; i++) last = (await TEST(req('POST'), params())).status;
+    expect(last).toBe(429);
+    expect(opened).toBe(10);
+  });
+  it('limits schema requests per user', async () => {
+    const url = `https://app.example.com/api/v1/datasources/${DS}/schema`;
+    let status = 200;
+    for (let i = 0; i < 31; i++) status = (await SCHEMA(req('GET', undefined, {}, url), params())).status;
+    expect(status).toBe(429);
+    const body = await (await SCHEMA(req('GET', undefined, {}, url), params())).json();
+    expect(body.error.code).toBe('rate_limited');
   });
 });
 

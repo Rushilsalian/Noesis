@@ -201,6 +201,13 @@ function loadEnvFile(path) {
     record("NOESIS_DEMO_DATABASE_URL", ok, ok ? "valid postgres URL" : "not a postgres URL");
   }
 
+  const demoCa = cfg.NOESIS_DEMO_DATABASE_CA_PEM;
+  if (!demoCa) record("NOESIS_DEMO_DATABASE_CA_PEM", demo ? false : null, demo ? "required when NOESIS_DEMO_DATABASE_URL is set (demo TLS is always verified)" : "not set (needed for the demo datasource)");
+  else {
+    const ok = demoCa.replace(/\\n/g, "\n").includes("BEGIN CERTIFICATE");
+    record("NOESIS_DEMO_DATABASE_CA_PEM", ok, ok ? "looks like a PEM certificate" : "not a PEM certificate");
+  }
+
   if (!cfg.NOESIS_TENANT_HASH_SECRET) record("NOESIS_TENANT_HASH_SECRET", null, "not set (needed for query logging)");
   else record("NOESIS_TENANT_HASH_SECRET", cfg.NOESIS_TENANT_HASH_SECRET.length >= 16, cfg.NOESIS_TENANT_HASH_SECRET.length >= 16 ? "set" : "too short (>= 16 chars)");
 

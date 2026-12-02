@@ -47,7 +47,7 @@ async function buildTarget(ds: LoadedDatasource, deps: ConnectorDeps): Promise<T
   if (cfg.type === 'demo') {
     const url = env.NOESIS_DEMO_DATABASE_URL;
     if (!url) throw new DatasourceError('internal');
-    return { kind: 'postgres', target: demoTargetFromUrl(url) };
+    return { kind: 'postgres', target: demoTargetFromUrl(url, env.NOESIS_DEMO_DATABASE_CA_PEM) };
   }
 
   if (ds.secretCiphertext === null) throw new DatasourceError('internal');
@@ -64,6 +64,7 @@ async function buildTarget(ds: LoadedDatasource, deps: ConnectorDeps): Promise<T
   try {
     pinned = await resolvePinnedHost(cfg.host, {
       env,
+      user: cfg.user,
       ...(deps.lookup ? { lookup: deps.lookup } : {}),
     });
   } catch (e) {
@@ -120,6 +121,23 @@ async function buildTarget(ds: LoadedDatasource, deps: ConnectorDeps): Promise<T
       user: cfg.user,
       password,
       trustServerCertificate: cfg.trustServerCertificate && allowPrivate,
+      // Every tedious connection hop (including routing redirects) re-runs the SSRF guard.
+      revalidate: async () => {
+        try {
+          return (
+            await resolvePinnedHost(cfg.host, {
+              env,
+              user: cfg.user,
+              ...(deps.lookup ? { lookup: deps.lookup } : {}),
+            })
+          ).address;
+        } catch (e) {
+          if (e instanceof NetError) {
+            throw new DatasourceError(e.code === 'blocked_host' ? 'blocked_host' : 'datasource_unreachable');
+          }
+          throw e;
+        }
+      },
     },
   };
 }
