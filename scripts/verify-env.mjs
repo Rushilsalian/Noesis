@@ -12,6 +12,7 @@
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import { homedir, platform } from "node:os";
 import { join, relative, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -226,26 +227,43 @@ function loadEnvFile(path) {
   if (!ipSecret) record("NOESIS_RATE_LIMIT_IP_SECRET", cfg.VERCEL_ENV === "production" ? false : null, cfg.VERCEL_ENV === "production" ? "required in Production (fail closed without it)" : "not set (needed to key client IPs for unauthenticated rate limits)");
   else record("NOESIS_RATE_LIMIT_IP_SECRET", ipSecret.length >= 32, ipSecret.length >= 32 ? "set" : "too short (>= 32 chars)");
 
-  // Marketing contact (public, optional). Shape only; unset is fine (falls back to GitHub issues).
-  const contactForm = cfg.NEXT_PUBLIC_CONTACT_FORM_URL;
-  if (contactForm) {
-    let ok = false;
-    try {
-      ok = new URL(contactForm).protocol === "https:";
-    } catch {
-      ok = false;
-    }
-    record("NEXT_PUBLIC_CONTACT_FORM_URL", ok, ok ? "valid https URL" : "must be an https URL");
-  }
-  const contactEmail = cfg.NEXT_PUBLIC_CONTACT_EMAIL;
-  if (contactEmail) {
-    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail);
-    record("NEXT_PUBLIC_CONTACT_EMAIL", ok, ok ? "set" : "not an email address");
-  }
-
   // Private hosts must never be allowed on Vercel.
   const risky = cfg.NOESIS_ALLOW_PRIVATE_DATASOURCES === "1" && cfg.VERCEL_ENV;
   record("Private datasource hosts are local-only", !risky, risky ? "NOESIS_ALLOW_PRIVATE_DATASOURCES is set in a Vercel environment" : cfg.NOESIS_ALLOW_PRIVATE_DATASOURCES === "1" ? "enabled (local dev)" : "disabled");
+}
+
+// 10. Main-site public settings (apps/main-site/.env.local or the process environment). Optional;
+// validated with the SAME Zod rules as apps/main-site/lib/site-config.ts so the script and the
+// runtime parser cannot disagree. Unset is fine. Values are never printed.
+{
+  const cfg = { ...loadEnvFile(join(repoRoot, "apps", "main-site", ".env.local")), ...process.env };
+  let z = null;
+  try {
+    z = createRequire(join(repoRoot, "apps", "main-site", "package.json"))("zod");
+  } catch {
+    z = null;
+  }
+  const keys = ["NEXT_PUBLIC_WEB_APP_URL", "NEXT_PUBLIC_CONTACT_FORM_URL", "NEXT_PUBLIC_CONTACT_EMAIL"];
+  const anySet = keys.some((k) => cfg[k]);
+  if (!z) {
+    if (anySet) record("main-site public settings", false, "zod not installed (run pnpm install) so values cannot be validated");
+  } else {
+    // Keep in sync with apps/main-site/lib/site-config.ts.
+    const httpsUrl = z.string().trim().url().refine((u) => u.startsWith("https://"), "must be https");
+    const email = z.string().trim().email();
+    if (cfg.NEXT_PUBLIC_WEB_APP_URL) {
+      const ok = httpsUrl.safeParse(cfg.NEXT_PUBLIC_WEB_APP_URL).success;
+      record("NEXT_PUBLIC_WEB_APP_URL", ok, ok ? "valid https URL" : "must be an https URL (the default is used otherwise)");
+    }
+    if (cfg.NEXT_PUBLIC_CONTACT_FORM_URL) {
+      const ok = httpsUrl.safeParse(cfg.NEXT_PUBLIC_CONTACT_FORM_URL).success;
+      record("NEXT_PUBLIC_CONTACT_FORM_URL", ok, ok ? "valid https URL" : "must be an https URL");
+    }
+    if (cfg.NEXT_PUBLIC_CONTACT_EMAIL) {
+      const ok = email.safeParse(cfg.NEXT_PUBLIC_CONTACT_EMAIL).success;
+      record("NEXT_PUBLIC_CONTACT_EMAIL", ok, ok ? "set" : "not an email address");
+    }
+  }
 }
 
 // Report

@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:rls": "pnpm -F @noesis/rls-tests test",
     "test:e2e": "pnpm -F web test:e2e",
+    "test:e2e:site": "pnpm -F main-site test:e2e",
     "check:migrations": "node scripts/check-migration-prefix.mjs",
     "check:string-sql": "node scripts/check-no-string-sql.mjs",
     "test:scripts": "node --test \"scripts/*.test.mjs\"",
