@@ -1,6 +1,6 @@
 import type { EmbedApiErrorCode } from './codes';
 
-// Public types are self-contained (no imports) so the published .d.ts files need no other package.
+// Public types import only local type modules (e.g. ./codes), so the published .d.ts files need no other package.
 
 export type FilterScalar = string | number | boolean;
 export type FilterValue = FilterScalar | FilterScalar[] | { from: string; to: string };

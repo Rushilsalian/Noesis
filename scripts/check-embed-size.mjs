@@ -117,8 +117,8 @@ function build(external) {
   if (external) env.NOESIS_EMBED_ECHARTS_EXTERNAL = '1';
   const r = spawnSync('pnpm -F @noesis/embed build', { cwd: resolve(here, '..'), stdio: 'inherit', shell: true, env });
   if (r.status !== 0) {
-    console.error('check-embed-size: build failed');
-    process.exit(r.status ?? 1);
+    // Throw (not exit) so main's `finally` still restores a normal dist/.
+    throw new Error(`build failed (exit ${r.status ?? 'unknown'})`);
   }
 }
 
@@ -177,5 +177,10 @@ function main(argv) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  main(process.argv.slice(2));
+  try {
+    main(process.argv.slice(2));
+  } catch (err) {
+    console.error(`check-embed-size: ${err instanceof Error ? err.message : String(err)}`);
+    process.exit(1);
+  }
 }
