@@ -75,6 +75,12 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder
 
+      # Rebuilds @noesis/embed with ECharts external and gzips each entry plus its chunks
+      # (index.js <= 150 KB, react.js <= 40 KB). Runs after Build because it overwrites
+      # packages/embed-sdk/dist with the external build.
+      - name: Embed SDK size gate
+        run: node scripts/check-embed-size.mjs
+
   lineage-cli:
     runs-on: ubuntu-latest
     timeout-minutes: 10
