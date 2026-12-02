@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { listMyWorkspaces } from '../../../lib/server/workspaces-query';
 
@@ -6,11 +7,28 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const workspace = (await listMyWorkspaces()).find((w) => w.slug === slug);
   if (!workspace) notFound();
   return (
-    <section className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center gap-2 text-center">
+    <section className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center gap-3 text-center">
       <h1 className="text-2xl font-semibold tracking-tight">Your workspace is ready</h1>
       <p className="text-muted">
-        {workspace.name} is empty for now. Datasources and dashboards are coming soon.
+        {workspace.name} is ready for Embed. Connect a datasource, define a dataset, then build a dashboard.
       </p>
+      <ul className="flex flex-wrap justify-center gap-3 text-sm" data-testid="workspace-quick-links">
+        <li>
+          <Link className="underline" href={`/app/${slug}/datasources`}>
+            Datasources
+          </Link>
+        </li>
+        <li>
+          <Link className="underline" href={`/app/${slug}/datasets`}>
+            Datasets
+          </Link>
+        </li>
+        <li>
+          <Link className="underline" href={`/app/${slug}/dashboards`}>
+            Dashboards
+          </Link>
+        </li>
+      </ul>
     </section>
   );
 }
