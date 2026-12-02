@@ -110,11 +110,13 @@ export function createPgConnector(pool: PgPoolLike): PooledConnector {
             // Rows are read through a server-side cursor in small batches, so a server that
             // ignores LIMIT can never make us buffer more than maxRows + 1 rows / the byte budget.
             // The cursor is declared on the already-compiled statement; values stay bound ($n).
+            // no-string-sql: allow -- q.sql is Kysely-compiled (identifiers allow-listed, values bound as $n); CURSOR is a constant
             await client.query(`DECLARE ${CURSOR} NO SCROLL CURSOR FOR ${q.sql}`, [...q.parameters]);
             const budget = new RowBudget(o.maxRows);
             let names: string[] = [];
             for (;;) {
               const n = Math.min(FETCH_BATCH_ROWS, o.maxRows + 1 - budget.rows.length);
+              // no-string-sql: allow -- n is a bounded integer from Math.min; CURSOR is a constant
               const r = await client.query(`FETCH FORWARD ${n} FROM ${CURSOR}`);
               if (names.length === 0) names = r.fields.map((f) => f.name);
               let more = true;
