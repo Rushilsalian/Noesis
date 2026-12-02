@@ -36,6 +36,9 @@ jobs:
       - name: Check migration prefixes
         run: node scripts/check-migration-prefix.mjs
 
+      - name: Check no string-built SQL
+        run: node scripts/check-no-string-sql.mjs
+
       - name: Script tests
         run: node --test "scripts/*.test.mjs"
 
