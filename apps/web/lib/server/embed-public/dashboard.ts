@@ -79,10 +79,12 @@ async function prefetch(
       const d = rowToDataset(r);
       if (d) datasets.set(d.id, d);
     }
-    const sources = new Map<string, Awaited<ReturnType<typeof loadDatasource>>>();
-    for (const d of datasets.values()) {
-      if (!sources.has(d.datasourceId)) sources.set(d.datasourceId, await loadDatasource(db, d.datasourceId, claims.ws));
-    }
+    const sourceIds = [...new Set([...datasets.values()].map((d) => d.datasourceId))];
+    const sources = new Map(
+      await Promise.all(
+        sourceIds.map(async (id) => [id, await loadDatasource(db, id, claims.ws)] as const),
+      ),
+    );
     const keyToChart = new Map<string, string[]>();
     for (const c of spec.charts) {
       const ds = datasets.get(c.datasetId);

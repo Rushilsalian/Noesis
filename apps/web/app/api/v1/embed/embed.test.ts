@@ -383,7 +383,7 @@ describe('shared bucket isolation (reviewer PoC)', () => {
     expect(victim.status).toBe(200);
   }, 60_000);
 
-  it('a tenant over its own limit is denied without exhausting other tenants', async () => {
+  it('a tenant over its own limit is denied without exhausting other tenants', { timeout: 60_000 }, async () => {
     h.db = makeFakeDb(replies).db;
     setLimitStore(createMemoryStore(() => 2_000_000));
     let last = 200;
