@@ -95,6 +95,7 @@ beforeEach(() => {
   vi.stubEnv('NOESIS_EMBED_SIGNING_KEY', SIGNING);
   vi.stubEnv('VERCEL_ENV', '');
   vi.stubEnv('NOESIS_RATE_LIMIT_IP_SECRET', 'i'.repeat(32));
+  vi.stubEnv('NOESIS_TENANT_HASH_SECRET', 'h'.repeat(32));
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   vi.spyOn(console, 'info').mockImplementation(() => undefined);
   resetSigningKeyCache();
@@ -222,7 +223,7 @@ describe('rate limits fail closed', () => {
     expect(hit.mock.calls.map((c) => [c[0].length, c[1], c[2]])).toEqual([
       [1, [300], 60],
       [1, [1200], 60],
-      [1, [3000], 60],
+      [1, [30000], 60],
     ]);
     for (const c of hit.mock.calls) expect(c[0][0]).toMatch(/^[0-9a-f]{64}$/);
   });
@@ -282,14 +283,61 @@ describe('request body caps', () => {
   });
 });
 
+describe('tenant hash secret is required (fail closed)', () => {
+  it.each(['', 'short'])('a missing or short secret (%j) is a 500 with no database work', async (secret) => {
+    vi.stubEnv('NOESIS_TENANT_HASH_SECRET', secret);
+    const res = await getDash(await token());
+    expect(res.status).toBe(500);
+    expect(fake.calls).toHaveLength(0);
+    expect(() => tenantBucketId(WS, 'x')).toThrow();
+  });
+});
+
 describe('expired tokens', () => {
+  it('older than 900 s past exp: expired_token with no database work and no ACAO', async () => {
+    const old = (
+      await signEmbedToken(
+        { v: 1, aud: DASHBOARD, sub: 'anon', ws: WS, akid: AKID, tenant_value: 'acme', allowed_filters: [] },
+        60,
+        loadSigningKeys({ NOESIS_EMBED_SIGNING_KEY: SIGNING }),
+        { nowMs: Date.now() - 2 * 3600_000 },
+      )
+    ).token;
+    const hit = vi.fn().mockResolvedValue({ allowed: true, retryAfterS: 1 });
+    setLimitStore({ hit });
+    const res = await getDash(old);
+    expect((await res.json()).error.code).toBe('expired_token');
+    expect(res.headers.get('access-control-allow-origin')).toBeNull();
+    expect(fake.calls).toHaveLength(0);
+    expect(hit).not.toHaveBeenCalled();
+  });
+  it('within the window: authorize runs and the jti bucket is counted; a limiter failure drops ACAO', async () => {
+    const recent = (
+      await signEmbedToken(
+        { v: 1, aud: DASHBOARD, sub: 'anon', ws: WS, akid: AKID, tenant_value: 'acme', allowed_filters: [] },
+        60,
+        loadSigningKeys({ NOESIS_EMBED_SIGNING_KEY: SIGNING }),
+        { nowMs: Date.now() - 300_000 },
+      )
+    ).token;
+    const hit = vi.fn().mockResolvedValue({ allowed: true, retryAfterS: 1 });
+    setLimitStore({ hit });
+    const ok = await getDash(recent);
+    expect(ok.headers.get('access-control-allow-origin')).toBe(ORIGIN);
+    expect(authzCalls()).toHaveLength(1);
+    expect(hit.mock.calls).toHaveLength(1);
+    expect(hit.mock.calls[0]![1]).toEqual([300]);
+    setLimitStore({ hit: async () => Promise.reject(new Error('down')) });
+    expect((await getDash(recent)).headers.get('access-control-allow-origin')).toBeNull();
+  });
+
   const expired = async () =>
     (
       await signEmbedToken(
         { v: 1, aud: DASHBOARD, sub: 'anon', ws: WS, akid: AKID, tenant_value: 'acme', allowed_filters: [] },
         60,
         loadSigningKeys({ NOESIS_EMBED_SIGNING_KEY: SIGNING }),
-        { nowMs: Date.now() - 3_600_000 },
+        { nowMs: Date.now() - 300_000 },
       )
     ).token;
 
@@ -490,5 +538,34 @@ describe('POST /embed/query', () => {
     await postQ(await token(), { kind: 'chart', chartId: CHART });
     const logged = JSON.stringify([...vi.mocked(console.info).mock.calls, ...vi.mocked(console.error).mock.calls]);
     expect(logged).not.toContain('acme');
+  });
+});
+
+describe('per-key bucket is a high ceiling, not a multi-tenant throttle', () => {
+  const limits = (keyCeilingHits: number) => {
+    // A store where only the key bucket (limit 30000) is pre-loaded with hits.
+    const counts = new Map<string, number>();
+    return {
+      hit: async (keys: string[], lim: number[]) => {
+        const n = (counts.get(keys[0]!) ?? (lim[0] === 30000 ? keyCeilingHits : 0)) + 1;
+        counts.set(keys[0]!, n);
+        return { allowed: n <= lim[0]!, retryAfterS: 5 };
+      },
+    };
+  };
+  it('three tenants at their own 1200/min limit are never 429 from the key bucket (3600 > old 3000)', async () => {
+    setLimitStore(createMemoryStore(() => 3_000_000));
+    h.db = makeFakeDb(replies).db;
+    for (const t of ['a', 'b', 'c']) {
+      for (let i = 0; i < 1200; i += 1) {
+        expect((await getDash(await token({ tenant_value: t }))).status).toBe(200);
+      }
+    }
+  }, 120_000);
+  it('above the 30000 ceiling the key bucket denies, with Retry-After', async () => {
+    setLimitStore(limits(30000));
+    const res = await getDash(await token());
+    expect(res.status).toBe(429);
+    expect(res.headers.get('retry-after')).toBe('5');
   });
 });

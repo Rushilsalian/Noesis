@@ -143,10 +143,11 @@ export function tenantPredicate(
   c: RawBuilder<unknown>,
   value: string | number,
 ): RawBuilder<boolean> {
-  if (type === 'integer' && dialect === 'mysql') {
-    // MySQL compares a varchar column to an integer numerically ('12abc' = 12 is true), so keep
-    // the indexable first term and add an exact string comparison of the canonical integer.
-    return sql<boolean>`${c} = ${value} and cast(${c} as char) = cast(${value} as char)`;
+  if ((type === 'integer' || type === 'uuid') && dialect === 'mysql') {
+    // MySQL compares a varchar column to an integer numerically ('12abc' = 12 is true) and
+    // PAD SPACE collations match '12 ': keep the indexable first term and add an exact byte
+    // comparison (same shape as the string predicate).
+    return sql<boolean>`${c} = ${value} and cast(${c} as binary) = cast(${value} as binary)`;
   }
   if (type !== 'string') return sql<boolean>`${c} = ${value}`;
   switch (dialect) {

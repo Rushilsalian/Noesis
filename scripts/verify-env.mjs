@@ -208,7 +208,7 @@ function loadEnvFile(path) {
     record("NOESIS_DEMO_DATABASE_CA_PEM", ok, ok ? "looks like a PEM certificate" : "not a PEM certificate");
   }
 
-  if (!cfg.NOESIS_TENANT_HASH_SECRET) record("NOESIS_TENANT_HASH_SECRET", null, "not set (needed for query logging)");
+  if (!cfg.NOESIS_TENANT_HASH_SECRET) record("NOESIS_TENANT_HASH_SECRET", cfg.VERCEL_ENV === "production" ? false : null, cfg.VERCEL_ENV === "production" ? "required in Production (embed rate limits and query logging fail closed without it)" : "not set (needed for query logging and embed rate limits)");
   else record("NOESIS_TENANT_HASH_SECRET", cfg.NOESIS_TENANT_HASH_SECRET.length >= 16, cfg.NOESIS_TENANT_HASH_SECRET.length >= 16 ? "set" : "too short (>= 16 chars)");
 
   // Embed token signing (Phase 3). Shape only; values are never printed.

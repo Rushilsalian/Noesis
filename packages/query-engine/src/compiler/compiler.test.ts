@@ -193,7 +193,7 @@ describe('tenant dual predicate (exact bytes)', () => {
       expect(c.sql).not.toContain(v);
     }
   });
-  it.each(DIALECTS)('%s: integer and uuid tenants never use the string byte predicate', (dialect) => {
+  it.each(['postgres', 'mssql'] as const)('%s: integer tenants never use the string byte predicate', (dialect) => {
     const i = compileQuery({
       spec: shapes.every_agg!,
       dataset: { ...dataset, tenantColumnType: 'integer' },
@@ -213,8 +213,19 @@ describe('MySQL integer tenants (varchar column coercion guard)', () => {
   it('adds an exact string term after the indexable equality', () => {
     const c = mk('mysql');
     expect({ sql: c.sql, parameters: c.parameters }).toMatchSnapshot();
-    expect(c.sql).toContain('`tenant_id` = ? and cast(`tenant_id` as char) = cast(? as char)');
+    expect(c.sql).toContain('`tenant_id` = ? and cast(`tenant_id` as binary) = cast(? as binary)');
     expect(c.parameters.slice(0, 2)).toEqual([12, 12]);
+  });
+  it('uuid tenants get the same exact-bytes term on MySQL', () => {
+    const u = '11111111-1111-4111-8111-111111111111';
+    const c = compileQuery({
+      spec: shapes.every_agg!,
+      dataset: { ...dataset, tenantColumnType: 'uuid' },
+      dialect: 'mysql',
+      scope: { kind: 'tenant', value: u },
+    });
+    expect(c.sql).toContain('`tenant_id` = ? and cast(`tenant_id` as binary) = cast(? as binary)');
+    expect(c.parameters.slice(0, 2)).toEqual([u, u]);
   });
   it.each(['postgres', 'mssql'] as const)('%s keeps a single typed equality', (d) => {
     expect(mk(d).parameters.filter((p) => p === 12)).toHaveLength(1);

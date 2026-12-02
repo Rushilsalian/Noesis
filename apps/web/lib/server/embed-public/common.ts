@@ -1,5 +1,5 @@
 import { createHash, createHmac } from 'node:crypto';
-import { Dashboard, EmbedClaims } from '@noesis/shared';
+import { MAX_EMBED_TOKEN_TTL_S, Dashboard, EmbedClaims } from '@noesis/shared';
 import { jsonError, jsonOk, logEvent } from '../http';
 import { fail, rateLimited, type EResult } from '../embed/result';
 import type { Db } from '../db';
@@ -7,7 +7,13 @@ import { allowUnauthenticatedFailure, rateLimitHit, type LimitVerdict } from '..
 import { loadSigningKeys, verifyEmbedToken, type SigningKeys } from './jwt';
 
 export const EMBED_JTI_LIMIT = 300;
-export const EMBED_KEY_LIMIT = 3000;
+/**
+ * Per-API-key safety CEILING, deliberately high: the key bucket is shared by every tenant of a
+ * host, so it must not be the thing that throttles ordinary multi-tenant traffic (the per-tenant
+ * 1200/min and per-jti 300/min buckets are the hard limits). The planned 3000/min alert
+ * threshold (`embed.key_soft_limit`) needs the RPC to return the hit count; follow-up migration.
+ */
+export const EMBED_KEY_LIMIT = 30000;
 export const EMBED_TENANT_LIMIT = 1200;
 
 const BASE_HEADERS = {
@@ -73,8 +79,17 @@ export function resetSigningKeyCache(): void {
  * Tenant bucket id: HMAC (NOESIS_TENANT_HASH_SECRET) over the workspace and the tenant value as a
  * string, so `12` and `'12'` share a bucket. The raw value never reaches the database.
  */
+export const TENANT_HASH_SECRET_MIN_LENGTH = 16;
+
+export function tenantHashSecretOk(secret = process.env.NOESIS_TENANT_HASH_SECRET): secret is string {
+  return typeof secret === 'string' && secret.length >= TENANT_HASH_SECRET_MIN_LENGTH;
+}
+
+/** Throws when the secret is missing or short: there is no unkeyed fallback. */
 export function tenantBucketId(ws: string, tenant: string | number): string {
-  return `${ws}:${createHmac('sha256', process.env.NOESIS_TENANT_HASH_SECRET ?? '').update(`${ws}:${String(tenant)}`).digest('hex')}`;
+  const secret = process.env.NOESIS_TENANT_HASH_SECRET;
+  if (!tenantHashSecretOk(secret)) throw new Error('tenant_hash_secret_missing');
+  return `${ws}:${createHmac('sha256', secret).update(`${ws}:${String(tenant)}`).digest('hex')}`;
 }
 
 export function hashId(v: string): string {
@@ -145,14 +160,30 @@ export async function authenticateEmbed(
   if (!verified.ok) {
     if (verified.reason === 'expired') {
       if (audience && verified.claims.aud !== audience) return invalid();
+      // Only recently expired tokens (SDK refresh races) touch the database; anything older is
+      // answered with no DB work and no ACAO.
+      const ageS = Date.now() / 1000 - verified.claims.exp;
+      if (ageS > MAX_EMBED_TOKEN_TTL_S) return { ok: false, allowedOrigin: null, result: fail('expired_token') };
       if (!allowUnauthenticatedFailure(request)) return { ok: false, allowedOrigin: null, result: rateLimited(30) };
       // The signature is valid, so the claims are authentic: let an allowed origin read the code.
-      const a = await authorizeOrigin(db, verified.claims, origin, requestId, route);
-      return { ok: false, allowedOrigin: a.kind === 'ok' ? origin : null, result: fail('expired_token') };
+      // The jti bucket is counted in parallel with authorize; a limiter failure denies.
+      const [a, jtiVerdict] = await Promise.all([
+        authorizeOrigin(db, verified.claims, origin, requestId, route),
+        rateLimitHit([{ bucket: 'embed.jti', id: verified.claims.jti, limit: EMBED_JTI_LIMIT }]),
+      ]);
+      return {
+        ok: false,
+        allowedOrigin: a.kind === 'ok' && jtiVerdict.state === 'ok' ? origin : null,
+        result: fail('expired_token'),
+      };
     }
     return invalid();
   }
   const claims = verified.claims;
+  if (!tenantHashSecretOk()) {
+    logEvent({ requestId, route, event: 'tenant_hash_secret_config_error' });
+    return { ok: false, allowedOrigin: null, result: fail('internal') };
+  }
 
   const [authz, jti] = await Promise.all([
     authorizeOrigin(db, claims, origin, requestId, route),
