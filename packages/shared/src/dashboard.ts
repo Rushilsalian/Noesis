@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { Slug, SlugFormat, Uuid } from './common';
 import { FieldName } from './datasource';
-import { ChartSpec } from './chart';
+import { ChartSpec, MAX_CHARTS } from './chart';
 
 export const DashboardStatus = z.enum(['draft', 'published']);
 export type DashboardStatus = z.infer<typeof DashboardStatus>;
@@ -41,7 +41,7 @@ export const Dashboard = z.strictObject({
   version: z.number().int().min(1),
   publishedAt: z.iso.datetime({ offset: true }).nullable(),
   filters: DashboardFilters,
-  charts: z.array(ChartSpec).max(24),
+  charts: z.array(ChartSpec).max(MAX_CHARTS),
 });
 export type Dashboard = z.infer<typeof Dashboard>;
 

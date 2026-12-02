@@ -141,7 +141,7 @@ describe('own Supabase pooler', () => {
     expect(isOwnSupabasePooler('aws-0-ap-southeast-2.pooler.supabase.com', 'postgres.ABCD1234', env)).toBe(true);
     expect(isOwnSupabasePooler('aws-0-ap-southeast-2.pooler.supabase.com', 'postgres.zzzz9999', env)).toBe(false);
     expect(isOwnSupabasePooler('aws-0-ap-southeast-2.pooler.supabase.com', 'postgres', env)).toBe(false);
-    expect(isOwnSupabasePooler('db.example.com', 'postgres.abcd1234', env)).toBe(false);
+    expect(isOwnSupabasePooler('db.example.com', 'postgres.abcd1234', env)).toBe(true);
     expect(isOwnSupabasePooler('x.pooler.supabase.com', 'postgres.abcd1234', {})).toBe(false);
   });
   it('is rejected by resolvePinnedHost', async () => {

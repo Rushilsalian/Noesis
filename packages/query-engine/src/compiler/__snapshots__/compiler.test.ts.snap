@@ -40,7 +40,7 @@ exports[`compileQuery snapshots > mssql > filter_contains (tenant) 1`] = `
     "acme",
     "%50\\%\\_off\\\\\\[x]' or 1=1--%",
   ],
-  "sql": "select top(501) count(*) as "orders" from "public"."noesis_demo_orders" as "t" where "tenant_id" = @1 and "region" like @2 escape '\\'",
+  "sql": "select top(501) count(*) as "orders" from "public"."noesis_demo_orders" as "t" where "tenant_id" = @1 and lower("region") like lower(@2) escape '\\'",
 }
 `;
 
@@ -166,7 +166,7 @@ exports[`compileQuery snapshots > mysql > filter_contains (tenant) 1`] = `
     "%50\\%\\_off\\\\\\[x]' or 1=1--%",
     501,
   ],
-  "sql": "select count(*) as \`orders\` from \`public\`.\`noesis_demo_orders\` as \`t\` where \`tenant_id\` = ? and \`region\` like ? escape '\\\\' limit ?",
+  "sql": "select count(*) as \`orders\` from \`public\`.\`noesis_demo_orders\` as \`t\` where \`tenant_id\` = ? and lower(\`region\`) like lower(?) escape '\\\\' limit ?",
 }
 `;
 

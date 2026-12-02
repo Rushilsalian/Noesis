@@ -70,5 +70,28 @@ describe('PoolCache', () => {
     expect(c.get('a')).toBeUndefined();
     expect(a.close).toHaveBeenCalledOnce();
   });
+  it('does not close a pool that is in use; closes it when the last call settles', async () => {
+    const c = new PoolCache(1);
+    const a = mk();
+    let release: () => void = () => undefined;
+    const busy = c.run(a, () => new Promise<void>((r) => (release = r)));
+    c.set('a', a);
+    c.set('b', mk()); // evicts 'a' while a call is in flight
+    expect(c.get('a')).toBeUndefined();
+    expect(a.close).not.toHaveBeenCalled();
+    release();
+    await busy;
+    expect(a.close).toHaveBeenCalledOnce();
+  });
+  it('closes an idle pool immediately on delete, and a retired pool only once', async () => {
+    const c = new PoolCache(5);
+    const a = mk();
+    c.set('a', a);
+    await c.run(a, () => Promise.resolve());
+    c.delete('a');
+    expect(a.close).toHaveBeenCalledOnce();
+    c.delete('a');
+    expect(a.close).toHaveBeenCalledOnce();
+  });
 });
 

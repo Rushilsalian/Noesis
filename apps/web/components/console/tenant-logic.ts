@@ -1,7 +1,7 @@
-import type { PreviewTenant } from '@noesis/shared';
+import { TENANT_LIST_CAP, type PreviewTenant } from '@noesis/shared';
 
 /** The tenant list endpoint returns at most this many values (see TenantPicker). */
-export const TENANT_LIST_CAP = 100;
+export { TENANT_LIST_CAP };
 
 const STORAGE_PREFIX = 'noesis:console:preview-tenant:';
 

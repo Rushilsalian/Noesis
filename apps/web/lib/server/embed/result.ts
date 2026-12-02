@@ -2,7 +2,7 @@ import { EMBED_ERRORS, type ApiErrorCode, type MemberRole } from '@noesis/shared
 import { QueryEngineError } from '@noesis/query-engine';
 import { jsonError, jsonOk } from '../http';
 import { checkAccess } from './authz';
-import type { EmbedDb } from './db';
+import type { Db } from '../db';
 
 export interface Detail {
   path: string;
@@ -22,6 +22,7 @@ const FIXED: Partial<Record<ApiErrorCode, { status: number; message: string }>> 
   validation_failed: { status: 400, message: 'Invalid request.' },
   internal: { status: 500, message: 'Something went wrong.' },
   slug_taken: { status: 409, message: 'This slug is already in use.' },
+  rate_limited: { status: 429, message: 'Too many requests. Try again shortly.' },
 };
 
 /** Typed failure with the fixed status and message for the code. */
@@ -48,12 +49,13 @@ export function respond<T>(r: EResult<T>, requestId: string): Response {
 
 /** Non-members get 404 (no existence leak); members below the needed role get 403. */
 export async function requireRole(
-  db: EmbedDb,
+  db: Db,
   userId: string,
   workspaceId: string,
   min: MemberRole,
 ): Promise<{ ok: true; role: MemberRole } | { ok: false; result: EResult<never> }> {
   const a = await checkAccess(db, userId, workspaceId, min);
   if (a.ok) return a;
-  return { ok: false, result: fail(a.reason === 'not_member' ? 'not_found' : 'forbidden') };
+  const code = a.reason === 'not_member' ? 'not_found' : a.reason === 'forbidden' ? 'forbidden' : 'internal';
+  return { ok: false, result: fail(code) };
 }

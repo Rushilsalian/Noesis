@@ -6,7 +6,8 @@ import {
   type Filter,
   type QuerySpec as QuerySpecT,
 } from '@noesis/shared';
-import { compileQuery, compileTenantList, TENANT_LIST_CAP } from '../../src/compiler';
+import { TENANT_LIST_CAP } from '@noesis/shared';
+import { compileQuery, compileTenantList } from '../../src/compiler';
 import { dataset, spec } from '../../src/compiler/fixtures';
 import type { Dialect, TenantScope } from '../../src/types';
 import { QueryEngineError } from '../../src/validate';

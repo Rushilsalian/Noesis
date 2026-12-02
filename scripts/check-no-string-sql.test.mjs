@@ -41,6 +41,8 @@ const expected = {
   'where_property_interpolation.ts': 'sql-interpolation',
   'optional_chain_query.ts': 'dynamic-argument',
   'concat_with_template_operand.ts': 'sql-interpolation',
+  'client_interp_object.ts': 'client-interpolation',
+  'client_interp_args.ts': 'client-interpolation',
 };
 
 for (const name of readdirSync(failDir)) {

@@ -154,6 +154,31 @@ describe('GET /api/cron/embed-housekeeping', () => {
     expect(fake.ops('noesis_datasources', 'update')).toHaveLength(0);
   });
 
+  it('pages by id so undecryptable rows cannot starve later rows, and reports the exact remaining count', async () => {
+    vi.stubEnv('NOESIS_ENCRYPTION_KEY_PREVIOUS', K1);
+    const bad = Array.from({ length: 200 }, (_, i) => ({
+      id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
+      workspace_id: '66666666-6666-4666-8666-666666666666', // wrong binding: never decrypts
+      secret_ciphertext: oldCipher,
+      secret_key_version: 1,
+    }));
+    const good = { id: DS, workspace_id: WS, secret_ciphertext: oldCipher, secret_key_version: 1 };
+    replies = (c) => {
+      if (c.table === 'noesis_datasources' && c.op === 'select') {
+        if (c.columns === 'id') return { data: null, count: 200 };
+        const cursor = c.filters.find(([k]) => k === 'gt:id')?.[1];
+        return { data: cursor === undefined ? bad : [good] };
+      }
+      if (c.table === 'noesis_datasources' && c.op === 'update') return { data: [{ id: DS }] };
+      return {};
+    };
+    const body = await (await ok()).json();
+    expect(body).toMatchObject({ secretsRotated: 1, secretsSkipped: 200, secretsRemaining: 200 });
+    const pages = fake.ops('noesis_datasources', 'select').filter((c) => c.columns !== 'id');
+    expect(pages).toHaveLength(2);
+    expect(pages[1]?.filters).toContainEqual(['gt:id', bad[199]?.id]);
+  });
+
   it('never rotates without the previous key', async () => {
     await ok();
     expect(fake.ops('noesis_datasources', 'select')).toHaveLength(0);

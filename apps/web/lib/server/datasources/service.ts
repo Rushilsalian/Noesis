@@ -15,17 +15,11 @@ import {
   type CreateDatasourceRequest,
   type UpdateDatasourceRequest,
 } from '@noesis/shared';
-import { failResult, okResult, type Result } from '../lineage/result';
+import type { Json, TablesUpdate } from '@noesis/db/types';
+import type { Db } from '../db';
+import { fail, ok, requireRole, type EResult } from '../embed/result';
 import { DATASOURCE_SCHEMA_LIMIT, DATASOURCE_TEST_LIMIT, enforceRateLimit } from './rate-limit';
-import {
-  DATASOURCE_COLUMNS,
-  roleAtLeast,
-  rowToLoaded,
-  rowToSummary,
-  type Db,
-  type DatasourceRow,
-  type Role,
-} from './store';
+import { DATASOURCE_COLUMNS, rowToLoaded, rowToSummary, type DatasourceRow } from './store';
 
 export interface DatasourceDeps {
   db: Db;
@@ -46,16 +40,11 @@ export interface Ctx {
 }
 
 const SCHEMA_CACHE_TTL_MS = 10 * 60_000;
-const FORBIDDEN = failResult(403, 'forbidden', 'You do not have access to this workspace.');
-const NOT_FOUND = failResult(404, 'not_found', 'Datasource not found.');
-const INTERNAL = failResult(500, 'internal', 'Something went wrong.');
+const NOT_FOUND = fail('not_found');
+const INTERNAL = fail('internal');
 
-function codeResult(code: ApiErrorCode): Result<never> {
-  if (code in EMBED_ERRORS) {
-    const e = EMBED_ERRORS[code as keyof typeof EMBED_ERRORS];
-    return failResult(e.status, code, e.message);
-  }
-  return INTERNAL;
+function codeResult(code: ApiErrorCode): EResult<never> {
+  return code in EMBED_ERRORS ? fail(code) : INTERNAL;
 }
 
 /** Maps a connector/net error to a typed failure; unknown errors become `internal`. */
@@ -63,18 +52,6 @@ function errorToCode(e: unknown): ApiErrorCode {
   if (e instanceof DatasourceError) return e.code === 'internal' ? 'internal' : e.code;
   if (e instanceof NetError) return e.code === 'blocked_host' ? 'blocked_host' : 'datasource_unreachable';
   return 'internal';
-}
-
-async function membership(deps: DatasourceDeps, workspaceId: string, userId: string): Promise<Role | null> {
-  const { data, error } = await deps.db
-    .from('noesis_workspace_members')
-    .select('role')
-    .eq('workspace_id', workspaceId)
-    .eq('user_id', userId)
-    .maybeSingle();
-  if (error || !data) return null;
-  const role = (data as { role?: unknown }).role;
-  return typeof role === 'string' ? (role as Role) : null;
 }
 
 async function audit(
@@ -104,30 +81,26 @@ async function loadForEditor(
   deps: DatasourceDeps,
   ctx: Ctx,
   id: string,
-): Promise<{ row: DatasourceRow } | { fail: Result<never> }> {
+): Promise<{ row: DatasourceRow } | { fail: EResult<never> }> {
   const { data, error } = await deps.db.from('noesis_datasources').select(DATASOURCE_COLUMNS).eq('id', id).maybeSingle();
   if (error) {
     deps.log({ requestId: ctx.requestId, route: ctx.route, userId: ctx.userId, event: 'db_error' });
     return { fail: INTERNAL };
   }
   if (!data) return { fail: NOT_FOUND };
-  const row = data as DatasourceRow;
-  const role = await membership(deps, row.workspace_id, ctx.userId);
-  if (role === null) return { fail: NOT_FOUND };
-  if (!roleAtLeast(role, 'editor')) return { fail: FORBIDDEN };
+  const row = data;
+  const access = await requireRole(deps.db, ctx.userId, row.workspace_id, 'editor');
+  if (!access.ok) return { fail: access.result };
   return { row };
 }
 
 /** Server-side config rules beyond Zod. Returns an error result or null. */
-async function checkConfig(deps: DatasourceDeps, config: DatasourceConfig): Promise<Result<never> | null> {
+async function checkConfig(deps: DatasourceDeps, config: DatasourceConfig): Promise<EResult<never> | null> {
   if (config.type === 'demo') return null;
   if (config.type === 'mssql' && config.trustServerCertificate && !privateHostsAllowed(deps.env)) {
-    return {
-      ok: false,
-      status: 400,
-      code: 'validation_failed',
-      message: 'trustServerCertificate is only allowed for local development.',
-    };
+    return fail('validation_failed', [
+      { path: 'config.trustServerCertificate', message: 'trustServerCertificate is only allowed for local development.' },
+    ]);
   }
   try {
     await deps.assertHostAllowed(config.host, config.user);
@@ -138,25 +111,25 @@ async function checkConfig(deps: DatasourceDeps, config: DatasourceConfig): Prom
 }
 
 export async function listDatasources(deps: DatasourceDeps, ctx: Ctx, workspaceId: string) {
-  const role = await membership(deps, workspaceId, ctx.userId);
-  if (!roleAtLeast(role, 'editor')) return FORBIDDEN;
+  const access = await requireRole(deps.db, ctx.userId, workspaceId, 'editor');
+  if (!access.ok) return access.result;
   const { data, error } = await deps.db
     .from('noesis_datasources')
     .select(DATASOURCE_COLUMNS)
     .eq('workspace_id', workspaceId)
     .order('created_at', { ascending: true });
   if (error) return INTERNAL;
-  return okResult({ datasources: ((data ?? []) as DatasourceRow[]).map(rowToSummary) });
+  return ok({ datasources: (data ?? []).map(rowToSummary) });
 }
 
 export async function createDatasource(deps: DatasourceDeps, ctx: Ctx, req: CreateDatasourceRequest) {
-  const role = await membership(deps, req.workspaceId, ctx.userId);
-  if (!roleAtLeast(role, 'editor')) return FORBIDDEN;
+  const access = await requireRole(deps.db, ctx.userId, req.workspaceId, 'editor');
+  if (!access.ok) return access.result;
 
   if (req.config.type === 'demo') {
     const existing = await findDemo(deps, req.workspaceId);
     if (existing === 'error') return INTERNAL;
-    if (existing) return okResult({ datasource: rowToSummary(existing) }, 200);
+    if (existing) return ok({ datasource: rowToSummary(existing) }, 200);
     const id = deps.newId();
     const ins = await deps.db
       .from('noesis_datasources')
@@ -174,11 +147,11 @@ export async function createDatasource(deps: DatasourceDeps, ctx: Ctx, req: Crea
       .single();
     if (ins.error?.code === '23505') {
       const again = await findDemo(deps, req.workspaceId);
-      return again && again !== 'error' ? okResult({ datasource: rowToSummary(again) }, 200) : INTERNAL;
+      return again && again !== 'error' ? ok({ datasource: rowToSummary(again) }, 200) : INTERNAL;
     }
     if (ins.error || !ins.data) return INTERNAL;
     await audit(deps, ctx, req.workspaceId, 'datasource.create', id, { type: 'demo' });
-    return okResult({ datasource: rowToSummary(ins.data as DatasourceRow) }, 201);
+    return ok({ datasource: rowToSummary(ins.data) }, 201);
   }
 
   const bad = await checkConfig(deps, req.config);
@@ -221,7 +194,7 @@ export async function createDatasource(deps: DatasourceDeps, ctx: Ctx, req: Crea
     return INTERNAL;
   }
   await audit(deps, ctx, req.workspaceId, 'datasource.create', id, { type: req.config.type });
-  return okResult({ datasource: rowToSummary(ins.data as DatasourceRow) }, 201);
+  return ok({ datasource: rowToSummary(ins.data) }, 201);
 }
 
 async function findDemo(deps: DatasourceDeps, workspaceId: string): Promise<DatasourceRow | null | 'error'> {
@@ -232,13 +205,13 @@ async function findDemo(deps: DatasourceDeps, workspaceId: string): Promise<Data
     .eq('type', 'demo')
     .maybeSingle();
   if (error) return 'error';
-  return (data as DatasourceRow | null) ?? null;
+  return data ?? null;
 }
 
 export async function getDatasource(deps: DatasourceDeps, ctx: Ctx, id: string) {
   const loaded = await loadForEditor(deps, ctx, id);
   if ('fail' in loaded) return loaded.fail;
-  return okResult({ datasource: rowToSummary(loaded.row) });
+  return ok({ datasource: rowToSummary(loaded.row) });
 }
 
 export async function updateDatasource(deps: DatasourceDeps, ctx: Ctx, id: string, req: UpdateDatasourceRequest) {
@@ -248,25 +221,20 @@ export async function updateDatasource(deps: DatasourceDeps, ctx: Ctx, id: strin
 
   // The datasource type is immutable (also enforced by a database trigger).
   if (req.config && req.config.type !== row.type) {
-    return {
-      ok: false,
-      status: 400,
-      code: 'validation_failed',
-      message: 'The datasource type cannot be changed.',
-    } satisfies Result<never>;
+    return fail('validation_failed', [{ path: 'config.type', message: 'The datasource type cannot be changed.' }]);
   }
   if (row.type === 'demo' && (req.config || req.secret)) {
-    return failResult(400, 'validation_failed', 'The demo datasource cannot be reconfigured.');
+    return fail('validation_failed', [{ path: 'config', message: 'The demo datasource cannot be reconfigured.' }]);
   }
   if (req.config) {
     const bad = await checkConfig(deps, req.config);
     if (bad) return bad;
   }
 
-  const patch: Record<string, unknown> = {};
+  const patch: TablesUpdate<'noesis_datasources'> = {};
   if (req.name !== undefined) patch.name = req.name;
   const bump = req.config !== undefined || req.secret !== undefined;
-  if (req.config) patch.config = req.config;
+  if (req.config) patch.config = req.config as unknown as NonNullable<Json>;
   if (req.secret) {
     try {
       const keyring = deps.keyring();
@@ -287,7 +255,7 @@ export async function updateDatasource(deps: DatasourceDeps, ctx: Ctx, id: strin
     patch.last_error = null;
     patch.last_tested_at = null;
   }
-  if (Object.keys(patch).length === 0) return okResult({ datasource: rowToSummary(row) });
+  if (Object.keys(patch).length === 0) return ok({ datasource: rowToSummary(row) });
 
   const upd = await deps.db
     .from('noesis_datasources')
@@ -305,7 +273,7 @@ export async function updateDatasource(deps: DatasourceDeps, ctx: Ctx, id: strin
     configChanged: req.config !== undefined,
     secretChanged: req.secret !== undefined,
   });
-  return okResult({ datasource: rowToSummary(upd.data as DatasourceRow) });
+  return ok({ datasource: rowToSummary(upd.data) });
 }
 
 export async function deleteDatasource(deps: DatasourceDeps, ctx: Ctx, id: string) {
@@ -318,7 +286,7 @@ export async function deleteDatasource(deps: DatasourceDeps, ctx: Ctx, id: strin
   const del = await deps.db.from('noesis_datasources').delete().eq('id', row.id).eq('workspace_id', row.workspace_id);
   if (del.error) return del.error.code === '23503' ? codeResult('in_use') : INTERNAL;
   await audit(deps, ctx, row.workspace_id, 'datasource.delete', row.id, {});
-  return okResult(null, 204);
+  return ok(null, 204);
 }
 
 async function persistTest(
@@ -343,17 +311,19 @@ export async function testDatasource(deps: DatasourceDeps, ctx: Ctx, id: string)
   if (limited) return limited;
   const started = Date.now();
 
-  const fail = async (code: ApiErrorCode) => {
+  const failTest = async (code: ApiErrorCode) => {
     await persistTest(deps, row, 'error', code);
     await audit(deps, ctx, row.workspace_id, 'datasource.test', row.id, { ok: false, code });
     return codeResult(code);
   };
 
+  const loadedDs = rowToLoaded(row);
+  if (!loadedDs) return INTERNAL;
   let session: TestSession;
   try {
-    session = await deps.openTestSession(rowToLoaded(row));
+    session = await deps.openTestSession(loadedDs);
   } catch (e) {
-    return fail(errorToCode(e));
+    return failTest(errorToCode(e));
   }
   try {
     const serverVersion = await session.serverVersion();
@@ -364,7 +334,7 @@ export async function testDatasource(deps: DatasourceDeps, ctx: Ctx, id: string)
       ok: readOnlyOk,
       code: readOnlyOk ? null : 'datasource_not_read_only',
     });
-    return okResult(
+    return ok(
       TestDatasourceResponse.parse({
         ok: readOnlyOk,
         latencyMs: Date.now() - started,
@@ -373,7 +343,7 @@ export async function testDatasource(deps: DatasourceDeps, ctx: Ctx, id: string)
       }),
     );
   } catch (e) {
-    return fail(errorToCode(e));
+    return failTest(errorToCode(e));
   } finally {
     await session.close().catch(() => undefined);
   }
@@ -388,6 +358,7 @@ export async function getSchema(deps: DatasourceDeps, ctx: Ctx, id: string, sche
   if (row.status !== 'active') return codeResult('datasource_inactive');
 
   const ds = rowToLoaded(row);
+  if (!ds) return INTERNAL;
   const effectiveSchema = row.type === 'demo' ? undefined : schema;
   const cacheKey = `schema:${row.id}:${row.config_version}${effectiveSchema ? `:${effectiveSchema}` : ''}`;
   const cached = await deps.db
@@ -399,7 +370,7 @@ export async function getSchema(deps: DatasourceDeps, ctx: Ctx, id: string, sche
   const hit = cached.data as { result?: unknown; expires_at?: string } | null;
   if (hit?.expires_at && new Date(hit.expires_at).getTime() > deps.now().getTime()) {
     const parsed = SchemaResponse.safeParse(hit.result);
-    if (parsed.success) return okResult(parsed.data);
+    if (parsed.success) return ok(parsed.data);
   }
 
   let response: SchemaResponse;
@@ -430,5 +401,5 @@ export async function getSchema(deps: DatasourceDeps, ctx: Ctx, id: string, sche
   } catch {
     deps.log({ requestId: ctx.requestId, route: ctx.route, userId: ctx.userId, event: 'schema_cache_failed' });
   }
-  return okResult(response);
+  return ok(response);
 }

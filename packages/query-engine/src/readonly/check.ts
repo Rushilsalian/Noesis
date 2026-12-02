@@ -25,7 +25,9 @@ export const PG_MEMBERSHIP_SQL = `select exists (
   select 1 from pg_auth_members m
   join pg_roles r on r.oid = m.roleid
   join pg_roles me on me.oid = m.member
-  where me.rolname = current_user and r.rolname not like 'pg\\_%'
+  where me.rolname = current_user
+    and (r.rolname not like 'pg\\_%'
+      or r.rolname in ('pg_execute_server_program', 'pg_write_server_files', 'pg_read_server_files'))
 ) as member_of_roles`;
 
 /**
@@ -52,7 +54,9 @@ export const PG_CATALOG_SQL = `select
     select 1 from pg_auth_members m
     join pg_roles r2 on r2.oid = m.roleid
     join pg_roles me on me.oid = m.member
-    where me.rolname = current_user and r2.rolname not like 'pg\\_%'
+    where me.rolname = current_user
+      and (r2.rolname not like 'pg\\_%'
+        or r2.rolname in ('pg_execute_server_program', 'pg_write_server_files', 'pg_read_server_files'))
   )) as member_of_roles
 from (select 1) one
 left join pg_roles r on r.rolname = current_user`;
@@ -69,7 +73,17 @@ export const MSSQL_WRITABLE_SQL = `select case when exists (
   where o.is_ms_shipped = 0 and o.type in ('U', 'V')
     and (HAS_PERMS_BY_NAME(QUOTENAME(SCHEMA_NAME(o.schema_id)) + '.' + QUOTENAME(o.name), 'OBJECT', 'INSERT') = 1
       or HAS_PERMS_BY_NAME(QUOTENAME(SCHEMA_NAME(o.schema_id)) + '.' + QUOTENAME(o.name), 'OBJECT', 'UPDATE') = 1
-      or HAS_PERMS_BY_NAME(QUOTENAME(SCHEMA_NAME(o.schema_id)) + '.' + QUOTENAME(o.name), 'OBJECT', 'DELETE') = 1)
+      or HAS_PERMS_BY_NAME(QUOTENAME(SCHEMA_NAME(o.schema_id)) + '.' + QUOTENAME(o.name), 'OBJECT', 'DELETE') = 1
+      or HAS_PERMS_BY_NAME(QUOTENAME(SCHEMA_NAME(o.schema_id)) + '.' + QUOTENAME(o.name), 'OBJECT', 'ALTER') = 1
+      or HAS_PERMS_BY_NAME(QUOTENAME(SCHEMA_NAME(o.schema_id)) + '.' + QUOTENAME(o.name), 'OBJECT', 'TAKE OWNERSHIP') = 1
+      or HAS_PERMS_BY_NAME(QUOTENAME(SCHEMA_NAME(o.schema_id)) + '.' + QUOTENAME(o.name), 'OBJECT', 'CONTROL') = 1)
+) or exists (
+  select 1 from sys.schemas sc
+  where sc.name not in ('sys', 'INFORMATION_SCHEMA', 'db_owner', 'db_accessadmin', 'db_securityadmin', 'db_ddladmin',
+    'db_backupoperator', 'db_datareader', 'db_datawriter', 'db_denydatareader', 'db_denydatawriter')
+    and (HAS_PERMS_BY_NAME(QUOTENAME(sc.name), 'SCHEMA', 'ALTER') = 1
+      or HAS_PERMS_BY_NAME(QUOTENAME(sc.name), 'SCHEMA', 'CONTROL') = 1
+      or HAS_PERMS_BY_NAME(QUOTENAME(sc.name), 'SCHEMA', 'TAKE OWNERSHIP') = 1)
 ) then 1 else 0 end as writable`;
 
 export const MYSQL_GRANTS_SQL = 'SHOW GRANTS';

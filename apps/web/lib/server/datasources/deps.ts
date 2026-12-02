@@ -1,15 +1,14 @@
-import { createServiceSupabase } from '@noesis/db/service';
 import { assertHostAllowed } from '@noesis/query-engine/net';
 import { getConnector, openTestSession } from '@noesis/query-engine/connectors';
 import { loadKeyring } from '@noesis/query-engine/secrets';
-import type { DatasourceDeps } from './service';
-import type { Db } from './store';
+import { getDb } from '../db';
 import { logEvent } from '../http';
+import type { DatasourceDeps } from './service';
 
 /** Real dependencies (server-only). Tests build `DatasourceDeps` with fakes instead. */
 export function createDatasourceDeps(): DatasourceDeps {
   return {
-    db: createServiceSupabase() as unknown as Db,
+    db: getDb(),
     now: () => new Date(),
     newId: () => crypto.randomUUID(),
     env: process.env,

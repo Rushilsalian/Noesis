@@ -106,7 +106,12 @@ export type CreateChartRequest = z.infer<typeof CreateChartRequest>;
 export const UpdateChartRequest = z.strictObject(ChartBody).superRefine(refineChart);
 export type UpdateChartRequest = z.infer<typeof UpdateChartRequest>;
 
+/** Maximum charts per dashboard. */
+export const MAX_CHARTS = 24;
+
 export const UpdateLayoutRequest = z.strictObject({
-  items: z.array(z.strictObject({ id: Uuid, position: ChartPosition })).max(24),
+  items: z.array(z.strictObject({ id: Uuid, position: ChartPosition })).max(MAX_CHARTS),
+  /** Optional optimistic-concurrency guard: the dashboard version the client last saw. */
+  version: z.number().int().min(1).optional(),
 });
 export type UpdateLayoutRequest = z.infer<typeof UpdateLayoutRequest>;

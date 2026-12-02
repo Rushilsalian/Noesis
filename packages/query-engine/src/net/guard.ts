@@ -80,17 +80,14 @@ export function isOwnSupabaseHost(host: string, env: EnvLike = process.env): boo
 }
 
 /**
- * True for Supabase shared-pooler hosts (*.pooler.supabase.com) when the connection username
- * carries our own project ref (`user.<ref>`). The ref is derived from the same env var as
+ * True when the connection username carries our own project ref (`user.<ref>`), on any host. The ref is derived from the same env var as
  * `isOwnSupabaseHost`.
  */
-export function isOwnSupabasePooler(host: string, user: string | undefined, env: EnvLike = process.env): boolean {
+export function isOwnSupabasePooler(_host: string, user: string | undefined, env: EnvLike = process.env): boolean {
   const own = ownSupabaseHost(env);
   if (!own || !user) return false;
   const ref = own.split('.')[0];
   if (!ref) return false;
-  const h = host.toLowerCase().replace(/\.$/, '');
-  if (!h.endsWith('.pooler.supabase.com')) return false;
   const dot = user.lastIndexOf('.');
   return dot >= 0 && user.slice(dot + 1).toLowerCase() === ref;
 }

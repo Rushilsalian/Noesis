@@ -1,47 +1,25 @@
 import type { LoadedDatasource } from '@noesis/query-engine';
+import type { Tables } from '@noesis/db/types';
 import { DatasourceConfig, DatasourceSummary } from '@noesis/shared';
 
-/**
- * Structural view of the service-role Supabase client used by this feature. The generated DB
- * types predate the Phase 2 migrations (config_version etc.), so rows are typed here.
- */
-export interface DbError {
-  code?: string;
-  message?: string;
-}
-export interface DbResult {
-  data: unknown;
-  error: DbError | null;
-  count?: number | null;
-}
-export interface Query extends PromiseLike<DbResult> {
-  select(columns?: string, opts?: unknown): Query;
-  insert(values: unknown): Query;
-  update(values: unknown): Query;
-  delete(): Query;
-  eq(col: string, v: unknown): Query;
-  order(col: string, opts?: unknown): Query;
-  limit(n: number): Query;
-  maybeSingle(): PromiseLike<DbResult>;
-  single(): PromiseLike<DbResult>;
-}
-export interface Db {
-  from(table: string): Query;
-}
+/** The columns in DATASOURCE_COLUMNS. */
+export type DatasourceRow = Pick<
+  Tables<'noesis_datasources'>,
+  | 'id'
+  | 'workspace_id'
+  | 'name'
+  | 'type'
+  | 'status'
+  | 'config'
+  | 'secret_ciphertext'
+  | 'secret_key_version'
+  | 'config_version'
+  | 'last_tested_at'
+  | 'last_error'
+>;
 
-export interface DatasourceRow {
-  id: string;
-  workspace_id: string;
-  name: string;
-  type: 'postgres' | 'mysql' | 'mssql' | 'demo';
-  status: 'pending' | 'active' | 'error';
-  config: unknown;
-  secret_ciphertext: string | null;
-  secret_key_version: number | null;
-  config_version: number;
-  last_tested_at: string | null;
-  last_error: string | null;
-}
+/** 'disabled' is never set by the app; to callers it is an unusable (error) datasource. */
+const publicStatus = (s: DatasourceRow['status']): 'pending' | 'active' | 'error' => (s === 'disabled' ? 'error' : s);
 
 export const DATASOURCE_COLUMNS =
   'id, workspace_id, name, type, status, config, secret_ciphertext, secret_key_version, config_version, last_tested_at, last_error';
@@ -53,7 +31,7 @@ export function rowToSummary(row: DatasourceRow): DatasourceSummary {
     workspaceId: row.workspace_id,
     name: row.name,
     config: row.config,
-    status: row.status,
+    status: publicStatus(row.status),
     lastTestedAt: row.last_tested_at ? new Date(row.last_tested_at).toISOString() : null,
     lastErrorCode: row.last_error,
     hasSecret: row.secret_ciphertext !== null,
@@ -61,22 +39,25 @@ export function rowToSummary(row: DatasourceRow): DatasourceSummary {
   });
 }
 
-export function rowToLoaded(row: DatasourceRow): LoadedDatasource {
+/** The single row -> LoadedDatasource mapping (null when the stored config no longer parses). */
+export function rowToLoaded(
+  row: Pick<
+    DatasourceRow,
+    'id' | 'workspace_id' | 'type' | 'status' | 'config' | 'config_version' | 'secret_ciphertext' | 'secret_key_version'
+  >,
+): LoadedDatasource | null {
+  const config = DatasourceConfig.safeParse(
+    typeof row.config === 'object' && row.config !== null ? { ...row.config, type: row.type } : row.config,
+  );
+  if (!config.success) return null;
   return {
     id: row.id,
     workspaceId: row.workspace_id,
-    type: row.type,
-    config: DatasourceConfig.parse(row.config),
+    type: config.data.type,
+    config: config.data,
     configVersion: row.config_version,
-    status: row.status,
+    status: publicStatus(row.status),
     secretCiphertext: row.secret_ciphertext,
     secretKeyVersion: row.secret_key_version,
   };
-}
-
-const ROLE_RANK = { owner: 0, admin: 1, editor: 2, viewer: 3 } as const;
-export type Role = keyof typeof ROLE_RANK;
-
-export function roleAtLeast(role: unknown, min: Role): boolean {
-  return typeof role === 'string' && role in ROLE_RANK && ROLE_RANK[role as Role] <= ROLE_RANK[min];
 }

@@ -195,6 +195,7 @@ export async function openMssqlSession(t: MssqlTarget): Promise<TestSession> {
         return { kind: 'error', code: null };
       }
       try {
+        await new sql.Request(tx).batch('SET LOCK_TIMEOUT 1000');
         // Name validated against /^noesis_ro_probe_[0-9a-f]{8}$/ above; no user input.
         await new sql.Request(tx).batch(`CREATE TABLE ${tableName} (x int)`);
         await tx.rollback().catch(() => undefined);

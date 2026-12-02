@@ -48,7 +48,7 @@ export function coerceScalar(
       return typeof v === 'string' ? v : String(v);
     case 'number': {
       if (typeof v === 'number') return v;
-      if (typeof v === 'string' && NUMERIC.test(v.trim())) return Number(v.trim());
+      if (typeof v === 'string' && NUMERIC.test(v.trim()) && Number.isFinite(Number(v.trim()))) return Number(v.trim());
       throw invalid(path, 'Expected a number');
     }
     case 'boolean': {

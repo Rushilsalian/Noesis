@@ -49,7 +49,7 @@ const replies = (c: Call): Reply => {
     case 'noesis_charts':
       return { data: c.op === 'insert' ? chartRow() : charts };
     case 'noesis_datasets':
-      return { data: dataset };
+      return { data: c.filters.some(([k]) => k === 'in:id') ? [dataset] : dataset };
     case 'noesis_datasources':
       return { data: datasourceRow() };
     default:

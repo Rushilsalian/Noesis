@@ -1,41 +1,38 @@
 import { Uuid } from '@noesis/shared';
-import { badParam, guarded } from '../lineage/route-helpers';
-import { resolveCaller } from '../lineage/auth';
-import { respond, type Result } from '../lineage/result';
-import { newRequestId } from '../http';
+import type { ZodType } from 'zod';
+import { fail, type EResult } from '../embed/result';
+import { handle } from '../embed/route-helpers';
 import { createDatasourceDeps } from './deps';
 import type { Ctx, DatasourceDeps } from './service';
 
-export { readJson } from '../lineage/route-helpers';
-
-interface RunOptions {
+interface RunOptions<B> {
   route: string;
   mutating: boolean;
+  schema?: ZodType<B>;
 }
 
 /**
- * Common pipeline: Origin guard (mutations) + session first, then the handler (which parses
- * input and performs the workspace/role check before any work). Any throw becomes a 500.
+ * Datasource routes share the Embed pipeline (`handle`): Origin guard (mutations), session,
+ * JSON/Zod body, then the service function which performs the membership/role check first.
  */
-export async function runRoute(
+export async function runRoute<B = undefined>(
   request: Request,
-  opts: RunOptions,
-  handler: (c: { deps: DatasourceDeps; ctx: Ctx; requestId: string }) => Promise<Result<unknown> | Response>,
+  opts: RunOptions<B>,
+  handler: (c: { deps: DatasourceDeps; ctx: Ctx; body: B }) => Promise<EResult<unknown>>,
 ): Promise<Response> {
-  const requestId = newRequestId();
-  return guarded(opts.route, requestId, async () => {
-    const caller = await resolveCaller(request, { allowCli: false, mutating: opts.mutating }, requestId);
-    if (caller instanceof Response) return caller;
-    const out = await handler({
-      deps: createDatasourceDeps(),
-      ctx: { userId: caller.userId, requestId, route: opts.route },
-      requestId,
-    });
-    return out instanceof Response ? out : respond(out, requestId);
-  });
+  return handle(
+    request,
+    opts.route,
+    { mutating: opts.mutating, ...(opts.schema ? { schema: opts.schema } : {}) },
+    async ({ userId, requestId, body }) =>
+      handler({ deps: createDatasourceDeps(), ctx: { userId, requestId, route: opts.route }, body }),
+  );
 }
 
-export function parseId(raw: string, requestId: string): { ok: true; id: string } | { ok: false; response: Response } {
+/** Parses a UUID path/query param: the id, or a typed 400 result. */
+export function parseId(raw: string, path = 'id'): { ok: true; id: string } | { ok: false; result: EResult<never> } {
   const p = Uuid.safeParse(raw);
-  return p.success ? { ok: true, id: p.data } : { ok: false, response: badParam(requestId, 'datasource id') };
+  return p.success
+    ? { ok: true, id: p.data }
+    : { ok: false, result: fail('validation_failed', [{ path, message: 'Invalid id' }]) };
 }

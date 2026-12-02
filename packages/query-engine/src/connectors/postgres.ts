@@ -96,6 +96,26 @@ const RETRY_BACKOFF_JITTER_MS = 150;
 /** A retry is only attempted if at least this much of the query deadline is left afterwards. */
 const RETRY_MIN_REMAINING_MS = 1_000;
 
+const RETRYABLE_CONNECT_CODES = new Set(['ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', '08006', '57P01']);
+
+/**
+ * Only transient connect failures are retried: reset, refused, timed out, and 08006/57P01.
+ * TLS certificate errors, pg's pool-queue timeout, 53300 (too many connections) and 57P03
+ * (starting up) are deterministic or load-related and are never retried.
+ */
+/** Internal carrier so the retry decision sees the raw driver error; never escapes this module. */
+class AcquireFailure {
+  constructor(
+    readonly mapped: DatasourceError,
+    readonly raw: unknown,
+  ) {}
+}
+
+export function isRetryableConnectError(e: unknown): boolean {
+  const code = typeof e === 'object' && e !== null ? (e as { code?: unknown }).code : undefined;
+  return typeof code === 'string' && RETRYABLE_CONNECT_CODES.has(code);
+}
+
 /**
  * Acquires a client, queueing behind the pool's max when busy, bounded by `budgetMs`.
  * A connection-establishment failure (unreachable/timeout while connecting) is retried once
@@ -126,18 +146,23 @@ async function acquireClient(
         signal,
       );
     } catch (e) {
-      throw mapDriverError('postgres', e);
+      throw new AcquireFailure(mapDriverError('postgres', e), e);
     }
   };
   try {
     return await attempt();
-  } catch (e) {
-    const mapped = mapDriverError('postgres', e);
-    if (mapped.code !== 'datasource_unreachable' || signal?.aborted) throw mapped;
+  } catch (f) {
+    if (!(f instanceof AcquireFailure)) throw f;
+    const mapped = f.mapped;
+    if (mapped.code !== 'datasource_unreachable' || signal?.aborted || !isRetryableConnectError(f.raw)) throw mapped;
     const backoff = RETRY_BACKOFF_MIN_MS + Math.floor(random() * RETRY_BACKOFF_JITTER_MS);
     if (budgetMs - (now() - start) - backoff < RETRY_MIN_REMAINING_MS) throw mapped;
     await sleep(backoff);
-    return attempt();
+    try {
+      return await attempt();
+    } catch (g) {
+      throw g instanceof AcquireFailure ? g.mapped : g;
+    }
   }
 }
 
@@ -176,6 +201,8 @@ export function createPgConnector(pool: PgPoolLike, opt: PgConnectorOptions = {}
               const n = Math.min(FETCH_BATCH_ROWS, o.maxRows + 1 - budget.rows.length);
               // no-string-sql: allow -- n is a bounded integer from Math.min; CURSOR is a constant
               const r = await client.query(`FETCH FORWARD ${n} FROM ${CURSOR}`);
+              // A server that ignores FETCH FORWARD n is a protocol violation: never buffer it.
+              if (r.rows.length > n) throw new DatasourceError('query_failed');
               if (names.length === 0) names = r.fields.map((f) => f.name);
               let more = true;
               for (const row of r.rows as Record<string, unknown>[]) {
@@ -246,6 +273,7 @@ export async function openPgSession(pool: PgPoolLike): Promise<TestSession> {
         // a session can override the default, so the default is not proof of read-only.
         await client.query('BEGIN READ WRITE');
         await client.query("SET LOCAL lock_timeout = '1s'");
+        await client.query("SET LOCAL statement_timeout = '3s'");
         // Name validated against /^noesis_ro_probe_[0-9a-f]{8}$/ above; no user input.
         await client.query(`CREATE TABLE ${tableName} (x int)`);
         created = true;
