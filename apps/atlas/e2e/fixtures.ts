@@ -31,9 +31,9 @@ export async function protectContext(context: BrowserContext): Promise<void> {
 }
 
 export const test = base.extend({
-  context: async ({ context }, use) => {
+  context: async ({ context }, provide) => {
     await protectContext(context);
-    await use(context);
+    await provide(context);
   },
 });
 

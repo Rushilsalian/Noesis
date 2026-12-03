@@ -116,6 +116,7 @@ const FN_ARGS: Record<string, Record<string, unknown>> = {
   noesis_atlas_upsert_projects: { p_run_id: Z, p_rows: [] },
   noesis_atlas_upsert_micromarkets: { p_run_id: Z, p_version: 1, p_features: {} },
   noesis_atlas_upsert_hpi: { p_run_id: Z, p_rows: [] },
+  noesis_atlas_replace_aliases: { p_run_id: Z, p_note: 'locality-aliases.csv v1', p_rows: [] },
   noesis_atlas_micromarket_shapes: { p_city: 'MMR' },
   noesis_atlas_micromarket_summary: {
     p_city: 'MMR',
