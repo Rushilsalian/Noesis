@@ -66,34 +66,100 @@ export type Database = {
           },
         ]
       }
+      noesis_atlas_city_hpi: {
+        Row: {
+          base_period: string
+          city: string
+          id: string
+          index_value: number
+          published_label: string
+          quarter_start: string
+          source_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          base_period: string
+          city: string
+          id?: string
+          index_value: number
+          published_label: string
+          quarter_start: string
+          source_id: string
+        }
+        Update: {
+          base_period?: string
+          city?: string
+          id?: string
+          index_value?: number
+          published_label?: string
+          quarter_start?: string
+          source_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "noesis_atlas_city_hpi_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_atlas_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       noesis_atlas_ingest_runs: {
         Row: {
+          cursor: Json | null
           error: string | null
+          error_code: string | null
           finished_at: string | null
           id: string
+          rows_inserted: number
+          rows_rejected: number
+          rows_seen: number
+          rows_unchanged: number
+          rows_unmatched: number
+          rows_updated: number
           rows_upserted: number | null
           source_id: string
           started_at: string
           status: string
+          trigger: string
         }
         ComputedFields: never
         Insert: {
+          cursor?: Json | null
           error?: string | null
+          error_code?: string | null
           finished_at?: string | null
           id?: string
+          rows_inserted?: number
+          rows_rejected?: number
+          rows_seen?: number
+          rows_unchanged?: number
+          rows_unmatched?: number
+          rows_updated?: number
           rows_upserted?: number | null
           source_id: string
           started_at?: string
           status?: string
+          trigger: string
         }
         Update: {
+          cursor?: Json | null
           error?: string | null
+          error_code?: string | null
           finished_at?: string | null
           id?: string
+          rows_inserted?: number
+          rows_rejected?: number
+          rows_seen?: number
+          rows_unchanged?: number
+          rows_unmatched?: number
+          rows_updated?: number
           rows_upserted?: number | null
           source_id?: string
           started_at?: string
           status?: string
+          trigger?: string
         }
         Relationships: [
           {
@@ -105,83 +171,175 @@ export type Database = {
           },
         ]
       }
-      noesis_atlas_micromarkets: {
+      noesis_atlas_locality_aliases: {
         Row: {
-          city: string
-          created_at: string
-          geom: unknown
+          district_norm: string
           id: string
-          name: string
-          slug: string
+          kind: string
+          micromarket_id: string
+          name_norm: string
+          note: string | null
+          taluka_norm: string
         }
         ComputedFields: never
         Insert: {
-          city: string
-          created_at?: string
-          geom: unknown
+          district_norm: string
           id?: string
-          name: string
-          slug: string
+          kind: string
+          micromarket_id: string
+          name_norm: string
+          note?: string | null
+          taluka_norm?: string
         }
         Update: {
+          district_norm?: string
+          id?: string
+          kind?: string
+          micromarket_id?: string
+          name_norm?: string
+          note?: string | null
+          taluka_norm?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "noesis_atlas_locality_aliases_micromarket_id_fkey"
+            columns: ["micromarket_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_atlas_micromarkets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      noesis_atlas_micromarkets: {
+        Row: {
+          boundary_version: number
+          city: string
+          created_at: string
+          district: string
+          geom: unknown
+          geom_display: unknown
+          id: string
+          label_point: unknown
+          name: string
+          slug: string
+          source_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          boundary_version: number
+          city: string
+          created_at?: string
+          district: string
+          geom: unknown
+          geom_display: unknown
+          id?: string
+          label_point: unknown
+          name: string
+          slug: string
+          source_id: string
+        }
+        Update: {
+          boundary_version?: number
           city?: string
           created_at?: string
+          district?: string
           geom?: unknown
+          geom_display?: unknown
           id?: string
+          label_point?: unknown
           name?: string
           slug?: string
+          source_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "noesis_atlas_micromarkets_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_atlas_sources"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       noesis_atlas_projects: {
         Row: {
           city: string
+          completion_date_original: string | null
+          content_hash: string
           developer: string | null
+          district: string | null
           external_ref: string
           id: string
           launch_date: string | null
+          locality: string | null
           location: unknown
+          match_method: string
           micromarket_id: string | null
           name: string
+          pincode: string | null
           possession_date: string | null
+          promoter_type: string
           raw: NonNullable<Json>
+          registration_date: string | null
           source_id: string
           status: string | null
+          taluka: string | null
           total_units: number | null
           updated_at: string
+          village: string | null
         }
         ComputedFields: never
         Insert: {
           city: string
+          completion_date_original?: string | null
+          content_hash: string
           developer?: string | null
+          district?: string | null
           external_ref: string
           id?: string
           launch_date?: string | null
+          locality?: string | null
           location?: unknown
+          match_method?: string
           micromarket_id?: string | null
           name: string
+          pincode?: string | null
           possession_date?: string | null
+          promoter_type?: string
           raw?: NonNullable<Json>
+          registration_date?: string | null
           source_id: string
           status?: string | null
+          taluka?: string | null
           total_units?: number | null
           updated_at?: string
+          village?: string | null
         }
         Update: {
           city?: string
+          completion_date_original?: string | null
+          content_hash?: string
           developer?: string | null
+          district?: string | null
           external_ref?: string
           id?: string
           launch_date?: string | null
+          locality?: string | null
           location?: unknown
+          match_method?: string
           micromarket_id?: string | null
           name?: string
+          pincode?: string | null
           possession_date?: string | null
+          promoter_type?: string
           raw?: NonNullable<Json>
+          registration_date?: string | null
           source_id?: string
           status?: string | null
+          taluka?: string | null
           total_units?: number | null
           updated_at?: string
+          village?: string | null
         }
         Relationships: [
           {
@@ -202,28 +360,52 @@ export type Database = {
       }
       noesis_atlas_sources: {
         Row: {
+          approval_note: string | null
+          approved_on: string | null
+          attribution: string
           id: string
           last_ingested_at: string | null
           licence: string
           name: string
           notes: string | null
+          paused_at: string | null
+          refresh_cadence: string | null
+          slug: string
+          status: string
+          terms_url: string | null
           url: string | null
         }
         ComputedFields: never
         Insert: {
+          approval_note?: string | null
+          approved_on?: string | null
+          attribution: string
           id?: string
           last_ingested_at?: string | null
           licence: string
           name: string
           notes?: string | null
+          paused_at?: string | null
+          refresh_cadence?: string | null
+          slug: string
+          status?: string
+          terms_url?: string | null
           url?: string | null
         }
         Update: {
+          approval_note?: string | null
+          approved_on?: string | null
+          attribution?: string
           id?: string
           last_ingested_at?: string | null
           licence?: string
           name?: string
           notes?: string | null
+          paused_at?: string | null
+          refresh_cadence?: string | null
+          slug?: string
+          status?: string
+          terms_url?: string | null
           url?: string | null
         }
         Relationships: []
@@ -1181,6 +1363,128 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      noesis_atlas_access: {
+        Args: { p_user_id: string; p_workspace_id: string }
+        Returns: string
+      }
+      noesis_atlas_assign_micromarkets: {
+        Args: {
+          p_only_unmatched?: boolean
+          p_project_ids?: string[]
+          p_source_id: string
+        }
+        Returns: {
+          ambiguous: number
+          matched: number
+          unmatched: number
+        }[]
+      }
+      noesis_atlas_clean_text: {
+        Args: { p_max: number; p_text: string }
+        Returns: string
+      }
+      noesis_atlas_ingest_begin: {
+        Args: { p_slug: string; p_trigger: string }
+        Returns: string
+      }
+      noesis_atlas_ingest_finish: {
+        Args: {
+          p_cursor: Json
+          p_error_code: string
+          p_rows_inserted: number
+          p_rows_rejected: number
+          p_rows_seen: number
+          p_rows_unchanged: number
+          p_rows_unmatched: number
+          p_rows_updated: number
+          p_run_id: string
+          p_status: string
+        }
+        Returns: undefined
+      }
+      noesis_atlas_micromarket_shapes: {
+        Args: { p_city?: string }
+        Returns: Json
+      }
+      noesis_atlas_micromarket_summary: {
+        Args: {
+          p_city: string
+          p_from: string
+          p_statuses?: string[]
+          p_to: string
+        }
+        Returns: {
+          ambiguous_count: number
+          completions_due: number
+          micromarket_id: string
+          projects_registered: number
+          projects_total: number
+          units_known_projects: number
+          units_launched: number
+          unmatched_count: number
+        }[]
+      }
+      noesis_atlas_norm: { Args: { p_text: string }; Returns: string }
+      noesis_atlas_parse_date: { Args: { p_text: string }; Returns: string }
+      noesis_atlas_projects_page: {
+        Args: {
+          p_after?: string
+          p_from?: string
+          p_limit?: number
+          p_micromarket_id: string
+          p_statuses?: string[]
+          p_to?: string
+        }
+        Returns: {
+          completion_date_original: string
+          developer: string
+          district: string
+          external_ref: string
+          locality: string
+          name: string
+          page_cursor: string
+          possession_date: string
+          promoter_type: string
+          registration_date: string
+          status: string
+          taluka: string
+          village: string
+        }[]
+      }
+      noesis_atlas_trends: {
+        Args: {
+          p_from: string
+          p_micromarket_ids: string[]
+          p_statuses?: string[]
+          p_to: string
+        }
+        Returns: {
+          completions_due: number
+          micromarket_id: string
+          month: string
+          projects_registered: number
+          units_known_projects: number
+          units_launched: number
+        }[]
+      }
+      noesis_atlas_upsert_hpi: {
+        Args: { p_rows: Json; p_run_id: string }
+        Returns: number
+      }
+      noesis_atlas_upsert_micromarkets: {
+        Args: { p_features: Json; p_run_id: string; p_version: number }
+        Returns: number
+      }
+      noesis_atlas_upsert_projects: {
+        Args: { p_rows: Json; p_run_id: string }
+        Returns: {
+          inserted: number
+          rejected: number
+          unchanged: number
+          unmatched: number
+          updated: number
+        }[]
+      }
       noesis_create_workspace: {
         Args: { p_name: string; p_owner: string; p_slug: string }
         Returns: {
