@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isCronAuthorised } from '../../../../../lib/ingest/cron-auth';
 import { createIngestDb } from '../../../../../lib/ingest/db';
-import { initialCursor } from '../../../../../lib/ingest/cursor';
+import { startCursorFor } from '../../../../../lib/ingest/cursor';
 import { toIngestError } from '../../../../../lib/ingest/errors';
 import { assertSourceApproved } from '../../../../../lib/ingest/guard';
 import { createPoliteFetcher, MAHARERA_HOSTS } from '../../../../../lib/ingest/http';
@@ -33,14 +33,20 @@ export async function GET(request: Request): Promise<NextResponse> {
     // Check the access gate before beginning a run: a disabled fetcher must not record a
     // 'blocked' run, because that pauses the source and only a human can clear a pause.
     assertAccessConfirmed(source);
-    const fetcher = createPoliteFetcher({ allowedHosts: MAHARERA_HOSTS, maxRequests: MAX_REQUESTS });
+    const fetcher = createPoliteFetcher({
+      allowedHosts: MAHARERA_HOSTS,
+      maxRequests: MAX_REQUESTS,
+      deadline: Date.now() + BUDGET_MS,
+    });
     const today = new Date().toISOString().slice(0, 10);
     const result = await runMaharera({
       db,
       source,
       trigger: 'cron',
-      // The incremental window is derived from the last finished run once the fetcher is enabled.
-      startCursor: initialCursor(source.lastIngestedAt?.slice(0, 10) ?? today),
+      // Resume an unfinished run, else go incremental from the last cursor's watermark.
+      startCursor: await startCursorFor(db, source.id, source.lastIngestedAt?.slice(0, 10) ?? today, {
+        resumeAnyWindow: true,
+      }),
       fetchContext: { source, fetcher },
       budgetMs: BUDGET_MS,
     });

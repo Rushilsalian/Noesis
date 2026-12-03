@@ -25,6 +25,12 @@ export interface FetcherOptions {
   maxBytes?: number;
   minIntervalMs?: number;
   maxRedirects?: number;
+  /**
+   * Absolute deadline (epoch ms, same clock as `now`). A hop is refused with
+   * `request_budget_exhausted` when now + timeoutMs would pass it, so a request never outlives
+   * the caller's time budget (cron: 45 s of a 60 s function).
+   */
+  deadline?: number;
 }
 
 export interface FetchedText {
@@ -113,6 +119,10 @@ export function createPoliteFetcher(opts: FetcherOptions): PoliteFetcher {
     if (lastAt !== null) {
       const wait = lastAt + minInterval - now();
       if (wait > 0) await sleep(wait);
+    }
+    // After the politeness wait, so the check sees the time the request would really start.
+    if (opts.deadline !== undefined && now() + timeoutMs > opts.deadline) {
+      throw new IngestError('request_budget_exhausted');
     }
     count += 1;
     lastAt = now();

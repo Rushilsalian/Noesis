@@ -32,17 +32,10 @@ async function main(): Promise<void> {
     const src = await assertSourceApproved(db, 'maharera');
     assertAccessConfirmed(src); // throws source_access_not_confirmed while disabled
     const { createPoliteFetcher, MAHARERA_HOSTS } = await import('../lib/ingest/http');
-    const { resumeCursor } = await import('../lib/ingest/cursor');
+    const { startCursorFor } = await import('../lib/ingest/cursor');
     const { runMaharera } = await import('../lib/ingest/runner');
 
-    const last = await db
-      .from('noesis_atlas_ingest_runs')
-      .select('cursor, status')
-      .eq('source_id', src.id)
-      .order('started_at', { ascending: false })
-      .limit(1);
-    const lastRows = (last.data ?? []) as { cursor: unknown }[];
-    const startCursor = resumeCursor({ previous: lastRows[0]?.cursor ?? null, since });
+    const startCursor = await startCursorFor(db, src.id, since);
 
     const fetcher = createPoliteFetcher({ allowedHosts: MAHARERA_HOSTS, maxRequests: BACKFILL_MAX_REQUESTS });
     const result = await runMaharera({
@@ -77,7 +70,7 @@ async function writeUnmatched(db: IngestDb, sourceId: string): Promise<void> {
       .is('micromarket_id', null)
       .range(from, from + page - 1);
     if (r.error) fail('Could not read unmatched projects.');
-    const rows = (r.data ?? []) as { district: string | null; taluka: string | null; village: string | null; locality: string | null; match_method: string }[];
+    const rows = r.data ?? [];
     for (const x of rows) {
       const key = [x.match_method, x.district ?? '', x.taluka ?? '', x.village ?? '', x.locality ?? ''].join('\u0000');
       counts.set(key, (counts.get(key) ?? 0) + 1);

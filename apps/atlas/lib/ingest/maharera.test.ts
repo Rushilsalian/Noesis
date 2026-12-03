@@ -61,7 +61,6 @@ describe('normalise', () => {
     expect(p.lat).toBe(19.1136);
     expect(p.lon).toBe(72.8697);
     expect(p.pincode).toBe('400059');
-    expect(p.contentHash).toMatch(/^[0-9a-f]{64}$/);
   });
 
   it('never carries fields outside the allow-list', () => {
@@ -80,6 +79,16 @@ describe('normalise', () => {
     expect(unk.promoterType).toBe('unknown');
     expect(unk.developer).toBeNull();
     expect(JSON.stringify(toRpcRow(ind))).not.toContain('Some Person');
+  });
+
+  it('stores no name unless the promoter is a positively identified legal entity (Q7 allow-list)', () => {
+    for (const t of ['Proprietary Concern', 'Others', 'Joint Venture', 'Co-owner', 'Landowner', 'Person', 'Sole Owner', 'Proprietorship']) {
+      const p = ok({ ...base, promoterType: t, promoterName: 'Some Person' });
+      expect(p.developer, t).toBeNull();
+      expect(JSON.stringify(toRpcRow(p)), t).not.toContain('Some Person');
+    }
+    expect(ok({ ...base, promoterType: 'Proprietary Concern' }).promoterType).toBe('individual');
+    expect(ok({ ...base, promoterType: 'Sole Owner' }).promoterType).toBe('individual');
   });
 
   it('keeps names for llp, partnership, trust, society, authority', () => {
@@ -142,12 +151,8 @@ describe('normalise', () => {
     expect(ok({ ...base, district: 'Raigarh' }).district).toBe('Raigad');
   });
 
-  it('content hash is stable, and changes with content', () => {
-    const a = ok(base);
-    expect(ok({ ...base }).contentHash).toBe(a.contentHash);
-    expect(ok({ ...base, status: 'Lapsed' }).contentHash).not.toBe(a.contentHash);
-    // Fields outside the allow-list do not influence the hash.
-    expect(ok({ ...base, promoterPhone: '1' }).contentHash).toBe(a.contentHash);
+  it('computes no content hash (the database does)', () => {
+    expect(Object.keys(ok(base))).not.toContain('contentHash');
   });
 
   it('RPC row is scalar-only with minimal raw', () => {

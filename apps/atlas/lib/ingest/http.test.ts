@@ -34,6 +34,22 @@ function mk(handler: (url: string, init: RequestInit) => Response | Promise<Resp
   return { f, calls, sleeps, fetchImpl, tick: (ms: number) => (t += ms) };
 }
 
+describe('deadline', () => {
+  it('refuses a hop when now + timeout would pass the deadline', async () => {
+    const { f, fetchImpl } = mk(() => textResponse('ok'), { timeoutMs: 10_000, deadline: 25_000, minIntervalMs: 3_000 });
+    await f.get(`${HOST}/a`); // t=0, 0 + 10s <= 25s
+    await f.get(`${HOST}/b`); // t=3s, ok
+    await f.get(`${HOST}/c`); // t=6s, ok
+    // each further hop waits 3s; at t=18s 18+10 > 25
+    await expect(
+      (async () => {
+        for (let i = 0; i < 10; i += 1) await f.get(`${HOST}/p${i}`);
+      })(),
+    ).rejects.toMatchObject({ code: 'request_budget_exhausted' });
+    expect(vi.mocked(fetchImpl).mock.calls.length).toBeLessThan(10);
+  });
+});
+
 describe('allow-list and scheme', () => {
   it('rejects http, other hosts, credentials and odd ports before any request', async () => {
     const { f, fetchImpl } = mk(() => textResponse('x'));

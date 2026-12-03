@@ -1,5 +1,4 @@
 import 'server-only';
-import { createHash } from 'node:crypto';
 import { ProjectStatus } from '@noesis/shared';
 import { type MaharaCursor } from './cursor';
 import { IngestError } from './errors';
@@ -84,13 +83,23 @@ export type PromoterType =
   | 'other'
   | 'unknown';
 
+/** Promoter types whose name may be stored (legal entities). Everything else stores null (Q7). */
+export const STORE_NAME_TYPES: ReadonlySet<PromoterType> = new Set<PromoterType>([
+  'company',
+  'llp',
+  'partnership',
+  'trust',
+  'society',
+  'authority',
+]);
+
 export const MMR_DISTRICTS: readonly string[] = ['Mumbai City', 'Mumbai Suburban', 'Thane', 'Palghar', 'Raigad'];
 
 export interface NormalisedProject {
   externalRef: string;
   name: string;
   promoterType: PromoterType;
-  /** Null for individual and unknown promoters (spec Q7). */
+  /** Stored only for STORE_NAME_TYPES promoters, otherwise null (spec Q7). */
   developer: string | null;
   district: string;
   taluka: string | null;
@@ -104,8 +113,6 @@ export interface NormalisedProject {
   possessionDate: string | null;
   lat: number | null;
   lon: number | null;
-  /** sha256 hex of the canonical JSON of every field above. */
-  contentHash: string;
   /** Original registration number string, as published. */
   registrationNoOriginal: string;
   /** Status text as published (cleaned, <= 200 chars); sent as raw.status_raw. */
@@ -172,7 +179,7 @@ export function parseDate(v: unknown): string | null {
 export function classifyPromoter(v: unknown): PromoterType {
   const s = cleanText(v, 80)?.toLowerCase();
   if (!s) return 'unknown';
-  if (/\bindividual\b|\bproprietor|\bhuf\b/.test(s)) return 'individual';
+  if (/\bindividual\b|\bproprietor|\bproprietary\b|\bsole\b|\bhuf\b/.test(s)) return 'individual';
   if (/\bllp\b|limited liability partnership/.test(s)) return 'llp';
   if (/\bpartnership\b|\bfirm\b/.test(s)) return 'partnership';
   if (/\b(company|pvt|private|ltd|limited|corporate)\b/.test(s)) return 'company';
@@ -245,33 +252,11 @@ const FIELD = {
   lon: 'longitude',
 } as const;
 
-export function hashProject(p: Omit<NormalisedProject, 'contentHash'>): string {
-  // Fixed key order; this is the canonical form hashed.
-  const canonical = JSON.stringify([
-    p.externalRef,
-    p.name,
-    p.promoterType,
-    p.developer,
-    p.district,
-    p.taluka,
-    p.village,
-    p.locality,
-    p.pincode,
-    p.status,
-    p.totalUnits,
-    p.registrationDate,
-    p.completionDateOriginal,
-    p.possessionDate,
-    p.lat,
-    p.lon,
-  ]);
-  return createHash('sha256').update(canonical, 'utf8').digest('hex');
-}
-
 /**
  * Raw scraped row -> allow-listed, length-capped project, or a rejection with a fixed reason.
  * Fields outside the allow-list (contacts, PAN, addresses, documents) are never read.
- * Promoter rule (Q7): individual and unknown promoters have `developer = null`.
+ * Promoter rule (Q7): `developer` is set only for STORE_NAME_TYPES; the database computes the
+ * content hash, so none is computed here.
  */
 export function normalise(row: unknown): NormalisedProject | Rejected {
   if (typeof row !== 'object' || row === null || Array.isArray(row)) return { rejected: true, reason: 'not_an_object' };
@@ -287,8 +272,9 @@ export function normalise(row: unknown): NormalisedProject | Rejected {
   if (!district) return { rejected: true, reason: 'out_of_scope_district' };
 
   const promoterType = classifyPromoter(r[FIELD.promoterType]);
-  const developer =
-    promoterType === 'individual' || promoterType === 'unknown' ? null : cleanText(r[FIELD.promoterName], LEN.developer);
+  // Allow-list: a name is stored only for a positively identified legal entity. Anything that
+  // could be a natural person (individual, other, unknown) stores no name.
+  const developer = STORE_NAME_TYPES.has(promoterType) ? cleanText(r[FIELD.promoterName], LEN.developer) : null;
 
   const statusText = cleanText(r[FIELD.status], LEN.status);
   const status = statusText !== null && ProjectStatus.safeParse(statusText).success ? statusText : null;
@@ -298,7 +284,7 @@ export function normalise(row: unknown): NormalisedProject | Rejected {
   const lon = parseCoord(r[FIELD.lon], -180, 180);
   const hasPoint = lat !== null && lon !== null;
 
-  const base: Omit<NormalisedProject, 'contentHash'> = {
+  const base: NormalisedProject = {
     externalRef: reg.norm,
     name,
     promoterType,
@@ -318,7 +304,7 @@ export function normalise(row: unknown): NormalisedProject | Rejected {
     registrationNoOriginal: reg.original,
     statusRaw: cleanText(r[FIELD.status], 200),
   };
-  return { ...base, contentHash: hashProject(base) };
+  return base;
 }
 
 /** Row shape accepted by `noesis_atlas_upsert_projects` (scalars only; `raw` is minimal). */

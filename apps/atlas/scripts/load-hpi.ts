@@ -39,7 +39,8 @@ async function main(): Promise<void> {
   await assertSourceApproved(db, 'rbi_hpi');
   const n = await withManualRun(db, 'rbi_hpi', async (runId) => {
     const c = await upsertHpi(db, runId, rows);
-    return { result: c, rows: c };
+    // The RPC reports one upsert count (insert/update not split): recorded as updated.
+    return { result: c, counts: { rowsSeen: c, rowsUpdated: c } };
   });
   console.log(`hpi rows upserted: ${n}`);
 }

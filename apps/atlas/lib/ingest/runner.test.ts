@@ -49,7 +49,23 @@ const row = {
 };
 
 describe('runMaharera', () => {
-  it('with the shipped (disabled) fetcher: begins, then finishes as blocked, upserting nothing', async () => {
+  it('with the shipped (disabled) fetcher: refuses before beginning a run (no run, no pause)', async () => {
+    const { db, rpcCalls } = fakeDb();
+    await expect(
+      runMaharera({
+        db,
+        source: SOURCE,
+        trigger: 'cron',
+        startCursor: initialCursor('2026-12-01'),
+        fetchContext: ctx,
+        budgetMs: 45_000,
+      }),
+    ).rejects.toMatchObject({ code: 'source_access_not_confirmed' });
+    expect(rpcCalls).toEqual([]);
+    expect(fetcher.get).not.toHaveBeenCalled();
+  });
+
+  it('our own gates end a run as error, never blocked', async () => {
     const { db, rpcCalls } = fakeDb();
     const res = await runMaharera({
       db,
@@ -58,11 +74,14 @@ describe('runMaharera', () => {
       startCursor: initialCursor('2026-12-01'),
       fetchContext: ctx,
       budgetMs: 45_000,
+      preflight: () => Promise.resolve(),
+      accessGate: () => undefined,
+      fetchBatch: () => Promise.reject(new IngestError('source_endpoint_unverified')),
     });
-    expect(res).toMatchObject({ status: 'blocked', errorCode: 'source_access_not_confirmed', runId: RUN });
-    expect(rpcCalls.map((c) => c.fn)).toEqual(['noesis_atlas_ingest_begin', 'noesis_atlas_ingest_finish']);
-    expect(rpcCalls[1]?.args).toMatchObject({ p_status: 'blocked', p_error_code: 'source_access_not_confirmed', p_rows_seen: 0 });
-    expect(fetcher.get).not.toHaveBeenCalled();
+    expect(res).toMatchObject({ status: 'error', errorCode: 'source_endpoint_unverified' });
+    expect(rpcCalls[1]?.args).toMatchObject({ p_status: 'error' });
+    expect(new IngestError('source_access_not_confirmed').blocking).toBe(false);
+    expect(new IngestError('http_blocked').blocking).toBe(true);
   });
 
   it('processes batches with an injected fetcher, rejects bad rows, finishes ok', async () => {
@@ -79,6 +98,7 @@ describe('runMaharera', () => {
       budgetMs: 45_000,
       fetchBatch,
       preflight: () => Promise.resolve(),
+      accessGate: () => undefined,
     });
     expect(res.status).toBe('ok');
     expect(res.counts).toMatchObject({ rowsSeen: 10, rowsInserted: 1, rowsRejected: 1, rowsUnmatched: 1 });
@@ -98,6 +118,7 @@ describe('runMaharera', () => {
       fetchContext: ctx,
       budgetMs: 1000,
       preflight: () => Promise.resolve(),
+      accessGate: () => undefined,
       fetchBatch: () => Promise.reject(new IngestError('request_timeout')),
     });
     expect(r1).toMatchObject({ status: 'error', errorCode: 'request_timeout' });
@@ -110,6 +131,7 @@ describe('runMaharera', () => {
       fetchContext: ctx,
       budgetMs: 1000,
       preflight: () => Promise.resolve(),
+      accessGate: () => undefined,
       fetchBatch: () => Promise.reject(new Error('response body with secrets')),
     });
     expect(r2).toMatchObject({ status: 'error', errorCode: 'internal_error' });
@@ -128,6 +150,7 @@ describe('runMaharera', () => {
       budgetMs: 100,
       now: () => (t += 60),
       preflight: () => Promise.resolve(),
+      accessGate: () => undefined,
       fetchBatch: (c) => Promise.resolve({ rows: [row], nextCursor: { ...c, page: c.page + 1 }, done: false }),
     });
     expect(res.status).toBe('partial');

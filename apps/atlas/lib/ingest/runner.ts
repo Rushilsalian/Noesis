@@ -10,6 +10,7 @@ import {
 import { IngestError, toIngestError, type IngestErrorCode } from './errors';
 import { logIngest } from './log';
 import {
+  assertAccessConfirmed,
   fetchBatch as maharaFetchBatch,
   isRejected,
   normalise,
@@ -34,7 +35,9 @@ export interface RunDeps {
   fetchContext: FetchContext;
   /** Injected for tests; defaults to the (disabled) MahaRERA fetchBatch. */
   fetchBatch?: BatchFetcher;
-  /** Run-start check (access gate, robots.txt); defaults to the MahaRERA preflight. */
+  /** Access gate run before the run is begun; defaults to `assertAccessConfirmed`. Test seam. */
+  accessGate?: (source: ApprovedSource) => void;
+  /** Run-start check (robots.txt etc.); defaults to the MahaRERA preflight. */
   preflight?: (ctx: FetchContext) => Promise<void>;
   /** Wall-clock budget in ms (cron: 45 s). */
   budgetMs: number;
@@ -59,14 +62,17 @@ export function decideStatus(counts: RunCounts, done: boolean): RunStatus {
 }
 
 /**
- * begin -> (fetch -> normalise -> upsert in chunks of <= 500)* -> finish.
- * Any IngestError ends the run: blocking codes finish as `blocked` (source paused by the DB
- * function), others as `error`. The run is always finished once begun.
+ * Access gate -> begin -> (fetch -> normalise -> upsert in chunks of <= 500)* -> finish.
+ * The access gate runs BEFORE begin: our own refusal records no run and cannot pause the source.
+ * Any IngestError after begin ends the run: blocking codes (the source said no) finish as
+ * `blocked` (source paused by the DB function), others as `error`. The run is always finished
+ * once begun.
  */
 export async function runMaharera(deps: RunDeps): Promise<RunResult> {
   const now = deps.now ?? Date.now;
   const started = now();
   const fetchFn = deps.fetchBatch ?? maharaFetchBatch;
+  (deps.accessGate ?? assertAccessConfirmed)(deps.source);
   const runId = await ingestBegin(deps.db, deps.source.slug, deps.trigger);
   logIngest({ event: 'run_begin', runId, source: deps.source.slug, trigger: deps.trigger });
 
@@ -120,9 +126,6 @@ export async function runMaharera(deps: RunDeps): Promise<RunResult> {
         break;
       }
     }
-    if (status === 'partial' && counts.rowsSeen > 0) {
-      status = decideStatus(counts, false);
-    }
   } catch (err) {
     const e = toIngestError(err);
     errorCode = e.code;
@@ -130,6 +133,15 @@ export async function runMaharera(deps: RunDeps): Promise<RunResult> {
   }
 
   const durationMs = now() - started;
+  if (counts.rowsSeen > 0 && counts.rowsRejected / counts.rowsSeen > REJECT_RATIO_LIMIT) {
+    logIngest({
+      event: 'reject_ratio_exceeded',
+      runId,
+      source: deps.source.slug,
+      rowsSeen: counts.rowsSeen,
+      rowsRejected: counts.rowsRejected,
+    });
+  }
   try {
     await ingestFinish(deps.db, { runId, status, counts, cursor, errorCode });
   } catch (err) {

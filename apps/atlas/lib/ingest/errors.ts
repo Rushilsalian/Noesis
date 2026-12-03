@@ -32,10 +32,13 @@ export const INGEST_ERROR_CODES = [
 
 export type IngestErrorCode = (typeof INGEST_ERROR_CODES)[number];
 
-/** Codes that mean "the source (or its owner) said no": the run is `blocked`, not `error`. */
+/**
+ * Codes that mean "the source (or its owner) said no": the run is `blocked`, not `error`, and the
+ * database pauses the source. Our own gates (`source_access_not_confirmed`,
+ * `source_endpoint_unverified`) are deliberately NOT here: they are our refusal, not the
+ * source's, and must never pause the source.
+ */
 const BLOCKING: ReadonlySet<IngestErrorCode> = new Set<IngestErrorCode>([
-  'source_access_not_confirmed',
-  'source_endpoint_unverified',
   'robots_disallowed',
   'robots_unreadable',
   'http_blocked',

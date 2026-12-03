@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { advanceCursor, initialCursor, parseCursor, resumeCursor, shiftDays } from './cursor';
+import { advanceCursor, initialCursor, parseCursor, resumeCursor, shiftDays, startCursorFor } from './cursor';
+import type { IngestDb } from './db';
 
 describe('cursor', () => {
   it('round-trips through parseCursor and rejects junk', () => {
@@ -46,5 +47,36 @@ describe('cursor', () => {
   it('shiftDays crosses month and year boundaries', () => {
     expect(shiftDays('2024-03-01', -1)).toBe('2024-02-29');
     expect(shiftDays('2024-01-01', -1)).toBe('2023-12-31');
+  });
+});
+
+describe('startCursorFor', () => {
+  function dbWith(result: { data: unknown; error: unknown }) {
+    const calls: string[] = [];
+    const q = {
+      select: () => q,
+      eq: () => q,
+      not: (col: string, op: string) => {
+        calls.push(`${col} ${op}`);
+        return q;
+      },
+      order: () => q,
+      limit: () => Promise.resolve(result),
+    };
+    return { db: { from: () => q } as unknown as IngestDb, calls };
+  }
+
+  it('filters out runs without a cursor and resumes an unfinished one', async () => {
+    const prev = { ...initialCursor('2024-01-01'), page: 4 };
+    const { db, calls } = dbWith({ data: [{ cursor: prev }], error: null });
+    expect(await startCursorFor(db, 's', '2024-01-01')).toEqual(prev);
+    expect(calls).toEqual(['cursor is']);
+  });
+
+  it('starts fresh with no previous cursor, and fails on a read error', async () => {
+    expect(await startCursorFor(dbWith({ data: [], error: null }).db, 's', '2024-02-01')).toEqual(initialCursor('2024-02-01'));
+    await expect(startCursorFor(dbWith({ data: null, error: { message: 'x' } }).db, 's', '2024-02-01')).rejects.toMatchObject({
+      code: 'rpc_failed',
+    });
   });
 });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { IngestDb } from './db';
 import { IngestError } from './errors';
 
 /**
@@ -57,6 +58,8 @@ export function resumeCursor(opts: {
   previous: unknown;
   since: string;
   overlapDays?: number;
+  /** Resume an unfinished cursor even if its `since` differs (cron: the window is not user-chosen). */
+  resumeAnyWindow?: boolean;
 }): MaharaCursor {
   if (opts.previous === null || opts.previous === undefined) return initialCursor(opts.since);
   let prev: MaharaCursor;
@@ -65,7 +68,7 @@ export function resumeCursor(opts: {
   } catch {
     return initialCursor(opts.since);
   }
-  if (!prev.done) return prev.since === opts.since ? prev : initialCursor(opts.since);
+  if (!prev.done) return opts.resumeAnyWindow === true || prev.since === opts.since ? prev : initialCursor(opts.since);
   const base = prev.watermark ?? prev.since;
   const from = shiftDays(base, -(opts.overlapDays ?? 3));
   return initialCursor(from < opts.since ? opts.since : from);
@@ -76,4 +79,30 @@ export function shiftDays(day: string, delta: number): string {
   const t = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1));
   t.setUTCDate(t.getUTCDate() + delta);
   return t.toISOString().slice(0, 10);
+}
+
+/**
+ * Single entry used by cron and backfill: read the newest run of the source that stored a cursor
+ * and decide where to start (see `resumeCursor`). A failed read fails the run start; it must
+ * never silently fall back to a fresh window.
+ */
+export async function startCursorFor(
+  db: IngestDb,
+  sourceId: string,
+  fallbackSince: string,
+  opts: { resumeAnyWindow?: boolean } = {},
+): Promise<MaharaCursor> {
+  const { data, error } = await db
+    .from('noesis_atlas_ingest_runs')
+    .select('cursor')
+    .eq('source_id', sourceId)
+    .not('cursor', 'is', null)
+    .order('started_at', { ascending: false })
+    .limit(1);
+  if (error) throw new IngestError('rpc_failed');
+  return resumeCursor({
+    previous: data?.[0]?.cursor ?? null,
+    since: fallbackSince,
+    ...(opts.resumeAnyWindow === true ? { resumeAnyWindow: true } : {}),
+  });
 }

@@ -2,7 +2,8 @@
  * Load data/atlas/micromarkets/mmr-v1.geojson into the database.
  *   pnpm atlas:load-boundaries [--dry-run] [--file <path>] [--version 1]
  * Order: validate locally -> assert osm source approved -> noesis_atlas_upsert_micromarkets
- * (one transaction; rejects invalid/overlapping) -> locality aliases -> assign_micromarkets.
+ * (one transaction; rejects invalid/overlapping) -> noesis_atlas_replace_aliases (one
+ * transaction; both steps in the same running osm run) -> assign_micromarkets.
  * --dry-run validates the files and prints counts only; it touches no database.
  */
 import { readFileSync } from 'node:fs';
@@ -45,60 +46,36 @@ async function main(): Promise<void> {
   }
 
   loadAtlasEnv();
-  const { createIngestDb, upsertMicromarkets, assignMicromarkets, normText, withManualRun } = await import('../lib/ingest/db');
+  const { createIngestDb, upsertMicromarkets, replaceAliases, assignMicromarkets, withManualRun } = await import('../lib/ingest/db');
   const { assertSourceApproved } = await import('../lib/ingest/guard');
   const db = createIngestDb();
 
   await assertSourceApproved(db, 'osm');
+  const note = 'locality-aliases.csv v' + String(version);
+  const aliasRows = aliases.map((a) => ({
+    kind: a.kind,
+    district: a.district,
+    taluka: a.taluka ?? '',
+    name: a.name,
+    slug: a.slug,
+  }));
+  // One osm run covers both steps. Names are normalised by the database function (single
+  // source of truth); the CSV-managed alias rows are replaced in one transaction.
   const loaded = await withManualRun(db, 'osm', async (runId) => {
-    const n = await upsertMicromarkets(db, runId, version, boundaries.features);
-    return { result: n, rows: n };
-  });
-  console.log(`micro-markets upserted: ${loaded}`);
-
-  // Aliases: names normalised by the database function (single source of truth).
-  const idBySlug = new Map<string, string>();
-  const { data, error } = await db.from('noesis_atlas_micromarkets').select('id, slug').eq('city', 'MMR');
-  if (error || !Array.isArray(data)) fail('Could not read micro-market ids.');
-  for (const r of data as { id: string; slug: string }[]) idBySlug.set(r.slug, r.id);
-
-  const normCache = new Map<string, string>();
-  const norm = async (t: string): Promise<string> => {
-    const hit = normCache.get(t);
-    if (hit !== undefined) return hit;
-    const v = await normText(db, t);
-    normCache.set(t, v);
-    return v;
-  };
-  const rows: Record<string, unknown>[] = [];
-  const seen = new Set<string>();
-  for (const a of aliases) {
-    const mm = idBySlug.get(a.slug);
-    if (!mm) fail('Alias slug not present in the database after load.');
-    const row = {
-      micromarket_id: mm,
-      kind: a.kind,
-      district_norm: await norm(a.district),
-      taluka_norm: a.taluka ? await norm(a.taluka) : '',
-      name_norm: await norm(a.name),
-      note: 'locality-aliases.csv v' + String(version),
+    const upserted = await upsertMicromarkets(db, runId, version, boundaries.features);
+    const al = await replaceAliases(db, runId, note, aliasRows);
+    return {
+      result: { upserted, aliases: al },
+      // The micro-market RPC reports one upsert count (insert/update not split): recorded as
+      // updated. Aliases are delete + insert, so every returned row is a fresh insert.
+      counts: { rowsSeen: upserted + aliasRows.length, rowsUpdated: upserted, rowsInserted: al.inserted },
     };
-    const key = [row.micromarket_id, row.kind, row.district_norm, row.taluka_norm, row.name_norm].join('|');
-    if (seen.has(key) || !row.name_norm) continue;
-    seen.add(key);
-    rows.push(row);
-  }
-  // Replace the CSV-managed rows so the file stays the single source of truth.
-  const del = await db.from('noesis_atlas_locality_aliases').delete().like('note', 'locality-aliases.csv%');
-  if (del.error) fail('Could not clear previous alias rows.');
-  for (let i = 0; i < rows.length; i += 200) {
-    const ins = await db.from('noesis_atlas_locality_aliases').insert(rows.slice(i, i + 200));
-    if (ins.error) fail('Alias insert failed.');
-  }
-  console.log(`aliases inserted: ${rows.length}`);
+  });
+  console.log(`micro-markets upserted: ${loaded.upserted}`);
+  console.log(`aliases replaced: deleted=${loaded.aliases.deleted} inserted=${loaded.aliases.inserted}`);
 
   const mahar = await db.from('noesis_atlas_sources').select('id').eq('slug', 'maharera').maybeSingle();
-  const mid = (mahar.data as { id?: string } | null)?.id;
+  const mid = mahar.data?.id;
   if (mid) {
     const out = await assignMicromarkets(db, mid, false);
     console.log(`projects reassigned: matched=${out.matched} unmatched=${out.unmatched} ambiguous=${out.ambiguous}`);
