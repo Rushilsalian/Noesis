@@ -1451,6 +1451,13 @@ export type Database = {
           village: string
         }[]
       }
+      noesis_atlas_replace_aliases: {
+        Args: { p_note: string; p_rows: Json; p_run_id: string }
+        Returns: {
+          deleted: number
+          inserted: number
+        }[]
+      }
       noesis_atlas_trends: {
         Args: {
           p_from: string
