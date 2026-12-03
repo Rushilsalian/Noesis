@@ -77,9 +77,13 @@ begin
   if v_text !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then
     raise exception 'invalid_date' using errcode = '22007';
   end if;
-  v_date := v_text::date;  -- raises 22008 for impossible dates
+  begin
+    v_date := v_text::date;  -- impossible dates raise class 22; re-raised below without echoing input
+  exception when data_exception then
+    raise exception 'invalid_date' using errcode = '22007';
+  end;
   if v_date < date '1990-01-01' or v_date > date '2100-12-31' then
-    raise exception 'date_out_of_range' using errcode = '22008';
+    raise exception 'invalid_date' using errcode = '22007';
   end if;
   return v_date;
 end;
@@ -122,7 +126,8 @@ $$;
 -- Ingest runs
 -- ---------------------------------------------------------------------------
 -- Raises source_unknown / source_not_approved / source_paused / ingest_already_running.
--- Expires `running` rows older than 15 minutes; the partial unique index is the lock.
+-- Expires stale `running` rows (cron runs after 15 minutes, backfill/manual runs after 6 hours);
+-- the partial unique index is the lock.
 create or replace function public.noesis_atlas_ingest_begin(p_slug text, p_trigger text)
 returns uuid
 language plpgsql
@@ -160,7 +165,8 @@ begin
       error_code = 'stale'
   where r.source_id = v_source_id
     and r.status = 'running'
-    and r.started_at < pg_catalog.now() - interval '15 minutes';
+    and r.started_at < pg_catalog.now()
+        - case when r.trigger = 'cron' then interval '15 minutes' else interval '6 hours' end;
 
   begin
     insert into public.noesis_atlas_ingest_runs (source_id, trigger, status)
@@ -175,7 +181,9 @@ end;
 $$;
 
 -- Closes a running run. ok/partial stamp last_ingested_at; blocked pauses the source.
--- error_code is a short fixed code (^[a-z0-9_]{1,40}$), never response text.
+-- error_code is a short fixed code (^[a-z0-9_]{1,40}$), never response text. Counts are 0..10^7.
+-- This function (security invoker) writes only last_ingested_at and paused_at on
+-- noesis_atlas_sources, the two columns service_role may update.
 create or replace function public.noesis_atlas_ingest_finish(
   p_run_id         uuid,
   p_status         text,
@@ -197,10 +205,21 @@ declare
   v_source_id uuid;
 begin
   if p_status is null or p_status not in ('ok', 'partial', 'blocked', 'error') then
-    raise exception 'noesis_atlas_ingest_finish: invalid status' using errcode = 'invalid_parameter_value';
+    raise exception 'invalid_status' using errcode = 'invalid_parameter_value';
+  end if;
+  if p_error_code is not null and p_error_code !~ '^[a-z0-9_]{1,40}$' then
+    raise exception 'invalid_error_code' using errcode = 'invalid_parameter_value';
+  end if;
+  if coalesce(p_rows_seen, 0) not between 0 and 10000000
+     or coalesce(p_rows_inserted, 0) not between 0 and 10000000
+     or coalesce(p_rows_updated, 0) not between 0 and 10000000
+     or coalesce(p_rows_unchanged, 0) not between 0 and 10000000
+     or coalesce(p_rows_rejected, 0) not between 0 and 10000000
+     or coalesce(p_rows_unmatched, 0) not between 0 and 10000000 then
+    raise exception 'invalid_counts' using errcode = 'invalid_parameter_value';
   end if;
   if p_cursor is not null and pg_catalog.octet_length(p_cursor::text) > 8192 then
-    raise exception 'noesis_atlas_ingest_finish: cursor too large' using errcode = 'invalid_parameter_value';
+    raise exception 'cursor_too_large' using errcode = 'invalid_parameter_value';
   end if;
 
   update public.noesis_atlas_ingest_runs r
@@ -285,6 +304,8 @@ begin
     from cand c
     join public.noesis_atlas_micromarkets m on extensions.st_contains(m.geom, c.location)
     where c.location is not null
+      -- only the current boundary version (superseded rows may overlap the new ones)
+      and m.boundary_version = (select pg_catalog.max(m2.boundary_version) from public.noesis_atlas_micromarkets m2)
     group by c.id
   ),
   al as (
@@ -355,9 +376,12 @@ $$;
 -- read (unknown keys are ignored, never stored): external_ref, name, promoter_type, developer,
 -- district, taluka, village, locality, pincode, status, total_units, registration_date,
 -- completion_date_original, possession_date (current/revised proposed completion), lat, lon,
--- raw (object, <= 4096 bytes). A row that fails validation is counted as rejected and skipped.
+-- raw (object). A row that fails validation is counted as rejected and skipped. The whole
+-- payload may not exceed 4,000,000 bytes of text.
 -- Q7: developer is stored only when promoter_type is not individual/unknown (missing type is
--- treated as unknown); raw is scrubbed of promoter keys for hidden promoters.
+-- treated as unknown). raw is rebuilt from an allow-list for ALL promoter types: only the keys
+-- external_ref_original and status_raw, only as scalar strings of at most 200 characters; every
+-- other key (and any nested value) is dropped, so no free-form data can be stored in raw.
 -- content_hash is computed here (sha256 of the canonical validated row), not trusted from input.
 -- Coordinates outside the MMR bounding box are ignored (location null), not rejected.
 -- ---------------------------------------------------------------------------
@@ -403,9 +427,9 @@ declare
   v_unmatched  integer := 0;
 begin
   if p_rows is null or pg_catalog.jsonb_typeof(p_rows) <> 'array'
-     or pg_catalog.jsonb_array_length(p_rows) > 500 then
-    raise exception 'noesis_atlas_upsert_projects: p_rows must be an array of at most 500 rows'
-      using errcode = 'invalid_parameter_value';
+     or pg_catalog.jsonb_array_length(p_rows) > 500
+     or pg_catalog.octet_length(p_rows::text) > 4000000 then
+    raise exception 'invalid_rows' using errcode = 'invalid_parameter_value';
   end if;
 
   select r.source_id into v_source_id
@@ -495,16 +519,21 @@ begin
         end if;
       end if;
 
-      v_raw := case when pg_catalog.jsonb_typeof(v_row -> 'raw') = 'object' then v_row -> 'raw' else '{}'::jsonb end;
-      if pg_catalog.octet_length(v_raw::text) > 4096 then
-        raise exception 'raw_too_large' using errcode = '22001';
-      end if;
-      if v_ptype in ('individual', 'unknown') then
-        v_raw := v_raw - 'promoter_name' - 'promoter' - 'developer' - 'promoter_type_raw';
-        -- Drop raw entirely if it still carries the supplied name.
-        if v_dev_in is not null and pg_catalog.char_length(v_dev_in) >= 3
-           and pg_catalog.strpos(pg_catalog.lower(v_raw::text), pg_catalog.lower(v_dev_in)) > 0 then
-          v_raw := '{}'::jsonb;
+      -- raw is rebuilt from an allow-list for every promoter type (Q7): two scalar string keys
+      -- of at most 200 characters; anything else (other keys, nested values) is dropped.
+      v_raw := '{}'::jsonb;
+      if pg_catalog.jsonb_typeof(v_row -> 'raw') = 'object' then
+        if pg_catalog.jsonb_typeof(v_row -> 'raw' -> 'external_ref_original') = 'string' then
+          v_s := public.noesis_atlas_clean_text(v_row -> 'raw' ->> 'external_ref_original', 200);
+          if v_s is not null then
+            v_raw := v_raw || pg_catalog.jsonb_build_object('external_ref_original', v_s);
+          end if;
+        end if;
+        if pg_catalog.jsonb_typeof(v_row -> 'raw' -> 'status_raw') = 'string' then
+          v_s := public.noesis_atlas_clean_text(v_row -> 'raw' ->> 'status_raw', 200);
+          if v_s is not null then
+            v_raw := v_raw || pg_catalog.jsonb_build_object('status_raw', v_s);
+          end if;
         end if;
       end if;
 
@@ -586,10 +615,18 @@ $$;
 -- Boundaries: all-or-nothing (one transaction). Rejects, never repairs, invalid or non-polygon
 -- input and overlapping micro-markets. p_features: array of GeoJSON Features (or a
 -- FeatureCollection) with properties {slug, name, district} and a Polygon/MultiPolygon geometry.
--- Returns the number of micro-markets upserted. Version may not go backwards for a source.
+-- Returns the number of micro-markets upserted. Version may not go backwards.
+-- Usage: noesis_atlas_ingest_begin('osm', 'manual') -> this function -> noesis_atlas_ingest_finish.
+-- The source is resolved inside the function by the fixed slug 'osm' (never trusted from the
+-- caller); it must be approved and not paused, and p_run_id must be a running run of that source.
+-- Limits: payload <= 4,000,000 bytes of text, <= 20000 vertices per feature, statement_timeout 30s
+-- (a function-level SET, applied for the duration of the call).
+-- Superseded versions: rows of an older boundary_version (slugs a newer file no longer lists) are
+-- kept, because projects and aliases reference them. They are excluded from the overlap check and
+-- from point assignment, shapes and summary, which only use the newest boundary_version.
 -- ---------------------------------------------------------------------------
 create or replace function public.noesis_atlas_upsert_micromarkets(
-  p_source_id uuid,
+  p_run_id    uuid,
   p_version   integer,
   p_features  jsonb
 )
@@ -597,8 +634,12 @@ returns integer
 language plpgsql
 security invoker
 set search_path = ''
+set statement_timeout = '30s'
 as $$
 declare
+  v_source_id uuid;
+  v_status  text;
+  v_paused  timestamptz;
   v_arr     jsonb;
   v_feat    jsonb;
   v_slug    text;
@@ -610,8 +651,28 @@ declare
   v_disp    extensions.geometry;
   v_count   integer := 0;
 begin
-  if p_source_id is null or p_version is null or p_version < 1 then
-    raise exception 'noesis_atlas_upsert_micromarkets: invalid arguments' using errcode = 'invalid_parameter_value';
+  if p_run_id is null or p_version is null or p_version < 1
+     or p_features is null or pg_catalog.octet_length(p_features::text) > 4000000 then
+    raise exception 'invalid_arguments' using errcode = 'invalid_parameter_value';
+  end if;
+
+  select s.id, s.status, s.paused_at into v_source_id, v_status, v_paused
+  from public.noesis_atlas_sources s
+  where s.slug = 'osm';
+  if v_source_id is null then
+    raise exception 'source_unknown' using errcode = 'P0001';
+  end if;
+  if v_status <> 'approved' then
+    raise exception 'source_not_approved' using errcode = 'P0001';
+  end if;
+  if v_paused is not null then
+    raise exception 'source_paused' using errcode = 'P0001';
+  end if;
+  if not exists (
+    select 1 from public.noesis_atlas_ingest_runs r
+    where r.id = p_run_id and r.status = 'running' and r.source_id = v_source_id
+  ) then
+    raise exception 'run_not_running' using errcode = 'P0001';
   end if;
 
   v_arr := case pg_catalog.jsonb_typeof(p_features)
@@ -620,12 +681,12 @@ begin
            end;
   if v_arr is null or pg_catalog.jsonb_typeof(v_arr) <> 'array'
      or pg_catalog.jsonb_array_length(v_arr) not between 1 and 200 then
-    raise exception 'noesis_atlas_upsert_micromarkets: features must be 1..200 items' using errcode = 'invalid_parameter_value';
+    raise exception 'invalid_features' using errcode = 'invalid_parameter_value';
   end if;
 
   select pg_catalog.max(m.boundary_version) into v_max
   from public.noesis_atlas_micromarkets m
-  where m.source_id = p_source_id;
+  where m.source_id = v_source_id;
   if v_max is not null and p_version < v_max then
     raise exception 'boundary_version_regression' using errcode = 'invalid_parameter_value';
   end if;
@@ -653,6 +714,9 @@ begin
       raise exception 'geometry_not_polygon' using errcode = 'invalid_parameter_value';
     end if;
     v_geom := extensions.st_multi(v_geom);
+    if extensions.st_npoints(v_geom) > 20000 then
+      raise exception 'geometry_too_complex' using errcode = 'invalid_parameter_value';
+    end if;
     if extensions.st_isempty(v_geom) or not extensions.st_isvalid(v_geom) or extensions.st_area(v_geom) <= 0 then
       raise exception 'geometry_invalid' using errcode = 'invalid_parameter_value';
     end if;
@@ -672,7 +736,7 @@ begin
       source_id, city, name, slug, district, boundary_version, geom, geom_display, label_point
     )
     values (
-      p_source_id, 'MMR', v_name, v_slug, v_district, p_version, v_geom, v_disp,
+      v_source_id, 'MMR', v_name, v_slug, v_district, p_version, v_geom, v_disp,
       extensions.st_pointonsurface(v_geom)
     )
     on conflict (slug) do update set
@@ -691,7 +755,8 @@ begin
     from public.noesis_atlas_micromarkets a
     join public.noesis_atlas_micromarkets b
       on a.id < b.id and a.city = b.city and extensions.st_intersects(a.geom, b.geom)
-    where extensions.st_area(extensions.st_intersection(a.geom, b.geom)) > 1e-8
+    where a.boundary_version = p_version and b.boundary_version = p_version
+      and extensions.st_area(extensions.st_intersection(a.geom, b.geom)) > 1e-8
   ) then
     raise exception 'boundaries_overlap' using errcode = 'invalid_parameter_value';
   end if;
@@ -703,14 +768,21 @@ $$;
 -- ---------------------------------------------------------------------------
 -- City HPI (RBI): all-or-nothing upsert of curated rows (raw published values).
 -- Row: {city, quarter_start 'YYYY-MM-DD', index_value (max 2 decimals), base_period, published_label}.
+-- Usage: noesis_atlas_ingest_begin('rbi_hpi', 'manual') -> this function -> noesis_atlas_ingest_finish.
+-- The source is resolved inside the function by the fixed slug 'rbi_hpi' (never trusted from the
+-- caller); it must be approved and not paused, and p_run_id must be a running run of that source.
+-- 1..400 rows, payload <= 4,000,000 bytes of text.
 -- ---------------------------------------------------------------------------
-create or replace function public.noesis_atlas_upsert_hpi(p_source_id uuid, p_rows jsonb)
+create or replace function public.noesis_atlas_upsert_hpi(p_run_id uuid, p_rows jsonb)
 returns integer
 language plpgsql
 security invoker
 set search_path = ''
 as $$
 declare
+  v_source_id uuid;
+  v_status text;
+  v_paused timestamptz;
   v_row    jsonb;
   v_city   text;
   v_qtr    date;
@@ -719,9 +791,29 @@ declare
   v_label  text;
   v_count  integer := 0;
 begin
-  if p_source_id is null or p_rows is null or pg_catalog.jsonb_typeof(p_rows) <> 'array'
-     or pg_catalog.jsonb_array_length(p_rows) not between 1 and 400 then
-    raise exception 'noesis_atlas_upsert_hpi: p_rows must be an array of 1..400 rows' using errcode = 'invalid_parameter_value';
+  if p_run_id is null or p_rows is null or pg_catalog.jsonb_typeof(p_rows) <> 'array'
+     or pg_catalog.jsonb_array_length(p_rows) not between 1 and 400
+     or pg_catalog.octet_length(p_rows::text) > 4000000 then
+    raise exception 'invalid_rows' using errcode = 'invalid_parameter_value';
+  end if;
+
+  select s.id, s.status, s.paused_at into v_source_id, v_status, v_paused
+  from public.noesis_atlas_sources s
+  where s.slug = 'rbi_hpi';
+  if v_source_id is null then
+    raise exception 'source_unknown' using errcode = 'P0001';
+  end if;
+  if v_status <> 'approved' then
+    raise exception 'source_not_approved' using errcode = 'P0001';
+  end if;
+  if v_paused is not null then
+    raise exception 'source_paused' using errcode = 'P0001';
+  end if;
+  if not exists (
+    select 1 from public.noesis_atlas_ingest_runs r
+    where r.id = p_run_id and r.status = 'running' and r.source_id = v_source_id
+  ) then
+    raise exception 'run_not_running' using errcode = 'P0001';
   end if;
 
   for v_row in select e.value from pg_catalog.jsonb_array_elements(p_rows) as e(value)
@@ -740,7 +832,7 @@ begin
     end if;
 
     insert into public.noesis_atlas_city_hpi (source_id, city, quarter_start, index_value, base_period, published_label)
-    values (p_source_id, v_city, v_qtr, v_value::numeric, v_base, v_label)
+    values (v_source_id, v_city, v_qtr, v_value::numeric, v_base, v_label)
     on conflict (source_id, city, quarter_start) do update set
       index_value = excluded.index_value,
       base_period = excluded.base_period,
@@ -756,6 +848,8 @@ $$;
 -- Reads
 -- ---------------------------------------------------------------------------
 -- FeatureCollection of simplified boundaries plus boundaryVersion (0 when there are none).
+-- Reads in this section only include rows whose source is currently approved, and shapes/summary
+-- only the newest boundary_version of the city.
 create or replace function public.noesis_atlas_micromarket_shapes(p_city text default 'MMR')
 returns jsonb
 language sql
@@ -780,7 +874,11 @@ as $$
     )
   )
   from public.noesis_atlas_micromarkets m
-  where m.city = p_city;
+  where m.city = p_city
+    and m.boundary_version = (
+      select pg_catalog.max(m2.boundary_version) from public.noesis_atlas_micromarkets m2 where m2.city = p_city
+    )
+    and exists (select 1 from public.noesis_atlas_sources s where s.id = m.source_id and s.status = 'approved');
 $$;
 
 -- One row per micro-market plus one city row (micromarket_id null) carrying unassigned counts:
@@ -837,7 +935,12 @@ begin
   left join public.noesis_atlas_projects p
     on p.micromarket_id = m.id
    and (v_all or p.status = any (p_statuses))
+   and exists (select 1 from public.noesis_atlas_sources ps where ps.id = p.source_id and ps.status = 'approved')
   where m.city = p_city
+    and m.boundary_version = (
+      select pg_catalog.max(m2.boundary_version) from public.noesis_atlas_micromarkets m2 where m2.city = p_city
+    )
+    and exists (select 1 from public.noesis_atlas_sources s where s.id = m.source_id and s.status = 'approved')
   group by m.id
   union all
   select null::uuid,
@@ -848,7 +951,8 @@ begin
   from public.noesis_atlas_projects p
   where p.city = p_city
     and p.micromarket_id is null
-    and (v_all or p.status = any (p_statuses));
+    and (v_all or p.status = any (p_statuses))
+    and exists (select 1 from public.noesis_atlas_sources s where s.id = p.source_id and s.status = 'approved');
 end;
 $$;
 
@@ -909,6 +1013,7 @@ begin
     where p.micromarket_id = any (p_micromarket_ids)
       and p.registration_date >= v_from and p.registration_date < v_to
       and (v_all or p.status = any (p_statuses))
+      and exists (select 1 from public.noesis_atlas_sources s where s.id = p.source_id and s.status = 'approved')
     group by 1, 2
   ),
   due as (
@@ -919,6 +1024,7 @@ begin
     where p.micromarket_id = any (p_micromarket_ids)
       and p.possession_date >= v_from and p.possession_date < v_to
       and (v_all or p.status = any (p_statuses))
+      and exists (select 1 from public.noesis_atlas_sources s where s.id = p.source_id and s.status = 'approved')
     group by 1, 2
   )
   select i.id,
@@ -1014,6 +1120,7 @@ begin
          coalesce(pg_catalog.to_char(p.registration_date, 'YYYY-MM-DD'), '') || '|' || p.external_ref
   from public.noesis_atlas_projects p
   where p.micromarket_id = p_micromarket_id
+    and exists (select 1 from public.noesis_atlas_sources s where s.id = p.source_id and s.status = 'approved')
     and (v_all or p.status = any (p_statuses))
     and (v_from is null or p.registration_date >= v_from)
     and (v_to is null or p.registration_date < v_to)

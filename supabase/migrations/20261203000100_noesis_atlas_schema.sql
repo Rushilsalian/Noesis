@@ -3,6 +3,20 @@
 -- noesis_atlas_* tables have 0 rows, so NOT NULL columns can be added without defaults.
 -- All Atlas tables are server-only: RLS on, no policies, no client grants.
 
+-- Safety guard: this migration adds NOT NULL columns without defaults and tightens checks, which
+-- is only valid on empty Atlas tables. Abort rather than guess.
+do $$
+begin
+  if exists (select 1 from public.noesis_atlas_projects)
+     or exists (select 1 from public.noesis_atlas_sources)
+     or exists (select 1 from public.noesis_atlas_micromarkets)
+     or exists (select 1 from public.noesis_atlas_transactions)
+     or exists (select 1 from public.noesis_atlas_ingest_runs) then
+    raise exception 'atlas tables not empty';
+  end if;
+end
+$$;
+
 -- ---------------------------------------------------------------------------
 -- Sources
 -- ---------------------------------------------------------------------------
@@ -24,7 +38,10 @@ alter table public.noesis_atlas_sources
     check (refresh_cadence is null or refresh_cadence in ('daily', 'quarterly', 'manual', 'none')),
   -- Status and licence change only through reviewed migrations (the user signs off).
   add constraint noesis_atlas_sources_approved_check
-    check (status <> 'approved' or (char_length(licence) > 0 and approved_on is not null));
+    check (
+      status <> 'approved'
+      or (char_length(licence) > 0 and licence !~* '^unverified' and terms_url is not null and approved_on is not null)
+    );
 
 -- ---------------------------------------------------------------------------
 -- Micro-markets
@@ -148,6 +165,8 @@ create index noesis_atlas_ingest_runs_source_started_idx
 -- ---------------------------------------------------------------------------
 -- Approved-source guard (DB layer, second line behind the application guard).
 -- Status only: a paused source is refused by noesis_atlas_ingest_begin, not here.
+-- An UPDATE that keeps the row's source_id is allowed even when the source was later blocked, so
+-- rows of a blocked source can be remediated (e.g. finishing a run, clearing data) but not moved.
 -- ---------------------------------------------------------------------------
 create or replace function public.noesis_atlas_require_approved_source()
 returns trigger
@@ -158,6 +177,10 @@ as $$
 declare
   v_status text;
 begin
+  if tg_op = 'UPDATE' and new.source_id = old.source_id then
+    return new;
+  end if;
+
   select s.status into v_status
   from public.noesis_atlas_sources s
   where s.id = new.source_id;
@@ -197,6 +220,12 @@ revoke all on public.noesis_atlas_transactions     from anon, authenticated;
 revoke all on public.noesis_atlas_ingest_runs      from anon, authenticated;
 revoke all on public.noesis_atlas_locality_aliases from anon, authenticated;
 revoke all on public.noesis_atlas_city_hpi         from anon, authenticated;
+
+-- The service role may not change a source's status, licence or terms (those change only through
+-- reviewed migrations run by the migration owner). Routes and scripts may only stamp the two
+-- operational columns, which is all noesis_atlas_ingest_finish writes.
+revoke insert, truncate, update, delete on public.noesis_atlas_sources from service_role;
+grant update (last_ingested_at, paused_at) on public.noesis_atlas_sources to service_role;
 
 -- Re-assert the extra privileges Supabase default privileges hand to client roles.
 revoke truncate, references, trigger, maintain on public.noesis_atlas_sources          from anon, authenticated;
