@@ -1,0 +1,1184 @@
+kind,district,taluka,name,slug
+locality,Thane,,Airoli,airoli-ghansoli-rabale
+locality,Thane,,Airoli Gaon,airoli-ghansoli-rabale
+locality,Thane,,Airoli Sector 10,airoli-ghansoli-rabale
+locality,Thane,,Airoli Sector 2,airoli-ghansoli-rabale
+locality,Thane,,Airoli Sector 5,airoli-ghansoli-rabale
+locality,Thane,,Chinchpada,airoli-ghansoli-rabale
+locality,Thane,,Digha,airoli-ghansoli-rabale
+locality,Thane,,Digha Gaon,airoli-ghansoli-rabale
+locality,Thane,,Diva Gaon,airoli-ghansoli-rabale
+locality,Thane,,Ghansoli,airoli-ghansoli-rabale
+locality,Thane,,Ghansoli Village,airoli-ghansoli-rabale
+locality,Thane,,Gothivali Gaon,airoli-ghansoli-rabale
+locality,Thane,,Koparkhairane,airoli-ghansoli-rabale
+locality,Thane,,Mahape,airoli-ghansoli-rabale
+locality,Thane,,MIDC - Rabale,airoli-ghansoli-rabale
+locality,Thane,,Navi Mumbai MIDC,airoli-ghansoli-rabale
+locality,Thane,,Rabale,airoli-ghansoli-rabale
+locality,Thane,,Rabale Gaon,airoli-ghansoli-rabale
+locality,Thane,,Samta Nagar,airoli-ghansoli-rabale
+locality,Thane,,Sector 1,airoli-ghansoli-rabale
+locality,Thane,,Sector 10,airoli-ghansoli-rabale
+locality,Thane,,Sector 11,airoli-ghansoli-rabale
+locality,Thane,,Sector 12,airoli-ghansoli-rabale
+locality,Thane,,Sector 13,airoli-ghansoli-rabale
+locality,Thane,,Sector 14,airoli-ghansoli-rabale
+locality,Thane,,Sector 15,airoli-ghansoli-rabale
+locality,Thane,,Sector 17,airoli-ghansoli-rabale
+locality,Thane,,Sector 18,airoli-ghansoli-rabale
+locality,Thane,,Sector 21,airoli-ghansoli-rabale
+locality,Thane,,Sector 23,airoli-ghansoli-rabale
+locality,Thane,,Sector 24,airoli-ghansoli-rabale
+locality,Thane,,Sector 26,airoli-ghansoli-rabale
+locality,Thane,,Sector 27,airoli-ghansoli-rabale
+locality,Thane,,Sector 3,airoli-ghansoli-rabale
+locality,Thane,,Sector 4,airoli-ghansoli-rabale
+locality,Thane,,Sector 5,airoli-ghansoli-rabale
+locality,Thane,,Sector 6,airoli-ghansoli-rabale
+locality,Thane,,Sector 8,airoli-ghansoli-rabale
+locality,Thane,,Sector 9,airoli-ghansoli-rabale
+locality,Thane,,Talavali Village,airoli-ghansoli-rabale
+locality,Thane,,Yadav Nagar,airoli-ghansoli-rabale
+locality,Mumbai Suburban,,Aghadi Nagar,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Andheri East,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Bamanwada,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Bhavani Nagar,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Chakala,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Chakala Village,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Chimatpada,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Greater Indra Nagar,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Hari Nagar,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Hind Nagar,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Income Tax Colony,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Kondivita Village,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Mahakali,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Mahakali Caves,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Malpa Dongri,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Marol,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Marol Naka,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Marol Village,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,MIDC,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Model Town,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Mulgaon,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Navpada,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,P&T Colony,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Parsi Wada,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Sahar Village,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Saki Naka,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Sakinaka,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Sher e Punjab Colony,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Shivaji Nagar,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Sutar Pakhadi,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Takshila Colony,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Vijay Nagar,andheri-east-sakinaka-marol
+locality,Mumbai Suburban,,Adarsh Nagar,andheri-west-versova
+locality,Mumbai Suburban,,Amboli,andheri-west-versova
+locality,Mumbai Suburban,,Andheri,andheri-west-versova
+locality,Mumbai Suburban,,Andheri West,andheri-west-versova
+locality,Mumbai Suburban,,Aram Nagar 2,andheri-west-versova
+locality,Mumbai Suburban,,Aramnagar Part 1,andheri-west-versova
+locality,Mumbai Suburban,,Behram Baug,andheri-west-versova
+locality,Mumbai Suburban,,Bhagat Singh Nagar,andheri-west-versova
+locality,Mumbai Suburban,,Bhudargarh Colony,andheri-west-versova
+locality,Mumbai Suburban,,Dadabhai Naoroji Nagar,andheri-west-versova
+locality,Mumbai Suburban,,Dhake Colony,andheri-west-versova
+locality,Mumbai Suburban,,Dhangar Wadi,andheri-west-versova
+locality,Mumbai Suburban,,Four Bungalows,andheri-west-versova
+locality,Mumbai Suburban,,Gaondevi Dongri,andheri-west-versova
+locality,Mumbai Suburban,,Jeet Nagar,andheri-west-versova
+locality,Mumbai Suburban,,Joseph Patel Wadi,andheri-west-versova
+locality,Mumbai Suburban,,Lokhandwala,andheri-west-versova
+locality,Mumbai Suburban,,Lokhandwala Complex,andheri-west-versova
+locality,Mumbai Suburban,,Mangal Nagar,andheri-west-versova
+locality,Mumbai Suburban,,Milat Nagar,andheri-west-versova
+locality,Mumbai Suburban,,Model Town,andheri-west-versova
+locality,Mumbai Suburban,,Motilal Nagar I,andheri-west-versova
+locality,Mumbai Suburban,,Munshi Nagar,andheri-west-versova
+locality,Mumbai Suburban,,New Mhada,andheri-west-versova
+locality,Mumbai Suburban,,Oshiwara,andheri-west-versova
+locality,Mumbai Suburban,,Prakash Nagar,andheri-west-versova
+locality,Mumbai Suburban,,S.V. Patel Nagar,andheri-west-versova
+locality,Mumbai Suburban,,Seven Bungalows,andheri-west-versova
+locality,Mumbai Suburban,,Shastri Nagar,andheri-west-versova
+locality,Mumbai Suburban,,Suresh Nagar,andheri-west-versova
+locality,Mumbai Suburban,,Versova,andheri-west-versova
+locality,Mumbai Suburban,,Yamuna Nagar,andheri-west-versova
+village,Mumbai Suburban,,Sunder Wadi,andheri-west-versova
+locality,Thane,,Badlapur,badlapur
+locality,Thane,,Badlapur East,badlapur
+locality,Thane,,Badlapur West,badlapur
+locality,Thane,,Belavali,badlapur
+locality,Thane,,Gandhi Chowk,badlapur
+locality,Thane,,Katrap,badlapur
+locality,Thane,,Kulgaon Badlapur,badlapur
+locality,Thane,,Kumbhar Wada,badlapur
+locality,Thane,,Mohananand Nagar,badlapur
+locality,Thane,,Sarvoday Nagar,badlapur
+locality,Thane,,Shivaji Chowk,badlapur
+village,Thane,,Badlapur,badlapur
+village,Thane,,Belavali,badlapur
+village,Thane,,Katrap,badlapur
+village,Thane,,Kharvai,badlapur
+village,Thane,,Manjarli,badlapur
+locality,Mumbai Suburban,,Adarsh Nagar,bandra-khar-west
+locality,Mumbai Suburban,,Ambedkar Colony,bandra-khar-west
+locality,Mumbai Suburban,,Ambedkar Nagar,bandra-khar-west
+locality,Mumbai Suburban,,Bandra,bandra-khar-west
+locality,Mumbai Suburban,,Bandra Reclamation,bandra-khar-west
+locality,Mumbai Suburban,,Bandra West,bandra-khar-west
+locality,Mumbai Suburban,,Bandstand,bandra-khar-west
+locality,Mumbai Suburban,,Chimbai Village,bandra-khar-west
+locality,Mumbai Suburban,,Chuim Village,bandra-khar-west
+locality,Mumbai Suburban,,Danda,bandra-khar-west
+locality,Mumbai Suburban,,Dowri Colony,bandra-khar-west
+locality,Mumbai Suburban,,Khar,bandra-khar-west
+locality,Mumbai Suburban,,Khar Danda,bandra-khar-west
+locality,Mumbai Suburban,,Khar Danda Koliwada,bandra-khar-west
+locality,Mumbai Suburban,,Khar West,bandra-khar-west
+locality,Mumbai Suburban,,Lal Mati (Lal Mitti),bandra-khar-west
+locality,Mumbai Suburban,,Land's End,bandra-khar-west
+locality,Mumbai Suburban,,Linking Road Shopping area,bandra-khar-west
+locality,Mumbai Suburban,,Malla,bandra-khar-west
+locality,Mumbai Suburban,,Mount Mary,bandra-khar-west
+locality,Mumbai Suburban,,Pali Hill,bandra-khar-west
+locality,Mumbai Suburban,,Pali Village,bandra-khar-west
+locality,Mumbai Suburban,,Qureshi Nagar Hutment Colony,bandra-khar-west
+locality,Mumbai Suburban,,Ram Krishna Nagar,bandra-khar-west
+locality,Mumbai Suburban,,Ranwar Village Square,bandra-khar-west
+locality,Mumbai Suburban,,Tara Village,bandra-khar-west
+locality,Mumbai Suburban,,Union Park,bandra-khar-west
+locality,Mumbai Suburban,,Vaidya Nagar,bandra-khar-west
+locality,Mumbai Suburban,,Vithaldas Nagar,bandra-khar-west
+locality,Thane,,Anjur,bhiwandi
+locality,Thane,,Anjurphata,bhiwandi
+locality,Thane,,Bhiwandi,bhiwandi
+locality,Thane,,Fene,bhiwandi
+locality,Thane,,Kamatghar,bhiwandi
+locality,Thane,,Kaneri,bhiwandi
+locality,Thane,,Kon,bhiwandi
+locality,Thane,,Narpoli,bhiwandi
+locality,Thane,,Padgha,bhiwandi
+locality,Thane,,Purna,bhiwandi
+locality,Thane,,Rahanal,bhiwandi
+locality,Thane,,Temghar,bhiwandi
+locality,Mumbai Suburban,,Aagri Pada,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Ahimsa Nagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Anand Nagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Bandra East,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Bandra Kurla Complex,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Behram Pada,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,BKC,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,D'mello Compound,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Dauri Nagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Dhobighat,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Dutta Mandir,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,G Block,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Gandhi Nagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Garib Nagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Golibar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Government Colony,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Indira Nagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Kalanagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Kalina,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Kalina Village,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Kherwadi,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Kolivery Village,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Korve Nagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Lasunwadi,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Madraswadi,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Mathuradas Colony,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Milind Nagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Mumbai,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Patel Park,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Prabhat Colony,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Rajput Chawl,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,RPF Colony,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Sant Dnyaneshwar Nagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Santacruz East,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Sen Nagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Shastri Nagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Shivajinagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Siddharth Nagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Subhash Nagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Sundar Nagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Teachers' Colony,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Utkarsha Nagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Vagri Wada,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Vakola,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Vakola Village,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Vidya Nagari,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Vijay Nagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Yashwant Nagar,bkc-bandra-east-kalina
+locality,Mumbai Suburban,,Anand Nagar,borivali-dahisar
+locality,Mumbai Suburban,,Ashish Complex,borivali-dahisar
+locality,Mumbai Suburban,,Ashtavinayak Nagar,borivali-dahisar
+locality,Mumbai Suburban,,Avdhut Nagar,borivali-dahisar
+locality,Mumbai Suburban,,Borivali,borivali-dahisar
+locality,Mumbai Suburban,,Borivali East,borivali-dahisar
+locality,Mumbai Suburban,,Borivali West,borivali-dahisar
+locality,Mumbai Suburban,,Dahisar,borivali-dahisar
+locality,Mumbai Suburban,,Dahisar East,borivali-dahisar
+locality,Mumbai Suburban,,Dahisar West,borivali-dahisar
+locality,Mumbai Suburban,,Dattapada,borivali-dahisar
+locality,Mumbai Suburban,,Daulat Nagar,borivali-dahisar
+locality,Mumbai Suburban,,Eksar,borivali-dahisar
+locality,Mumbai Suburban,,Gaondevi,borivali-dahisar
+locality,Mumbai Suburban,,Gorai,borivali-dahisar
+locality,Mumbai Suburban,,Govind Nagar,borivali-dahisar
+locality,Mumbai Suburban,,Haridas Nagar,borivali-dahisar
+locality,Mumbai Suburban,,I C Colony,borivali-dahisar
+locality,Mumbai Suburban,,IC Colony,borivali-dahisar
+locality,Mumbai Suburban,,Jai Jawan Nagar,borivali-dahisar
+locality,Mumbai Suburban,,Kandarpada,borivali-dahisar
+locality,Mumbai Suburban,,Kora Kendra,borivali-dahisar
+locality,Mumbai Suburban,,N. L. Complex,borivali-dahisar
+locality,Mumbai Suburban,,Ovaripada,borivali-dahisar
+locality,Mumbai Suburban,,Rajendra Nagar,borivali-dahisar
+locality,Mumbai Suburban,,Sai Baba Nagar,borivali-dahisar
+locality,Mumbai Suburban,,Shimpoli,borivali-dahisar
+locality,Mumbai Suburban,,Shivaji Nagar,borivali-dahisar
+locality,Mumbai Suburban,,Sukar Wadi,borivali-dahisar
+locality,Mumbai Suburban,,Sumer Nagar,borivali-dahisar
+locality,Mumbai City,,Agripada,byculla-mazgaon-sewri
+locality,Mumbai City,,Anjeer Wadi,byculla-mazgaon-sewri
+locality,Mumbai City,,Ashadam Colony,byculla-mazgaon-sewri
+locality,Mumbai City,,Bhat Bazar,byculla-mazgaon-sewri
+locality,Mumbai City,,Bhendi Bazaar,byculla-mazgaon-sewri
+locality,Mumbai City,,Byculla,byculla-mazgaon-sewri
+locality,Mumbai City,,Byculla East,byculla-mazgaon-sewri
+locality,Mumbai City,,Byculla West,byculla-mazgaon-sewri
+locality,Mumbai City,,Chinch Bunder,byculla-mazgaon-sewri
+locality,Mumbai City,,Chinchpokli,byculla-mazgaon-sewri
+locality,Mumbai City,,Chor Bazaar,byculla-mazgaon-sewri
+locality,Mumbai City,,Cotton Green,byculla-mazgaon-sewri
+locality,Mumbai City,,Dana Bandar,byculla-mazgaon-sewri
+locality,Mumbai City,,Darukhana,byculla-mazgaon-sewri
+locality,Mumbai City,,Dhaku Prabhuchi Wadi,byculla-mazgaon-sewri
+locality,Mumbai City,,Dhobi Ghat,byculla-mazgaon-sewri
+locality,Mumbai City,,Dongri,byculla-mazgaon-sewri
+locality,Mumbai City,,Ekta Nagar,byculla-mazgaon-sewri
+locality,Mumbai City,,Ferbandar,byculla-mazgaon-sewri
+locality,Mumbai City,,Ghodapdeo,byculla-mazgaon-sewri
+locality,Mumbai City,,Kamal Khan Chawl,byculla-mazgaon-sewri
+locality,Mumbai City,,Kazipura,byculla-mazgaon-sewri
+locality,Mumbai City,,Khadak,byculla-mazgaon-sewri
+locality,Mumbai City,,Kidwai Nagar,byculla-mazgaon-sewri
+locality,Mumbai City,,Kusal Nagar,byculla-mazgaon-sewri
+locality,Mumbai City,,Mandvi,byculla-mazgaon-sewri
+locality,Mumbai City,,Masjid Bunder,byculla-mazgaon-sewri
+locality,Mumbai City,,Matharpacady,byculla-mazgaon-sewri
+locality,Mumbai City,,Mazagon,byculla-mazgaon-sewri
+locality,Mumbai City,,Mazgaon,byculla-mazgaon-sewri
+locality,Mumbai City,,Mustafa Bazaar,byculla-mazgaon-sewri
+locality,Mumbai City,,Nagpada,byculla-mazgaon-sewri
+locality,Mumbai City,,Pathik MPT Colony,byculla-mazgaon-sewri
+locality,Mumbai City,,Priyadarshini Ambica Nagar,byculla-mazgaon-sewri
+locality,Mumbai City,,Rajiv Gandhi Nagar,byculla-mazgaon-sewri
+locality,Mumbai City,,Reay Road,byculla-mazgaon-sewri
+locality,Mumbai City,,Sadbhavana Nagar,byculla-mazgaon-sewri
+locality,Mumbai City,,Sanjay Gandhi Nagar,byculla-mazgaon-sewri
+locality,Mumbai City,,Sewri,byculla-mazgaon-sewri
+locality,Mumbai City,,Sewri Koliwada,byculla-mazgaon-sewri
+locality,Mumbai City,,Shantinagar,byculla-mazgaon-sewri
+locality,Mumbai City,,Sitaphalwadi,byculla-mazgaon-sewri
+locality,Mumbai City,,Tadwadi,byculla-mazgaon-sewri
+locality,Mumbai City,,Umerkhadi,byculla-mazgaon-sewri
+locality,Mumbai City,,Wadi Bandar,byculla-mazgaon-sewri
+locality,Mumbai City,,Wadi Bunder,byculla-mazgaon-sewri
+locality,Mumbai Suburban,,Adarsh Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Agarwadi Gaon,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Amar nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Ambedkar Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Annabhau Sathe Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Anushakti Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Atur Park,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,B S Ambedkar Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Bainga Wadi,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Basant Garden,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Basant Park Co-op Housing Society,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Bharat Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Bharat Tirtha,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Borla Society,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,BP Colony,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Cheeta Camp,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Chembur,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Chembur Camp,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Chembur Colony,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Chembur Gaothan,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Chheda Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Chikalwadi,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Collector Colony,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Deonar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Deonar Colony,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Deonar Village,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Dock Labour Board Colony,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Dr Zakir Hussain Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Dutta Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Eden Gardens,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Fertilizer Colony,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Gaikwad Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Ganesh Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Garib Janta Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Ghatla Village,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Govandi,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Govandi East,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Govandi Village,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Govandi West,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Haji Malang Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,HP Nagar East,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Indira Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Jai Ambe Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Jyoti Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Kamaraj Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Khardev Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Lallubhai Compound,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Lalwadi Shindewadi,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Limboni Baug,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Lotus Colony,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Maharashtra Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Mahatma Phule Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Mahul,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Maitri Park,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Mandala,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Mankhurd,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Mankhurd Village,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Maraoli Village,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Milan Colony,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Mukti Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Nagesh Patil Wadi,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Nalanda Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,"Navjivan Society, Chembur",chembur-govandi-mankhurd
+locality,Mumbai Suburban,,New Gautam Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,New Limboni Baug,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Nirankari Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Padma Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Patil Wadi,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Patilwadi,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Patwardhan Colony,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Payal Pada,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Pestom Sagar Colony,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Phule Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Postal Colony,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Prabuddha Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Rahul Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Rahul Nagar No.2,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Ramabai Ambedkar Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Ramabai Sahakar Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Ramdeo Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Ramji Ambedkar Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Sahyadri Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Sainathnagar (Custom Road ),chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Samrat Ashok Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Sanjay Nagar I,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Sanjay Nagar II,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Sanman,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Santosh Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Saras Baug,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Sector A,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Sector F,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Sector G,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Sector H,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Sector I,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Sector J,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Sector K,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Shahaji Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Shahane Trust Colony,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Shanti Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Shashtri Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Shell Colony,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Shivaji Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Shivneri Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Shivpuri Complex,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Siddharth Colony,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Sindhi Society,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Subhash Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Suman Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Swastik Park,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Tata Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,tata nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Telecom Factory Colony,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,TIFR Colony,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Tilak Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Trombay,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Trombay Koliwada,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Union Park,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Upper Trombay,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Vasant Vihar Complex,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,VES HOSTEL,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Vijay Nagar,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Wadavali,chembur-govandi-mankhurd
+locality,Mumbai Suburban,,Wadavli Village,chembur-govandi-mankhurd
+locality,Mumbai City,,Apollo Bandar,colaba-fort-churchgate
+locality,Mumbai City,,Ballard Estate,colaba-fort-churchgate
+locality,Mumbai City,,Bhuleshwar,colaba-fort-churchgate
+locality,Mumbai City,,Bora Bazaar,colaba-fort-churchgate
+locality,Mumbai City,,Bori Bunder,colaba-fort-churchgate
+locality,Mumbai City,,Churchgate,colaba-fort-churchgate
+locality,Mumbai City,,Colaba,colaba-fort-churchgate
+locality,Mumbai City,,Cotton Green Fort,colaba-fort-churchgate
+locality,Mumbai City,,Cuffe Parade,colaba-fort-churchgate
+locality,Mumbai City,,Cusrow Baug,colaba-fort-churchgate
+locality,Mumbai City,,Dalit Nagar,colaba-fort-churchgate
+locality,Mumbai City,,Dhobi Ghat,colaba-fort-churchgate
+locality,Mumbai City,,Fort,colaba-fort-churchgate
+locality,Mumbai City,,Gulal Wadi,colaba-fort-churchgate
+locality,Mumbai City,,Kala Ghoda,colaba-fort-churchgate
+locality,Mumbai City,,Kalbadevi,colaba-fort-churchgate
+locality,Mumbai City,,Lohar Chawl,colaba-fort-churchgate
+locality,Mumbai City,,Machimar Nagar,colaba-fort-churchgate
+locality,Mumbai City,,Mantralaya,colaba-fort-churchgate
+locality,Mumbai City,,Marine Lines,colaba-fort-churchgate
+locality,Mumbai City,,Narayanpada,colaba-fort-churchgate
+locality,Mumbai City,,Nariman Point,colaba-fort-churchgate
+locality,Mumbai City,,Navi Wadi,colaba-fort-churchgate
+locality,Mumbai City,,Navjeevan Wadi,colaba-fort-churchgate
+locality,Mumbai City,,New Navy Nagar,colaba-fort-churchgate
+locality,Mumbai City,,Null Bazaar,colaba-fort-churchgate
+locality,Mumbai City,,Panjarpole,colaba-fort-churchgate
+locality,Mumbai City,,Pydhonie,colaba-fort-churchgate
+locality,Mumbai City,,Sarvoday Nagar,colaba-fort-churchgate
+locality,Mumbai City,,Shiv Shakti Nagar,colaba-fort-churchgate
+locality,Mumbai City,,Thakurdwar,colaba-fort-churchgate
+village,Mumbai City,,Koli Nagar,colaba-fort-churchgate
+locality,Mumbai City,,Abhyudaya Nagar,dadar-parel-matunga
+locality,Mumbai City,,Acharya Atre Nagar,dadar-parel-matunga
+locality,Mumbai City,,Ambedkar Nagar,dadar-parel-matunga
+locality,Mumbai City,,Ambewadi,dadar-parel-matunga
+locality,Mumbai City,,Bhavanishankar,dadar-parel-matunga
+locality,Mumbai City,,Bhoiwada,dadar-parel-matunga
+locality,Mumbai City,,Brhmanwada,dadar-parel-matunga
+locality,Mumbai City,,Dadar,dadar-parel-matunga
+locality,Mumbai City,,Dadar East,dadar-parel-matunga
+locality,Mumbai City,,Dadar Hindu Colony,dadar-parel-matunga
+locality,Mumbai City,,Dadar Parsee Colony,dadar-parel-matunga
+locality,Mumbai City,,Dadar West,dadar-parel-matunga
+locality,Mumbai City,,Dock Labour Colony,dadar-parel-matunga
+locality,Mumbai City,,Hindu Colony,dadar-parel-matunga
+locality,Mumbai City,,Indira Nagar,dadar-parel-matunga
+locality,Mumbai City,,Kalachowki,dadar-parel-matunga
+locality,Mumbai City,,Kamal Nagar,dadar-parel-matunga
+locality,Mumbai City,,Kane Nagar,dadar-parel-matunga
+locality,Mumbai City,,Kasarwadi,dadar-parel-matunga
+locality,Mumbai City,,KP Mount Nagar,dadar-parel-matunga
+locality,Mumbai City,,Lal Baug,dadar-parel-matunga
+locality,Mumbai City,,Lalbaug,dadar-parel-matunga
+locality,Mumbai City,,Mahadevchi Wadi,dadar-parel-matunga
+locality,Mumbai City,,Matunga,dadar-parel-matunga
+locality,Mumbai City,,Matunga East,dadar-parel-matunga
+locality,Mumbai City,,Matunga Labour Camp,dadar-parel-matunga
+locality,Mumbai City,,Matunga West,dadar-parel-matunga
+locality,Mumbai City,,Naigaon,dadar-parel-matunga
+locality,Mumbai City,,New Police Lines,dadar-parel-matunga
+locality,Mumbai City,,Parel,dadar-parel-matunga
+locality,Mumbai City,,Parel Village,dadar-parel-matunga
+locality,Mumbai City,,Parmanand Wadi,dadar-parel-matunga
+locality,Mumbai City,,Punjabi Camp Colony,dadar-parel-matunga
+locality,Mumbai City,,Railway Colony,dadar-parel-matunga
+locality,Mumbai City,,Rao Wadi,dadar-parel-matunga
+locality,Mumbai City,,Sahakar Nagar,dadar-parel-matunga
+locality,Mumbai City,,Shindewadi,dadar-parel-matunga
+locality,Mumbai City,,Sindh Seva Samiti Nagar,dadar-parel-matunga
+locality,Mumbai City,,Sindhu Nagar,dadar-parel-matunga
+locality,Mumbai City,,Telephone Colony,dadar-parel-matunga
+locality,Mumbai City,,VSNL Colony,dadar-parel-matunga
+locality,Mumbai City,,Wadala,dadar-parel-matunga
+locality,Mumbai City,,Wadala Village,dadar-parel-matunga
+locality,Mumbai City,,Walchand Bungalows,dadar-parel-matunga
+locality,Thane,,Aayre Gaon,dombivli
+locality,Thane,,Dombivali,dombivli
+locality,Thane,,Dombivli,dombivli
+locality,Thane,,Dombivli East,dombivli
+locality,Thane,,Dombivli West,dombivli
+locality,Thane,,Kopar,dombivli
+locality,Thane,,Kopar Gaon,dombivli
+locality,Thane,,Milap Nagar,dombivli
+locality,Thane,,Nilje,dombivli
+locality,Thane,,Railway Colony,dombivli
+locality,Thane,,Sagaon,dombivli
+locality,Thane,,Sonarpada,dombivli
+locality,Thane,,Thakurli,dombivli
+village,Thane,,Gharivali,dombivli
+locality,Mumbai Suburban,,Azad Nagar,jogeshwari-goregaon
+locality,Mumbai Suburban,,Bangur Nagar,jogeshwari-goregaon
+locality,Mumbai Suburban,,Goregaon,jogeshwari-goregaon
+locality,Mumbai Suburban,,Goregaon East,jogeshwari-goregaon
+locality,Mumbai Suburban,,Goregaon West,jogeshwari-goregaon
+locality,Mumbai Suburban,,Jawahar Nagar,jogeshwari-goregaon
+locality,Mumbai Suburban,,Jeevan Nagar,jogeshwari-goregaon
+locality,Mumbai Suburban,,Jogeshwari,jogeshwari-goregaon
+locality,Mumbai Suburban,,Jogeshwari East,jogeshwari-goregaon
+locality,Mumbai Suburban,,Jogeshwari West,jogeshwari-goregaon
+locality,Mumbai Suburban,,Motilal Nagar I,jogeshwari-goregaon
+locality,Mumbai Suburban,,Motilal Nagar II,jogeshwari-goregaon
+locality,Mumbai Suburban,,Motilal Nagar III,jogeshwari-goregaon
+locality,Mumbai Suburban,,Pahadi Goregaon,jogeshwari-goregaon
+locality,Mumbai Suburban,,Ram Nagar,jogeshwari-goregaon
+locality,Mumbai Suburban,,Shastri Nagar,jogeshwari-goregaon
+locality,Mumbai Suburban,,Sunder Nagar,jogeshwari-goregaon
+locality,Mumbai Suburban,,Udyog Nagar,jogeshwari-goregaon
+locality,Mumbai Suburban,,Unnat Nagar,jogeshwari-goregaon
+locality,Mumbai Suburban,,Yashodham,jogeshwari-goregaon
+locality,Thane,,Aadharwadi,kalyan
+locality,Thane,,Adharwadi,kalyan
+locality,Thane,,Kalyan,kalyan
+locality,Thane,,Kalyan East,kalyan
+locality,Thane,,Kalyan West,kalyan
+locality,Thane,,Kalyan-Dombivli,kalyan
+locality,Thane,,Khadakpada,kalyan
+locality,Thane,,Mohone,kalyan
+locality,Thane,,Shahad,kalyan
+locality,Thane,,Titwala,kalyan
+locality,Thane,,Wayale,kalyan
+locality,Mumbai Suburban,,Bhayandar Wada,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Boraspada,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Bunder Pakhadi Gaon,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Chanakya Nagar,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Charkop,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Charkop Sector 7,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Charkop Sector 8,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Charkop Sector 9,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Charkop Village,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Gandhinagar,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Janakalyan Nagar,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Kamala Nagar,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Kandivali,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Kandivali East,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Kandivali West,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Lokhandwala Township,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Mahavir Nagar,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Malvani Koliwada,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Modi Park,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Poisar,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Rathodi,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Renuka Nagar,kandivali-charkop-mahavir-nagar
+locality,Mumbai Suburban,,Thakur Village,kandivali-charkop-mahavir-nagar
+locality,Raigad,,Belpada,kharghar-taloja
+locality,Raigad,,Belpada Village,kharghar-taloja
+locality,Raigad,,Kharghar,kharghar-taloja
+locality,Raigad,,Kharghar Village,kharghar-taloja
+locality,Raigad,,Kopra,kharghar-taloja
+locality,Raigad,,Kopra Village,kharghar-taloja
+locality,Raigad,,MIDC Taloja,kharghar-taloja
+locality,Raigad,,Murbi Village,kharghar-taloja
+locality,Raigad,,Owe,kharghar-taloja
+locality,Raigad,,Owe Camp,kharghar-taloja
+locality,Raigad,,Owe Village,kharghar-taloja
+locality,Raigad,,Pendhar,kharghar-taloja
+locality,Raigad,,Pethali,kharghar-taloja
+locality,Raigad,,Pethapada Village,kharghar-taloja
+locality,Raigad,,Taloja,kharghar-taloja
+locality,Raigad,,Taloja Phase 1,kharghar-taloja
+locality,Raigad,,Taloja Phase-I,kharghar-taloja
+locality,Raigad,,Taloja Phase-II,kharghar-taloja
+locality,Raigad,,Taloja Village,kharghar-taloja
+locality,Raigad,,Tondre,kharghar-taloja
+village,Raigad,,Chapewadi,kharghar-taloja
+village,Raigad,,Dhamole Village,kharghar-taloja
+village,Raigad,,Fanaspada,kharghar-taloja
+village,Raigad,,pisarve,kharghar-taloja
+locality,Thane,,Adavali Bhutawali Gaothan,koparkhairane-turbhe
+locality,Thane,,Bonkode Village,koparkhairane-turbhe
+locality,Thane,,Bonsari,koparkhairane-turbhe
+locality,Thane,,Hanuman Nagar,koparkhairane-turbhe
+locality,Thane,,Juinagar,koparkhairane-turbhe
+locality,Thane,,Kopar Khairane,koparkhairane-turbhe
+locality,Thane,,Kopar Khairane Village,koparkhairane-turbhe
+locality,Thane,,Kopar Khairne,koparkhairane-turbhe
+locality,Thane,,Koparkhairane,koparkhairane-turbhe
+locality,Thane,,Mahape,koparkhairane-turbhe
+locality,Thane,,Mahape Gaothan,koparkhairane-turbhe
+locality,Thane,,Pawane,koparkhairane-turbhe
+locality,Thane,,Turbhe,koparkhairane-turbhe
+locality,Mumbai Suburban,,Amrut Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Anand nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Asalpha,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Azad Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Barve Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Bhanushali Wadi,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Bhatia Wadi,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Bhatwadi,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Brahmanwadi,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Buddha Colony,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Chittaranjan Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Chunabhatti,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Damodar Park,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Friends Colony,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Gangawadi,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Garodia Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Gauri Shankar Wadi,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Ghatkopar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Ghatkopar East,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Ghatkopar West,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Hallow Pul,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Hill Road Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Jagdusha Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Janata Society,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Jarimari,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Kamani,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Kapol Wadi,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Kasai Wada,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Kirol,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Kirol VIllage,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Kismat Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Kulkarni Wadi,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Kurla,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Kurla Christian Village,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Kurla East,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Kurla West,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Laxmi Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Naidu Colony,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Naik Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Narayan Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Nath Pai Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Naware Baug Jagruti Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Neelkanth Colony,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Nehru Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Netaji Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Nityanand Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,ONGC Colony,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Pant Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Pereira Wadi,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Premier Colony,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Qureshi Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Railway Police Colony,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Ramji Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Sabale Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Sahayog Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Sai Baba Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Sai Sagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Saibaba Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Sainath Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Samata Colony,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Sandesh Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Sansar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Savitribai Phule Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Shiv Premi Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Shivshrushti,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Sindhu Wadi,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Sunder Baug,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,TPS II Colony,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Vidya Vihar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Vidya Vihar East,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Vidya Vihar West,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Vidyavihar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Vinoba Bhave Nagar,kurla-ghatkopar-vidyavihar
+locality,Mumbai Suburban,,Wadia Colony,kurla-ghatkopar-vidyavihar
+locality,Mumbai City,,Agar Bazaar,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,BDD Chawl,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Currey Road,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Dighe Nagar,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Elphinstone,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Gopal Nagar,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Hanuman Nagar,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Kamgar Nagar,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Lower Parel,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,M.I.G Adarsh Nagar,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Mahalakshmi,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Mahalaxmi,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Mariammar Nagar,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Municipal Colony,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Narayan Pujari Nagar,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Nehru Nagar,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Police Camp,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Prabhadevi,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Veer Jeejamata Nagar,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Worli,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Worli Koliwada,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Worli Seaface,lower-parel-worli-mahalaxmi
+locality,Mumbai City,,Agarwada Colony,mahim-sion-antop-hill
+locality,Mumbai City,,Antop Hill,mahim-sion-antop-hill
+locality,Mumbai City,,Bhatiya Nagar,mahim-sion-antop-hill
+locality,Mumbai City,,Cooperative Housing Society,mahim-sion-antop-hill
+locality,Mumbai City,,Dharavi,mahim-sion-antop-hill
+locality,Mumbai City,,fishermen area,mahim-sion-antop-hill
+locality,Mumbai City,,Garden Colony,mahim-sion-antop-hill
+locality,Mumbai City,,Gopinath Colony,mahim-sion-antop-hill
+locality,Mumbai City,,GTB Nagar,mahim-sion-antop-hill
+locality,Mumbai City,,Guru Tegh Bahadur Nagar,mahim-sion-antop-hill
+locality,Mumbai City,,Joglekar Nagar,mahim-sion-antop-hill
+locality,Mumbai City,,Kala Qila,mahim-sion-antop-hill
+locality,Mumbai City,,Kapad Bazar,mahim-sion-antop-hill
+locality,Mumbai City,,Kasar Wadi,mahim-sion-antop-hill
+locality,Mumbai City,,Koliwada,mahim-sion-antop-hill
+locality,Mumbai City,,Kumbhar Wada,mahim-sion-antop-hill
+locality,Mumbai City,,Laxmi Baug,mahim-sion-antop-hill
+locality,Mumbai City,,Mahim,mahim-sion-antop-hill
+locality,Mumbai City,,Mahim Koliwada,mahim-sion-antop-hill
+locality,Mumbai City,,Mahim Parsi Colony,mahim-sion-antop-hill
+locality,Mumbai City,,Navjivan Society,mahim-sion-antop-hill
+locality,Mumbai City,,PMGP Colony,mahim-sion-antop-hill
+locality,Mumbai City,,Police Colony,mahim-sion-antop-hill
+locality,Mumbai City,,Saibaba Nagar,mahim-sion-antop-hill
+locality,Mumbai City,,Shahu Nagar,mahim-sion-antop-hill
+locality,Mumbai City,,Sheshwadi,mahim-sion-antop-hill
+locality,Mumbai City,,Shivaji Park,mahim-sion-antop-hill
+locality,Mumbai City,,Sindhi Colony,mahim-sion-antop-hill
+locality,Mumbai City,,Sion,mahim-sion-antop-hill
+locality,Mumbai City,,Sion East,mahim-sion-antop-hill
+locality,Mumbai City,,Sion Koliwada,mahim-sion-antop-hill
+locality,Mumbai City,,Social Nagar,mahim-sion-antop-hill
+locality,Mumbai City,,Wanjawadi,mahim-sion-antop-hill
+locality,Mumbai City,,Ambe Wadi,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Anand Nagar,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Babulnath,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Badamwadi,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Bharat Nagar,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Bhat Wadi,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Breach Candy,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Cowasji Jehangir Colony,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Cumballa Hill,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Dadi Seth Wadi,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Gaiwadi,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Gamadia Colony,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Gamdevi,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Girgaon,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Grant Road,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Haji Ali,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Janata Nagar,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Kamathipura,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Kandewadi,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Kemps Corner,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Khareghat Colony,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Khetwadi,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Khotachi Wadi,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Malabar Hill,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Malviya Nagar,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Mata Parvati Nagar,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Nana Chowk,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Papanas Wadi,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Sai Wadi,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Siddarth Nagar,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Sikka Nagar,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,South Ridge,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Tardeo,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Tulsi Wadi,malabar-hill-breach-candy-tardeo
+locality,Mumbai City,,Walkeshwar,malabar-hill-breach-candy-tardeo
+locality,Mumbai Suburban,,Bhadrannagar,malad-malvani-marve
+locality,Mumbai Suburban,,Bhandar Wada,malad-malvani-marve
+locality,Mumbai Suburban,,Madh,malad-malvani-marve
+locality,Mumbai Suburban,,Madh Island,malad-malvani-marve
+locality,Mumbai Suburban,,Malad,malad-malvani-marve
+locality,Mumbai Suburban,,Malad East,malad-malvani-marve
+locality,Mumbai Suburban,,Malad West,malad-malvani-marve
+locality,Mumbai Suburban,,Malvani,malad-malvani-marve
+locality,Mumbai Suburban,,Marve,malad-malvani-marve
+locality,Mumbai Suburban,,Mindspace,malad-malvani-marve
+locality,Mumbai Suburban,,Mith Chowki,malad-malvani-marve
+locality,Mumbai Suburban,,Mith Chowky,malad-malvani-marve
+locality,Mumbai Suburban,,Orlem,malad-malvani-marve
+locality,Mumbai Suburban,,Rai Pada,malad-malvani-marve
+locality,Thane,,Bhayandar,mira-bhayandar
+locality,Thane,,Bhayander,mira-bhayandar
+locality,Thane,,Bhayander East,mira-bhayandar
+locality,Thane,,Bhayander West,mira-bhayandar
+locality,Thane,,Chene,mira-bhayandar
+locality,Thane,,Dongri,mira-bhayandar
+locality,Thane,,Jesal Park,mira-bhayandar
+locality,Thane,,Karan Complex,mira-bhayandar
+locality,Thane,,Kashigaon,mira-bhayandar
+locality,Thane,,Kashimira,mira-bhayandar
+locality,Thane,,Mira,mira-bhayandar
+locality,Thane,,Mira Bhayandar,mira-bhayandar
+locality,Thane,,Mira Road,mira-bhayandar
+locality,Thane,,Mira Road East,mira-bhayandar
+locality,Thane,,Mira-Bhayander,mira-bhayandar
+locality,Thane,,Navghar,mira-bhayandar
+locality,Thane,,Penkarpada,mira-bhayandar
+locality,Thane,,Poonam Nagar,mira-bhayandar
+locality,Thane,,Sector-8,mira-bhayandar
+locality,Thane,,Sector-9,mira-bhayandar
+locality,Thane,,Uttan,mira-bhayandar
+locality,Thane,,Vijay Park,mira-bhayandar
+village,Thane,,Ghodbunder,mira-bhayandar
+village,Thane,,Murdha,mira-bhayandar
+village,Thane,,Versova,mira-bhayandar
+locality,Mumbai Suburban,,Amar Nagar,mulund-nahur
+locality,Mumbai Suburban,,Azad Nagar,mulund-nahur
+locality,Mumbai Suburban,,Babu Jagjivan Ram Nagar,mulund-nahur
+locality,Mumbai Suburban,,Bodha Pada,mulund-nahur
+locality,Mumbai Suburban,,Ganesh Pada,mulund-nahur
+locality,Mumbai Suburban,,Gautam Nagar,mulund-nahur
+locality,Mumbai Suburban,,Gavan Pada Koliwada,mulund-nahur
+locality,Mumbai Suburban,,Gavni Pada,mulund-nahur
+locality,Mumbai Suburban,,Govardhan Nagar,mulund-nahur
+locality,Mumbai Suburban,,Hari Om Nagar,mulund-nahur
+locality,Mumbai Suburban,,Highland Park,mulund-nahur
+locality,Mumbai Suburban,,Hira Nagar,mulund-nahur
+locality,Mumbai Suburban,,Howchet Wadi,mulund-nahur
+locality,Mumbai Suburban,,Indira Nagar No.1,mulund-nahur
+locality,Mumbai Suburban,,Indira Nagar No.2,mulund-nahur
+locality,Mumbai Suburban,,Indira Nagar No.3,mulund-nahur
+locality,Mumbai Suburban,,Jai Ambika Nagar,mulund-nahur
+locality,Mumbai Suburban,,Kadampada,mulund-nahur
+locality,Mumbai Suburban,,Keshav Pada,mulund-nahur
+locality,Mumbai Suburban,,LIC Housing Colony,mulund-nahur
+locality,Mumbai Suburban,,Lok Rachna,mulund-nahur
+locality,Mumbai Suburban,,Mahakali Nagar,mulund-nahur
+locality,Mumbai Suburban,,MHADA Colony,mulund-nahur
+locality,Mumbai Suburban,,Mirani Nagar,mulund-nahur
+locality,Mumbai Suburban,,Model Town,mulund-nahur
+locality,Mumbai Suburban,,Mulund,mulund-nahur
+locality,Mumbai Suburban,,Mulund Colony,mulund-nahur
+locality,Mumbai Suburban,,Mulund East,mulund-nahur
+locality,Mumbai Suburban,,Mulund West,mulund-nahur
+locality,Mumbai Suburban,,Nahur,mulund-nahur
+locality,Mumbai Suburban,,Nahur Gaon,mulund-nahur
+locality,Mumbai Suburban,,Najma Nagar,mulund-nahur
+locality,Mumbai Suburban,,Nane Pada,mulund-nahur
+locality,Mumbai Suburban,,Narayan Nagar,mulund-nahur
+locality,Mumbai Suburban,,Neelam Nagar,mulund-nahur
+locality,Mumbai Suburban,,P&T Colony,mulund-nahur
+locality,Mumbai Suburban,,Ramghad Nagar,mulund-nahur
+locality,Mumbai Suburban,,Rampada,mulund-nahur
+locality,Mumbai Suburban,,Rohidas Nagar,mulund-nahur
+locality,Mumbai Suburban,,Saint Pius Colony,mulund-nahur
+locality,Mumbai Suburban,,Salpadevipada,mulund-nahur
+locality,Mumbai Suburban,,Sarvodaya Nagar,mulund-nahur
+locality,Mumbai Suburban,,Subhash Nagar,mulund-nahur
+locality,Mumbai Suburban,,Swapna Nagari,mulund-nahur
+locality,Mumbai Suburban,,Tatanagar,mulund-nahur
+locality,Mumbai Suburban,,Vaishali Nagar,mulund-nahur
+locality,Mumbai Suburban,,Vaithara Nagar,mulund-nahur
+locality,Mumbai Suburban,,Veena Nagar,mulund-nahur
+locality,Mumbai Suburban,,Veer Sambhaji Nagar,mulund-nahur
+locality,Mumbai Suburban,,Vijay Nagar,mulund-nahur
+locality,Mumbai Suburban,,Yogi Hills,mulund-nahur
+locality,Thane,,Amrut Nagar,mumbra-diva
+locality,Thane,,Daighar,mumbra-diva
+locality,Thane,,Dativali,mumbra-diva
+locality,Thane,,Diva,mumbra-diva
+locality,Thane,,Diva Junction,mumbra-diva
+locality,Thane,,Kalher,mumbra-diva
+locality,Thane,,Kausa,mumbra-diva
+locality,Thane,,Mumbra,mumbra-diva
+locality,Thane,,Shil,mumbra-diva
+locality,Thane,,Shil Phata,mumbra-diva
+locality,Thane,,Shilphata,mumbra-diva
+village,Thane,,Alimgarh,mumbra-diva
+village,Thane,,Diva,mumbra-diva
+village,Thane,,Reti Bandar,mumbra-diva
+locality,Palghar,,Achole,nalasopara-virar
+locality,Palghar,,Agashi,nalasopara-virar
+locality,Palghar,,Arnala,nalasopara-virar
+locality,Palghar,,Bolinj,nalasopara-virar
+locality,Palghar,,Bolinj naka,nalasopara-virar
+locality,Palghar,,Dhaniv,nalasopara-virar
+locality,Palghar,,Evershine,nalasopara-virar
+locality,Palghar,,Evershine Nagari,nalasopara-virar
+locality,Palghar,,Manvelpada,nalasopara-virar
+locality,Palghar,,Nala Sopara,nalasopara-virar
+locality,Palghar,,Nalasopara,nalasopara-virar
+locality,Palghar,,Nalasopara East,nalasopara-virar
+locality,Palghar,,Nalasopara West,nalasopara-virar
+locality,Palghar,,Nallasopara,nalasopara-virar
+locality,Palghar,,Nallasopara East,nalasopara-virar
+locality,Palghar,,Nallasopara West,nalasopara-virar
+locality,Palghar,,Narangi,nalasopara-virar
+locality,Palghar,,Virar,nalasopara-virar
+locality,Palghar,,Virar East,nalasopara-virar
+locality,Palghar,,Virar West,nalasopara-virar
+locality,Palghar,,Waliv,nalasopara-virar
+village,Palghar,,Agashi,nalasopara-virar
+village,Palghar,,Ambawadi,nalasopara-virar
+village,Palghar,,Arnala,nalasopara-virar
+locality,Thane,,Belapur,nerul-seawoods-belapur
+locality,Thane,,Belapur CBD,nerul-seawoods-belapur
+locality,Thane,,Belapur East,nerul-seawoods-belapur
+locality,Thane,,Belapur Village,nerul-seawoods-belapur
+locality,Thane,,Belapur West,nerul-seawoods-belapur
+locality,Thane,,CBD Belapur,nerul-seawoods-belapur
+locality,Thane,,Darave,nerul-seawoods-belapur
+locality,Thane,,Darave Village,nerul-seawoods-belapur
+locality,Thane,,Diwale Village,nerul-seawoods-belapur
+locality,Thane,,Karave,nerul-seawoods-belapur
+locality,Thane,,Karave Village,nerul-seawoods-belapur
+locality,Thane,,Navi Mumbai,nerul-seawoods-belapur
+locality,Thane,,Nerul,nerul-seawoods-belapur
+locality,Thane,,Nerul East,nerul-seawoods-belapur
+locality,Thane,,Nerul Village,nerul-seawoods-belapur
+locality,Thane,,Nerul West,nerul-seawoods-belapur
+locality,Thane,,Sarsole Village,nerul-seawoods-belapur
+locality,Thane,,Seawoods,nerul-seawoods-belapur
+locality,Thane,,Seawoods East,nerul-seawoods-belapur
+locality,Thane,,Seawoods NRI Complex,nerul-seawoods-belapur
+locality,Thane,,Seawoods West,nerul-seawoods-belapur
+locality,Thane,,Sector 11,nerul-seawoods-belapur
+locality,Thane,,Shahbaz Village,nerul-seawoods-belapur
+locality,Thane,,Shiravane Village,nerul-seawoods-belapur
+locality,Thane,,Shirwane,nerul-seawoods-belapur
+locality,Raigad,,Dhansar,panvel-kamothe-kalamboli
+locality,Raigad,,Kalamboli,panvel-kamothe-kalamboli
+locality,Raigad,,Kalundre,panvel-kamothe-kalamboli
+locality,Raigad,,Kamothe,panvel-kamothe-kalamboli
+locality,Raigad,,Khanda Colony,panvel-kamothe-kalamboli
+locality,Raigad,,Khanda Colony New Panvel,panvel-kamothe-kalamboli
+locality,Raigad,,Navade,panvel-kamothe-kalamboli
+locality,Raigad,,New Panvel,panvel-kamothe-kalamboli
+locality,Raigad,,Palaspe,panvel-kamothe-kalamboli
+locality,Raigad,,Panvel,panvel-kamothe-kalamboli
+locality,Raigad,,Roadpali,panvel-kamothe-kalamboli
+locality,Mumbai Suburban,,Academic Area,powai-chandivali
+locality,Mumbai Suburban,,Anandgadh,powai-chandivali
+locality,Mumbai Suburban,,Budhiya Jadhav Wadi,powai-chandivali
+locality,Mumbai Suburban,,Chandan Nagar,powai-chandivali
+locality,Mumbai Suburban,,Chandivali,powai-chandivali
+locality,Mumbai Suburban,,Farid Nagar,powai-chandivali
+locality,Mumbai Suburban,,Hanuman Nagar,powai-chandivali
+locality,Mumbai Suburban,,Hiranandani Gardens,powai-chandivali
+locality,Mumbai Suburban,,Hostel Area,powai-chandivali
+locality,Mumbai Suburban,,Jyotiba Phule Nagar,powai-chandivali
+locality,Mumbai Suburban,,Kanjur,powai-chandivali
+locality,Mumbai Suburban,,Kanjur West,powai-chandivali
+locality,Mumbai Suburban,,Karuna Nagar,powai-chandivali
+locality,Mumbai Suburban,,Lumbini Buddha Vihar,powai-chandivali
+locality,Mumbai Suburban,,Mannu Bhai Chawl,powai-chandivali
+locality,Mumbai Suburban,,Marol Maroshi,powai-chandivali
+locality,Mumbai Suburban,,Mohli Village,powai-chandivali
+locality,Mumbai Suburban,,Nanshi Munshi Chawl,powai-chandivali
+locality,Mumbai Suburban,,Navajeevan Society,powai-chandivali
+locality,Mumbai Suburban,,Paspoli Village,powai-chandivali
+locality,Mumbai Suburban,,Powai,powai-chandivali
+locality,Mumbai Suburban,,Pratap Nagar,powai-chandivali
+locality,Mumbai Suburban,,Ramabai Ambedkar Nagar,powai-chandivali
+locality,Mumbai Suburban,,Recreational Area,powai-chandivali
+locality,Mumbai Suburban,,Residential Area,powai-chandivali
+locality,Mumbai Suburban,,Saki Vihar,powai-chandivali
+locality,Mumbai Suburban,,Saki Vihar Road,powai-chandivali
+locality,Mumbai Suburban,,Salsette Island,powai-chandivali
+locality,Mumbai Suburban,,Sangharsh Nagar,powai-chandivali
+locality,Mumbai Suburban,,Shiv Shakti Nagar,powai-chandivali
+locality,Mumbai Suburban,,Shivaji nagar,powai-chandivali
+locality,Mumbai Suburban,,Swami Narayan Nagar,powai-chandivali
+locality,Mumbai Suburban,,Tirandaz Village,powai-chandivali
+locality,Mumbai Suburban,,Tunga,powai-chandivali
+locality,Mumbai Suburban,,Tunga Village,powai-chandivali
+locality,Mumbai Suburban,,Varsha Nagar,powai-chandivali
+locality,Mumbai Suburban,,Yadav Nagar,powai-chandivali
+locality,Mumbai Suburban,,Ashok Nagar,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Bajaj Wadi,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Bhim Wada,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Chandrabai Nagar,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Dhunbai Wadi,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Gazdhar Bandh,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,GOI Staff Colony,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Hasmukh Nagar,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Hastiraj Plot,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Irla Gaon,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Juhu,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Juhu Gaothan,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Juhu Market,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,JVPD,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,JVPD Scheme,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Kamala Nagar,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Khira Nagar,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Kothu Wadi,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,LIC Colony,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Mora Gaon,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,MSEB Colony,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Rizvi Nagar,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Santacruz,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Santacruz West,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Saraswat Colony,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Vile Parle,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Vile Parle West,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Ville Parle,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Vithal Nagar,santacruz-vile-parle-juhu
+locality,Mumbai Suburban,,Willingdon,santacruz-vile-parle-juhu
+locality,Thane,,Budhaji Nagar,thane-east-kopri-kalwa
+locality,Thane,,Chendani Koliwada,thane-east-kopri-kalwa
+locality,Thane,,Kalva,thane-east-kopri-kalwa
+locality,Thane,,Kalwa,thane-east-kopri-kalwa
+locality,Thane,,Kharegaon,thane-east-kopri-kalwa
+locality,Thane,,Kopri,thane-east-kopri-kalwa
+locality,Thane,,Kopri Colony,thane-east-kopri-kalwa
+locality,Thane,,Parshi Wadi,thane-east-kopri-kalwa
+locality,Thane,,Parsik Nagar,thane-east-kopri-kalwa
+locality,Thane,,Thane East,thane-east-kopri-kalwa
+locality,Thane,,Vitava,thane-east-kopri-kalwa
+locality,Thane,,Vitawa,thane-east-kopri-kalwa
+locality,Thane,,Vitawa Koliwada,thane-east-kopri-kalwa
+locality,Thane,,Anand Nagar,thane-ghodbunder-road
+locality,Thane,,Bhayandarpada,thane-ghodbunder-road
+locality,Thane,,Bhayander Pada,thane-ghodbunder-road
+locality,Thane,,Brahmand,thane-ghodbunder-road
+locality,Thane,,Brahmand Nagar,thane-ghodbunder-road
+locality,Thane,,Dhokali,thane-ghodbunder-road
+locality,Thane,,Dongaripada,thane-ghodbunder-road
+locality,Thane,,Dongripada,thane-ghodbunder-road
+locality,Thane,,Gaimukh,thane-ghodbunder-road
+locality,Thane,,Gowniwada,thane-ghodbunder-road
+locality,Thane,,Hiranandani Estate,thane-ghodbunder-road
+locality,Thane,,Kapur Bawadi,thane-ghodbunder-road
+locality,Thane,,Kapurbawadi,thane-ghodbunder-road
+locality,Thane,,Kasar Vadavali,thane-ghodbunder-road
+locality,Thane,,Kasarvadavali,thane-ghodbunder-road
+locality,Thane,,Kavesar,thane-ghodbunder-road
+locality,Thane,,Kokanipada,thane-ghodbunder-road
+locality,Thane,,Koliwada,thane-ghodbunder-road
+locality,Thane,,Kolshet,thane-ghodbunder-road
+locality,Thane,,Lokpuram Housing Society,thane-ghodbunder-road
+locality,Thane,,Manpada,thane-ghodbunder-road
+locality,Thane,,Mogharpada,thane-ghodbunder-road
+locality,Thane,,Ovale,thane-ghodbunder-road
+locality,Thane,,Owale,thane-ghodbunder-road
+locality,Thane,,Pachwad,thane-ghodbunder-road
+locality,Thane,,Patlipada,thane-ghodbunder-road
+locality,Thane,,Sandoz Baug,thane-ghodbunder-road
+locality,Thane,,Tatvagyan Vidyapeeth Circle,thane-ghodbunder-road
+locality,Thane,,Tulsidham Circle,thane-ghodbunder-road
+locality,Thane,,Varun Garden,thane-ghodbunder-road
+locality,Thane,,Waghbil,thane-ghodbunder-road
+village,Thane,,Gaimukh,thane-ghodbunder-road
+locality,Thane,,Balkum Pada,thane-west-majiwada-naupada
+locality,Thane,,Birsa Munda Chowk,thane-west-majiwada-naupada
+locality,Thane,,Cadbury Junction,thane-west-majiwada-naupada
+locality,Thane,,Charai,thane-west-majiwada-naupada
+locality,Thane,,Dnyaneshwar Nagar,thane-west-majiwada-naupada
+locality,Thane,,Gokul Nagar,thane-west-majiwada-naupada
+locality,Thane,,Hanuman Nagar,thane-west-majiwada-naupada
+locality,Thane,,Hari Dada Chawl,thane-west-majiwada-naupada
+locality,Thane,,Jambli Naka,thane-west-majiwada-naupada
+locality,Thane,,Kamgar Nagar,thane-west-majiwada-naupada
+locality,Thane,,Kolse Wadi,thane-west-majiwada-naupada
+locality,Thane,,Kranti Nagar,thane-west-majiwada-naupada
+locality,Thane,,Lokmanya Nagar,thane-west-majiwada-naupada
+locality,Thane,,Majiwada,thane-west-majiwada-naupada
+locality,Thane,,Majiwada Gaon,thane-west-majiwada-naupada
+locality,Thane,,Majiwade,thane-west-majiwada-naupada
+locality,Thane,,Manorpada,thane-west-majiwada-naupada
+locality,Thane,,Nalpada,thane-west-majiwada-naupada
+locality,Thane,,Naupada,thane-west-majiwada-naupada
+locality,Thane,,Panch Pakadi,thane-west-majiwada-naupada
+locality,Thane,,Panchpakhadi,thane-west-majiwada-naupada
+locality,Thane,,Pawar Nagar,thane-west-majiwada-naupada
+locality,Thane,,Shivai Nagar,thane-west-majiwada-naupada
+locality,Thane,,Thane,thane-west-majiwada-naupada
+locality,Thane,,Thane West,thane-west-majiwada-naupada
+locality,Thane,,Uthalsar,thane-west-majiwada-naupada
+locality,Thane,,Vartak Nagar,thane-west-majiwada-naupada
+locality,Thane,,Vasant Vihar,thane-west-majiwada-naupada
+locality,Thane,,Wagle Estate,thane-west-majiwada-naupada
+locality,Thane,,Wagle Industrial Estate,thane-west-majiwada-naupada
+locality,Thane,,Yashodhan Nagar,thane-west-majiwada-naupada
+locality,Thane,,Ambernath,ulhasnagar-ambernath
+locality,Thane,,Ambernath East,ulhasnagar-ambernath
+locality,Thane,,Ambernath West,ulhasnagar-ambernath
+locality,Thane,,Kulgaon,ulhasnagar-ambernath
+locality,Thane,,Ulhasnagar,ulhasnagar-ambernath
+locality,Thane,,Ulhasnagar Camp,ulhasnagar-ambernath
+locality,Thane,,Vithalwadi,ulhasnagar-ambernath
+locality,Thane,,Vitthalwadi,ulhasnagar-ambernath
+locality,Raigad,,Bamandongri Village,ulwe-dronagiri-uran
+locality,Raigad,,Bokadvira,ulwe-dronagiri-uran
+locality,Raigad,,Chirle,ulwe-dronagiri-uran
+locality,Raigad,,Dhutum,ulwe-dronagiri-uran
+locality,Raigad,,Dronagiri,ulwe-dronagiri-uran
+locality,Raigad,,Funde,ulwe-dronagiri-uran
+locality,Raigad,,Gavan Village,ulwe-dronagiri-uran
+locality,Raigad,,Jasai,ulwe-dronagiri-uran
+locality,Raigad,,Jawle Village,ulwe-dronagiri-uran
+locality,Raigad,,Kharkopar Village,ulwe-dronagiri-uran
+locality,Raigad,,Kopar,ulwe-dronagiri-uran
+locality,Raigad,,Morave Village,ulwe-dronagiri-uran
+locality,Raigad,,Pagote,ulwe-dronagiri-uran
+locality,Raigad,,Ranjanpada,ulwe-dronagiri-uran
+locality,Raigad,,Shelghar Village,ulwe-dronagiri-uran
+locality,Raigad,,Ulwe,ulwe-dronagiri-uran
+locality,Raigad,,Uran,ulwe-dronagiri-uran
+locality,Raigad,,Vahal Village,ulwe-dronagiri-uran
+village,Raigad,,Bhendkhal,ulwe-dronagiri-uran
+village,Raigad,,Bokadvira,ulwe-dronagiri-uran
+village,Raigad,,Dongri,ulwe-dronagiri-uran
+village,Raigad,,Funde,ulwe-dronagiri-uran
+village,Raigad,,Jaskhar,ulwe-dronagiri-uran
+village,Raigad,,Kunde,ulwe-dronagiri-uran
+village,Raigad,,Navghar,ulwe-dronagiri-uran
+village,Raigad,,Pagote,ulwe-dronagiri-uran
+village,Raigad,,Sonari,ulwe-dronagiri-uran
+locality,Palghar,,Bhuigaon,vasai-naigaon
+locality,Palghar,,Giriz,vasai-naigaon
+locality,Palghar,,Naigaon,vasai-naigaon
+locality,Palghar,,Naigaon East,vasai-naigaon
+locality,Palghar,,Naigaon West,vasai-naigaon
+locality,Palghar,,Navghar-Manikpur,vasai-naigaon
+locality,Palghar,,Papdy,vasai-naigaon
+locality,Palghar,,Sativali,vasai-naigaon
+locality,Palghar,,Vasai,vasai-naigaon
+locality,Palghar,,Vasai East,vasai-naigaon
+locality,Palghar,,Vasai Road,vasai-naigaon
+locality,Palghar,,Vasai West,vasai-naigaon
+locality,Palghar,,Vasai-Virar,vasai-naigaon
+locality,Palghar,,Vishal Nagar,vasai-naigaon
+village,Palghar,,Bhuigaon,vasai-naigaon
+village,Palghar,,Pachu Bandar,vasai-naigaon
+locality,Thane,,Agroli,vashi-sanpada-juinagar
+locality,Thane,,Juhu Village,vashi-sanpada-juinagar
+locality,Thane,,Jui Village,vashi-sanpada-juinagar
+locality,Thane,,Juinagar,vashi-sanpada-juinagar
+locality,Thane,,Kopri Village,vashi-sanpada-juinagar
+locality,Thane,,Sanpada,vashi-sanpada-juinagar
+locality,Thane,,Sanpada Village,vashi-sanpada-juinagar
+locality,Thane,,Sector 1,vashi-sanpada-juinagar
+locality,Thane,,Turbhe,vashi-sanpada-juinagar
+locality,Thane,,Turbhe Village,vashi-sanpada-juinagar
+locality,Thane,,Vashi,vashi-sanpada-juinagar
+locality,Thane,,Vashi Village,vashi-sanpada-juinagar
+locality,Mumbai Suburban,,Azad Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Bhandup,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Bhandup East,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Bhandup Industrial Area,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Bhandup Village East,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Bhandup Village West,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Bhandup West,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Bhattipada,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Chhatrapati Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Datar Colony,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Dina Bama Estate,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Ganesh Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Godrej Hillside Colony,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Godrej Station Side Colony,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Govind Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Hariyali,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Jaishankar Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Jamil Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Jawahar Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Kanjur Gaon,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Kanjur Marg,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Kanjurmarg,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Kanjurmarg East,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Kanjurmarg West,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Khadan,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Khindipada,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Kokan Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Milind Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,New Prakash Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Nirmal Lifestyle,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Nutan Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Parksite,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Pirojsha Godrej Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Prakash Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Qismat Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Rajaram Wadi,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Rajiv Gandhi Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Ram Raheem Udyog Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,RCF Colony,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Sai Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Samarath Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Santoshi Mata Hill,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Sarvoday Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Shrirampada,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Sonapur,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Srirampada,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Surya Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Tagore Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Tanajiwadi,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Tembhipada,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Tilak Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Trimurti Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Tulshethpada,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Vasant Nagar,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Vikhroli,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Vikhroli East,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Vikhroli Gaon,vikhroli-kanjurmarg-bhandup
+locality,Mumbai Suburban,,Vikhroli West,vikhroli-kanjurmarg-bhandup
