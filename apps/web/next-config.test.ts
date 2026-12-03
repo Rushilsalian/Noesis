@@ -9,7 +9,7 @@ describe('next.config headers', () => {
     expect(h['Content-Security-Policy']).toBe("frame-ancestors 'none'");
     expect(h['X-Frame-Options']).toBe('DENY');
   });
-  it('does not transpile @noesis/embed', () => {
-    expect(nextConfig.transpilePackages).not.toContain('@noesis/embed');
+  it('does not transpile noesis-embed', () => {
+    expect(nextConfig.transpilePackages).not.toContain('noesis-embed');
   });
 });

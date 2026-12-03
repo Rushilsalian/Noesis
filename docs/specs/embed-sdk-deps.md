@@ -5,12 +5,12 @@ All versions are pinned exactly and were published at least 2 weeks before 2026-
 | Package | Where | Version | Licence | Dev/runtime |
 |---|---|---|---|---|
 | `jose` | `web` (`apps/web`) | 6.2.17 (published 2026-11-09) | MIT | runtime, server only |
-| `tsup` | `@noesis/embed` (`packages/embed-sdk`) | 9.0.0 (published 2026-10-14) | MIT | dev |
+| `tsup` | `noesis-embed` (`packages/embed-sdk`) | 9.0.0 (published 2026-10-14) | MIT | dev |
 
 ## `jose@6.2.17`
 
 - **Why:** signs and verifies the HS256 embed JWT (`/api/v1/embed-tokens`, `/api/v1/embed/*`). `jwtVerify(token, key, { algorithms: ['HS256'], issuer, clockTolerance: 30 })` pins the algorithm explicitly, which closes `alg: none` and RS256/HS256 key-confusion attacks. It is the vetted JWT implementation on Web Crypto and works in the Node.js runtime.
-- **Footprint:** zero runtime dependencies; used only in server route handlers and `apps/web/lib/server/embed-public`. It is never imported by client components or by `@noesis/embed` (the SDK only decodes `exp`, without verifying).
+- **Footprint:** zero runtime dependencies; used only in server route handlers and `apps/web/lib/server/embed-public`. It is never imported by client components or by `noesis-embed` (the SDK only decodes `exp`, without verifying).
 - **Alternatives considered:**
   - Hand-rolled HS256 on `node:crypto` (about 60 lines): no new dependency, but more review burden and a higher risk of subtle header/claim bugs.
   - `jsonwebtoken`: pulls in several transitive dependencies and has a history of algorithm-confusion advisories.
@@ -18,7 +18,7 @@ All versions are pinned exactly and were published at least 2 weeks before 2026-
 
 ## `tsup@9.0.0`
 
-- **Why:** builds `@noesis/embed` into ESM-only `dist/` bundles: `index.js` (web component with React bundled, `@noesis/charts` and `@noesis/shared` inlined), `react.js` (React and ECharts external), `*.d.ts`, and the IIFE `noesis-embed.global.js` for script-tag use. It is esbuild-based, so builds are fast and the config stays small.
+- **Why:** builds `noesis-embed` into ESM-only `dist/` bundles: `index.js` (web component with React bundled, `@noesis/charts` and `@noesis/shared` inlined), `react.js` (React and ECharts external), `*.d.ts`, and the IIFE `noesis-embed.global.js` for script-tag use. It is esbuild-based, so builds are fast and the config stays small.
 - **Footprint:** dev dependency of `packages/embed-sdk` only; not shipped to users. Requires Node `^22.18 || ^24.11 || >=26`. Peer `typescript` is already in the repo. Its transitive `esbuild` and `rollup` binaries are dev-time only.
 - **Alternatives considered:**
   - `vite` library mode: heavier toolchain and a second config surface for a package with two simple entries.
@@ -28,7 +28,7 @@ All versions are pinned exactly and were published at least 2 weeks before 2026-
 
 ## Other manifest changes (no new packages)
 
-- The SDK package is renamed `@noesis/embed-sdk` to `@noesis/embed` (directory stays `packages/embed-sdk`). `@noesis/embed` was later removed from `transpilePackages` in `apps/web/next.config.ts` and `apps/atlas/next.config.ts`, because neither app imports it (the example host builds it through its own workspace dependency).
+- The SDK package is renamed `@noesis/embed-sdk` to `noesis-embed` (directory stays `packages/embed-sdk`). `noesis-embed` was later removed from `transpilePackages` in `apps/web/next.config.ts` and `apps/atlas/next.config.ts`, because neither app imports it (the example host builds it through its own workspace dependency).
 - `pnpm-workspace.yaml` adds `examples/*` (for `examples/nextjs-host`, workstream 3.5).
 - `turbo.json` `build` outputs gain `dist/**`.
 
@@ -36,12 +36,12 @@ All versions are pinned exactly and were published at least 2 weeks before 2026-
 
 All pinned exactly. Licences are those declared by each package.
 
-### `@noesis/embed` (`packages/embed-sdk`)
+### `noesis-embed` (`packages/embed-sdk`)
 
 | Package | Version | Licence | Kind | Why |
 |---|---|---|---|---|
 | `echarts` | 6.1.0 | Apache-2.0 | runtime dependency | Renders the charts. Imported only through `echarts/core` with the chart types and components in use, so unused parts are tree-shaken. It stays external in `react.js` (host installs it once) and is bundled in the web component entry. Same version as `@noesis/charts`. |
-| `react`, `react-dom` | `^19.0.0` | MIT | optional peer dependencies | Needed only by the `@noesis/embed/react` entry. The web component entry bundles its own React, so script-tag and non-React hosts need neither. |
+| `react`, `react-dom` | `^19.0.0` | MIT | optional peer dependencies | Needed only by the `noesis-embed/react` entry. The web component entry bundles its own React, so script-tag and non-React hosts need neither. |
 | `react`, `react-dom` | 19.2.9 | MIT | devDependency | Build and test the React entry and the web component. |
 | `@types/react`, `@types/react-dom` | 19.2.18 / 19.2.7 | MIT | devDependency | Type declarations for the React entry (same versions as `apps/web`). |
 
@@ -51,7 +51,7 @@ Alternatives considered for `echarts`: `chart.js` and `uPlot` (would duplicate t
 
 | Package | Version | Licence | Kind | Why |
 |---|---|---|---|---|
-| `@noesis/embed` | `workspace:*` | UNLICENSED (private, pending) | dependency | The SDK under demonstration. |
+| `noesis-embed` | `workspace:*` | Apache-2.0 | dependency | The SDK under demonstration. |
 | `next` | 16.4.6 | MIT | dependency | Same version as `apps/web`; hosts the token route and pages. |
 | `react`, `react-dom` | 19.2.9 | MIT | dependency | Same versions as `apps/web`. |
 | `@types/node`, `@types/react`, `@types/react-dom` | 24.19.4 / 19.2.18 / 19.2.7 | MIT | devDependency | Type declarations (same as `apps/web`). |

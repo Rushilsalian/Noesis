@@ -48,7 +48,7 @@ apps/web              console (Embed), /lineage viewer
 apps/atlas            Noesis Atlas
 apps/main-site        marketing site (static)
 packages/charts       ECharts React components
-packages/embed-sdk    @noesis/embed (React + web component)
+packages/embed-sdk    noesis-embed (React + web component)
 packages/query-engine dataset → SQL, connectors, tenant filter, cache
 packages/db           Supabase clients + generated types
 packages/shared       Zod contracts

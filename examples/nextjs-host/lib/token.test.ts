@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SESSION_COOKIE, signSession, verifySession } from './session';
-import { handleTokenRequest } from './token';
+import { handleTokenRequest, mintForTenant } from './token';
 
 const SECRET = 'x'.repeat(40);
 const DASH = '3f0c1c9e-5b1a-4a4e-9a52-0d5f7c1a2b3c';
@@ -135,5 +135,34 @@ describe('handleTokenRequest', () => {
     );
     expect(res.status).toBe(403);
     expect(f).not.toHaveBeenCalled();
+  });
+});
+
+describe('mintForTenant (server-render first token)', () => {
+  it('mints for the given tenant without any request, cookie or Origin header', async () => {
+    const f = upstreamOk();
+    const r = await mintForTenant('acme', ENV, f as unknown as typeof fetch);
+    expect(r).toEqual({ ok: true, token: 'tok', expiresAt: '2030-01-01T00:00:00.000Z' });
+    const [, init] = f.mock.calls[0] as unknown as [URL, RequestInit];
+    const headers = init.headers as Record<string, string>;
+    expect(Object.keys(headers).map((h) => h.toLowerCase()).sort()).toEqual(['authorization', 'content-type']);
+    expect(JSON.parse(init.body as string)).toMatchObject({ tenantValue: 'acme', userId: 'acme-demo-user' });
+  });
+
+  it('fails closed without calling upstream when the demo is not configured', async () => {
+    const f = upstreamOk();
+    for (const missing of ['NOESIS_API_KEY', 'NOESIS_BASE_URL', 'NOESIS_DASHBOARD_ID'] as const) {
+      const env = { ...ENV, [missing]: undefined };
+      const r = await mintForTenant('acme', env, f as unknown as typeof fetch);
+      expect(r).toMatchObject({ ok: false, status: 500, code: 'not_configured' });
+    }
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it('returns a generic failure (no upstream detail) so the page can fall back to getToken', async () => {
+    const f = vi.fn(async () => Response.json({ error: { code: 'invalid_api_key', message: KEY } }, { status: 401 }));
+    const r = await mintForTenant('globex', ENV, f as unknown as typeof fetch);
+    expect(r).toEqual({ ok: false, status: 502, code: 'token_unavailable', message: 'Could not get a dashboard token.' });
+    expect(JSON.stringify(r)).not.toContain(KEY);
   });
 });

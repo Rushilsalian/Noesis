@@ -13,7 +13,7 @@ or customer data in it.
 2. `POST /api/noesis-token` (Node runtime) reads the tenant from that cookie only (never from the request body or
    query), calls `${NOESIS_BASE_URL}/api/v1/embed-tokens` with `NOESIS_API_KEY`, and returns only
    `{ token, expiresAt }`. The API key never reaches the browser.
-3. `/dashboard` renders `NoesisDashboard` from `@noesis/embed/react`; its `getToken` calls the route above, so the SDK
+3. `/dashboard` renders `NoesisDashboard` from `noesis-embed/react`; its `getToken` calls the route above, so the SDK
    refreshes tokens on its own. `/web-component` shows the same thing with the `<noesis-dashboard>` element.
 4. Switching tenant signs in as the other one; the embed is remounted and re-mints.
 
@@ -44,7 +44,7 @@ Missing or invalid values make the token route fail closed (500, nothing is sent
 
 ```bash
 pnpm install
-pnpm -F @noesis/embed build          # the example uses the built SDK
+pnpm -F noesis-embed build          # the example uses the built SDK
 cp examples/nextjs-host/.env.example examples/nextjs-host/.env.local   # then fill it in
 pnpm -F nextjs-host-example dev      # http://localhost:3002
 ```
@@ -56,9 +56,9 @@ Tests: `pnpm -F nextjs-host-example test`.
 Create a **separate** Vercel project named `noesis-nextjs-host` from this repository with:
 
 - Root Directory: `examples/nextjs-host`
-- Include source files outside of the Root Directory: enabled (the workspace package `@noesis/embed` is built from
+- Include source files outside of the Root Directory: enabled (the workspace package `noesis-embed` is built from
   `packages/embed-sdk`)
-- Install command `pnpm install`; build command `pnpm -F @noesis/embed build && pnpm build`
+- Install command `pnpm install`; build command `pnpm -F noesis-embed build && pnpm build`
 - The four environment variables above (Production)
 
 No Docker is involved. Then add the deployed origin to the Noesis Demo workspace's allowed origins.

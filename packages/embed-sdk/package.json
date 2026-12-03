@@ -1,10 +1,28 @@
 {
-  "name": "@noesis/embed",
-  "version": "0.0.0",
-  "private": true,
+  "name": "noesis-embed",
+  "version": "0.1.0",
   "description": "Embed Noesis dashboards in your product: <noesis-dashboard> web component and React component.",
   "type": "module",
   "license": "Apache-2.0",
+  "keywords": [
+    "noesis",
+    "embed",
+    "dashboard",
+    "analytics",
+    "multi-tenant",
+    "web-component",
+    "react",
+    "echarts"
+  ],
+  "homepage": "https://noesis-web-six.vercel.app/docs/embed",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Rushilsalian/Noesis.git",
+    "directory": "packages/embed-sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/Rushilsalian/Noesis/issues"
+  },
   "sideEffects": [
     "./dist/index.js",
     "./dist/noesis-embed.global.js"
@@ -53,5 +71,8 @@
     "react": "19.2.9",
     "react-dom": "19.2.9",
     "tsup": "9.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -152,7 +152,7 @@ POST /api/v1/embed/query              (verify JWT → compile → tenant filter 
 - Supabase Auth (email OTP + Google), workspace switcher, members and roles.
 - Datasources (test connection, schema browser), dataset editor (pick table/SQL, mark measures/dimensions, tenant column), dashboard builder (grid layout, chart picker, filters), embed settings (API keys, allowed origins, theme), usage page.
 
-### 5.6 Embed SDK (`@noesis/embed`)
+### 5.6 Embed SDK (`noesis-embed`)
 - React component and a framework-agnostic web component built from the same source.
 - Theme tokens (colours, font, radius), locale, number format (INR lakh/crore support).
 - Renders inside a Shadow DOM for style isolation; talks only to Noesis API with the token.

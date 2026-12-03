@@ -29,7 +29,7 @@ export async function POST() {
 }`;
 
 const REACT = `'use client';
-import { NoesisDashboard } from '@noesis/embed/react';
+import { NoesisDashboard } from 'noesis-embed/react';
 
 export function SalesDashboard() {
   return (
@@ -46,7 +46,7 @@ export function SalesDashboard() {
 }`;
 
 const WEBC = `<script type="module">
-  import '@noesis/embed';
+  import 'noesis-embed';
 </script>
 
 <noesis-dashboard
@@ -112,9 +112,9 @@ export default function QuickstartPage() {
 
       <H2 id="react">4a. Embed with React</H2>
       <P>
-        Install <C>@noesis/embed</C>. The React entry needs React 19 as a peer dependency. <C>baseUrl</C> defaults to <C>https://noesis-web-six.vercel.app</C>; set it explicitly so a future change of default cannot affect you.
+        Install <C>noesis-embed</C>. The React entry needs React 19 as a peer dependency. <C>baseUrl</C> defaults to <C>https://noesis-web-six.vercel.app</C>; set it explicitly so a future change of default cannot affect you.
       </P>
-      <CodeBlock title="Install">{'pnpm add @noesis/embed'}</CodeBlock>
+      <CodeBlock title="Install">{'pnpm add noesis-embed'}</CodeBlock>
       <CodeBlock title="components/sales-dashboard.tsx">{REACT}</CodeBlock>
 
       <H2 id="web-component">4b. Embed with the web component</H2>

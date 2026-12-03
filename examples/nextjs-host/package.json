@@ -12,7 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noesis/embed": "workspace:*",
+    "noesis-embed": "workspace:*",
     "next": "16.4.6",
     "react": "19.2.9",
     "react-dom": "19.2.9"
