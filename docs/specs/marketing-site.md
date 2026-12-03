@@ -106,7 +106,7 @@ User approved the spec, set the site URL, and delegated the remaining choices ("
 | Q4 | Atlas: "Coming soon", no app link |
 | Q5 | Text and CSS/SVG illustrations only; no screenshots, no live chart demo (keeps JS budget) |
 | Q6 | Inter via `next/font` in the main-site root layout |
-| Q7 | Site URL `https://noesis.vercel.app` (single constant in site config; no custom domain yet) |
+| Q7 | Site URL `https://noesis-site.vercel.app` (single constant in site config; no custom domain yet). Was `noesis.vercel.app`, changed 2026-12-03 because that alias belongs to another Vercel account |
 | Q8 | No new dependency: hand-written a11y checks |
 | Q9 | ~~Skip session refresh on exact marketing paths; security-reviewer must review the proxy change~~ SUPERSEDED: proxy change dropped (see Revision) |
 | Q10 | Leave company/legal name and team out of About |

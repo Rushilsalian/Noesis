@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Canonical public origin. Single constant until a custom domain exists. No trailing slash. */
-export const SITE_URL = 'https://noesis.vercel.app';
+export const SITE_URL = 'https://noesis-site.vercel.app';
 export const SITE_NAME = 'Noesis';
 export const GITHUB_URL = 'https://github.com/Rushilsalian/Noesis';
 export const GITHUB_ISSUES_URL = `${GITHUB_URL}/issues`;
