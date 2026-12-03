@@ -1,6 +1,6 @@
 # Spec: Phase 4 Noesis Atlas (MMR)
 
-> Status: DRAFT, open questions resolved, awaiting approval · Author: architect · Date: 2026-12-03 · Branch: `feat/atlas`
+> Status: APPROVED by the user 2026-12-03 · Author: architect · Date: 2026-12-03 · Branch: `feat/atlas`
 > Inputs: `CLAUDE.md`, `prompts/phase-4-atlas.md`, `TechnicalArchitecture.md` §6–§8, `docs/handoffs/phase-3-handoff.md`, `docs/specs/embed-sdk.md`, `supabase/migrations/20261201000000_noesis_core.sql` (+ `…000100` column grant on `noesis_workspaces`), `apps/atlas`, `packages/{charts,db,shared}`.
 > Binding inputs: task 4.1 source decisions by the user, 2026-12-03 (§2).
 > Length note: longer than 2 pages because the phase has 8 tasks. Sections list decisions only.
