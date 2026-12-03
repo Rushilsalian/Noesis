@@ -16,7 +16,11 @@
     "check:string-sql": "node scripts/check-no-string-sql.mjs",
     "test:scripts": "node --test \"scripts/*.test.mjs\"",
     "db:types": "node scripts/gen-db-types.mjs",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "atlas:backfill": "pnpm -F atlas backfill",
+    "atlas:load-boundaries": "pnpm -F atlas load-boundaries",
+    "atlas:load-hpi": "pnpm -F atlas load-hpi",
+    "atlas:grant": "pnpm -F atlas grant"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

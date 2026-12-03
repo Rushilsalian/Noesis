@@ -38,7 +38,8 @@ type NotEmbedReachable =
   | 'publish_blocked'
   | 'invalid_api_key'
   | 'dashboard_not_published'
-  | 'invalid_tenant_value';
+  | 'invalid_tenant_value'
+  | 'atlas_plan_required';
 
 type Listed = (typeof EMBED_ERROR_CODES)[number];
 

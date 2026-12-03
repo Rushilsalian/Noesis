@@ -7,13 +7,19 @@
     "build": "next build",
     "start": "next start --port 3001",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "backfill": "tsx --conditions=react-server scripts/backfill.ts",
+    "load-boundaries": "tsx --conditions=react-server scripts/load-boundaries.ts",
+    "load-hpi": "tsx --conditions=react-server scripts/load-hpi.ts",
+    "grant": "tsx --conditions=react-server scripts/grant.ts"
   },
   "dependencies": {
+    "@noesis/charts": "workspace:*",
     "@noesis/db": "workspace:*",
     "@noesis/shared": "workspace:*",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",
+    "maplibre-gl": "5.24.1",
     "next": "16.4.6",
     "react": "19.2.9",
     "react-dom": "19.2.9",
@@ -23,6 +29,7 @@
     "@tailwindcss/postcss": "4.3.5",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.7",
-    "tailwindcss": "4.3.5"
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15"
   }
 }

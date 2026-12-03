@@ -33,6 +33,7 @@ export const ApiErrorCode = z.enum([
   'origin_not_allowed',
   'dashboard_not_published',
   'invalid_tenant_value',
+  'atlas_plan_required',
   'internal',
 ]);
 export type ApiErrorCode = z.infer<typeof ApiErrorCode>;
@@ -88,6 +89,11 @@ export const EMBED_ERRORS: Record<EmbedErrorCode, { status: number; message: str
   dashboard_not_published: { status: 409, message: 'The dashboard is not published' },
   invalid_tenant_value: { status: 422, message: 'The tenant value is not valid for this dashboard' },
 };
+
+/** Atlas-specific error codes (docs/specs/atlas.md §5). */
+export const ATLAS_ERRORS = {
+  atlas_plan_required: { status: 403, message: 'Atlas is not enabled for this workspace' },
+} as const satisfies Partial<Record<ApiErrorCode, { status: number; message: string }>>;
 
 /** Builds an error body. Messages must never contain SQL, emails, tokens or stack traces. */
 export function apiErrorBody(
