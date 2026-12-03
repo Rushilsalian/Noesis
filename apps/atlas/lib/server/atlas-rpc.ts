@@ -1,29 +1,17 @@
 import { z } from 'zod';
+import type { createServiceSupabase } from '@noesis/db/service';
 
 /**
- * Typed wrappers over the Atlas SQL functions (docs/specs/atlas.md ยง3, migration
- * 20261203000300) and the few tables read directly. Isolated here because the generated DB
- * types do not know these objects yet; once `pnpm db:types` includes them, replace `AtlasDb`
- * with the generated client type and drop the row schemas that become redundant.
+ * Typed wrappers over the Atlas SQL functions (docs/specs/atlas.md ง3, migration
+ * 20261203000300) and the few tables read directly. Calls go through the generated `Database`
+ * types (packages/db); replies are still validated with Zod because RPC return types are loose
+ * (jsonb, enum-like text) and the data crosses a trust boundary.
  */
 
-export interface DbError {
-  code?: string;
-}
-export interface DbResult {
-  data: unknown;
-  error: DbError | null;
-}
-export interface DbQuery extends PromiseLike<DbResult> {
-  in(column: string, values: string[]): DbQuery;
-  eq(column: string, value: string): DbQuery;
-  order(column: string, options?: { ascending?: boolean }): DbQuery;
-}
-/** Structural subset of the service-role Supabase client used by Atlas routes. */
-export interface AtlasDb {
-  rpc(fn: string, args: Record<string, unknown>): PromiseLike<DbResult>;
-  from(table: string): { select(columns: string): DbQuery };
-}
+/** The service-role Supabase client typed with the generated `Database`. Server-only. */
+export type AtlasDb = ReturnType<typeof createServiceSupabase>;
+
+type DbReply = PromiseLike<{ data: unknown; error: { code?: string } | null }>;
 
 /** A database failure. Carries only the Postgres error code, never a message or values. */
 export class AtlasDbError extends Error {
@@ -34,7 +22,7 @@ export class AtlasDbError extends Error {
   }
 }
 
-async function call<T>(promise: PromiseLike<DbResult>, schema: z.ZodType<T>): Promise<T> {
+async function call<T>(promise: DbReply, schema: z.ZodType<T>): Promise<T> {
   const { data, error } = await promise;
   if (error) throw new AtlasDbError(error.code ?? 'unknown');
   const parsed = schema.safeParse(data);
@@ -95,7 +83,7 @@ export function rpcSummary(
       p_city: args.city,
       p_from: args.from,
       p_to: args.to,
-      p_statuses: args.statuses,
+      ...(args.statuses ? { p_statuses: args.statuses } : {}),
     }),
     z.array(SummaryRow),
   );
@@ -122,7 +110,7 @@ export function rpcTrends(
       p_micromarket_ids: args.ids,
       p_from: args.from,
       p_to: args.to,
-      p_statuses: args.statuses,
+      ...(args.statuses ? { p_statuses: args.statuses } : {}),
     }),
     z.array(TrendRow),
   );
@@ -150,17 +138,17 @@ export function rpcProjectsPage(
   return call(
     db.rpc('noesis_atlas_projects_page', {
       p_micromarket_id: args.micromarketId,
-      p_statuses: args.statuses,
-      p_from: args.from,
-      p_to: args.to,
-      p_after: args.after,
+      ...(args.statuses ? { p_statuses: args.statuses } : {}),
+      ...(args.from ? { p_from: args.from } : {}),
+      ...(args.to ? { p_to: args.to } : {}),
+      ...(args.after ? { p_after: args.after } : {}),
       p_limit: args.limit,
     }),
     z.array(ProjectPageRow),
   );
 }
 
-// --- noesis_atlas_city_hpi (table; no read function in the spec) --------------------------------
+// --- noesis_atlas_city_hpi (table read; no read function in the spec) --------------------------------
 
 const HpiRow = z.object({
   city: z.string(),
@@ -171,12 +159,14 @@ const HpiRow = z.object({
 });
 export type HpiRaw = z.infer<typeof HpiRow>;
 
+/** Only rows whose source is currently approved (a paused or revoked source's data is not served). */
 export function selectHpi(db: AtlasDb, city: string): Promise<HpiRaw[]> {
   return call(
     db
       .from('noesis_atlas_city_hpi')
-      .select('city,quarter_start,index_value,base_period,published_label')
+      .select('city,quarter_start,index_value,base_period,published_label,noesis_atlas_sources!inner(status)')
       .eq('city', city)
+      .eq('noesis_atlas_sources.status', 'approved')
       .order('quarter_start', { ascending: true }),
     z.array(HpiRow),
   );

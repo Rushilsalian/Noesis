@@ -14,10 +14,15 @@ const rpcHandlers = new Map<string, (args: Record<string, unknown>) => Result>()
 const tables = new Map<string, Result>();
 const rpcCalls: { fn: string; args: Record<string, unknown> }[] = [];
 
-function chain(result: Result) {
+const selectCalls: { table: string; eq: [string, string][] }[] = [];
+
+function chain(result: Result, rec?: { table: string; eq: [string, string][] }) {
   const q = {
     in: () => q,
-    eq: () => q,
+    eq: (k: string, v: string) => {
+      rec?.eq.push([k, v]);
+      return q;
+    },
     order: () => q,
     then: <T>(res: (r: Result) => T) => Promise.resolve(result).then(res),
   };
@@ -30,7 +35,13 @@ const fakeDb = {
     const h = rpcHandlers.get(fn);
     return Promise.resolve(h ? h(args) : { data: null, error: { code: 'XX000' } });
   },
-  from: (table: string) => ({ select: () => chain(tables.get(table) ?? { data: [], error: null }) }),
+  from: (table: string) => ({
+    select: () => {
+      const rec = { table, eq: [] as [string, string][] };
+      selectCalls.push(rec);
+      return chain(tables.get(table) ?? { data: [], error: null }, rec);
+    },
+  }),
 };
 
 vi.mock('@noesis/db/server', () => ({ createServerSupabase: async () => ({ auth: { getUser } }) }));
@@ -73,6 +84,7 @@ const source = (slug: string, at: string | null) => ({
 function resetHappy(): void {
   getUser.mockReset().mockResolvedValue({ data: { user: { id: USER } }, error: null });
   rpcCalls.length = 0;
+  selectCalls.length = 0;
   rpcHandlers.clear();
   tables.clear();
   rpcHandlers.set('noesis_atlas_access', () => ({ data: 'ok', error: null }));
@@ -150,6 +162,13 @@ describe.each(routes)('GET $name', ({ call, ok }) => {
     expect(rpcCalls).toHaveLength(0);
   });
 
+  it('rate limit runs before the access check (no unlimited workspace probing)', async () => {
+    await call(ok);
+    const fns = rpcCalls.map((c) => c.fn);
+    expect(fns.indexOf('noesis_rate_limit_hit')).toBeGreaterThanOrEqual(0);
+    expect(fns.indexOf('noesis_rate_limit_hit')).toBeLessThan(fns.indexOf('noesis_atlas_access'));
+  });
+
   it('404 for a non-member (no plan state leaked)', async () => {
     rpcHandlers.set('noesis_atlas_access', () => ({ data: 'not_member', error: null }));
     const res = await call(ok);
@@ -162,7 +181,6 @@ describe.each(routes)('GET $name', ({ call, ok }) => {
     const res = await call(ok);
     expect(res.status).toBe(403);
     expect(((await res.json()) as { error: { code: string } }).error.code).toBe('atlas_plan_required');
-    expect(rpcCalls.map((c) => c.fn)).not.toContain('noesis_rate_limit_hit');
   });
 
   it('429 when over the per-user limit, with Retry-After and no data call', async () => {
@@ -170,7 +188,7 @@ describe.each(routes)('GET $name', ({ call, ok }) => {
     const res = await call(ok);
     expect(res.status).toBe(429);
     expect(res.headers.get('Retry-After')).toBe('17');
-    expect(rpcCalls.map((c) => c.fn).filter((f) => f.startsWith('noesis_atlas_') && f !== 'noesis_atlas_access')).toHaveLength(0);
+    expect(rpcCalls.map((c) => c.fn).filter((f) => f.startsWith('noesis_atlas_'))).toHaveLength(0);
   });
 
   it('429 (fail closed) when the limiter errors', async () => {
@@ -228,6 +246,14 @@ describe('query validation (400)', () => {
     expect(body.error.code).toBe('validation_failed');
     expect(body.error.details?.[0]?.path).toBe('to');
   });
+  it('400 body omits details without a session (still 400, not 401)', async () => {
+    getUser.mockResolvedValue({ data: { user: null }, error: null });
+    const res = await getSummary(req(`/micromarkets/summary?workspaceId=${WS}&from=2025-05&to=2025-01`));
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { error: { code: string; details?: unknown } };
+    expect(body.error.code).toBe('validation_failed');
+    expect('details' in body.error).toBe(false);
+  });
 });
 
 describe('shapes: 200, ETag and 304', () => {
@@ -235,7 +261,7 @@ describe('shapes: 200, ETag and 304', () => {
     const res = await getShapes(req(`/micromarkets?workspaceId=${WS}`));
     expect(res.status).toBe(200);
     expect(res.headers.get('ETag')).toBe('"3"');
-    expect(res.headers.get('Cache-Control')).toBe('private, max-age=86400');
+    expect(res.headers.get('Cache-Control')).toBe('private, no-cache');
     const body = MicromarketShapes.parse(await res.json());
     expect(body.boundaryVersion).toBe(3);
     expect(body.features[0]?.properties.slug).toBe('bandra');
@@ -248,7 +274,7 @@ describe('shapes: 200, ETag and 304', () => {
       const res = await getShapes(req(`/micromarkets?workspaceId=${WS}`, { 'if-none-match': inm }));
       expect(res.status).toBe(304);
       expect(res.headers.get('ETag')).toBe('"3"');
-      expect(res.headers.get('Cache-Control')).toBe('private, max-age=86400');
+      expect(res.headers.get('Cache-Control')).toBe('private, no-cache');
       expect(await res.text()).toBe('');
     }
   });
@@ -269,7 +295,7 @@ describe('200 payloads and meta', () => {
   it('summary maps rows, the city row and attribution; defaults the range when omitted', async () => {
     const res = await getSummary(req(`/micromarkets/summary?workspaceId=${WS}&from=2025-01&to=2025-03&statuses=New, Lapsed`));
     expect(res.status).toBe(200);
-    expect(res.headers.get('Cache-Control')).toBe('private, max-age=300');
+    expect(res.headers.get('Cache-Control')).toBe('private, max-age=60');
     const body = MicromarketSummary.parse(await res.json());
     expect(body.rows).toEqual([
       { micromarketId: MM1, projectsTotal: 10, projectsRegistered: 4, unitsLaunched: 200, unitsKnownProjects: 3, completionsDue: 2 },
@@ -289,7 +315,7 @@ describe('200 payloads and meta', () => {
     rpcCalls.length = 0;
     const def = await getSummary(req(`/micromarkets/summary?workspaceId=${WS}`));
     expect(def.status).toBe(200);
-    expect(rpcCalls.find((c) => c.fn === 'noesis_atlas_micromarket_summary')?.args.p_statuses).toBeNull();
+    expect(rpcCalls.find((c) => c.fn === 'noesis_atlas_micromarket_summary')?.args.p_statuses).toBeUndefined();
   });
 
   it('trends groups per requested id and shortens months', async () => {
@@ -321,13 +347,35 @@ describe('200 payloads and meta', () => {
   it('hpi returns the series with only the rbi_hpi source', async () => {
     const res = await getHpi(req(`/context/hpi?workspaceId=${WS}`));
     expect(res.status).toBe(200);
-    expect(res.headers.get('Cache-Control')).toBe('private, max-age=86400');
+    expect(res.headers.get('Cache-Control')).toBe('private, no-cache');
+    expect(res.headers.get('ETag')).toMatch(/^"[0-9a-f]{24}"$/);
     const body = HpiSeries.parse(await res.json());
     expect(body.points).toEqual([
       { quarter: '2025-01-01', value: 101.5 },
       { quarter: '2025-04-01', value: 103 },
     ]);
     expect(body.meta.sources).toEqual([{ slug: 'rbi_hpi', name: 'rbi_hpi name', attribution: 'rbi_hpi attribution', asOf: null }]);
+  });
+
+  it('hpi: 304 on a matching ETag after auth; the ETag changes with the data; only approved sources are queried', async () => {
+    const first = await getHpi(req(`/context/hpi?workspaceId=${WS}`));
+    const etag = first.headers.get('ETag') ?? '';
+    const hit = await getHpi(req(`/context/hpi?workspaceId=${WS}`, { 'if-none-match': etag }));
+    expect(hit.status).toBe(304);
+    expect(hit.headers.get('Cache-Control')).toBe('private, no-cache');
+    expect(selectCalls.some((c) => c.table === 'noesis_atlas_city_hpi' && c.eq.some(([k, v]) => k === 'noesis_atlas_sources.status' && v === 'approved'))).toBe(true);
+
+    getUser.mockResolvedValue({ data: { user: null }, error: null });
+    expect((await getHpi(req(`/context/hpi?workspaceId=${WS}`, { 'if-none-match': etag }))).status).toBe(401);
+    getUser.mockResolvedValue({ data: { user: { id: USER } }, error: null });
+
+    tables.set('noesis_atlas_city_hpi', {
+      data: [{ city: 'Mumbai', quarter_start: '2025-01-01', index_value: 101.5, base_period: '2010-11=100', published_label: 'RBI HPI' }],
+      error: null,
+    });
+    const changed = await getHpi(req(`/context/hpi?workspaceId=${WS}`, { 'if-none-match': etag }));
+    expect(changed.status).toBe(200);
+    expect(changed.headers.get('ETag')).not.toBe(etag);
   });
 
   it('never logs request values', async () => {

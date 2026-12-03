@@ -11,7 +11,7 @@ export async function GET(request: Request): Promise<Response> {
   return handleAtlasRoute(request, {
     route: 'atlas.summary',
     sources: SOURCES_DATA,
-    cacheControl: 'private, max-age=300',
+    cacheControl: 'private, max-age=60',
     parsed: parseSummaryQuery(request.url),
     workspaceId: (q) => q.workspaceId,
     async load(db, q) {

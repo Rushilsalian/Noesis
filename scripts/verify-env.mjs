@@ -278,7 +278,6 @@ function loadEnvFile(path) {
   };
   need("SUPABASE_SECRET_KEY", 20, "needed by Atlas API routes, cron and scripts");
   need("CRON_SECRET", 16, "needed to authenticate the MahaRERA cron route");
-  need("NOESIS_RATE_LIMIT_IP_SECRET", 32, "needed to key client IPs for rate limits");
 }
 
 // Report

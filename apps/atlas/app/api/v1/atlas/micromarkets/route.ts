@@ -11,7 +11,7 @@ export async function GET(request: Request): Promise<Response> {
   return handleAtlasRoute(request, {
     route: 'atlas.micromarkets',
     sources: SOURCES_SHAPES,
-    cacheControl: 'private, max-age=86400',
+    cacheControl: 'private, no-cache',
     parsed: parseWorkspaceQuery(request.url),
     workspaceId: (q) => q.workspaceId,
     async load(db) {

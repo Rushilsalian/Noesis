@@ -13,7 +13,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   return handleAtlasRoute(request, {
     route: 'atlas.projects',
     sources: SOURCES_DATA,
-    cacheControl: 'private, max-age=300',
+    cacheControl: 'private, max-age=60',
     parsed: parseProjectsQuery(request.url, id),
     workspaceId: (q) => q.workspaceId,
     async load(db, q) {

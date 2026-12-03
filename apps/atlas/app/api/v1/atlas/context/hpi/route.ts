@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { handleAtlasRoute } from '../../../../../../lib/server/pipeline';
 import { HPI_CITY, SOURCES_HPI, mapHpi } from '../../../../../../lib/server/mappers';
 import { selectHpi } from '../../../../../../lib/server/atlas-rpc';
@@ -11,11 +12,14 @@ export async function GET(request: Request): Promise<Response> {
   return handleAtlasRoute(request, {
     route: 'atlas.hpi',
     sources: SOURCES_HPI,
-    cacheControl: 'private, max-age=86400',
+    cacheControl: 'private, no-cache',
     parsed: parseWorkspaceQuery(request.url),
     workspaceId: (q) => q.workspaceId,
     async load(db) {
-      return { data: mapHpi(await selectHpi(db, HPI_CITY)) };
+      const rows = await selectHpi(db, HPI_CITY);
+      // Validator over the served series (count, latest quarter, values): changes when any point does.
+      const etag = createHash('sha256').update(JSON.stringify(rows)).digest('hex').slice(0, 24);
+      return { data: mapHpi(rows), etag };
     },
   });
 }

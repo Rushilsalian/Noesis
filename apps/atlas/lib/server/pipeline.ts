@@ -7,9 +7,9 @@ import { toMeta } from './mappers';
 import { atlasRateLimit, postgresStore } from './rate-limit';
 import type { Details, Parsed } from './query';
 
-/** The service-role client, narrowed to the structural surface Atlas uses. Server-only. */
+/** The service-role client (generated `Database` types). Server-only. */
 function getAtlasDb(): AtlasDb {
-  return createServiceSupabase() as unknown as AtlasDb;
+  return createServiceSupabase();
 }
 
 export type SessionUser = { ok: true; userId: string } | { ok: false };
@@ -65,7 +65,14 @@ export async function handleAtlasRoute<Q, T extends object>(
   const requestId = newRequestId();
   const { route } = spec;
   if (!spec.parsed.ok) {
-    return jsonError(400, 'validation_failed', 'The request is not valid.', requestId, { details: spec.parsed.details as Details });
+    const caller = await sessionUser();
+    return jsonError(
+      400,
+      'validation_failed',
+      'The request is not valid.',
+      requestId,
+      caller.ok ? { details: spec.parsed.details as Details } : {},
+    );
   }
   const q = spec.parsed.value;
 
@@ -80,6 +87,12 @@ export async function handleAtlasRoute<Q, T extends object>(
     return jsonError(500, 'internal', 'Something went wrong.', requestId);
   }
 
+  const verdict = await atlasRateLimit(postgresStore(db), user.userId);
+  if (verdict.state !== 'ok') {
+    logEvent({ requestId, route, userId: user.userId, event: verdict.state === 'limited' ? 'rate_limited' : 'rate_limit_unavailable' });
+    return jsonError(429, 'rate_limited', 'Too many requests.', requestId, { retryAfterS: verdict.retryAfterS });
+  }
+
   const access = await checkAtlasAccess(db, spec.workspaceId(q), user.userId);
   if (access.kind === 'error') {
     logEvent({ requestId, route, userId: user.userId, pgCode: access.pgCode, event: 'access_check_failed' });
@@ -89,12 +102,6 @@ export async function handleAtlasRoute<Q, T extends object>(
   if (access.kind === 'not_member') return jsonError(404, 'not_found', 'Not found.', requestId);
   if (access.kind === 'no_plan') {
     return jsonError(ATLAS_ERRORS.atlas_plan_required.status, 'atlas_plan_required', ATLAS_ERRORS.atlas_plan_required.message, requestId);
-  }
-
-  const verdict = await atlasRateLimit(postgresStore(db), user.userId);
-  if (verdict.state !== 'ok') {
-    logEvent({ requestId, route, userId: user.userId, event: verdict.state === 'limited' ? 'rate_limited' : 'rate_limit_unavailable' });
-    return jsonError(429, 'rate_limited', 'Too many requests.', requestId, { retryAfterS: verdict.retryAfterS });
   }
 
   try {
