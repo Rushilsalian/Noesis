@@ -7,9 +7,9 @@ set developer = null
 where developer is not null
   and promoter_type not in ('company', 'llp', 'partnership', 'trust', 'society', 'authority');
 
+-- One ALTER so the check is never absent.
 alter table public.noesis_atlas_projects
-  drop constraint noesis_atlas_projects_developer_promoter_check;
-alter table public.noesis_atlas_projects
+  drop constraint noesis_atlas_projects_developer_promoter_check,
   add constraint noesis_atlas_projects_developer_promoter_check
     check (developer is null or promoter_type in ('company', 'llp', 'partnership', 'trust', 'society', 'authority'));
 
@@ -253,23 +253,32 @@ as $$
 #variable_conflict use_column
 declare
   v_source_id uuid;
+  v_status    text;
+  v_paused    timestamptz;
   v_version   integer;
   v_deleted   integer;
   v_inserted  integer;
 begin
   if p_run_id is null or p_note is null or pg_catalog.btrim(p_note) = ''
      or pg_catalog.char_length(p_note) > 200
+     or p_note !~ '^locality-aliases\.csv v[0-9]{1,6}$'
      or p_rows is null or pg_catalog.jsonb_typeof(p_rows) <> 'array'
      or pg_catalog.jsonb_array_length(p_rows) > 5000
      or pg_catalog.octet_length(p_rows::text) > 4000000 then
     raise exception 'invalid_arguments' using errcode = 'invalid_parameter_value';
   end if;
 
-  select s.id into v_source_id
+  select s.id, s.status, s.paused_at into v_source_id, v_status, v_paused
   from public.noesis_atlas_sources s
   where s.slug = 'osm';
   if v_source_id is null then
     raise exception 'source_unknown' using errcode = 'P0001';
+  end if;
+  if v_status <> 'approved' then
+    raise exception 'source_not_approved' using errcode = 'P0001';
+  end if;
+  if v_paused is not null then
+    raise exception 'source_paused' using errcode = 'P0001';
   end if;
   if not exists (
     select 1 from public.noesis_atlas_ingest_runs r
@@ -319,32 +328,28 @@ begin
     raise exception 'unknown_micromarket' using errcode = 'invalid_parameter_value';
   end if;
 
-  -- Single statement: delete the prior set and insert the new one (one snapshot, atomic).
-  with del as (
-    delete from public.noesis_atlas_locality_aliases a
-    where a.note = p_note
-    returning a.id
-  ), ins as (
-    insert into public.noesis_atlas_locality_aliases
-      (micromarket_id, kind, district_norm, taluka_norm, name_norm, note)
-    select distinct
-      m.id,
-      e.value ->> 'kind',
-      public.noesis_atlas_norm(e.value ->> 'district'),
-      coalesce(public.noesis_atlas_norm(e.value ->> 'taluka'), ''),
-      public.noesis_atlas_norm(e.value ->> 'name'),
-      p_note
-    from pg_catalog.jsonb_array_elements(p_rows) as e(value)
-    join public.noesis_atlas_micromarkets m
-      on m.slug = e.value ->> 'slug'
-     and m.source_id = v_source_id
-     and m.boundary_version = v_version
-    on conflict do nothing
-    returning id
-  )
-  select (select pg_catalog.count(*) from del)::integer,
-         (select pg_catalog.count(*) from ins)::integer
-  into v_deleted, v_inserted;
+  -- Two statements (the function call is one transaction). Sibling data-modifying CTEs
+  -- would run in an unspecified order, so an INSERT-first order could drop the whole set.
+  delete from public.noesis_atlas_locality_aliases a
+  where a.note = p_note;
+  get diagnostics v_deleted = row_count;
+
+  insert into public.noesis_atlas_locality_aliases
+    (micromarket_id, kind, district_norm, taluka_norm, name_norm, note)
+  select distinct
+    m.id,
+    e.value ->> 'kind',
+    public.noesis_atlas_norm(e.value ->> 'district'),
+    coalesce(public.noesis_atlas_norm(e.value ->> 'taluka'), ''),
+    public.noesis_atlas_norm(e.value ->> 'name'),
+    p_note
+  from pg_catalog.jsonb_array_elements(p_rows) as e(value)
+  join public.noesis_atlas_micromarkets m
+    on m.slug = e.value ->> 'slug'
+   and m.source_id = v_source_id
+   and m.boundary_version = v_version
+  on conflict do nothing;
+  get diagnostics v_inserted = row_count;
 
   return query select v_deleted, v_inserted;
 end;
