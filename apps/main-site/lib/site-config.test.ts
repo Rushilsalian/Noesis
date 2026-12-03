@@ -5,7 +5,7 @@ describe('parseSiteConfig', () => {
   it('falls back to GitHub issues', () => {
     const c = parseSiteConfig({});
     expect(c.contact).toEqual({ kind: 'github', href: GITHUB_ISSUES_URL, label: 'GitHub issues' });
-    expect(c.siteUrl).toBe('https://noesis.vercel.app');
+    expect(c.siteUrl).toBe('https://noesis-site.vercel.app');
   });
   it('uses mailto when only email set', () => {
     expect(parseSiteConfig({ NEXT_PUBLIC_CONTACT_EMAIL: 'a@b.co' }).contact.href).toBe('mailto:a@b.co');
