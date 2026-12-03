@@ -29,12 +29,10 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL,
-    trace: 'retain-on-failure',
+    // The Vercel OIDC bypass token is added per same-origin request by e2e/fixtures.ts, never through
+    // extraHTTPHeaders (it would leak to third-party hosts). No traces while it is set (they record headers).
+    trace: !isLocal && process.env.VERCEL_OIDC_TOKEN ? 'off' : 'retain-on-failure',
     acceptDownloads: true,
-    // Vercel Deployment Protection on preview URLs (never set for localhost; never logged).
-    ...(!isLocal && process.env.VERCEL_OIDC_TOKEN
-      ? { extraHTTPHeaders: { 'x-vercel-trusted-oidc-idp-token': process.env.VERCEL_OIDC_TOKEN } }
-      : {}),
   },
   ...(isLocal && supabaseEnv
     ? {

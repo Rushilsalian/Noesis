@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, protectContext, test } from './fixtures';
 import { cleanup, hasAtlasData, mkEntitled, newRunId, pct, signIn, skipReason, type Fixture } from './helpers';
 
 // Atlas map performance gate (docs/specs/atlas.md section 9, TechnicalArchitecture.md section 10):
@@ -16,11 +16,8 @@ test.skip(
 );
 
 /**
- * Painted signal. The app exposes no map handle, so "idle with choropleth painted" is derived from
- * what is observable: the WebGL canvas exists, the shapes and summary responses have arrived, the
- * micro-market list shows numeric values, and two animation frames have elapsed after that (MapLibre
- * renders feature-state changes on the next frame; the list and the map are driven by the same
- * summary state). Start is navigationStart of a fresh context (cold HTTP cache).
+ * Painted signal: the app sets document.documentElement.dataset.atlasMapReady = '1' when MapLibre is
+ * idle with the choropleth painted. Start is navigationStart of a fresh context (cold HTTP cache).
  */
 test('cold map load p95 < 3 s', async ({ browser }) => {
   test.setTimeout(30 * 60_000);
@@ -32,6 +29,7 @@ test('cold map load p95 < 3 s', async ({ browser }) => {
   try {
     for (let i = 0; i < RUNS; i++) {
       const context = await browser.newContext(); // fresh context: empty HTTP cache and storage
+      await protectContext(context);
       const page = await context.newPage();
       await signIn(page, fx.email, '/map?ws=' + fx.slug);
       await page.getByRole('heading', { name: 'Noesis Atlas' }).waitFor();
@@ -40,23 +38,15 @@ test('cold map load p95 < 3 s', async ({ browser }) => {
       const state = await context.storageState();
       await context.close();
       const cold = await browser.newContext({ storageState: state });
+      await protectContext(cold);
       const p = await cold.newPage();
-      let shapes = false;
-      let summary = false;
-      p.on('response', (r) => {
-        if (r.url().includes('/api/v1/atlas/micromarkets/summary')) summary = r.ok();
-        else if (r.url().includes('/api/v1/atlas/micromarkets?')) shapes = r.ok();
-      });
       const t0 = Date.now();
       await p.goto('/map?ws=' + fx.slug, { waitUntil: 'commit' });
-      await p.locator('canvas.maplibregl-canvas').waitFor({ timeout: 30_000 });
-      await expect.poll(() => shapes && summary, { timeout: 30_000, intervals: [25] }).toBe(true);
-      await p
-        .getByRole('region', { name: 'Micro-market list, scrollable' })
-        .locator('tbody tr td:nth-child(3)')
-        .first()
-        .waitFor({ timeout: 30_000 });
-      await p.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+      // Painted signal set by the app: MapLibre idle with the choropleth painted.
+      await p.waitForFunction(() => document.documentElement.dataset.atlasMapReady === '1', undefined, {
+        timeout: 30_000,
+        polling: 25,
+      });
       samples.push(Date.now() - t0);
       region = response_region(await p.evaluate(() => navigator.language));
       await cold.close();

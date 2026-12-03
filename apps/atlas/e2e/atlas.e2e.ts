@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { bypassHeaders, expect, test } from './fixtures';
 import { cleanup, hasAtlasData, mkEntitled, newRunId, signIn, skipReason, type Fixture } from './helpers';
 
 // Atlas end-to-end (docs/specs/atlas.md section 9). Prerequisites, each reported as a skip reason:
@@ -36,8 +37,9 @@ async function openMap(page: Page, ws: Fixture): Promise<void> {
 async function mapReady(page: Page): Promise<void> {
   await expect(page.getByRole('region', { name: /Map of MMR micro-markets/ })).toBeVisible();
   await expect(page.locator('canvas.maplibregl-canvas')).toBeVisible({ timeout: 30_000 });
+  // The app sets this when MapLibre is idle with the choropleth painted.
+  await page.waitForFunction(() => document.documentElement.dataset.atlasMapReady === '1', undefined, { timeout: 30_000 });
   await expect(page.getByRole('region', { name: 'Micro-market list, scrollable' })).toBeVisible({ timeout: 30_000 });
-  await page.waitForLoadState('networkidle');
 }
 
 function rowsOf(page: Page) {
@@ -48,17 +50,17 @@ test('non-entitled workspace sees the not-enabled state and no data; API gives 4
   await openMap(page, free);
   await expect(page.getByText('Atlas is not enabled for your workspace')).toBeVisible();
   await expect(page.locator('canvas.maplibregl-canvas')).toHaveCount(0);
-  const res = await page.request.get(`/api/v1/atlas/micromarkets?workspaceId=${free.workspaceId}`);
+  const res = await page.request.get(`/api/v1/atlas/micromarkets?workspaceId=${free.workspaceId}`, { headers: bypassHeaders() });
   expect(res.status()).toBe(403);
   expect(((await res.json()) as { error: { code: string } }).error.code).toBe('atlas_plan_required');
   // signed-out API call
-  const anon = await request.get(`/api/v1/atlas/micromarkets?workspaceId=${free.workspaceId}`);
+  const anon = await request.get(`/api/v1/atlas/micromarkets?workspaceId=${free.workspaceId}`, { headers: bypassHeaders() });
   expect(anon.status()).toBe(401);
 });
 
 test('a non-member gets 404 (plan state does not leak)', async ({ page }) => {
   await openMap(page, free);
-  const res = await page.request.get(`/api/v1/atlas/micromarkets?workspaceId=${entitled.workspaceId}`);
+  const res = await page.request.get(`/api/v1/atlas/micromarkets?workspaceId=${entitled.workspaceId}`, { headers: bypassHeaders() });
   expect(res.status()).toBe(404);
 });
 
