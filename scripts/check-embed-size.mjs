@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Size gate for @noesis/embed (docs/specs/embed-sdk.md section 6, "Size gate").
+// Size gate for noesis-embed (docs/specs/embed-sdk.md section 6, "Size gate").
 //
 // Builds the SDK with ECharts forced external (NOESIS_EMBED_ECHARTS_EXTERNAL=1), then gzips each
 // entry together with every chunk it statically imports (resolved from the import graph, never
@@ -115,7 +115,7 @@ function build(external) {
   const env = { ...process.env };
   delete env.NOESIS_EMBED_ECHARTS_EXTERNAL;
   if (external) env.NOESIS_EMBED_ECHARTS_EXTERNAL = '1';
-  const r = spawnSync('pnpm -F @noesis/embed build', { cwd: resolve(here, '..'), stdio: 'inherit', shell: true, env });
+  const r = spawnSync('pnpm -F noesis-embed build', { cwd: resolve(here, '..'), stdio: 'inherit', shell: true, env });
   if (r.status !== 0) {
     // Throw (not exit) so main's `finally` still restores a normal dist/.
     throw new Error(`build failed (exit ${r.status ?? 'unknown'})`);
@@ -157,7 +157,7 @@ function main(argv) {
     result = measure(distDir);
   }
   const { rows, pass } = result;
-  console.log(`\n@noesis/embed size gate (gzip, ECharts external) in ${distDir}`);
+  console.log(`\nnoesis-embed size gate (gzip, ECharts external) in ${distDir}`);
   for (const r of rows) {
     if (r.error) {
       console.log(`  FAIL ${r.entry}: ${r.error}`);

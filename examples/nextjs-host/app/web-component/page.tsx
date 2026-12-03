@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 const SNIPPET = `<noesis-dashboard dashboard-id="..." base-url="https://..."></noesis-dashboard>
 <script type="module">
-  import '@noesis/embed';
+  import 'noesis-embed';
   document.querySelector('noesis-dashboard').getToken = async () => {
     const r = await fetch('/api/noesis-token', { method: 'POST' });
     return (await r.json()).token;

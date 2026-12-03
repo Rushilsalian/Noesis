@@ -41,7 +41,7 @@ export function WebComponentClient({
   useEffect(() => {
     let cancelled = false;
     // Importing the package registers <noesis-dashboard>. It needs the DOM, so load it in the browser only.
-    void import('@noesis/embed').then(() => {
+    void import('noesis-embed').then(() => {
       if (!cancelled && ref.current) ref.current.getToken = getToken;
     });
     return () => {

@@ -1,6 +1,6 @@
 'use client';
 
-import { NoesisDashboard } from '@noesis/embed/react';
+import { NoesisDashboard } from 'noesis-embed/react';
 
 /** Asks this app's server for a fresh token. The SDK calls it on load and before expiry. */
 async function getToken(): Promise<string> {

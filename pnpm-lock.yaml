@@ -136,12 +136,12 @@ importers:
 
   examples/nextjs-host:
     dependencies:
-      '@noesis/embed':
-        specifier: workspace:*
-        version: link:../../packages/embed-sdk
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@7.29.16)(@playwright/test@1.65.1)(@types/node@24.19.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      noesis-embed:
+        specifier: workspace:*
+        version: link:../../packages/embed-sdk
       react:
         specifier: 19.2.9
         version: 19.2.9
