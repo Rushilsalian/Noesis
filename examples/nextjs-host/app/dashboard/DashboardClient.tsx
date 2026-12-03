@@ -11,6 +11,23 @@ async function getToken(): Promise<string> {
   return body.token;
 }
 
-export function DashboardClient({ dashboardId, baseUrl }: { dashboardId: string; baseUrl: string }) {
-  return <NoesisDashboard dashboardId={dashboardId} baseUrl={baseUrl} getToken={getToken} height={720} />;
+export function DashboardClient({
+  dashboardId,
+  baseUrl,
+  initialToken,
+}: {
+  dashboardId: string;
+  baseUrl: string;
+  /** First token minted during server render; getToken handles refreshes (and the first token if null). */
+  initialToken: string | null;
+}) {
+  return (
+    <NoesisDashboard
+      dashboardId={dashboardId}
+      baseUrl={baseUrl}
+      {...(initialToken ? { token: initialToken } : {})}
+      getToken={getToken}
+      height={720}
+    />
+  );
 }
