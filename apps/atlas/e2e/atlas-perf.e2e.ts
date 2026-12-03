@@ -21,7 +21,13 @@ test.skip(
  */
 test('cold map load p95 < 3 s', async ({ browser }) => {
   test.setTimeout(30 * 60_000);
-  test.skip(!(await hasAtlasData()), 'prerequisite missing: no Atlas data loaded on the dev project');
+  // ATLAS_PERF_BOUNDARIES_ONLY=1 measures the map with micro-markets loaded but no projects yet
+  // (choropleth painted with zero counts). Report such runs as boundaries-only.
+  const boundariesOnly = process.env.ATLAS_PERF_BOUNDARIES_ONLY === '1';
+  test.skip(
+    !boundariesOnly && !(await hasAtlasData()),
+    'prerequisite missing: no Atlas data loaded on the dev project (set ATLAS_PERF_BOUNDARIES_ONLY=1 to measure boundaries only)',
+  );
   const runId = newRunId();
   const fx: Fixture = await mkEntitled(runId, 'perf', 'atlas');
   const samples: number[] = [];
