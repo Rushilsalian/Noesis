@@ -235,3 +235,29 @@ revoke truncate, references, trigger, maintain on public.noesis_atlas_transactio
 revoke truncate, references, trigger, maintain on public.noesis_atlas_ingest_runs      from anon, authenticated;
 revoke truncate, references, trigger, maintain on public.noesis_atlas_locality_aliases from anon, authenticated;
 revoke truncate, references, trigger, maintain on public.noesis_atlas_city_hpi         from anon, authenticated;
+
+-- Supabase default privileges also give service_role TRIGGER/REFERENCES/MAINTAIN. A BEFORE UPDATE
+-- trigger created by it could rewrite NEW.status or NEW.source_id and bypass the column grant
+-- and the guard, so remove them.
+revoke trigger, references, maintain on public.noesis_atlas_sources, public.noesis_atlas_micromarkets, public.noesis_atlas_projects, public.noesis_atlas_transactions, public.noesis_atlas_ingest_runs, public.noesis_atlas_locality_aliases, public.noesis_atlas_city_hpi from service_role;
+
+-- Only a human (migration owner) may clear a pause: service_role can set paused_at, never clear it.
+create or replace function public.noesis_atlas_sources_pause_guard()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if old.paused_at is not null and new.paused_at is null and current_user = 'service_role' then
+    raise exception 'pause_clear_forbidden' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+revoke execute on function public.noesis_atlas_sources_pause_guard() from public, anon, authenticated;
+
+create trigger noesis_atlas_sources_pause_guard
+  before update on public.noesis_atlas_sources
+  for each row execute function public.noesis_atlas_sources_pause_guard();

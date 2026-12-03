@@ -314,6 +314,12 @@ begin
     from cand c
     join public.noesis_atlas_locality_aliases a
       on a.district_norm = c.d
+     -- only micro-markets of the current boundary version (older ones vanish from reads)
+     and exists (
+       select 1 from public.noesis_atlas_micromarkets am
+       where am.id = a.micromarket_id
+         and am.boundary_version = (select pg_catalog.max(m3.boundary_version) from public.noesis_atlas_micromarkets m3)
+     )
      and (a.taluka_norm = '' or a.taluka_norm = c.t)
      and a.name_norm = case a.kind when 'locality' then c.l when 'village' then c.v else c.pin end
     where c.d <> ''
@@ -619,8 +625,9 @@ $$;
 -- Usage: noesis_atlas_ingest_begin('osm', 'manual') -> this function -> noesis_atlas_ingest_finish.
 -- The source is resolved inside the function by the fixed slug 'osm' (never trusted from the
 -- caller); it must be approved and not paused, and p_run_id must be a running run of that source.
--- Limits: payload <= 4,000,000 bytes of text, <= 20000 vertices per feature, statement_timeout 30s
--- (a function-level SET, applied for the duration of the call).
+-- Limits: payload <= 4,000,000 bytes of text and <= 20000 vertices per feature (these bound the
+-- cost; no statement_timeout is set here because a function-level SET would not affect the
+-- statement already running).
 -- Superseded versions: rows of an older boundary_version (slugs a newer file no longer lists) are
 -- kept, because projects and aliases reference them. They are excluded from the overlap check and
 -- from point assignment, shapes and summary, which only use the newest boundary_version.
@@ -634,7 +641,6 @@ returns integer
 language plpgsql
 security invoker
 set search_path = ''
-set statement_timeout = '30s'
 as $$
 declare
   v_source_id uuid;
