@@ -257,10 +257,10 @@ describe('query validation (400)', () => {
 });
 
 describe('shapes: 200, ETag and 304', () => {
-  it('returns the contract shape, ETag = boundaryVersion and cache headers', async () => {
+  it('returns the contract shape, ETag = boundaryVersion + content hash, and cache headers', async () => {
     const res = await getShapes(req(`/micromarkets?workspaceId=${WS}`));
     expect(res.status).toBe(200);
-    expect(res.headers.get('ETag')).toBe('"3"');
+    expect(res.headers.get('ETag')).toMatch(/^"3-[0-9a-f]{24}"$/);
     expect(res.headers.get('Cache-Control')).toBe('private, no-cache');
     const body = MicromarketShapes.parse(await res.json());
     expect(body.boundaryVersion).toBe(3);
@@ -270,17 +270,19 @@ describe('shapes: 200, ETag and 304', () => {
   });
 
   it('304 with no body when If-None-Match matches (strong, weak, list)', async () => {
-    for (const inm of ['"3"', 'W/"3"', '"1", "3"', '*']) {
+    const etag = (await getShapes(req(`/micromarkets?workspaceId=${WS}`))).headers.get('ETag') ?? '';
+    expect(etag).not.toBe('');
+    for (const inm of [etag, `W/${etag}`, `"1", ${etag}`, '*']) {
       const res = await getShapes(req(`/micromarkets?workspaceId=${WS}`, { 'if-none-match': inm }));
       expect(res.status).toBe(304);
-      expect(res.headers.get('ETag')).toBe('"3"');
+      expect(res.headers.get('ETag')).toBe(etag);
       expect(res.headers.get('Cache-Control')).toBe('private, no-cache');
       expect(await res.text()).toBe('');
     }
   });
 
   it('200 when If-None-Match is stale', async () => {
-    const res = await getShapes(req(`/micromarkets?workspaceId=${WS}`, { 'if-none-match': '"2"' }));
+    const res = await getShapes(req(`/micromarkets?workspaceId=${WS}`, { 'if-none-match': '"3"' }));
     expect(res.status).toBe(200);
   });
 

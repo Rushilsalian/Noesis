@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { createServiceSupabase } from '@noesis/db/service';
 
 /**
- * Typed wrappers over the Atlas SQL functions (docs/specs/atlas.md ง3, migration
+ * Typed wrappers over the Atlas SQL functions (docs/specs/atlas.md ยง3, migration
  * 20261203000300) and the few tables read directly. Calls go through the generated `Database`
  * types (packages/db); replies are still validated with Zod because RPC return types are loose
  * (jsonb, enum-like text) and the data crosses a trust boundary.

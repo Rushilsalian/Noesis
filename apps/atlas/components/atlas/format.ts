@@ -19,7 +19,8 @@ export function promoterDisplay(row: Pick<ProjectRow, 'promoterName'> & { promot
 export function unmatchedNote(u: { count: number; ambiguous: number }): string | null {
   const total = u.count + u.ambiguous;
   if (total <= 0) return null;
-  return `${formatCount(total)} projects not assigned to a micro-market (${formatCount(u.ambiguous)} matched more than one)`;
+  const base = `${formatCount(total)} projects not assigned to a micro-market`;
+  return u.ambiguous > 0 ? `${base} (${formatCount(u.ambiguous)} matched more than one)` : base;
 }
 
 export function monthLabel(month: string): string {

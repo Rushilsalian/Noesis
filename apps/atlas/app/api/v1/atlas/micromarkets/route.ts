@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { handleAtlasRoute } from '../../../../../lib/server/pipeline';
 import { ATLAS_CITY, SOURCES_SHAPES, mapShapes } from '../../../../../lib/server/mappers';
 import { rpcShapes } from '../../../../../lib/server/atlas-rpc';
@@ -16,7 +17,9 @@ export async function GET(request: Request): Promise<Response> {
     workspaceId: (q) => q.workspaceId,
     async load(db) {
       const data = mapShapes(await rpcShapes(db, ATLAS_CITY));
-      return { data, etag: String(data.boundaryVersion) };
+      // Version alone is not enough: a reload under the same version must not serve stale shapes.
+      const hash = createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0, 24);
+      return { data, etag: `${String(data.boundaryVersion)}-${hash}` };
     },
   });
 }

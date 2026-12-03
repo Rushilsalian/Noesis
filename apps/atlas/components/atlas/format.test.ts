@@ -25,6 +25,9 @@ describe('unmatched note', () => {
   it('adds unmatched and ambiguous', () => {
     expect(unmatchedNote({ count: 12, ambiguous: 3 })).toBe('15 projects not assigned to a micro-market (3 matched more than one)');
   });
+  it('omits the parenthetical when nothing is ambiguous', () => {
+    expect(unmatchedNote({ count: 4, ambiguous: 0 })).toBe('4 projects not assigned to a micro-market');
+  });
   it('shows when only ambiguous projects exist', () => {
     expect(unmatchedNote({ count: 0, ambiguous: 2 })).toBe('2 projects not assigned to a micro-market (2 matched more than one)');
   });
