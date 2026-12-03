@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { csvCell, projectsCsv, summaryCsv, trendsCsv } from './csv';
+import { METRICS, metricOfRow } from './metrics';
 import { HPI, ID_A, ID_B, META, PROJECTS, SHAPES, SUMMARY, TRENDS } from './__fixtures__/atlas-fixture';
 
 const filters = { from: '2025-01', to: '2026-11', statuses: ['Registered', 'Ongoing'] };
@@ -42,6 +43,13 @@ describe('csv export', () => {
     expect(l[0]).toBe('micro_market,district,projects_registered,units_launched,completions_due,active_projects,projects_with_known_units');
     expect(l[1]).toBe('Alpha Nagar,Mumbai Suburban,12,900,5,40,10');
     expect(l).toHaveLength(3);
+  });
+
+  it('derives summary values from METRICS in order', () => {
+    const r = SUMMARY.rows[0]!;
+    const expected = METRICS.map((m) => metricOfRow(r, m.key)).join(',');
+    const l = lines(summaryCsv(ctx, names, [r])).filter((x) => !x.startsWith('#') && x !== '');
+    expect(l[1]).toBe(`Alpha Nagar,Mumbai Suburban,${expected},${r.unitsKnownProjects}`);
   });
 
   it('shows Individual promoter when the name is hidden and neutralises formulas', () => {

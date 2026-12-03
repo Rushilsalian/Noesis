@@ -8,6 +8,7 @@ import { chartPngWithFooter, downloadBlob, safeFilename } from './export-image';
 import { footerLines } from './format';
 import { BOUNDARY_ATTRIBUTION } from './metrics';
 import { SourceLine } from './source-line';
+import { ErrorState } from './states';
 import { BTN } from './ui';
 
 export function ChartBlock({
@@ -33,16 +34,20 @@ export function ChartBlock({
 }): ReactNode {
   const handle = useRef<ChartExportHandle | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
   const spec = trendSpec(kind, title, multi);
   const Chart = kind === 'bar' ? BarChart : LineChart;
 
   async function exportPng(): Promise<void> {
     if (!handle.current) return;
     setExporting(true);
+    setExportError(null);
     try {
       const url = handle.current.getDataURL({ pixelRatio: 2, backgroundColor: '#ffffff' });
       const blob = await chartPngWithFooter(url, footerLines(title, sources, filters, [BOUNDARY_ATTRIBUTION]));
       downloadBlob(`${safeFilename(title)}.png`, blob);
+    } catch {
+      setExportError('The chart image could not be created. Try again.');
     } finally {
       setExporting(false);
     }
@@ -73,6 +78,7 @@ export function ChartBlock({
           handle.current = h;
         }}
       />
+      {exportError ? <ErrorState message={exportError} /> : null}
       <SourceLine sources={sources} />
     </figure>
   );

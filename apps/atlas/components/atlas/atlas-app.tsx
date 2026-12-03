@@ -11,7 +11,7 @@ import { DetailPanel } from './detail-panel';
 import { downloadBlob } from './export-image';
 import { filterKey, rangeError, toAtlasFilters, type RawFilters } from './filters';
 import { FiltersBar } from './filters-bar';
-import { footerLines, formatCount, mergeSources } from './format';
+import { footerLines, mergeSources, unmatchedNote } from './format';
 import { Legend } from './legend';
 import type { MapHandle } from './map-view';
 import { BOUNDARY_ATTRIBUTION, DEFAULT_METRIC, metricDef, metricOfRow, type MetricKey } from './metrics';
@@ -181,10 +181,9 @@ export function AtlasApp({
 
           <Legend metric={metric} classing={classing} />
 
-          {summary.data && summary.data.unmatched.count > 0 ? (
+          {summary.data && unmatchedNote(summary.data.unmatched) ? (
             <p className="text-xs text-muted" data-testid="unmatched-note">
-              {formatCount(summary.data.unmatched.count)} projects not assigned to a micro-market
-              {summary.data.unmatched.ambiguous > 0 ? ` (${formatCount(summary.data.unmatched.ambiguous)} matched more than one)` : ''}.
+              {unmatchedNote(summary.data.unmatched)}.
             </p>
           ) : null}
           {sources.length > 0 ? <SourceLine sources={sources} boundaries /> : null}

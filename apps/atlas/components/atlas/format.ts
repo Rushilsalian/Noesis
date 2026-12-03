@@ -9,8 +9,17 @@ export function formatCount(n: number): string {
 export const INDIVIDUAL_PROMOTER = 'Individual promoter';
 
 /** The API sends null for individuals and unknown types; the UI never guesses a name. */
-export function promoterDisplay(row: Pick<ProjectRow, 'promoterName'>): string {
-  return row.promoterName === null || row.promoterName.trim() === '' ? INDIVIDUAL_PROMOTER : row.promoterName;
+export function promoterDisplay(row: Pick<ProjectRow, 'promoterName'> & { promoterType?: string | null }): string {
+  if (row.promoterName !== null && row.promoterName.trim() !== '') return row.promoterName;
+  const t = row.promoterType?.trim().toLowerCase() ?? null;
+  return t === null || t === '' || t === 'individual' || t === 'unknown' ? INDIVIDUAL_PROMOTER : 'Not stated';
+}
+
+/** Footnote for projects without a micro-market; unmatched and ambiguous are separate counts from the API. */
+export function unmatchedNote(u: { count: number; ambiguous: number }): string | null {
+  const total = u.count + u.ambiguous;
+  if (total <= 0) return null;
+  return `${formatCount(total)} projects not assigned to a micro-market (${formatCount(u.ambiguous)} matched more than one)`;
 }
 
 export function monthLabel(month: string): string {

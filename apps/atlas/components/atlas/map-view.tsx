@@ -245,6 +245,7 @@ export function MapView({ shapes, summary, metric, classing, selectedId, compare
 
     return () => {
       onHandle(null);
+      document.documentElement.dataset.atlasMapReady = '0';
       popup.remove();
       map.remove();
       mapRef.current = null;
@@ -285,6 +286,14 @@ export function MapView({ shapes, summary, metric, classing, selectedId, compare
     infoRef.current.values = values;
     infoRef.current.totals = totals;
     infoRef.current.metricLabel = metricDef(metric).label;
+    // Test hook: '1' once MapLibre is idle with the choropleth painted; '0' while loading/refreshing.
+    const root = document.documentElement;
+    root.dataset.atlasMapReady = '0';
+    if (summary !== null) {
+      map.once('idle', () => {
+        root.dataset.atlasMapReady = '1';
+      });
+    }
     for (const f of shapes.features) {
       const id = f.properties.id;
       const v = values.get(id);

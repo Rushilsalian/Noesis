@@ -1,6 +1,6 @@
 import type { AtlasFilters, AtlasSourceMeta, MicromarketFeatureProperties, MicromarketSummaryRow, ProjectRow, TrendsResponse } from '@noesis/shared';
 import { asOfText, attributionText, promoterDisplay, sourceText } from './format';
-import { BOUNDARY_ATTRIBUTION, COMPLETION_COPY, METRICS } from './metrics';
+import { BOUNDARY_ATTRIBUTION, COMPLETION_COPY, METRICS, metricOfRow } from './metrics';
 
 /** Neutralises spreadsheet formulas in text cells and quotes anything that needs it. */
 export function csvCell(v: string | number | null | undefined): string {
@@ -59,7 +59,7 @@ export function summaryCsv(
   for (const r of rows) {
     const n = names.get(r.micromarketId);
     out.push(
-      row([n?.name ?? r.micromarketId, n?.district ?? '', r.projectsRegistered, r.unitsLaunched, r.completionsDue, r.projectsTotal, r.unitsKnownProjects]),
+      row([n?.name ?? r.micromarketId, n?.district ?? '', ...METRICS.map((m) => metricOfRow(r, m.key)), r.unitsKnownProjects]),
     );
   }
   return `${out.join('\r\n')}\r\n`;

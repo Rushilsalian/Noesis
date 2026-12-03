@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asOfText, footerLines, formatCount, mergeSources, promoterDisplay, sourceText, INDIVIDUAL_PROMOTER } from './format';
+import { asOfText, footerLines, formatCount, mergeSources, promoterDisplay, sourceText, unmatchedNote, INDIVIDUAL_PROMOTER } from './format';
 import { hpiLine } from './detail-panel';
 import { toTrendMetric } from './compare-panel';
 import { HPI, META, PROJECTS } from './__fixtures__/atlas-fixture';
@@ -9,8 +9,27 @@ describe('promoter display', () => {
     expect(promoterDisplay({ promoterName: null })).toBe(INDIVIDUAL_PROMOTER);
     expect(promoterDisplay({ promoterName: '  ' })).toBe('Individual promoter');
   });
+  it('branches on promoter type when the name is missing', () => {
+    expect(promoterDisplay({ promoterName: null, promoterType: 'Individual' })).toBe('Individual promoter');
+    expect(promoterDisplay({ promoterName: null, promoterType: 'Unknown' })).toBe('Individual promoter');
+    expect(promoterDisplay({ promoterName: null, promoterType: null })).toBe('Individual promoter');
+    expect(promoterDisplay({ promoterName: null, promoterType: 'Company' })).toBe('Not stated');
+    expect(promoterDisplay({ promoterName: ' ', promoterType: 'Partnership' })).toBe('Not stated');
+  });
   it('shows a published company name as is', () => {
     expect(promoterDisplay(PROJECTS.rows[0]!)).toBe('Sample Builders Pvt Ltd');
+  });
+});
+
+describe('unmatched note', () => {
+  it('adds unmatched and ambiguous', () => {
+    expect(unmatchedNote({ count: 12, ambiguous: 3 })).toBe('15 projects not assigned to a micro-market (3 matched more than one)');
+  });
+  it('shows when only ambiguous projects exist', () => {
+    expect(unmatchedNote({ count: 0, ambiguous: 2 })).toBe('2 projects not assigned to a micro-market (2 matched more than one)');
+  });
+  it('is hidden when both are zero', () => {
+    expect(unmatchedNote({ count: 0, ambiguous: 0 })).toBeNull();
   });
 });
 
