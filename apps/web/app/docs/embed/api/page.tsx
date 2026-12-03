@@ -221,8 +221,8 @@ export default function ApiPage() {
 
       <H2 id="sdk-props">SDK props and attributes</H2>
       <P>
-        <C>&lt;NoesisDashboard&gt;</C> from <C>@noesis/embed/react</C>, and the{' '}
-        <C>&lt;noesis-dashboard&gt;</C> element from <C>@noesis/embed</C>.
+        <C>&lt;NoesisDashboard&gt;</C> from <C>noesis-embed/react</C>, and the{' '}
+        <C>&lt;noesis-dashboard&gt;</C> element from <C>noesis-embed</C>.
       </P>
       <Table
         caption="SDK props"

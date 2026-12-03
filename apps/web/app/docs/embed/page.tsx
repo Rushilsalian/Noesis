@@ -17,7 +17,7 @@ export default function EmbedDocsPage() {
       </Lead>
       <P>
         Your backend uses a workspace API key to mint a short-lived embed token for one dashboard
-        and one tenant. Your frontend renders the dashboard with <C>@noesis/embed</C>, as a React
+        and one tenant. Your frontend renders the dashboard with <C>noesis-embed</C>, as a React
         component or as the <C>&lt;noesis-dashboard&gt;</C> web component. Each end customer sees
         only the rows where the dataset&apos;s tenant column equals the tenant value in the
         verified token.

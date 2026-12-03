@@ -47,7 +47,7 @@ If a task seems to need breaking a rule, stop and ask.
 apps/web              console (Embed), marketing, /lineage viewer
 apps/atlas            Noesis Atlas
 packages/charts       ECharts React components
-packages/embed-sdk    @noesis/embed (React + web component)
+packages/embed-sdk    noesis-embed (React + web component)
 packages/query-engine dataset → SQL, connectors, tenant filter, cache
 packages/db           Supabase clients + generated types
 packages/shared       Zod contracts
