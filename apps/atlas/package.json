@@ -11,7 +11,8 @@
     "backfill": "tsx --conditions=react-server scripts/backfill.ts",
     "load-boundaries": "tsx --conditions=react-server scripts/load-boundaries.ts",
     "load-hpi": "tsx --conditions=react-server scripts/load-hpi.ts",
-    "grant": "tsx --conditions=react-server scripts/grant.ts"
+    "grant": "tsx --conditions=react-server scripts/grant.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@noesis/charts": "workspace:*",
@@ -26,6 +27,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.7",
