@@ -1,17 +1,15 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { Button } from '@noesis/ui/components/button';
+import { Input } from '@noesis/ui/components/input';
+import { Label } from '@noesis/ui/components/label';
 import { createBrowserSupabase } from '@noesis/db/browser';
 import { buildCallbackUrl, isPlausibleEmail, isValidOtpCode, safeNext } from '@noesis/shared';
 
 const OTP_CODE_ENABLED = process.env.NEXT_PUBLIC_NOESIS_OTP_CODE === '1';
 
 type Status = 'idle' | 'sending' | 'sent' | 'verifying' | 'error';
-
-const input =
-  'min-h-11 w-full rounded-md border border-border bg-background px-3 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
-const button =
-  'min-h-11 rounded-md bg-primary px-5 font-medium text-primary-foreground disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 export function SignInForm({ next, callbackError }: { next: string; callbackError: boolean }) {
   const [email, setEmail] = useState('');
@@ -95,22 +93,20 @@ export function SignInForm({ next, callbackError }: { next: string; callbackErro
   return (
     <div className="flex flex-col gap-4">
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-small text-danger">
           {error}
         </p>
       ) : null}
 
       {sentTo ? (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="text-small text-muted-foreground">
           Check your inbox. We sent a sign-in link to {sentTo}.
         </p>
       ) : null}
 
       <form onSubmit={onSubmit} className="flex flex-col gap-3" noValidate>
-        <label htmlFor="email" className="text-sm font-medium">
-          Email
-        </label>
-        <input
+        <Label htmlFor="email">Email</Label>
+        <Input
           id="email"
           name="email"
           type="email"
@@ -118,38 +114,30 @@ export function SignInForm({ next, callbackError }: { next: string; callbackErro
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className={input}
         />
-        <button type="submit" disabled={busy} className={button}>
+        <Button type="submit" size="lg" disabled={busy}>
           {status === 'sending' ? 'Sending...' : sentTo ? 'Resend link' : 'Email me a link'}
-        </button>
+        </Button>
       </form>
 
       {!OTP_CODE_ENABLED ? null : !showCode ? (
-        <button
-          type="button"
-          onClick={() => setShowCode(true)}
-          className="self-start text-sm underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
+        <Button type="button" variant="link" size="sm" className="self-start px-0" onClick={() => setShowCode(true)}>
           Have a code?
-        </button>
+        </Button>
       ) : (
         <form onSubmit={onVerify} className="flex flex-col gap-3" noValidate>
-          <label htmlFor="code" className="text-sm font-medium">
-            Code from the email
-          </label>
-          <input
+          <Label htmlFor="code">Code from the email</Label>
+          <Input
             id="code"
             name="code"
             inputMode="numeric"
             autoComplete="one-time-code"
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            className={input}
           />
-          <button type="submit" disabled={busy} className={button}>
+          <Button type="submit" size="lg" disabled={busy}>
             {status === 'verifying' ? 'Verifying...' : 'Verify code'}
-          </button>
+          </Button>
         </form>
       )}
     </div>

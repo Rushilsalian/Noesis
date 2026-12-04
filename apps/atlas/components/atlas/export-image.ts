@@ -1,3 +1,5 @@
+import { tokenColor } from './theme-colors';
+
 /** Greedy word wrap by measured width. Pure given a measure function, so it is unit-tested. */
 export function wrapLines(text: string, maxWidth: number, measure: (s: string) => number): string[] {
   const out: string[] = [];
@@ -52,10 +54,10 @@ export async function compositeWithFooter(
   canvas.height = image.height + footerH;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas');
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = tokenColor('card');
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(image, 0, 0);
-  ctx.fillStyle = '#334155';
+  ctx.fillStyle = tokenColor('muted-foreground');
   ctx.font = `${font}px system-ui, sans-serif`;
   ctx.textBaseline = 'top';
   lines.forEach((l, i) => ctx.fillText(l, pad, image.height + pad + i * lineH));

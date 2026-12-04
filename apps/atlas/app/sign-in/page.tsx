@@ -1,4 +1,6 @@
 import { safeNext } from '@noesis/shared';
+import { ThemeToggle } from '@noesis/ui/layout/theme-toggle';
+import { Brand } from '../../components/brand';
 import { SignInForm } from '../../components/sign-in-form';
 
 type SearchParams = Promise<{ next?: string | string[]; error?: string | string[] }>;
@@ -13,9 +15,20 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
   const callbackError = first(params.error) === 'callback';
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 px-6 py-16">
-      <h1 className="text-2xl font-semibold tracking-tight">Sign in to Noesis Atlas</h1>
-      <SignInForm next={next} callbackError={callbackError} />
-    </main>
+    <div className="atlas-map-backdrop flex min-h-dvh flex-col">
+      <header className="flex h-12 items-center justify-between border-b bg-card px-4">
+        <Brand />
+        <ThemeToggle />
+      </header>
+      <main id="main" className="flex flex-1 items-center justify-center px-4 py-12">
+        <div className="flex w-full max-w-sm flex-col gap-5 rounded-lg border bg-card p-6 shadow-md">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-h2 text-foreground">Sign in to Noesis Atlas</h1>
+            <p className="text-small text-muted-foreground">We email you a sign-in link. No password.</p>
+          </div>
+          <SignInForm next={next} callbackError={callbackError} />
+        </div>
+      </main>
+    </div>
   );
 }

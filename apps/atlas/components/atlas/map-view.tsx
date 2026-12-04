@@ -1,20 +1,21 @@
 'use client';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
+import './map-theme.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AttributionControl, NavigationControl, Popup, Map as MapLibreMap, type ExpressionSpecification, type GeoJSONSource, type LngLatLike } from 'maplibre-gl';
+import { AttributionControl, NavigationControl, Popup, Map as MapLibreMap, type GeoJSONSource, type LngLatLike } from 'maplibre-gl';
+import { choropleth } from '@noesis/ui/tokens';
 import type { MicromarketShapes, MicromarketSummary } from '@noesis/shared';
-import { classify, CLASS_COLORS, type Classing } from './classing';
+import { Button } from '@noesis/ui/components/button';
+import { atlasTransform, HATCH, SRC, SRC_POINTS, type BasemapPalette, type OverlayPalette } from './basemap';
+import { classify, CLASS_TOKENS, type Classing } from './classing';
 import { compositeWithFooter } from './export-image';
 import { formatCount } from './format';
 import { boundsOf, circleRadius, labelPoint } from './geo';
 import { BOUNDARY_ATTRIBUTION, metricDef, metricOfRow, type MetricKey } from './metrics';
+import { tokenColor } from './theme-colors';
 
 export const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
-
-const SRC = 'atlas-mm';
-const SRC_POINTS = 'atlas-mm-points';
-const HATCH = 'atlas-hatch';
 
 export interface MapHandle {
   /** Waits for idle, snapshots the canvas without keeping the drawing buffer, adds a footer. */
@@ -38,7 +39,8 @@ function hatchImage(): ImageData | null {
   c.height = 8;
   const ctx = c.getContext('2d');
   if (!ctx) return null;
-  ctx.strokeStyle = 'rgba(71, 85, 105, 0.7)';
+  ctx.strokeStyle = tokenColor('muted-foreground');
+  ctx.globalAlpha = 0.7;
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(-1, 9);
@@ -54,23 +56,46 @@ function hatchImage(): ImageData | null {
 /** Popup content as DOM text nodes only: names come from data and are never parsed as markup. */
 function popupContent(lines: readonly [string, string?][]): HTMLElement {
   const root = document.createElement('div');
-  root.style.font = '13px system-ui, sans-serif';
-  root.style.color = '#0f172a';
+  root.className = 'text-small text-popover-foreground';
   lines.forEach(([text, weight], i) => {
     const p = document.createElement('div');
-    if (weight === 'strong' || i === 0) p.style.fontWeight = '600';
+    p.className = weight === 'strong' || i === 0 ? 'font-semibold' : i === 1 ? 'text-muted-foreground' : '';
     p.textContent = text;
     root.appendChild(p);
   });
   return root;
 }
 
-const fillColor = ['match', ['coalesce', ['feature-state', 'cls'], -1], ...CLASS_COLORS.flatMap((c, i) => [i, c]), 'rgba(0,0,0,0)'] as unknown as ExpressionSpecification;
+/** Token colours for the basemap and the Atlas layers in the current scheme. */
+function readPalettes(): { base: BasemapPalette; overlay: OverlayPalette } {
+  return {
+    base: {
+      land: tokenColor('map-land'),
+      water: tokenColor('map-water'),
+      road: tokenColor('map-road'),
+      label: tokenColor('map-label'),
+      halo: tokenColor('map-label-halo'),
+      contour: tokenColor('map-contour'),
+      boundary: tokenColor('map-boundary'),
+    },
+    overlay: {
+      classes: CLASS_TOKENS.map(tokenColor),
+      boundary: tokenColor('map-boundary'),
+      selected: tokenColor('foreground'),
+      compare: tokenColor('highlight'),
+      circle: tokenColor('foreground'),
+      circleStroke: tokenColor('card'),
+      fillOpacity: choropleth.fillOpacity,
+    },
+  };
+}
 
 export function MapView({ shapes, summary, metric, classing, selectedId, compareIds, onSelect, onHandle }: MapViewProps): ReactNode {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [ready, setReady] = useState(false);
+  /** Bumped on every style load (first load and scheme switches): feature state is lost with the style. */
+  const [styleRev, setStyleRev] = useState(0);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const fittedRef = useRef(false);
@@ -91,80 +116,51 @@ export function MapView({ shapes, summary, metric, classing, selectedId, compare
     setReady(false);
     setFailed(false);
     fittedRef.current = false;
-    const narrow = window.matchMedia('(max-width: 767px)').matches;
-    const map = new MapLibreMap({
-      container: host,
-      style: STYLE_URL,
-      center: [72.95, 19.1],
-      zoom: 8.6,
-      attributionControl: false,
-      cooperativeGestures: narrow,
-    });
-    mapRef.current = map;
-    map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
-    map.addControl(
-      new AttributionControl({
-        compact: false,
-        customAttribution: [
-          '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">&copy; OpenStreetMap contributors</a>',
-          '<a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>',
-          BOUNDARY_ATTRIBUTION,
-        ],
-      }),
-      'bottom-right',
-    );
-    const popup = new Popup({ closeButton: false, closeOnClick: false, offset: 12, maxWidth: '260px' });
-    let hoverId: string | null = null;
+    let teardown: (() => void) | null = null;
+    let cancelled = false;
 
-    map.on('error', (e) => {
-      if (!map.isStyleLoaded() && !map.getSource(SRC)) {
-        void e;
-        setFailed(true);
-      }
-    });
+    const create = (): void => {
+      if (cancelled) return;
+      const narrow = window.matchMedia('(max-width: 767px)').matches;
+      const map = new MapLibreMap({
+        container: host,
+        center: [72.95, 19.1],
+        zoom: 8.6,
+        attributionControl: false,
+        cooperativeGestures: narrow,
+      });
+      mapRef.current = map;
+      let lastScheme = JSON.stringify(readPalettes());
+      const applyStyle = (): void => {
+        const { base, overlay } = readPalettes();
+        map.setStyle(STYLE_URL, { transformStyle: atlasTransform(base, overlay) });
+      };
+      applyStyle();
+      map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+      map.addControl(
+        new AttributionControl({
+          compact: false,
+          customAttribution: [
+            '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">&copy; OpenStreetMap contributors</a>',
+            '<a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>',
+            BOUNDARY_ATTRIBUTION,
+          ],
+        }),
+        'bottom-right',
+      );
+      const popup = new Popup({ closeButton: false, closeOnClick: false, offset: 12, maxWidth: '260px' });
+      let hoverId: string | null = null;
+      let styleOk = false;
+      let wired = false;
 
-    map.on('load', () => {
-      const hatch = hatchImage();
-      if (hatch && !map.hasImage(HATCH)) map.addImage(HATCH, hatch, { pixelRatio: 1 });
-      const firstSymbol = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
-      map.addSource(SRC, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, promoteId: 'id' });
-      map.addSource(SRC_POINTS, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      map.addLayer(
-        { id: 'atlas-fill', type: 'fill', source: SRC, paint: { 'fill-color': fillColor, 'fill-opacity': 0.72 } },
-        firstSymbol,
-      );
-      map.addLayer(
-        {
-          id: 'atlas-hatch',
-          type: 'fill',
-          source: SRC,
-          paint: { 'fill-pattern': HATCH, 'fill-opacity': ['case', ['boolean', ['feature-state', 'nodata'], false], 0.9, 0] },
-        },
-        firstSymbol,
-      );
-      map.addLayer(
-        {
-          id: 'atlas-line',
-          type: 'line',
-          source: SRC,
-          paint: {
-            'line-color': ['case', ['boolean', ['feature-state', 'selected'], false], '#0f172a', ['boolean', ['feature-state', 'compare'], false], '#7c3aed', '#334155'],
-            'line-width': ['case', ['boolean', ['feature-state', 'selected'], false], 3.5, ['boolean', ['feature-state', 'compare'], false], 3, ['boolean', ['feature-state', 'hover'], false], 2.2, 0.9],
-          },
-        },
-        firstSymbol,
-      );
-      map.addLayer({
-        id: 'atlas-circles',
-        type: 'circle',
-        source: SRC_POINTS,
-        paint: {
-          'circle-radius': ['get', 'r'],
-          'circle-color': '#0f172a',
-          'circle-opacity': 0.28,
-          'circle-stroke-color': '#ffffff',
-          'circle-stroke-width': 1.5,
-        },
+      map.on('error', () => {
+        if (!styleOk) setFailed(true);
+      });
+      // The hatch pattern is requested by the style and is lost with it: draw it from the current tokens.
+      map.on('styleimagemissing', (e) => {
+        if (e.id !== HATCH || map.hasImage(HATCH)) return;
+        const hatch = hatchImage();
+        if (hatch) map.addImage(HATCH, hatch, { pixelRatio: 1 });
       });
 
       const setHover = (id: string | null): void => {
@@ -185,70 +181,109 @@ export function MapView({ shapes, summary, metric, classing, selectedId, compare
         }
         popup.setLngLat(lngLat).setDOMContent(popupContent(lines)).addTo(map);
       };
-      map.on('mousemove', 'atlas-fill', (e) => {
-        const id = e.features?.[0]?.id;
-        if (typeof id !== 'string') return;
-        map.getCanvas().style.cursor = 'pointer';
-        setHover(id);
-        show(id, e.lngLat, false);
-      });
-      map.on('mouseleave', 'atlas-fill', () => {
-        map.getCanvas().style.cursor = '';
-        setHover(null);
-        popup.remove();
-      });
-      map.on('mousemove', 'atlas-circles', (e) => {
-        const id = e.features?.[0]?.properties?.['id'];
-        if (typeof id !== 'string') return;
-        map.getCanvas().style.cursor = 'pointer';
-        show(id, e.lngLat, true);
-      });
-      map.on('mouseleave', 'atlas-circles', () => {
-        map.getCanvas().style.cursor = '';
-        popup.remove();
-      });
-      map.on('click', 'atlas-fill', (e) => {
-        const id = e.features?.[0]?.id;
-        if (typeof id === 'string') onSelectRef.current(id);
-      });
-      map.on('click', 'atlas-circles', (e) => {
-        const id = e.features?.[0]?.properties?.['id'];
-        if (typeof id === 'string') onSelectRef.current(id);
-      });
-      setReady(true);
-    });
-
-    onHandle({
-      exportPng: async (footerLines) => {
-        if (!map.loaded() || map.isMoving()) await new Promise<void>((r) => map.once('idle', () => r()));
-        // Without preserveDrawingBuffer the canvas is blank after the frame. Copy it synchronously
-        // inside the next render event instead of keeping the buffer for every frame.
-        const snapshot = await new Promise<HTMLCanvasElement>((resolve, reject) => {
-          map.once('render', () => {
-            const src = map.getCanvas();
-            const copy = document.createElement('canvas');
-            copy.width = src.width;
-            copy.height = src.height;
-            const ctx = copy.getContext('2d');
-            if (!ctx) {
-              reject(new Error('canvas'));
-              return;
-            }
-            ctx.drawImage(src, 0, 0);
-            resolve(copy);
-          });
-          map.triggerRepaint();
+      const wire = (): void => {
+        map.on('mousemove', 'atlas-fill', (e) => {
+          const id = e.features?.[0]?.id;
+          if (typeof id !== 'string') return;
+          map.getCanvas().style.cursor = 'pointer';
+          setHover(id);
+          show(id, e.lngLat, false);
         });
-        return compositeWithFooter(snapshot, footerLines, window.devicePixelRatio || 1);
-      },
+        map.on('mouseleave', 'atlas-fill', () => {
+          map.getCanvas().style.cursor = '';
+          setHover(null);
+          popup.remove();
+        });
+        map.on('mousemove', 'atlas-circles', (e) => {
+          const id = e.features?.[0]?.properties?.['id'];
+          if (typeof id !== 'string') return;
+          map.getCanvas().style.cursor = 'pointer';
+          show(id, e.lngLat, true);
+        });
+        map.on('mouseleave', 'atlas-circles', () => {
+          map.getCanvas().style.cursor = '';
+          popup.remove();
+        });
+        map.on('click', 'atlas-fill', (e) => {
+          const id = e.features?.[0]?.id;
+          if (typeof id === 'string') onSelectRef.current(id);
+        });
+        map.on('click', 'atlas-circles', (e) => {
+          const id = e.features?.[0]?.properties?.['id'];
+          if (typeof id === 'string') onSelectRef.current(id);
+        });
+      };
+      map.on('style.load', () => {
+        styleOk = true;
+        hoverId = null;
+        if (!wired) {
+          wired = true;
+          wire();
+        }
+        setReady(true);
+        setStyleRev((n) => n + 1);
+      });
+
+      // Dark mode and the theme toggle change the tokens: restyle, keeping the Atlas data.
+      const onScheme = (): void => {
+        if (!styleOk) return;
+        const next = JSON.stringify(readPalettes());
+        if (next === lastScheme) return;
+        lastScheme = next;
+        applyStyle();
+      };
+      const observer = new MutationObserver(onScheme);
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      mq.addEventListener('change', onScheme);
+
+      onHandle({
+        exportPng: async (footerLines) => {
+          if (!map.loaded() || map.isMoving()) await new Promise<void>((r) => map.once('idle', () => r()));
+          // Without preserveDrawingBuffer the canvas is blank after the frame. Copy it synchronously
+          // inside the next render event instead of keeping the buffer for every frame.
+          const snapshot = await new Promise<HTMLCanvasElement>((resolve, reject) => {
+            map.once('render', () => {
+              const src = map.getCanvas();
+              const copy = document.createElement('canvas');
+              copy.width = src.width;
+              copy.height = src.height;
+              const ctx = copy.getContext('2d');
+              if (!ctx) {
+                reject(new Error('canvas'));
+                return;
+              }
+              ctx.drawImage(src, 0, 0);
+              resolve(copy);
+            });
+            map.triggerRepaint();
+          });
+          return compositeWithFooter(snapshot, footerLines, window.devicePixelRatio || 1);
+        },
+      });
+
+      teardown = () => {
+        observer.disconnect();
+        mq.removeEventListener('change', onScheme);
+        onHandle(null);
+        document.documentElement.dataset.atlasMapReady = '0';
+        popup.remove();
+        map.remove();
+        mapRef.current = null;
+      };
+    };
+
+    // Paint the shell first: MapLibre starts after the next frame, not inside the hydration task.
+    let timer = 0;
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(create, 0);
     });
 
     return () => {
-      onHandle(null);
-      document.documentElement.dataset.atlasMapReady = '0';
-      popup.remove();
-      map.remove();
-      mapRef.current = null;
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      teardown?.();
     };
     // The map is created once per attempt; handlers read live data through refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -307,7 +342,7 @@ export function MapView({ shapes, summary, metric, classing, selectedId, compare
       return [{ type: 'Feature' as const, properties: { id: f.properties.id, r: circleRadius(count, maxCount) }, geometry: { type: 'Point' as const, coordinates: p } }];
     });
     (map.getSource(SRC_POINTS) as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: points });
-  }, [ready, shapes, summary, metric, classing]);
+  }, [ready, styleRev, shapes, summary, metric, classing]);
 
   // Selection and compare outlines.
   useEffect(() => {
@@ -317,21 +352,20 @@ export function MapView({ shapes, summary, metric, classing, selectedId, compare
       const id = f.properties.id;
       map.setFeatureState({ source: SRC, id }, { selected: id === selectedId, compare: compareIds.includes(id) });
     }
-  }, [ready, shapes, selectedId, compareIds]);
+  }, [ready, styleRev, shapes, selectedId, compareIds]);
 
   return (
-    <div className="relative h-full min-h-72 w-full">
-      <div ref={hostRef} className="absolute inset-0" role="region" aria-label="Map of MMR micro-markets. Use the list for keyboard selection." />
+    <div className="atlas-map atlas-map-backdrop relative h-full min-h-72 w-full">
+      {/* MapLibre sets position:relative on its container, so the container fills an absolutely placed wrapper. */}
+      <div className="absolute inset-0">
+        <div ref={hostRef} className="h-full w-full" role="region" aria-label="Map of MMR micro-markets. Use the list for keyboard selection." />
+      </div>
       {failed ? (
-        <div role="alert" className="absolute inset-x-3 top-3 z-10 rounded-md border border-danger bg-background p-3 text-sm">
+        <div role="alert" className="absolute inset-x-3 top-3 z-10 flex flex-col items-start gap-2 rounded-md border border-danger/40 bg-card p-3 text-small shadow-md">
           <p>The basemap could not be loaded. The micro-market list still works.</p>
-          <button
-            type="button"
-            onClick={() => setAttempt((n) => n + 1)}
-            className="mt-2 min-h-11 rounded-md border border-border px-4 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
+          <Button type="button" size="sm" variant="outline" onClick={() => setAttempt((n) => n + 1)}>
             Retry map
-          </button>
+          </Button>
         </div>
       ) : null}
     </div>
