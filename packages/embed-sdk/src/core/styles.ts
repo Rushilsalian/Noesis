@@ -14,6 +14,7 @@ export const THEME_DEFAULTS = {
   '--noesis-background': 'transparent',
   '--noesis-surface': '#FFFFFF',
   '--noesis-border': '#DCE1E8',
+  '--noesis-input': '#7A8495',
   '--noesis-danger': '#C0262D',
   '--noesis-focus': '#1F4FD1',
   '--noesis-radius': '4px',
@@ -41,7 +42,7 @@ export const STYLE_TEXT = `
 .nd-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:0 0 12px;padding:0}
 .nd-field{display:flex;flex-direction:column;gap:4px;min-width:150px;border:0;margin:0;padding:0}
 .nd-field>label,.nd-field>legend,.nd-field summary{color:var(--noesis-muted);font-size:.85em;padding:0}
-.nd-field select,.nd-field input[type=date],.nd-btn{font:inherit;color:var(--noesis-text);background:var(--noesis-surface);border:1px solid var(--noesis-border);border-radius:var(--noesis-radius);padding:6px 10px;min-height:34px}
+.nd-field select,.nd-field input[type=date],.nd-btn{font:inherit;color:var(--noesis-text);background:var(--noesis-surface);border:1px solid var(--noesis-input);border-radius:var(--noesis-radius);padding:6px 10px;min-height:34px}
 .nd-field select:focus-visible,.nd-field input:focus-visible,.nd-btn:focus-visible,.nd-field summary:focus-visible{outline:2px solid var(--noesis-focus);outline-offset:2px}
 .nd-btn{cursor:pointer}
 .nd-fixed{color:var(--noesis-muted);padding:6px 0}

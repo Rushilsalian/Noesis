@@ -33,7 +33,7 @@ export interface ThemeTokens {
 
 export const DEFAULT_RADIUS = 4;
 
-const COLOR_KEYS = ['text', 'muted', 'grid', 'background', 'surface', 'border', 'danger', 'focus'] as const;
+const COLOR_KEYS = ['text', 'muted', 'grid', 'background', 'surface', 'border', 'input', 'danger', 'focus'] as const;
 
 /**
  * Validates a host theme and turns it into CSS custom properties. Values are applied with
@@ -84,6 +84,7 @@ const ALL_VARS = [
   '--noesis-background',
   '--noesis-surface',
   '--noesis-border',
+  '--noesis-input',
   '--noesis-danger',
   '--noesis-focus',
   '--noesis-font-family',

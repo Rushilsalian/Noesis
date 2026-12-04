@@ -28,6 +28,7 @@ describe('embed SDK neutral default (Schematic light, spec section 4.4)', () => 
       '--noesis-background': 'transparent',
       '--noesis-surface': lightColors.surface,
       '--noesis-border': lightColors.border,
+      '--noesis-input': lightColors.input,
       '--noesis-danger': lightColors.danger,
       '--noesis-focus': lightColors.primary,
       '--noesis-radius': `${radius.md}px`,
@@ -35,6 +36,17 @@ describe('embed SDK neutral default (Schematic light, spec section 4.4)', () => 
       '--noesis-font-family': fontStacks.system,
       ...Object.fromEntries(categorical.light.map((c, i) => [`--noesis-chart-${i + 1}`, c])),
     });
+  });
+
+  it('form controls use the input token (>= 3:1 on surface), decorative borders keep border', () => {
+    expect(STYLE_TEXT).toMatch(/\.nd-btn\{[^}]*border:1px solid var\(--noesis-input\)/);
+    expect(STYLE_TEXT).toContain('.nd-card{grid-column:var(--nd-col,1/-1);min-width:0;background:var(--noesis-surface);border:1px solid var(--noesis-border)');
+    const lum = (hex: string) => {
+      const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+    };
+    const [a, b] = [lum(THEME_DEFAULTS['--noesis-input']), lum(THEME_DEFAULTS['--noesis-surface'])].sort((x, y) => y - x);
+    expect((a! + 0.05) / (b! + 0.05)).toBeGreaterThanOrEqual(3);
   });
 
   it('uses the danger and focus tokens instead of literals', () => {
@@ -53,6 +65,7 @@ describe('embed SDK neutral default (Schematic light, spec section 4.4)', () => 
       background: '#040404',
       surface: '#050505',
       border: '#060606',
+      input: '#090909',
       danger: '#070707',
       focus: '#080808',
       radius: 9,
@@ -74,6 +87,7 @@ describe('embed SDK neutral default (Schematic light, spec section 4.4)', () => 
       expect(set.has(name), `${name} is overridable`).toBe(true);
       expect(set.get(name), name).not.toBe(value);
     }
+    expect(set.get('--noesis-input')).toBe('#090909');
     expect(set.get('--noesis-danger')).toBe('#070707');
     expect(set.get('--noesis-focus')).toBe('#080808');
   });
