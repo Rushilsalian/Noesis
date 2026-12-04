@@ -47,3 +47,6 @@ playwright-report/
 
 # Atlas local backfill cache (raw responses, unmatched report)
 .cache/atlas/
+
+# Phase 4.5 design screenshots and traces
+.design-artifacts/
