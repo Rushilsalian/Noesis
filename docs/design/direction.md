@@ -18,14 +18,14 @@ The proposal as written before the decision follows.
 
 Inputs: `Overview.md` (brand: "See your data clearly"; four products), `docs/design/inventory.md` §4 (current baseline: one indigo palette per app, system fonts, `prefers-color-scheme` only, no `packages/ui`), and the UI UX Pro Max output in `.design-artifacts/uupm-design-system.txt`. I took these parts of the skill output: the Hero + Features + CTA page pattern, a 4.5:1 floor for CTA labels, visible focus rings, reduced-motion fallbacks, Lucide icons, and its checks at 375/768/1024/1440. I did not take its Cinzel / Josefin Sans pairing (luxury real-estate display fonts that don't suit a developer tool or dense dashboards) or its glassmorphism (backdrop blur costs paint time on maps and dashboards, and keeping text contrast is hard on a moving basemap). Narrower skill queries (typography "developer tool technical dashboard", chart "colorblind categorical") suggested Plex/JetBrains-style mono+sans pairings and said never to rely on colour alone. Both points are built into the directions below.
 
-Live previews (temporary; removed in step 4; `noindex`; not in any sitemap):
+Live previews (temporary; `noindex`; not in any sitemap). **Removed in 3c32ae2** (Phase 4.5 W0). The tokens moved to `packages/ui/src/tokens/tokens.ts`; the screenshots in `.design-artifacts/direction/` are the record.
 
 | Direction | Light | Dark |
 |---|---|---|
-| Index | `/design-preview` | n/a |
-| Schematic | `/design-preview/schematic` | `/design-preview/schematic?scheme=dark` |
-| Cartograph | `/design-preview/cartograph` | `/design-preview/cartograph?scheme=dark` |
-| Prism | `/design-preview/prism` | `/design-preview/prism?scheme=dark` |
+| Index | `/design-preview` (removed in 3c32ae2) | n/a |
+| Schematic | `/design-preview/schematic` (removed in 3c32ae2) | `/design-preview/schematic?scheme=dark` (removed) |
+| Cartograph | `/design-preview/cartograph` (removed in 3c32ae2) | `/design-preview/cartograph?scheme=dark` (removed) |
+| Prism | `/design-preview/prism` (removed in 3c32ae2) | `/design-preview/prism?scheme=dark` (removed) |
 
 Each preview renders only that direction's tokens, set as `--dp-*` CSS variables on a wrapper from `apps/web/app/design-preview/<slug>/tokens.ts`. Every page shows (a) a marketing hero with a Lineage graph illustration, (b) Embed stat tiles and two real `@noesis/charts` ECharts cards (line and stacked bar), and (c) an Atlas micro-market panel beside a static SVG choropleth (no tile requests), followed by a token sheet.
 
