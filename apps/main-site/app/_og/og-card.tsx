@@ -11,8 +11,8 @@ const c = darkColors;
 async function fonts() {
   const dir = join(process.cwd(), 'app/_og/fonts');
   const [plex, newsreader] = await Promise.all([
-    readFile(join(dir, 'IBMPlexSans-SemiBold-subset.ttf')),
-    readFile(join(dir, 'Newsreader-Medium-subset.ttf')),
+    readFile(join(dir, 'ibm-plex-sans/IBMPlexSans-SemiBold.ttf')),
+    readFile(join(dir, 'newsreader/Newsreader72pt-Medium.ttf')),
   ]);
   return [
     { name: 'IBM Plex Sans', data: plex, weight: 600 as const, style: 'normal' as const },
@@ -22,7 +22,7 @@ async function fonts() {
 
 /**
  * Open Graph card: dark band, blueprint grid, Newsreader headline (spec section 5.1). Colours come from
- * @noesis/ui/tokens (dark scheme); fonts are committed OFL subsets in ./fonts.
+ * @noesis/ui/tokens (dark scheme); fonts are unmodified upstream OFL TTFs in ./fonts (read at build time only).
  */
 export async function renderOgCard({ eyebrow, title, body }: { eyebrow: string; title: string; body: string }) {
   const grid = `linear-gradient(to right, ${c.border} 1px, transparent 1px), linear-gradient(to bottom, ${c.border} 1px, transparent 1px)`;

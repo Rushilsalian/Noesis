@@ -17,10 +17,14 @@ export const plexMono = IBM_Plex_Mono({
   preload: false,
 });
 
-/** Display headlines only (marketing layer). Variable font with optical sizing. */
+/**
+ * Display headlines only (marketing layer). One static weight (500, upright): every display use is
+ * weight 500 and no italic is used, so the variable opsz/wght file (about 129 KB) is not needed.
+ */
 export const newsreader = Newsreader({
   subsets: ['latin'],
+  weight: '500',
+  style: 'normal',
   display: 'swap',
-  axes: ['opsz'],
   variable: '--font-newsreader',
 });
