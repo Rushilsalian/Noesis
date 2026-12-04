@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-04
 - **Status:** PARTIAL (gate met except project data/trends, blocked on MahaRERA permission, and RBI values; nothing merged)
-- **Branch / last commit:** `feat/atlas` @ `1b85c25` (pushed; 24 commits ahead of `main`; working tree clean when verified). Draft PR: to be added.
+- **Branch / last commit:** `feat/atlas` @ `1b85c25` (pushed; 24 commits ahead of `main`; working tree clean when verified). Draft PR: #10 (draft) https://github.com/Rushilsalian/Noesis/pull/10.
 - **Vercel:** preview `https://noesis-atlas-6awxes8r0-rushil-salians-projects.vercel.app` (built from `e083a97`; orchestrator-reported) · production n/a (not deployed)
 - **Latest migration applied:** `20261204000100_noesis_atlas_q7_allowlist.sql` (local and remote lists match through this file; verified)
 
@@ -135,5 +135,5 @@ pnpm atlas:grant --workspace --plan --operator
    - Run the backfill from 2024-01-01 and curate aliases from `.cache/atlas/unmatched.csv`.
    - Re-run coverage and perf.
    - Load the RBI CSV when the user provides values.
-3. Then: user source sign-off, production security e2e, open the PR (draft PR number to be added) and merge.
+3. Then: user source sign-off, production security e2e, open the PR (draft PR number #10 (draft) https://github.com/Rushilsalian/Noesis/pull/10) and merge.
 4. Watch out for: shared Supabase project (only `noesis_` objects); do not circumvent robots.txt or bot challenges; never print env values; `igr_mh` stays blocked until its terms are verified; security-reviewer is mandatory for any migration or RLS change.
