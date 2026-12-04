@@ -66,6 +66,7 @@
   "devDependencies": {
     "@noesis/charts": "workspace:*",
     "@noesis/shared": "workspace:*",
+    "@noesis/ui": "workspace:*",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.7",
     "react": "19.2.9",

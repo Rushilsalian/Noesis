@@ -1,0 +1,9 @@
+/*
+ * @noesis/ui stylesheet. In each app's globals.css:
+ *   @import "tailwindcss";
+ *   @import "@noesis/ui/styles.css";
+ *   @source "../../../packages/ui/src";
+ */
+@import './tokens.css';
+@import './theme.css';
+@import 'tw-animate-css';

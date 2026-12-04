@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@noesis/shared": "workspace:*",
+    "@noesis/ui": "workspace:*",
     "@xyflow/react": "13.0.3",
     "elkjs": "0.12.2",
     "html-to-image": "1.11.13"

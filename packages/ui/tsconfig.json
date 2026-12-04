@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@noesis/ui/components/*": ["./src/components/*"],
+      "@noesis/ui/layout/*": ["./src/layout/*"],
+      "@noesis/ui/lib/*": ["./src/lib/*"],
+      "@noesis/ui/hooks/*": ["./src/hooks/*"],
+      "@noesis/ui/tokens": ["./src/tokens/tokens.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
+}

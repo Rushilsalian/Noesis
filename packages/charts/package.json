@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@noesis/shared": "workspace:*",
+    "@noesis/ui": "workspace:*",
     "echarts": "6.1.0"
   },
   "peerDependencies": {

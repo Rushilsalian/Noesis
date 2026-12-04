@@ -6,3 +6,4 @@ coverage
 pnpm-lock.yaml
 packages/db/src/types.ts
 supabase/.temp
+packages/ui/src/styles/tokens.css

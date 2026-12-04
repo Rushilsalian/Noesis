@@ -1,0 +1,94 @@
+/*
+ * Marketing layer (apps/main-site only). Import after @noesis/ui/styles.css.
+ * Motion uses transform/opacity/stroke-dashoffset only and runs only under
+ * `prefers-reduced-motion: no-preference`; without motion every element renders in its final state,
+ * so nothing shifts layout.
+ */
+
+@layer components {
+  /* Display headlines: Newsreader. */
+  .mk-display {
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+    letter-spacing: -0.015em;
+    font-weight: 500;
+    font-optical-sizing: auto;
+  }
+
+  /* Blueprint grid backdrop. Decorative: put it on an aria-hidden layer or a section background. */
+  .mk-grid {
+    --mk-grid-size: 32px;
+    --mk-grid-line: color-mix(in srgb, var(--border) 70%, transparent);
+    background-image:
+      linear-gradient(to right, var(--mk-grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--mk-grid-line) 1px, transparent 1px);
+    background-size: var(--mk-grid-size) var(--mk-grid-size);
+    background-position: -1px -1px;
+  }
+
+  /* Fades the grid towards the edges. */
+  .mk-grid-fade {
+    mask-image: radial-gradient(ellipse at 50% 40%, black 40%, transparent 80%);
+  }
+
+  /* SVG path draw-in: set --mk-dash to (at least) the path length. Final state is fully drawn. */
+  .mk-draw {
+    stroke-dasharray: var(--mk-dash, 1000);
+    stroke-dashoffset: 0;
+  }
+
+  /* A short highlight travelling along an edge ("beam"). Hidden when motion is reduced. */
+  .mk-beam {
+    stroke: var(--primary);
+    stroke-dasharray: 24 var(--mk-dash, 1000);
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+
+  /* Fade/rise-in on scroll; JS (useInView) adds data-inview. Visible by default for no-JS. */
+  .mk-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mk-draw {
+    animation: mk-draw 1200ms var(--ease-standard) both;
+  }
+
+  .mk-beam {
+    opacity: 1;
+    animation: mk-beam 3200ms linear infinite;
+  }
+
+  .mk-reveal[data-inview='false'] {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .mk-reveal[data-inview='true'] {
+    transition:
+      opacity var(--duration-slow) var(--ease-standard),
+      transform var(--duration-slow) var(--ease-standard);
+  }
+}
+
+@keyframes mk-draw {
+  from {
+    stroke-dashoffset: var(--mk-dash, 1000);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes mk-beam {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: calc(var(--mk-dash, 1000) * -1);
+  }
+}
