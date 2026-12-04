@@ -1,0 +1,58 @@
+/* React Flow chrome mapped to @noesis/ui tokens (light and dark follow the page). Plain CSS: imported by
+   the core module so it works in the Next app and in the standalone build alike. */
+.react-flow {
+  --xy-background-color: var(--background);
+  --xy-background-pattern-color: var(--border);
+  --xy-edge-stroke: var(--input);
+  --xy-edge-stroke-selected: var(--primary);
+  --xy-edge-label-color: var(--foreground);
+  --xy-edge-label-background-color: var(--card);
+  --xy-controls-button-background-color: var(--card);
+  --xy-controls-button-background-color-hover: var(--accent);
+  --xy-controls-button-color: var(--foreground);
+  --xy-controls-button-color-hover: var(--accent-foreground);
+  --xy-controls-button-border-color: var(--border);
+  --xy-controls-box-shadow: var(--shadow-sm);
+  --xy-minimap-background-color: var(--card);
+  --xy-minimap-mask-background-color: color-mix(in oklab, var(--background) 72%, transparent);
+  --xy-minimap-mask-stroke-color: var(--primary);
+  --xy-minimap-mask-stroke-width: 1.5;
+  --xy-minimap-node-background-color: var(--muted-foreground);
+  --xy-minimap-node-stroke-color: transparent;
+  --xy-attribution-background-color: color-mix(in oklab, var(--card) 80%, transparent);
+  font-family: var(--font-sans);
+}
+
+.react-flow__attribution a {
+  display: inline-block;
+  min-height: 24px;
+  min-width: 24px;
+  padding: 0 6px;
+  line-height: 24px;
+  color: var(--muted-foreground);
+}
+
+/* Controls: 28 px targets. */
+.react-flow__controls-button {
+  width: 28px;
+  height: 28px;
+}
+
+.react-flow__controls-button:focus-visible,
+.react-flow__node:focus-visible,
+.react-flow__minimap:focus-visible,
+.react-flow__renderer:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.react-flow__node:focus-visible {
+  border-radius: var(--radius-sm);
+}
+
+/* Selected edges flow (animated); static under reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .react-flow__edge.animated path {
+    animation: none !important;
+  }
+}

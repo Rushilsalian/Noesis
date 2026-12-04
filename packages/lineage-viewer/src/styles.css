@@ -6,6 +6,13 @@
 @source "./lineage-viewer-core.tsx";
 @source "./standalone/main.tsx";
 @source "./flow.ts";
+@source "./lod.ts";
+/* @noesis/ui pieces the viewer uses (class names live in those files). */
+@source "../../ui/src/components/button.tsx";
+@source "../../ui/src/components/badge.tsx";
+@source "../../ui/src/components/checkbox.tsx";
+@source "../../ui/src/components/input.tsx";
+@source "../../ui/src/layout/theme-toggle.tsx";
 
 html,
 body,

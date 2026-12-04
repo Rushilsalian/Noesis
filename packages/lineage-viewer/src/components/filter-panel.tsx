@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
+import { Button } from '@noesis/ui/components/button';
+import { Checkbox } from '@noesis/ui/components/checkbox';
 import {
   ALL_EDGE_KINDS,
   ALL_NODE_TYPES,
@@ -9,41 +11,59 @@ import {
   type Filters,
 } from '../filters';
 import { clusterLabel, type GraphIndex } from '../model';
+import { SlidersIcon } from './icons';
 
 interface FilterPanelProps {
   index: GraphIndex;
   filters: Filters;
   onChange(next: Filters): void;
+  /** Whether each schema is currently expanded in the graph (same action as the in-canvas button). */
+  expanded: ReadonlyMap<string, boolean>;
+  onToggleCluster(key: string): void;
 }
 
 function Group({ legend, children }: { legend: string; children: ReactNode }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        {legend}
-      </legend>
-      <div className="flex flex-col gap-1">{children}</div>
+      <legend className="mb-1 font-mono text-caption uppercase tracking-wide text-muted-foreground">{legend}</legend>
+      <div className="flex flex-col">{children}</div>
     </fieldset>
   );
 }
 
-function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange(): void }) {
+/** A >= 28 px tall label row; the whole row toggles the checkbox. */
+function Check({
+  label,
+  checked,
+  onChange,
+  trailing,
+}: {
+  label: string;
+  checked: boolean;
+  onChange(): void;
+  trailing?: ReactNode;
+}) {
+  const id = useId();
   return (
-    <label className="flex items-center gap-2 text-sm text-foreground">
-      <input type="checkbox" checked={checked} onChange={onChange} className="size-4 accent-primary" />
-      <span className="truncate">{label}</span>
-    </label>
+    <div className="flex min-h-7 items-center gap-2 rounded-sm px-1 hover:bg-accent">
+      <Checkbox id={id} checked={checked} onCheckedChange={onChange} className="size-6 rounded-sm" />
+      <label htmlFor={id} className="flex min-h-7 min-w-0 flex-1 cursor-pointer items-center text-sm text-foreground">
+        <span className="truncate">{label}</span>
+      </label>
+      {trailing}
+    </div>
   );
 }
 
-export function FilterPanel({ index, filters, onChange }: FilterPanelProps) {
+export function FilterPanel({ index, filters, onChange, expanded, onToggleCluster }: FilterPanelProps) {
   const active = activeFilterCount(index, filters);
   return (
-    <details className="relative">
-      <summary className="cursor-pointer list-none rounded-md border border-border bg-card px-3 py-1.5 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring">
-        Filters{active > 0 ? ` (${active})` : ''}
+    <details className="group relative">
+      <summary className="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border border-input bg-card px-3 text-sm font-medium text-foreground shadow-sm outline-none hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-open:bg-accent [&::-webkit-details-marker]:hidden">
+        <SlidersIcon className="size-4" />
+        {`Filters${active > 0 ? ` (${active})` : ''}`}
       </summary>
-      <div className="absolute left-0 z-20 mt-1 grid max-h-[70vh] w-[min(92vw,34rem)] grid-cols-1 gap-4 overflow-auto rounded-md border border-border bg-card p-3 shadow-lg sm:grid-cols-2">
+      <div className="fixed inset-x-2 z-20 mt-1 grid max-h-[70vh] grid-cols-1 gap-4 overflow-auto rounded-md border bg-popover p-3 text-popover-foreground shadow-lg sm:absolute sm:inset-x-auto sm:left-0 sm:w-[34rem] sm:grid-cols-2">
         <Group legend="Object type">
           {ALL_NODE_TYPES.map((t) => (
             <Check
@@ -76,41 +96,53 @@ export function FilterPanel({ index, filters, onChange }: FilterPanelProps) {
         </Group>
         <Group legend="Schema">
           <div className="mb-1 flex gap-2">
-            <button
+            <Button
               type="button"
-              className="rounded border border-border px-2 py-0.5 text-xs"
+              variant="outline"
+              size="sm"
               onClick={() => onChange({ ...filters, schemas: new Set(index.schemas) })}
             >
               All
-            </button>
-            <button
-              type="button"
-              className="rounded border border-border px-2 py-0.5 text-xs"
-              onClick={() => onChange({ ...filters, schemas: new Set() })}
-            >
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={() => onChange({ ...filters, schemas: new Set() })}>
               None
-            </button>
+            </Button>
           </div>
-          <div className="flex max-h-48 flex-col gap-1 overflow-auto">
-            {index.schemas.map((s) => (
-              <Check
-                key={s}
-                label={clusterLabel(s)}
-                checked={filters.schemas.has(s)}
-                onChange={() => onChange({ ...filters, schemas: toggleInSet(filters.schemas, s) })}
-              />
-            ))}
+          <div className="flex max-h-48 flex-col overflow-auto">
+            {index.schemas.map((s) => {
+              const isExpanded = expanded.get(s) ?? false;
+              return (
+                <Check
+                  key={s}
+                  label={clusterLabel(s)}
+                  checked={filters.schemas.has(s)}
+                  onChange={() => onChange({ ...filters, schemas: toggleInSet(filters.schemas, s) })}
+                  trailing={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${clusterLabel(s)} in the graph`}
+                      onClick={() => onToggleCluster(s)}
+                    >
+                      {isExpanded ? 'Collapse' : 'Expand'}
+                    </Button>
+                  }
+                />
+              );
+            })}
           </div>
         </Group>
         <div className="sm:col-span-2">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             disabled={active === 0}
             onClick={() => onChange(createDefaultFilters(index))}
-            className="rounded border border-border px-2 py-1 text-sm disabled:opacity-50"
           >
             Reset filters
-          </button>
+          </Button>
         </div>
       </div>
     </details>

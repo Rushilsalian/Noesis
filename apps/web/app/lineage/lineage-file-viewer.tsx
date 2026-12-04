@@ -2,7 +2,12 @@
 
 import { useCallback, useId, useRef, useState, type DragEvent } from 'react';
 import type { LineageGraph } from '@noesis/shared';
+import { Button } from '@noesis/ui/components/button';
+import { ErrorState } from '@noesis/ui/layout/states';
+import { ThemeToggle } from '@noesis/ui/layout/theme-toggle';
+import { FileJson, Upload } from 'lucide-react';
 import { LineageViewer, markLineageOpen, parseLineageGraph } from '@noesis/lineage-viewer';
+import { LineageHeader } from './lineage-header';
 
 /** Files larger than this are refused before reading (the schema caps nodes and edges anyway). */
 const MAX_FILE_BYTES = 200 * 1024 * 1024;
@@ -76,79 +81,89 @@ export function LineageFileViewer() {
 
   if (state.status === 'ready') {
     return (
-      <div
-        className="flex h-screen flex-col"
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={onDrop}
-      >
-        <header className="flex flex-wrap items-center gap-3 border-b border-[var(--border)] px-4 py-2 text-sm">
-          <h1 className="font-semibold">Noesis Lineage</h1>
-          <span className="truncate text-[var(--muted-foreground)]">{state.fileName}</span>
-          <span className="text-[var(--muted-foreground)]">Opened locally; nothing was uploaded.</span>
-          {picker}
-          <label
-            htmlFor={inputId}
-            className="ml-auto cursor-pointer rounded-md border border-[var(--border)] px-3 py-1 has-[:focus-visible]:outline-2"
-          >
-            Open another file
-          </label>
-        </header>
-        <div className="min-h-0 flex-1">
+      <div className="flex h-screen flex-col bg-background" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
+        <LineageHeader
+          name={state.fileName}
+          note="Opened locally; nothing was uploaded."
+          actions={
+            <>
+              {picker}
+              <Button asChild variant="outline" className="has-[:focus-visible]:outline-2">
+                <label htmlFor={inputId} className="cursor-pointer">
+                  <Upload aria-hidden="true" />
+                  Open another file
+                </label>
+              </Button>
+            </>
+          }
+        />
+        <main className="min-h-0 flex-1">
           <LineageViewer graph={state.graph} exportName="lineage" />
-        </div>
+        </main>
       </div>
     );
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-6 p-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Lineage viewer</h1>
-        <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-          Open a <code>lineage.json</code> produced by <code>noesis-lineage scan</code>. The file is read in your
-          browser and is never uploaded.
-        </p>
-      </div>
-
-      <section
-        aria-label="Open a lineage file"
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
-        className={[
-          'rounded-lg border-2 border-dashed p-10 text-center',
-          dragging ? 'border-[var(--primary)] bg-[var(--card)]' : 'border-[var(--border)]',
-        ].join(' ')}
-      >
-        {picker}
-        {state.status === 'reading' ? (
-          <p role="status">Reading {state.fileName}...</p>
-        ) : (
-          <>
-            <p className="mb-3 text-sm">Drag a file here, or</p>
-            <label
-              htmlFor={inputId}
-              className="inline-block cursor-pointer rounded-md bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--primary-foreground)] has-[:focus-visible]:outline-2"
-            >
-              Choose a file
-            </label>
-          </>
-        )}
-      </section>
-
-      {state.status === 'error' ? (
-        <div role="alert" className="rounded-md border border-[var(--danger)] p-4 text-sm">
-          <p className="font-medium text-[var(--danger)]">Could not open {state.fileName}</p>
-          <ul className="mt-2 list-disc space-y-1 pl-5">
-            {state.errors.map((message, i) => (
-              <li key={i}>{message}</li>
-            ))}
-          </ul>
+    <div className="flex min-h-screen flex-col bg-background">
+      <header className="flex items-center gap-3 border-b bg-card px-4 py-2">
+        <span className="font-mono text-small font-medium text-foreground">Noesis Lineage</span>
+        <ThemeToggle className="ml-auto" />
+      </header>
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-6 px-4 py-10 sm:px-6">
+        <div>
+          <h1 className="text-h2 text-foreground">Lineage viewer</h1>
+          <p className="mt-2 text-muted-foreground">
+            Open a <code className="rounded-sm bg-muted px-1 font-mono text-small">lineage.json</code> produced by{' '}
+            <code className="rounded-sm bg-muted px-1 font-mono text-small">noesis-lineage scan</code>. The file is read
+            in your browser and is never uploaded.
+          </p>
         </div>
-      ) : null}
-    </main>
+
+        <section
+          aria-label="Open a lineage file"
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={onDrop}
+          className={[
+            'flex flex-col items-center gap-3 rounded-lg border-2 border-dashed px-6 py-12 text-center transition-colors',
+            dragging ? 'border-primary bg-accent' : 'border-input bg-card',
+          ].join(' ')}
+        >
+          {picker}
+          <span className="inline-flex size-10 items-center justify-center rounded-md bg-muted text-muted-foreground">
+            <FileJson aria-hidden="true" className="size-5" />
+          </span>
+          {state.status === 'reading' ? (
+            <p role="status" className="text-foreground">
+              Reading {state.fileName}...
+            </p>
+          ) : (
+            <>
+              <p className="text-small text-muted-foreground">Drag a file here, or</p>
+              <Button asChild size="lg" className="has-[:focus-visible]:outline-2">
+                <label htmlFor={inputId} className="cursor-pointer">
+                  <Upload aria-hidden="true" />
+                  Choose a file
+                </label>
+              </Button>
+            </>
+          )}
+        </section>
+
+        {state.status === 'error' ? (
+          <ErrorState title={`Could not open ${state.fileName}`} className="items-start text-left">
+            <ul className="list-disc space-y-1 pl-5 text-small">
+              {state.errors.map((message, i) => (
+                <li key={i}>{message}</li>
+              ))}
+            </ul>
+          </ErrorState>
+        ) : null}
+      </main>
+    </div>
   );
 }

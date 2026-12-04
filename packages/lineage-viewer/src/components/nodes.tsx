@@ -1,8 +1,18 @@
-import { createContext, memo, useContext } from 'react';
+import { createContext, memo, useContext, type CSSProperties } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import type { LineageNodeType, ParseStatus } from '@noesis/shared';
 import { clusterLabel } from '../model';
 import type { ClusterFlowNode, GroupFlowNode, ObjectFlowNode } from '../flow';
+import {
+  MIN_TARGET_PX,
+  SUBTEXT_BASE_PX,
+  counterScale,
+  isCompact,
+  nameFontPx,
+  showSubtext,
+  useZoomStep,
+} from '../lod';
+import { CircleAlertIcon, OctagonXIcon } from './icons';
 
 export interface NodeActions {
   toggleCluster(key: string): void;
@@ -10,12 +20,13 @@ export interface NodeActions {
 
 export const NodeActionsContext = createContext<NodeActions>({ toggleCluster: () => undefined });
 
-export const TYPE_ACCENT: Record<LineageNodeType, string> = {
-  table: 'border-l-chart-1',
-  view: 'border-l-chart-3',
-  procedure: 'border-l-chart-2',
-  function: 'border-l-chart-5',
-  external: 'border-l-input border-dashed',
+/** Type dot colour (a text label always accompanies it when text is shown). */
+export const TYPE_DOT: Record<LineageNodeType, string> = {
+  table: 'bg-chart-1',
+  view: 'bg-chart-3',
+  procedure: 'bg-chart-2',
+  function: 'bg-chart-5',
+  external: 'bg-muted-foreground',
 };
 
 export const STATUS_BADGE: Record<ParseStatus, string> = {
@@ -24,30 +35,61 @@ export const STATUS_BADGE: Record<ParseStatus, string> = {
   failed: 'bg-danger/10 text-danger',
 };
 
+const STATUS_STRIPE: Record<ParseStatus, string> = {
+  ok: '',
+  partial: 'bg-warning',
+  failed: 'bg-danger',
+};
+
 const handleStyle = { opacity: 0, pointerEvents: 'none' as const };
 
+/** Selected: 2 px primary stroke and a 14% primary halo. */
+const SELECTED_FRAME = 'border-2 border-primary shadow-[0_0_0_4px_color-mix(in_oklab,var(--primary)_14%,transparent)]';
+
+function StatusIcon({ status }: { status: ParseStatus | null }) {
+  if (status === 'partial') return <CircleAlertIcon className="size-4 shrink-0 text-warning" />;
+  if (status === 'failed') return <OctagonXIcon className="size-4 shrink-0 text-danger" />;
+  return null;
+}
+
 function ObjectNodeView({ data, selected }: NodeProps<ObjectFlowNode>) {
+  const zoom = useZoomStep();
+  const stripe = data.status !== null ? STATUS_STRIPE[data.status] : '';
+  const frame = [
+    'relative h-14 w-52 overflow-hidden rounded-sm border bg-card text-left shadow-sm',
+    selected ? SELECTED_FRAME : 'border-input',
+  ].join(' ');
+
+  if (isCompact(zoom)) {
+    // Overview: a type-coloured block, no text. The wrapper's aria-label carries the name.
+    return (
+      <div title={`${data.schema}.${data.label}`} className={`${frame} ${TYPE_DOT[data.objectType]}`}>
+        <Handle type="target" position={Position.Left} isConnectable={false} style={handleStyle} />
+        {stripe !== '' ? <span className={`absolute inset-x-0 bottom-0 h-3 ${stripe}`} /> : null}
+        <Handle type="source" position={Position.Right} isConnectable={false} style={handleStyle} />
+      </div>
+    );
+  }
+
+  const nameStyle: CSSProperties = { fontSize: nameFontPx(zoom) };
+  const subStyle: CSSProperties = { fontSize: SUBTEXT_BASE_PX };
   return (
-    <div
-      title={`${data.schema}.${data.label}`}
-      className={[
-        'h-14 w-52 overflow-hidden rounded-md border border-l-4 bg-card px-2 py-1 text-left shadow-sm',
-        TYPE_ACCENT[data.objectType],
-        selected
-          ? 'border-primary ring-2 ring-ring'
-          : 'border-border',
-      ].join(' ')}
-    >
+    <div title={`${data.schema}.${data.label}`} className={frame}>
       <Handle type="target" position={Position.Left} isConnectable={false} style={handleStyle} />
-      <div className="truncate text-sm font-medium text-foreground">{data.label}</div>
-      <div className="flex items-center gap-1 truncate text-xs text-muted-foreground">
-        <span className="truncate">
-          {data.schema} · {data.objectType}
-        </span>
-        {data.status !== null && data.status !== 'ok' ? (
-          <span className={`rounded px-1 text-[10px] font-semibold ${STATUS_BADGE[data.status]}`}>
-            {data.status}
+      {stripe !== '' ? <span className={`absolute inset-x-0 top-0 h-1 ${stripe}`} /> : null}
+      <div className="flex h-full flex-col justify-center px-2.5 pt-1">
+        <div className="flex items-center gap-1.5">
+          <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${TYPE_DOT[data.objectType]}`} />
+          <span style={nameStyle} className="truncate font-medium leading-tight text-foreground">
+            {data.label}
           </span>
+          <StatusIcon status={data.status} />
+        </div>
+        {showSubtext(zoom) ? (
+          <div style={subStyle} className="mt-0.5 truncate pl-4 leading-tight text-muted-foreground">
+            {data.schema} · {data.objectType}
+            {data.status !== null && data.status !== 'ok' ? ` · ${data.status}` : ''}
+          </div>
         ) : null}
       </div>
       <Handle type="source" position={Position.Right} isConnectable={false} style={handleStyle} />
@@ -55,31 +97,78 @@ function ObjectNodeView({ data, selected }: NodeProps<ObjectFlowNode>) {
   );
 }
 
+/** Label that keeps a constant on-screen size (12 px) while the viewport is zoomed out. */
+function ConstantSizeLabel({ zoom, children, title }: { zoom: number; children: string; title: string }) {
+  const style: CSSProperties = {
+    transform: `scale(${counterScale(zoom)})`,
+    transformOrigin: 'bottom left',
+    fontSize: 12,
+  };
+  return (
+    <span
+      title={title}
+      style={style}
+      className="pointer-events-none absolute bottom-full left-0 mb-1 whitespace-nowrap rounded-sm bg-card/90 px-1.5 py-0.5 font-semibold leading-tight text-foreground"
+    >
+      {children}
+    </span>
+  );
+}
+
+/** Collapse/expand control: a >= 24 px on-screen target, rendered only above the LOD threshold. */
+function ToggleButton({ zoom, label, text, onClick }: { zoom: number; label: string; text: string; onClick(): void }) {
+  const style: CSSProperties = {
+    height: MIN_TARGET_PX,
+    minWidth: MIN_TARGET_PX,
+    transform: `scale(${counterScale(zoom)})`,
+    transformOrigin: 'top right',
+  };
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      style={style}
+      className="nodrag nopan inline-flex shrink-0 items-center justify-center rounded-sm border border-input bg-card px-2 text-xs font-medium text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      {text}
+    </button>
+  );
+}
+
 function ClusterNodeView({ data }: NodeProps<ClusterFlowNode>) {
   const { toggleCluster } = useContext(NodeActionsContext);
+  const zoom = useZoomStep();
   const { statusCounts } = data;
+  const label = clusterLabel(data.clusterKey);
   return (
-    <div className="h-full w-full rounded-lg border-2 border-input bg-muted p-2 shadow-sm">
+    <div className="relative h-full w-full rounded-sm border-2 border-input bg-muted p-2 shadow-sm">
       <Handle type="target" position={Position.Left} isConnectable={false} style={handleStyle} />
-      <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-sm font-semibold text-foreground" title={clusterLabel(data.clusterKey)}>
-          {clusterLabel(data.clusterKey)}
-        </span>
-        <button
-          type="button"
-          onClick={() => toggleCluster(data.clusterKey)}
-          aria-label={`Expand schema ${clusterLabel(data.clusterKey)} (${data.total} objects)`}
-          className="nodrag nopan rounded border border-input px-2 py-0.5 text-xs text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-        >
-          Expand
-        </button>
-      </div>
-      <div className="mt-1 text-xs text-muted-foreground">
-        {data.total.toLocaleString('en-US')} {data.total === 1 ? 'object' : 'objects'}
-        {statusCounts.partial + statusCounts.failed > 0
-          ? ` · ${statusCounts.partial} partial, ${statusCounts.failed} failed`
-          : ''}
-      </div>
+      {isCompact(zoom) ? (
+        <ConstantSizeLabel zoom={zoom} title={label}>
+          {`${label} (${data.total.toLocaleString('en-US')})`}
+        </ConstantSizeLabel>
+      ) : (
+        <>
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate text-sm font-semibold text-foreground" title={label}>
+              {label}
+            </span>
+            <ToggleButton
+              zoom={zoom}
+              text="Expand"
+              label={`Expand schema ${label} (${data.total} objects)`}
+              onClick={() => toggleCluster(data.clusterKey)}
+            />
+          </div>
+          <div className="mt-1 text-xs text-muted-foreground">
+            {data.total.toLocaleString('en-US')} {data.total === 1 ? 'object' : 'objects'}
+            {statusCounts.partial + statusCounts.failed > 0
+              ? ` · ${statusCounts.partial} partial, ${statusCounts.failed} failed`
+              : ''}
+          </div>
+        </>
+      )}
       <Handle type="source" position={Position.Right} isConnectable={false} style={handleStyle} />
     </div>
   );
@@ -87,26 +176,31 @@ function ClusterNodeView({ data }: NodeProps<ClusterFlowNode>) {
 
 function GroupNodeView({ data }: NodeProps<GroupFlowNode>) {
   const { toggleCluster } = useContext(NodeActionsContext);
+  const zoom = useZoomStep();
+  const label = clusterLabel(data.clusterKey);
+  const count = data.shown === data.total ? `${data.total}` : `${data.shown} of ${data.total}`;
   return (
-    <div className="h-full w-full rounded-lg border border-dashed border-input bg-muted/60">
+    <div className="relative h-full w-full rounded-sm border border-dashed border-input bg-muted/50">
       <Handle type="target" position={Position.Left} isConnectable={false} style={handleStyle} />
       <Handle type="source" position={Position.Right} isConnectable={false} style={handleStyle} />
-      <div className="flex items-center justify-between gap-2 px-3 py-2">
-        <span className="truncate text-sm font-semibold text-foreground" title={clusterLabel(data.clusterKey)}>
-          {clusterLabel(data.clusterKey)}
-          <span className="ml-2 font-normal text-muted-foreground">
-            {data.shown === data.total ? data.total : `${data.shown} of ${data.total}`}
+      {isCompact(zoom) ? (
+        <ConstantSizeLabel zoom={zoom} title={label}>
+          {`${label} (${count})`}
+        </ConstantSizeLabel>
+      ) : (
+        <div className="flex items-center justify-between gap-2 px-3 py-2">
+          <span className="truncate text-sm font-semibold text-foreground" title={label}>
+            {label}
+            <span className="ml-2 font-normal text-muted-foreground">{count}</span>
           </span>
-        </span>
-        <button
-          type="button"
-          onClick={() => toggleCluster(data.clusterKey)}
-          aria-label={`Collapse schema ${clusterLabel(data.clusterKey)}`}
-          className="nodrag nopan rounded border border-input px-2 py-0.5 text-xs text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-        >
-          Collapse
-        </button>
-      </div>
+          <ToggleButton
+            zoom={zoom}
+            text="Collapse"
+            label={`Collapse schema ${label}`}
+            onClick={() => toggleCluster(data.clusterKey)}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -24,19 +24,26 @@ export type ClusterFlowNode = Node<ClusterNodeData, 'cluster'>;
 export type GroupFlowNode = Node<ClusterNodeData, 'group'>;
 export type LineageFlowNode = ObjectFlowNode | ClusterFlowNode | GroupFlowNode;
 
+/** Edge strokes are CSS variables so they follow light/dark and survive html-to-image export. */
 export const EDGE_STYLES: Record<LineageEdgeKind, { stroke: string; dash?: string }> = {
-  reads: { stroke: '#64748b' },
-  writes: { stroke: '#d97706' },
-  calls: { stroke: '#4f46e5', dash: '6 3' },
-  fk: { stroke: '#059669', dash: '2 3' },
-  references: { stroke: '#94a3b8', dash: '4 4' },
+  reads: { stroke: 'var(--input)' },
+  writes: { stroke: 'var(--chart-2)' },
+  calls: { stroke: 'var(--chart-5)', dash: '6 3' },
+  fk: { stroke: 'var(--chart-3)', dash: '2 3' },
+  references: { stroke: 'var(--muted-foreground)', dash: '4 4' },
 };
 
-const AGGREGATED_STROKE = '#94a3b8';
+const AGGREGATED_STROKE = 'var(--muted-foreground)';
+/** Edge kinds whose selected edges get the flow animation. */
+const FLOWING_KINDS: ReadonlySet<LineageEdgeKind> = new Set(['reads', 'writes']);
 const DIMMED_OPACITY = 0.12;
 
 function edgeLabel(kinds: readonly LineageEdgeKind[], count: number): string {
   return `${count} ${count === 1 ? 'edge' : 'edges'} (${kinds.join(', ')})`;
+}
+
+function statusSuffix(status: ParseStatus | undefined): string {
+  return status === 'partial' || status === 'failed' ? `, parse ${status}` : '';
 }
 
 export function isBundleEdgeId(id: string): boolean {
@@ -82,7 +89,7 @@ export function toFlowNodes(view: ViewModel, layout: ViewLayout): LineageFlowNod
       height: OBJECT_SIZE.height,
       draggable: false,
       zIndex: 2,
-      ariaLabel: `${obj.node.type} ${obj.node.schema}.${obj.node.name}`,
+      ariaLabel: `${obj.node.type} ${obj.node.schema}.${obj.node.name}${statusSuffix(obj.node.parseStatus)}`,
       data: {
         label: obj.node.name,
         schema: obj.node.schema,
@@ -138,7 +145,7 @@ export function toFlowEdges(view: ViewModel, options: EdgeOptions = {}): Edge[] 
       source: e.from,
       target: e.to,
       type: 'default',
-      animated: false,
+      animated: touches && !e.aggregated && FLOWING_KINDS.has(primary),
       focusable: false,
       zIndex: touches ? 5 : 1,
       ariaLabel: e.aggregated ? edgeLabel(e.kinds, e.count) : `${primary} edge`,
@@ -147,8 +154,8 @@ export function toFlowEdges(view: ViewModel, options: EdgeOptions = {}): Edge[] 
     };
     if (isBundleEdgeId(e.id)) {
       edge.label = `${e.count}`;
-      edge.labelStyle = { fontSize: 11, fontWeight: 600, fill: '#334155' };
-      edge.labelBgStyle = { fill: '#ffffff', fillOpacity: dimmed ? 0.3 : 0.9 };
+      edge.labelStyle = { fontSize: 11, fontWeight: 600, fill: 'var(--foreground)' };
+      edge.labelBgStyle = { fill: 'var(--card)', fillOpacity: dimmed ? 0.3 : 0.9 };
       edge.labelBgPadding = [4, 2];
       edge.labelBgBorderRadius = 4;
     }

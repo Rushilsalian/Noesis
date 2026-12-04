@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { LineageGraph } from '@noesis/shared';
+import { ErrorState, LoadingState } from '@noesis/ui/layout/states';
+import { LineageHeader } from '../../lineage-header';
 import { SharedLineageView } from './shared-lineage-view';
 
 type State =
@@ -45,17 +47,15 @@ export function SharedLineageLoader({ title, downloadUrl }: { title: string; dow
 
   if (state.status === 'ready') return <SharedLineageView graph={state.graph} title={title} />;
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-2 px-6">
-      <h1 className="text-xl font-semibold">{title}</h1>
-      {state.status === 'loading' ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Loading report...
-        </p>
-      ) : (
-        <p role="alert" className="text-sm text-danger">
-          {state.message}
-        </p>
-      )}
-    </main>
+    <div className="flex min-h-screen flex-col bg-background">
+      <LineageHeader name={title} />
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-3 px-6 py-10">
+        {state.status === 'loading' ? (
+          <LoadingState label="Loading report" rows={3} rowHeight={20} />
+        ) : (
+          <ErrorState title="This report cannot be shown">{state.message}</ErrorState>
+        )}
+      </main>
+    </div>
   );
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { goldenGraph } from '../../shared/src/__fixtures__/lineage-golden';
 import { computeView, type ViewOptions } from './clustering';
 import { applyFilters, createDefaultFilters } from './filters';
-import { connectedNodeIds, toFlow, toFlowEdges } from './flow';
+import { EDGE_STYLES, connectedNodeIds, toFlow, toFlowEdges } from './flow';
 import { createInProcessEngine } from './layout/engines';
 import { ViewLayouter, layoutBounds } from './layout/view-layout';
 import { EXTERNAL_CLUSTER, buildIndex } from './model';
@@ -107,5 +107,40 @@ describe('edge bundling and highlighting', () => {
     expect(touching.every((e) => e.style?.opacity === 1 && e.style.strokeWidth === 2.5)).toBe(true);
     expect(others.every((e) => (e.style?.opacity as number) < 0.5)).toBe(true);
     expect(connectedNodeIds(view.edges, selected).has(selected)).toBe(true);
+  });
+});
+
+describe('edge styling from tokens', () => {
+  it('uses CSS variables only, so colours follow the theme and the export', () => {
+    for (const style of Object.values(EDGE_STYLES)) expect(style.stroke).toMatch(/^var\(--[a-z0-9-]+\)$/);
+    const graph = makeGraph({ tables: 6, procs: 3, schemas: 2 });
+    const index = buildIndex(graph);
+    const filtered = applyFilters(index, createDefaultFilters(index));
+    const view = computeView(index, filtered, {
+      ...opts,
+      toggles: new Map(index.schemas.map((s) => [s, true] as const)),
+    });
+    const selected = view.edges[0]?.from ?? null;
+    for (const edge of toFlowEdges(view, { selectedId: selected })) {
+      expect(String(edge.style?.stroke)).toMatch(/^var\(--/);
+      expect(edge.markerEnd && typeof edge.markerEnd === 'object' ? edge.markerEnd.color : '').toMatch(/^var\(--/);
+      if (edge.labelBgStyle) expect(edge.labelBgStyle.fill).toBe('var(--card)');
+    }
+  });
+
+  it('animates only selected read/write edges', () => {
+    const graph = makeGraph({ tables: 6, procs: 3, schemas: 1 });
+    const index = buildIndex(graph);
+    const filtered = applyFilters(index, createDefaultFilters(index));
+    const view = computeView(index, filtered, {
+      ...opts,
+      toggles: new Map(index.schemas.map((s) => [s, true] as const)),
+    });
+    expect(toFlowEdges(view).some((e) => e.animated)).toBe(false);
+    const target = view.edges.find((e) => e.kinds[0] === 'reads' || e.kinds[0] === 'writes');
+    if (target) {
+      const animated = toFlowEdges(view, { selectedId: target.from }).filter((e) => e.animated);
+      expect(animated.length).toBeGreaterThan(0);
+    }
   });
 });

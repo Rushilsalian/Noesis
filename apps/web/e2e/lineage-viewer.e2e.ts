@@ -155,7 +155,7 @@ test.describe('standalone lineage.html', () => {
 
       await page.goto(pathToFileURL(file).href);
       await expect(page.getByLabel('Lineage graph')).toBeVisible({ timeout: 30_000 });
-      await expect(page.getByText('Noesis Lineage')).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: /^Lineage/ })).toBeVisible();
       await expect(page.getByText(/objects shown/)).toBeVisible();
       // the hostile name is rendered as text, not parsed as markup
       await expect(page.locator('img[src*="evil.test"]')).toHaveCount(0);
