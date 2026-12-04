@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { dangerButton, secondaryButton } from '../console-ui';
+import { Alert, AlertDescription } from '@noesis/ui/components/alert';
+import { Button } from '@noesis/ui/components/button';
 
 /**
  * Native modal dialog: focus is trapped, Escape closes it and focus returns to the opener.
@@ -36,9 +37,9 @@ export function Modal({
         e.preventDefault();
         onClose();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-md border border-border bg-background p-5 text-foreground backdrop:bg-overlay/50"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border bg-popover p-5 text-popover-foreground shadow-lg backdrop:bg-overlay/50"
     >
-      <h2 id={titleId} className="mb-3 text-lg font-semibold">
+      <h2 id={titleId} className="mb-3 text-h3 text-foreground">
         {title}
       </h2>
       {children}
@@ -67,19 +68,19 @@ export function ConfirmDialog({
 }): ReactNode {
   return (
     <Modal title={title} onClose={busy ? () => undefined : onCancel} {...(testId ? { testId } : {})}>
-      <div className="mb-4 text-sm text-muted-foreground">{children}</div>
+      <div className="mb-4 text-muted-foreground">{children}</div>
       {error ? (
-        <p role="alert" className="mb-3 text-sm text-danger">
-          {error}
-        </p>
+        <Alert variant="destructive" className="mb-3">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : null}
       <div className="flex flex-wrap justify-end gap-2">
-        <button type="button" onClick={onCancel} disabled={busy} className={secondaryButton} autoFocus>
+        <Button type="button" variant="outline" onClick={onCancel} disabled={busy} autoFocus>
           Cancel
-        </button>
-        <button type="button" onClick={onConfirm} disabled={busy} data-testid="confirm-action" className={dangerButton}>
+        </Button>
+        <Button type="button" variant="destructive" onClick={onConfirm} disabled={busy} data-testid="confirm-action">
           {busy ? 'Working…' : confirmLabel}
-        </button>
+        </Button>
       </div>
     </Modal>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getSessionUserId } from '../../../lib/server/lineage/auth';
+import { CenteredCard } from '../../../components/console/centered-card';
 import { DeviceApproveForm } from './device-approve-form';
 
 export const metadata: Metadata = {
@@ -18,12 +19,8 @@ export default async function CliDevicePage() {
   if (!userId) redirect(`/sign-in?next=${encodeURIComponent('/cli/device')}`);
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Authorise Noesis CLI</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Type the code shown in your terminal.</p>
-      </div>
+    <CenteredCard title="Authorise Noesis CLI" description="Type the code shown in your terminal.">
       <DeviceApproveForm />
-    </main>
+    </CenteredCard>
   );
 }

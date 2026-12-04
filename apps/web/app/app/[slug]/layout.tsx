@@ -1,5 +1,10 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { LogOut } from 'lucide-react';
+import { Button } from '@noesis/ui/components/button';
+import { AppShell } from '@noesis/ui/layout/app-shell';
+import { ThemeToggle } from '@noesis/ui/layout/theme-toggle';
 import { canEdit } from '../../../components/console/roles';
 import { WorkspaceNav } from '../../../components/console/workspace-nav';
 import { WorkspaceSwitcher } from '../../../components/workspace-switcher';
@@ -19,18 +24,31 @@ export default async function WorkspaceLayout({
   if (!current) notFound();
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="flex flex-wrap items-center gap-4 border-b border-border px-4 py-3">
-        <span className="font-semibold">Noesis</span>
-        <WorkspaceSwitcher workspaces={workspaces} currentSlug={slug} />
-        <WorkspaceNav slug={slug} editable={canEdit(current.role)} />
-        <form action="/auth/sign-out" method="post" className="ml-auto">
-          <button type="submit" className="rounded-md border border-border px-3 py-1.5 text-sm">
-            Sign out
-          </button>
-        </form>
-      </header>
-      <main className="flex flex-1 flex-col px-4 py-8">{children}</main>
-    </div>
+    <AppShell
+      navLabel="Workspace"
+      sidebar={<WorkspaceNav slug={slug} editable={canEdit(current.role)} workspaceName={current.name} />}
+      header={
+        <>
+          <Link
+            href={`/app/${slug}`}
+            className="mr-1 inline-flex min-h-8 max-sm:hidden items-center rounded-md px-1 text-sm font-semibold tracking-tight text-foreground"
+          >
+            Noesis
+          </Link>
+          <WorkspaceSwitcher workspaces={workspaces} currentSlug={slug} />
+          <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
+            <form action="/auth/sign-out" method="post">
+              <Button type="submit" variant="outline" size="default">
+                <LogOut aria-hidden="true" />
+                <span className="max-sm:sr-only">Sign out</span>
+              </Button>
+            </form>
+          </div>
+        </>
+      }
+    >
+      {children}
+    </AppShell>
   );
 }

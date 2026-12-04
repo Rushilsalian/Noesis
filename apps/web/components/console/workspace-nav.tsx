@@ -3,31 +3,78 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { BookOpen, Database, KeyRound, LayoutDashboard, LayoutGrid, Table2, type LucideIcon } from 'lucide-react';
+import { Sidebar, type SidebarLinkProps, type SidebarSection } from '@noesis/ui/layout/sidebar';
 
-import { navItems } from './nav-items';
+import { navItems, type NavItem } from './nav-items';
 
-export function WorkspaceNav({ slug, editable }: { slug: string; editable: boolean }): ReactNode {
-  const pathname = usePathname();
+const ICONS: Record<NavItem['href'], LucideIcon> = {
+  datasources: Database,
+  datasets: Table2,
+  dashboards: LayoutDashboard,
+  'settings/embed': KeyRound,
+};
+
+/** Keeps the stable `nav-*` test ids on the sidebar links. */
+function NavLink({ href, className, children, ...rest }: SidebarLinkProps): ReactNode {
+  const tail = href.split('/').slice(3).join('-');
   return (
-    <nav
-      aria-label="Workspace"
-      className="order-last flex w-full gap-4 overflow-x-auto sm:order-none sm:w-auto"
-    >
-      {navItems(editable).map((item) => {
-        const href = `/app/${slug}/${item.href}`;
-        const active = pathname === href || pathname.startsWith(`${href}/`);
-        return (
-          <Link
-            key={item.href}
-            href={href}
-            data-testid={`nav-${item.href.replace('/', '-')}`}
-            aria-current={active ? 'page' : undefined}
-            className="whitespace-nowrap rounded px-1 py-0.5 text-sm text-muted-foreground hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
-          >
-            {item.label}
-          </Link>
-        );
-      })}
-    </nav>
+    <Link href={href} className={className} data-testid={`nav-${tail || 'overview'}`} {...rest}>
+      {children}
+    </Link>
+  );
+}
+
+export function WorkspaceNav({
+  slug,
+  editable,
+  workspaceName,
+}: {
+  slug: string;
+  editable: boolean;
+  workspaceName: string;
+}): ReactNode {
+  const pathname = usePathname();
+  const base = `/app/${slug}`;
+  const isCurrent = (href: string): boolean => pathname === href || pathname.startsWith(`${href}/`);
+  const items = navItems(editable);
+  const toItem = (item: NavItem) => ({
+    href: `${base}/${item.href}`,
+    label: item.label,
+    icon: ICONS[item.href],
+    current: isCurrent(`${base}/${item.href}`),
+  });
+  const sections: SidebarSection[] = [
+    {
+      id: 'home',
+      items: [{ href: base, label: 'Overview', icon: LayoutGrid, current: pathname === base }],
+    },
+    {
+      id: 'build',
+      label: 'Build',
+      items: items.filter((i) => i.href !== 'settings/embed').map(toItem),
+    },
+    ...(items.some((i) => i.href === 'settings/embed')
+      ? [{ id: 'embed', label: 'Embed', items: items.filter((i) => i.href === 'settings/embed').map(toItem) }]
+      : []),
+    {
+      id: 'help',
+      label: 'Help',
+      items: [{ href: '/docs/embed', label: 'Embed docs', icon: BookOpen }],
+    },
+  ];
+  return (
+    <Sidebar
+      sections={sections}
+      linkComponent={NavLink}
+      header={
+        <div className="px-2 pt-1">
+          <p className="font-mono text-caption tracking-wide text-muted-foreground uppercase">Workspace</p>
+          <p className="truncate text-sm font-medium text-foreground" title={workspaceName}>
+            {workspaceName}
+          </p>
+        </div>
+      }
+    />
   );
 }

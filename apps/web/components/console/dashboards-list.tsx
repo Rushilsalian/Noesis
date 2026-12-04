@@ -5,10 +5,14 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { CreateDashboardRequest } from '@noesis/shared';
 import { describeError } from './api';
-import { Badge, PageHeader, dangerButton } from './console-ui';
+import { LayoutDashboard, Plus } from 'lucide-react';
+import { Alert, AlertDescription } from '@noesis/ui/components/alert';
+import { Button, buttonVariants } from '@noesis/ui/components/button';
+import { TableCell, TableRow } from '@noesis/ui/components/table';
+import { Badge, ListTable, PageHeader, dangerButton } from './console-ui';
 import { dashboardsApi } from './resources';
 import { EmptyState, ResourceView, useResource } from './use-resource';
-import { buttonClass, inputClass } from '../ui';
+import { inputClass } from '../ui';
 
 export function DashboardsList({
   slug,
@@ -56,8 +60,8 @@ export function DashboardsList({
       <PageHeader title="Dashboards" description="Build charts from your datasets and publish them for embedding." />
       {editable ? (
         <form onSubmit={(e) => void create(e)} className="mb-6 flex flex-wrap items-end gap-3" noValidate>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="new-dashboard-name" className="text-sm font-medium">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="new-dashboard-name" className="text-sm font-medium text-foreground">
               New dashboard
             </label>
             <input
@@ -66,55 +70,67 @@ export function DashboardsList({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Sales overview"
-              className={`${inputClass} !w-72`}
+              className={`${inputClass} sm:!w-72`}
             />
           </div>
-          <button type="submit" disabled={busy} data-testid="create-dashboard" className={buttonClass}>
+          <Button type="submit" disabled={busy} data-testid="create-dashboard">
+            <Plus aria-hidden="true" />
             {busy ? 'Creating…' : 'Create dashboard'}
-          </button>
+          </Button>
         </form>
       ) : null}
       {error ? (
-        <p role="alert" data-testid="form-error" className="mb-4 text-sm text-danger">
-          {error}
-        </p>
+        <Alert variant="destructive" data-testid="form-error" className="mb-4">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : null}
       <ResourceView state={state} reload={reload} loadingLabel="Loading dashboards">
         {(items) =>
           items.length === 0 ? (
-            <EmptyState title="No dashboards yet">
+            <EmptyState icon={LayoutDashboard} title="No dashboards yet">
               {editable ? 'Name your first dashboard above to get started.' : 'An editor has not created any dashboards.'}
             </EmptyState>
           ) : (
-            <ul className="flex flex-col gap-3" data-testid="dashboard-list">
+            <ListTable
+              caption="Dashboards"
+              testId="dashboard-list"
+              columns={[
+                { label: 'Name' },
+                { label: 'Status' },
+                { label: 'Actions', srOnly: true, className: 'w-40' },
+              ]}
+            >
               {items.map((d) => (
-                <li
-                  key={d.id}
-                  data-testid="dashboard-row"
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border p-4"
-                >
-                  <div className="min-w-0">
+                <TableRow key={d.id} data-testid="dashboard-row">
+                  <TableCell className="px-4 py-3">
                     <Link
                       href={editable ? `/app/${slug}/dashboards/${d.id}` : `/app/${slug}/dashboards/${d.id}/view`}
-                      className="font-medium underline-offset-2 hover:underline"
+                      className="inline-flex min-h-6 items-center rounded-sm font-medium text-foreground underline-offset-2 hover:underline"
                     >
                       {d.name}
                     </Link>
-                  </div>
-                  <div className="flex items-center gap-2">
+                  </TableCell>
+                  <TableCell className="px-4 py-3">
                     <Badge tone={d.status === 'published' ? 'ok' : 'neutral'}>{d.status}</Badge>
-                    <Link href={`/app/${slug}/dashboards/${d.id}/view`} className="text-sm underline">
-                      View
-                    </Link>
-                    {editable ? (
-                      <button type="button" onClick={() => void remove(d.id, d.name)} className={dangerButton}>
-                        Delete
-                      </button>
-                    ) : null}
-                  </div>
-                </li>
+                  </TableCell>
+                  <TableCell className="px-4 py-3">
+                    <div className="flex items-center justify-end gap-2">
+                      <Link
+                        href={`/app/${slug}/dashboards/${d.id}/view`}
+                        className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                      >
+                        View
+                      </Link>
+                      {editable ? (
+                        <button type="button" onClick={() => void remove(d.id, d.name)} className={dangerButton}>
+                          Delete
+                        </button>
+                      ) : null}
+                    </div>
+                  </TableCell>
+                </TableRow>
               ))}
-            </ul>
+            </ListTable>
           )
         }
       </ResourceView>

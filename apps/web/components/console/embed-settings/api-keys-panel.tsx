@@ -2,9 +2,13 @@
 
 import { useReducer, useState, type FormEvent, type ReactNode } from 'react';
 import type { ApiKeySummary } from '@noesis/shared';
-import { Badge, Field, secondaryButton } from '../console-ui';
+import { KeyRound } from 'lucide-react';
+import { Alert, AlertDescription } from '@noesis/ui/components/alert';
+import { Button } from '@noesis/ui/components/button';
+import { TableCell, TableRow } from '@noesis/ui/components/table';
+import { Badge, Field, ListTable, dangerButton } from '../console-ui';
 import { EmptyState, ResourceView, useResource } from '../use-resource';
-import { buttonClass, inputClass } from '../../ui';
+import { inputClass } from '../../ui';
 import { apiKeysApi } from './api';
 import {
   describeKeyError,
@@ -39,36 +43,38 @@ function RevealDialog({
   }
   return (
     <Modal title="Copy your new API key" onClose={onClose} testId="reveal-dialog">
-      <p role="alert" className="mb-3 rounded-md border border-danger p-3 text-sm text-danger">
-        You will not see this key again. Copy it now and store it in your server secret manager. If you lose it, revoke
-        it and create a new one.
-      </p>
-      <p className="mb-1 text-sm text-muted-foreground">
+      <Alert variant="destructive" className="mb-3">
+        <AlertDescription>
+          You will not see this key again. Copy it now and store it in your server secret manager. If you lose it,
+          revoke it and create a new one.
+        </AlertDescription>
+      </Alert>
+      <p className="mb-1 text-muted-foreground">
         {name} <span className="font-mono">({prefix}…)</span>
       </p>
       <code
         data-testid="plaintext-key"
-        className="mb-3 block select-all break-all rounded-md border border-border bg-card p-3 font-mono text-sm"
+        className="mb-3 block select-all break-all rounded-md border bg-muted p-3 font-mono text-sm"
       >
         {plaintext}
       </code>
-      <p className="mb-4 text-sm text-muted-foreground">
+      <p className="mb-4 text-muted-foreground">
         Use it only on your server to mint embed tokens. Never put it in browser code.
       </p>
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <span role="status" aria-live="polite" className="mr-auto text-sm text-muted-foreground">
+        <span role="status" aria-live="polite" className="mr-auto text-small text-muted-foreground">
           {copied === 'copied'
             ? 'Copied to clipboard.'
             : copied === 'failed'
               ? 'Copy failed. Select the key and copy it manually.'
               : ''}
         </span>
-        <button type="button" onClick={() => void copy()} data-testid="copy-key" className={secondaryButton}>
+        <Button type="button" variant="outline" onClick={() => void copy()} data-testid="copy-key">
           Copy key
-        </button>
-        <button type="button" onClick={onClose} data-testid="close-reveal" className={buttonClass}>
+        </Button>
+        <Button type="button" onClick={onClose} data-testid="close-reveal">
           I have saved it
-        </button>
+        </Button>
       </div>
     </Modal>
   );
@@ -123,10 +129,10 @@ export function ApiKeysPanel({ workspaceId }: { workspaceId: string }): ReactNod
 
   return (
     <section aria-labelledby="api-keys-h" data-testid="api-keys-panel" className="mb-10">
-      <h2 id="api-keys-h" className="text-lg font-semibold">
+      <h2 id="api-keys-h" className="text-h3 text-foreground">
         API keys
       </h2>
-      <p className="mb-4 mt-1 text-sm text-muted-foreground">
+      <p className="mb-4 mt-1 max-w-prose text-muted-foreground">
         Your backend uses an API key to mint short-lived embed tokens. A key is shown once, when it is created.
       </p>
 
@@ -152,45 +158,53 @@ export function ApiKeysPanel({ workspaceId }: { workspaceId: string }): ReactNod
             )}
           </Field>
         </div>
-        <button type="submit" disabled={creating} data-testid="create-key" className={`${buttonClass} mt-[1.625rem]`}>
+        <Button type="submit" disabled={creating} data-testid="create-key" className="mt-[1.625rem]">
           {creating ? 'Creating…' : 'Create key'}
-        </button>
+        </Button>
       </form>
       {formError ? (
-        <p role="alert" data-testid="create-key-error" className="mb-4 text-sm text-danger">
-          {formError}
-        </p>
+        <Alert variant="destructive" data-testid="create-key-error" className="mb-4">
+          <AlertDescription>{formError}</AlertDescription>
+        </Alert>
       ) : null}
 
-      <ResourceView state={state} reload={reload} loadingLabel="Loading API keys">
+      <ResourceView state={state} reload={reload} loadingLabel="Loading API keys" loadingRows={1} loadingRowHeight={216}>
         {(keys) =>
           keys.length === 0 ? (
-            <EmptyState title="No API keys yet">
+            <EmptyState icon={KeyRound} title="No API keys yet">
               Create a key to start minting embed tokens from your server.
             </EmptyState>
           ) : (
-            <ul className="flex flex-col gap-3" data-testid="key-list">
+            <ListTable
+              caption="API keys"
+              testId="key-list"
+              columns={[
+                { label: 'Key' },
+                { label: 'Created', hideOnMobile: true },
+                { label: 'Last used', hideOnMobile: true },
+                { label: 'Status' },
+                { label: 'Actions', srOnly: true, className: 'w-24' },
+              ]}
+            >
               {sortKeys(keys).map((k) => (
-                <li
-                  key={k.id}
-                  data-testid="key-row"
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border p-4"
-                >
-                  <div className="min-w-0">
-                    <p className="break-words font-medium">
-                      {k.name} <span className="font-mono text-sm text-muted-foreground">{k.prefix}…</span>
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      Created {formatWhen(k.createdAt, '')} by{' '}
-                      <span title={k.createdBy ?? undefined}>{shortId(k.createdBy)}</span>
-                      {' · '}Last used {formatWhen(k.lastUsedAt, 'never')}
-                      {k.revokedAt ? ` · Revoked ${formatWhen(k.revokedAt, '')}` : ''}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
+                <TableRow key={k.id} data-testid="key-row">
+                  <TableCell className="px-4 py-3">
+                    <p className="break-words font-medium text-foreground">{k.name}</p>
+                    <p className="font-mono text-small text-muted-foreground">{k.prefix}…</p>
+                  </TableCell>
+                  <TableCell className="hidden px-4 py-3 text-muted-foreground sm:table-cell">
+                    {formatWhen(k.createdAt, '')} by <span title={k.createdBy ?? undefined}>{shortId(k.createdBy)}</span>
+                  </TableCell>
+                  <TableCell className="hidden px-4 py-3 text-muted-foreground sm:table-cell">
+                    {formatWhen(k.lastUsedAt, 'never')}
+                    {k.revokedAt ? ` · Revoked ${formatWhen(k.revokedAt, '')}` : ''}
+                  </TableCell>
+                  <TableCell className="px-4 py-3">
                     <Badge tone={isKeyActive(k) ? 'ok' : 'bad'} testId="key-status">
                       {isKeyActive(k) ? 'Active' : 'Revoked'}
                     </Badge>
+                  </TableCell>
+                  <TableCell className="px-4 py-3 text-right">
                     {isKeyActive(k) ? (
                       <button
                         type="button"
@@ -200,15 +214,15 @@ export function ApiKeysPanel({ workspaceId }: { workspaceId: string }): ReactNod
                           setRevokeError(null);
                           setRevoking(k);
                         }}
-                        className="rounded-md border border-danger px-3 py-1.5 text-sm text-danger hover:bg-card"
+                        className={dangerButton}
                       >
                         Revoke
                       </button>
                     ) : null}
-                  </div>
-                </li>
+                  </TableCell>
+                </TableRow>
               ))}
-            </ul>
+            </ListTable>
           )
         }
       </ResourceView>

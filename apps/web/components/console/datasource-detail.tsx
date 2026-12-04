@@ -4,12 +4,14 @@ import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import type { SchemaResponse, TestDatasourceResponse } from '@noesis/shared';
 import type { ClientError } from './api';
-import { Badge, PageHeader, secondaryButton } from './console-ui';
+import { Database, PlugZap } from 'lucide-react';
+import { Button, buttonVariants } from '@noesis/ui/components/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@noesis/ui/components/table';
+import { Badge, Crumbs, PageHeader } from './console-ui';
 import { TYPE_LABELS, readOnlyVerdict, selectableTables } from './datasource-logic';
 import { statusTone } from './datasources-list';
 import { datasourcesApi } from './resources';
 import { EmptyState, ErrorState, LoadingState, ResourceView, useResource } from './use-resource';
-import { buttonClass } from '../ui';
 
 export function DatasourceDetail({
   slug,
@@ -38,10 +40,17 @@ export function DatasourceDetail({
 
   return (
     <section data-testid="datasource-detail">
+      {ds.state.status !== 'ready' ? (
+        <PageHeader
+          breadcrumb={<Crumbs items={[{ label: 'Datasources', href: `/app/${slug}/datasources` }, { label: 'Datasource' }]} />}
+          title="Datasource"
+        />
+      ) : null}
       <ResourceView state={ds.state} reload={ds.reload} loadingLabel="Loading datasource">
         {(d) => (
           <>
             <PageHeader
+              breadcrumb={<Crumbs items={[{ label: 'Datasources', href: `/app/${slug}/datasources` }, { label: d.name }]} />}
               title={d.name}
               description={`${TYPE_LABELS[d.config.type]}${
                 d.config.type !== 'demo' ? ` · ${d.config.host}:${d.config.port} / ${d.config.database}` : ''
@@ -52,35 +61,30 @@ export function DatasourceDetail({
                     {d.status}
                   </Badge>
                   {editable ? (
-                    <button
-                      type="button"
-                      data-testid="test-connection"
-                      onClick={() => void runTest()}
-                      disabled={testing}
-                      className={buttonClass}
-                    >
+                    <Button type="button" data-testid="test-connection" onClick={() => void runTest()} disabled={testing}>
+                      <PlugZap aria-hidden="true" />
                       {testing ? 'Testing…' : 'Test connection'}
-                    </button>
+                    </Button>
                   ) : null}
                 </>
               }
             />
             {d.lastTestedAt ? (
-              <p className="mb-4 text-sm text-muted-foreground">
+              <p className="mb-4 text-muted-foreground">
                 Last tested {new Date(d.lastTestedAt).toLocaleString()}
                 {d.lastErrorCode ? ` · last error: ${d.lastErrorCode}` : ''}
               </p>
             ) : (
-              <p className="mb-4 text-sm text-muted-foreground">Not tested yet. Test the connection before using it.</p>
+              <p className="mb-4 text-muted-foreground">Not tested yet. Test the connection before using it.</p>
             )}
             {testing ? <LoadingState label="Testing connection" /> : null}
             {testError ? <ErrorState error={testError} onRetry={() => void runTest()} /> : null}
             {testResult ? <TestPanel result={testResult} /> : null}
-            <h2 className="mb-3 mt-8 text-lg font-semibold">Schema</h2>
+            <h2 className="mb-3 mt-8 text-h3 text-foreground">Schema</h2>
             {d.status === 'active' ? (
               <SchemaBrowser slug={slug} datasourceId={d.id} isDemo={d.config.type === 'demo'} editable={editable} />
             ) : (
-              <EmptyState title="Test the connection to browse tables">
+              <EmptyState icon={Database} title="Test the connection to browse tables">
                 The schema browser is available once the datasource is active.
               </EmptyState>
             )}
@@ -97,25 +101,25 @@ function TestPanel({ result }: { result: TestDatasourceResponse }): ReactNode {
     <div
       role="status"
       data-testid="test-result"
-      className="mb-4 flex flex-col gap-2 rounded-md border border-border p-4"
+      className="mb-4 flex flex-col gap-2 rounded-lg border bg-card p-4"
     >
-      <p className="text-sm">
+      <p>
         <Badge tone={result.ok ? 'ok' : 'bad'} testId="test-connection-verdict">
           {result.ok ? 'Connected' : 'Connection failed'}
         </Badge>{' '}
         {result.latencyMs} ms{result.serverVersion ? ` · ${result.serverVersion}` : ''}
       </p>
-      <p className="text-sm">
+      <p>
         <Badge tone={verdict.tone} testId="readonly-verdict">
           {result.readOnly.ok ? 'Read-only' : 'Not read-only'}
         </Badge>{' '}
         {verdict.title}
       </p>
       {result.readOnly.findings.length > 0 ? (
-        <ul className="list-disc pl-5 text-sm text-danger" data-testid="readonly-findings">
+        <ul className="list-disc pl-5 text-danger" data-testid="readonly-findings">
           {result.readOnly.findings.map((f) => (
             <li key={f.code}>
-              <code>{f.code}</code>: {f.message}
+              <code className="font-mono text-small">{f.code}</code>: {f.message}
             </li>
           ))}
         </ul>
@@ -147,44 +151,44 @@ function SchemaBrowser({
           return (
             <>
               {s.truncated ? (
-                <p role="status" className="mb-2 text-sm text-muted-foreground">
+                <p role="status" className="mb-2 text-muted-foreground">
                   The schema is large; only the first tables are shown.
                 </p>
               ) : null}
               <ul className="flex flex-col gap-2">
                 {tables.map((t) => (
-                  <li key={`${t.schema}.${t.name}`} data-testid="schema-table" className="rounded-md border border-border">
+                  <li key={`${t.schema}.${t.name}`} data-testid="schema-table" className="rounded-lg border bg-card">
                     <details>
-                      <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-3 py-2">
+                      <summary className="flex min-h-10 cursor-pointer flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring">
                         <span className="font-medium">
-                          {t.schema}.{t.name} <span className="text-xs text-muted-foreground">({t.kind}, {t.columns.length} columns)</span>
+                          <span className="font-mono text-small">{t.schema}.{t.name}</span>{' '}<span className="text-small font-normal text-muted-foreground">({t.kind}, {t.columns.length} columns)</span>
                         </span>
                       </summary>
-                      <div className="border-t border-border px-3 py-2">
-                        <table className="w-full text-left text-sm">
+                      <div className="border-t px-3 py-2">
+                        <Table>
                           <caption className="sr-only">Columns of {t.name}</caption>
-                          <thead>
-                            <tr className="text-muted-foreground">
-                              <th scope="col" className="py-1 pr-3 font-normal">Column</th>
-                              <th scope="col" className="py-1 pr-3 font-normal">Type</th>
-                              <th scope="col" className="py-1 font-normal">Nullable</th>
-                            </tr>
-                          </thead>
-                          <tbody>
+                          <TableHeader>
+                            <TableRow className="hover:bg-transparent">
+                              <TableHead scope="col">Column</TableHead>
+                              <TableHead scope="col">Type</TableHead>
+                              <TableHead scope="col">Nullable</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
                             {t.columns.map((c) => (
-                              <tr key={c.name}>
-                                <td className="py-0.5 pr-3 font-mono">{c.name}</td>
-                                <td className="py-0.5 pr-3">{c.dataType}</td>
-                                <td className="py-0.5">{c.nullable ? 'yes' : 'no'}</td>
-                              </tr>
+                              <TableRow key={c.name}>
+                                <TableCell className="px-2 py-1 font-mono text-small">{c.name}</TableCell>
+                                <TableCell className="px-2 py-1 font-mono text-small text-muted-foreground">{c.dataType}</TableCell>
+                                <TableCell className="px-2 py-1 text-muted-foreground">{c.nullable ? 'yes' : 'no'}</TableCell>
+                              </TableRow>
                             ))}
-                          </tbody>
-                        </table>
+                          </TableBody>
+                        </Table>
                         {editable ? (
                           <Link
                             href={`/app/${slug}/datasets/new?datasource=${datasourceId}&schema=${encodeURIComponent(t.schema)}&table=${encodeURIComponent(t.name)}`}
                             data-testid="create-dataset-from-table"
-                            className={`${secondaryButton} mt-3 inline-block`}
+                            className={`${buttonVariants({ variant: "outline" })} mt-3`}
                           >
                             Create dataset from this table
                           </Link>

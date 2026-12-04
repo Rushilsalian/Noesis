@@ -2,7 +2,11 @@
 
 import { useState, type FormEvent } from 'react';
 import { DeviceLookupResponse } from '@noesis/shared';
-import { buttonClass, inputClass } from '../../../components/ui';
+import { CircleCheck, ShieldAlert } from 'lucide-react';
+import { Alert, AlertDescription } from '@noesis/ui/components/alert';
+import { Button } from '@noesis/ui/components/button';
+import { Input } from '@noesis/ui/components/input';
+import { Label } from '@noesis/ui/components/label';
 
 type Step =
   | { name: 'enter' }
@@ -71,7 +75,8 @@ export function DeviceApproveForm() {
 
   if (step.name === 'done') {
     return (
-      <p role="status" className="text-sm">
+      <p role="status" className="flex items-start gap-2 text-foreground">
+        <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
         {step.outcome === 'approved'
           ? 'CLI authorised. You can return to your terminal.'
           : 'Request denied. Nothing was authorised.'}
@@ -83,16 +88,19 @@ export function DeviceApproveForm() {
     const c = step.context;
     return (
       <div className="flex flex-col gap-4">
-        <p role="alert" className="rounded-md border border-border p-3 text-sm font-medium">
-          Only approve if you just ran <code>noesis-lineage login</code> yourself.
-        </p>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+        <Alert>
+          <ShieldAlert aria-hidden="true" />
+          <AlertDescription className="font-medium text-foreground">
+            Only approve if you just ran <code className="font-mono text-small">noesis-lineage login</code> yourself.
+          </AlertDescription>
+        </Alert>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
           <dt className="text-muted-foreground">Started</dt>
           <dd>{c.minutesAgo === 0 ? 'less than a minute ago' : `${c.minutesAgo} min ago`}</dd>
           <dt className="text-muted-foreground">Approximate location</dt>
           <dd>{c.country ?? 'unknown'}</dd>
         </dl>
-        <div className="text-sm">
+        <div>
           <p className="text-muted-foreground">Reported by the device, unverified:</p>
           <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
             <dt className="text-muted-foreground">Client</dt>
@@ -103,23 +111,18 @@ export function DeviceApproveForm() {
             <dd className="break-all">{c.userAgent ?? 'not reported'}</dd>
           </dl>
         </div>
-        <div className="flex gap-3">
-          <button type="button" disabled={busy} onClick={() => decide('approve')} className={buttonClass}>
+        <div className="flex gap-2">
+          <Button type="button" disabled={busy} onClick={() => decide('approve')}>
             Approve
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => decide('deny')}
-            className="rounded-md border border-border px-4 py-2 font-medium disabled:opacity-60"
-          >
+          </Button>
+          <Button type="button" variant="outline" disabled={busy} onClick={() => decide('deny')}>
             Deny
-          </button>
+          </Button>
         </div>
         {message ? (
-          <p role="alert" className="text-sm text-danger">
-            {message}
-          </p>
+          <Alert variant="destructive">
+            <AlertDescription>{message}</AlertDescription>
+          </Alert>
         ) : null}
       </div>
     );
@@ -127,10 +130,8 @@ export function DeviceApproveForm() {
 
   return (
     <form onSubmit={onLookup} className="flex flex-col gap-3">
-      <label htmlFor="user-code" className="text-sm font-medium">
-        Code
-      </label>
-      <input
+      <Label htmlFor="user-code">Code</Label>
+      <Input
         id="user-code"
         value={code}
         onChange={(e) => setCode(e.target.value)}
@@ -139,15 +140,15 @@ export function DeviceApproveForm() {
         spellCheck={false}
         maxLength={12}
         placeholder="ABCD-EFGH"
-        className={`${inputClass} font-mono uppercase tracking-widest`}
+        className="font-mono uppercase tracking-widest"
       />
-      <button type="submit" disabled={busy || code.trim() === ''} className={buttonClass}>
+      <Button type="submit" size="lg" disabled={busy || code.trim() === ''}>
         {busy ? 'Checking...' : 'Continue'}
-      </button>
+      </Button>
       {message ? (
-        <p role="alert" className="text-sm text-danger">
-          {message}
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription>{message}</AlertDescription>
+        </Alert>
       ) : null}
     </form>
   );

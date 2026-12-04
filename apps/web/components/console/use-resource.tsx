@@ -1,6 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { RotateCw, type LucideIcon } from 'lucide-react';
+import { Button } from '@noesis/ui/components/button';
+import { EmptyState as UiEmptyState, ErrorState as UiErrorState, LoadingState as UiLoadingState } from '@noesis/ui/layout/states';
 import { describeError, type ApiResult, type ClientError } from './api';
 
 export interface KeyedQuery<T> {
@@ -98,14 +101,18 @@ export function useResource<T>(
   return { state, reload, setData };
 }
 
-export function LoadingState({ label = 'Loading' }: { label?: string | undefined }): ReactNode {
+export function LoadingState({
+  label = 'Loading',
+  rows = 3,
+  rowHeight = 56,
+}: {
+  label?: string | undefined;
+  rows?: number;
+  rowHeight?: number;
+}): ReactNode {
   return (
-    <div role="status" aria-live="polite" data-testid="state-loading" className="flex items-center gap-2 py-8 text-muted-foreground">
-      <span
-        aria-hidden="true"
-        className="inline-block size-4 animate-spin rounded-full border-2 border-border border-t-primary"
-      />
-      {label}…
+    <div data-testid="state-loading">
+      <UiLoadingState label={`${label}…`} rows={rows} rowHeight={rowHeight} />
     </div>
   );
 }
@@ -118,15 +125,20 @@ export function ErrorState({
   onRetry?: () => void;
 }): ReactNode {
   return (
-    <div role="alert" data-testid="state-error" className="flex flex-col items-start gap-3 rounded-md border border-border p-4">
-      <p className="text-sm text-danger" data-error-code={error.code}>
-        {describeError(error)}
-      </p>
-      {onRetry ? (
-        <button type="button" onClick={onRetry} className="rounded-md border border-border px-3 py-1.5 text-sm">
-          Try again
-        </button>
-      ) : null}
+    <div data-testid="state-error">
+      <UiErrorState
+        title="Something went wrong"
+        action={
+          onRetry ? (
+            <Button type="button" variant="outline" onClick={onRetry}>
+              <RotateCw aria-hidden="true" />
+              Try again
+            </Button>
+          ) : undefined
+        }
+      >
+        <span data-error-code={error.code}>{describeError(error)}</span>
+      </UiErrorState>
     </div>
   );
 }
@@ -134,17 +146,19 @@ export function ErrorState({
 export function EmptyState({
   title,
   children,
+  action,
+  icon,
 }: {
   title: string;
   children?: ReactNode;
+  action?: ReactNode;
+  icon?: LucideIcon;
 }): ReactNode {
   return (
-    <div
-      data-testid="state-empty"
-      className="flex flex-col items-center gap-2 rounded-md border border-dashed border-border px-4 py-10 text-center"
-    >
-      <p className="font-medium">{title}</p>
-      {children ? <div className="text-sm text-muted-foreground">{children}</div> : null}
+    <div data-testid="state-empty">
+      <UiEmptyState title={title} action={action} {...(icon ? { icon } : {})}>
+        {children}
+      </UiEmptyState>
     </div>
   );
 }
@@ -154,14 +168,27 @@ export function ResourceView<T>({
   state,
   reload,
   loadingLabel,
+  loadingRows,
+  loadingRowHeight,
   children,
 }: {
   state: ResourceState<T>;
   reload: () => void;
   loadingLabel?: string | undefined;
+  /** Reserve roughly the final height so content arriving does not shift the page. */
+  loadingRows?: number;
+  loadingRowHeight?: number;
   children: (data: T) => ReactNode;
 }): ReactNode {
-  if (state.status === 'loading') return <LoadingState label={loadingLabel} />;
+  if (state.status === 'loading') {
+    return (
+      <LoadingState
+        label={loadingLabel}
+        {...(loadingRows !== undefined ? { rows: loadingRows } : {})}
+        {...(loadingRowHeight !== undefined ? { rowHeight: loadingRowHeight } : {})}
+      />
+    );
+  }
   if (state.status === 'error') return <ErrorState error={state.error} onRetry={reload} />;
   return <>{children(state.data)}</>;
 }

@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { describeError } from './api';
-import { Field, PageHeader, selectClass, secondaryButton } from './console-ui';
+import { Alert, AlertDescription } from '@noesis/ui/components/alert';
+import { Button, buttonVariants } from '@noesis/ui/components/button';
+import { Field, PageHeader, Crumbs, checkClass, selectClass } from './console-ui';
 import {
   EMPTY_DATASOURCE_FORM,
   buildCreateDatasourceRequest,
@@ -16,7 +18,7 @@ import {
   type RealDatasourceType,
 } from './datasource-logic';
 import { datasourcesApi } from './resources';
-import { buttonClass, inputClass } from '../ui';
+import { inputClass } from '../ui';
 
 export function DatasourceForm({ slug, workspaceId }: { slug: string; workspaceId: string }): ReactNode {
   const router = useRouter();
@@ -68,29 +70,24 @@ export function DatasourceForm({ slug, workspaceId }: { slug: string; workspaceI
   return (
     <section className="mx-auto w-full max-w-xl" data-testid="datasource-form-page">
       <PageHeader
+        breadcrumb={<Crumbs items={[{ label: 'Datasources', href: `/app/${slug}/datasources` }, { label: 'New datasource' }]} />}
         title="New datasource"
         description="Use a database user with read-only permissions. Noesis checks this and refuses writable users."
       />
-      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-md border border-border bg-card p-4">
+      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border bg-card p-4">
         <div className="min-w-0 flex-1">
           <p className="font-medium">Just exploring?</p>
           <p className="text-sm text-muted-foreground">Use the built-in demo orders and customers data.</p>
         </div>
-        <button
-          type="button"
-          data-testid="form-add-demo"
-          onClick={() => void addDemo()}
-          disabled={submitting}
-          className={secondaryButton}
-        >
+        <Button type="button" variant="outline" data-testid="form-add-demo" onClick={() => void addDemo()} disabled={submitting}>
           Add demo data
-        </button>
+        </Button>
       </div>
       <form onSubmit={(e) => void onSubmit(e)} className="flex flex-col gap-4" noValidate data-testid="datasource-form">
         {formError ? (
-          <p role="alert" data-testid="form-error" className="text-sm text-danger">
-            {formError}
-          </p>
+          <Alert variant="destructive" data-testid="form-error">
+            <AlertDescription>{formError}</AlertDescription>
+          </Alert>
         ) : null}
         <Field label="Name" error={errors.name}>
           {(p) => (
@@ -201,9 +198,10 @@ export function DatasourceForm({ slug, workspaceId }: { slug: string; workspaceI
           </Field>
         </div>
         {isMssql ? (
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-h-6 items-center gap-2 text-sm">
             <input
               type="checkbox"
+              className={checkClass}
               checked={v.trustServerCertificate}
               onChange={(e) => set('trustServerCertificate', e.target.checked)}
             />
@@ -232,17 +230,17 @@ export function DatasourceForm({ slug, workspaceId }: { slug: string; workspaceI
                   value={v.caPem}
                   onChange={(e) => set('caPem', e.target.value)}
                   aria-describedby={p.describedBy}
-                  className={`${inputClass} font-mono text-xs`}
+                  className={`${inputClass} h-auto py-2 font-mono text-xs`}
                 />
               )}
             </Field>
           </>
         )}
-        <div className="flex items-center gap-3">
-          <button type="submit" disabled={submitting} data-testid="create-datasource" className={buttonClass}>
+        <div className="flex items-center gap-2">
+          <Button type="submit" disabled={submitting} data-testid="create-datasource">
             {submitting ? 'Creating…' : 'Create datasource'}
-          </button>
-          <Link href={`/app/${slug}/datasources`} className="text-sm text-muted-foreground underline">
+          </Button>
+          <Link href={`/app/${slug}/datasources`} className={buttonVariants({ variant: 'ghost' })}>
             Cancel
           </Link>
         </div>

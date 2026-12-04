@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { NoesisChart } from '@noesis/charts';
 import type { ChartPosition, ChartSpec, CreateChartRequest, Dataset, PreviewTenant, QueryResult } from '@noesis/shared';
 import { describeError, type ClientError } from './api';
-import { Field, selectClass, secondaryButton, useChartTheme } from './console-ui';
+import { buttonVariants } from '@noesis/ui/components/button';
+import { Field, checkClass, dangerButton, selectClass, secondaryButton, useChartTheme } from './console-ui';
 import {
   CHART_TYPES,
   FILTER_OPS,
@@ -150,10 +151,10 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
         aria-modal="true"
         aria-labelledby="chart-editor-title"
         data-testid="chart-editor"
-        className="flex h-full w-full max-w-2xl flex-col overflow-y-auto bg-background p-4 shadow-xl sm:p-6"
+        className="flex h-full w-full max-w-2xl flex-col overflow-y-auto bg-background p-4 shadow-lg sm:p-6"
       >
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h2 id="chart-editor-title" className="text-lg font-semibold">
+          <h2 id="chart-editor-title" className="text-h3 text-foreground">
             {chart ? 'Edit chart' : 'Add chart'}
           </h2>
           <button type="button" onClick={p.onClose} className={secondaryButton} data-testid="chart-editor-close">
@@ -184,7 +185,7 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
 
           <fieldset>
             <legend className="mb-1 text-sm font-medium">Chart type</legend>
-            <div role="radiogroup" aria-label="Chart type" className="grid grid-cols-4 gap-2" data-testid="chart-type-picker">
+            <div role="radiogroup" aria-label="Chart type" className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="chart-type-picker">
               {CHART_TYPES.map((t) => (
                 <button
                   key={t.type}
@@ -193,8 +194,8 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
                   aria-checked={draft.type === t.type}
                   data-testid={`chart-type-${t.type}`}
                   onClick={() => setDraft((d) => reconcileForType(d, t.type))}
-                  className={`rounded-md border px-2 py-2 text-sm ${
-                    draft.type === t.type ? 'border-primary bg-card font-semibold' : 'border-border'
+                  className={`min-h-8 rounded-md border px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                    draft.type === t.type ? 'border-primary bg-muted font-semibold' : 'border-input'
                   }`}
                 >
                   {t.label}
@@ -243,9 +244,10 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
                       const temporal = dim.type === 'date' || dim.type === 'datetime';
                       return (
                         <li key={dim.name} className="flex flex-wrap items-center gap-3">
-                          <label className="flex items-center gap-2 text-sm">
+                          <label className="flex min-h-6 items-center gap-2 text-sm">
                             <input
                               type="checkbox"
+                              className={checkClass}
                               data-testid={`dim-${dim.name}`}
                               checked={Boolean(sel)}
                               disabled={!sel && dimLimitReached}
@@ -291,9 +293,10 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
                     const on = draft.measures.includes(m.name);
                     return (
                       <li key={m.name} className="flex flex-wrap items-center gap-3">
-                        <label className="flex items-center gap-2 text-sm">
+                        <label className="flex min-h-6 items-center gap-2 text-sm">
                           <input
                             type="checkbox"
+                            className={checkClass}
                             data-testid={`measure-${m.name}`}
                             checked={on}
                             disabled={!on && measureLimitReached}
@@ -400,22 +403,22 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
               <fieldset className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <legend className="mb-1 text-sm font-medium">Display</legend>
                 {showStacked ? (
-                  <label className="flex items-center gap-2 text-sm">
-                    <input type="checkbox" checked={draft.stacked} onChange={(e) => set({ stacked: e.target.checked })} />
+                  <label className="flex min-h-6 items-center gap-2 text-sm">
+                    <input type="checkbox" className={checkClass} checked={draft.stacked} onChange={(e) => set({ stacked: e.target.checked })} />
                     Stacked
                   </label>
                 ) : null}
                 {draft.type === 'bar' ? (
-                  <label className="flex items-center gap-2 text-sm">
-                    <input type="checkbox" checked={draft.horizontal} onChange={(e) => set({ horizontal: e.target.checked })} />
+                  <label className="flex min-h-6 items-center gap-2 text-sm">
+                    <input type="checkbox" className={checkClass} checked={draft.horizontal} onChange={(e) => set({ horizontal: e.target.checked })} />
                     Horizontal
                   </label>
                 ) : null}
-                <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" checked={draft.showLegend} onChange={(e) => set({ showLegend: e.target.checked })} />
+                <label className="flex min-h-6 items-center gap-2 text-sm">
+                  <input type="checkbox" className={checkClass} checked={draft.showLegend} onChange={(e) => set({ showLegend: e.target.checked })} />
                   Legend
                 </label>
-                <label className="flex items-center gap-2 text-sm">
+                <label className="flex min-h-6 items-center gap-2 text-sm">
                   Format
                   <select
                     data-testid="value-format"
@@ -436,9 +439,10 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
                     <option value="percent">Percent</option>
                   </select>
                 </label>
-                <label className="flex items-center gap-2 text-sm">
+                <label className="flex min-h-6 items-center gap-2 text-sm">
                   <input
                     type="checkbox"
+                    className={checkClass}
                     checked={draft.valueFormat.compact}
                     onChange={(e) =>
                       set({
@@ -475,7 +479,7 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
                 testIdPrefix="preview-"
               />
             </div>
-            <div className="rounded-md border border-border p-2" data-testid="chart-preview">
+            <div className="rounded-lg border bg-card p-2" data-testid="chart-preview">
               {problem ? (
                 <p className="p-4 text-sm text-muted-foreground">{problem}</p>
               ) : !previewTenant ? (
@@ -510,7 +514,7 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
             <button type="submit" disabled={saving} data-testid="save-chart" className={buttonClass}>
               {saving ? 'Saving…' : chart ? 'Save chart' : 'Add chart'}
             </button>
-            <button type="button" onClick={p.onClose} className="text-sm text-muted-foreground underline">
+            <button type="button" onClick={p.onClose} className={buttonVariants({ variant: 'ghost' })}>
               Cancel
             </button>
           </div>
@@ -591,7 +595,7 @@ function FiltersEditor({
               <button
                 type="button"
                 onClick={() => onChange(filters.filter((_, n) => n !== i))}
-                className="text-sm text-danger underline"
+                className={dangerButton}
                 aria-label="Remove filter"
               >
                 Remove

@@ -11,7 +11,11 @@ import {
   OTP_CODE_ENABLED,
   type SignInStatus,
 } from './sign-in-logic';
-import { buttonClass, inputClass } from './ui';
+import { CircleAlert, Mail } from 'lucide-react';
+import { Alert, AlertDescription } from '@noesis/ui/components/alert';
+import { Button } from '@noesis/ui/components/button';
+import { Input } from '@noesis/ui/components/input';
+import { Label } from '@noesis/ui/components/label';
 
 interface Props {
   next?: string | null;
@@ -93,24 +97,26 @@ export function SignInForm({ next, callbackError = false }: Props) {
   return (
     <div className="flex flex-col gap-6">
       {message ? (
-        <p role="alert" className="text-sm text-danger">
-          {message}
-        </p>
+        <Alert variant="destructive">
+          <CircleAlert aria-hidden="true" />
+          <AlertDescription>{message}</AlertDescription>
+        </Alert>
       ) : null}
 
       {status === 'sent' ? (
-        <div role="status" className="flex flex-col gap-2">
-          <h2 className="text-lg font-medium">Check your email</h2>
-          <p className="text-sm text-muted-foreground">
+        <div role="status" className="flex flex-col gap-2 rounded-lg border bg-muted p-4">
+          <h2 className="flex items-center gap-2 text-h3 text-foreground">
+            <Mail aria-hidden="true" className="size-5" />
+            Check your email
+          </h2>
+          <p className="text-muted-foreground">
             We sent a sign-in link to {email.trim()}. Open it on this device to continue.
           </p>
         </div>
       ) : (
         <form onSubmit={onSubmit} className="flex flex-col gap-3" noValidate>
-          <label htmlFor="email" className="text-sm font-medium">
-            Email
-          </label>
-          <input
+          <Label htmlFor="email">Email</Label>
+          <Input
             id="email"
             name="email"
             type="email"
@@ -119,30 +125,23 @@ export function SignInForm({ next, callbackError = false }: Props) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@company.com"
-            className={inputClass}
           />
-          <button type="submit" disabled={sending} className={buttonClass}>
+          <Button type="submit" size="lg" disabled={sending}>
             {sending ? 'Sending…' : 'Email me a sign-in link'}
-          </button>
+          </Button>
         </form>
       )}
 
       {status === 'sent' && OTP_CODE_ENABLED ? (
         <div className="flex flex-col gap-3">
           {!showCode ? (
-            <button
-              type="button"
-              onClick={() => setShowCode(true)}
-              className="self-start text-sm text-primary underline"
-            >
+            <Button type="button" variant="link" onClick={() => setShowCode(true)} className="self-start px-0">
               Have a code?
-            </button>
+            </Button>
           ) : (
             <form onSubmit={onVerify} className="flex flex-col gap-3">
-              <label htmlFor="code" className="text-sm font-medium">
-                Code from the email
-              </label>
-              <input
+              <Label htmlFor="code">Code from the email</Label>
+              <Input
                 id="code"
                 name="code"
                 inputMode="numeric"
@@ -151,15 +150,11 @@ export function SignInForm({ next, callbackError = false }: Props) {
                 maxLength={10}
                 value={code}
                 onChange={(e) => setCode(normaliseCode(e.target.value))}
-                className={inputClass}
+                className="font-mono tracking-widest"
               />
-              <button
-                type="submit"
-                disabled={codeStatus === 'sending' || !isValidOtpCode(code)}
-                className={buttonClass}
-              >
+              <Button type="submit" disabled={codeStatus === 'sending' || !isValidOtpCode(code)}>
                 {codeStatus === 'sending' ? 'Verifying…' : 'Verify code'}
-              </button>
+              </Button>
             </form>
           )}
         </div>

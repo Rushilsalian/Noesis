@@ -2,9 +2,12 @@
 
 import { useState, type FormEvent, type ReactNode } from 'react';
 import type { EmbedOriginSummary } from '@noesis/shared';
-import { Field, dangerButton } from '../console-ui';
+import { Globe } from 'lucide-react';
+import { Button } from '@noesis/ui/components/button';
+import { TableCell, TableRow } from '@noesis/ui/components/table';
+import { Field, ListTable, dangerButton } from '../console-ui';
 import { EmptyState, ResourceView, useResource } from '../use-resource';
-import { buttonClass, inputClass } from '../../ui';
+import { inputClass } from '../../ui';
 import { originsApi } from './api';
 import { describeOriginError, formatWhen } from './embed-settings-logic';
 import { ConfirmDialog } from './modal';
@@ -56,10 +59,10 @@ export function OriginsPanel({ workspaceId }: { workspaceId: string }): ReactNod
 
   return (
     <section aria-labelledby="origins-h" data-testid="origins-panel">
-      <h2 id="origins-h" className="text-lg font-semibold">
+      <h2 id="origins-h" className="text-h3 text-foreground">
         Allowed origins
       </h2>
-      <p className="mb-4 mt-1 text-sm text-muted-foreground">
+      <p className="mb-4 mt-1 max-w-prose text-muted-foreground">
         Embeds only load on websites you list here. An empty list blocks all embeds. Each origin must match exactly:
         scheme, host and port, with no path and no wildcards. Use https (http is allowed only for localhost).
       </p>
@@ -87,47 +90,53 @@ export function OriginsPanel({ workspaceId }: { workspaceId: string }): ReactNod
             )}
           </Field>
         </div>
-        <button type="submit" disabled={adding} data-testid="add-origin" className={`${buttonClass} mt-[1.625rem]`}>
+        <Button type="submit" disabled={adding} data-testid="add-origin" className="mt-[1.625rem]">
           {adding ? 'Adding…' : 'Add origin'}
-        </button>
+        </Button>
       </form>
-      <p role="status" aria-live="polite" data-testid="origin-notice" className="mb-4 min-h-5 text-sm text-muted-foreground">
+      <p role="status" aria-live="polite" data-testid="origin-notice" className="mb-4 min-h-5 text-small text-muted-foreground">
         {notice}
       </p>
 
-      <ResourceView state={state} reload={reload} loadingLabel="Loading allowed origins">
+      <ResourceView state={state} reload={reload} loadingLabel="Loading allowed origins" loadingRows={1} loadingRowHeight={216}>
         {(origins) =>
           origins.length === 0 ? (
-            <EmptyState title="No allowed origins">
+            <EmptyState icon={Globe} title="No allowed origins">
               All embeds are blocked until you add at least one origin.
             </EmptyState>
           ) : (
-            <ul className="flex flex-col gap-3" data-testid="origin-list">
+            <ListTable
+              caption="Allowed origins"
+              testId="origin-list"
+              columns={[
+                { label: 'Origin' },
+                { label: 'Added', hideOnMobile: true },
+                { label: 'Actions', srOnly: true, className: 'w-24' },
+              ]}
+            >
               {origins.map((o) => (
-                <li
-                  key={o.id}
-                  data-testid="origin-row"
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border p-4"
-                >
-                  <div className="min-w-0">
-                    <p className="break-all font-mono text-sm">{o.origin}</p>
-                    <p className="text-sm text-muted-foreground">Added {formatWhen(o.createdAt, '')}</p>
-                  </div>
-                  <button
-                    type="button"
-                    data-testid="remove-origin"
-                    aria-label={`Remove ${o.origin}`}
-                    onClick={() => {
-                      setRemoveError(null);
-                      setRemoving(o);
-                    }}
-                    className={dangerButton}
-                  >
-                    Remove
-                  </button>
-                </li>
+                <TableRow key={o.id} data-testid="origin-row">
+                  <TableCell className="px-4 py-3 font-mono text-small break-all whitespace-normal">{o.origin}</TableCell>
+                  <TableCell className="hidden px-4 py-3 text-muted-foreground sm:table-cell">
+                    {formatWhen(o.createdAt, '')}
+                  </TableCell>
+                  <TableCell className="px-4 py-3 text-right">
+                    <button
+                      type="button"
+                      data-testid="remove-origin"
+                      aria-label={`Remove ${o.origin}`}
+                      onClick={() => {
+                        setRemoveError(null);
+                        setRemoving(o);
+                      }}
+                      className={dangerButton}
+                    >
+                      Remove
+                    </button>
+                  </TableCell>
+                </TableRow>
               ))}
-            </ul>
+            </ListTable>
           )
         }
       </ResourceView>
