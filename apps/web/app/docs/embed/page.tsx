@@ -25,25 +25,25 @@ export default function EmbedDocsPage() {
       <H2 id="pages">Where to go next</H2>
       <Ul>
         <li>
-          <Link className="underline" href="/docs/embed/quickstart">
+          <Link className="rounded-sm text-primary underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href="/docs/embed/quickstart">
             Quickstart
           </Link>
           : create a key, allow an origin, mint a token, embed.
         </li>
         <li>
-          <Link className="underline" href="/docs/embed/security">
+          <Link className="rounded-sm text-primary underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href="/docs/embed/security">
             Security model
           </Link>
           : what the token proves, and what the browser can and cannot send.
         </li>
         <li>
-          <Link className="underline" href="/docs/embed/theming">
+          <Link className="rounded-sm text-primary underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href="/docs/embed/theming">
             Theming and locale
           </Link>
           : theme tokens, <C>en-IN</C> and lakh/crore formatting.
         </li>
         <li>
-          <Link className="underline" href="/docs/embed/api">
+          <Link className="rounded-sm text-primary underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href="/docs/embed/api">
             API reference
           </Link>
           : endpoints, error codes, SDK props, events and methods.

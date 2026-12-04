@@ -1,19 +1,48 @@
 import type { Metadata } from 'next';
-import { C, CodeBlock, H1, H2, Lead, P, Table, Ul } from '../../../../components/docs/blocks';
+import {
+  C,
+  Callout,
+  CodeBlock,
+  H1,
+  H2,
+  Lead,
+  Ol,
+  P,
+  Table,
+  Ul,
+} from '../../../../components/docs/blocks';
+// The defaults table reads the SDK's own constant, so it cannot drift from what ships.
+import { THEME_DEFAULTS } from '../../../../../../packages/embed-sdk/src/core/styles';
 
 export const metadata: Metadata = { title: 'Embed theming and locale' };
+
+/** Fictional brand colours used by the code samples on this page. */
+const BRAND = {
+  primary: '#0f766e', // no-hex: allow -- sample
+  ink: '#0f172a', // no-hex: allow -- sample
+  muted: '#64748b', // no-hex: allow -- sample
+  line: '#e2e8f0', // no-hex: allow -- sample
+  input: '#64748b', // no-hex: allow -- sample
+  surface: '#f8fafc', // no-hex: allow -- sample
+  danger: '#be123c', // no-hex: allow -- sample
+  two: '#0369a1', // no-hex: allow -- sample
+  three: '#b45309', // no-hex: allow -- sample
+  four: '#6d28d9', // no-hex: allow -- sample
+} as const;
 
 const THEME = `<NoesisDashboard
   dashboardId="00000000-0000-0000-0000-000000000000"
   getToken={getToken}
   theme={{
-    palette: ['#0f766e', '#0369a1', '#b45309', '#be123c', '#6d28d9', '#4d7c0f', '#0e7490', '#a21caf'],
-    text: '#0f172a',
-    muted: '#64748b',
-    grid: '#e2e8f0',
-    background: '#ffffff',
-    surface: '#f8fafc',
-    border: '#e2e8f0',
+    palette: ['${BRAND.primary}', '${BRAND.two}', '${BRAND.three}', '${BRAND.four}'],
+    text: '${BRAND.ink}',
+    muted: '${BRAND.muted}',
+    grid: '${BRAND.line}',
+    surface: '${BRAND.surface}',
+    border: '${BRAND.line}',
+    input: '${BRAND.input}',
+    danger: '${BRAND.danger}',
+    focus: '${BRAND.primary}',
     fontFamily: '"Inter", system-ui, sans-serif',
     fontSize: 14,
     radius: 8,
@@ -23,7 +52,53 @@ const THEME = `<NoesisDashboard
 />`;
 
 const WC = `const el = document.querySelector('noesis-dashboard');
-el.theme = { text: '#0f172a', radius: 12 };`;
+el.theme = { text: '${BRAND.ink}', radius: 12 };`;
+
+const CSS = `/* Your page stylesheet. Custom properties inherit into the shadow root. */
+noesis-dashboard {
+  --noesis-focus: ${BRAND.primary};
+  --noesis-input: ${BRAND.input};
+  --noesis-radius: 8px;
+}`;
+
+interface TokenRow {
+  name: keyof typeof THEME_DEFAULTS;
+  key: string;
+  note: string;
+}
+
+const TOKEN_ROWS: TokenRow[] = [
+  { name: '--noesis-text', key: 'text', note: 'Primary text.' },
+  { name: '--noesis-muted', key: 'muted', note: 'Secondary text, labels and axis text.' },
+  { name: '--noesis-grid', key: 'grid', note: 'Chart grid lines.' },
+  { name: '--noesis-background', key: 'background', note: 'Dashboard background. Transparent, so your page shows through.' },
+  { name: '--noesis-surface', key: 'surface', note: 'Tile and control surfaces.' },
+  { name: '--noesis-border', key: 'border', note: 'Decorative borders (tiles, lists). Not used on form controls.' },
+  { name: '--noesis-input', key: 'input', note: 'Outline of selects, date inputs and buttons. Keep at least 3:1 against the surface.' },
+  { name: '--noesis-danger', key: 'danger', note: 'Error text.' },
+  { name: '--noesis-focus', key: 'focus', note: 'Keyboard focus ring.' },
+  { name: '--noesis-radius', key: 'radius', note: 'Corner radius, 0 to 24 px (a number in the theme).' },
+  { name: '--noesis-font-size', key: 'fontSize', note: 'Base size, 10 to 24 px (a number in the theme).' },
+  { name: '--noesis-font-family', key: 'fontFamily', note: 'Letters, digits, spaces, commas, quotes and hyphens only. The SDK loads no fonts.' },
+  ...Array.from({ length: 8 }, (_, i) => ({
+    name: `--noesis-chart-${i + 1}` as keyof typeof THEME_DEFAULTS,
+    key: `palette[${i}]`,
+    note: i === 0 ? 'Series colours, cycled. Up to eight.' : '',
+  })),
+];
+
+const isColour = (v: string) => v.startsWith('#');
+
+function Swatch({ value }: { value: string }) {
+  if (!isColour(value)) return null;
+  return (
+    <span
+      aria-hidden
+      className="mr-2 inline-block size-3.5 rounded-sm border align-[-2px]"
+      style={{ background: value }}
+    />
+  );
+}
 
 export default function ThemingPage() {
   return (
@@ -34,33 +109,54 @@ export default function ThemingPage() {
         not leak in and the dashboard&apos;s styles do not leak out.
       </Lead>
 
+      <H2 id="defaults">Defaults</H2>
+      <P>
+        With no theme the dashboard is a neutral light design: cool grey text and borders, a white
+        tile surface, a transparent background and the system font stack. It never downloads a font.
+        There is no built-in dark mode; pass a dark theme from your app when your product is dark.
+      </P>
+
       <H2 id="tokens">Theme tokens</H2>
       <P>
-        Pass a partial theme; omitted tokens use the defaults. The shape is the chart theme plus{' '}
-        <C>surface</C>, <C>border</C> and <C>fontSize</C>.
+        Pass a partial theme; omitted tokens use the defaults below. Every token is also a CSS
+        custom property on the dashboard element.
       </P>
       <Table
-        caption="Theme tokens"
-        head={['Token', 'Type', 'Notes']}
-        rows={[
-          [<C key="p">palette</C>, 'up to eight colours', 'Series colours, cycled.'],
-          [<C key="t">text</C>, 'colour', 'Primary text.'],
-          [<C key="m">muted</C>, 'colour', 'Secondary text and axis labels.'],
-          [<C key="g">grid</C>, 'colour', 'Grid lines.'],
-          [<C key="b">background</C>, 'colour', 'Dashboard background.'],
-          [<C key="s">surface</C>, 'colour', 'Tile and control surfaces.'],
-          [<C key="bo">border</C>, 'colour', 'Borders.'],
-          [
-            <C key="f">fontFamily</C>,
-            'string',
-            'Letters, digits, spaces, commas, quotes and hyphens only. The SDK loads no fonts; your page supplies them.',
-          ],
-          [<C key="fs">fontSize</C>, 'number', 'Base size in px, 10 to 24.'],
-          [<C key="r">radius</C>, 'number', 'Corner radius in px, 0 to 24.'],
-        ]}
+        caption="Theme tokens, CSS variables and defaults"
+        head={['Theme key', 'CSS variable', 'Default', 'Notes']}
+        rows={TOKEN_ROWS.map((r) => [
+          <span key="k" className="whitespace-nowrap"><C>{r.key}</C></span>,
+          <span key="v" className="whitespace-nowrap"><C>{r.name}</C></span>,
+          <span key="d" className="whitespace-nowrap">
+            <Swatch value={THEME_DEFAULTS[r.name]} />
+            <C>{THEME_DEFAULTS[r.name]}</C>
+          </span>,
+          <span key="n" className="block min-w-[14rem]">{r.note}</span>,
+        ])}
       />
       <CodeBlock title="React">{THEME}</CodeBlock>
       <CodeBlock title="Web component">{WC}</CodeBlock>
+
+      <H2 id="overrides">Your overrides always win</H2>
+      <P>
+        The defaults are <C>:host</C> rules, the lowest priority in the cascade. A value you set
+        replaces the default, token by token. In order, highest first:
+      </P>
+      <Ol>
+        <li>
+          The <C>theme</C> prop (or element property). The SDK sets each value as an inline custom
+          property on the dashboard element.
+        </li>
+        <li>A rule in your own stylesheet that sets a <C>--noesis-*</C> property on the element.</li>
+        <li>The built-in default.</li>
+      </Ol>
+      <CodeBlock title="styles.css">{CSS}</CodeBlock>
+      <Callout title="Accessible form controls">
+        Selects, date inputs and buttons are outlined with <C>--noesis-input</C>, not{' '}
+        <C>--noesis-border</C>, so a pale decorative border never makes a control hard to see. The
+        default meets the 3:1 non-text contrast requirement against the default surface. If you
+        override <C>surface</C> or <C>input</C>, check the pair yourself.
+      </Callout>
 
       <H2 id="validation">Validation and CSS variables</H2>
       <P>
@@ -74,23 +170,14 @@ export default function ThemingPage() {
         through <C>onError</C> (<C>noesis:error</C>) with code <C>validation_failed</C> and a
         message listing the ignored keys.
       </P>
-      <Table
-        caption="Theme tokens and CSS variables"
-        head={['Token', 'CSS variable']}
-        rows={[
-          [<C key="1">text, muted, grid, background, surface, border</C>, <C key="1b">--noesis-text, --noesis-muted, --noesis-grid, --noesis-background, --noesis-surface, --noesis-border</C>],
-          [<C key="2">palette[0] to palette[7]</C>, <C key="2b">--noesis-chart-1 to --noesis-chart-8</C>],
-          [<C key="3">fontFamily, fontSize, radius</C>, <C key="3b">--noesis-font-family, --noesis-font-size, --noesis-radius</C>],
-        ]}
-      />
       <P>
         Because CSS custom properties inherit through the shadow boundary, you can also set these
-        from your own stylesheet. Anything you do not set falls back to the built-in light theme.
+        from your own stylesheet, as shown above.
       </P>
 
       <P>
         Styles are installed with <C>adoptedStyleSheets</C>. Browsers without it get one inline{' '}
-        <C>&lt;style&gt;</C> element, which a strict <C>style-src</C> (no <C>&apos;unsafe-inline&apos;</C>)         blocks; see the quickstart CSP note.
+        <C>&lt;style&gt;</C> element, which a strict <C>style-src</C> (no <C>&apos;unsafe-inline&apos;</C>) blocks; see the quickstart CSP note.
       </P>
 
       <H2 id="locale">Locale</H2>
