@@ -1,0 +1,80 @@
+/* MapLibre chrome on Schematic tokens. No colour literals: every colour is a token variable. */
+
+.atlas-map .maplibregl-ctrl-group {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+.atlas-map .maplibregl-ctrl-group button {
+  width: 32px;
+  height: 32px;
+}
+.atlas-map .maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--border);
+}
+.atlas-map .maplibregl-ctrl-group button:hover:not(:disabled) {
+  background-color: var(--accent);
+}
+.atlas-map .maplibregl-ctrl-group button:focus-visible,
+.atlas-map .maplibregl-canvas:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+:root.dark .atlas-map .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) .atlas-map .maplibregl-ctrl-icon {
+    filter: invert(1);
+  }
+}
+
+.atlas-map .maplibregl-ctrl-attrib,
+.atlas-map .maplibregl-ctrl-attrib-inner {
+  font-family: var(--font-sans);
+}
+.atlas-map .maplibregl-ctrl-attrib * {
+  background: transparent;
+}
+.atlas-map .maplibregl-ctrl-attrib {
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  border-radius: var(--radius-sm);
+}
+.atlas-map .maplibregl-ctrl-attrib a {
+  color: var(--foreground);
+  text-decoration: underline;
+}
+
+.atlas-map .maplibregl-popup-content {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 8px 12px;
+  font-family: var(--font-sans);
+}
+.atlas-map .maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.atlas-map .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.atlas-map .maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+  border-bottom-color: var(--popover);
+}
+.atlas-map .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.atlas-map .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.atlas-map .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+  border-top-color: var(--popover);
+}
+.atlas-map .maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: var(--popover);
+}
+.atlas-map .maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: var(--popover);
+}
+
+.atlas-map .maplibregl-cooperative-gesture-screen:after {
+  font-family: var(--font-sans);
+}

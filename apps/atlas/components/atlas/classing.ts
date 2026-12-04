@@ -42,11 +42,16 @@ export function classify(value: number, classing: Classing): number {
   return bins.length;
 }
 
-/** Sequential palette: index 0 is the zero class, 1..5 the quantile classes. */
-export const CLASS_COLORS: readonly string[] = ['#e2e8f0', '#c7e9c0', '#8fd0a0', '#4fb083', '#1f8a6e', '#0b5d4f'];
+/** Schematic sequential tokens: index 0 is the zero class, 1..5 the quantile classes (`--seq-2..7`, spec 4.2). */
+export const CLASS_TOKENS: readonly string[] = ['seq-2', 'seq-3', 'seq-4', 'seq-5', 'seq-6', 'seq-7'];
 
-export function classColor(cls: number): string {
-  return CLASS_COLORS[Math.min(cls, CLASS_COLORS.length - 1)] as string;
+export function classToken(cls: number): string {
+  return CLASS_TOKENS[Math.min(cls, CLASS_TOKENS.length - 1)] as string;
+}
+
+/** CSS colour for DOM swatches, composited like the map fill (opacity over the land colour); follows light and dark. */
+export function classColor(cls: number, opacityPercent: number = 72): string {
+  return `color-mix(in srgb, var(--${classToken(cls)}) ${opacityPercent}%, var(--map-land))`;
 }
 
 export interface LegendEntry {

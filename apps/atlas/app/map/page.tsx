@@ -3,8 +3,13 @@ import { redirect } from 'next/navigation';
 import { preconnect, preload } from 'react-dom';
 import { createServerSupabase } from '@noesis/db/server';
 import { defaultAtlasRange } from '@noesis/shared';
+import { LogOut } from 'lucide-react';
+import { Button } from '@noesis/ui/components/button';
+import { AppShell } from '@noesis/ui/layout/app-shell';
+import { ThemeToggle } from '@noesis/ui/layout/theme-toggle';
 import { AtlasApp } from '../../components/atlas/atlas-app';
-import { EmptyState, NotEnabledState } from '../../components/atlas/states';
+import { EmptyState, ErrorState, NotEnabledState } from '../../components/atlas/states';
+import { Brand } from '../../components/brand';
 import { loadInitialAtlas, type InitialResult } from '../../lib/server/initial-data';
 
 export const dynamic = 'force-dynamic';
@@ -45,59 +50,63 @@ export default async function MapPage({ searchParams }: Props) {
     : { status: 'unavailable' };
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-[1600px] flex-col gap-4 px-4 py-4 sm:px-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-xl font-semibold tracking-tight">Noesis Atlas</h1>
-          {workspaces.length > 0 ? (
-            <nav aria-label="Workspaces">
-              <ul className="flex flex-wrap gap-2">
-                {workspaces.map((w) => (
-                  <li key={w.id}>
-                    <Link
-                      href={`/map?ws=${encodeURIComponent(w.slug)}`}
-                      aria-current={selected?.id === w.id ? 'page' : undefined}
-                      className="inline-flex min-h-11 items-center rounded-md border border-border px-3 text-sm aria-[current=page]:border-primary aria-[current=page]:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                    >
-                      {w.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ) : null}
-        </div>
-        <form action="/auth/sign-out" method="post">
-          <button
-            type="submit"
-            className="min-h-11 rounded-md border border-border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            Sign out
-          </button>
-        </form>
-      </header>
+    <AppShell
+      fullBleed
+      skipLinkLabel="Skip to map"
+      header={
+        <>
+          <Brand as="h1" />
+          <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
+            <form action="/auth/sign-out" method="post">
+              <Button type="submit" size="sm" variant="outline" aria-label="Sign out">
+                <LogOut aria-hidden="true" />
+                <span className="hidden sm:inline">Sign out</span>
+              </Button>
+            </form>
+          </div>
+        </>
+      }
+    >
+      {workspaces.length > 0 ? (
+        <nav aria-label="Workspaces" className="border-b bg-card/60">
+          <ul className="mx-auto flex max-w-[1600px] items-center gap-2 overflow-x-auto px-3 py-2 sm:px-4">
+            {workspaces.map((w) => (
+              <li key={w.id} className="shrink-0">
+                <Button asChild size="sm" variant={selected?.id === w.id ? 'secondary' : 'outline'}>
+                  <Link href={`/map?ws=${encodeURIComponent(w.slug)}`} aria-current={selected?.id === w.id ? 'page' : undefined}>
+                    {w.name}
+                  </Link>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
 
       {wsError ? (
-        <div role="alert" className="rounded-md border border-danger p-4 text-sm">
-          Your workspaces could not be loaded. Reload the page to try again.
+        <div className="mx-auto w-full max-w-3xl p-4">
+          <ErrorState message="Your workspaces could not be loaded. Reload the page to try again." />
         </div>
       ) : workspaces.length === 0 ? (
-        <EmptyState title="You are not a member of any workspace.">Ask a workspace owner to invite you.</EmptyState>
+        <div className="mx-auto w-full max-w-xl p-4 sm:p-8">
+          <EmptyState title="You are not a member of any workspace.">Ask a workspace owner to invite you.</EmptyState>
+        </div>
       ) : !selected ? (
-        <EmptyState title="That workspace was not found.">Pick one of your workspaces above.</EmptyState>
+        <div className="mx-auto w-full max-w-xl p-4 sm:p-8">
+          <EmptyState title="That workspace was not found.">Pick one of your workspaces above.</EmptyState>
+        </div>
+      ) : initial.status === 'not_enabled' ? (
+        <NotEnabledState />
       ) : (
-        initial.status === 'not_enabled' ? (
-          <NotEnabledState />
-        ) : (
-          <AtlasApp
-            key={selected.id}
-            workspaceId={selected.id}
-            workspaceName={selected.name}
-            initialRange={range}
-            initial={initial.status === 'ok' ? initial.data : null}
-          />
-        )
+        <AtlasApp
+          key={selected.id}
+          workspaceId={selected.id}
+          workspaceName={selected.name}
+          initialRange={range}
+          initial={initial.status === 'ok' ? initial.data : null}
+        />
       )}
-    </main>
+    </AppShell>
   );
 }

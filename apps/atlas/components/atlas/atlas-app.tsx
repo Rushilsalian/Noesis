@@ -1,8 +1,11 @@
 'use client';
 
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Download, FileSpreadsheet, GitCompareArrows } from 'lucide-react';
 import { ATLAS_MAX_COMPARE, type HpiSeries, type MicromarketFeatureProperties, type MicromarketShapes, type MicromarketSummary } from '@noesis/shared';
-import { preloadChartCanvas } from '@noesis/charts';
+import { Button } from '@noesis/ui/components/button';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@noesis/ui/components/sheet';
+import { cn } from '@noesis/ui/lib/cn';
 import { AtlasApiError, describeError, fetchHpi, fetchShapes, fetchSummary } from './api';
 import { buildClassing } from './classing';
 import { ComparePanel } from './compare-panel';
@@ -11,20 +14,17 @@ import { DetailPanel } from './detail-panel';
 import { downloadBlob } from './export-image';
 import { filterKey, rangeError, toAtlasFilters, type RawFilters } from './filters';
 import { FiltersBar } from './filters-bar';
-import { footerLines, mergeSources, unmatchedNote } from './format';
+import { footerLines, mergeSources, monthLabel, unmatchedNote } from './format';
 import { Legend } from './legend';
 import type { MapHandle } from './map-view';
 import { BOUNDARY_ATTRIBUTION, DEFAULT_METRIC, metricDef, metricOfRow, type MetricKey } from './metrics';
 import { RegionList } from './region-list';
 import { SourceLine } from './source-line';
-import { EmptyState, ErrorState, LoadingState, NotEnabledState } from './states';
-import { BTN } from './ui';
+import { EmptyState, ErrorState, LoadingState, MapPlaceholder, NotEnabledState } from './states';
 import { useAtlasFetch } from './use-atlas-fetch';
 
 const loadMapView = () => import('./map-view').then((m) => ({ default: m.MapView }));
 const MapView = lazy(loadMapView);
-// Start the MapLibre chunk as soon as this module evaluates in the browser, before mount and before any data.
-if (typeof window !== 'undefined') void loadMapView().catch(() => undefined);
 
 /** Server-rendered first payload; a null part is fetched by the client as before. */
 export interface AtlasInitial {
@@ -34,6 +34,14 @@ export interface AtlasInitial {
 }
 
 const noopSubscribe = (): (() => void) => () => undefined;
+
+const DESKTOP_QUERY = '(min-width: 1024px)';
+const subscribeDesktop = (notify: () => void): (() => void) => {
+  const mq = window.matchMedia(DESKTOP_QUERY);
+  mq.addEventListener('change', notify);
+  return () => mq.removeEventListener('change', notify);
+};
+const isDesktopNow = (): boolean => window.matchMedia(DESKTOP_QUERY).matches;
 
 type Panel = { kind: 'detail'; id: string } | { kind: 'compare' } | null;
 
@@ -51,6 +59,10 @@ export function AtlasApp({
 }): ReactNode {
   // False during server render and hydration, so maplibre-gl is never imported on the server.
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  // Detail and compare are a side panel on desktop and a sheet below 1024 px.
+  const isDesktop = useSyncExternalStore(subscribeDesktop, isDesktopNow, () => true);
+  // MapLibre starts after the first paint so the shell (and the LCP text) is not held up by its chunk.
+  const [mapStarted, setMapStarted] = useState(false);
   const [metric, setMetric] = useState<MetricKey>(DEFAULT_METRIC);
   const [raw, setRaw] = useState<RawFilters>({ ...initialRange, statuses: [] });
   const [applied, setApplied] = useState<RawFilters>(raw);
@@ -61,10 +73,18 @@ export function AtlasApp({
   const [exporting, setExporting] = useState(false);
   const restoreFocus = useRef<HTMLElement | null>(null);
 
-  // Start the MapLibre chunk and the ECharts chunk together with the data requests.
   useEffect(() => {
-    void loadMapView().catch(() => undefined);
-    preloadChartCanvas();
+    let timer = 0;
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => {
+        void loadMapView().catch(() => undefined);
+        setMapStarted(true);
+      }, 0);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   // Debounce filter changes so typing in the month inputs does not fire a request per keystroke.
@@ -110,7 +130,8 @@ export function AtlasApp({
   useEffect(() => {
     if (!panel) return undefined;
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !(e.target instanceof HTMLElement && e.target.closest('details[open]'))) closePanel();
+      // Escape inside an open popover or sheet is handled by that component.
+      if (e.key === 'Escape' && !(e.target instanceof HTMLElement && e.target.closest('[role="dialog"]'))) closePanel();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -148,21 +169,53 @@ export function AtlasApp({
   }
 
   const panelOpen = panel !== null;
+  const sidePanel = panelOpen && isDesktop;
+  const allZero = summary.data !== null && summary.data.rows.every((r) => r.projectsTotal === 0);
+  const statusText = filters.statuses && filters.statuses.length > 0 ? ` with status ${filters.statuses.join(', ')}` : '';
+
+  const panelContent: ReactNode =
+    panel?.kind === 'detail' && selectedRegion ? (
+      <DetailPanel
+        key={selectedRegion.id}
+        workspaceId={workspaceId}
+        region={selectedRegion}
+        summary={summary.data}
+        filters={filters}
+        hpi={hpi}
+        inCompare={compareIds.includes(selectedRegion.id)}
+        compareFull={compareIds.length >= ATLAS_MAX_COMPARE}
+        onToggleCompare={() => toggleCompare(selectedRegion.id)}
+        onClose={closePanel}
+        className={isDesktop ? undefined : 'border-0 bg-transparent p-1 shadow-none'}
+      />
+    ) : panel?.kind === 'compare' ? (
+      <ComparePanel
+        workspaceId={workspaceId}
+        regions={compareRegions}
+        summary={summary.data}
+        filters={filters}
+        metric={metric}
+        onRemove={toggleCompare}
+        onClose={closePanel}
+        className={isDesktop ? undefined : 'border-0 bg-transparent p-1 shadow-none'}
+      />
+    ) : null;
+  const panelLabel = panel?.kind === 'compare' ? 'Compare micro-markets' : 'Micro-market detail';
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold tracking-tight">{workspaceName}</h2>
-        <p className="text-xs text-muted-foreground">{metricInfo.help}</p>
+    <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 p-3 sm:p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="text-h3 text-foreground">{workspaceName}</h2>
+        <p className="text-small text-muted-foreground">{metricInfo.help}</p>
       </div>
 
       <FiltersBar metric={metric} filters={raw} rangeError={rangeMsg} onMetric={setMetric} onFilters={setRaw} />
 
-      <div className={panelOpen ? 'grid gap-4 xl:grid-cols-[minmax(0,1fr)_28rem]' : 'grid gap-4'}>
-        <div className="flex min-w-0 flex-col gap-3">
-          <div className="relative h-[55vh] min-h-80 overflow-hidden rounded-lg border border-border xl:h-[calc(100vh-17rem)]">
-            {mounted ? (
-              <Suspense fallback={<LoadingState label="Loading map" />}>
+      <div className="grid grid-cols-1 gap-3 lg:h-[calc(100dvh-17.5rem)] lg:min-h-[34rem] lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="flex min-h-0 min-w-0 flex-col gap-2">
+          <div className="relative h-[55dvh] min-h-80 overflow-hidden rounded-lg border bg-card shadow-sm lg:h-auto lg:min-h-0 lg:flex-1">
+            {mounted && mapStarted ? (
+              <Suspense fallback={<MapPlaceholder label="Loading map" />}>
                 <MapView
                   shapes={shapes.data}
                   summary={summary.data}
@@ -175,99 +228,115 @@ export function AtlasApp({
                 />
               </Suspense>
             ) : (
-              <LoadingState label="Loading map" />
+              <MapPlaceholder label="Loading map" />
             )}
             {shapes.loading ? (
-              <div className="absolute left-3 top-3 z-10 rounded-md bg-background/90 shadow">
+              <div className="absolute left-3 top-3 z-10 rounded-md border bg-card shadow-md">
                 <LoadingState label="Loading micro-market boundaries" />
               </div>
             ) : null}
           </div>
 
           {shapes.error ? <ErrorState message={describeError(shapes.error)} onRetry={shapes.reload} /> : null}
-          {!shapes.loading && !shapes.error && regions.length === 0 ? (
-            <EmptyState title="No micro-markets have been loaded yet.">Boundaries are added by the Noesis team.</EmptyState>
-          ) : null}
           {summary.error && !shapes.error ? <ErrorState message={describeError(summary.error)} onRetry={summary.reload} /> : null}
           {summary.loading && !shapes.loading ? <LoadingState label="Updating counts" /> : null}
-
-          <Legend metric={metric} classing={classing} />
-
-          {summary.data && unmatchedNote(summary.data.unmatched) ? (
-            <p className="text-xs text-muted-foreground" data-testid="unmatched-note">
-              {unmatchedNote(summary.data.unmatched)}.
-            </p>
-          ) : null}
-          {sources.length > 0 ? <SourceLine sources={sources} boundaries /> : null}
-
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className={BTN} onClick={() => void exportMapPng()} disabled={!mapHandle || exporting || !shapes.data}>
-              {exporting ? 'Preparing image' : 'Download map PNG'}
-            </button>
-            <button type="button" className={BTN} onClick={exportSummaryCsv} disabled={!summary.data}>
-              Export counts CSV
-            </button>
-            <button
-              type="button"
-              className={BTN}
-              disabled={compareIds.length < 2}
-              onClick={(e) => {
-                restoreFocus.current = e.currentTarget;
-                setPanel({ kind: 'compare' });
-              }}
-              aria-describedby="atlas-compare-hint"
-            >
-              Compare ({compareIds.length})
-            </button>
-            <span id="atlas-compare-hint" className="self-center text-xs text-muted-foreground">
-              Tick 2 to {ATLAS_MAX_COMPARE} micro-markets in the list to compare.
-            </span>
-          </div>
           {exportError ? <ErrorState message={exportError} /> : null}
-
-          {regions.length > 0 ? (
-            <RegionList
-              regions={regions}
-              summary={summary.data}
-              metric={metric}
-              selectedId={selectedId}
-              compareIds={compareIds}
-              onOpen={(id, trigger) => openDetail(id, trigger)}
-              onToggleCompare={toggleCompare}
-            />
-          ) : null}
         </div>
 
-        {panel?.kind === 'detail' && selectedRegion ? (
-          <aside aria-label="Micro-market detail" className="min-w-0">
-            <DetailPanel
-              key={selectedRegion.id}
-              workspaceId={workspaceId}
-              region={selectedRegion}
-              summary={summary.data}
-              filters={filters}
-              hpi={hpi}
-              inCompare={compareIds.includes(selectedRegion.id)}
-              compareFull={compareIds.length >= ATLAS_MAX_COMPARE}
-              onToggleCompare={() => toggleCompare(selectedRegion.id)}
-              onClose={closePanel}
-            />
-          </aside>
-        ) : null}
-        {panel?.kind === 'compare' ? (
-          <aside aria-label="Compare micro-markets" className="min-w-0">
-            <ComparePanel
-              workspaceId={workspaceId}
-              regions={compareRegions}
-              summary={summary.data}
-              filters={filters}
-              metric={metric}
-              onRemove={toggleCompare}
-              onClose={closePanel}
-            />
-          </aside>
-        ) : null}
+        <div className="flex min-h-0 min-w-0 flex-col gap-3">
+          {sidePanel && panelContent ? (
+            <aside aria-label={panelLabel} className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+              {panelContent}
+            </aside>
+          ) : null}
+
+          <div className={cn('flex min-h-0 min-w-0 flex-1 flex-col gap-3', sidePanel && 'hidden')}>
+            <Legend metric={metric} classing={classing} />
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="button" size="sm" variant="outline" onClick={() => void exportMapPng()} disabled={!mapHandle || exporting || !shapes.data}>
+                <Download aria-hidden="true" />
+                {exporting ? 'Preparing image' : 'Download map PNG'}
+              </Button>
+              <Button type="button" size="sm" variant="outline" onClick={exportSummaryCsv} disabled={!summary.data}>
+                <FileSpreadsheet aria-hidden="true" />
+                Export counts CSV
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={compareIds.length < 2}
+                onClick={(e) => {
+                  restoreFocus.current = e.currentTarget;
+                  setPanel({ kind: 'compare' });
+                }}
+                aria-describedby="atlas-compare-hint"
+              >
+                <GitCompareArrows aria-hidden="true" />
+                Compare ({compareIds.length})
+              </Button>
+              <span id="atlas-compare-hint" className="basis-full text-caption text-muted-foreground">
+                Tick 2 to {ATLAS_MAX_COMPARE} micro-markets in the list to compare.
+              </span>
+            </div>
+
+            {!shapes.loading && !shapes.error && regions.length === 0 ? (
+              <EmptyState title="No micro-markets have been loaded yet.">Boundaries are added by the Noesis team.</EmptyState>
+            ) : null}
+            {allZero && regions.length > 0 ? (
+              <EmptyState title="No registered projects for these filters.">
+                Every micro-market shows 0 for {monthLabel(filters.from)} to {monthLabel(filters.to)}
+                {statusText}. Widen the month range{statusText ? ' or clear the status filter' : ''} to check again.
+              </EmptyState>
+            ) : null}
+
+            {regions.length > 0 ? (
+              <RegionList
+                regions={regions}
+                summary={summary.data}
+                metric={metric}
+                selectedId={selectedId}
+                compareIds={compareIds}
+                onOpen={(id, trigger) => openDetail(id, trigger)}
+                onToggleCompare={toggleCompare}
+                className="max-h-96 lg:max-h-none lg:flex-1"
+              />
+            ) : null}
+          </div>
+        </div>
       </div>
+
+      <div className="flex flex-col gap-1">
+        {summary.data && unmatchedNote(summary.data.unmatched) ? (
+          <p className="text-caption text-muted-foreground" data-testid="unmatched-note">
+            {unmatchedNote(summary.data.unmatched)}.
+          </p>
+        ) : null}
+        {sources.length > 0 ? <SourceLine sources={sources} boundaries /> : null}
+      </div>
+
+      {!isDesktop ? (
+        <Sheet
+          open={panelOpen}
+          onOpenChange={(open) => {
+            if (!open) closePanel();
+          }}
+        >
+          <SheetContent
+            side="right"
+            showCloseButton={false}
+            className="w-full gap-0 overflow-y-auto p-3 sm:max-w-xl"
+            onOpenAutoFocus={(e) => e.preventDefault()}
+            onCloseAutoFocus={(e) => e.preventDefault()}
+          >
+            <SheetHeader className="sr-only">
+              <SheetTitle>{panelLabel}</SheetTitle>
+              <SheetDescription>Counts, trends and projects for the selection.</SheetDescription>
+            </SheetHeader>
+            {panelContent}
+          </SheetContent>
+        </Sheet>
+      ) : null}
     </div>
   );
 }

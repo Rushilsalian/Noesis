@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from 'react';
 import { LineChart, BarChart, type ChartExportHandle } from '@noesis/charts';
+import { Button } from '@noesis/ui/components/button';
 import type { AtlasFilters, AtlasSourceMeta, QueryResult } from '@noesis/shared';
 import { trendSpec } from './chart-data';
 import { chartPngWithFooter, downloadBlob, safeFilename } from './export-image';
@@ -9,7 +10,7 @@ import { footerLines } from './format';
 import { BOUNDARY_ATTRIBUTION } from './metrics';
 import { SourceLine } from './source-line';
 import { ErrorState } from './states';
-import { BTN } from './ui';
+import { tokenColor } from './theme-colors';
 
 export function ChartBlock({
   title,
@@ -43,7 +44,7 @@ export function ChartBlock({
     setExporting(true);
     setExportError(null);
     try {
-      const url = handle.current.getDataURL({ pixelRatio: 2, backgroundColor: '#ffffff' });
+      const url = handle.current.getDataURL({ pixelRatio: 2, backgroundColor: tokenColor('card') });
       const blob = await chartPngWithFooter(url, footerLines(title, sources, filters, [BOUNDARY_ATTRIBUTION]));
       downloadBlob(`${safeFilename(title)}.png`, blob);
     } catch {
@@ -54,18 +55,19 @@ export function ChartBlock({
   }
 
   return (
-    <figure className="m-0 flex flex-col gap-1">
+    <figure className="m-0 flex flex-col gap-1 rounded-md border bg-card p-3">
       <div className="flex items-center justify-between gap-2">
-        <figcaption className="text-sm font-medium">{title}</figcaption>
-        <button
+        <figcaption className="text-small font-medium">{title}</figcaption>
+        <Button
           type="button"
-          className={BTN}
+          size="sm"
+          variant="outline"
           disabled={exporting || loading || result === null || result.rows.length === 0}
           onClick={() => void exportPng()}
           aria-label={`Download PNG: ${title}`}
         >
           PNG
-        </button>
+        </Button>
       </div>
       <Chart
         spec={spec}

@@ -1,15 +1,20 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { ATLAS_MAX_RANGE_MONTHS } from '@noesis/shared';
+import { Button } from '@noesis/ui/components/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@noesis/ui/components/popover';
+import { CHECKBOX, FIELD } from './controls';
 import { METRICS, STATUS_OPTIONS, type MetricKey } from './metrics';
-import { INPUT, FOCUS } from './ui';
 
 export interface FilterState {
   from: string;
   to: string;
   statuses: string[];
 }
+
+const LABEL = 'flex flex-col gap-1 text-caption font-medium text-muted-foreground';
 
 export function FiltersBar({
   metric,
@@ -29,11 +34,11 @@ export function FiltersBar({
     onFilters({ ...filters, statuses: has ? filters.statuses.filter((x) => x !== s) : [...filters.statuses, s] });
   };
   return (
-    <form className="flex flex-col gap-3" aria-label="Map filters" onSubmit={(e) => e.preventDefault()}>
+    <form className="flex flex-col gap-2 rounded-lg border bg-card p-3 shadow-sm" aria-label="Map filters" onSubmit={(e) => e.preventDefault()}>
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex min-w-44 flex-1 flex-col gap-1 text-xs font-medium">
+        <label className={`${LABEL} min-w-44 flex-1 sm:max-w-64`}>
           Metric
-          <select value={metric} onChange={(e) => onMetric(e.target.value as MetricKey)} className={INPUT}>
+          <select value={metric} onChange={(e) => onMetric(e.target.value as MetricKey)} className={FIELD}>
             {METRICS.map((m) => (
               <option key={m.key} value={m.key}>
                 {m.label}
@@ -41,54 +46,42 @@ export function FiltersBar({
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-xs font-medium">
+        <label className={LABEL}>
           From month
-          <input
-            type="month"
-            value={filters.from}
-            max={filters.to}
-            onChange={(e) => onFilters({ ...filters, from: e.target.value })}
-            className={INPUT}
-          />
+          <input type="month" value={filters.from} max={filters.to} onChange={(e) => onFilters({ ...filters, from: e.target.value })} className={`${FIELD} tabular-nums`} />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-medium">
+        <label className={LABEL}>
           To month
-          <input
-            type="month"
-            value={filters.to}
-            min={filters.from}
-            onChange={(e) => onFilters({ ...filters, to: e.target.value })}
-            className={INPUT}
-          />
+          <input type="month" value={filters.to} min={filters.from} onChange={(e) => onFilters({ ...filters, to: e.target.value })} className={`${FIELD} tabular-nums`} />
         </label>
-        <details className="relative">
-          <summary className={`flex min-h-11 cursor-pointer list-none items-center rounded-md border border-border px-3 text-sm ${FOCUS}`}>
-            Status: {filters.statuses.length === 0 ? 'all' : `${filters.statuses.length} selected`}
-          </summary>
-          <fieldset className="absolute z-20 mt-1 min-w-48 rounded-md border border-border bg-background p-3 shadow-md">
-            <legend className="sr-only">Project status</legend>
-            {STATUS_OPTIONS.map((s) => (
-              <label key={s} className="flex min-h-9 items-center gap-2 text-sm">
-                <input type="checkbox" checked={filters.statuses.includes(s)} onChange={() => toggle(s)} className="size-4 accent-primary" />
-                {s}
-              </label>
-            ))}
-            <button
-              type="button"
-              onClick={() => onFilters({ ...filters, statuses: [] })}
-              className={`mt-1 min-h-9 text-xs underline ${FOCUS}`}
-            >
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button type="button" variant="outline" className="self-end">
+              Status: {filters.statuses.length === 0 ? 'all' : `${filters.statuses.length} selected`}
+              <ChevronDown aria-hidden="true" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-56 p-2">
+            <div role="group" aria-label="Project status" className="flex flex-col">
+              {STATUS_OPTIONS.map((s) => (
+                <label key={s} className="flex min-h-8 cursor-pointer items-center gap-2 rounded-sm px-1 text-small hover:bg-accent">
+                  <input type="checkbox" checked={filters.statuses.includes(s)} onChange={() => toggle(s)} className={CHECKBOX} />
+                  {s}
+                </label>
+              ))}
+            </div>
+            <Button type="button" size="sm" variant="ghost" className="mt-1 w-full justify-start" onClick={() => onFilters({ ...filters, statuses: [] })}>
               Clear (all statuses)
-            </button>
-          </fieldset>
-        </details>
+            </Button>
+          </PopoverContent>
+        </Popover>
       </div>
       {rangeError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-small text-danger">
           {rangeError}
         </p>
       ) : (
-        <p className="text-xs text-muted-foreground">Up to {ATLAS_MAX_RANGE_MONTHS} months. Default is the last 24 months.</p>
+        <p className="text-caption text-muted-foreground">Up to {ATLAS_MAX_RANGE_MONTHS} months. Default is the last 24 months.</p>
       )}
     </form>
   );

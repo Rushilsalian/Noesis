@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { AtlasFilters, AtlasMeta, ProjectsPage, HpiSeries, MicromarketFeatureProperties, MicromarketSummary, MicromarketSummaryRow, ProjectRow } from '@noesis/shared';
+import { Button } from '@noesis/ui/components/button';
+import { cn } from '@noesis/ui/lib/cn';
 import { describeError, fetchProjects, fetchTrends } from './api';
 import { ChartBlock } from './chart-block';
 import { trendResult } from './chart-data';
@@ -9,8 +11,7 @@ import { downloadText, projectsCsv, trendsCsv } from './csv';
 import { asOfText, dateLabel, formatCount, mergeSources, promoterDisplay } from './format';
 import { COMPLETION_COPY, MAHARERA_HOME_URL, METRICS, metricOfRow } from './metrics';
 import { SourceLine } from './source-line';
-import { EmptyState, ErrorState, LoadingState } from './states';
-import { BTN } from './ui';
+import { EmptyState, ErrorState, RowsSkeleton } from './states';
 import { useAtlasFetch } from './use-atlas-fetch';
 
 export function hpiLine(hpi: HpiSeries): string | null {
@@ -29,6 +30,7 @@ export function DetailPanel({
   compareFull,
   onToggleCompare,
   onClose,
+  className,
 }: {
   workspaceId: string;
   region: MicromarketFeatureProperties;
@@ -39,6 +41,7 @@ export function DetailPanel({
   compareFull: boolean;
   onToggleCompare: () => void;
   onClose: () => void;
+  className?: string | undefined;
 }): ReactNode {
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   useEffect(() => {
@@ -86,49 +89,50 @@ export function DetailPanel({
   const hpiText = hpi.data ? hpiLine(hpi.data) : null;
 
   return (
-    <section aria-labelledby="atlas-detail-title" className="flex flex-col gap-4 rounded-lg border border-border p-4" data-testid="detail-panel">
+    <section aria-labelledby="atlas-detail-title" className={cn('flex flex-col gap-4 rounded-lg border bg-card p-4 shadow-sm', className)} data-testid="detail-panel">
       <header className="flex items-start justify-between gap-3">
-        <div>
-          <h2 id="atlas-detail-title" ref={headingRef} tabIndex={-1} className="text-xl font-semibold tracking-tight focus:outline-none">
+        <div className="min-w-0">
+          <p className="font-mono text-caption tracking-wide text-muted-foreground uppercase">{region.district}</p>
+          <h2 id="atlas-detail-title" ref={headingRef} tabIndex={-1} className="text-h3 text-foreground focus:outline-none">
             {region.name}
           </h2>
-          <p className="text-sm text-muted-foreground">{region.district}</p>
         </div>
-        <button type="button" onClick={onClose} className={BTN}>
+        <Button type="button" size="sm" variant="outline" onClick={onClose}>
           Close
-        </button>
+        </Button>
       </header>
 
       {hpi.data && hpiText ? (
-        <div className="rounded-md bg-primary/10 p-2 text-xs">
+        <div className="rounded-md bg-muted p-3 text-small">
           <p>{hpiText}</p>
           <SourceLine sources={hpi.data.meta.sources} />
         </div>
       ) : hpi.loading ? null : (
-        <p className="text-xs text-muted-foreground">City context is not available right now.</p>
+        <p className="text-small text-muted-foreground">City context is not available right now.</p>
       )}
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={onToggleCompare} disabled={!inCompare && compareFull} className={BTN} aria-pressed={inCompare}>
+        <Button type="button" size="sm" variant="outline" onClick={onToggleCompare} disabled={!inCompare && compareFull} aria-pressed={inCompare}>
           {inCompare ? 'Remove from compare' : 'Add to compare'}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className={BTN}
+          size="sm"
+          variant="outline"
           disabled={!trends.data}
           onClick={() => trends.data && downloadText(`atlas-${region.slug}-monthly.csv`, trendsCsv(ctx, names, trends.data))}
         >
           Export monthly CSV
-        </button>
+        </Button>
       </div>
 
-      <section aria-label="Key figures">
+      <section aria-label="Key figures" className="flex flex-col gap-2">
         {row ? (
           <dl className="grid grid-cols-2 gap-2">
             {METRICS.map((m) => (
-              <div key={m.key} className="rounded-md border border-border p-2">
-                <dt className="text-xs text-muted-foreground">{m.label}</dt>
-                <dd className="text-xl font-semibold tabular-nums">{formatCount(metricOfRow(row, m.key))}</dd>
+              <div key={m.key} className="rounded-md border bg-background p-3">
+                <dt className="font-mono text-caption tracking-wide text-muted-foreground uppercase">{m.label}</dt>
+                <dd className="text-h2 text-foreground tabular-nums">{formatCount(metricOfRow(row, m.key))}</dd>
               </div>
             ))}
           </dl>
@@ -136,15 +140,15 @@ export function DetailPanel({
           <EmptyState title="No counts for this micro-market with the current filters." />
         )}
         {row ? (
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="text-small text-muted-foreground">
             Units are stated by {formatCount(row.unitsKnownProjects)} of {formatCount(row.projectsRegistered)} registered projects.
           </p>
         ) : null}
         <SourceLine sources={sources} boundaries />
       </section>
 
-      <section aria-label="Monthly trends" className="flex flex-col gap-4">
-        <h3 className="text-sm font-semibold">Monthly trends</h3>
+      <section aria-label="Monthly trends" className="flex flex-col gap-3">
+        <h3 className="text-small font-semibold text-foreground">Monthly trends</h3>
         <ChartBlock
           title="Projects registered per month"
           kind="bar"
@@ -178,34 +182,35 @@ export function DetailPanel({
           sources={sources}
           filters={filters}
         />
-        <p className="text-xs text-muted-foreground">{COMPLETION_COPY}</p>
+        <p className="text-small text-muted-foreground">{COMPLETION_COPY}</p>
       </section>
 
       <section aria-label="Projects" className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">Projects as published</h3>
-          <button
+          <h3 className="text-small font-semibold text-foreground">Projects as published</h3>
+          <Button
             type="button"
-            className={BTN}
+            size="sm"
+            variant="outline"
             disabled={rows.length === 0}
             onClick={() => downloadText(`atlas-${region.slug}-projects.csv`, projectsCsv({ sources: projSourceList, filters }, region.name, rows))}
           >
             Export loaded projects CSV
-          </button>
+          </Button>
         </div>
         {projError ? <ErrorState message={projError} onRetry={() => (first.error ? first.reload() : void loadMore())} /> : null}
-        {rows.length === 0 && projLoading ? <LoadingState label="Loading projects" /> : null}
+        {rows.length === 0 && projLoading ? <RowsSkeleton label="Loading projects" rows={3} rowHeight={36} /> : null}
         {rows.length === 0 && !projLoading && !projError ? <EmptyState title="No projects match these filters." /> : null}
         {rows.length > 0 ? <ProjectTable rows={rows} /> : null}
         {cursor ? (
-          <button type="button" className={BTN} disabled={projLoading} onClick={() => void loadMore()}>
+          <Button type="button" size="sm" variant="outline" className="self-start" disabled={projLoading} onClick={() => void loadMore()}>
             {projLoading ? 'Loading' : 'Load more projects'}
-          </button>
+          </Button>
         ) : null}
         <SourceLine sources={projSourceList.length > 0 ? projSourceList : sources} />
-        <p className="text-xs text-muted-foreground">
+        <p className="text-small text-muted-foreground">
           Registration details are as published by MahaRERA. Look up a registration number on the{' '}
-          <a href={MAHARERA_HOME_URL} target="_blank" rel="noopener noreferrer" className="underline">
+          <a href={MAHARERA_HOME_URL} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">
             MahaRERA website
           </a>
           . As of {asOfText(projSourceList.length > 0 ? projSourceList : sources)}.
@@ -217,9 +222,9 @@ export function DetailPanel({
 
 export function ProjectTable({ rows }: { rows: readonly ProjectRow[] }): ReactNode {
   return (
-    <div className="overflow-x-auto rounded-md border border-border" tabIndex={0} role="region" aria-label="Projects table, scrollable">
-      <table className="w-full min-w-176 text-left text-xs">
-        <thead className="border-b border-border text-muted-foreground">
+    <div className="overflow-x-auto rounded-md border bg-card" tabIndex={0} role="region" aria-label="Projects table, scrollable">
+      <table className="w-full min-w-176 text-left text-caption">
+        <thead className="border-b text-muted-foreground">
           <tr>
             <th scope="col" className="px-2 py-2 font-medium">Project</th>
             <th scope="col" className="px-2 py-2 font-medium">Registration no.</th>
@@ -231,9 +236,9 @@ export function ProjectTable({ rows }: { rows: readonly ProjectRow[] }): ReactNo
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.externalRef} className="border-b border-border last:border-0">
+            <tr key={r.externalRef} className="border-b last:border-0">
               <th scope="row" className="px-2 py-1.5 font-medium">{r.name}</th>
-              <td className="px-2 py-1.5">{r.externalRef}</td>
+              <td className="px-2 py-1.5 font-mono">{r.externalRef}</td>
               <td className="px-2 py-1.5">{promoterDisplay(r)}</td>
               <td className="px-2 py-1.5">{r.status ?? 'Not stated'}</td>
               <td className="px-2 py-1.5">{dateLabel(r.registrationDate)}</td>

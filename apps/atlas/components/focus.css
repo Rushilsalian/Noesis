@@ -1,0 +1,8 @@
+/*
+ * @noesis/ui buttons carry `outline-none` plus `focus-visible:outline-2`; in Tailwind v4 the former sets
+ * outline-style:none, so the 2 px ring never shows. Restore the solid style for focus-visible only.
+ * (Reported for packages/ui; remove this file when the primitive is fixed.)
+ */
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-style: solid;
+}

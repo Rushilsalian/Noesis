@@ -1,7 +1,19 @@
 import Link from 'next/link';
+import { ArrowRight, FileText, GitCompareArrows, Map as MapIcon } from 'lucide-react';
 import { createServerSupabase } from '@noesis/db/server';
+import { ATLAS_MAX_COMPARE } from '@noesis/shared';
+import { Button } from '@noesis/ui/components/button';
+import { ThemeToggle } from '@noesis/ui/layout/theme-toggle';
+import { Brand } from '../components/brand';
+import { LandingIllustration } from '../components/landing-illustration';
 
 export const dynamic = 'force-dynamic';
+
+const FACTS = [
+  { Icon: MapIcon, title: 'Micro-market map', body: 'Registered projects per micro-market, shaded in quantile classes.' },
+  { Icon: FileText, title: 'Source on every figure', body: 'Each count shows its source, as-of date and attribution.' },
+  { Icon: GitCompareArrows, title: 'Compare', body: `Put up to ${ATLAS_MAX_COMPARE} micro-markets side by side with monthly trends.` },
+] as const;
 
 export default async function Page() {
   const supabase = await createServerSupabase();
@@ -9,17 +21,40 @@ export default async function Page() {
   const signedIn = Boolean(data.user);
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-6 px-6 py-16">
-      <h1 className="text-4xl font-semibold tracking-tight">Noesis Atlas</h1>
-      <p className="text-muted-foreground">Real-estate market maps and trends.</p>
-      <div>
-        <Link
-          href={signedIn ? '/map' : '/sign-in'}
-          className="inline-flex min-h-11 items-center rounded-md bg-primary px-5 font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          {signedIn ? 'Open map' : 'Sign in'}
-        </Link>
-      </div>
-    </main>
+    <div className="flex min-h-dvh flex-col bg-background">
+      <header className="flex h-12 items-center justify-between border-b bg-card px-4">
+        <Brand />
+        <ThemeToggle />
+      </header>
+      <main id="main" className="mx-auto grid w-full max-w-6xl flex-1 content-center items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2">
+        <div className="flex flex-col gap-6">
+          <p className="font-mono text-caption tracking-wide text-muted-foreground uppercase">Noesis Atlas</p>
+          <h1 className="text-h1 text-foreground">Real-estate market maps and trends.</h1>
+          <p className="max-w-prose text-muted-foreground">Explore registered projects across the Mumbai Metropolitan Region, micro-market by micro-market.</p>
+          <div>
+            <Button asChild size="lg">
+              <Link href={signedIn ? '/map' : '/sign-in'}>
+                {signedIn ? 'Open map' : 'Sign in'}
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
+          <ul className="mt-2 flex flex-col gap-4">
+            {FACTS.map(({ Icon, title, body }) => (
+              <li key={title} className="flex items-start gap-3">
+                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                  <Icon aria-hidden="true" className="size-4" />
+                </span>
+                <div>
+                  <p className="text-small font-medium text-foreground">{title}</p>
+                  <p className="text-small text-muted-foreground">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <LandingIllustration />
+      </main>
+    </div>
   );
 }
