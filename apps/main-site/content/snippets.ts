@@ -12,7 +12,7 @@ const res = await fetch(\`\${process.env.NOESIS_BASE_URL}/api/v1/embed-tokens\`,
 const { token } = await res.json();`;
 
 export const embedReactSnippet = `'use client';
-import { NoesisDashboard } from '@noesis/embed/react';
+import { NoesisDashboard } from 'noesis-embed/react';
 
 export function SalesDashboard() {
   return (

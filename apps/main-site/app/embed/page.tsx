@@ -1,7 +1,7 @@
-import { Bullets, ButtonLink, CodeBlock, PageHero, Section } from '../../components/blocks';
+import { Bullets, ButtonLink, CodeBlock, CtaBand, FeatureGrid, PageHero, Section, Steps } from '../../components/blocks';
 import { EmbedIllustration } from '../../components/illustrations';
 import { pageMetadata } from '../../components/seo';
-import { embedPage } from '../../content/marketing';
+import { embedFeatures, embedPage, embedSteps } from '../../content/marketing';
 import { embedMintSnippet, embedReactSnippet } from '../../content/snippets';
 import { GITHUB_URL, webAppLinks } from '../../lib/site-config';
 
@@ -11,32 +11,52 @@ export const metadata = pageMetadata('/embed', embedPage.title, embedPage.descri
 export default function EmbedProductPage() {
   return (
     <>
-      <PageHero title={embedPage.title} lead={embedPage.lead}>
-        <ButtonLink href={webAppLinks.embedDocs}>Read the docs</ButtonLink>
-        <ButtonLink href={webAppLinks.console} variant="secondary">
-          Open console
-        </ButtonLink>
-      </PageHero>
-      <Section title="Tenant isolation by design" alt>
-        <div className="grid items-center gap-8 md:grid-cols-2">
+      <PageHero
+        eyebrow="Noesis Embed"
+        title="Dashboards inside your product."
+        lead={embedPage.lead}
+        actions={
+          <>
+            <ButtonLink href={webAppLinks.embedDocs} arrow>
+              Read the docs
+            </ButtonLink>
+            <ButtonLink href={webAppLinks.console} variant="secondary">
+              Open console
+            </ButtonLink>
+          </>
+        }
+        visual={<EmbedIllustration />}
+      />
+      <Section
+        id="features"
+        eyebrow="What it does"
+        title="Customer-facing analytics, without building it."
+        lead="Connect a database, define datasets once, build dashboards visually and drop them into your app."
+      >
+        <FeatureGrid features={embedFeatures} />
+      </Section>
+      <Section id="how" tone="muted" eyebrow="How it works" title="From database to dashboard in three steps.">
+        <Steps steps={embedSteps} />
+      </Section>
+      <Section id="isolation" eyebrow="Security" title="Tenant isolation by design.">
+        <div className="grid items-start gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
           <Bullets items={embedPage.points} />
-          <EmbedIllustration />
+          <CodeBlock label="1. Mint a token on your server" code={embedMintSnippet} />
         </div>
       </Section>
-      <Section title="How it looks in code">
-        <div className="grid gap-6 lg:grid-cols-2">
-          <CodeBlock label="1. Mint a token on your server" code={embedMintSnippet} />
+      <Section id="code" tone="muted" eyebrow="Developer experience" title="A few lines in your app.">
+        <div className="max-w-3xl">
           <CodeBlock label="2. Render the dashboard in your app" code={embedReactSnippet} />
         </div>
       </Section>
-      <Section title="Install" alt>
-        <p className="max-w-2xl">{embedPage.install}</p>
-        <div className="mt-4">
-          <ButtonLink href={`${GITHUB_URL}#readme`} variant="secondary" external>
-            Read the README
-          </ButtonLink>
-        </div>
-      </Section>
+      <CtaBand title="Ship dashboards your customers trust." lead={embedPage.install}>
+        <ButtonLink href={`${GITHUB_URL}#readme`} external arrow>
+          Read the README
+        </ButtonLink>
+        <ButtonLink href="/contact" variant="secondary">
+          Contact
+        </ButtonLink>
+      </CtaBand>
     </>
   );
 }

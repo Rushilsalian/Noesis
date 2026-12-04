@@ -166,3 +166,131 @@ export const contactPage = {
   lead: 'Questions about Lineage, Embed, Atlas or GitQL? Reach us here.',
   note: 'Nothing you do on this page is sent to or stored by Noesis.',
 } as const;
+
+/* ------------------------------------------------------------------------------------------------
+ * Redesign (Phase 4.5) copy. Every line is traceable to Overview.md or the repo.
+ * ---------------------------------------------------------------------------------------------- */
+
+/** Home hero. Tagline from Overview.md ("See your data clearly"). */
+export const hero = {
+  eyebrow: 'Lineage · Embed · Atlas · GitQL',
+  headlineLead: 'See your data',
+  headlineAccent: 'clearly.',
+  body: 'Noesis turns complex data into clear, explorable visuals: what your legacy database really does, what your customers’ numbers look like, and where a property market is heading.',
+} as const;
+
+/** Proof figures: counted facts about the products (Overview.md, docs/specs). */
+export const proofFigures = [
+  { value: 1, label: 'command maps a SQL Server database', product: 'Lineage' },
+  { value: 3, label: 'databases Embed connects to read-only', product: 'Embed' },
+  { value: 2, label: 'ways to embed: React or web component', product: 'Embed' },
+  { value: 4, label: 'engines under one GitQL workflow', product: 'GitQL' },
+] as const;
+
+/** Verifiable facts only (spec section 5.1): licence and the published SDK package. */
+export const proofFacts = [
+  'Lineage CLI and Embed SDK under Apache-2.0',
+  'noesis-embed published on npm',
+  'Lineage runs on your machine; nothing is sent to us',
+] as const;
+
+export type Feature = { readonly icon: string; readonly title: string; readonly body: string };
+
+export const lineageFeatures: readonly Feature[] = [
+  { icon: 'terminal', title: 'One command', body: 'Run one command against your database. Nothing is sent to us.' },
+  { icon: 'network', title: 'An interactive map', body: 'Tables, views and stored procedures, and how data flows between them.' },
+  { icon: 'file-search', title: 'Business rules, surfaced', body: 'Click any procedure to see the tables it reads and writes and the filters and joins inside it.' },
+  { icon: 'share', title: 'Search, filter, share', body: 'Search, filter by schema and export the map. Optionally share a read-only link with your team.' },
+];
+
+export const lineageSteps = [
+  { title: 'Scan', body: 'The CLI reads the catalog views of your database, read-only, and parses each module.' },
+  { title: 'Open', body: 'Open the lineage file in the viewer. The file stays on your machine.' },
+  { title: 'Share, if you choose', body: 'Lineage never uploads anything unless you run an explicit share command.' },
+] as const;
+
+export const embedFeatures: readonly Feature[] = [
+  { icon: 'database', title: 'Connect read-only', body: 'PostgreSQL, MySQL or SQL Server, with a read-only user.' },
+  { icon: 'layers', title: 'Define datasets once', body: 'Pick the table, its measures and dimensions, and the column that separates one customer from another.' },
+  { icon: 'layout-dashboard', title: 'Build visually', body: 'Build dashboards in a visual editor, then add them to your app with a few lines of code.' },
+  { icon: 'shield-check', title: 'Every customer isolated', body: 'The tenant filter comes only from a verified embed token and is applied server-side on every query.' },
+  { icon: 'palette', title: 'Your brand', body: 'Your branding and your colours, with no “powered by” badge on paid plans.' },
+  { icon: 'code', title: 'Open-source SDK', body: 'A React component or a web component, open source under Apache-2.0.' },
+];
+
+export const embedSteps = [
+  { title: 'Connect', body: 'Add your database with a read-only user.' },
+  { title: 'Model and build', body: 'Define a dataset with its tenant column, then build a dashboard.' },
+  { title: 'Embed', body: 'Your server mints a short-lived token; the SDK renders the dashboard in your app.' },
+] as const;
+
+export const atlasFeatures: readonly Feature[] = [
+  { icon: 'map', title: 'Micro-market map', body: 'Registered projects, launch timelines and unit supply by micro-market.' },
+  { icon: 'trending-up', title: 'Price trends', body: 'Price and transaction trends by micro-market and property type.' },
+  { icon: 'columns-2', title: 'Side by side', body: 'Compare micro-markets side by side and export charts for board and lender decks.' },
+  { icon: 'badge-check', title: 'Sources shown', body: 'Every number shows its source and date.' },
+];
+
+export const atlasAudience =
+  'Developers planning land purchases and launches, lenders assessing projects, channel partners and investors.';
+export const atlasLaunch = 'Launching first with the Mumbai Metropolitan Region.';
+
+export const gitqlFeatures: readonly Feature[] = [
+  { icon: 'git-commit-horizontal', title: 'Commit the schema', body: 'Each object is stored as its own canonical file in a Git repository.' },
+  { icon: 'git-compare', title: 'Semantic diffs', body: 'Column, constraint and routine-body level, with likely renames detected.' },
+  { icon: 'git-merge', title: 'Branch and merge', body: 'Branches can get their own database; merges are three-way with per-object conflicts.' },
+  { icon: 'clipboard-check', title: 'Plan before apply', body: 'Migration SQL and a risk report first; apply takes a lock and records every deployment.' },
+];
+
+export const trust = [
+  { icon: 'hard-drive', title: 'Your data stays yours', body: 'Lineage runs on your machine. Embed connects with read-only access and never stores your raw data beyond short-lived caches.' },
+  { icon: 'users', title: 'Every customer isolated', body: 'Embed applies your customer filter on every query, server-side.' },
+  { icon: 'key-round', title: 'Encrypted credentials', body: 'Datasource credentials are encrypted, with full audit logs.' },
+  { icon: 'book-open-check', title: 'Sources shown', body: 'Atlas shows where every figure comes from, and ingests a source only after its terms permit the use.' },
+] as const;
+
+export type Plan = {
+  readonly name: string;
+  readonly tagline: string;
+  readonly features: readonly string[];
+  readonly cta: { readonly label: string; readonly kind: 'console' | 'contact' };
+  readonly featured?: boolean;
+};
+
+/** Plan tiers without prices (user decision 2026-12-04). Features from Overview.md. */
+export const plans: readonly Plan[] = [
+  {
+    name: 'Free',
+    tagline: 'For developers mapping a database or building an integration.',
+    features: [
+      'Noesis Lineage CLI and viewer, free and open source',
+      'Noesis Embed free plan for development',
+      'Embed SDK under Apache-2.0',
+    ],
+    cta: { label: 'Start free', kind: 'console' },
+  },
+  {
+    name: 'Team',
+    tagline: 'For SaaS products putting dashboards in front of their customers.',
+    features: [
+      'Monthly plans in INR, based on dashboards and monthly active viewers',
+      'Your branding and colours, no “powered by” badge',
+      'Tenant isolation on every query, server-side',
+      'Read-only connections to PostgreSQL, MySQL or SQL Server',
+    ],
+    cta: { label: 'Contact us', kind: 'contact' },
+    featured: true,
+  },
+  {
+    name: 'Enterprise',
+    tagline: 'For market intelligence and schema workflows across teams.',
+    features: [
+      'Noesis Atlas subscription per city, starting with the Mumbai Metropolitan Region',
+      'GitQL early access, including the team server',
+      'Encrypted credentials and full audit logs',
+    ],
+    cta: { label: 'Request early access', kind: 'contact' },
+  },
+];
+
+export const plansNote = 'Talk to us about the plan that fits your product.';
