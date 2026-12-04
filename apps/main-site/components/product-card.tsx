@@ -10,6 +10,10 @@ export function ProductCard({ product }: { product: Product }) {
           <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted">
             Coming soon
           </span>
+        ) : product.status === 'early-access' ? (
+          <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted">
+            Early access
+          </span>
         ) : null}
       </div>
       <p>{product.summary}</p>

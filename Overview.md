@@ -9,6 +9,7 @@
 | **Noesis Lineage** | Developers, data engineers, IT teams | See how your SQL Server tables and stored procedures connect, as an interactive map. Free and open source. |
 | **Noesis Embed** | SaaS companies | Put beautiful, secure dashboards inside your own app for your customers, at Indian pricing. |
 | **Noesis Atlas** | Real-estate developers, lenders, investors | Explore property markets on a map: projects, launches and price trends by micro-market. |
+| **GitQL** | Database teams, platform engineers | Git-style version control for database schemas on PostgreSQL, MySQL, SQL Server and Oracle. Separate repo (`v500nm/gitQL`, private, Go); early access. |
 
 ---
 

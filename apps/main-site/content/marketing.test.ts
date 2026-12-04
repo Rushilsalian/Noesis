@@ -14,7 +14,7 @@ const all = [...strings(copy), ...strings(snippets)];
 describe('marketing content', () => {
   it('has content', () => {
     expect(all.length).toBeGreaterThan(20);
-    expect(copy.products).toHaveLength(3);
+    expect(copy.products).toHaveLength(4);
     expect(copy.principles).toHaveLength(6);
     expect(copy.notList).toHaveLength(3);
   });
@@ -34,5 +34,13 @@ describe('marketing content', () => {
     for (const s of all) expect(s).not.toMatch(/coming soon/i);
     const soon = copy.products.filter((p) => p.status === 'coming-soon');
     expect(soon.map((p) => p.slug)).toEqual(['atlas']);
+  });
+
+  it('marks GitQL as early access and never claims a public release or repository', () => {
+    const gitql = copy.products.find((p) => p.slug === 'gitql');
+    expect(gitql?.status).toBe('early-access');
+    for (const s of strings(copy.gitqlPage)) {
+      expect(s).not.toMatch(/github\.com|open source|download|brew install|go install/i);
+    }
   });
 });

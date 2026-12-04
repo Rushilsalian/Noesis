@@ -42,3 +42,21 @@ export function AtlasIllustration() {
     </svg>
   );
 }
+
+export function GitqlIllustration() {
+  return (
+    <svg viewBox="0 0 320 140" role="img" aria-label="Diagram: a schema branch splitting from main and merging back, then deploying to a database" className="h-auto w-full max-w-md">
+      <g strokeWidth="2" fill="none">
+        <path d="M20 90 H210" className="stroke-border" />
+        <path d="M60 90 C80 90 80 45 100 45 H150 C170 45 170 90 190 90" className="stroke-accent" />
+        <path d="M210 90 H240" className="stroke-accent" />
+      </g>
+      <circle cx="40" cy="90" r="7" className={box} strokeWidth="1.5" />
+      <circle cx="100" cy="45" r="7" className="fill-accent" />
+      <circle cx="150" cy="45" r="7" className="fill-accent" />
+      <circle cx="190" cy="90" r="7" className={box} strokeWidth="1.5" />
+      <ellipse cx="275" cy="62" rx="32" ry="9" className={box} strokeWidth="1.5" />
+      <path d="M243 62 V112 A32 9 0 0 0 307 112 V62" className={box} strokeWidth="1.5" />
+    </svg>
+  );
+}

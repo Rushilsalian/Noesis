@@ -27,6 +27,7 @@ describe('sitemap', () => {
       'https://noesis-site.vercel.app/lineage',
       'https://noesis-site.vercel.app/embed',
       'https://noesis-site.vercel.app/atlas',
+      'https://noesis-site.vercel.app/gitql',
       'https://noesis-site.vercel.app/about',
       'https://noesis-site.vercel.app/contact',
     ]);

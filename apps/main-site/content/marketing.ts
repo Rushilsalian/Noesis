@@ -1,9 +1,9 @@
 /** Marketing copy. Source of truth: purpose.md and approved specs. No metrics, customers or pricing. */
 
-export type ProductStatus = 'available' | 'coming-soon';
+export type ProductStatus = 'available' | 'coming-soon' | 'early-access';
 
 export type Product = {
-  readonly slug: 'lineage' | 'embed' | 'atlas';
+  readonly slug: 'lineage' | 'embed' | 'atlas' | 'gitql';
   readonly name: string;
   readonly summary: string;
   readonly audience: string;
@@ -21,6 +21,7 @@ export const problems = [
   'Teams inherit SQL Server estates that nobody can map.',
   'SaaS products need dashboards for their customers, and building them safely, with tenant isolation, is slow and risky.',
   'Property markets are scattered across sources that are hard to compare spatially.',
+  'Schema changes reach production outside version control, so nobody can say what changed, when, or what is deployed where.',
 ] as const;
 
 export const products: readonly Product[] = [
@@ -48,6 +49,15 @@ export const products: readonly Product[] = [
     audience: 'Buyers, investors, analysts',
     status: 'coming-soon',
     href: '/atlas',
+  },
+  {
+    slug: 'gitql',
+    name: 'GitQL',
+    summary:
+      'Git-style version control for database schemas across PostgreSQL, MySQL, SQL Server and Oracle: commit, diff, branch, merge, plan and apply.',
+    audience: 'Database teams and platform engineers who ship schema changes',
+    status: 'early-access',
+    href: '/gitql',
   },
 ];
 
@@ -85,7 +95,7 @@ export const notList = [
 ] as const;
 
 export const fit =
-  'The products share one stack and one visual language but solve different problems. Each can stand alone. Shared packages exist so a fix or improvement in one benefits all.';
+  'The products share one visual language but solve different problems, and each can stand alone. Lineage, Embed and Atlas share one stack so a fix in one benefits all; GitQL ships as a single command-line binary.';
 
 export const lineagePage = {
   title: 'Noesis Lineage',
@@ -122,6 +132,26 @@ export const atlasPage = {
   licence: 'Atlas ingests a source only after its terms are recorded and permit the use.',
 } as const;
 
+export const gitqlPage = {
+  title: 'GitQL',
+  description:
+    'Git-style version control for database schemas across PostgreSQL, MySQL, SQL Server and Oracle.',
+  lead: 'GitQL brings the Git workflow to database schemas. Commit what the schema is, review a semantic diff, branch and merge, and let GitQL work out the migration, with a plan and a risk report before anything runs.',
+  points: [
+    'Reads the live catalog and stores each object (tables, views, routines, triggers, sequences, types, roles, grants and settings) as its own canonical file in a Git repository.',
+    'Semantic diffs at column, constraint and routine-body level, with likely renames detected.',
+    'Branches can get their own database, and merges are three-way with per-object conflict detection.',
+    'plan shows the migration SQL and a risk report without touching the database; apply takes a lock and records every deployment in a ledger.',
+    'drift compares a live database with the commit deployed to it; lint flags risky changes such as drops, NOT NULL columns without defaults and blocking index builds.',
+  ],
+  engines: ['PostgreSQL', 'MySQL', 'SQL Server', 'Oracle'],
+  engineNote:
+    'Each engine plugs in through the same adapter, so commands behave the same everywhere. convert translates a schema from one engine to another and reports what cannot be carried over.',
+  team: 'gitql server start runs a team server with a web UI: a fleet dashboard with drift indicators, a schema browser, a diff viewer, plan approvals bound to a hash of the reviewed plan, and an audit timeline. A remote agent runs jobs next to private databases.',
+  access:
+    'GitQL is in early access and not publicly released yet. Get in touch if you would like to try it.',
+} as const;
+
 export const aboutPage = {
   title: 'About',
   description: 'Why Noesis exists, what we build and what we are not.',
@@ -132,7 +162,7 @@ export const aboutPage = {
 
 export const contactPage = {
   title: 'Contact',
-  description: 'Get in touch about Noesis Lineage, Embed or Atlas.',
-  lead: 'Questions about Lineage, Embed or Atlas? Reach us here.',
+  description: 'Get in touch about Noesis Lineage, Embed, Atlas or GitQL.',
+  lead: 'Questions about Lineage, Embed, Atlas or GitQL? Reach us here.',
   note: 'Nothing you do on this page is sent to or stored by Noesis.',
 } as const;

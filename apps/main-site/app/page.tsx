@@ -27,7 +27,7 @@ export default function HomePage() {
       </section>
 
       <Section title="Why Noesis exists" alt>
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="grid gap-4 md:grid-cols-2">
           {problems.map((p) => (
             <li key={p} className="rounded-lg border border-border bg-background p-5">
               {p}
@@ -37,7 +37,7 @@ export default function HomePage() {
       </Section>
 
       <Section title="Products">
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="grid gap-4 md:grid-cols-2">
           {products.map((p) => (
             <li key={p.slug} className="flex">
               <div className="flex w-full">
