@@ -19,17 +19,31 @@ export default async function WebComponentPage() {
   if (!tenant) redirect('/');
   const dashboardId = process.env.NOESIS_DASHBOARD_ID;
   const baseUrl = process.env.NOESIS_BASE_URL;
-  if (!dashboardId || !baseUrl) return <p role="alert">The demo is not configured (see README).</p>;
+  if (!dashboardId || !baseUrl) return <p className="alert" role="alert">The demo is not configured (see README).</p>;
   // Mint the first token while rendering (server side, tenant from the verified cookie) so the
   // browser skips one round trip. On failure the SDK falls back to getToken.
   const first = await mintForTenant(tenant);
   const initialToken = first.ok ? first.token : null;
   return (
     <>
-      <h1>Web component usage</h1>
-      <p>The same dashboard through the framework-neutral element:</p>
-      <pre style={{ background: '#f4f4f4', padding: 12, overflow: 'auto' }}>{SNIPPET}</pre>
-      <WebComponentClient key={tenant} dashboardId={dashboardId} baseUrl={baseUrl} initialToken={initialToken} />
+      <div className="page-head">
+        <div>
+          <h1>Web component usage</h1>
+          <p>The same dashboard through the framework-neutral element.</p>
+        </div>
+      </div>
+      <pre className="code" tabIndex={0} aria-label="Web component snippet">
+        {SNIPPET}
+      </pre>
+      <section className="card" aria-labelledby="wc-title">
+        <div className="embed-card-head">
+          <h2 id="wc-title">&lt;noesis-dashboard&gt;</h2>
+          <p>Themed by brand.css, with no theme prop.</p>
+        </div>
+        <div className="embed-card-body">
+          <WebComponentClient key={tenant} dashboardId={dashboardId} baseUrl={baseUrl} initialToken={initialToken} />
+        </div>
+      </section>
     </>
   );
 }

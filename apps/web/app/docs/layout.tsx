@@ -1,21 +1,43 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { DocsNav } from '../../components/docs/docs-nav';
+import { ThemeToggle } from '@noesis/ui/layout/theme-toggle';
+import { DocsNav, DocsPager } from '../../components/docs/docs-nav';
+import { OnThisPage } from '../../components/docs/on-this-page';
 
 export default function DocsLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8">
-      <header className="mb-8 flex items-center justify-between border-b border-border pb-4">
-        <Link href="/" className="font-semibold">
-          Noesis
-        </Link>
-        <span className="text-sm text-muted-foreground">Documentation</span>
+    <div className="min-h-screen bg-background">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:border focus:bg-card focus:px-3 focus:py-2 focus:text-sm"
+      >
+        Skip to content
+      </a>
+      <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <Link href="/" className="rounded-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+              Noesis
+            </Link>
+            <span aria-hidden className="text-muted-foreground">/</span>
+            <span className="text-sm text-muted-foreground">Documentation</span>
+          </div>
+          <ThemeToggle />
+        </div>
       </header>
-      <div className="flex flex-col gap-8 md:flex-row">
-        <DocsNav />
-        <main id="main" className="min-w-0 max-w-3xl flex-1 pb-16">
-          {children}
+      <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-6 px-4 py-8 sm:px-6 grid-cols-[minmax(0,1fr)] md:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_14rem]">
+        <aside className="md:sticky md:top-20 md:self-start">
+          <DocsNav />
+        </aside>
+        <main id="main" className="min-w-0 pb-16">
+          <div>
+            {children}
+            <DocsPager />
+          </div>
         </main>
+        <aside className="hidden xl:sticky xl:top-20 xl:block xl:self-start">
+          <OnThisPage />
+        </aside>
       </div>
     </div>
   );

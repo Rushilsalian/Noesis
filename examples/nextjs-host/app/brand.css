@@ -1,0 +1,76 @@
+/*
+ * Tallyfold: a fictional customer brand. This is what a Noesis customer writes to make an embedded
+ * dashboard look native. Everything below the "Noesis overrides" comment is the customer theming
+ * the embed with --noesis-* custom properties from the host page; these win over the SDK defaults
+ * (see /docs/embed/theming). The file is allow-listed by scripts/check-no-hex.mjs.
+ */
+:root {
+  --brand-primary: #0b6b63;
+  --brand-primary-contrast: #ffffff;
+  --brand-ink: #14212b;
+  --brand-ink-muted: #4d5d6b;
+  --brand-canvas: #f3f6f5;
+  --brand-card: #ffffff;
+  --brand-line: #d8e1de;
+  --brand-field: #6a7a86;
+  --brand-danger: #b3261e;
+  --brand-sidebar: #0f2a2f;
+  --brand-sidebar-ink: #d6e6e3;
+  --brand-chart-1: #0b6b63;
+  --brand-chart-2: #c2570c;
+  --brand-chart-3: #2f5fb3;
+  --brand-chart-4: #8a3b8f;
+  --brand-chart-5: #b08a00;
+  --brand-chart-6: #4c7d3a;
+  --brand-chart-7: #b33a5a;
+  --brand-chart-8: #5a6b78;
+  --brand-radius: 10px;
+  --brand-font: "Avenir Next", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand-primary: #3dc2b4;
+    --brand-primary-contrast: #06201d;
+    --brand-ink: #e8f0ee;
+    --brand-ink-muted: #a3b5b1;
+    --brand-canvas: #0b1517;
+    --brand-card: #121f22;
+    --brand-line: #26393c;
+    --brand-field: #7f9692;
+    --brand-danger: #ff8a80;
+    --brand-sidebar: #07100f;
+    --brand-sidebar-ink: #c4d6d3;
+    --brand-chart-1: #3dc2b4;
+    --brand-chart-2: #f09a55;
+    --brand-chart-3: #7fa6ee;
+    --brand-chart-4: #cf8fd4;
+    --brand-chart-5: #e0c34a;
+    --brand-chart-6: #8bc178;
+    --brand-chart-7: #ee86a3;
+    --brand-chart-8: #9fb0bb;
+  }
+}
+
+/* Noesis overrides: host-page CSS custom properties beat the SDK's :host defaults. */
+noesis-dashboard,
+[data-noesis-host] {
+  --noesis-text: var(--brand-ink);
+  --noesis-muted: var(--brand-ink-muted);
+  --noesis-grid: var(--brand-line);
+  --noesis-surface: var(--brand-card);
+  --noesis-border: var(--brand-line);
+  --noesis-input: var(--brand-field);
+  --noesis-danger: var(--brand-danger);
+  --noesis-focus: var(--brand-primary);
+  --noesis-radius: 10px;
+  --noesis-font-family: var(--brand-font);
+  --noesis-chart-1: var(--brand-chart-1);
+  --noesis-chart-2: var(--brand-chart-2);
+  --noesis-chart-3: var(--brand-chart-3);
+  --noesis-chart-4: var(--brand-chart-4);
+  --noesis-chart-5: var(--brand-chart-5);
+  --noesis-chart-6: var(--brand-chart-6);
+  --noesis-chart-7: var(--brand-chart-7);
+  --noesis-chart-8: var(--brand-chart-8);
+}

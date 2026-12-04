@@ -45,6 +45,8 @@ export interface EmbedTheme {
   background?: string;
   surface?: string;
   border?: string;
+  /** Form control outline (select, date input, buttons). Keep at least 3:1 against `surface`. */
+  input?: string;
   /** Error text colour. */
   danger?: string;
   /** Keyboard focus ring colour. */

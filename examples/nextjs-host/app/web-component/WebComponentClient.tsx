@@ -54,7 +54,7 @@ export function WebComponentClient({
       ref={ref}
       dashboard-id={dashboardId}
       base-url={baseUrl}
-      height="720"
+      height="640"
       {...(initialToken ? { token: initialToken } : {})}
     />
   );

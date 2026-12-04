@@ -1,49 +1,63 @@
+import { Info, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Alert, AlertDescription, AlertTitle } from '@noesis/ui/components/alert';
+import { CopyButton } from './copy-button';
 
 export function H1({ children }: { children: ReactNode }) {
-  return <h1 className="text-3xl font-semibold tracking-tight">{children}</h1>;
+  return <h1 className="text-h1 text-balance">{children}</h1>;
 }
 
 export function H2({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <h2 id={id} className="mt-10 scroll-mt-6 text-xl font-semibold tracking-tight">
+    <h2 id={id} className="group mt-12 scroll-mt-20 [overflow-wrap:anywhere] border-t pt-8 text-h2">
       {children}
+      <a
+        href={`#${id}`}
+        aria-label={`Link to ${typeof children === 'string' ? children : id}`}
+        className="ml-2 rounded-sm text-muted-foreground opacity-0 transition-opacity focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring group-hover:opacity-100"
+      >
+        #
+      </a>
     </h2>
   );
 }
 
 export function P({ children }: { children: ReactNode }) {
-  return <p className="mt-3 leading-7">{children}</p>;
+  return <p className="max-w-[72ch] mt-4 leading-7">{children}</p>;
 }
 
 export function Lead({ children }: { children: ReactNode }) {
-  return <p className="mt-3 text-lg text-muted-foreground">{children}</p>;
+  return <p className="max-w-[72ch] mt-4 text-lg leading-8 text-muted-foreground">{children}</p>;
 }
 
 export function Ul({ children }: { children: ReactNode }) {
-  return <ul className="mt-3 list-disc space-y-1.5 pl-6 leading-7">{children}</ul>;
+  return <ul className="max-w-[72ch] mt-4 list-disc space-y-2 pl-6 leading-7 marker:text-muted-foreground">{children}</ul>;
 }
 
 export function Ol({ children }: { children: ReactNode }) {
-  return <ol className="mt-3 list-decimal space-y-1.5 pl-6 leading-7">{children}</ol>;
+  return <ol className="max-w-[72ch] mt-4 list-decimal space-y-2 pl-6 leading-7 marker:text-muted-foreground">{children}</ol>;
 }
 
 export function C({ children }: { children: ReactNode }) {
   return (
-    <code className="rounded bg-card px-1 py-0.5 font-mono text-[0.9em] break-words">
+    <code className="rounded-sm border bg-muted px-1.5 py-0.5 font-mono text-[0.875em] break-words">
       {children}
     </code>
   );
 }
 
-/** Focusable so keyboard users can scroll long lines. Content is always a literal string. */
+/** Content is always a literal string. The scroll area is focusable so keyboard users can reach long lines. */
 export function CodeBlock({ title, children }: { title?: string; children: string }) {
   return (
-    <figure className="mt-4">
-      {title ? <figcaption className="mb-1 text-xs text-muted-foreground">{title}</figcaption> : null}
+    <figure className="mt-5 overflow-hidden rounded-md border bg-muted">
+      <div className="flex min-h-10 items-center justify-between gap-3 border-b px-3 py-1.5">
+        <figcaption className="truncate font-mono text-xs text-muted-foreground">{title ?? 'code'}</figcaption>
+        <CopyButton text={children} />
+      </div>
       <pre
         tabIndex={0}
-        className="overflow-x-auto rounded-md border border-border bg-card p-4 font-mono text-sm leading-6 focus-visible:outline-2 focus-visible:outline-primary"
+        aria-label={title ? `${title} code` : 'Code'}
+        className="overflow-x-auto p-4 font-mono text-[0.8125rem] leading-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
         <code>{children}</code>
       </pre>
@@ -60,12 +74,15 @@ export function Callout({
   title: string;
   children: ReactNode;
 }) {
-  const border = tone === 'warning' ? 'border-danger' : 'border-primary';
+  const Icon = tone === 'warning' ? TriangleAlert : Info;
   return (
-    <aside role="note" className={`mt-4 rounded-md border-l-4 ${border} bg-card p-4`}>
-      <p className="font-medium">{title}</p>
-      <div className="mt-1 leading-7">{children}</div>
-    </aside>
+    <Alert role="note" variant={tone === 'warning' ? 'destructive' : 'default'} className="mt-5">
+      <Icon aria-hidden />
+      <AlertTitle className="line-clamp-none">{title}</AlertTitle>
+      <AlertDescription className="text-foreground">
+        <div className="max-w-[72ch] leading-relaxed">{children}</div>
+      </AlertDescription>
+    </Alert>
   );
 }
 
@@ -79,13 +96,18 @@ export function Table({
   rows: ReactNode[][];
 }) {
   return (
-    <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
+    <div
+      className="mt-5 overflow-x-auto rounded-md border focus-visible:outline-2 focus-visible:outline-ring"
+      tabIndex={0}
+      role="region"
+      aria-label={caption}
+    >
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{caption}</caption>
-        <thead>
-          <tr className="border-b border-border">
+        <thead className="bg-muted">
+          <tr className="border-b">
             {head.map((h) => (
-              <th key={h} scope="col" className="py-2 pr-4 font-medium">
+              <th key={h} scope="col" className="whitespace-nowrap px-3 py-2 font-medium">
                 {h}
               </th>
             ))}
@@ -93,9 +115,9 @@ export function Table({
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i} className="border-b border-border align-top">
+            <tr key={i} className="border-b align-top last:border-b-0">
               {row.map((cell, j) => (
-                <td key={j} className="py-2 pr-4 leading-6">
+                <td key={j} className="px-3 py-2 leading-6">
                   {cell}
                 </td>
               ))}

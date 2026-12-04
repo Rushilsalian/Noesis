@@ -172,11 +172,11 @@ export default function QuickstartPage() {
       </Ul>
       <P>
         See the{' '}
-        <Link className="underline" href="/docs/embed/api">
+        <Link className="rounded-sm text-primary underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href="/docs/embed/api">
           API reference
         </Link>{' '}
         for every error code and the{' '}
-        <Link className="underline" href="/docs/embed/security">
+        <Link className="rounded-sm text-primary underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href="/docs/embed/security">
           security model
         </Link>{' '}
         for why these checks exist.
