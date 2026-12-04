@@ -27,7 +27,7 @@ export function DashboardClient({
       baseUrl={baseUrl}
       {...(initialToken ? { token: initialToken } : {})}
       getToken={getToken}
-      height={720}
+      height={640}
     />
   );
 }

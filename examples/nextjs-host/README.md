@@ -62,3 +62,10 @@ Create a **separate** Vercel project named `noesis-nextjs-host` from this reposi
 - The four environment variables above (Production)
 
 No Docker is involved. Then add the deployed origin to the Noesis Demo workspace's allowed origins.
+
+## Look and feel
+
+The app is a fictional SaaS product ("Tallyfold") in plain CSS. It does not use `@noesis/ui` and has no Tailwind
+dependency: it shows what a customer writes. `app/brand.css` holds the brand tokens and the `--noesis-*` overrides
+that theme the embedded dashboard from the host page (they beat the SDK defaults; see `/docs/embed/theming`). It is
+the only file here with colour literals and is allow-listed by `scripts/check-no-hex.mjs`.

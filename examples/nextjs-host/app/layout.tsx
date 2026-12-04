@@ -3,8 +3,13 @@ import Link from 'next/link';
 import { DEMO_TENANTS } from '../lib/session';
 import { currentTenant } from '../lib/current';
 import { signIn, signOut } from './actions';
+import { NavLinks } from './nav-links';
+import './globals.css';
 
-export const metadata = { title: 'Noesis embed example (demo)' };
+export const metadata = {
+  title: 'Tallyfold (Noesis embed example)',
+  description: 'A fictional SaaS product embedding Noesis dashboards. Demo data only.',
+};
 export const dynamic = 'force-dynamic';
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -12,34 +17,55 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const other = tenant === 'acme' ? 'globex' : 'acme';
   return (
     <html lang="en">
-      <body style={{ fontFamily: 'system-ui, sans-serif', margin: 0, color: '#1a1a1a' }}>
-        <div style={{ background: '#fff4d6', padding: '8px 16px', fontSize: 13 }}>
-          DEMO: the sign-in below is fake and the data is synthetic. Do not enter real credentials or data.
+      <body>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        <div className="demo-banner" role="note">
+          DEMO: the sign-in is fake and the data is synthetic. Do not enter real credentials or data.
         </div>
-        <header
-          style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid #ddd' }}
-        >
-          <strong>Example SaaS</strong>
-          <Link href="/dashboard">Dashboard</Link>
-          <Link href="/web-component">Web component</Link>
-          <span style={{ marginLeft: 'auto' }}>
-            {tenant ? (
-              <>
-                Signed in as <strong data-testid="tenant">{DEMO_TENANTS[tenant].label}</strong> ({tenant}){' '}
-                <form action={signIn} style={{ display: 'inline' }}>
-                  <input type="hidden" name="tenant" value={other} />
-                  <button type="submit">Switch to {DEMO_TENANTS[other].label}</button>
-                </form>{' '}
-                <form action={signOut} style={{ display: 'inline' }}>
-                  <button type="submit">Sign out</button>
-                </form>
-              </>
-            ) : (
-              'Not signed in'
-            )}
-          </span>
-        </header>
-        <main style={{ padding: 16 }}>{children}</main>
+        {tenant ? (
+          <div className="shell">
+            <aside className="sidebar">
+              <Link href="/dashboard" className="logo">
+                <span className="logo-mark" aria-hidden>
+                  T
+                </span>
+                Tallyfold
+              </Link>
+              <NavLinks />
+            </aside>
+            <div className="main-col">
+              <header className="topbar">
+                <span className="topbar-title">Order operations</span>
+                <div className="user">
+                  <span className="avatar" aria-hidden>
+                    {DEMO_TENANTS[tenant].label.slice(0, 1)}
+                  </span>
+                  <span>
+                    Signed in as <strong data-testid="tenant">{DEMO_TENANTS[tenant].label}</strong> ({tenant})
+                  </span>
+                  <form action={signIn}>
+                    <input type="hidden" name="tenant" value={other} />
+                    <button type="submit" className="btn btn-sm">
+                      Switch to {DEMO_TENANTS[other].label}
+                    </button>
+                  </form>
+                  <form action={signOut}>
+                    <button type="submit" className="btn btn-sm btn-ghost">
+                      Sign out
+                    </button>
+                  </form>
+                </div>
+              </header>
+              <main id="main" className="content">
+                {children}
+              </main>
+            </div>
+          </div>
+        ) : (
+          <main id="main">{children}</main>
+        )}
       </body>
     </html>
   );
