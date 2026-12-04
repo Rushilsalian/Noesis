@@ -12,12 +12,23 @@ export interface ChartCanvasProps {
   theme: ChartTheme;
   height: number | string;
   ariaLabel: string;
+  /** Called with an export handle once the chart exists, and with null on dispose. */
+  onReady?: (handle: ChartExportHandle | null) => void;
+}
+
+/** Minimal export surface of a live chart (PNG via ECharts `getDataURL`). */
+export interface ChartExportHandle {
+  getDataURL(opts?: { pixelRatio?: number; backgroundColor?: string }): string;
 }
 
 type EChartsInstance = ReturnType<typeof echarts.init>;
 
 /** The only module that touches ECharts at runtime; NoesisChart loads it lazily. */
-export function ChartCanvas({ spec, result, theme, height, ariaLabel }: ChartCanvasProps) {
+export function ChartCanvas({ spec, result, theme, height, ariaLabel, onReady }: ChartCanvasProps) {
+  const onReadyRef = useRef(onReady);
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  });
   const hostRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<EChartsInstance | null>(null);
   const [resolved, setResolved] = useState<ChartTheme | null>(null);
@@ -28,12 +39,16 @@ export function ChartCanvas({ spec, result, theme, height, ariaLabel }: ChartCan
     if (!host) return undefined;
     const chart = echarts.init(host, undefined, { renderer: 'canvas' });
     chartRef.current = chart;
+    onReadyRef.current?.({
+      getDataURL: (opts) => chart.getDataURL({ type: 'png', pixelRatio: opts?.pixelRatio ?? 2, ...(opts?.backgroundColor ? { backgroundColor: opts.backgroundColor } : {}) }),
+    });
     const ro = new ResizeObserver(() => {
       chart.resize();
     });
     ro.observe(host);
     return () => {
       ro.disconnect();
+      onReadyRef.current?.(null);
       chart.dispose();
       chartRef.current = null;
     };

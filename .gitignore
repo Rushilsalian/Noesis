@@ -11,6 +11,7 @@ node_modules/
 out/
 dist/
 build/
+!data/atlas/micromarkets/build/
 coverage/
 *.tsbuildinfo
 
@@ -43,3 +44,6 @@ Thumbs.db
 test-results/
 playwright-report/
 *.crt
+
+# Atlas local backfill cache (raw responses, unmatched report)
+.cache/atlas/

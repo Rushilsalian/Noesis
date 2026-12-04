@@ -266,6 +266,20 @@ function loadEnvFile(path) {
   }
 }
 
+// 11. Atlas server settings (apps/atlas/.env.local or the process environment). Missing values are
+// DEFERRED locally and FAIL in Production. Values are never printed.
+{
+  const cfg = { ...loadEnvFile(join(repoRoot, "apps", "atlas", ".env.local")), ...process.env };
+  const prod = cfg.VERCEL_ENV === "production";
+  const need = (name, minLen, why) => {
+    const v = cfg[name];
+    if (!v) record(`atlas ${name}`, prod ? false : null, prod ? "required in Production" : `not set (${why})`);
+    else record(`atlas ${name}`, v.length >= minLen, v.length >= minLen ? "set" : `too short (>= ${minLen} chars)`);
+  };
+  need("SUPABASE_SECRET_KEY", 20, "needed by Atlas API routes, cron and scripts");
+  need("CRON_SECRET", 16, "needed to authenticate the MahaRERA cron route");
+}
+
 // Report
 const width = Math.max(...results.map((r) => r.name.length));
 for (const r of results) {

@@ -12,3 +12,4 @@ export * from './chart';
 export * from './dashboard';
 export * from './embed-auth';
 export * from './embed-public';
+export * from './atlas';

@@ -2,6 +2,7 @@
 
 import { lazy, Suspense, type CSSProperties, type ReactNode } from 'react';
 import type { QueryResult } from '@noesis/shared';
+import type { ChartExportHandle } from './ChartCanvas';
 import { ChartState } from './ChartState';
 import { describeChart, type ChartSpecInput } from './options';
 import { defaultTheme, type ChartTheme } from './theme';
@@ -34,6 +35,8 @@ export interface NoesisChartProps {
   /** Plot height in px or any CSS length. Default 280. */
   height?: number | string;
   className?: string;
+  /** Receives an export handle (getDataURL) when the canvas chart is ready, null when it unmounts. */
+  onChartReady?: (handle: ChartExportHandle | null) => void;
 }
 
 /** Renders any ChartSpec type with loading, error, empty and truncated states. */
@@ -47,6 +50,7 @@ export function NoesisChart({
   onRetry,
   height = 280,
   className,
+  onChartReady,
 }: NoesisChartProps): ReactNode {
   const stateProps = { theme, height, ...(onRetry ? { onRetry } : {}) };
   let body: ReactNode;
@@ -65,7 +69,7 @@ export function NoesisChart({
         <TableView spec={spec} result={result} theme={theme} height={height} />
       ) : (
         <Suspense fallback={<ChartState kind="loading" {...stateProps} />}>
-          <ChartCanvas spec={spec} result={result} theme={theme} height={height} ariaLabel={label} />
+          <ChartCanvas spec={spec} result={result} theme={theme} height={height} ariaLabel={label} {...(onChartReady ? { onReady: onChartReady } : {})} />
         </Suspense>
       );
     body = (

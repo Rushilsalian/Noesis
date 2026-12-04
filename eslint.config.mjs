@@ -39,8 +39,15 @@ export default defineConfig([
   },
   {
     // The service client is allowed only in web's server-only route handlers and helpers,
-    // which must check auth/membership explicitly. Atlas has no secret key.
-    files: ['apps/web/app/api/**/*.ts', 'apps/web/lib/server/**/*.ts'],
+    // which must check auth/membership explicitly. Atlas does the same in its API routes and
+    // lib/server/ingest helpers (docs/specs/atlas.md §5, §8).
+    files: [
+      'apps/web/app/api/**/*.ts',
+      'apps/web/lib/server/**/*.ts',
+      'apps/atlas/app/api/**/*.ts',
+      'apps/atlas/lib/server/**/*.ts',
+      'apps/atlas/lib/ingest/**/*.ts',
+    ],
     rules: { 'no-restricted-imports': 'off' },
   },
   {
