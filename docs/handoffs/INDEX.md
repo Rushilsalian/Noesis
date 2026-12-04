@@ -9,3 +9,4 @@ Newest last. One row per handoff, appended by the handoff-writer agent.
 | 2026-12-01 | Phase 1 | PARTIAL (gate met except TestPyPI/PyPI publish; PR #3 unmerged) | phase-1-handoff-partial-20261201.md |
 | 2026-12-02 | Phase 2 | COMPLETE (gate met; PR #4 draft, unmerged; production not verified) | phase-2-handoff.md |
 | 2026-12-03 | Phase 3 | COMPLETE (gate met with user-accepted deviations: perf accepted, production security e2e deferred; PRs #5-#7 merged; noesis-embed@0.1.0 on npm) | phase-3-handoff.md |
+| 2026-12-04 | Phase 4 | PARTIAL (gate met except project data/trends, blocked on MahaRERA permission, and RBI values; nothing merged; branch feat/atlas @ 1b85c25) | phase-4-handoff-partial-20261204.md |
