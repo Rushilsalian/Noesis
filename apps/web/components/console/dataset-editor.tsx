@@ -178,7 +178,7 @@ function TablePicker({ slug, data: { datasource, ...data } }: { slug: string; da
 }
 
 const choiceClass =
-  'flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3 text-foreground outline-none transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3 text-foreground outline-none transition-colors hover:bg-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 const AGGS: MeasureAgg[] = ['sum', 'avg', 'min', 'max', 'count', 'count_distinct'];
 

@@ -194,7 +194,7 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
                   aria-checked={draft.type === t.type}
                   data-testid={`chart-type-${t.type}`}
                   onClick={() => setDraft((d) => reconcileForType(d, t.type))}
-                  className={`min-h-8 rounded-md border px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                  className={`min-h-8 rounded-md border px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
                     draft.type === t.type ? 'border-primary bg-muted font-semibold' : 'border-input'
                   }`}
                 >

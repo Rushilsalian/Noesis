@@ -6,7 +6,7 @@ import { Check, ChevronsUpDown, Plus } from 'lucide-react';
 import type { MemberWorkspace } from '../lib/server/workspaces-query';
 
 const itemClass =
-  'flex min-h-8 items-center gap-2 rounded-md px-2 py-1.5 text-sm text-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring';
+  'flex min-h-8 items-center gap-2 rounded-md px-2 py-1.5 text-sm text-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring';
 
 /** Disclosure-based switcher (native details/summary): keyboard accessible, closes on Escape or outside click. */
 export function WorkspaceSwitcher({
@@ -43,7 +43,7 @@ export function WorkspaceSwitcher({
   return (
     <details ref={ref} className="relative min-w-0">
       <summary
-        className="flex min-h-8 max-w-36 cursor-pointer list-none items-center gap-2 rounded-md border bg-background px-2.5 py-1 text-sm font-medium text-foreground outline-none hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:max-w-64 [&::-webkit-details-marker]:hidden"
+        className="flex min-h-8 max-w-36 cursor-pointer list-none items-center gap-2 rounded-md border bg-background px-2.5 py-1 text-sm font-medium text-foreground outline-none hover:bg-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:max-w-64 [&::-webkit-details-marker]:hidden"
       >
         <span className="truncate">{current?.name ?? currentSlug}</span>
         <ChevronsUpDown aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />

@@ -159,7 +159,7 @@ function SchemaBrowser({
                 {tables.map((t) => (
                   <li key={`${t.schema}.${t.name}`} data-testid="schema-table" className="rounded-lg border bg-card">
                     <details>
-                      <summary className="flex min-h-10 cursor-pointer flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring">
+                      <summary className="flex min-h-10 cursor-pointer flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring">
                         <span className="font-medium">
                           <span className="font-mono text-small">{t.schema}.{t.name}</span>{' '}<span className="text-small font-normal text-muted-foreground">({t.kind}, {t.columns.length} columns)</span>
                         </span>

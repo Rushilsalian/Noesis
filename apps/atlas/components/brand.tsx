@@ -1,4 +1,3 @@
-import './focus.css';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { cn } from '@noesis/ui/lib/cn';

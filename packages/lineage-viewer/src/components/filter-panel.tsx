@@ -59,7 +59,7 @@ export function FilterPanel({ index, filters, onChange, expanded, onToggleCluste
   const active = activeFilterCount(index, filters);
   return (
     <details className="group relative">
-      <summary className="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border border-input bg-card px-3 text-sm font-medium text-foreground shadow-sm outline-none hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-open:bg-accent [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border border-input bg-card px-3 text-sm font-medium text-foreground shadow-sm outline-none hover:bg-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-open:bg-accent [&::-webkit-details-marker]:hidden">
         <SlidersIcon className="size-4" />
         {`Filters${active > 0 ? ` (${active})` : ''}`}
       </summary>

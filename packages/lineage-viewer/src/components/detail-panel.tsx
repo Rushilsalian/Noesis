@@ -9,7 +9,7 @@ import { XIcon } from './icons';
 import { STATUS_BADGE, TYPE_DOT } from './nodes';
 
 const selectClass =
-  'h-8 rounded-md border border-input bg-card px-2 text-sm text-foreground shadow-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'h-8 rounded-md border border-input bg-card px-2 text-sm text-foreground shadow-sm outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 interface DetailPanelProps {
   index: GraphIndex;
