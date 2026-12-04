@@ -1,7 +1,6 @@
-import { createHash } from 'node:crypto';
 import { handleAtlasRoute } from '../../../../../lib/server/pipeline';
-import { ATLAS_CITY, SOURCES_SHAPES, mapShapes } from '../../../../../lib/server/mappers';
-import { rpcShapes } from '../../../../../lib/server/atlas-rpc';
+import { SOURCES_SHAPES } from '../../../../../lib/server/mappers';
+import { loadShapes } from '../../../../../lib/server/loaders';
 import { parseWorkspaceQuery } from '../../../../../lib/server/query';
 
 export const runtime = 'nodejs';
@@ -15,11 +14,6 @@ export async function GET(request: Request): Promise<Response> {
     cacheControl: 'private, no-cache',
     parsed: parseWorkspaceQuery(request.url),
     workspaceId: (q) => q.workspaceId,
-    async load(db) {
-      const data = mapShapes(await rpcShapes(db, ATLAS_CITY));
-      // Version alone is not enough: a reload under the same version must not serve stale shapes.
-      const hash = createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0, 24);
-      return { data, etag: `${String(data.boundaryVersion)}-${hash}` };
-    },
+    load: (db) => loadShapes(db),
   });
 }

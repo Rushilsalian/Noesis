@@ -1,7 +1,7 @@
 'use client';
 
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { ATLAS_MAX_COMPARE, type MicromarketFeatureProperties } from '@noesis/shared';
+import { ATLAS_MAX_COMPARE, type HpiSeries, type MicromarketFeatureProperties, type MicromarketShapes, type MicromarketSummary } from '@noesis/shared';
 import { preloadChartCanvas } from '@noesis/charts';
 import { AtlasApiError, describeError, fetchHpi, fetchShapes, fetchSummary } from './api';
 import { buildClassing } from './classing';
@@ -23,6 +23,15 @@ import { useAtlasFetch } from './use-atlas-fetch';
 
 const loadMapView = () => import('./map-view').then((m) => ({ default: m.MapView }));
 const MapView = lazy(loadMapView);
+// Start the MapLibre chunk as soon as this module evaluates in the browser, before mount and before any data.
+if (typeof window !== 'undefined') void loadMapView().catch(() => undefined);
+
+/** Server-rendered first payload; a null part is fetched by the client as before. */
+export interface AtlasInitial {
+  shapes: MicromarketShapes | null;
+  summary: MicromarketSummary | null;
+  hpi: HpiSeries | null;
+}
 
 const noopSubscribe = (): (() => void) => () => undefined;
 
@@ -32,10 +41,13 @@ export function AtlasApp({
   workspaceId,
   workspaceName,
   initialRange,
+  initial,
 }: {
   workspaceId: string;
   workspaceName: string;
   initialRange: { from: string; to: string };
+  /** Data for `initialRange` with no status filter, fetched on the server after the access check. */
+  initial?: AtlasInitial | null;
 }): ReactNode {
   // False during server render and hydration, so maplibre-gl is never imported on the server.
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
@@ -65,9 +77,9 @@ export function AtlasApp({
   const rangeMsg = rangeError(raw);
   const filters = useMemo(() => toAtlasFilters(applied), [applied]);
 
-  const shapes = useAtlasFetch(`shapes:${workspaceId}`, (s) => fetchShapes(workspaceId, s));
-  const summary = useAtlasFetch(`summary:${workspaceId}:${filterKey(filters)}`, (s) => fetchSummary(workspaceId, filters, s));
-  const hpi = useAtlasFetch(`hpi:${workspaceId}`, (s) => fetchHpi(workspaceId, s));
+  const shapes = useAtlasFetch(`shapes:${workspaceId}`, (s) => fetchShapes(workspaceId, s), initial?.shapes);
+  const summary = useAtlasFetch(`summary:${workspaceId}:${filterKey(filters)}`, (s) => fetchSummary(workspaceId, filters, s), initial?.summary);
+  const hpi = useAtlasFetch(`hpi:${workspaceId}`, (s) => fetchHpi(workspaceId, s), initial?.hpi);
 
   const regions: MicromarketFeatureProperties[] = useMemo(() => shapes.data?.features.map((f) => f.properties) ?? [], [shapes.data]);
   const regionById = useMemo(() => new Map(regions.map((r) => [r.id, r])), [regions]);

@@ -162,11 +162,27 @@ describe.each(routes)('GET $name', ({ call, ok }) => {
     expect(rpcCalls).toHaveLength(0);
   });
 
-  it('rate limit runs before the access check (no unlimited workspace probing)', async () => {
+  it('rate-limit hit and access check are issued together, right after the session check', async () => {
+    const order: string[] = [];
+    rpcHandlers.set('noesis_rate_limit_hit', () => {
+      order.push('limit');
+      return { data: [{ allowed: true, retry_after_s: 0 }], error: null };
+    });
+    rpcHandlers.set('noesis_atlas_access', () => {
+      order.push('access');
+      return { data: 'ok', error: null };
+    });
     await call(ok);
     const fns = rpcCalls.map((c) => c.fn);
-    expect(fns.indexOf('noesis_rate_limit_hit')).toBeGreaterThanOrEqual(0);
-    expect(fns.indexOf('noesis_rate_limit_hit')).toBeLessThan(fns.indexOf('noesis_atlas_access'));
+    expect(fns.slice(0, 2).sort()).toEqual(['noesis_atlas_access', 'noesis_rate_limit_hit']);
+    expect(order.sort()).toEqual(['access', 'limit']);
+  });
+
+  it('a non-member still consumes a rate-limit hit', async () => {
+    rpcHandlers.set('noesis_atlas_access', () => ({ data: 'not_member', error: null }));
+    expect((await call(ok)).status).toBe(404);
+    expect(rpcCalls.filter((c) => c.fn === 'noesis_rate_limit_hit')).toHaveLength(1);
+    expect(rpcCalls.map((c) => c.fn).filter((f) => f !== 'noesis_atlas_access' && f !== 'noesis_rate_limit_hit')).toHaveLength(0);
   });
 
   it('404 for a non-member (no plan state leaked)', async () => {
@@ -188,7 +204,7 @@ describe.each(routes)('GET $name', ({ call, ok }) => {
     const res = await call(ok);
     expect(res.status).toBe(429);
     expect(res.headers.get('Retry-After')).toBe('17');
-    expect(rpcCalls.map((c) => c.fn).filter((f) => f.startsWith('noesis_atlas_'))).toHaveLength(0);
+    expect(rpcCalls.map((c) => c.fn).filter((f) => f.startsWith('noesis_atlas_') && f !== 'noesis_atlas_access')).toHaveLength(0);
   });
 
   it('429 (fail closed) when the limiter errors', async () => {

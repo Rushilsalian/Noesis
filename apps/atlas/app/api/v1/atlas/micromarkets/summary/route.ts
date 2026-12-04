@@ -1,6 +1,6 @@
 import { handleAtlasRoute } from '../../../../../../lib/server/pipeline';
-import { ATLAS_CITY, SOURCES_DATA, mapSummary, monthStart } from '../../../../../../lib/server/mappers';
-import { rpcSummary } from '../../../../../../lib/server/atlas-rpc';
+import { SOURCES_DATA } from '../../../../../../lib/server/mappers';
+import { loadSummary } from '../../../../../../lib/server/loaders';
 import { parseSummaryQuery } from '../../../../../../lib/server/query';
 
 export const runtime = 'nodejs';
@@ -14,14 +14,6 @@ export async function GET(request: Request): Promise<Response> {
     cacheControl: 'private, max-age=60',
     parsed: parseSummaryQuery(request.url),
     workspaceId: (q) => q.workspaceId,
-    async load(db, q) {
-      const rows = await rpcSummary(db, {
-        city: ATLAS_CITY,
-        from: monthStart(q.from),
-        to: monthStart(q.to),
-        statuses: q.statuses ?? null,
-      });
-      return { data: mapSummary(rows) };
-    },
+    load: (db, q) => loadSummary(db, q),
   });
 }

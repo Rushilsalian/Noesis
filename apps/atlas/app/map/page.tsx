@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { preconnect, preload } from 'react-dom';
 import { createServerSupabase } from '@noesis/db/server';
 import { defaultAtlasRange } from '@noesis/shared';
 import { AtlasApp } from '../../components/atlas/atlas-app';
-import { EmptyState } from '../../components/atlas/states';
+import { EmptyState, NotEnabledState } from '../../components/atlas/states';
+import { loadInitialAtlas, type InitialResult } from '../../lib/server/initial-data';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +13,15 @@ interface Props {
   searchParams: Promise<{ ws?: string | string[] }>;
 }
 
+const TILES_ORIGIN = 'https://tiles.openfreemap.org';
+// Must match STYLE_URL in map-view.tsx so the preloaded response is reused by MapLibre's fetch.
+const STYLE_URL = `${TILES_ORIGIN}/styles/liberty`;
+
 export default async function MapPage({ searchParams }: Props) {
+  // Hints go out with the HTML head: connect to the tile host and start the style fetch before JS runs.
+  preconnect(TILES_ORIGIN, { crossOrigin: 'anonymous' });
+  preload(STYLE_URL, { as: 'fetch', crossOrigin: 'anonymous' });
+
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) redirect('/sign-in?next=%2Fmap');
@@ -26,6 +36,13 @@ export default async function MapPage({ searchParams }: Props) {
     .order('name', { ascending: true });
   const workspaces = rows ?? [];
   const selected = wsParam ? workspaces.find((w) => w.slug === wsParam) : workspaces[0];
+
+  // Same guard as the API routes (rate limit + access, concurrently); the client never gets data it
+  // could not fetch itself, and the entitlement state comes from this server result.
+  const range = defaultAtlasRange();
+  const initial: InitialResult = selected
+    ? await loadInitialAtlas(data.user.id, selected.id, range)
+    : { status: 'unavailable' };
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-[1600px] flex-col gap-4 px-4 py-4 sm:px-6">
@@ -69,7 +86,17 @@ export default async function MapPage({ searchParams }: Props) {
       ) : !selected ? (
         <EmptyState title="That workspace was not found.">Pick one of your workspaces above.</EmptyState>
       ) : (
-        <AtlasApp key={selected.id} workspaceId={selected.id} workspaceName={selected.name} initialRange={defaultAtlasRange()} />
+        initial.status === 'not_enabled' ? (
+          <NotEnabledState />
+        ) : (
+          <AtlasApp
+            key={selected.id}
+            workspaceId={selected.id}
+            workspaceName={selected.name}
+            initialRange={range}
+            initial={initial.status === 'ok' ? initial.data : null}
+          />
+        )
       )}
     </main>
   );

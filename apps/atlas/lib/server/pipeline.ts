@@ -4,11 +4,11 @@ import { ATLAS_ERRORS } from '@noesis/shared';
 import { AtlasDbError, rpcAccess, selectSources, type AtlasDb, type AtlasAccess } from './atlas-rpc';
 import { etagMatches, jsonError, jsonOk, logEvent, newRequestId, notModified } from './http';
 import { toMeta } from './mappers';
-import { atlasRateLimit, postgresStore } from './rate-limit';
+import { atlasRateLimit, postgresStore, type LimitVerdict } from './rate-limit';
 import type { Details, Parsed } from './query';
 
 /** The service-role client (generated `Database` types). Server-only. */
-function getAtlasDb(): AtlasDb {
+export function getAtlasDb(): AtlasDb {
   return createServiceSupabase();
 }
 
@@ -37,6 +37,28 @@ export async function checkAtlasAccess(db: AtlasDb, workspaceId: string, userId:
   }
 }
 
+export type GuardVerdict =
+  | { kind: 'ok' }
+  | { kind: 'limited'; unavailable: boolean; retryAfterS: number }
+  | { kind: 'not_member' }
+  | { kind: 'no_plan' }
+  | { kind: 'error'; pgCode: string };
+
+/**
+ * The one access sequence for routes and the server-rendered page: the per-user rate-limit hit and
+ * the membership/plan check run concurrently; both must pass. The hit is always consumed (a
+ * non-member still counts), the limiter fails closed, and 429 wins over the access verdict.
+ * Callers map `not_member` to 404 and `no_plan` to 403 (404 is never revealed as a plan state).
+ */
+export async function guardAtlasAccess(db: AtlasDb, userId: string, workspaceId: string): Promise<GuardVerdict> {
+  const [limit, access]: [LimitVerdict, AccessVerdict] = await Promise.all([
+    atlasRateLimit(postgresStore(db), userId),
+    checkAtlasAccess(db, workspaceId, userId),
+  ]);
+  if (limit.state !== 'ok') return { kind: 'limited', unavailable: limit.state === 'unavailable', retryAfterS: limit.retryAfterS };
+  return access;
+}
+
 export interface Loaded<T> {
   data: T;
   /** Strong validator (without quotes); enables `ETag` and `If-None-Match` handling. */
@@ -55,8 +77,7 @@ export interface AtlasRouteSpec<Q, T> {
 }
 
 /**
- * The shared request sequence (spec §5): parsed query (400) -> session (401) -> access (404/403)
- * -> per-user rate limit (429, fails closed) -> data load -> JSON with caching headers.
+ * The shared request sequence (spec §5): parsed query (400) -> session (401) -> [per-user rate limit (429, fails closed) || access (404/403)] -> data load -> JSON with caching headers.
  */
 export async function handleAtlasRoute<Q, T extends object>(
   request: Request,
@@ -87,34 +108,32 @@ export async function handleAtlasRoute<Q, T extends object>(
     return jsonError(500, 'internal', 'Something went wrong.', requestId);
   }
 
-  const verdict = await atlasRateLimit(postgresStore(db), user.userId);
-  if (verdict.state !== 'ok') {
-    logEvent({ requestId, route, userId: user.userId, event: verdict.state === 'limited' ? 'rate_limited' : 'rate_limit_unavailable' });
-    return jsonError(429, 'rate_limited', 'Too many requests.', requestId, { retryAfterS: verdict.retryAfterS });
+  const guard = await guardAtlasAccess(db, user.userId, spec.workspaceId(q));
+  if (guard.kind === 'limited') {
+    logEvent({ requestId, route, userId: user.userId, event: guard.unavailable ? 'rate_limit_unavailable' : 'rate_limited' });
+    return jsonError(429, 'rate_limited', 'Too many requests.', requestId, { retryAfterS: guard.retryAfterS });
   }
-
-  const access = await checkAtlasAccess(db, spec.workspaceId(q), user.userId);
-  if (access.kind === 'error') {
-    logEvent({ requestId, route, userId: user.userId, pgCode: access.pgCode, event: 'access_check_failed' });
+  if (guard.kind === 'error') {
+    logEvent({ requestId, route, userId: user.userId, pgCode: guard.pgCode, event: 'access_check_failed' });
     return jsonError(500, 'internal', 'Something went wrong.', requestId);
   }
   // Non-members get 404 so plan state is not disclosed.
-  if (access.kind === 'not_member') return jsonError(404, 'not_found', 'Not found.', requestId);
-  if (access.kind === 'no_plan') {
+  if (guard.kind === 'not_member') return jsonError(404, 'not_found', 'Not found.', requestId);
+  if (guard.kind === 'no_plan') {
     return jsonError(ATLAS_ERRORS.atlas_plan_required.status, 'atlas_plan_required', ATLAS_ERRORS.atlas_plan_required.message, requestId);
   }
 
   try {
-    const loaded = await spec.load(db, q);
+    // The data load and the attribution lookup do not depend on each other.
+    const [loaded, sourceRows] = await Promise.all([spec.load(db, q), selectSources(db, [...spec.sources])]);
+    const meta = toMeta(sourceRows, spec.sources);
     if (loaded.etag !== undefined) {
       const etag = `"${loaded.etag}"`;
       if (etagMatches(request.headers.get('if-none-match'), etag)) {
         return notModified(requestId, spec.cacheControl, etag);
       }
-      const meta = toMeta(await selectSources(db, [...spec.sources]), spec.sources);
       return jsonOk({ ...loaded.data, meta }, requestId, spec.cacheControl, { ETag: etag });
     }
-    const meta = toMeta(await selectSources(db, [...spec.sources]), spec.sources);
     return jsonOk({ ...loaded.data, meta }, requestId, spec.cacheControl);
   } catch (e) {
     const pgCode = e instanceof AtlasDbError ? e.pgCode : 'unknown';
