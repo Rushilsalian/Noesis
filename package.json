@@ -14,6 +14,8 @@
     "test:e2e:site": "pnpm -F main-site test:e2e",
     "check:migrations": "node scripts/check-migration-prefix.mjs",
     "check:string-sql": "node scripts/check-no-string-sql.mjs",
+    "check:no-hex": "node scripts/check-no-hex.mjs",
+    "ui:tokens": "node scripts/gen-ui-tokens.mjs",
     "test:scripts": "node --test \"scripts/*.test.mjs\"",
     "db:types": "node scripts/gen-db-types.mjs",
     "format": "prettier --write .",
