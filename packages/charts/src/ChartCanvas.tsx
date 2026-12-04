@@ -54,7 +54,8 @@ export function ChartCanvas({ spec, result, theme, height, ariaLabel, onReady }:
     };
   }, []);
 
-  // Canvas cannot read CSS variables: resolve tokens now and whenever the colour scheme flips.
+  // Canvas cannot read CSS variables: resolve tokens now and whenever the colour scheme flips
+  // (OS setting, or the light/dark class the theme toggle sets on <html>).
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return undefined;
@@ -65,8 +66,11 @@ export function ChartCanvas({ spec, result, theme, height, ariaLabel, onReady }:
     apply();
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     mq.addEventListener('change', apply);
+    const mo = typeof MutationObserver === 'undefined' ? null : new MutationObserver(apply);
+    mo?.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     return () => {
       mq.removeEventListener('change', apply);
+      mo?.disconnect();
     };
   }, [theme]);
 

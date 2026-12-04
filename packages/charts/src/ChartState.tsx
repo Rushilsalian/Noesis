@@ -31,7 +31,7 @@ export function ChartState({ kind, theme, height, message, onRetry }: ChartState
     gap: 8,
     padding: 16,
     textAlign: 'center',
-    color: kind === 'error' ? 'var(--danger, #b91c1c)' : theme.muted,
+    color: kind === 'error' ? (theme.danger ?? theme.text) : theme.muted,
     fontFamily: theme.fontFamily,
     fontSize: 14,
     border: `1px dashed ${theme.grid}`,

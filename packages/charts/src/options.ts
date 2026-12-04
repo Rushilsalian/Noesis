@@ -57,12 +57,25 @@ export function tooltipHtml(items: TooltipItem | readonly TooltipItem[], fmt: Nu
   return `${head}${lines.join('<br/>')}`;
 }
 
-function tooltipBase(theme: ChartTheme): Pick<TooltipComponentOption, 'backgroundColor' | 'borderColor' | 'textStyle' | 'confine'> {
+function tooltipBase(
+  theme: ChartTheme,
+): Pick<TooltipComponentOption, 'backgroundColor' | 'borderColor' | 'borderWidth' | 'padding' | 'textStyle' | 'confine' | 'extraCssText'> {
+  const t = theme.tooltip;
   return {
-    backgroundColor: theme.background,
-    borderColor: theme.grid,
-    textStyle: { color: theme.text, fontFamily: theme.fontFamily },
+    backgroundColor: t?.background ?? theme.background,
+    borderColor: t?.border ?? theme.grid,
+    borderWidth: 1,
+    padding: [6, 10],
+    textStyle: { color: t?.text ?? theme.text, fontFamily: theme.fontFamily, fontSize: 12 },
     confine: true,
+    // HTML tooltip: token shadow and radius; figures use tabular numerals.
+    extraCssText: [
+      t ? `box-shadow:${t.shadow}` : '',
+      `border-radius:${t?.radius ?? theme.radius}px`,
+      'font-variant-numeric:tabular-nums',
+    ]
+      .filter(Boolean)
+      .join(';'),
   };
 }
 
@@ -78,12 +91,18 @@ function legendFor(names: string[], show: boolean, theme: ChartTheme): Pick<Noes
   };
 }
 
-function common(theme: ChartTheme): Pick<NoesisOption, 'color' | 'backgroundColor' | 'textStyle' | 'aria'> {
+function common(
+  theme: ChartTheme,
+): Pick<NoesisOption, 'color' | 'backgroundColor' | 'textStyle' | 'aria' | 'animationDuration' | 'animationDurationUpdate' | 'animationEasing'> {
   return {
     color: [...theme.palette],
     backgroundColor: 'transparent',
     textStyle: { fontFamily: theme.fontFamily, color: theme.text },
     aria: { enabled: true },
+    // Calm motion: at most 240 ms (ChartCanvas turns animation off under reduced motion).
+    animationDuration: Math.min(theme.animationDuration ?? 240, 240),
+    animationDurationUpdate: Math.min(theme.animationDuration ?? 240, 240),
+    animationEasing: 'cubicOut',
   };
 }
 
@@ -92,17 +111,24 @@ function categoryAxis(data: string[], theme: ChartTheme, horizontal: boolean) {
     type: 'category' as const,
     data,
     inverse: horizontal,
-    axisLabel: { color: theme.muted, hideOverlap: true },
-    axisLine: { lineStyle: { color: theme.grid } },
-    axisTick: { alignWithLabel: true, lineStyle: { color: theme.grid } },
+    axisLabel: { color: theme.axis?.label ?? theme.muted, fontSize: theme.axis?.fontSize ?? 12, hideOverlap: true },
+    axisLine: { lineStyle: { color: theme.axis?.line ?? theme.grid } },
+    axisTick: { alignWithLabel: true, lineStyle: { color: theme.axis?.line ?? theme.grid } },
   };
 }
 
 function valueAxis(fmt: NumberFormat, theme: ChartTheme, showSplit: boolean) {
   return {
     type: 'value' as const,
-    axisLabel: { color: theme.muted, formatter: (v: number): string => formatAxisValue(v, fmt) },
-    splitLine: { show: showSplit, lineStyle: { color: theme.grid } },
+    axisLabel: {
+      color: theme.axis?.label ?? theme.muted,
+      fontSize: theme.axis?.fontSize ?? 12,
+      formatter: (v: number): string => formatAxisValue(v, fmt),
+    },
+    splitLine: {
+      show: showSplit,
+      lineStyle: { color: theme.splitLine?.color ?? theme.grid, type: theme.splitLine?.type ?? 'solid' },
+    },
   };
 }
 

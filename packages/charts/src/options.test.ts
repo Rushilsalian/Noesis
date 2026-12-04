@@ -11,7 +11,8 @@ import {
   tooltipHtml,
   type ChartSpecInput,
 } from './options';
-import { lightTheme, resolveTheme, resolveToken, defaultTheme } from './theme';
+import { darkTheme, lightTheme, resolveTheme, resolveToken, defaultTheme } from './theme';
+import { categorical, darkColors, lightColors, sequential } from '@noesis/ui/tokens';
 import { kpiParts, tableCell } from './views';
 import { formatCategory } from './data';
 
@@ -264,13 +265,58 @@ describe('kpi and table cells', () => {
 
 describe('theme resolution', () => {
   it('resolves CSS variables and falls back', () => {
-    const read = (n: string): string => (n === '--accent' ? ' #112233 ' : '');
-    expect(resolveToken('var(--accent, #4338ca)', read)).toBe('#112233');
+    const read = (n: string): string => (n === '--chart-1' ? ' #112233 ' : '');
+    expect(resolveToken('var(--chart-1, #4338ca)', read)).toBe('#112233');
     expect(resolveToken('var(--missing, #abcdef)', read)).toBe('#abcdef');
     expect(resolveToken('#fff', read)).toBe('#fff');
     const t = resolveTheme(defaultTheme, read);
     expect(t.palette[0]).toBe('#112233');
     expect(t.palette).toHaveLength(8);
-    expect(t.text).toBe('#111827');
+    // Unset variables fall back to the light @noesis/ui tokens.
+    expect(t.text).toBe(lightColors.foreground);
+    expect(t.palette[1]).toBe(categorical.light[1]);
+    expect(t.tooltip?.background).toBe(lightColors.popover);
+    expect(t.axis?.line).toBe(lightColors.input);
+    expect(t.splitLine).toEqual({ color: lightColors.border, type: 'dashed' });
+    expect(t.sequential).toEqual([...sequential.light]);
+  });
+
+  it('defaultTheme reads the @noesis/ui variables', () => {
+    expect(defaultTheme.palette.map((p) => p.slice(0, 14))).toEqual(
+      Array.from({ length: 8 }, (_, i) => `var(--chart-${i + 1},`),
+    );
+    expect(defaultTheme.text.startsWith('var(--foreground,')).toBe(true);
+    expect(defaultTheme.muted.startsWith('var(--muted-foreground,')).toBe(true);
+    expect(defaultTheme.grid.startsWith('var(--border,')).toBe(true);
+    expect(defaultTheme.background.startsWith('var(--card,')).toBe(true);
+    expect(defaultTheme.fontFamily.startsWith('var(--font-sans,')).toBe(true);
+  });
+
+  it('resolves variables to the dark tokens when the page is dark', () => {
+    const dark: Record<string, string> = { '--foreground': darkColors.foreground, '--chart-3': categorical.dark[2] };
+    const t = resolveTheme(defaultTheme, (n) => dark[n] ?? '');
+    expect(t.text).toBe(darkColors.foreground);
+    expect(t.palette[2]).toBe(categorical.dark[2]);
+  });
+
+  it('light and dark themes are built from tokens', () => {
+    expect(lightTheme.palette).toEqual(categorical.light);
+    expect(darkTheme.palette).toEqual(categorical.dark);
+    expect(darkTheme.background).toBe(darkColors.card);
+    expect(lightTheme.radius).toBe(4);
+  });
+
+  it('applies tooltip, axis, split-line tokens and caps animation at 240 ms', () => {
+    const o = loose(buildBarOption(spec({ type: 'bar' }), monthly, lightTheme)) as unknown as Record<string, unknown> & {
+      tooltip: { backgroundColor: string; extraCssText: string };
+      yAxis: { splitLine: { lineStyle: { type: string; color: string } } };
+      xAxis: { axisLine: { lineStyle: { color: string } } };
+      animationDuration: number;
+    };
+    expect(o.tooltip.backgroundColor).toBe(lightColors.popover);
+    expect(o.tooltip.extraCssText).toContain('box-shadow:');
+    expect(o.yAxis.splitLine.lineStyle).toEqual({ color: lightColors.border, type: 'dashed' });
+    expect(o.xAxis.axisLine.lineStyle.color).toBe(lightColors.input);
+    expect(o.animationDuration).toBeLessThanOrEqual(240);
   });
 });
