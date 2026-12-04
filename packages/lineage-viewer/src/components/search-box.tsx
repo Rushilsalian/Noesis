@@ -1,5 +1,7 @@
 import { forwardRef, useId, useMemo, useState, type KeyboardEvent } from 'react';
+import { Input } from '@noesis/ui/components/input';
 import { searchNodes } from '../search';
+import { SearchIcon } from './icons';
 import type { GraphIndex } from '../model';
 
 interface SearchBoxProps {
@@ -57,7 +59,8 @@ export const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(function S
       <label htmlFor={`${listId}-input`} className="sr-only">
         Search objects
       </label>
-      <input
+      <SearchIcon className="pointer-events-none absolute left-2.5 top-2 size-4 text-muted-foreground" />
+      <Input
         id={`${listId}-input`}
         ref={ref}
         type="search"
@@ -77,14 +80,22 @@ export const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(function S
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
-        className="w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        className="pl-8 pr-9 [&::-webkit-search-cancel-button]:hidden"
       />
+      {query === '' ? (
+        <kbd
+          aria-hidden="true"
+          className="pointer-events-none absolute right-2 top-1.5 hidden h-5 min-w-5 items-center justify-center rounded-sm border bg-muted px-1 font-mono text-caption text-muted-foreground sm:inline-flex"
+        >
+          /
+        </kbd>
+      ) : null}
       {showList ? (
         <ul
           id={listId}
           role="listbox"
           aria-label="Search results"
-          className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-md border border-border bg-card text-sm shadow-lg"
+          className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-md border bg-popover text-sm text-popover-foreground shadow-lg"
         >
           {results.length === 0 ? (
             <li role="presentation" className="px-3 py-2 text-muted-foreground">
@@ -105,10 +116,10 @@ export const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(function S
                 onMouseEnter={() => setActive(i)}
                 className={[
                   'cursor-pointer px-3 py-1.5',
-                  i === active ? 'bg-primary/10' : '',
+                  i === active ? 'bg-accent' : '',
                 ].join(' ')}
               >
-                <span className="font-medium text-foreground">{r.node.name}</span>
+                <span className="font-mono text-small font-medium text-foreground">{r.node.name}</span>
                 <span className="ml-2 text-xs text-muted-foreground">
                   {r.node.schema} · {r.node.type}
                 </span>

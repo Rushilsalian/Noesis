@@ -1,6 +1,7 @@
 'use client';
 
 import '@xyflow/react/dist/style.css';
+import './flow-theme.css';
 import {
   Background,
   Controls,
@@ -14,6 +15,7 @@ import {
 } from '@xyflow/react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { LineageGraph } from '@noesis/shared';
+import { buttonVariants } from '@noesis/ui/components/button';
 import { DetailPanel } from './components/detail-panel';
 import { FilterPanel } from './components/filter-panel';
 import { NodeActionsContext, nodeTypes, type NodeActions } from './components/nodes';
@@ -51,8 +53,27 @@ const DIRECTION_LABEL: Record<FocusDirection, string> = {
   down: 'downstream',
 };
 
-const buttonClass =
-  'rounded-md border border-border bg-card px-3 py-1.5 text-sm text-foreground hover:bg-muted disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring';
+const buttonClass = buttonVariants({ variant: 'outline' });
+const smallButtonClass = buttonVariants({ variant: 'outline', size: 'sm' });
+
+const MINIMAP_TYPE_COLOR: Record<string, string> = {
+  table: 'var(--chart-1)',
+  view: 'var(--chart-3)',
+  procedure: 'var(--chart-2)',
+  function: 'var(--chart-5)',
+};
+
+function minimapColor(node: LineageFlowNode): string {
+  if (node.type === 'object') return MINIMAP_TYPE_COLOR[node.data.objectType] ?? 'var(--muted-foreground)';
+  return 'var(--input)';
+}
+
+const LEGEND_TYPES = [
+  ['table', 'bg-chart-1'],
+  ['view', 'bg-chart-3'],
+  ['procedure', 'bg-chart-2'],
+  ['function', 'bg-chart-5'],
+] as const;
 
 function StatePanel({
   title,
@@ -66,11 +87,11 @@ function StatePanel({
   return (
     <div
       role={role}
-      className="absolute inset-0 z-10 flex items-center justify-center bg-card/80 p-6 text-center"
+      className="absolute inset-0 z-10 flex items-center justify-center bg-background/80 p-6 text-center"
     >
-      <div className="max-w-md">
-        <p className="text-base font-medium text-foreground">{title}</p>
-        {children ? <div className="mt-2 text-sm text-muted-foreground">{children}</div> : null}
+      <div className="max-w-md rounded-lg border bg-card p-6 shadow-md">
+        <p className="text-h3 text-foreground">{title}</p>
+        {children ? <div className="mt-2 text-small text-muted-foreground">{children}</div> : null}
       </div>
     </div>
   );
@@ -290,11 +311,17 @@ function Viewer({
     <NodeActionsContext.Provider value={actions}>
       <div
         ref={rootRef}
-        className="flex h-full min-h-96 w-full flex-col bg-card text-foreground"
+        className="flex h-full min-h-96 w-full flex-col bg-background text-foreground"
       >
-        <div className="flex flex-wrap items-center gap-2 border-b border-border p-2">
+        <section aria-label="Lineage tools" className="flex flex-wrap items-center gap-2 border-b bg-card p-2">
           <SearchBox ref={searchRef} index={index} allowed={filtered.nodeIds} onSelect={goTo} />
-          <FilterPanel index={index} filters={filters} onChange={changeFilters} />
+          <FilterPanel
+            index={index}
+            filters={filters}
+            onChange={changeFilters}
+            expanded={expandedNow}
+            onToggleCluster={toggleByView}
+          />
           {view.mode !== 'focus' ? (
             <>
               <button type="button" className={buttonClass} onClick={() => setAllClusters(true)}>
@@ -306,7 +333,7 @@ function Viewer({
             </>
           ) : null}
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden text-xs text-muted-foreground lg:inline">{stats}</span>
+            <span className="hidden text-small text-muted-foreground tabular-nums lg:inline">{stats}</span>
             <button
               type="button"
               className={buttonClass}
@@ -324,12 +351,12 @@ function Viewer({
               Export SVG
             </button>
           </div>
-        </div>
+        </section>
 
         {view.mode !== 'clustered' && view.focus ? (
           <div
             role="status"
-            className="flex flex-wrap items-center gap-2 border-b border-primary/30 bg-primary/10 px-3 py-1.5 text-sm text-primary"
+            className="flex flex-wrap items-center gap-2 border-b border-primary/30 bg-primary/10 px-3 py-1.5 text-small text-foreground"
           >
             <span>
               {view.mode === 'progressive'
@@ -339,22 +366,22 @@ function Viewer({
               {stats}
               {view.truncated ? '; cut off at the 2,000 node limit' : ''}).
             </span>
-            <button type="button" className={buttonClass} disabled={hopsValue <= 1} onClick={() => setHops(hopsValue - 1)}>
+            <button type="button" className={smallButtonClass} disabled={hopsValue <= 1} onClick={() => setHops(hopsValue - 1)}>
               Fewer hops
             </button>
-            <button type="button" className={buttonClass} disabled={hopsValue >= MAX_HOPS} onClick={() => setHops(hopsValue + 1)}>
+            <button type="button" className={smallButtonClass} disabled={hopsValue >= MAX_HOPS} onClick={() => setHops(hopsValue + 1)}>
               More hops
             </button>
             {view.mode === 'focus' ? (
-              <button type="button" className={buttonClass} onClick={exitFocus}>
+              <button type="button" className={smallButtonClass} onClick={exitFocus}>
                 Exit focus
               </button>
             ) : null}
           </div>
         ) : null}
 
-        <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-          <div className="relative min-h-72 flex-1">
+        <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
+          <div role="region" aria-label="Diagram" className="relative min-h-72 flex-1">
             {shown && !isEmptyGraph && !noMatches ? (
               <ReactFlow<LineageFlowNode>
                 nodes={nodes}
@@ -374,20 +401,42 @@ function Viewer({
                 maxZoom={2}
                 aria-label="Lineage graph"
               >
-                <Background />
+                <Background gap={24} size={1.2} />
                 <Controls showInteractive={false} />
-                {view.visibleObjectCount <= 500 ? <MiniMap pannable zoomable ariaLabel="Graph overview" /> : null}
-                <Panel position="top-left" className="hidden rounded bg-card/90 p-2 text-xs sm:block">
+                {view.visibleObjectCount <= 500 ? (
+                  <MiniMap<LineageFlowNode>
+                    pannable
+                    zoomable
+                    ariaLabel="Graph overview"
+                    nodeColor={minimapColor}
+                    nodeStrokeColor="transparent"
+                    maskColor="color-mix(in oklab, var(--background) 72%, transparent)"
+                    maskStrokeColor="var(--primary)"
+                    maskStrokeWidth={1.5}
+                  />
+                ) : null}
+                <Panel
+                  position="top-left"
+                  className="hidden max-w-[calc(100%-1.5rem)] rounded-md border bg-card/95 p-2 text-caption shadow-sm sm:block"
+                >
+                  <ul className="mb-1.5 flex flex-wrap gap-x-3 gap-y-1" aria-label="Object legend">
+                    {LEGEND_TYPES.map(([type, dot]) => (
+                      <li key={type} className="flex items-center gap-1.5 text-foreground">
+                        <span aria-hidden="true" className={`size-2.5 rounded-full ${dot}`} />
+                        {type}
+                      </li>
+                    ))}
+                  </ul>
                   <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label="Edge legend">
                     {Object.entries(EDGE_STYLES).map(([kind, style]) => (
-                      <li key={kind} className="flex items-center gap-1 text-foreground">
+                      <li key={kind} className="flex items-center gap-1.5 text-foreground">
                         <svg width="22" height="6" aria-hidden="true">
                           <line
                             x1="0"
                             y1="3"
                             x2="22"
                             y2="3"
-                            stroke={style.stroke}
+                            style={{ stroke: style.stroke }}
                             strokeWidth="2"
                             strokeDasharray={style.dash}
                           />
@@ -424,7 +473,7 @@ function Viewer({
             {layoutState.status === 'loading' && shown ? (
               <div
                 role="status"
-                className="absolute right-3 top-3 z-10 rounded bg-foreground/80 px-3 py-1 text-xs text-background"
+                className="absolute right-3 top-3 z-10 rounded-md bg-foreground px-3 py-1 text-caption text-background"
               >
                 Updating layout...
               </div>
@@ -436,7 +485,7 @@ function Viewer({
             {typeof exportState === 'object' ? (
               <div
                 role="alert"
-                className="absolute bottom-3 right-3 z-10 rounded bg-danger px-3 py-1 text-xs text-danger-foreground"
+                className="absolute bottom-3 right-3 z-10 rounded-md bg-danger px-3 py-1 text-caption text-danger-foreground"
               >
                 Export failed: {exportState.error}
               </div>

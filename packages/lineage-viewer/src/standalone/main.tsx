@@ -1,5 +1,6 @@
 import { StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ThemeToggle } from '@noesis/ui/layout/theme-toggle';
 import LayoutWorker from '../layout/layout.worker?worker&inline';
 import { createWorkerEngine } from '../layout/engines';
 import { LineageViewerCore } from '../lineage-viewer-core';
@@ -15,8 +16,8 @@ function createEngine() {
 function Message({ title, lines }: { title: string; lines: readonly string[] }): ReactNode {
   return (
     <main className="mx-auto max-w-2xl p-8 text-foreground">
-      <h1 className="text-lg font-semibold">{title}</h1>
-      <ul role="alert" className="mt-3 list-disc space-y-1 pl-5 text-sm">
+      <h1 className="text-h2">{title}</h1>
+      <ul role="alert" className="mt-3 list-disc space-y-1 pl-5 text-small">
         {lines.map((line, i) => (
           <li key={i}>{line}</li>
         ))}
@@ -38,16 +39,18 @@ function App({ text }: { text: string }): ReactNode {
   if (!outcome.ok) return <Message title="This lineage file cannot be opened" lines={outcome.errors} />;
   const { meta } = outcome.graph;
   return (
-    <div className="flex h-full flex-col">
-      <header className="border-b border-border bg-card px-3 py-1.5 text-sm text-foreground">
-        <strong>Noesis Lineage</strong>
-        <span className="ml-2 text-muted-foreground">
-          {meta.databaseName ? `${meta.databaseName} · ` : ''}scanned {meta.scannedAt}
-        </span>
+    <div className="flex h-full flex-col bg-background text-foreground">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b bg-card px-3 py-2">
+        <h1 className="text-h3">
+          Lineage
+          {meta.databaseName ? <span className="ml-2 font-mono font-normal">{meta.databaseName}</span> : null}
+        </h1>
+        <p className="text-small text-muted-foreground">scanned {meta.scannedAt}</p>
+        <ThemeToggle className="ml-auto" />
       </header>
-      <div className="min-h-0 flex-1">
+      <main className="min-h-0 flex-1">
         <LineageViewerCore graph={outcome.graph} createEngine={createEngine} exportName="lineage" />
-      </div>
+      </main>
     </div>
   );
 }

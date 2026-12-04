@@ -1,4 +1,5 @@
 import type { Rect } from '@xyflow/react';
+import { colors } from '@noesis/ui/tokens';
 
 const MAX_DIMENSION = 4096;
 const PADDING = 32;
@@ -27,6 +28,15 @@ export function exportGeometry(bounds: Rect): ExportGeometry {
   };
 }
 
+/**
+ * Opaque background for the exported bitmap: the live `--background` value (so the class-based
+ * theme is honoured), else the token for the OS scheme.
+ */
+export function exportBackground(read: () => { live: string; dark: boolean }): string {
+  const { live, dark } = read();
+  return live.trim() !== '' ? live.trim() : dark ? colors.dark.background : colors.light.background;
+}
+
 export type ExportFormat = 'png' | 'svg';
 
 /**
@@ -41,9 +51,12 @@ export async function exportViewport(
 ): Promise<void> {
   const { toPng, toSvg } = await import('html-to-image');
   const geo = exportGeometry(bounds);
-  const dark = typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const backgroundColor = exportBackground(() => ({
+    live: getComputedStyle(document.documentElement).getPropertyValue('--background'),
+    dark: window.matchMedia('(prefers-color-scheme: dark)').matches,
+  }));
   const options = {
-    backgroundColor: dark ? '#0b0f19' : '#ffffff',
+    backgroundColor,
     width: geo.width,
     height: geo.height,
     skipFonts: true,

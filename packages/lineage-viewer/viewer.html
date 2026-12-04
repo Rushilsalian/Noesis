@@ -7,7 +7,19 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src 'none'"
     />
+    <meta name="color-scheme" content="light dark" />
     <title>Noesis Lineage</title>
+    <script>
+      /* Same as ThemeScript in @noesis/ui: applies a stored light/dark choice before first paint. */
+      (function () {
+        try {
+          var t = localStorage.getItem('noesis-theme');
+          var c = document.documentElement.classList;
+          c.remove('light', 'dark');
+          if (t === 'light' || t === 'dark') c.add(t);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

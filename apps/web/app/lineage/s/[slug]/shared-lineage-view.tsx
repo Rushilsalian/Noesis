@@ -2,6 +2,7 @@
 
 import type { LineageGraph } from '@noesis/shared';
 import { LineageViewer } from '@noesis/lineage-viewer';
+import { LineageHeader } from '../../lineage-header';
 
 /**
  * Placeholder for `/lineage/s/[slug]`: renders an already fetched and validated graph.
@@ -10,13 +11,11 @@ import { LineageViewer } from '@noesis/lineage-viewer';
  */
 export function SharedLineageView({ graph, title }: { graph: LineageGraph; title: string }) {
   return (
-    <div className="flex h-screen flex-col">
-      <header className="border-b border-[var(--border)] px-4 py-2 text-sm">
-        <h1 className="font-semibold">{title}</h1>
-      </header>
-      <div className="min-h-0 flex-1">
+    <div className="flex h-screen flex-col bg-background">
+      <LineageHeader name={title} />
+      <main className="min-h-0 flex-1">
         <LineageViewer graph={graph} exportName="lineage" />
-      </div>
+      </main>
     </div>
   );
 }
