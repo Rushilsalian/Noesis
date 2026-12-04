@@ -293,7 +293,7 @@ Global acceptance for every route below:
 **Product pages** `/lineage`, `/embed`, `/atlas`, `/gitql`: shared section components (feature grid, how-it-works, visual, CTA). `/about` and `/contact` get a prose layout.
 
 **Pricing and social proof:** no invented prices, testimonials or logos (marketing-site spec: every claim traceable).
-- The pricing section renders only with user-supplied content (see open questions).
+- Pricing (user decision 2026-12-04): show plan tiers **without prices** (e.g. Free / Team / Enterprise), each with features from Overview.md and a 'Contact us' or 'Early access' CTA. No numbers, testimonials or customer logos.
 - Social proof uses only verifiable facts: Apache-2.0 licence, `noesis-lineage` on PyPI, `noesis-embed` on npm.
 
 **SEO:**
@@ -492,8 +492,8 @@ The screenshots under `.design-artifacts/` remain the record.
 8. **shadcn MCP unavailable.** Mitigation: pinned CLI fallback.
 9. **Theme toggle FOUC/hydration.** Mitigation: pre-paint script plus `suppressHydrationWarning`.
 
-**Open questions for the user:**
-- (a) Pricing content for the marketing site. Without it, no pricing section ships.
-- (b) Is a visible theme toggle wanted? The default in this spec is yes.
-- (c) Robots gating on main-site stays as is until you decide.
-- (d) Publishing a `noesis-embed` minor with the new neutral defaults is deferred to you.
+**User decisions (2026-12-04):**
+- (a) Pricing: plan tiers without prices (see §5.1).
+- (b) Theme toggle: yes (System/Light/Dark), the spec default, not contested.
+- (c) robots.txt on main-site stays `Disallow: /` until launch (Phase 5). Only design changes ship.
+- (d) `noesis-embed` release: decided at phase end. Build and test now, ask again before anything is published.
