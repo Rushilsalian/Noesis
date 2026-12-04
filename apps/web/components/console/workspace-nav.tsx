@@ -19,7 +19,7 @@ const ICONS: Record<NavItem['href'], LucideIcon> = {
 function NavLink({ href, className, children, ...rest }: SidebarLinkProps): ReactNode {
   const tail = href.split('/').slice(3).join('-');
   return (
-    <Link href={href} className={className} data-testid={`nav-${tail || 'overview'}`} {...rest}>
+    <Link href={href} prefetch={false} className={className} data-testid={`nav-${tail || 'overview'}`} {...rest}>
       {children}
     </Link>
   );

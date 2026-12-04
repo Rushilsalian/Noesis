@@ -16,7 +16,7 @@ export default function DocsLayout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <Link href="/" className="rounded-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            <Link href="/" className="inline-flex min-h-8 items-center rounded-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
               Noesis
             </Link>
             <span aria-hidden className="text-muted-foreground">/</span>
@@ -26,18 +26,18 @@ export default function DocsLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
       <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-6 px-4 py-8 sm:px-6 grid-cols-[minmax(0,1fr)] md:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_14rem]">
-        <aside className="md:sticky md:top-20 md:self-start">
+        <div className="md:sticky md:top-20 md:self-start">
           <DocsNav />
-        </aside>
+        </div>
         <main id="main" className="min-w-0 pb-16">
           <div>
             {children}
             <DocsPager />
           </div>
         </main>
-        <aside className="hidden xl:sticky xl:top-20 xl:block xl:self-start">
+        <div className="hidden xl:sticky xl:top-20 xl:block xl:self-start">
           <OnThisPage />
-        </aside>
+        </div>
       </div>
     </div>
   );

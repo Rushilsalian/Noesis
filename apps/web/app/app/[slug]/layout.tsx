@@ -31,6 +31,7 @@ export default async function WorkspaceLayout({
         <>
           <Link
             href={`/app/${slug}`}
+            prefetch={false}
             className="mr-1 inline-flex min-h-8 max-sm:hidden items-center rounded-md px-1 text-sm font-semibold tracking-tight text-foreground"
           >
             Noesis

@@ -345,7 +345,7 @@ export function CodeBlock({ code, label }: { code: string; label: string }) {
 /** Closing call-to-action band (dark). */
 export function CtaBand({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
   return (
-    <DarkBand className="border-b-0" labelledBy="cta-title">
+    <DarkBand className="border-b-0">
       <Container className="py-20 text-center sm:py-28">
         <h2
           id="cta-title"
