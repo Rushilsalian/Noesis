@@ -50,3 +50,6 @@ playwright-report/
 
 # Phase 4.5 design screenshots and traces
 .design-artifacts/
+
+# Local skill symlinks (created by `npx skills add`; content lives in .agents/skills)
+.claude/skills/
