@@ -61,6 +61,14 @@ export function validateTheme(theme: EmbedTheme | undefined | null): ThemeTokens
       });
     }
   }
+  // 0.1.0 compatibility: form controls used `border` and the focus ring used chart-1. A host that
+  // sets those but not the newer `input` / `focus` keeps its look. Explicit values always win.
+  if (t['input'] === undefined && vars['--noesis-border'] !== undefined) {
+    vars['--noesis-input'] = vars['--noesis-border'];
+  }
+  if (t['focus'] === undefined && vars['--noesis-chart-1'] !== undefined) {
+    vars['--noesis-focus'] = vars['--noesis-chart-1'];
+  }
   if (t['fontFamily'] !== undefined) {
     if (isSafeFontFamily(t['fontFamily'])) vars['--noesis-font-family'] = t['fontFamily'].trim();
     else rejected.push('fontFamily');

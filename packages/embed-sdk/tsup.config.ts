@@ -45,6 +45,13 @@ ${code}`);
     noExternal: [/^@noesis\//],
     external: ['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client', ...ECHARTS],
   },
+  // Docs-only subpath: the default token values, no runtime code.
+  {
+    ...common,
+    entry: { 'theme-defaults': 'src/theme-defaults.ts' },
+    format: ['esm'],
+    dts: true,
+  },
   // Script-tag build: one file, everything inlined (ECharts included, no code splitting in IIFE).
   {
     ...common,

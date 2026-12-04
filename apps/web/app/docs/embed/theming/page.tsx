@@ -12,7 +12,7 @@ import {
   Ul,
 } from '../../../../components/docs/blocks';
 // The defaults table reads the SDK's own constant, so it cannot drift from what ships.
-import { THEME_DEFAULTS } from '../../../../../../packages/embed-sdk/src/core/styles';
+import { THEME_DEFAULTS } from 'noesis-embed/theme-defaults';
 
 export const metadata: Metadata = { title: 'Embed theming and locale' };
 
@@ -156,6 +156,13 @@ export default function ThemingPage() {
         <C>--noesis-border</C>, so a pale decorative border never makes a control hard to see. The
         default meets the 3:1 non-text contrast requirement against the default surface. If you
         override <C>surface</C> or <C>input</C>, check the pair yourself.
+      </Callout>
+      <Callout title="Upgrading from 0.1.0">
+        Before <C>input</C> and <C>focus</C> existed, controls used <C>border</C> and the focus
+        ring used the first palette colour. Those still apply: if you set <C>border</C> but not{' '}
+        <C>input</C>, controls keep your <C>border</C> colour; if you set <C>palette</C> but not{' '}
+        <C>focus</C>, the focus ring is <C>palette[0]</C>. An explicit <C>input</C> or{' '}
+        <C>focus</C> always wins.
       </Callout>
 
       <H2 id="validation">Validation and CSS variables</H2>

@@ -38,6 +38,10 @@
       "types": "./dist/react.d.ts",
       "import": "./dist/react.js"
     },
+    "./theme-defaults": {
+      "types": "./dist/theme-defaults.d.ts",
+      "import": "./dist/theme-defaults.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

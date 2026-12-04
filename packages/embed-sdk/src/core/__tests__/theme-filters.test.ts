@@ -48,6 +48,7 @@ describe('theme validation', () => {
     expect(t.vars).toEqual({
       '--noesis-text': '#111',
       '--noesis-chart-1': '#4338ca',
+      '--noesis-focus': '#4338ca', // 0.1.0 fallback: focus follows palette[0]
       '--noesis-chart-3': 'rgb(1,2,3)',
       '--noesis-font-family': 'Inter, sans-serif',
       '--noesis-radius': '12px',
@@ -105,5 +106,31 @@ describe('filter API helpers', () => {
   it('returns a fresh object', () => {
     const src = { a: 'x' };
     expect(normalizeFilters(src)).not.toBe(src);
+  });
+});
+
+describe('0.1.0 theme compatibility (input / focus fall back)', () => {
+  const border = '#112233'; // no-hex: allow -- test sample
+  const p0 = '#445566'; // no-hex: allow -- test sample
+  const other = '#778899'; // no-hex: allow -- test sample
+  it('only border: input follows border', () => {
+    const v = validateTheme({ border }).vars;
+    expect(v['--noesis-input']).toBe(border);
+    expect(v['--noesis-border']).toBe(border);
+  });
+  it('only palette: focus is palette[0]', () => {
+    const v = validateTheme({ palette: [p0, other] }).vars;
+    expect(v['--noesis-focus']).toBe(p0);
+  });
+  it('explicit input and focus win', () => {
+    const v = validateTheme({ border, input: other, palette: [p0], focus: other }).vars;
+    expect(v['--noesis-input']).toBe(other);
+    expect(v['--noesis-focus']).toBe(other);
+  });
+  it('no theme: no overrides, so the stylesheet defaults apply', () => {
+    const v = validateTheme(undefined).vars;
+    expect(v['--noesis-input']).toBeUndefined();
+    expect(v['--noesis-focus']).toBeUndefined();
+    expect(Object.keys(validateTheme({}).vars)).toEqual([]);
   });
 });

@@ -45,11 +45,11 @@ export interface EmbedTheme {
   background?: string;
   surface?: string;
   border?: string;
-  /** Form control outline (select, date input, buttons). Keep at least 3:1 against `surface`. */
+  /** Form control outline (select, date input, buttons). Keep at least 3:1 against `surface`. Defaults to `border` when only `border` is set. */
   input?: string;
   /** Error text colour. */
   danger?: string;
-  /** Keyboard focus ring colour. */
+  /** Keyboard focus ring colour. Defaults to `palette[0]` when only `palette` is set. */
   focus?: string;
   /** Corner radius in px (0 to 24). */
   radius?: number;

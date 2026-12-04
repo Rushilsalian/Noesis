@@ -9,7 +9,7 @@
 // Never prints keys, tokens or magic links. The workspace slug deliberately does not start with
 // "rls-", so the RLS suite's leftover check is unaffected.
 import { existsSync, mkdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 
@@ -71,6 +71,9 @@ async function ensure() {
 
 async function signin(origin, out) {
   if (!origin || !out) throw new Error('usage: signin <origin> <storage-state-out.json>');
+  const outPath = resolve(out);
+  const allowed = join(root, '.design-artifacts') + sep;
+  if (!outPath.startsWith(allowed)) throw new Error(`refusing output path outside ${allowed}`);
   await ensureUserId();
   const { chromium } = await import('@playwright/test');
   const link = await svc.auth.admin.generateLink({ type: 'magiclink', email: EMAIL });
@@ -82,16 +85,23 @@ async function signin(origin, out) {
   const res = await page.goto(
     `${origin.replace(/\/+$/, '')}/auth/callback?token_hash=${encodeURIComponent(tokenHash)}&type=magiclink&next=%2F`,
   );
-  mkdirSync(dirname(resolve(out)), { recursive: true });
-  await ctx.storageState({ path: out });
+  mkdirSync(dirname(outPath), { recursive: true });
+  await ctx.storageState({ path: outPath });
   await browser.close();
-  console.log(`signed in (status ${res?.status() ?? 'n/a'}); storage state saved to ${out}`);
+  console.log(`signed in (status ${res?.status() ?? 'n/a'}); storage state saved to ${outPath}`);
 }
 
 async function del() {
   const ws = await svc.from('noesis_workspaces').select('created_by').eq('slug', SLUG).maybeSingle();
   if (ws.error) throw new Error(`workspace lookup failed: ${ws.error.message}`);
   const id = ws.data?.created_by;
+  if (id) {
+    const u = await svc.auth.admin.getUserById(id);
+    const user = u.data?.user;
+    if (u.error || !user || user.email !== EMAIL || user.app_metadata?.noesis_test !== true) {
+      throw new Error('ABORT: workspace creator is not the design-QA test user; nothing deleted');
+    }
+  }
   const w = await svc.from('noesis_workspaces').delete().eq('slug', SLUG);
   if (w.error) throw new Error(`workspace delete failed: ${w.error.message}`);
   if (id) {
