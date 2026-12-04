@@ -25,3 +25,9 @@ IntersectionObserver hook), `@tailwindcss/typography`, `sonner`, `cmdk`, `@tanst
 
 shadcn components were installed with the pinned CLI `npx -y shadcn@4.24.0 add … -c packages/ui`
 (the shadcn MCP server was unavailable), then restyled through tokens only.
+
+## Vendored design-time tool (not a runtime dependency)
+
+| Item | Version | Licence | Why |
+|---|---|---|---|
+| UI UX Pro Max skill (`.agents/skills/ui-ux-pro-max/`, `skills-lock.json`) | upstream commit `eceaaca` of `nextlevelbuilder/ui-ux-pro-max-skill` | MIT (`.agents/skills/ui-ux-pro-max/LICENSE`) | Named in the Phase 4.5 prompt and installed with the user's approval on 2026-12-04. It is a local search database of UI styles, palettes and UX rules that agents query while designing, never imported by any app or package and never shipped. `skillPath` in the lock file points at the git-ignored `.claude/skills` link the `skills` CLI creates. |
