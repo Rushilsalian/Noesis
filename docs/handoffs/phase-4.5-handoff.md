@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-04
 - **Status:** PARTIAL (IN REVIEW): implementation, audits, tests and code review done; user preview approval, pre-merge e2e on previews and PR/merge to main are outstanding
-- **Branch / last commit:** `feat/ui-redesign` @ `6188810` (pushed to origin per orchestrator; not merged; no PR yet)
+- **Branch / last commit:** `feat/ui-redesign` @ `46f6609` and later (pushed; not merged; no PR yet). Previews rebuilt from `46f6609`, all four Ready (verified via the deployments API, `githubCommitSha`). **The user will review the previews and merge to main themselves (2026-12-04).**
 - **Vercel:** preview (Vercel Authentication, branch aliases; orchestrator-reported):
   - site `https://noesis-site-git-feat-ui-redesign-rushil-salians-projects.vercel.app`
   - web `https://noesis-web-git-feat-ui-redesign-rushil-salians-projects.vercel.app`
@@ -97,7 +97,7 @@ None. No migrations in this phase; no `noesis_` objects touched.
 - RLS / security tests: n/a (no DB or auth change). security-reviewer: n/a (UI only). code-reviewer: APPROVE, conditional on pre-merge e2e on previews (orchestrator-reported).
 
 ## 8. Environment variables
-Names only. `IP_HASH_SECRET` (web; required in production builds, missing from `apps/web/.env.local`, user to add a 32+ char value locally; preview/production presence not verified). `NOESIS_EMBED_E2E`, `NOESIS_NEXTJS_HOST_URL`, `PLAYWRIGHT_BASE_URL`, `ATLAS_BASE_URL`, `BASE_URL` (e2e runs). No new runtime variables added by this phase.
+Names only. `IP_HASH_SECRET` (web; required in production builds). Added to `apps/web/.env.local` (64 hex chars, random) on 2026-12-04 at the user's request; `vercel env ls` shows it already set for noesis-web Preview and Production. `NOESIS_EMBED_E2E`, `NOESIS_NEXTJS_HOST_URL`, `PLAYWRIGHT_BASE_URL`, `ATLAS_BASE_URL`, `BASE_URL` (e2e runs). No new runtime variables added by this phase.
 
 ## 9. Open issues and known bugs
 | Issue | Severity | Location | Suggested fix |
@@ -106,7 +106,7 @@ Names only. `IP_HASH_SECRET` (web; required in production builds, missing from `
 | Signed-in TTFB about 1 s (Supabase round trips, unchanged from baseline) | Low | `apps/web` signed-in routes | Phase 5 perf pass |
 | Atlas `/map` TTFB-bound (about 2.3 s), no project data, TBT unmeasured on real GPU | Medium | `apps/atlas/app/map` | Measure on preview; data blocked on MahaRERA permission and RBI values |
 | embed-build-dashboard e2e fails: 5 s pg connect timeout | Medium (pre-existing) | `packages/query-engine/src/connectors/postgres.ts` (`connectionTimeoutMillis: 5_000`) | Configurable timeout or retry on connect timeout |
-| lineage-login/share e2e 500 without `IP_HASH_SECRET` (pre-existing env) | Low | `apps/web/lib/server/lineage/devices.ts`, `apps/web/.env.local` | Add secret to env |
+| lineage-login/share e2e 500 without `IP_HASH_SECRET` (pre-existing env) | Resolved | `apps/web/.env.local` | Secret added locally on 2026-12-04 |
 | `flow.test.ts` cluster-layout test flaky under load (pre-existing) | Low | `packages/lineage-viewer` | Relax timing |
 | Newsreader static 500 makes hero headline slightly heavier; display cut about 27 KB/page | Low | `apps/main-site` | User to judge at preview |
 | Example host dashboards showed 502 token-mint error locally | Unknown | `examples/nextjs-host/app/api/noesis-token` | Check on preview |
@@ -115,7 +115,7 @@ Names only. `IP_HASH_SECRET` (web; required in production builds, missing from `
 | 21 text-less checkbox buttons in loaded lineage filter: names unverified | Low | `packages/lineage-viewer` | Verify accessible names |
 | Detail routes, `/lineage/s/[slug]`, atlas `/` signed-in not audited (no data) | Low | see `audit-after.md` NOT MEASURED | Audit on preview |
 
-Cleanup: git worktrees still exist (verified by `git worktree list`): `D:/Rushil/noesis-w1` … `noesis-w5` (branches `feat/ui-site`, `ui-lineage`, `ui-console`, `ui-atlas`, `ui-docs`). Remove with `git worktree remove` after merge. Local production servers on ports 3010, 3011, 3012 (orchestrator-reported) must be stopped; 3010 runs with a throwaway `IP_HASH_SECRET`.
+Cleanup: done on 2026-12-04. Worktrees `noesis-w1`…`w5` and `noesis-wt-direction` were removed and their branches deleted. Local servers on 3010–3012 and the stale 3020 preview server were stopped.
 
 ## 10. How to run
 ```bash
@@ -128,5 +128,5 @@ pnpm -F web build && pnpm -F web start      # then PLAYWRIGHT_BASE_URL=... pnpm 
 
 ## 11. Start here (next session)
 1. Read `CLAUDE.md`, this file, then `prompts/phase-5-launch.md`.
-2. First task: get the user to review the four preview URLs (section header; Vercel login needed). Then run the preview e2e with `NOESIS_EMBED_E2E=1` and `NOESIS_NEXTJS_HOST_URL`: `embed-sdk-security`, `embed-sdk-perf`, `atlas-perf`, `examples/nextjs-host` `tenants.e2e`, and re-run `embed-build-dashboard`. If all pass and the user approves, open the PR from `feat/ui-redesign`, merge to main, verify production, remove the worktrees, and update `docs/handoffs/INDEX.md` to COMPLETE. Decide the `noesis-embed` release.
+2. The user reviews the four preview URLs and merges to main themselves. Optional before merging: run the preview e2e with `NOESIS_EMBED_E2E=1` and `NOESIS_NEXTJS_HOST_URL`: `embed-sdk-security`, `embed-sdk-perf`, `atlas-perf`, `examples/nextjs-host` `tenants.e2e`, and re-run `embed-build-dashboard`. If all pass and the user approves, open the PR from `feat/ui-redesign`, merge to main, verify production, remove the worktrees, and update `docs/handoffs/INDEX.md` to COMPLETE. Decide the `noesis-embed` release.
 3. Watch out for: stale or Canceled web/atlas previews (add `[vercel deploy]` to a commit message); the main-site robots must stay Disallow until Phase 5; Tailwind v4 `outline-none` kills `outline-2` rings (fixed in `767e7ee`, `035c3af`, do not reintroduce); datasources LCP and Atlas TTFB are known, non-UI; do not add `cn` or other unpinned deps.
