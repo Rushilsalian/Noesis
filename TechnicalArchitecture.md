@@ -162,28 +162,43 @@ POST /api/v1/embed/query              (verify JWT → compile → tenant filter 
 
 ## 6. Noesis Atlas
 
+Spec: `docs/specs/atlas.md`. MVP scope: MMR (Mumbai Metropolitan Region) only.
+
 ### 6.1 Data pipeline
 ```
-Vercel Cron (daily/weekly) → /api/cron/atlas/<source>   (CRON_SECRET checked)
+Vercel Cron (daily 01:15 UTC) → GET /api/cron/atlas/maharera   (CRON_SECRET checked)
+   → approved-source guard (code) → noesis_atlas_ingest_begin   (refuses if blocked / paused / running)
    → fetch a small batch from the source (respecting rate limits and terms)
-   → normalise + geocode (micromarket assignment via ST_Contains)
-   → upsert into noesis_atlas_* tables
-   → record noesis_atlas_ingest_runs
-Heavy one-time backfills: run locally via `pnpm atlas:backfill` (Node script), not on Vercel.
+   → noesis_atlas_upsert_projects: normalise, content-hash, micro-market assignment
+     (ST_Contains on the point, else locality / village / pincode aliases)
+   → noesis_atlas_ingest_finish (counts, cursor, error_code)   → noesis_atlas_ingest_runs
+Local scripts (service role, `tsx --conditions=react-server`), never on Vercel:
+   pnpm atlas:backfill --source maharera [--since 2024-01-01]
+   pnpm atlas:load-boundaries [--dry-run]      pnpm atlas:load-hpi [--dry-run]
+   pnpm atlas:grant --workspace <uuid> --plan atlas|all|free --operator <name>
 ```
+- **Approved-source guard, two layers:** the ingest code checks `status = 'approved'`, and the trigger `noesis_atlas_require_approved_source()` rejects inserts into every Atlas data table and `noesis_atlas_ingest_runs` for a non-approved source.
+- **MahaRERA fetcher is disabled** (code flag) until MahaRERA confirms automated access; enabling it needs that confirmation recorded as the source's approval note through a reviewed migration.
+- **Gates refuse, they never pause:** guard, paused or already-running checks stop a run before it begins. Only blocking responses from the source (e.g. 403/429/captcha) set `paused_at`; only a human clears it (migration owner; `service_role` is blocked by trigger).
 
 ### 6.2 Data rules
-- **No source is ingested until `noesis_atlas_sources.licence` records its terms of use** and they permit the use. Do not scrape portals whose terms forbid it.
-- Prefer official public registers, licensed datasets and partnerships. MVP may use manually curated data for one city.
-- Every displayed figure carries `source` and `as_of` date.
+- **No source is ingested until `noesis_atlas_sources` records its `status`, `licence` terms, `terms_url` and `attribution`** and the terms permit the use. `status`/`licence` change only through a reviewed migration; `service_role` can write only `last_ingested_at` and `paused_at`. Do not scrape portals whose terms forbid it.
+- Sources: `maharera`, `osm`, `rbi_hpi` approved; `igr_mh` **blocked** (no ingestion module exists).
+- **Individual promoter names are never stored.** `promoter_type` is recorded; `developer` holds a name only for the organisation allow-list (`company`, `llp`, `partnership`, `trust`, `society`, `authority`), enforced by a check constraint and the upsert function; the UI shows "Individual promoter" otherwise.
+- **No price figures.** Trends are MahaRERA-derived: projects registered, units launched, completions due. RBI HPI is shown as raw city-level context only.
+- Every displayed figure carries `source`, `as_of` date and attribution. Verbatim source names and attributions are exempt from the UI wording ban.
 
 ### 6.3 Map stack
-- MapLibre GL JS (open source) with a vector basemap from a hosted tile provider (choose one with a free tier and acceptable terms) or self-hosted PMTiles in Supabase Storage.
-- Micro-market polygons served as GeoJSON (simplified with `ST_SimplifyPreserveTopology`) or vector tiles via `ST_AsMVT` from a Postgres function `noesis_atlas_tiles(z, x, y)`.
+- MapLibre GL JS with the OpenFreeMap `liberty` vector basemap (no key; OSM attribution shown).
+- Micro-market polygons served as simplified GeoJSON (`geom_display`, `ST_SimplifyPreserveTopology`); no `ST_AsMVT` tiles.
+- Boundaries are hand-traced from OSM (ODbL) and published in `data/atlas/micromarkets` with an ODbL notice; loaded by `pnpm atlas:load-boundaries` with a `boundary_version`.
+- `/map` server-renders the initial shapes and summary; the client refetches only on filter changes.
 - Charts (trends, comparisons) via `packages/charts`.
 
 ### 6.4 Access
-- Atlas tables are server-only (no RLS policies). Route handlers check workspace membership and the workspace's Atlas plan before returning data.
+- Atlas tables are server-only (RLS on, no policies, no client grants); functions execute as `service_role` only.
+- Atlas access = workspace member (any role) **and** `noesis_workspaces.plan in ('atlas','all')` (defined only in `noesis_atlas_access`). The plan is set by `pnpm atlas:grant --operator <name>` (audit row `workspace.plan_change`); there is no UI.
+- Every route: no session → 401; non-member → 404 `not_found` (plan state does not leak); member without plan → 403 `atlas_plan_required`. A per-user rate limit (120/min, `noesis_rate_limit_hit`) runs concurrently with the access check.
 
 ---
 
@@ -218,16 +233,18 @@ Migration: `supabase/migrations/20261201000000_noesis_core.sql` (tested on Postg
 | `noesis_usage_events` | Billing and limits | server only |
 | `noesis_audit_log` | Admin actions | server only |
 | `noesis_lineage_reports` | Shared lineage graphs | owner all, public read if public |
-| `noesis_atlas_sources` | Data sources + licence terms | server only |
-| `noesis_atlas_micromarkets` | Polygons (PostGIS) | server only |
-| `noesis_atlas_projects` | Registered projects (points) | server only |
-| `noesis_atlas_transactions` | Monthly aggregates per micro-market | server only |
-| `noesis_atlas_ingest_runs` | Ingestion history | server only |
+| `noesis_atlas_sources` | Data sources + licence terms; `slug`, `status` (`approved|blocked`), `terms_url`, `attribution`, `approved_on`, `approval_note`, `paused_at` | server only; `service_role` updates `last_ingested_at`, `paused_at` only |
+| `noesis_atlas_micromarkets` | Polygons (PostGIS): `geom`, `geom_display`, `label_point`, `district`, `boundary_version`, `source_id` | server only |
+| `noesis_atlas_projects` | MahaRERA projects (points): `registration_date`, `completion_date_original`, `possession_date`, `district`/`taluka`/`village`/`locality`/`pincode`, `match_method`, `promoter_type`, `content_hash` | server only |
+| `noesis_atlas_locality_aliases` | Locality / village / pincode → micro-market (duplicate keys = ambiguous) | server only |
+| `noesis_atlas_city_hpi` | RBI city HPI, raw quarterly `index_value` + `base_period` | server only |
+| `noesis_atlas_transactions` | Reserved; empty (no licensed price source) | server only |
+| `noesis_atlas_ingest_runs` | Ingestion history: `trigger`, `rows_*` counts, `cursor`, `error_code`; one `running` per source | server only |
 
 ### 7.3 Access patterns
 - **Browser:** Supabase anon key + user session → RLS applies.
 - **Server (route handlers, cron):** service-role key, only in Vercel server env; every handler checks membership explicitly before acting.
-- **Pooling:** server-side Postgres access uses supabase-js (HTTP) for CRUD; direct SQL (Atlas tiles, heavy aggregates) uses the Supabase pooler connection string in transaction mode.
+- **Pooling:** server-side Postgres access uses supabase-js (HTTP) for CRUD and Atlas RPCs; any direct SQL (heavy aggregates) uses the Supabase pooler connection string in transaction mode.
 - **Types:** `supabase gen types typescript --project-id <id>` → `packages/db/src/types.ts`, filtered to `noesis_` objects.
 - **Housekeeping:** Vercel Cron deletes expired `noesis_query_cache` rows and rolls up old `noesis_query_log` rows.
 
@@ -256,10 +273,15 @@ Migration: `supabase/migrations/20261201000000_noesis_core.sql` (tested on Postg
 | POST | `/api/v1/query/chart` | Session (member) | Run a saved chart's query |
 | POST | `/api/v1/lineage/reports` (+ `/:id`, `/:id/complete`, `/by-slug/:slug`) | Session / CLI token | Shared lineage reports |
 | POST/GET/DELETE | `/api/v1/cli/device*`, `/api/v1/cli/tokens*` | Session / device code | Lineage CLI device login and tokens |
-| GET | `/api/v1/atlas/micromarkets` | Session + Atlas plan | GeoJSON |
-| GET | `/api/v1/atlas/tiles/:z/:x/:y` | Session + Atlas plan | Vector tiles |
-| GET | `/api/v1/atlas/trends` | Session + Atlas plan | Time series |
+| GET | `/api/v1/atlas/micromarkets?workspaceId=` | Session + Atlas plan | Simplified GeoJSON shapes |
+| GET | `/api/v1/atlas/micromarkets/summary?workspaceId=&from=&to=&statuses=` | Session + Atlas plan | Per-micro-market counts for the choropleth |
+| GET | `/api/v1/atlas/micromarkets/:id/projects?workspaceId=&…&after=` | Session + Atlas plan | Project list page (≤ 50, keyset) |
+| GET | `/api/v1/atlas/trends?workspaceId=&ids=&from=&to=&statuses=` | Session + Atlas plan | Monthly series, 1–4 micro-markets |
+| GET | `/api/v1/atlas/context/hpi?workspaceId=` | Session + Atlas plan | RBI HPI raw series (context) |
+| GET | `/api/cron/atlas/maharera` | `CRON_SECRET` | Daily MahaRERA batch (01:15 UTC) |
 | GET | `/api/cron/*` | `CRON_SECRET` | Scheduled jobs |
+
+Atlas caching: shapes and HPI `private, no-cache` with a content-hash `ETag` (304 only after the access check); summary, projects and trends `private, max-age=60`. Atlas routes run on Node.js with `maxDuration` 10 s (cron 60 s).
 
 All request and response bodies are Zod schemas in `packages/shared`.
 
