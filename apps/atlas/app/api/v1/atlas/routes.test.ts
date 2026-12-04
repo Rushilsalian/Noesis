@@ -143,7 +143,7 @@ function resetHappy(): void {
     error: null,
   });
   tables.set('noesis_atlas_sources', {
-    data: [source('osm', '2026-12-01T10:00:00Z'), source('maharera', '2026-12-02T01:15:00Z'), source('rbi_hpi', null)],
+    data: [source('osm', '2026-12-01T10:00:00Z'), source('data_gov_in', null)],
     error: null,
   });
 }
@@ -320,7 +320,6 @@ describe('200 payloads and meta', () => {
     ]);
     expect(body.unmatched).toEqual({ count: 5, ambiguous: 2 });
     expect(body.meta.sources).toEqual([
-      { slug: 'maharera', name: 'maharera name', attribution: 'maharera attribution', asOf: '2026-12-02' },
       { slug: 'osm', name: 'osm name', attribution: 'osm attribution', asOf: '2026-12-01' },
     ]);
     expect(rpcCalls.find((c) => c.fn === 'noesis_atlas_micromarket_summary')?.args).toEqual({
@@ -342,7 +341,7 @@ describe('200 payloads and meta', () => {
     const body = TrendsResponse.parse(await res.json());
     expect(body.series.map((s) => s.micromarketId)).toEqual([MM2, MM1]);
     expect(body.series[1]?.points[1]).toEqual({ month: '2025-02', projectsRegistered: 0, unitsLaunched: 0, unitsKnownProjects: 0, completionsDue: 1 });
-    expect(body.meta.sources.length).toBe(2);
+    expect(body.meta.sources.length).toBe(1);
   });
 
   it('projects pages with a cursor only when more rows exist', async () => {
@@ -362,7 +361,7 @@ describe('200 payloads and meta', () => {
     expect(ProjectsPage.parse(await last.json()).cursor).toBeNull();
   });
 
-  it('hpi returns the series with only the rbi_hpi source', async () => {
+  it('hpi returns the series with only the data_gov_in source', async () => {
     const res = await getHpi(req(`/context/hpi?workspaceId=${WS}`));
     expect(res.status).toBe(200);
     expect(res.headers.get('Cache-Control')).toBe('private, no-cache');
@@ -372,7 +371,7 @@ describe('200 payloads and meta', () => {
       { quarter: '2025-01-01', value: 101.5 },
       { quarter: '2025-04-01', value: 103 },
     ]);
-    expect(body.meta.sources).toEqual([{ slug: 'rbi_hpi', name: 'rbi_hpi name', attribution: 'rbi_hpi attribution', asOf: null }]);
+    expect(body.meta.sources).toEqual([{ slug: 'data_gov_in', name: 'data_gov_in name', attribution: 'data_gov_in attribution', asOf: null }]);
   });
 
   it('hpi: 304 on a matching ETag after auth; the ETag changes with the data; only approved sources are queried', async () => {

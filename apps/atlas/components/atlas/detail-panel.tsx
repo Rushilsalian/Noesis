@@ -9,7 +9,7 @@ import { ChartBlock } from './chart-block';
 import { trendResult } from './chart-data';
 import { downloadText, projectsCsv, trendsCsv } from './csv';
 import { asOfText, dateLabel, formatCount, mergeSources, promoterDisplay } from './format';
-import { COMPLETION_COPY, MAHARERA_HOME_URL, METRICS, metricOfRow } from './metrics';
+import { COMPLETION_COPY, METRICS, OSM_HOME_URL, metricOfRow } from './metrics';
 import { SourceLine } from './source-line';
 import { EmptyState, ErrorState, RowsSkeleton } from './states';
 import { useAtlasFetch } from './use-atlas-fetch';
@@ -141,19 +141,19 @@ export function DetailPanel({
         )}
         {row ? (
           <p className="text-small text-muted-foreground">
-            Units are stated by {formatCount(row.unitsKnownProjects)} of {formatCount(row.projectsRegistered)} registered projects.
+            Flats are tagged on {formatCount(row.unitsKnownProjects)} of {formatCount(row.projectsRegistered)} features mapped in the window.
           </p>
         ) : null}
         <SourceLine sources={sources} boundaries />
       </section>
 
       <section aria-label="Monthly trends" className="flex flex-col gap-3">
-        <h3 className="text-small font-semibold text-foreground">Monthly trends</h3>
+        <h3 className="text-small font-semibold text-foreground">Monthly mapping trends</h3>
         <ChartBlock
-          title="Projects registered per month"
+          title="Features mapped per month"
           kind="bar"
           multi={false}
-          result={trends.data ? trendResult(trends.data, 'projectsRegistered', 'Projects registered', names) : null}
+          result={trends.data ? trendResult(trends.data, 'projectsRegistered', 'Mapped features', names) : null}
           loading={trends.loading}
           error={trendErr}
           onRetry={trends.reload}
@@ -161,10 +161,10 @@ export function DetailPanel({
           filters={filters}
         />
         <ChartBlock
-          title="Units launched per month"
+          title="Tagged flats per month"
           kind="line"
           multi={false}
-          result={trends.data ? trendResult(trends.data, 'unitsLaunched', 'Units launched', names) : null}
+          result={trends.data ? trendResult(trends.data, 'unitsLaunched', 'Tagged flats', names) : null}
           loading={trends.loading}
           error={trendErr}
           onRetry={trends.reload}
@@ -172,10 +172,10 @@ export function DetailPanel({
           filters={filters}
         />
         <ChartBlock
-          title="Completions due per month"
+          title="Dated starts per month"
           kind="bar"
           multi={false}
-          result={trends.data ? trendResult(trends.data, 'completionsDue', 'Completions due', names) : null}
+          result={trends.data ? trendResult(trends.data, 'completionsDue', 'Dated start / built', names) : null}
           loading={trends.loading}
           error={trendErr}
           onRetry={trends.reload}
@@ -185,35 +185,35 @@ export function DetailPanel({
         <p className="text-small text-muted-foreground">{COMPLETION_COPY}</p>
       </section>
 
-      <section aria-label="Projects" className="flex flex-col gap-2">
+      <section aria-label="Features" className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-small font-semibold text-foreground">Projects as published</h3>
+          <h3 className="text-small font-semibold text-foreground">Features in OpenStreetMap</h3>
           <Button
             type="button"
             size="sm"
             variant="outline"
             disabled={rows.length === 0}
-            onClick={() => downloadText(`atlas-${region.slug}-projects.csv`, projectsCsv({ sources: projSourceList, filters }, region.name, rows))}
+            onClick={() => downloadText(`atlas-${region.slug}-features.csv`, projectsCsv({ sources: projSourceList, filters }, region.name, rows))}
           >
-            Export loaded projects CSV
+            Export loaded features CSV
           </Button>
         </div>
         {projError ? <ErrorState message={projError} onRetry={() => (first.error ? first.reload() : void loadMore())} /> : null}
-        {rows.length === 0 && projLoading ? <RowsSkeleton label="Loading projects" rows={3} rowHeight={36} /> : null}
-        {rows.length === 0 && !projLoading && !projError ? <EmptyState title="No projects match these filters." /> : null}
+        {rows.length === 0 && projLoading ? <RowsSkeleton label="Loading features" rows={3} rowHeight={36} /> : null}
+        {rows.length === 0 && !projLoading && !projError ? <EmptyState title="No features match these filters." /> : null}
         {rows.length > 0 ? <ProjectTable rows={rows} /> : null}
         {cursor ? (
           <Button type="button" size="sm" variant="outline" className="self-start" disabled={projLoading} onClick={() => void loadMore()}>
-            {projLoading ? 'Loading' : 'Load more projects'}
+            {projLoading ? 'Loading' : 'Load more features'}
           </Button>
         ) : null}
         <SourceLine sources={projSourceList.length > 0 ? projSourceList : sources} />
         <p className="text-small text-muted-foreground">
-          Registration details are as published by MahaRERA. Look up a registration number on the{' '}
-          <a href={MAHARERA_HOME_URL} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">
-            MahaRERA website
-          </a>
-          . As of {asOfText(projSourceList.length > 0 ? projSourceList : sources)}.
+          Features are sourced from{' '}
+          <a href={OSM_HOME_URL} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">
+            OpenStreetMap
+          </a>{' '}
+          (ODbL 1.0). As of {asOfText(projSourceList.length > 0 ? projSourceList : sources)}.
         </p>
       </section>
     </section>
@@ -222,16 +222,16 @@ export function DetailPanel({
 
 export function ProjectTable({ rows }: { rows: readonly ProjectRow[] }): ReactNode {
   return (
-    <div className="overflow-x-auto rounded-md border bg-card" tabIndex={0} role="region" aria-label="Projects table, scrollable">
+    <div className="overflow-x-auto rounded-md border bg-card" tabIndex={0} role="region" aria-label="Features table, scrollable">
       <table className="w-full min-w-176 text-left text-caption">
         <thead className="border-b text-muted-foreground">
           <tr>
-            <th scope="col" className="px-2 py-2 font-medium">Project</th>
-            <th scope="col" className="px-2 py-2 font-medium">Registration no.</th>
-            <th scope="col" className="px-2 py-2 font-medium">Promoter</th>
-            <th scope="col" className="px-2 py-2 font-medium">Status</th>
-            <th scope="col" className="px-2 py-2 font-medium">Registered</th>
-            <th scope="col" className="px-2 py-2 font-medium">Proposed completion date (as currently registered)</th>
+            <th scope="col" className="px-2 py-2 font-medium">Feature</th>
+            <th scope="col" className="px-2 py-2 font-medium">OSM ref</th>
+            <th scope="col" className="px-2 py-2 font-medium">Operator</th>
+            <th scope="col" className="px-2 py-2 font-medium">Category</th>
+            <th scope="col" className="px-2 py-2 font-medium">Mapped / updated</th>
+            <th scope="col" className="px-2 py-2 font-medium">Start date</th>
           </tr>
         </thead>
         <tbody>

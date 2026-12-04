@@ -14,9 +14,9 @@ export const ATLAS_CITY = 'MMR';
 export const HPI_CITY = 'Mumbai';
 
 /** Source slugs whose attribution each response carries (spec §5). */
-export const SOURCES_DATA = ['maharera', 'osm'] as const;
+export const SOURCES_DATA = ['osm'] as const;
 export const SOURCES_SHAPES = ['osm'] as const;
-export const SOURCES_HPI = ['rbi_hpi'] as const;
+export const SOURCES_HPI = ['data_gov_in'] as const;
 
 export function toMeta(rows: SourceRaw[], order: readonly string[]): AtlasMeta {
   const sources = order.flatMap((slug) => {

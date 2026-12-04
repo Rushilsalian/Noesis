@@ -23,7 +23,7 @@ export function Legend({ metric, classing }: { metric: MetricKey; classing: Clas
         </li>
         <li className="col-span-2 flex items-center gap-2 text-muted-foreground">
           <span aria-hidden="true" className="inline-block size-4 shrink-0 rounded-full border border-card bg-foreground/30" />
-          Circles: aggregate project count per micro-market
+          Circles: aggregate feature count per micro-market
         </li>
       </ul>
     </figure>

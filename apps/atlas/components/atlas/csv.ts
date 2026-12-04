@@ -31,7 +31,7 @@ export function csvPreamble(sources: readonly AtlasSourceMeta[], filters: AtlasF
     `# Attribution: ${oneLine(attributionText(sources))} | ${BOUNDARY_ATTRIBUTION}`,
     `# As of: ${asOfText(sources)}`,
     `# Filters: ${oneLine(filtersText(filters))}`,
-    '# Counts of registered projects and declared units as published by MahaRERA. Not a measure of sales or transactions.',
+    '# Open-source urban, construction and transit features from OpenStreetMap (ODbL 1.0). Not a measure of sales or transactions.',
   ];
   if (note) lines.push(`# ${oneLine(note)}`);
   return lines;
@@ -47,13 +47,13 @@ export function summaryCsv(
   names: ReadonlyMap<string, Pick<MicromarketFeatureProperties, 'name' | 'district'>>,
   rows: readonly MicromarketSummaryRow[],
 ): string {
-  const out = csvPreamble(ctx.sources, ctx.filters, 'Active projects counts projects matching the selected statuses.');
+  const out = csvPreamble(ctx.sources, ctx.filters, 'Total features counts OpenStreetMap features matching the selected categories.');
   out.push(
     row([
       'micro_market',
       'district',
-      ...METRICS.map((m) => m.label.toLowerCase().replace(/ /g, '_')),
-      'projects_with_known_units',
+      ...METRICS.map((m) => m.label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')),
+      'features_with_tagged_flats',
     ]),
   );
   for (const r of rows) {
@@ -67,7 +67,7 @@ export function summaryCsv(
 
 export function trendsCsv(ctx: ExportContext, names: ReadonlyMap<string, string>, trends: TrendsResponse): string {
   const out = csvPreamble(ctx.sources, ctx.filters, COMPLETION_COPY);
-  out.push(row(['micro_market', 'month', 'projects_registered', 'units_launched', 'projects_with_known_units', 'completions_due']));
+  out.push(row(['micro_market', 'month', 'mapped_features', 'tagged_flats', 'features_with_tagged_flats', 'dated_starts']));
   for (const s of trends.series) {
     const name = names.get(s.micromarketId) ?? s.micromarketId;
     for (const p of s.points) {
@@ -79,9 +79,9 @@ export function trendsCsv(ctx: ExportContext, names: ReadonlyMap<string, string>
 
 export function projectsCsv(ctx: ExportContext, microMarketName: string, rows: readonly ProjectRow[]): string {
   const out = csvPreamble(ctx.sources, ctx.filters, `Micro-market: ${microMarketName}. ${COMPLETION_COPY}`);
-  out.push(row(['registration_no', 'project', 'promoter', 'status', 'registration_date', 'proposed_completion_date_current', 'proposed_completion_date_original']));
+  out.push(row(['osm_ref', 'feature', 'operator', 'category', 'mapped_date', 'start_date']));
   for (const r of rows) {
-    out.push(row([r.externalRef, r.name, promoterDisplay(r), r.status, r.registrationDate, r.possessionDate, r.completionDateOriginal]));
+    out.push(row([r.externalRef, r.name, promoterDisplay(r), r.status, r.registrationDate, r.possessionDate]));
   }
   return `${out.join('\r\n')}\r\n`;
 }

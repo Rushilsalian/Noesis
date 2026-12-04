@@ -9,7 +9,15 @@ import type { ApprovedSource } from './types';
  * Sources that must never be ingested whatever the database says (spec §2 "Rejected" and the
  * blocked IGR source). Defence in depth: the DB trigger and ingest_begin are the other layers.
  */
-const NEVER_INGEST: ReadonlySet<string> = new Set(['igr_mh', 'residex', '99acres', 'magicbricks', 'housing', 'askrera']);
+const NEVER_INGEST: ReadonlySet<string> = new Set([
+  'igr_mh',
+  'maharera',
+  'residex',
+  '99acres',
+  'magicbricks',
+  'housing',
+  'askrera',
+]);
 
 const SourceRow = z.object({
   id: z.uuid(),

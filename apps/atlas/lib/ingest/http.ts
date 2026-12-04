@@ -6,8 +6,9 @@ import { isPathAllowed } from './robots';
 export const USER_AGENT = 'NoesisAtlas/0.1 (+https://noesis-site.vercel.app/atlas-data)';
 export const PRODUCT_TOKEN = 'NoesisAtlas';
 
-/** Host allow-list. The apex host answers 301 to `www.`, so both are listed explicitly. */
-export const MAHARERA_HOSTS: readonly string[] = ['www.maharera.maharashtra.gov.in', 'maharera.maharashtra.gov.in'];
+/** Host allow-lists for open-source / open-government endpoints. */
+export const OVERPASS_HOSTS: readonly string[] = ['overpass-api.de', 'overpass.private.coffee'];
+export const DATA_GOV_IN_HOSTS: readonly string[] = ['data.gov.in', 'api.data.gov.in'];
 
 export const DEFAULT_TIMEOUT_MS = 10_000;
 export const DEFAULT_MAX_BYTES = 2 * 1024 * 1024;

@@ -23,6 +23,7 @@ export const INGEST_ERROR_CODES = [
   'robots_unreadable',
   'http_blocked',
   'http_error',
+  'upstream_unavailable',
   'rpc_failed',
   'rpc_bad_response',
   'bad_cursor',

@@ -1,17 +1,61 @@
 /**
- * Load data/atlas/rbi-hpi/mumbai.csv (values exactly as published by RBI) into noesis_atlas_city_hpi.
- *   pnpm atlas:load-hpi [--dry-run]
- * An empty CSV (header only) is not an error: it prints "0 rows" and exits 0.
+ * Load data/atlas/rbi-hpi/mumbai.csv into noesis_atlas_city_hpi.
+ *   pnpm atlas:load-hpi [--source data_gov_in|rbi_hpi] [--fetch] [--dry-run]
+ * With `--fetch`, fetches the official data.gov.in Mumbai HPI CSV (GODL) and updates mumbai.csv.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fail, flag, loadAtlasEnv, repoRoot } from './_shared';
+import { arg, fail, flag, loadAtlasEnv, repoRoot } from './_shared';
 
 const HEADER = ['city', 'quarter_start', 'index_value', 'base_period', 'published_label'] as const;
+const DATA_GOV_IN_HPI_CSV = 'https://data.gov.in/sites/default/files/datafile/housing_price_index_2010-11_100.csv';
+
+function parseDataGovInHpiCsv(csvText: string): string {
+  const lines = csvText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const headerLine = lines[0];
+  if (!headerLine) fail('Empty data.gov.in HPI response.');
+  const cols = headerLine.split(',').map((c) => c.trim());
+  const mumbaiLine = lines.find((l) => l.toLowerCase().startsWith('mumbai,'));
+  if (!mumbaiLine) fail('Mumbai row missing from data.gov.in HPI CSV.');
+  const vals = mumbaiLine.split(',').map((v) => v.trim());
+
+  const out: string[] = [HEADER.join(',')];
+  for (let i = 1; i < cols.length; i += 1) {
+    const col = cols[i] ?? '';
+    const val = vals[i] ?? '';
+    const m = /^(\d{2})-(\d{4})$/.exec(col);
+    if (!m || !/^\d{1,8}(\.\d{1,2})?$/.test(val)) continue;
+    const mm = Number(m[1]);
+    const yyyy = Number(m[2]);
+    // data.gov.in columns are quarter-end months (06, 09, 12, 03); map to quarter_start (04, 07, 10, 01).
+    const qStartMonth: Record<number, string> = { 3: '01', 6: '04', 9: '07', 12: '10' };
+    const startM = qStartMonth[mm];
+    if (!startM) continue;
+    const fyStart = mm === 3 ? yyyy - 1 : yyyy;
+    const qNum = mm === 6 ? 1 : mm === 9 ? 2 : mm === 12 ? 3 : 4;
+    const label = `Q${String(qNum)}:${String(fyStart)}-${String((fyStart + 1) % 100).padStart(2, '0')}`;
+    out.push(`Mumbai,${String(yyyy)}-${startM}-01,${val},2010-11=100,${label}`);
+  }
+  return `${out.join('\n')}\n`;
+}
 
 async function main(): Promise<void> {
+  const sourceSlug = arg('source') ?? 'data_gov_in';
+  if (sourceSlug !== 'data_gov_in' && sourceSlug !== 'rbi_hpi') {
+    fail('Usage: atlas:load-hpi [--source data_gov_in|rbi_hpi] [--fetch] [--dry-run]');
+  }
+
+  const csvPath = join(repoRoot(), 'data', 'atlas', 'rbi-hpi', 'mumbai.csv');
+  if (flag('fetch')) {
+    const res = await fetch(DATA_GOV_IN_HPI_CSV, { headers: { 'user-agent': 'NoesisAtlasBuild/0.1' } });
+    if (!res.ok) fail(`Could not fetch data.gov.in HPI CSV (${String(res.status)}).`);
+    const generated = parseDataGovInHpiCsv(await res.text());
+    writeFileSync(csvPath, generated, 'utf8');
+    console.log('fetched Mumbai HPI series from data.gov.in (GODL)');
+  }
+
   const { parseCsvObjects } = await import('../lib/ingest/csv');
-  const text = readFileSync(join(repoRoot(), 'data', 'atlas', 'rbi-hpi', 'mumbai.csv'), 'utf8');
+  const text = readFileSync(csvPath, 'utf8');
   const parsed = parseCsvObjects(text, HEADER);
 
   const rows: Record<string, string>[] = [];
@@ -36,13 +80,12 @@ async function main(): Promise<void> {
   const { createIngestDb, upsertHpi, withManualRun } = await import('../lib/ingest/db');
   const { assertSourceApproved } = await import('../lib/ingest/guard');
   const db = createIngestDb();
-  await assertSourceApproved(db, 'rbi_hpi');
-  const n = await withManualRun(db, 'rbi_hpi', async (runId) => {
+  await assertSourceApproved(db, sourceSlug);
+  const n = await withManualRun(db, sourceSlug, async (runId) => {
     const c = await upsertHpi(db, runId, rows);
-    // The RPC reports one upsert count (insert/update not split): recorded as updated.
     return { result: c, counts: { rowsSeen: c, rowsUpdated: c } };
   });
-  console.log(`hpi rows upserted: ${n}`);
+  console.log(`hpi rows upserted (${sourceSlug}): ${n}`);
 }
 
 main().catch((err: unknown) => {

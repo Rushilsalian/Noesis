@@ -23,11 +23,11 @@ function dbReturning(row: Record<string, unknown> | null, error: { message: stri
 
 const approved = {
   id: ID,
-  slug: 'maharera',
-  name: 'MahaRERA',
+  slug: 'osm',
+  name: 'OpenStreetMap',
   status: 'approved',
-  licence: 'Copyright policy ...',
-  attribution: 'Source: MahaRERA',
+  licence: 'ODbL 1.0',
+  attribution: '© OpenStreetMap contributors',
   approval_note: 'User decision',
   approved_on: '2026-12-03',
   paused_at: null,
@@ -37,50 +37,53 @@ const approved = {
 describe('assertSourceApproved', () => {
   it('returns the source when approved, licensed and not paused', async () => {
     const { db } = dbReturning(approved);
-    const s = await assertSourceApproved(db, 'maharera');
-    expect(s).toMatchObject({ id: ID, slug: 'maharera', attribution: 'Source: MahaRERA' });
+    const s = await assertSourceApproved(db, 'osm');
+    expect(s).toMatchObject({ id: ID, slug: 'osm', attribution: '© OpenStreetMap contributors' });
   });
 
-  it('refuses igr_mh without reading the database, even if a row says approved', async () => {
-    const { db, reads } = dbReturning({ ...approved, slug: 'igr_mh' });
-    await expect(assertSourceApproved(db, 'igr_mh')).rejects.toMatchObject({ code: 'source_rejected' });
-    expect(reads).toHaveLength(0);
+  it('refuses igr_mh and retired maharera without reading the database, even if a row says approved', async () => {
+    for (const bad of ['igr_mh', 'maharera', 'residex']) {
+      const { db, reads } = dbReturning({ ...approved, slug: bad });
+      await expect(assertSourceApproved(db, bad)).rejects.toMatchObject({ code: 'source_rejected' });
+      expect(reads).toHaveLength(0);
+    }
   });
 
   it('refuses unknown slugs without reading the database', async () => {
     const { db, reads } = dbReturning(approved);
     await expect(assertSourceApproved(db, 'something_else')).rejects.toMatchObject({ code: 'unknown_source' });
-    await expect(assertSourceApproved(db, 'residex')).rejects.toMatchObject({ code: 'source_rejected' });
     expect(reads).toHaveLength(0);
   });
 
   it('refuses blocked, empty-licence, undated and paused sources', async () => {
-    await expect(assertSourceApproved(dbReturning({ ...approved, status: 'blocked' }).db, 'maharera')).rejects.toMatchObject({
+    await expect(assertSourceApproved(dbReturning({ ...approved, status: 'blocked' }).db, 'osm')).rejects.toMatchObject({
       code: 'source_not_approved',
     });
-    await expect(assertSourceApproved(dbReturning({ ...approved, licence: '  ' }).db, 'maharera')).rejects.toMatchObject({
+    await expect(assertSourceApproved(dbReturning({ ...approved, licence: '  ' }).db, 'osm')).rejects.toMatchObject({
       code: 'source_not_approved',
     });
-    await expect(assertSourceApproved(dbReturning({ ...approved, approved_on: null }).db, 'maharera')).rejects.toMatchObject({
+    await expect(assertSourceApproved(dbReturning({ ...approved, approved_on: null }).db, 'osm')).rejects.toMatchObject({
       code: 'source_not_approved',
     });
     await expect(
-      assertSourceApproved(dbReturning({ ...approved, paused_at: '2026-12-04T00:00:00Z' }).db, 'maharera'),
+      assertSourceApproved(dbReturning({ ...approved, paused_at: '2026-12-04T00:00:00Z' }).db, 'osm'),
     ).rejects.toMatchObject({ code: 'source_paused' });
   });
 
   it('maps missing rows and read errors to fixed codes', async () => {
-    await expect(assertSourceApproved(dbReturning(null).db, 'maharera')).rejects.toMatchObject({ code: 'source_not_found' });
-    await expect(assertSourceApproved(dbReturning(null, { message: 'secret detail' }).db, 'maharera')).rejects.toMatchObject({
+    await expect(assertSourceApproved(dbReturning(null).db, 'osm')).rejects.toMatchObject({ code: 'source_not_found' });
+    await expect(assertSourceApproved(dbReturning(null, { message: 'secret detail' }).db, 'osm')).rejects.toMatchObject({
       code: 'rpc_failed',
     });
   });
 });
 
 describe('registry', () => {
-  it('has exactly maharera, rbi_hpi and osm_boundaries and no igr module', () => {
-    expect(Object.keys(registry).sort()).toEqual(['maharera', 'osm_boundaries', 'rbi_hpi']);
+  it('contains only open-source and open-government modules (no maharera or igr)', () => {
+    expect(Object.keys(registry).sort()).toEqual(['data_gov_in', 'osm_boundaries', 'osm_features', 'rbi_hpi']);
     expect(isKnownSourceSlug('igr_mh')).toBe(false);
+    expect(isKnownSourceSlug('maharera')).toBe(false);
     expect(isKnownSourceSlug('osm')).toBe(true);
+    expect(isKnownSourceSlug('data_gov_in')).toBe(true);
   });
 });

@@ -6,20 +6,17 @@ export function formatCount(n: number): string {
   return COUNT.format(n);
 }
 
-export const INDIVIDUAL_PROMOTER = 'Individual promoter';
-
-/** The API sends null for individuals and unknown types; the UI never guesses a name. */
+/** Operator or authority name when tagged in OpenStreetMap; never guessed. */
 export function promoterDisplay(row: Pick<ProjectRow, 'promoterName'> & { promoterType?: string | null }): string {
   if (row.promoterName !== null && row.promoterName.trim() !== '') return row.promoterName;
-  const t = row.promoterType?.trim().toLowerCase() ?? null;
-  return t === null || t === '' || t === 'individual' || t === 'unknown' ? INDIVIDUAL_PROMOTER : 'Not stated';
+  return 'Not stated';
 }
 
-/** Footnote for projects without a micro-market; unmatched and ambiguous are separate counts from the API. */
+/** Footnote for features without a micro-market; unmatched and ambiguous are separate counts from the API. */
 export function unmatchedNote(u: { count: number; ambiguous: number }): string | null {
   const total = u.count + u.ambiguous;
   if (total <= 0) return null;
-  const base = `${formatCount(total)} projects not assigned to a micro-market`;
+  const base = `${formatCount(total)} features not assigned to a micro-market`;
   return u.ambiguous > 0 ? `${base} (${formatCount(u.ambiguous)} matched more than one)` : base;
 }
 
@@ -83,6 +80,6 @@ export function footerLines(
     title,
     `${sourceText(sources)}. As of ${asOfText(sources)}.`,
     `Attribution: ${[attributionText(sources), ...extraAttribution].filter(Boolean).join(' | ')}`,
-    `Filters: ${filters.from} to ${filters.to}; ${statuses}. Counts of registered projects, not sales.`,
+    `Filters: ${filters.from} to ${filters.to}; ${statuses}. OpenStreetMap urban features, not sales.`,
   ];
 }

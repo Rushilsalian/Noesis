@@ -2,10 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-import { assertRobotsAllow, createPoliteFetcher, MAHARERA_HOSTS, USER_AGENT } from './http';
+import { assertRobotsAllow, createPoliteFetcher, USER_AGENT } from './http';
 import { isPathAllowed } from './robots';
 
-const HOST = 'https://www.maharera.maharashtra.gov.in';
+const TEST_HOSTS = ['www.example.test', 'example.test'];
+const HOST = 'https://www.example.test';
 
 function textResponse(body: string, init: ResponseInit = {}): Response {
   return new Response(body, { status: 200, ...init });
@@ -20,7 +21,7 @@ function mk(handler: (url: string, init: RequestInit) => Response | Promise<Resp
   let t = 0;
   const sleeps: number[] = [];
   const f = createPoliteFetcher({
-    allowedHosts: MAHARERA_HOSTS,
+    allowedHosts: TEST_HOSTS,
     maxRequests: 20,
     fetchImpl,
     now: () => t,
@@ -53,11 +54,11 @@ describe('deadline', () => {
 describe('allow-list and scheme', () => {
   it('rejects http, other hosts, credentials and odd ports before any request', async () => {
     const { f, fetchImpl } = mk(() => textResponse('x'));
-    await expect(f.get('http://www.maharera.maharashtra.gov.in/')).rejects.toMatchObject({ code: 'insecure_url' });
-    await expect(f.get('https://example.com/')).rejects.toMatchObject({ code: 'host_not_allowed' });
-    await expect(f.get('https://maharera.maharashtra.gov.in.evil.example/')).rejects.toMatchObject({ code: 'host_not_allowed' });
-    await expect(f.get('https://www.maharera.maharashtra.gov.in:8443/')).rejects.toMatchObject({ code: 'host_not_allowed' });
-    await expect(f.get('https://u:p@www.maharera.maharashtra.gov.in/')).rejects.toMatchObject({ code: 'bad_input' });
+    await expect(f.get('http://www.example.test/')).rejects.toMatchObject({ code: 'insecure_url' });
+    await expect(f.get('https://other.test/')).rejects.toMatchObject({ code: 'host_not_allowed' });
+    await expect(f.get('https://example.test.evil.example/')).rejects.toMatchObject({ code: 'host_not_allowed' });
+    await expect(f.get('https://www.example.test:8443/')).rejects.toMatchObject({ code: 'host_not_allowed' });
+    await expect(f.get('https://u:p@www.example.test/')).rejects.toMatchObject({ code: 'bad_input' });
     await expect(f.get('not a url')).rejects.toMatchObject({ code: 'bad_input' });
     expect(fetchImpl).not.toHaveBeenCalled();
   });
@@ -77,11 +78,11 @@ describe('allow-list and scheme', () => {
 describe('redirects', () => {
   it('follows apex -> www (allow-listed) and counts both hops', async () => {
     const { f, calls } = mk((url) =>
-      url.startsWith('https://maharera.')
+      url.startsWith('https://example.test')
         ? new Response(null, { status: 301, headers: { location: `${HOST}/` } })
         : textResponse('home'),
     );
-    const r = await f.get('https://maharera.maharashtra.gov.in/');
+    const r = await f.get('https://example.test/');
     expect(r.text).toBe('home');
     expect(r.url).toBe(`${HOST}/`);
     expect(calls).toHaveLength(2);
@@ -92,7 +93,7 @@ describe('redirects', () => {
     const off = mk(() => new Response(null, { status: 302, headers: { location: 'https://evil.example/x' } }));
     await expect(off.f.get(`${HOST}/`)).rejects.toMatchObject({ code: 'redirect_off_host' });
     expect(off.calls).toHaveLength(1);
-    const plain = mk(() => new Response(null, { status: 302, headers: { location: 'http://www.maharera.maharashtra.gov.in/' } }));
+    const plain = mk(() => new Response(null, { status: 302, headers: { location: 'http://www.example.test/' } }));
     await expect(plain.f.get(`${HOST}/`)).rejects.toMatchObject({ code: 'redirect_off_host' });
   });
 
@@ -170,20 +171,20 @@ describe('rate and budget', () => {
 describe('robots.txt', () => {
   it('403 and unreadable robots.txt stop the run (recon B1)', async () => {
     const m403 = mk(() => new Response('Forbidden', { status: 403 }));
-    await expect(assertRobotsAllow(m403.f, 'www.maharera.maharashtra.gov.in', ['/'])).rejects.toMatchObject({ code: 'robots_unreadable' });
+    await expect(assertRobotsAllow(m403.f, 'www.example.test', ['/'])).rejects.toMatchObject({ code: 'robots_unreadable' });
     const m500 = mk(() => new Response('oops', { status: 500 }));
-    await expect(assertRobotsAllow(m500.f, 'www.maharera.maharashtra.gov.in', ['/'])).rejects.toMatchObject({ code: 'robots_unreadable' });
+    await expect(assertRobotsAllow(m500.f, 'www.example.test', ['/'])).rejects.toMatchObject({ code: 'robots_unreadable' });
     const mt = mk(() => {
       throw new DOMException('t', 'TimeoutError');
     });
-    await expect(assertRobotsAllow(mt.f, 'www.maharera.maharashtra.gov.in', ['/'])).rejects.toMatchObject({ code: 'robots_unreadable' });
+    await expect(assertRobotsAllow(mt.f, 'www.example.test', ['/'])).rejects.toMatchObject({ code: 'robots_unreadable' });
   });
 
   it('404 means no robots file; a disallow stops the run', async () => {
     const m404 = mk(() => new Response('nf', { status: 404 }));
-    await expect(assertRobotsAllow(m404.f, 'www.maharera.maharashtra.gov.in', ['/'])).resolves.toBeUndefined();
+    await expect(assertRobotsAllow(m404.f, 'www.example.test', ['/'])).resolves.toBeUndefined();
     const dis = mk(() => textResponse('User-agent: *\nDisallow: /\n'));
-    await expect(assertRobotsAllow(dis.f, 'www.maharera.maharashtra.gov.in', ['/x'])).rejects.toMatchObject({ code: 'robots_disallowed' });
+    await expect(assertRobotsAllow(dis.f, 'www.example.test', ['/x'])).rejects.toMatchObject({ code: 'robots_disallowed' });
   });
 
   it('isPathAllowed: product group beats *, longest rule wins, allow wins ties', () => {

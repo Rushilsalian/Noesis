@@ -175,7 +175,7 @@ export function MapView({ shapes, summary, metric, classing, selectedId, compare
         const v = info.values.get(id);
         const lines: [string, string?][] = [[meta.name], [meta.district]];
         if (aggregate) {
-          lines.push([`${formatCount(info.totals.get(id) ?? 0)} projects (aggregate count for this micro-market)`]);
+          lines.push([`${formatCount(info.totals.get(id) ?? 0)} features (aggregate count for this micro-market)`]);
         } else {
           lines.push([v === undefined ? `${info.metricLabel}: no data` : `${info.metricLabel}: ${formatCount(v)}`]);
         }

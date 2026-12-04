@@ -57,12 +57,12 @@ export function FiltersBar({
         <Popover>
           <PopoverTrigger asChild>
             <Button type="button" variant="outline" className="self-end">
-              Status: {filters.statuses.length === 0 ? 'all' : `${filters.statuses.length} selected`}
+              Category: {filters.statuses.length === 0 ? 'all' : `${filters.statuses.length} selected`}
               <ChevronDown aria-hidden="true" />
             </Button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-56 p-2">
-            <div role="group" aria-label="Project status" className="flex flex-col">
+            <div role="group" aria-label="Feature category" className="flex flex-col">
               {STATUS_OPTIONS.map((s) => (
                 <label key={s} className="flex min-h-8 cursor-pointer items-center gap-2 rounded-sm px-1 text-small hover:bg-accent">
                   <input type="checkbox" checked={filters.statuses.includes(s)} onChange={() => toggle(s)} className={CHECKBOX} />
@@ -71,7 +71,7 @@ export function FiltersBar({
               ))}
             </div>
             <Button type="button" size="sm" variant="ghost" className="mt-1 w-full justify-start" onClick={() => onFilters({ ...filters, statuses: [] })}>
-              Clear (all statuses)
+              Clear (all categories)
             </Button>
           </PopoverContent>
         </Popover>

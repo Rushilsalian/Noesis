@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { LineChart, BarChart, type ChartExportHandle } from '@noesis/charts';
 import { Button } from '@noesis/ui/components/button';
 import type { AtlasFilters, AtlasSourceMeta, QueryResult } from '@noesis/shared';
@@ -33,18 +33,18 @@ export function ChartBlock({
   sources: readonly AtlasSourceMeta[];
   filters: AtlasFilters;
 }): ReactNode {
-  const handle = useRef<ChartExportHandle | null>(null);
+  const [chartHandle, setChartHandle] = useState<ChartExportHandle | null>(null);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const spec = trendSpec(kind, title, multi);
   const Chart = kind === 'bar' ? BarChart : LineChart;
 
   async function exportPng(): Promise<void> {
-    if (!handle.current) return;
+    if (!chartHandle) return;
     setExporting(true);
     setExportError(null);
     try {
-      const url = handle.current.getDataURL({ pixelRatio: 2, backgroundColor: tokenColor('card') });
+      const url = chartHandle.getDataURL({ pixelRatio: 2, backgroundColor: tokenColor('card') });
       const blob = await chartPngWithFooter(url, footerLines(title, sources, filters, [BOUNDARY_ATTRIBUTION]));
       downloadBlob(`${safeFilename(title)}.png`, blob);
     } catch {
@@ -62,7 +62,7 @@ export function ChartBlock({
           type="button"
           size="sm"
           variant="outline"
-          disabled={exporting || loading || result === null || result.rows.length === 0}
+          disabled={exporting || loading || result === null || result.rows.length === 0 || chartHandle === null}
           onClick={() => void exportPng()}
           aria-label={`Download PNG: ${title}`}
         >
@@ -76,9 +76,7 @@ export function ChartBlock({
         error={error}
         onRetry={onRetry}
         height={200}
-        onChartReady={(h) => {
-          handle.current = h;
-        }}
+        onChartReady={setChartHandle}
       />
       {exportError ? <ErrorState message={exportError} /> : null}
       <SourceLine sources={sources} />

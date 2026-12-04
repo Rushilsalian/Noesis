@@ -12,27 +12,27 @@ export interface MetricDef {
 export const METRICS: readonly MetricDef[] = [
   {
     key: 'projectsRegistered',
-    label: 'Projects registered',
-    help: 'Projects whose registration date falls in the selected months.',
+    label: 'Mapped features',
+    help: 'OpenStreetMap features whose last mapped/updated date falls in the selected months.',
   },
   {
     key: 'unitsLaunched',
-    label: 'Units launched',
-    help: 'Units declared by projects registered in the selected months. Only projects that state units are counted.',
+    label: 'Tagged flats',
+    help: 'Flats explicitly tagged (building:flats) on mapped OpenStreetMap buildings in the selected months.',
   },
   {
     key: 'completionsDue',
-    label: 'Completions due',
-    help: 'Projects whose proposed completion date (as currently registered) falls in the selected months.',
+    label: 'Dated start / built',
+    help: 'OpenStreetMap features with a tagged start_date falling in the selected months.',
   },
   {
     key: 'activeProjects',
-    label: 'Active projects',
-    help: 'Projects matching the selected statuses, in any registration month.',
+    label: 'Total features',
+    help: 'Mapped OpenStreetMap features matching the selected categories across all dates.',
   },
 ];
 
-export const DEFAULT_METRIC: MetricKey = 'projectsRegistered';
+export const DEFAULT_METRIC: MetricKey = 'activeProjects';
 
 export function metricDef(key: MetricKey): MetricDef {
   return METRICS.find((m) => m.key === key) ?? (METRICS[0] as MetricDef);
@@ -56,13 +56,17 @@ export type TrendMetric = Exclude<MetricKey, 'activeProjects'>;
 
 export const TREND_METRICS: readonly TrendMetric[] = ['projectsRegistered', 'unitsLaunched', 'completionsDue'];
 
-/**
- * Status values as published by MahaRERA. The API contract bounds statuses to free text, so unknown
- * values still filter correctly; this list only seeds the selector.
- */
-export const STATUS_OPTIONS: readonly string[] = ['Registered', 'Ongoing', 'Completed', 'Lapsed', 'Revoked'];
+/** OpenStreetMap feature categories mapped into `noesis_atlas_projects.status`. */
+export const STATUS_OPTIONS: readonly string[] = [
+  'Apartments',
+  'Residential',
+  'Under Construction',
+  'Commercial',
+  'Transit Hub',
+];
 
-export const MAHARERA_HOME_URL = 'https://maharera.maharashtra.gov.in';
+export const OSM_HOME_URL = 'https://www.openstreetmap.org';
 
 export const BOUNDARY_ATTRIBUTION = 'Micro-market boundaries: Noesis, derived from OSM, ODbL';
-export const COMPLETION_COPY = 'Proposed completion date (as currently registered). Revisions move projects between months.';
+export const COMPLETION_COPY =
+  'Dates reflect OpenStreetMap last mapped/updated timestamps or tagged start_date (not official permits or transactions).';

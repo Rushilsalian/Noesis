@@ -74,11 +74,11 @@ async function main(): Promise<void> {
   console.log(`micro-markets upserted: ${loaded.upserted}`);
   console.log(`aliases replaced: deleted=${loaded.aliases.deleted} inserted=${loaded.aliases.inserted}`);
 
-  const mahar = await db.from('noesis_atlas_sources').select('id').eq('slug', 'maharera').maybeSingle();
-  const mid = mahar.data?.id;
-  if (mid) {
-    const out = await assignMicromarkets(db, mid, false);
-    console.log(`projects reassigned: matched=${out.matched} unmatched=${out.unmatched} ambiguous=${out.ambiguous}`);
+  const osmSrc = await db.from('noesis_atlas_sources').select('id').eq('slug', 'osm').maybeSingle();
+  const oid = osmSrc.data?.id;
+  if (oid) {
+    const out = await assignMicromarkets(db, oid, false);
+    console.log(`features reassigned: matched=${out.matched} unmatched=${out.unmatched} ambiguous=${out.ambiguous}`);
   }
 }
 

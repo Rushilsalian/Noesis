@@ -3,7 +3,7 @@ import { csvCell, projectsCsv, summaryCsv, trendsCsv } from './csv';
 import { METRICS, metricOfRow } from './metrics';
 import { HPI, ID_A, ID_B, META, PROJECTS, SHAPES, SUMMARY, TRENDS } from './__fixtures__/atlas-fixture';
 
-const filters = { from: '2025-01', to: '2026-11', statuses: ['Registered', 'Ongoing'] };
+const filters = { from: '2025-01', to: '2026-11', statuses: ['Apartments', 'Under Construction'] };
 const ctx = { sources: META.sources, filters };
 const names = new Map(SHAPES.features.map((f) => [f.properties.id, f.properties]));
 
@@ -19,11 +19,11 @@ describe('csv export', () => {
       projectsCsv(ctx, 'Alpha Nagar', PROJECTS.rows),
     ]) {
       const l = lines(csv);
-      expect(l[0]).toBe('# Source: MahaRERA registered projects (as of 2026-12-01)');
-      expect(l[1]).toContain('# Attribution: Data: MahaRERA public project registrations');
+      expect(l[0]).toBe('# Source: OpenStreetMap contributors (as of 2026-12-01)');
+      expect(l[1]).toContain('# Attribution: © OpenStreetMap contributors (ODbL)');
       expect(l[1]).toContain('Micro-market boundaries: Noesis, derived from OSM, ODbL');
       expect(l[2]).toBe('# As of: 2026-12-01');
-      expect(l[3]).toBe('# Filters: from 2025-01 to 2026-11; statuses: Registered / Ongoing');
+      expect(l[3]).toBe('# Filters: from 2025-01 to 2026-11; statuses: Apartments / Under Construction');
       expect(l.filter((x) => x.startsWith('#')).length).toBeGreaterThanOrEqual(5);
     }
   });
@@ -40,7 +40,7 @@ describe('csv export', () => {
 
   it('writes one row per micro-market in the summary with a header', () => {
     const l = lines(summaryCsv(ctx, names, SUMMARY.rows)).filter((x) => !x.startsWith('#') && x !== '');
-    expect(l[0]).toBe('micro_market,district,projects_registered,units_launched,completions_due,active_projects,projects_with_known_units');
+    expect(l[0]).toBe('micro_market,district,mapped_features,tagged_flats,dated_start_built,total_features,features_with_tagged_flats');
     expect(l[1]).toBe('Alpha Nagar,Mumbai Suburban,12,900,5,40,10');
     expect(l).toHaveLength(3);
   });
@@ -52,10 +52,10 @@ describe('csv export', () => {
     expect(l[1]).toBe(`Alpha Nagar,Mumbai Suburban,${expected},${r.unitsKnownProjects}`);
   });
 
-  it('shows Individual promoter when the name is hidden and neutralises formulas', () => {
+  it('shows Not stated when operator is absent and neutralises formulas', () => {
     const csv = projectsCsv(ctx, 'Alpha Nagar', PROJECTS.rows);
-    expect(csv).toContain('Sample Builders Pvt Ltd');
-    expect(csv).toContain(",Individual promoter,");
+    expect(csv).toContain('MMRDA');
+    expect(csv).toContain(',Not stated,');
     expect(csv).toContain("'=Cmd Towers");
     expect(csv).not.toMatch(/(^|,)=Cmd/m);
   });
@@ -73,8 +73,8 @@ describe('csv export', () => {
     expect(csv).toContain(`${ID_A},2026-10,3,200,3,1`);
   });
 
-  it('uses the proposed completion wording', () => {
-    expect(trendsCsv(ctx, new Map(), TRENDS)).toContain('as currently registered');
+  it('uses the open-source timestamp wording', () => {
+    expect(trendsCsv(ctx, new Map(), TRENDS)).toContain('OpenStreetMap');
     expect(HPI.points.length).toBeGreaterThan(0);
   });
 });

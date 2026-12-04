@@ -166,26 +166,26 @@ Spec: `docs/specs/atlas.md`. MVP scope: MMR (Mumbai Metropolitan Region) only.
 
 ### 6.1 Data pipeline
 ```
-Vercel Cron (daily 01:15 UTC) → GET /api/cron/atlas/maharera   (CRON_SECRET checked)
+Vercel Cron (daily 01:15 UTC) → GET /api/cron/atlas/osm   (CRON_SECRET checked)
    → approved-source guard (code) → noesis_atlas_ingest_begin   (refuses if blocked / paused / running)
-   → fetch a small batch from the source (respecting rate limits and terms)
-   → noesis_atlas_upsert_projects: normalise, content-hash, micro-market assignment
+   → fetch recent Overpass MMR changes (`newer`)
+   → noesis_atlas_upsert_projects: normalise allow-listed OSM tags, content-hash, micro-market assignment
      (ST_Contains on the point, else locality / village / pincode aliases)
    → noesis_atlas_ingest_finish (counts, cursor, error_code)   → noesis_atlas_ingest_runs
 Local scripts (service role, `tsx --conditions=react-server`), never on Vercel:
-   pnpm atlas:backfill --source maharera [--since 2024-01-01]
-   pnpm atlas:load-boundaries [--dry-run]      pnpm atlas:load-hpi [--dry-run]
+   pnpm atlas:backfill --source osm [--file <pbf-path>]
+   pnpm atlas:load-boundaries [--dry-run]      pnpm atlas:load-hpi [--fetch] [--dry-run]
    pnpm atlas:grant --workspace <uuid> --plan atlas|all|free --operator <name>
 ```
 - **Approved-source guard, two layers:** the ingest code checks `status = 'approved'`, and the trigger `noesis_atlas_require_approved_source()` rejects inserts into every Atlas data table and `noesis_atlas_ingest_runs` for a non-approved source.
-- **MahaRERA fetcher is disabled** (code flag) until MahaRERA confirms automated access; enabling it needs that confirmation recorded as the source's approval note through a reviewed migration.
-- **Gates refuse, they never pause:** guard, paused or already-running checks stop a run before it begins. Only blocking responses from the source (e.g. 403/429/captcha) set `paused_at`; only a human clears it (migration owner; `service_role` is blocked by trigger).
+- **Zero RERA dependency:** `maharera` was retired and blocked on 2026-12-04; its fetcher and cron were removed.
+- **Gates refuse, they never pause:** guard, paused or already-running checks stop a run before it begins. Only blocking responses (`401/403/429` or `robots.txt` blocks) set `paused_at`; transient upstream errors (`upstream_unavailable`) record `status = 'error'` without pausing `osm`.
 
 ### 6.2 Data rules
 - **No source is ingested until `noesis_atlas_sources` records its `status`, `licence` terms, `terms_url` and `attribution`** and the terms permit the use. `status`/`licence` change only through a reviewed migration; `service_role` can write only `last_ingested_at` and `paused_at`. Do not scrape portals whose terms forbid it.
-- Sources: `maharera`, `osm`, `rbi_hpi` approved; `igr_mh` **blocked** (no ingestion module exists).
-- **Individual promoter names are never stored.** `promoter_type` is recorded; `developer` holds a name only for the organisation allow-list (`company`, `llp`, `partnership`, `trust`, `society`, `authority`), enforced by a check constraint and the upsert function; the UI shows "Individual promoter" otherwise.
-- **No price figures.** Trends are MahaRERA-derived: projects registered, units launched, completions due. RBI HPI is shown as raw city-level context only.
+- Sources: `osm` (ODbL 1.0), `data_gov_in` (GODL), `rbi_hpi` approved; `maharera` and `igr_mh` **blocked** (no ingestion modules exist).
+- **No personal data:** mapper usernames and individual names are never stored; `developer` holds an operator name only for organisational/authority hubs (`promoter_type = 'authority'`).
+- **No price figures.** Trends are OpenStreetMap-derived (mapped features, tagged flats, dated starts); `data.gov.in` / RBI HPI is shown as raw city-level context only.
 - Every displayed figure carries `source`, `as_of` date and attribution. Verbatim source names and attributions are exempt from the UI wording ban.
 
 ### 6.3 Map stack
@@ -277,8 +277,8 @@ Migration: `supabase/migrations/20261201000000_noesis_core.sql` (tested on Postg
 | GET | `/api/v1/atlas/micromarkets/summary?workspaceId=&from=&to=&statuses=` | Session + Atlas plan | Per-micro-market counts for the choropleth |
 | GET | `/api/v1/atlas/micromarkets/:id/projects?workspaceId=&…&after=` | Session + Atlas plan | Project list page (≤ 50, keyset) |
 | GET | `/api/v1/atlas/trends?workspaceId=&ids=&from=&to=&statuses=` | Session + Atlas plan | Monthly series, 1–4 micro-markets |
-| GET | `/api/v1/atlas/context/hpi?workspaceId=` | Session + Atlas plan | RBI HPI raw series (context) |
-| GET | `/api/cron/atlas/maharera` | `CRON_SECRET` | Daily MahaRERA batch (01:15 UTC) |
+| GET | `/api/v1/atlas/context/hpi?workspaceId=` | Session + Atlas plan | `data.gov.in` / RBI HPI raw series (context) |
+| GET | `/api/cron/atlas/osm` | `CRON_SECRET` | Daily OSM MMR incremental sync (01:15 UTC) |
 | GET | `/api/cron/*` | `CRON_SECRET` | Scheduled jobs |
 
 Atlas caching: shapes and HPI `private, no-cache` with a content-hash `ETag` (304 only after the access check); summary, projects and trends `private, max-age=60`. Atlas routes run on Node.js with `maxDuration` 10 s (cron 60 s).

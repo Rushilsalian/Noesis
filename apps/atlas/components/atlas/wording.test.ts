@@ -62,6 +62,6 @@ describe('banned wording', () => {
   it('keeps metric labels and copy clean', () => {
     const all = [...METRICS.flatMap((m) => [m.label, m.help]), COMPLETION_COPY, BOUNDARY_ATTRIBUTION];
     expect(all.filter((s) => BANNED.test(s))).toEqual([]);
-    expect(COMPLETION_COPY).toContain('as currently registered');
+    expect(COMPLETION_COPY).toContain('OpenStreetMap');
   });
 });

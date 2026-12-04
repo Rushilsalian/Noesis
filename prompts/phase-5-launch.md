@@ -2,7 +2,7 @@
 
 ## Read first
 1. `CLAUDE.md`
-2. `docs/handoffs/INDEX.md` + `docs/handoffs/phase-4-handoff.md`
+2. `docs/handoffs/INDEX.md` + `docs/handoffs/phase-4.5-handoff.md`
 3. `TechnicalArchitecture.md` §9, §10
 
 Stop if the Phase 4 gate failed.

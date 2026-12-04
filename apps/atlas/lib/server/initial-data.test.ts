@@ -72,8 +72,7 @@ beforeEach(() => {
   tables.set('noesis_atlas_sources', {
     data: [
       { slug: 'osm', name: 'OSM', attribution: 'osm attr', last_ingested_at: '2026-12-01T10:00:00Z' },
-      { slug: 'maharera', name: 'MahaRERA', attribution: 'mr attr', last_ingested_at: null },
-      { slug: 'rbi_hpi', name: 'RBI', attribution: 'rbi attr', last_ingested_at: null },
+      { slug: 'data_gov_in', name: 'data.gov.in', attribution: 'ogd attr', last_ingested_at: null },
     ],
     error: null,
   });
@@ -90,8 +89,8 @@ describe('loadInitialAtlas (page-level access helper)', () => {
     expect(MicromarketSummary.safeParse(r.data.summary).success).toBe(true);
     expect(HpiSeries.safeParse(r.data.hpi).success).toBe(true);
     expect(r.data.shapes?.meta.sources.map((s) => s.slug)).toEqual(['osm']);
-    expect(r.data.summary?.meta.sources.map((s) => s.slug)).toEqual(['maharera', 'osm']);
-    expect(r.data.hpi?.meta.sources.map((s) => s.slug)).toEqual(['rbi_hpi']);
+    expect(r.data.summary?.meta.sources.map((s) => s.slug)).toEqual(['osm']);
+    expect(r.data.hpi?.meta.sources.map((s) => s.slug)).toEqual(['data_gov_in']);
     expect(rpcCalls.filter((f) => f === 'noesis_rate_limit_hit')).toHaveLength(1);
   });
 

@@ -28,7 +28,7 @@ const runIds: string[] = [];
 let sourceId = '';
 
 async function begin(trigger: 'manual' | 'cron' | 'backfill' = 'manual'): Promise<string> {
-  const res = await svc.rpc('noesis_atlas_ingest_begin', { p_slug: 'maharera', p_trigger: trigger });
+  const res = await svc.rpc('noesis_atlas_ingest_begin', { p_slug: 'osm', p_trigger: trigger });
   if (res.error || !res.data) {
     throw new Error(`ingest_begin failed: ${res.error?.code} ${res.error?.message}`);
   }
@@ -176,8 +176,8 @@ function parseAliases(): Alias[] {
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 beforeAll(async () => {
-  const s = await svc.from('noesis_atlas_sources').select('id').eq('slug', 'maharera').single();
-  if (s.error || !s.data) throw new Error('maharera source missing');
+  const s = await svc.from('noesis_atlas_sources').select('id').eq('slug', 'osm').single();
+  if (s.error || !s.data) throw new Error('osm source missing');
   sourceId = (s.data as { id: string }).id;
   const m = await svc.from('noesis_atlas_micromarkets').select('slug,boundary_version,geom,geom_display');
   if (m.error) throw new Error(`select micromarkets: ${m.error.message}`);
@@ -311,7 +311,7 @@ describe('atlas ingest: idempotent upsert, assignment and counts', () => {
 
 describe('atlas ingest: run locking', () => {
   it('concurrent ingest_begin: exactly one wins, the other gets 55006 ingest_already_running', async () => {
-    const calls = await Promise.all([1, 2].map(() => svc.rpc('noesis_atlas_ingest_begin', { p_slug: 'maharera', p_trigger: 'manual' })));
+    const calls = await Promise.all([1, 2].map(() => svc.rpc('noesis_atlas_ingest_begin', { p_slug: 'osm', p_trigger: 'manual' })));
     const wins = calls.filter((c) => !c.error);
     const losses = calls.filter((c) => c.error);
     for (const w of wins) runIds.push(w.data as string);
@@ -327,7 +327,7 @@ describe('atlas ingest: run locking', () => {
 
   it('a fresh manual run is not expired by a second begin; a stale cron run (>15 min) is', async () => {
     const fresh = await begin('manual');
-    const second = await svc.rpc('noesis_atlas_ingest_begin', { p_slug: 'maharera', p_trigger: 'manual' });
+    const second = await svc.rpc('noesis_atlas_ingest_begin', { p_slug: 'osm', p_trigger: 'manual' });
     expect(second.error?.code).toBe('55006');
     await finishTest(fresh, { seen: 0 });
 

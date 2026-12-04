@@ -1,5 +1,5 @@
-/** Source slugs as stored in `noesis_atlas_sources.slug`. IGR is deliberately absent. */
-export type SourceSlug = 'maharera' | 'osm' | 'rbi_hpi';
+/** Source slugs as stored in `noesis_atlas_sources.slug`. Retired/rejected sources are absent. */
+export type SourceSlug = 'osm' | 'data_gov_in' | 'rbi_hpi';
 
 export type RunTrigger = 'cron' | 'backfill' | 'manual';
 export type RunStatus = 'ok' | 'partial' | 'blocked' | 'error';

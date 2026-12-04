@@ -70,7 +70,7 @@ test('entitled workspace: map loads with canvas, legend, source line and attribu
   await mapReady(page);
   expect(await rowsOf(page).count()).toBeGreaterThanOrEqual(1);
   await expect(page.getByTestId('source-line').first()).toContainText(/As of/);
-  await expect(page.locator('.maplibregl-ctrl-attribution')).toContainText(/OpenStreetMap/);
+  await expect(page.locator('.maplibregl-ctrl-attrib')).toContainText(/OpenStreetMap/);
   await expect(page.getByLabel(/^Legend:/)).toBeVisible();
 });
 
@@ -81,8 +81,8 @@ test('changing the metric or month range changes the list values (choropleth inp
   const snapshot = async (): Promise<string> => (await rowsOf(page).allInnerTexts()).join('|');
   const before = await snapshot();
   const summaryReq = page.waitForResponse((r) => r.url().includes('/api/v1/atlas/micromarkets/summary') && r.ok());
-  await page.getByLabel('Metric').selectOption({ label: 'Units launched' });
-  await expect(page.getByLabel(/^Legend:/)).toContainText(/Units launched/);
+  await page.getByLabel('Metric').selectOption({ label: 'Mapped features' });
+  await expect(page.getByLabel(/^Legend:/)).toContainText(/Mapped features/);
   await page.getByLabel('From month').fill('2024-01');
   await summaryReq;
   await expect.poll(snapshot, { timeout: 15_000 }).not.toBe(before);
@@ -100,7 +100,7 @@ test('detail panel shows KPIs, monthly trend charts, projects and source + as-of
   await expect(detail.getByRole('region', { name: 'Key figures' })).toBeVisible();
   await expect(detail.getByRole('region', { name: 'Monthly trends' }).locator('canvas, svg').first()).toBeVisible({ timeout: 15_000 });
   await expect(detail.getByTestId('source-line').first()).toContainText(/As of/);
-  await expect(detail).toContainText(/proposed completion date \(as currently registered\)/i);
+  await expect(detail).toContainText(/OpenStreetMap/i);
   await page.keyboard.press('Escape');
   await expect(detail).toHaveCount(0);
 });
@@ -129,7 +129,7 @@ test('CSV and PNG downloads carry attribution and as-of; no price or rupee text 
   const csv = await csvDl;
   const text = await readFile(await csv.path(), 'utf8');
   expect(text).toMatch(/^﻿?# Source:/);
-  expect(text).toMatch(/# Attribution: .*(MahaRERA|OpenStreetMap)/);
+  expect(text).toMatch(/# Attribution: .*OpenStreetMap/);
   expect(text).toMatch(/# As of: /);
   expect(text).toMatch(/# Filters: /);
   expect(text).not.toMatch(FORBIDDEN);

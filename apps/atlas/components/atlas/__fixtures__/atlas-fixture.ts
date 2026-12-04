@@ -8,9 +8,9 @@ export const ID_C = '33333333-3333-4333-8333-333333333333';
 export const META = {
   sources: [
     {
-      slug: 'maharera',
-      name: 'MahaRERA registered projects',
-      attribution: 'Data: MahaRERA public project registrations',
+      slug: 'osm',
+      name: 'OpenStreetMap contributors',
+      attribution: '© OpenStreetMap contributors (ODbL). Micro-market boundaries and urban features: Noesis, derived from OSM, ODbL.',
       asOf: '2026-12-01',
     },
   ],
@@ -64,8 +64,8 @@ export const PROJECTS: ProjectsPage = {
   meta: META,
   cursor: null,
   rows: [
-    { externalRef: 'P51800000001', name: 'Sample Heights', promoterType: 'Company', promoterName: 'Sample Builders Pvt Ltd', status: 'Registered', registrationDate: '2026-10-05', possessionDate: '2029-12-31', completionDateOriginal: '2029-06-30' },
-    { externalRef: 'P51800000002', name: '=Cmd Towers', promoterType: 'Individual', promoterName: null, status: null, registrationDate: null, possessionDate: null, completionDateOriginal: null },
+    { externalRef: 'osm:w:102537882', name: 'Sample Heights', promoterType: 'authority', promoterName: 'MMRDA', status: 'Apartments', registrationDate: '2026-10-05', possessionDate: '2029-12-31', completionDateOriginal: '2029-06-30' },
+    { externalRef: 'osm:w:999111', name: '=Cmd Towers', promoterType: 'other', promoterName: null, status: null, registrationDate: null, possessionDate: null, completionDateOriginal: null },
   ],
 };
 
@@ -73,7 +73,7 @@ export const HPI: HpiSeries = {
   city: 'Mumbai',
   basePeriod: 'Base 2010-11 = 100',
   label: 'RBI housing index, Mumbai',
-  meta: { sources: [{ slug: 'rbi_hpi', name: 'RBI housing index', attribution: 'Source: Reserve Bank of India', asOf: '2026-11-15' }] },
+  meta: { sources: [{ slug: 'data_gov_in', name: 'Open Government Data (data.gov.in)', attribution: 'Source: Open Government Data (OGD) Platform India (data.gov.in)', asOf: '2026-11-15' }] },
   points: [
     { quarter: '2026-03-31', value: 120.5 },
     { quarter: '2026-06-30', value: 123.1 },

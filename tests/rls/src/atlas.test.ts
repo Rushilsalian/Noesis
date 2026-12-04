@@ -99,7 +99,7 @@ const FN_ARGS: Record<string, Record<string, unknown>> = {
   noesis_atlas_clean_text: { p_text: 'x', p_max: 10 },
   noesis_atlas_parse_date: { p_text: '2024-01-01' },
   noesis_atlas_access: { p_workspace_id: Z, p_user_id: Z },
-  noesis_atlas_ingest_begin: { p_slug: 'maharera', p_trigger: 'manual' },
+  noesis_atlas_ingest_begin: { p_slug: 'osm', p_trigger: 'manual' },
   noesis_atlas_ingest_finish: {
     p_run_id: Z,
     p_status: 'ok',
@@ -236,12 +236,13 @@ describe('service_role limits on noesis_atlas_sources', () => {
     expectDenied(await svc.from('noesis_atlas_sources').delete().eq('slug', 'igr_mh'));
   });
 
-  it('exactly the four spec sources exist and igr_mh is blocked', async () => {
+  it('exactly the spec sources exist and blocked sources (igr_mh, maharera) are blocked', async () => {
     const { data, error } = await svc.from('noesis_atlas_sources').select('slug, status');
     expect(error).toBeNull();
     const by = Object.fromEntries((data ?? []).map((r: { slug: string; status: string }) => [r.slug, r.status]));
     expect(by.igr_mh).toBe('blocked');
-    for (const s of ['maharera', 'osm', 'rbi_hpi']) expect(by[s]).toBe('approved');
+    expect(by.maharera).toBe('blocked');
+    for (const s of ['osm', 'data_gov_in', 'rbi_hpi']) expect(by[s]).toBe('approved');
   });
 
   it('a no-op paused_at update on an unpaused source is allowed (grant exists, guard does not fire)', async () => {

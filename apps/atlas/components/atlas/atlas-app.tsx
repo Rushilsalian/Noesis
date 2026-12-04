@@ -284,9 +284,9 @@ export function AtlasApp({
               <EmptyState title="No micro-markets have been loaded yet.">Boundaries are added by the Noesis team.</EmptyState>
             ) : null}
             {allZero && regions.length > 0 ? (
-              <EmptyState title="No registered projects for these filters.">
+              <EmptyState title="No features for these filters.">
                 Every micro-market shows 0 for {monthLabel(filters.from)} to {monthLabel(filters.to)}
-                {statusText}. Widen the month range{statusText ? ' or clear the status filter' : ''} to check again.
+                {statusText}. Widen the month range{statusText ? ' or clear the category filter' : ''} to check again.
               </EmptyState>
             ) : null}
 
@@ -331,7 +331,7 @@ export function AtlasApp({
           >
             <SheetHeader className="sr-only">
               <SheetTitle>{panelLabel}</SheetTitle>
-              <SheetDescription>Counts, trends and projects for the selection.</SheetDescription>
+              <SheetDescription>Counts, trends and features for the selection.</SheetDescription>
             </SheetHeader>
             {panelContent}
           </SheetContent>
