@@ -1,7 +1,7 @@
-import { ButtonLink, PageHero, Section } from '../../components/blocks';
+import { ButtonLink, CtaBand, FeatureGrid, PageHero, Section, StatusPill } from '../../components/blocks';
 import { AtlasIllustration } from '../../components/illustrations';
 import { pageMetadata } from '../../components/seo';
-import { atlasPage, products } from '../../content/marketing';
+import { atlasAudience, atlasFeatures, atlasLaunch, atlasPage, products } from '../../content/marketing';
 
 export const dynamic = 'force-static';
 export const metadata = pageMetadata('/atlas', atlasPage.title, atlasPage.description);
@@ -11,25 +11,34 @@ const atlas = products.find((p) => p.slug === 'atlas');
 export default function AtlasProductPage() {
   return (
     <>
-      <PageHero title={atlasPage.title} lead={atlasPage.lead}>
-        {atlas?.status === 'coming-soon' ? (
-          <span className="rounded-full border border-border px-3 py-1 text-sm text-muted-foreground">
-            Coming soon
-          </span>
-        ) : null}
-        <ButtonLink href="/contact" variant="secondary">
+      <PageHero
+        eyebrow="Noesis Atlas"
+        status={atlas?.status === 'coming-soon' ? <StatusPill>Coming soon</StatusPill> : null}
+        title="Property markets on a map."
+        lead={atlasPage.lead}
+        actions={
+          <ButtonLink href="/contact" arrow>
+            Get in touch
+          </ButtonLink>
+        }
+        visual={<AtlasIllustration />}
+      />
+      <Section
+        id="features"
+        eyebrow="What it will do"
+        title="Micro-markets, launches and price trends."
+        lead={atlasLaunch}
+      >
+        <FeatureGrid features={atlasFeatures} columns={4} />
+      </Section>
+      <Section id="audience" tone="muted" eyebrow="Who it is for" title="Built for land, lending and launch decisions.">
+        <p className="max-w-3xl text-lg text-pretty">{atlasAudience}</p>
+      </Section>
+      <CtaBand title="Licensed data only." lead={atlasPage.licence}>
+        <ButtonLink href="/contact" arrow>
           Get in touch
         </ButtonLink>
-      </PageHero>
-      <Section title="Who it is for" alt>
-        <div className="grid items-center gap-8 md:grid-cols-2">
-          <p>{atlas?.audience}.</p>
-          <AtlasIllustration />
-        </div>
-      </Section>
-      <Section title="Licensed data only">
-        <p className="max-w-2xl">{atlasPage.licence}</p>
-      </Section>
+      </CtaBand>
     </>
   );
 }

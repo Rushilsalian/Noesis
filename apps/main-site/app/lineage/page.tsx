@@ -1,7 +1,8 @@
-import { Bullets, ButtonLink, PageHero, Section } from '../../components/blocks';
+import { Bullets, ButtonLink, CtaBand, FeatureGrid, PageHero, Section, Steps } from '../../components/blocks';
 import { LineageIllustration } from '../../components/illustrations';
 import { pageMetadata } from '../../components/seo';
-import { lineagePage } from '../../content/marketing';
+import { ProcedureCard } from '../../components/visuals/hero-visual';
+import { lineageFeatures, lineagePage, lineageSteps } from '../../content/marketing';
 import { GITHUB_URL, webAppLinks } from '../../lib/site-config';
 
 export const dynamic = 'force-static';
@@ -10,26 +11,47 @@ export const metadata = pageMetadata('/lineage', lineagePage.title, lineagePage.
 export default function LineageProductPage() {
   return (
     <>
-      <PageHero title={lineagePage.title} lead={lineagePage.lead}>
-        <ButtonLink href={webAppLinks.lineageViewer}>Open a lineage file</ButtonLink>
-        <ButtonLink href={GITHUB_URL} variant="secondary" external>
-          View on GitHub
-        </ButtonLink>
-      </PageHero>
-      <Section title="How it works" alt>
-        <div className="grid items-center gap-8 md:grid-cols-2">
+      <PageHero
+        eyebrow="Noesis Lineage · free and open source"
+        title="Understand your legacy database."
+        lead={lineagePage.lead}
+        actions={
+          <>
+            <ButtonLink href={webAppLinks.lineageViewer} arrow>
+              Open a lineage file
+            </ButtonLink>
+            <ButtonLink href={GITHUB_URL} variant="secondary" external arrow>
+              View on GitHub
+            </ButtonLink>
+          </>
+        }
+        visual={<LineageIllustration idPrefix="lineage-hero" />}
+      />
+      <Section
+        id="features"
+        eyebrow="What it does"
+        title="Every table, procedure and rule, on one map."
+        lead="Years of business logic sit inside SQL Server stored procedures. Lineage shows what touches what."
+      >
+        <FeatureGrid features={lineageFeatures} columns={4} />
+      </Section>
+      <Section id="how" tone="muted" eyebrow="How it works" title="Scan, open, and share only if you choose.">
+        <Steps steps={lineageSteps} />
+      </Section>
+      <Section id="private" eyebrow="Private by default" title="The file stays on your machine.">
+        <div className="grid items-start gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
           <Bullets items={lineagePage.points} />
-          <LineageIllustration />
+          <ProcedureCard />
         </div>
       </Section>
-      <Section title="Install">
-        <p className="max-w-2xl">{lineagePage.install}</p>
-        <div className="mt-4">
-          <ButtonLink href={`${GITHUB_URL}#readme`} variant="secondary" external>
-            Read the README
-          </ButtonLink>
-        </div>
-      </Section>
+      <CtaBand title="Map your SQL Server estate." lead={lineagePage.install}>
+        <ButtonLink href={`${GITHUB_URL}#readme`} external arrow>
+          Read the README
+        </ButtonLink>
+        <ButtonLink href="/contact" variant="secondary">
+          Contact
+        </ButtonLink>
+      </CtaBand>
     </>
   );
 }
