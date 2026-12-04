@@ -77,17 +77,17 @@ export const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(function S
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
-        className="w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+        className="w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
       />
       {showList ? (
         <ul
           id={listId}
           role="listbox"
           aria-label="Search results"
-          className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-md border border-slate-300 bg-white text-sm shadow-lg dark:border-slate-600 dark:bg-slate-900"
+          className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-md border border-border bg-card text-sm shadow-lg"
         >
           {results.length === 0 ? (
-            <li role="presentation" className="px-3 py-2 text-slate-500 dark:text-slate-400">
+            <li role="presentation" className="px-3 py-2 text-muted-foreground">
               No matching objects
             </li>
           ) : (
@@ -105,11 +105,11 @@ export const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(function S
                 onMouseEnter={() => setActive(i)}
                 className={[
                   'cursor-pointer px-3 py-1.5',
-                  i === active ? 'bg-indigo-50 dark:bg-indigo-950' : '',
+                  i === active ? 'bg-primary/10' : '',
                 ].join(' ')}
               >
-                <span className="font-medium text-slate-900 dark:text-slate-100">{r.node.name}</span>
-                <span className="ml-2 text-xs text-slate-500 dark:text-slate-400">
+                <span className="font-medium text-foreground">{r.node.name}</span>
+                <span className="ml-2 text-xs text-muted-foreground">
                   {r.node.schema} · {r.node.type}
                 </span>
               </li>

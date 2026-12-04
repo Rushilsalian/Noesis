@@ -144,7 +144,7 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
   const showStacked = draft.type === 'bar' || draft.type === 'area' || draft.type === 'line';
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-black/40" data-testid="chart-editor-overlay">
+    <div className="fixed inset-0 z-40 flex justify-end bg-overlay/40" data-testid="chart-editor-overlay">
       <div
         role="dialog"
         aria-modal="true"
@@ -194,14 +194,14 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
                   data-testid={`chart-type-${t.type}`}
                   onClick={() => setDraft((d) => reconcileForType(d, t.type))}
                   className={`rounded-md border px-2 py-2 text-sm ${
-                    draft.type === t.type ? 'border-accent bg-surface font-semibold' : 'border-border'
+                    draft.type === t.type ? 'border-primary bg-card font-semibold' : 'border-border'
                   }`}
                 >
                   {t.label}
                 </button>
               ))}
             </div>
-            <p className="mt-1 text-xs text-muted">Needs {c.hint}.</p>
+            <p className="mt-1 text-xs text-muted-foreground">Needs {c.hint}.</p>
           </fieldset>
 
           <Field label="Dataset">
@@ -232,10 +232,10 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
             <>
               <fieldset>
                 <legend className="mb-1 text-sm font-medium">
-                  Dimensions <span className="font-normal text-muted">({draft.dimensions.length}/{c.maxDims})</span>
+                  Dimensions <span className="font-normal text-muted-foreground">({draft.dimensions.length}/{c.maxDims})</span>
                 </legend>
                 {c.maxDims === 0 ? (
-                  <p className="text-sm text-muted">This chart type does not use dimensions.</p>
+                  <p className="text-sm text-muted-foreground">This chart type does not use dimensions.</p>
                 ) : (
                   <ul className="flex flex-col gap-1" data-testid="dimension-list">
                     {dataset.dimensions.map((dim) => {
@@ -284,7 +284,7 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
 
               <fieldset>
                 <legend className="mb-1 text-sm font-medium">
-                  Measures <span className="font-normal text-muted">({draft.measures.length}/{c.maxMeasures})</span>
+                  Measures <span className="font-normal text-muted-foreground">({draft.measures.length}/{c.maxMeasures})</span>
                 </legend>
                 <ul className="flex flex-col gap-1" data-testid="measure-list">
                   {dataset.measures.map((m) => {
@@ -477,9 +477,9 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
             </div>
             <div className="rounded-md border border-border p-2" data-testid="chart-preview">
               {problem ? (
-                <p className="p-4 text-sm text-muted">{problem}</p>
+                <p className="p-4 text-sm text-muted-foreground">{problem}</p>
               ) : !previewTenant ? (
-                <p className="p-4 text-sm text-muted">Pick a preview tenant above to see data.</p>
+                <p className="p-4 text-sm text-muted-foreground">Pick a preview tenant above to see data.</p>
               ) : spec ? (
                 <NoesisChart
                   spec={spec}
@@ -510,7 +510,7 @@ export function ChartEditor(p: ChartEditorProps): ReactNode {
             <button type="submit" disabled={saving} data-testid="save-chart" className={buttonClass}>
               {saving ? 'Saving…' : chart ? 'Save chart' : 'Add chart'}
             </button>
-            <button type="button" onClick={p.onClose} className="text-sm text-muted underline">
+            <button type="button" onClick={p.onClose} className="text-sm text-muted-foreground underline">
               Cancel
             </button>
           </div>

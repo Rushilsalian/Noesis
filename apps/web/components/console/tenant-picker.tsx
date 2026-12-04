@@ -147,7 +147,7 @@ export function TenantPicker({
         All tenants
       </label>
       {all ? (
-        <span role="status" className="text-xs text-muted" data-testid={`${testIdPrefix}all-tenants-warning`}>
+        <span role="status" className="text-xs text-muted-foreground" data-testid={`${testIdPrefix}all-tenants-warning`}>
           Console preview only. Embedded dashboards always show a single tenant.
         </span>
       ) : null}

@@ -100,10 +100,10 @@ export function useResource<T>(
 
 export function LoadingState({ label = 'Loading' }: { label?: string | undefined }): ReactNode {
   return (
-    <div role="status" aria-live="polite" data-testid="state-loading" className="flex items-center gap-2 py-8 text-muted">
+    <div role="status" aria-live="polite" data-testid="state-loading" className="flex items-center gap-2 py-8 text-muted-foreground">
       <span
         aria-hidden="true"
-        className="inline-block size-4 animate-spin rounded-full border-2 border-border border-t-accent"
+        className="inline-block size-4 animate-spin rounded-full border-2 border-border border-t-primary"
       />
       {label}…
     </div>
@@ -144,7 +144,7 @@ export function EmptyState({
       className="flex flex-col items-center gap-2 rounded-md border border-dashed border-border px-4 py-10 text-center"
     >
       <p className="font-medium">{title}</p>
-      {children ? <div className="text-sm text-muted">{children}</div> : null}
+      {children ? <div className="text-sm text-muted-foreground">{children}</div> : null}
     </div>
   );
 }

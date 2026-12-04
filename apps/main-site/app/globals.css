@@ -1,48 +1,6 @@
 @import "tailwindcss";
+@import "@noesis/ui/styles.css";
+@import "@noesis/ui/marketing.css";
+@source "../../../packages/ui/src";
 
-:root {
-  --background: #ffffff;
-  --foreground: #111827;
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --surface: #f9fafb;
-  --accent: #4338ca;
-  --accent-foreground: #ffffff;
-  --danger: #b91c1c;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0b0f19;
-    --foreground: #f3f4f6;
-    --muted: #9ca3af;
-    --border: #1f2937;
-    --surface: #111827;
-    --accent: #818cf8;
-    --accent-foreground: #0b0f19;
-    --danger: #f87171;
-  }
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-surface: var(--surface);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-danger: var(--danger);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
+/* Tokens, theme and base styles come from @noesis/ui (packages/ui). No colour literals here. */

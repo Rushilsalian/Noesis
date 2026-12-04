@@ -83,8 +83,8 @@ export function LineageFileViewer() {
       >
         <header className="flex flex-wrap items-center gap-3 border-b border-[var(--border)] px-4 py-2 text-sm">
           <h1 className="font-semibold">Noesis Lineage</h1>
-          <span className="truncate text-[var(--muted)]">{state.fileName}</span>
-          <span className="text-[var(--muted)]">Opened locally; nothing was uploaded.</span>
+          <span className="truncate text-[var(--muted-foreground)]">{state.fileName}</span>
+          <span className="text-[var(--muted-foreground)]">Opened locally; nothing was uploaded.</span>
           {picker}
           <label
             htmlFor={inputId}
@@ -104,7 +104,7 @@ export function LineageFileViewer() {
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-6 p-6">
       <div>
         <h1 className="text-2xl font-semibold">Lineage viewer</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">
+        <p className="mt-1 text-sm text-[var(--muted-foreground)]">
           Open a <code>lineage.json</code> produced by <code>noesis-lineage scan</code>. The file is read in your
           browser and is never uploaded.
         </p>
@@ -120,7 +120,7 @@ export function LineageFileViewer() {
         onDrop={onDrop}
         className={[
           'rounded-lg border-2 border-dashed p-10 text-center',
-          dragging ? 'border-[var(--accent)] bg-[var(--surface)]' : 'border-[var(--border)]',
+          dragging ? 'border-[var(--primary)] bg-[var(--card)]' : 'border-[var(--border)]',
         ].join(' ')}
       >
         {picker}
@@ -131,7 +131,7 @@ export function LineageFileViewer() {
             <p className="mb-3 text-sm">Drag a file here, or</p>
             <label
               htmlFor={inputId}
-              className="inline-block cursor-pointer rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-foreground)] has-[:focus-visible]:outline-2"
+              className="inline-block cursor-pointer rounded-md bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--primary-foreground)] has-[:focus-visible]:outline-2"
             >
               Choose a file
             </label>

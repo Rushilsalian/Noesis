@@ -111,7 +111,7 @@ function DatasourcePicker({ slug, workspaceId }: { slug: string; workspaceId: st
                   <Link
                     href={`/app/${slug}/datasets/new?datasource=${d.id}`}
                     data-testid="choose-datasource"
-                    className="block rounded-md border border-border p-3 hover:bg-surface"
+                    className="block rounded-md border border-border p-3 hover:bg-card"
                   >
                     {d.name}
                   </Link>
@@ -143,12 +143,12 @@ function TablePicker({ slug, data: { datasource, ...data } }: { slug: string; da
               <Link
                 href={`/app/${slug}/datasets/new?datasource=${datasource.id}&schema=${encodeURIComponent(t.schema)}&table=${encodeURIComponent(t.name)}`}
                 data-testid="choose-table"
-                className="block rounded-md border border-border p-3 hover:bg-surface"
+                className="block rounded-md border border-border p-3 hover:bg-card"
               >
                 <span className="font-medium">
                   {t.schema}.{t.name}
                 </span>{' '}
-                <span className="text-sm text-muted">
+                <span className="text-sm text-muted-foreground">
                   {t.kind}, {t.columns.length} columns
                 </span>
               </Link>
@@ -257,7 +257,7 @@ function EditorForm({
             <div className="overflow-x-auto rounded-md border border-border">
               <table className="w-full min-w-[56rem] text-left text-sm" data-testid="columns-table">
                 <caption className="sr-only">Columns and how they are used</caption>
-                <thead className="bg-surface text-muted">
+                <thead className="bg-card text-muted-foreground">
                   <tr>
                     <th scope="col" className="px-3 py-2 font-medium">Column</th>
                     <th scope="col" className="px-3 py-2 font-medium">Use as</th>
@@ -355,7 +355,7 @@ function EditorForm({
                 />
                 Embeddable
               </label>
-              <p className="text-sm text-muted">
+              <p className="text-sm text-muted-foreground">
                 Requires a tenant column and type. Only embeddable datasets can be published.
               </p>
             </div>
@@ -383,7 +383,7 @@ function EditorForm({
             <button type="submit" disabled={saving} data-testid="save-dataset" className={buttonClass}>
               {saving ? 'Saving…' : dataset ? 'Save changes' : 'Create dataset'}
             </button>
-            <Link href={`/app/${slug}/datasets`} className="text-sm text-muted underline">
+            <Link href={`/app/${slug}/datasets`} className="text-sm text-muted-foreground underline">
               Back to datasets
             </Link>
           </div>
@@ -391,7 +391,7 @@ function EditorForm({
       </form>
 
       {dataset ? <PreviewPanel dataset={dataset} workspaceId={workspaceId} /> : (
-        <p className="mt-8 text-sm text-muted">Save the dataset to preview its data.</p>
+        <p className="mt-8 text-sm text-muted-foreground">Save the dataset to preview its data.</p>
       )}
     </>
   );
@@ -410,7 +410,7 @@ function ColumnRow({ c, onChange }: { c: ColumnDraft; onChange: (p: Partial<Colu
     <tr className="border-t border-border align-top" data-testid="column-row" data-column={c.column}>
       <th scope="row" className="px-3 py-2 font-mono font-normal">
         {c.column}
-        <span className="block text-xs text-muted">{c.dataType}</span>
+        <span className="block text-xs text-muted-foreground">{c.dataType}</span>
       </th>
       <td className="px-3 py-2">
         <select
@@ -424,7 +424,7 @@ function ColumnRow({ c, onChange }: { c: ColumnDraft; onChange: (p: Partial<Colu
           <option value="dimension">Dimension</option>
           <option value="measure">Measure</option>
         </select>
-        {!c.usable ? <span className="block text-xs text-muted">Unsupported column name</span> : null}
+        {!c.usable ? <span className="block text-xs text-muted-foreground">Unsupported column name</span> : null}
       </td>
       <td className="px-3 py-2">
         <input

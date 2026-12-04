@@ -67,7 +67,7 @@ export function DatasetsList({
                     >
                       {d.name}
                     </Link>
-                    <p className="text-sm text-muted">
+                    <p className="text-sm text-muted-foreground">
                       {d.source.schema}.{d.source.table} · {d.dimensions.length} dimensions · {d.measures.length}{' '}
                       measures
                     </p>

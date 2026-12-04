@@ -48,11 +48,11 @@ export function SharedLineageLoader({ title, downloadUrl }: { title: string; dow
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-2 px-6">
       <h1 className="text-xl font-semibold">{title}</h1>
       {state.status === 'loading' ? (
-        <p role="status" className="text-sm text-muted">
+        <p role="status" className="text-sm text-muted-foreground">
           Loading report...
         </p>
       ) : (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {state.message}
         </p>
       )}

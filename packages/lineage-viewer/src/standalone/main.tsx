@@ -14,7 +14,7 @@ function createEngine() {
 
 function Message({ title, lines }: { title: string; lines: readonly string[] }): ReactNode {
   return (
-    <main className="mx-auto max-w-2xl p-8 text-slate-900">
+    <main className="mx-auto max-w-2xl p-8 text-foreground">
       <h1 className="text-lg font-semibold">{title}</h1>
       <ul role="alert" className="mt-3 list-disc space-y-1 pl-5 text-sm">
         {lines.map((line, i) => (
@@ -39,9 +39,9 @@ function App({ text }: { text: string }): ReactNode {
   const { meta } = outcome.graph;
   return (
     <div className="flex h-full flex-col">
-      <header className="border-b border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700">
+      <header className="border-b border-border bg-card px-3 py-1.5 text-sm text-foreground">
         <strong>Noesis Lineage</strong>
-        <span className="ml-2 text-slate-500">
+        <span className="ml-2 text-muted-foreground">
           {meta.databaseName ? `${meta.databaseName} · ` : ''}scanned {meta.scannedAt}
         </span>
       </header>

@@ -16,7 +16,7 @@ interface DetailPanelProps {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-4">
-      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         {title}
       </h3>
       {children}
@@ -34,12 +34,12 @@ export function DetailPanel({ index, node, onSelect, onFocus, onClose }: DetailP
   return (
     <aside
       aria-label={`Details for ${node.schema}.${node.name}`}
-      className="flex max-h-full w-full flex-col overflow-auto border-t border-slate-300 bg-white p-4 text-sm text-slate-800 md:w-96 md:shrink-0 md:border-l md:border-t-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+      className="flex max-h-full w-full flex-col overflow-auto border-t border-border bg-card p-4 text-sm text-foreground md:w-96 md:shrink-0 md:border-l md:border-t-0"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="break-words text-base font-semibold text-slate-900 dark:text-slate-100">{node.name}</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <h2 className="break-words text-base font-semibold text-foreground">{node.name}</h2>
+          <p className="text-xs text-muted-foreground">
             {node.schema} · {node.type}
             {node.rowCount !== undefined ? ` · ${node.rowCount.toLocaleString('en-US')} rows` : ''}
           </p>
@@ -48,7 +48,7 @@ export function DetailPanel({ index, node, onSelect, onFocus, onClose }: DetailP
           type="button"
           onClick={onClose}
           aria-label="Close details"
-          className="rounded border border-slate-300 px-2 py-0.5 text-xs dark:border-slate-600"
+          className="rounded border border-border px-2 py-0.5 text-xs"
         >
           Close
         </button>
@@ -79,7 +79,7 @@ export function DetailPanel({ index, node, onSelect, onFocus, onClose }: DetailP
             <select
               value={hops}
               onChange={(e) => setHops(Number(e.target.value))}
-              className="rounded border border-slate-300 bg-white px-1 py-0.5 dark:border-slate-600 dark:bg-slate-900"
+              className="rounded border border-border bg-card px-1 py-0.5"
             >
               {Array.from({ length: MAX_HOPS }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
@@ -93,7 +93,7 @@ export function DetailPanel({ index, node, onSelect, onFocus, onClose }: DetailP
             <select
               value={direction}
               onChange={(e) => setDirection(e.target.value as FocusDirection)}
-              className="rounded border border-slate-300 bg-white px-1 py-0.5 dark:border-slate-600 dark:bg-slate-900"
+              className="rounded border border-border bg-card px-1 py-0.5"
             >
               <option value="both">Up and downstream</option>
               <option value="up">Upstream</option>
@@ -103,7 +103,7 @@ export function DetailPanel({ index, node, onSelect, onFocus, onClose }: DetailP
           <button
             type="button"
             onClick={() => onFocus(node.id, hops, direction)}
-            className="rounded bg-indigo-600 px-2 py-1 text-xs font-medium text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+            className="rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             Focus on this object
           </button>
@@ -118,12 +118,12 @@ export function DetailPanel({ index, node, onSelect, onFocus, onClose }: DetailP
                 <button
                   type="button"
                   onClick={() => onSelect(item.id)}
-                  className="text-left text-indigo-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-indigo-300"
+                  className="text-left text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   {item.label}
                 </button>
                 {item.columns.length > 0 ? (
-                  <span className="ml-1 text-xs text-slate-500 dark:text-slate-400">
+                  <span className="ml-1 text-xs text-muted-foreground">
                     ({item.columns.join(', ')})
                   </span>
                 ) : null}
@@ -138,10 +138,10 @@ export function DetailPanel({ index, node, onSelect, onFocus, onClose }: DetailP
           <ul className="space-y-2">
             {rules.map((rule, i) => (
               <li key={`${rule.kind}-${rule.statementIndex}-${i}`}>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
+                <div className="text-xs text-muted-foreground">
                   {rule.kind} · statement {rule.statementIndex}
                 </div>
-                <pre className="mt-0.5 overflow-auto whitespace-pre-wrap break-words rounded bg-slate-100 p-2 text-xs dark:bg-slate-800">
+                <pre className="mt-0.5 overflow-auto whitespace-pre-wrap break-words rounded bg-muted p-2 text-xs">
                   {rule.sql}
                 </pre>
               </li>
@@ -154,7 +154,7 @@ export function DetailPanel({ index, node, onSelect, onFocus, onClose }: DetailP
         <Section title={`Columns (${node.columns.length})`}>
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-left text-slate-500 dark:text-slate-400">
+              <tr className="text-left text-muted-foreground">
                 <th scope="col" className="pr-2 font-medium">
                   Name
                 </th>
@@ -181,13 +181,13 @@ export function DetailPanel({ index, node, onSelect, onFocus, onClose }: DetailP
 
       {node.sql !== undefined ? (
         <Section title="SQL">
-          <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded bg-slate-100 p-2 text-xs dark:bg-slate-800">
+          <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded bg-muted p-2 text-xs">
             {node.sql}
           </pre>
         </Section>
       ) : null}
 
-      <p className="mt-4 break-all text-[11px] text-slate-400" title="Node id">
+      <p className="mt-4 break-all text-[11px] text-muted-foreground" title="Node id">
         {node.id}
       </p>
     </aside>

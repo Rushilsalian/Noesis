@@ -3,8 +3,8 @@ import { BTN } from './ui';
 
 export function LoadingState({ label }: { label: string }): ReactNode {
   return (
-    <div role="status" aria-live="polite" className="flex items-center gap-3 p-4 text-sm text-muted">
-      <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-border border-t-accent" />
+    <div role="status" aria-live="polite" className="flex items-center gap-3 p-4 text-sm text-muted-foreground">
+      <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-border border-t-primary" />
       <span>{label}</span>
     </div>
   );
@@ -27,7 +27,7 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
   return (
     <div className="rounded-md border border-dashed border-border p-6 text-sm">
       <p className="font-medium">{title}</p>
-      {children ? <div className="mt-1 text-muted">{children}</div> : null}
+      {children ? <div className="mt-1 text-muted-foreground">{children}</div> : null}
     </div>
   );
 }
@@ -38,7 +38,7 @@ export function NotEnabledState(): ReactNode {
       <h2 id="atlas-not-enabled" className="text-xl font-semibold tracking-tight">
         Atlas is not enabled for your workspace
       </h2>
-      <p className="mt-2 text-sm text-muted">
+      <p className="mt-2 text-sm text-muted-foreground">
         Atlas is available on request. Ask the Noesis team to enable it, or pick another workspace above.
       </p>
     </section>

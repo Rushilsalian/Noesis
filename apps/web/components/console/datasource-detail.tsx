@@ -66,12 +66,12 @@ export function DatasourceDetail({
               }
             />
             {d.lastTestedAt ? (
-              <p className="mb-4 text-sm text-muted">
+              <p className="mb-4 text-sm text-muted-foreground">
                 Last tested {new Date(d.lastTestedAt).toLocaleString()}
                 {d.lastErrorCode ? ` · last error: ${d.lastErrorCode}` : ''}
               </p>
             ) : (
-              <p className="mb-4 text-sm text-muted">Not tested yet. Test the connection before using it.</p>
+              <p className="mb-4 text-sm text-muted-foreground">Not tested yet. Test the connection before using it.</p>
             )}
             {testing ? <LoadingState label="Testing connection" /> : null}
             {testError ? <ErrorState error={testError} onRetry={() => void runTest()} /> : null}
@@ -147,7 +147,7 @@ function SchemaBrowser({
           return (
             <>
               {s.truncated ? (
-                <p role="status" className="mb-2 text-sm text-muted">
+                <p role="status" className="mb-2 text-sm text-muted-foreground">
                   The schema is large; only the first tables are shown.
                 </p>
               ) : null}
@@ -157,14 +157,14 @@ function SchemaBrowser({
                     <details>
                       <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-3 py-2">
                         <span className="font-medium">
-                          {t.schema}.{t.name} <span className="text-xs text-muted">({t.kind}, {t.columns.length} columns)</span>
+                          {t.schema}.{t.name} <span className="text-xs text-muted-foreground">({t.kind}, {t.columns.length} columns)</span>
                         </span>
                       </summary>
                       <div className="border-t border-border px-3 py-2">
                         <table className="w-full text-left text-sm">
                           <caption className="sr-only">Columns of {t.name}</caption>
                           <thead>
-                            <tr className="text-muted">
+                            <tr className="text-muted-foreground">
                               <th scope="col" className="py-1 pr-3 font-normal">Column</th>
                               <th scope="col" className="py-1 pr-3 font-normal">Type</th>
                               <th scope="col" className="py-1 font-normal">Nullable</th>

@@ -1,4 +1,6 @@
 @import "tailwindcss" source(none);
+/* @noesis/ui tokens + theme (token classes, light/dark). No fonts are downloaded: Plex is used if installed locally. */
+@import "@noesis/ui/styles.css";
 /* Explicit sources only: untracked or generated files must not change the build. */
 @source "./components";
 @source "./lineage-viewer-core.tsx";

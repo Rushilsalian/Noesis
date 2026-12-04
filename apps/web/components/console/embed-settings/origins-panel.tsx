@@ -59,7 +59,7 @@ export function OriginsPanel({ workspaceId }: { workspaceId: string }): ReactNod
       <h2 id="origins-h" className="text-lg font-semibold">
         Allowed origins
       </h2>
-      <p className="mb-4 mt-1 text-sm text-muted">
+      <p className="mb-4 mt-1 text-sm text-muted-foreground">
         Embeds only load on websites you list here. An empty list blocks all embeds. Each origin must match exactly:
         scheme, host and port, with no path and no wildcards. Use https (http is allowed only for localhost).
       </p>
@@ -91,7 +91,7 @@ export function OriginsPanel({ workspaceId }: { workspaceId: string }): ReactNod
           {adding ? 'Adding…' : 'Add origin'}
         </button>
       </form>
-      <p role="status" aria-live="polite" data-testid="origin-notice" className="mb-4 min-h-5 text-sm text-muted">
+      <p role="status" aria-live="polite" data-testid="origin-notice" className="mb-4 min-h-5 text-sm text-muted-foreground">
         {notice}
       </p>
 
@@ -111,7 +111,7 @@ export function OriginsPanel({ workspaceId }: { workspaceId: string }): ReactNod
                 >
                   <div className="min-w-0">
                     <p className="break-all font-mono text-sm">{o.origin}</p>
-                    <p className="text-sm text-muted">Added {formatWhen(o.createdAt, '')}</p>
+                    <p className="text-sm text-muted-foreground">Added {formatWhen(o.createdAt, '')}</p>
                   </div>
                   <button
                     type="button"

@@ -71,10 +71,10 @@ export function DatasourceForm({ slug, workspaceId }: { slug: string; workspaceI
         title="New datasource"
         description="Use a database user with read-only permissions. Noesis checks this and refuses writable users."
       />
-      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-md border border-border bg-surface p-4">
+      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-md border border-border bg-card p-4">
         <div className="min-w-0 flex-1">
           <p className="font-medium">Just exploring?</p>
-          <p className="text-sm text-muted">Use the built-in demo orders and customers data.</p>
+          <p className="text-sm text-muted-foreground">Use the built-in demo orders and customers data.</p>
         </div>
         <button
           type="button"
@@ -242,7 +242,7 @@ export function DatasourceForm({ slug, workspaceId }: { slug: string; workspaceI
           <button type="submit" disabled={submitting} data-testid="create-datasource" className={buttonClass}>
             {submitting ? 'Creating…' : 'Create datasource'}
           </button>
-          <Link href={`/app/${slug}/datasources`} className="text-sm text-muted underline">
+          <Link href={`/app/${slug}/datasources`} className="text-sm text-muted-foreground underline">
             Cancel
           </Link>
         </div>

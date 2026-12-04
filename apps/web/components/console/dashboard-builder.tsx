@@ -369,14 +369,14 @@ function BuilderBody({
             }}
             className={`${inputClass} !w-auto min-w-64 text-lg font-semibold`}
           />
-          <Link href={`/app/${slug}/dashboards/${dashboard.id}/view`} className="text-sm text-muted underline">
+          <Link href={`/app/${slug}/dashboards/${dashboard.id}/view`} className="text-sm text-muted-foreground underline">
             Open read-only view
           </Link>
         </div>
       ) : null}
 
       {editable && !published && checklist.length > 0 ? (
-        <ul className="mb-4 list-disc pl-5 text-sm text-muted" data-testid="publish-checklist">
+        <ul className="mb-4 list-disc pl-5 text-sm text-muted-foreground" data-testid="publish-checklist">
           {checklist.map((r) => (
             <li key={r}>{r}</li>
           ))}
@@ -391,7 +391,7 @@ function BuilderBody({
         </div>
       ) : null}
 
-      <div className="mb-4 flex flex-col gap-3 rounded-md border border-border bg-surface p-3">
+      <div className="mb-4 flex flex-col gap-3 rounded-md border border-border bg-card p-3">
         <TenantPicker datasetIds={tenantDatasetIds} value={tenant} onChange={onTenant} />
         <FilterBar filters={dashboard.filters} values={rawFilters} onChange={setRawFilters} />
         <div>
@@ -425,7 +425,7 @@ function BuilderBody({
         ) : dashboard.charts.length === 0 ? (
           <div data-testid="state-empty" className="flex flex-col items-center gap-2 rounded-md border border-dashed border-border px-4 py-12 text-center">
             <p className="font-medium">This dashboard has no charts</p>
-            <p className="text-sm text-muted">
+            <p className="text-sm text-muted-foreground">
               {editable
                 ? datasets.length === 0
                   ? 'Create a dataset first, then add charts here.'

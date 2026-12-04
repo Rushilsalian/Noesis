@@ -69,7 +69,7 @@ export function FiltersBar({
             <legend className="sr-only">Project status</legend>
             {STATUS_OPTIONS.map((s) => (
               <label key={s} className="flex min-h-9 items-center gap-2 text-sm">
-                <input type="checkbox" checked={filters.statuses.includes(s)} onChange={() => toggle(s)} className="size-4 accent-[var(--accent)]" />
+                <input type="checkbox" checked={filters.statuses.includes(s)} onChange={() => toggle(s)} className="size-4 accent-primary" />
                 {s}
               </label>
             ))}
@@ -88,7 +88,7 @@ export function FiltersBar({
           {rangeError}
         </p>
       ) : (
-        <p className="text-xs text-muted">Up to {ATLAS_MAX_RANGE_MONTHS} months. Default is the last 24 months.</p>
+        <p className="text-xs text-muted-foreground">Up to {ATLAS_MAX_RANGE_MONTHS} months. Default is the last 24 months.</p>
       )}
     </form>
   );

@@ -20,14 +20,14 @@ export function WorkspaceSwitcher({
             <Link
               href={`/app/${w.slug}`}
               aria-current={w.slug === currentSlug ? 'page' : undefined}
-              className="block rounded px-3 py-1.5 text-sm hover:bg-surface aria-[current=page]:font-semibold"
+              className="block rounded px-3 py-1.5 text-sm hover:bg-card aria-[current=page]:font-semibold"
             >
               {w.name}
             </Link>
           </li>
         ))}
         <li className="mt-1 border-t border-border pt-1">
-          <Link href="/app/new" className="block rounded px-3 py-1.5 text-sm hover:bg-surface">
+          <Link href="/app/new" className="block rounded px-3 py-1.5 text-sm hover:bg-card">
             New workspace
           </Link>
         </li>

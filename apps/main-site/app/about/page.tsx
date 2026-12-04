@@ -11,7 +11,7 @@ export default function AboutPage() {
       <PageHero title="About Noesis" lead={aboutPage.lead} />
       <Section title="Why we exist" alt>
         <p className="max-w-3xl">{aboutPage.why}</p>
-        <p className="mt-4 max-w-3xl text-muted">{mission.name}</p>
+        <p className="mt-4 max-w-3xl text-muted-foreground">{mission.name}</p>
       </Section>
       <Section title="What we are not">
         <ul className="grid max-w-3xl list-disc gap-2 pl-5">
@@ -25,7 +25,7 @@ export default function AboutPage() {
           {principles.map((p) => (
             <li key={p.title} className="rounded-lg border border-border bg-background p-5">
               <h3 className="font-semibold">{p.title}</h3>
-              <p className="mt-2 text-sm text-muted">{p.body}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{p.body}</p>
             </li>
           ))}
         </ol>

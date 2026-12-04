@@ -84,7 +84,7 @@ export function ChartCard({
       </header>
       <div className="min-h-0 flex-1 p-2" data-testid="chart-body">
         {tenant === null ? (
-          <p className="p-4 text-sm text-muted">Pick a tenant to preview this chart.</p>
+          <p className="p-4 text-sm text-muted-foreground">Pick a tenant to preview this chart.</p>
         ) : (
           <NoesisChart
             spec={chart}

@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
     '@noesis/charts',
     '@noesis/lineage-viewer',
     '@noesis/query-engine',
+    '@noesis/ui',
   ],
   // No iframe embed mode (spec section 8): the console must not be framed. Embed API routes and
   // docs are intentionally excluded.

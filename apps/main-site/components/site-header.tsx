@@ -11,7 +11,7 @@ const NAV = [
 ] as const;
 
 const linkClass =
-  'rounded-md px-3 py-2 text-sm font-medium text-foreground hover:bg-surface';
+  'rounded-md px-3 py-2 text-sm font-medium text-foreground hover:bg-card';
 
 export function SiteHeader() {
   return (
@@ -28,7 +28,7 @@ export function SiteHeader() {
           ))}
           <a
             href={webAppLinks.console}
-            className="ml-2 rounded-md bg-accent px-3 py-2 text-sm font-medium text-accent-foreground"
+            className="ml-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground"
           >
             Open console
           </a>
@@ -48,7 +48,7 @@ export function SiteHeader() {
             ))}
             <a
               href={webAppLinks.console}
-              className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-accent-foreground"
+              className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground"
             >
               Open console
             </a>

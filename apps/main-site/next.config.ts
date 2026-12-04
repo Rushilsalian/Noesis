@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 
-// Static marketing site: no workspace packages, no Supabase, no charts or graph libraries.
-const nextConfig: NextConfig = {};
+// Static marketing site: no Supabase. The only workspace package is the design system.
+const nextConfig: NextConfig = {
+  transpilePackages: ['@noesis/ui'],
+};
 
 export default nextConfig;

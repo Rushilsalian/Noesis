@@ -153,7 +153,7 @@ export function AtlasApp({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold tracking-tight">{workspaceName}</h2>
-        <p className="text-xs text-muted">{metricInfo.help}</p>
+        <p className="text-xs text-muted-foreground">{metricInfo.help}</p>
       </div>
 
       <FiltersBar metric={metric} filters={raw} rangeError={rangeMsg} onMetric={setMetric} onFilters={setRaw} />
@@ -194,7 +194,7 @@ export function AtlasApp({
           <Legend metric={metric} classing={classing} />
 
           {summary.data && unmatchedNote(summary.data.unmatched) ? (
-            <p className="text-xs text-muted" data-testid="unmatched-note">
+            <p className="text-xs text-muted-foreground" data-testid="unmatched-note">
               {unmatchedNote(summary.data.unmatched)}.
             </p>
           ) : null}
@@ -219,7 +219,7 @@ export function AtlasApp({
             >
               Compare ({compareIds.length})
             </button>
-            <span id="atlas-compare-hint" className="self-center text-xs text-muted">
+            <span id="atlas-compare-hint" className="self-center text-xs text-muted-foreground">
               Tick 2 to {ATLAS_MAX_COMPARE} micro-markets in the list to compare.
             </span>
           </div>

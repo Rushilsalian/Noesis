@@ -107,7 +107,7 @@ export function NewWorkspaceForm() {
             {errors.slug}
           </p>
         ) : (
-          <p id="slug-hint" className="text-sm text-muted">
+          <p id="slug-hint" className="text-sm text-muted-foreground">
             3-48 lowercase letters, digits or hyphens.
           </p>
         )}

@@ -32,7 +32,7 @@ export function RegionList({
     <div className="overflow-x-auto rounded-md border border-border" tabIndex={0} role="region" aria-label="Micro-market list, scrollable">
       <table className="w-full min-w-96 text-left text-sm">
         <caption className="sr-only">Micro-markets with {metricDef(metric).label}. Open one for detail or tick up to {ATLAS_MAX_COMPARE} to compare.</caption>
-        <thead className="border-b border-border text-xs text-muted">
+        <thead className="border-b border-border text-xs text-muted-foreground">
           <tr>
             <th scope="col" className="px-3 py-2 font-medium">Micro-market</th>
             <th scope="col" className="px-3 py-2 font-medium">District</th>
@@ -45,7 +45,7 @@ export function RegionList({
             const row = rows.get(r.id);
             const checked = compareIds.includes(r.id);
             return (
-              <tr key={r.id} className={r.id === selectedId ? 'bg-accent/10' : ''}>
+              <tr key={r.id} className={r.id === selectedId ? 'bg-primary/10' : ''}>
                 <th scope="row" className="px-3 py-1 font-medium">
                   <button
                     type="button"
@@ -56,7 +56,7 @@ export function RegionList({
                     {r.name}
                   </button>
                 </th>
-                <td className="px-3 py-1 text-muted">{r.district}</td>
+                <td className="px-3 py-1 text-muted-foreground">{r.district}</td>
                 <td className="px-3 py-1 text-right tabular-nums">{row ? formatCount(metricOfRow(row, metric)) : 'No data'}</td>
                 <td className="px-3 py-1">
                   <label className="flex min-h-11 min-w-11 items-center gap-2">
@@ -65,7 +65,7 @@ export function RegionList({
                       checked={checked}
                       disabled={!checked && full}
                       onChange={() => onToggleCompare(r.id)}
-                      className="size-4 accent-[var(--accent)]"
+                      className="size-4 accent-primary"
                     />
                     <span className="sr-only">Compare {r.name}</span>
                   </label>

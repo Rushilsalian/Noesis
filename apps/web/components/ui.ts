@@ -1,4 +1,4 @@
-export const inputClass =
-  'w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted';
-export const buttonClass =
-  'rounded-md bg-accent px-4 py-2 font-medium text-accent-foreground disabled:opacity-60';
+// Frozen thin re-export of @noesis/ui (docs/specs/ui-redesign.md section 6). New code imports
+// @noesis/ui directly; do not add to this file.
+export { buttonClass } from '@noesis/ui/components/button';
+export { inputClass } from '@noesis/ui/components/input';

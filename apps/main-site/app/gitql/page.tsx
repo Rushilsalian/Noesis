@@ -14,7 +14,7 @@ export default function GitqlProductPage() {
     <>
       <PageHero title={gitqlPage.title} lead={gitqlPage.lead}>
         {gitql?.status === 'early-access' ? (
-          <span className="rounded-full border border-border px-3 py-1 text-sm text-muted">
+          <span className="rounded-full border border-border px-3 py-1 text-sm text-muted-foreground">
             Early access
           </span>
         ) : null}

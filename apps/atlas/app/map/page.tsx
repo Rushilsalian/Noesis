@@ -57,7 +57,7 @@ export default async function MapPage({ searchParams }: Props) {
                     <Link
                       href={`/map?ws=${encodeURIComponent(w.slug)}`}
                       aria-current={selected?.id === w.id ? 'page' : undefined}
-                      className="inline-flex min-h-11 items-center rounded-md border border-border px-3 text-sm aria-[current=page]:border-accent aria-[current=page]:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="inline-flex min-h-11 items-center rounded-md border border-border px-3 text-sm aria-[current=page]:border-primary aria-[current=page]:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                       {w.name}
                     </Link>
@@ -70,7 +70,7 @@ export default async function MapPage({ searchParams }: Props) {
         <form action="/auth/sign-out" method="post">
           <button
             type="submit"
-            className="min-h-11 rounded-md border border-border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="min-h-11 rounded-md border border-border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Sign out
           </button>

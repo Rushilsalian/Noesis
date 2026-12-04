@@ -21,7 +21,7 @@ export default async function CliDevicePage() {
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Authorise Noesis CLI</h1>
-        <p className="mt-1 text-sm text-muted">Type the code shown in your terminal.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Type the code shown in your terminal.</p>
       </div>
       <DeviceApproveForm />
     </main>

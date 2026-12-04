@@ -22,7 +22,7 @@ export function WorkspaceNav({ slug, editable }: { slug: string; editable: boole
             href={href}
             data-testid={`nav-${item.href.replace('/', '-')}`}
             aria-current={active ? 'page' : undefined}
-            className="whitespace-nowrap rounded px-1 py-0.5 text-sm text-muted hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
+            className="whitespace-nowrap rounded px-1 py-0.5 text-sm text-muted-foreground hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
           >
             {item.label}
           </Link>

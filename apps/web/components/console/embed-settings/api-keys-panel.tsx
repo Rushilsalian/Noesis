@@ -43,20 +43,20 @@ function RevealDialog({
         You will not see this key again. Copy it now and store it in your server secret manager. If you lose it, revoke
         it and create a new one.
       </p>
-      <p className="mb-1 text-sm text-muted">
+      <p className="mb-1 text-sm text-muted-foreground">
         {name} <span className="font-mono">({prefix}…)</span>
       </p>
       <code
         data-testid="plaintext-key"
-        className="mb-3 block select-all break-all rounded-md border border-border bg-surface p-3 font-mono text-sm"
+        className="mb-3 block select-all break-all rounded-md border border-border bg-card p-3 font-mono text-sm"
       >
         {plaintext}
       </code>
-      <p className="mb-4 text-sm text-muted">
+      <p className="mb-4 text-sm text-muted-foreground">
         Use it only on your server to mint embed tokens. Never put it in browser code.
       </p>
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <span role="status" aria-live="polite" className="mr-auto text-sm text-muted">
+        <span role="status" aria-live="polite" className="mr-auto text-sm text-muted-foreground">
           {copied === 'copied'
             ? 'Copied to clipboard.'
             : copied === 'failed'
@@ -126,7 +126,7 @@ export function ApiKeysPanel({ workspaceId }: { workspaceId: string }): ReactNod
       <h2 id="api-keys-h" className="text-lg font-semibold">
         API keys
       </h2>
-      <p className="mb-4 mt-1 text-sm text-muted">
+      <p className="mb-4 mt-1 text-sm text-muted-foreground">
         Your backend uses an API key to mint short-lived embed tokens. A key is shown once, when it is created.
       </p>
 
@@ -178,9 +178,9 @@ export function ApiKeysPanel({ workspaceId }: { workspaceId: string }): ReactNod
                 >
                   <div className="min-w-0">
                     <p className="break-words font-medium">
-                      {k.name} <span className="font-mono text-sm text-muted">{k.prefix}…</span>
+                      {k.name} <span className="font-mono text-sm text-muted-foreground">{k.prefix}…</span>
                     </p>
-                    <p className="text-sm text-muted">
+                    <p className="text-sm text-muted-foreground">
                       Created {formatWhen(k.createdAt, '')} by{' '}
                       <span title={k.createdBy ?? undefined}>{shortId(k.createdBy)}</span>
                       {' · '}Last used {formatWhen(k.lastUsedAt, 'never')}
@@ -200,7 +200,7 @@ export function ApiKeysPanel({ workspaceId }: { workspaceId: string }): ReactNod
                           setRevokeError(null);
                           setRevoking(k);
                         }}
-                        className="rounded-md border border-danger px-3 py-1.5 text-sm text-danger hover:bg-surface"
+                        className="rounded-md border border-danger px-3 py-1.5 text-sm text-danger hover:bg-card"
                       >
                         Revoke
                       </button>

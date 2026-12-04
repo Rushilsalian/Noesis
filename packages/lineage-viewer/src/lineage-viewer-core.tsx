@@ -52,7 +52,7 @@ const DIRECTION_LABEL: Record<FocusDirection, string> = {
 };
 
 const buttonClass =
-  'rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 hover:bg-slate-50 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800';
+  'rounded-md border border-border bg-card px-3 py-1.5 text-sm text-foreground hover:bg-muted disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring';
 
 function StatePanel({
   title,
@@ -66,11 +66,11 @@ function StatePanel({
   return (
     <div
       role={role}
-      className="absolute inset-0 z-10 flex items-center justify-center bg-white/80 p-6 text-center dark:bg-slate-950/80"
+      className="absolute inset-0 z-10 flex items-center justify-center bg-card/80 p-6 text-center"
     >
       <div className="max-w-md">
-        <p className="text-base font-medium text-slate-900 dark:text-slate-100">{title}</p>
-        {children ? <div className="mt-2 text-sm text-slate-600 dark:text-slate-300">{children}</div> : null}
+        <p className="text-base font-medium text-foreground">{title}</p>
+        {children ? <div className="mt-2 text-sm text-muted-foreground">{children}</div> : null}
       </div>
     </div>
   );
@@ -290,9 +290,9 @@ function Viewer({
     <NodeActionsContext.Provider value={actions}>
       <div
         ref={rootRef}
-        className="flex h-full min-h-96 w-full flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100"
+        className="flex h-full min-h-96 w-full flex-col bg-card text-foreground"
       >
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-300 p-2 dark:border-slate-700">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border p-2">
           <SearchBox ref={searchRef} index={index} allowed={filtered.nodeIds} onSelect={goTo} />
           <FilterPanel index={index} filters={filters} onChange={changeFilters} />
           {view.mode !== 'focus' ? (
@@ -306,7 +306,7 @@ function Viewer({
             </>
           ) : null}
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden text-xs text-slate-500 lg:inline dark:text-slate-400">{stats}</span>
+            <span className="hidden text-xs text-muted-foreground lg:inline">{stats}</span>
             <button
               type="button"
               className={buttonClass}
@@ -329,7 +329,7 @@ function Viewer({
         {view.mode !== 'clustered' && view.focus ? (
           <div
             role="status"
-            className="flex flex-wrap items-center gap-2 border-b border-indigo-200 bg-indigo-50 px-3 py-1.5 text-sm text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950 dark:text-indigo-100"
+            className="flex flex-wrap items-center gap-2 border-b border-primary/30 bg-primary/10 px-3 py-1.5 text-sm text-primary"
           >
             <span>
               {view.mode === 'progressive'
@@ -377,10 +377,10 @@ function Viewer({
                 <Background />
                 <Controls showInteractive={false} />
                 {view.visibleObjectCount <= 500 ? <MiniMap pannable zoomable ariaLabel="Graph overview" /> : null}
-                <Panel position="top-left" className="hidden rounded bg-white/90 p-2 text-xs sm:block dark:bg-slate-900/90">
+                <Panel position="top-left" className="hidden rounded bg-card/90 p-2 text-xs sm:block">
                   <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label="Edge legend">
                     {Object.entries(EDGE_STYLES).map(([kind, style]) => (
-                      <li key={kind} className="flex items-center gap-1 text-slate-700 dark:text-slate-200">
+                      <li key={kind} className="flex items-center gap-1 text-foreground">
                         <svg width="22" height="6" aria-hidden="true">
                           <line
                             x1="0"
@@ -424,7 +424,7 @@ function Viewer({
             {layoutState.status === 'loading' && shown ? (
               <div
                 role="status"
-                className="absolute right-3 top-3 z-10 rounded bg-slate-900/80 px-3 py-1 text-xs text-white"
+                className="absolute right-3 top-3 z-10 rounded bg-foreground/80 px-3 py-1 text-xs text-background"
               >
                 Updating layout...
               </div>
@@ -436,7 +436,7 @@ function Viewer({
             {typeof exportState === 'object' ? (
               <div
                 role="alert"
-                className="absolute bottom-3 right-3 z-10 rounded bg-red-700 px-3 py-1 text-xs text-white"
+                className="absolute bottom-3 right-3 z-10 rounded bg-danger px-3 py-1 text-xs text-danger-foreground"
               >
                 Export failed: {exportState.error}
               </div>

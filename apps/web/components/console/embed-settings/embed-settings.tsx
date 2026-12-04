@@ -11,7 +11,7 @@ export function EmbedSettings({ workspaceId, role }: { workspaceId: string; role
         <PageHeader title="Embed settings" />
         <div role="note" className="rounded-md border border-border p-4 text-sm">
           <p className="font-medium">Ask an admin</p>
-          <p className="mt-1 text-muted">
+          <p className="mt-1 text-muted-foreground">
             API keys and allowed origins can only be managed by workspace owners and admins. Ask one of them to set up
             Embed for this workspace.
           </p>

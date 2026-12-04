@@ -15,8 +15,8 @@ export default function HomePage() {
           <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">
             {mission.headline}
           </h1>
-          <p className="mt-6 max-w-2xl text-lg text-muted">{mission.body}</p>
-          <p className="mt-3 max-w-2xl text-sm text-muted">{mission.name}</p>
+          <p className="mt-6 max-w-2xl text-lg text-muted-foreground">{mission.body}</p>
+          <p className="mt-3 max-w-2xl text-sm text-muted-foreground">{mission.name}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href={webAppLinks.lineageViewer}>Open a lineage file</ButtonLink>
             <ButtonLink href="/embed" variant="secondary">
@@ -46,7 +46,7 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
-        <p className="mt-6 max-w-3xl text-muted">{fit}</p>
+        <p className="mt-6 max-w-3xl text-muted-foreground">{fit}</p>
       </Section>
 
       <Section title="Principles" alt>
@@ -54,7 +54,7 @@ export default function HomePage() {
           {principles.map((p) => (
             <li key={p.title} className="rounded-lg border border-border bg-background p-5">
               <h3 className="font-semibold">{p.title}</h3>
-              <p className="mt-2 text-sm text-muted">{p.body}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{p.body}</p>
             </li>
           ))}
         </ol>

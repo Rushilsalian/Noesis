@@ -87,19 +87,19 @@ export function DeviceApproveForm() {
           Only approve if you just ran <code>noesis-lineage login</code> yourself.
         </p>
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-          <dt className="text-muted">Started</dt>
+          <dt className="text-muted-foreground">Started</dt>
           <dd>{c.minutesAgo === 0 ? 'less than a minute ago' : `${c.minutesAgo} min ago`}</dd>
-          <dt className="text-muted">Approximate location</dt>
+          <dt className="text-muted-foreground">Approximate location</dt>
           <dd>{c.country ?? 'unknown'}</dd>
         </dl>
         <div className="text-sm">
-          <p className="text-muted">Reported by the device, unverified:</p>
+          <p className="text-muted-foreground">Reported by the device, unverified:</p>
           <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-            <dt className="text-muted">Client</dt>
+            <dt className="text-muted-foreground">Client</dt>
             <dd>{c.clientName ?? 'not reported'}</dd>
-            <dt className="text-muted">Version</dt>
+            <dt className="text-muted-foreground">Version</dt>
             <dd>{c.clientVersion ?? 'not reported'}</dd>
-            <dt className="text-muted">User agent</dt>
+            <dt className="text-muted-foreground">User agent</dt>
             <dd className="break-all">{c.userAgent ?? 'not reported'}</dd>
           </dl>
         </div>
@@ -117,7 +117,7 @@ export function DeviceApproveForm() {
           </button>
         </div>
         {message ? (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-danger">
             {message}
           </p>
         ) : null}
@@ -145,7 +145,7 @@ export function DeviceApproveForm() {
         {busy ? 'Checking...' : 'Continue'}
       </button>
       {message ? (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {message}
         </p>
       ) : null}

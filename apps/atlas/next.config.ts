@@ -36,6 +36,7 @@ const nextConfig: NextConfig = {
     '@noesis/shared',
     '@noesis/charts',
     '@noesis/query-engine',
+    '@noesis/ui',
   ],
   async headers() {
     return [

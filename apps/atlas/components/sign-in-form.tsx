@@ -9,9 +9,9 @@ const OTP_CODE_ENABLED = process.env.NEXT_PUBLIC_NOESIS_OTP_CODE === '1';
 type Status = 'idle' | 'sending' | 'sent' | 'verifying' | 'error';
 
 const input =
-  'min-h-11 w-full rounded-md border border-border bg-background px-3 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+  'min-h-11 w-full rounded-md border border-border bg-background px-3 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 const button =
-  'min-h-11 rounded-md bg-accent px-5 font-medium text-accent-foreground disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+  'min-h-11 rounded-md bg-primary px-5 font-medium text-primary-foreground disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 export function SignInForm({ next, callbackError }: { next: string; callbackError: boolean }) {
   const [email, setEmail] = useState('');
@@ -101,7 +101,7 @@ export function SignInForm({ next, callbackError }: { next: string; callbackErro
       ) : null}
 
       {sentTo ? (
-        <p role="status" className="text-sm text-muted">
+        <p role="status" className="text-sm text-muted-foreground">
           Check your inbox. We sent a sign-in link to {sentTo}.
         </p>
       ) : null}
@@ -129,7 +129,7 @@ export function SignInForm({ next, callbackError }: { next: string; callbackErro
         <button
           type="button"
           onClick={() => setShowCode(true)}
-          className="self-start text-sm underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="self-start text-sm underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           Have a code?
         </button>

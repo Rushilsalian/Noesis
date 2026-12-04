@@ -9,7 +9,7 @@ export default function DocsLayout({ children }: { children: ReactNode }) {
         <Link href="/" className="font-semibold">
           Noesis
         </Link>
-        <span className="text-sm text-muted">Documentation</span>
+        <span className="text-sm text-muted-foreground">Documentation</span>
       </header>
       <div className="flex flex-col gap-8 md:flex-row">
         <DocsNav />

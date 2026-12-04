@@ -1,29 +1,21 @@
 'use client';
 
-import { useId, useSyncExternalStore, type ReactNode } from 'react';
-import { darkTheme, lightTheme, type ChartTheme } from '@noesis/charts';
+import { useId, type ReactNode } from 'react';
+import { defaultTheme, type ChartTheme } from '@noesis/charts';
 
 export const selectClass =
   'w-full rounded-md border border-border bg-background px-3 py-2 text-foreground';
 export const secondaryButton =
-  'rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface disabled:opacity-60';
+  'rounded-md border border-border px-3 py-1.5 text-sm hover:bg-card disabled:opacity-60';
 export const dangerButton =
-  'rounded-md border border-danger px-3 py-1.5 text-sm text-danger hover:bg-surface disabled:opacity-60';
+  'rounded-md border border-danger px-3 py-1.5 text-sm text-danger hover:bg-card disabled:opacity-60';
 
-function subscribeDark(cb: () => void): () => void {
-  const mq = window.matchMedia('(prefers-color-scheme: dark)');
-  mq.addEventListener('change', cb);
-  return () => mq.removeEventListener('change', cb);
-}
-
-/** Stable theme objects (charts memoise on identity), following the OS colour scheme like the app CSS. */
+/**
+ * Chart theme for console charts: the @noesis/ui CSS-variable theme. ChartCanvas resolves it
+ * against computed styles and re-resolves when the OS scheme or the html light/dark class changes.
+ */
 export function useChartTheme(): ChartTheme {
-  const dark = useSyncExternalStore(
-    subscribeDark,
-    () => window.matchMedia('(prefers-color-scheme: dark)').matches,
-    () => false,
-  );
-  return dark ? darkTheme : lightTheme;
+  return defaultTheme;
 }
 
 export function PageHeader({
@@ -39,7 +31,7 @@ export function PageHeader({
     <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
+        {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
@@ -71,7 +63,7 @@ export function Field({
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-sm text-muted">
+        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
           {hint}
         </p>
       ) : null}
@@ -80,9 +72,9 @@ export function Field({
 }
 
 const BADGE_TONES = {
-  ok: 'border-emerald-600 text-emerald-700 dark:text-emerald-400',
+  ok: 'border-success text-success',
   bad: 'border-danger text-danger',
-  neutral: 'border-border text-muted',
+  neutral: 'border-border text-muted-foreground',
 } as const;
 
 export function Badge({

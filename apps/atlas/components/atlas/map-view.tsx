@@ -328,7 +328,7 @@ export function MapView({ shapes, summary, metric, classing, selectedId, compare
           <button
             type="button"
             onClick={() => setAttempt((n) => n + 1)}
-            className="mt-2 min-h-11 rounded-md border border-border px-4 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="mt-2 min-h-11 rounded-md border border-border px-4 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Retry map
           </button>

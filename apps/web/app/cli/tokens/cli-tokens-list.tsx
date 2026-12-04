@@ -54,15 +54,15 @@ export function CliTokensList() {
     }
   }
 
-  if (state.status === 'loading') return <p role="status" className="text-sm text-muted">Loading...</p>;
+  if (state.status === 'loading') return <p role="status" className="text-sm text-muted-foreground">Loading...</p>;
   if (state.status === 'error') {
     return (
-      <p role="alert" className="text-sm text-red-600">
+      <p role="alert" className="text-sm text-danger">
         {state.message}
       </p>
     );
   }
-  if (state.tokens.length === 0) return <p className="text-sm text-muted">No CLI tokens.</p>;
+  if (state.tokens.length === 0) return <p className="text-sm text-muted-foreground">No CLI tokens.</p>;
 
   const now = state.loadedAt;
   return (
@@ -73,15 +73,15 @@ export function CliTokensList() {
           <li key={t.id} className="flex items-center justify-between gap-4 rounded-md border border-border p-3 text-sm">
             <div>
               <p className="font-medium">
-                {t.name} <code className="text-muted">{t.prefix}...</code>
+                {t.name} <code className="text-muted-foreground">{t.prefix}...</code>
               </p>
-              <p className="text-muted">
+              <p className="text-muted-foreground">
                 Created {fmt(t.createdAt)} · Last used {t.lastUsedAt ? fmt(t.lastUsedAt) : 'never'} ·{' '}
                 {t.revokedAt ? `Revoked ${fmt(t.revokedAt)}` : `Expires ${fmt(t.expiresAt)}`}
               </p>
             </div>
             {inactive ? (
-              <span className="text-muted">Inactive</span>
+              <span className="text-muted-foreground">Inactive</span>
             ) : (
               <button
                 type="button"

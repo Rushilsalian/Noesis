@@ -100,7 +100,7 @@ export function DatasourcesList({
                     >
                       {ds.name}
                     </Link>
-                    <p className="text-sm text-muted">
+                    <p className="text-sm text-muted-foreground">
                       {TYPE_LABELS[ds.config.type]}
                       {ds.config.type !== 'demo' ? ` · ${ds.config.host}:${ds.config.port}` : ''}
                     </p>

@@ -101,7 +101,7 @@ export function SignInForm({ next, callbackError = false }: Props) {
       {status === 'sent' ? (
         <div role="status" className="flex flex-col gap-2">
           <h2 className="text-lg font-medium">Check your email</h2>
-          <p className="text-sm text-muted">
+          <p className="text-sm text-muted-foreground">
             We sent a sign-in link to {email.trim()}. Open it on this device to continue.
           </p>
         </div>
@@ -133,7 +133,7 @@ export function SignInForm({ next, callbackError = false }: Props) {
             <button
               type="button"
               onClick={() => setShowCode(true)}
-              className="self-start text-sm text-accent underline"
+              className="self-start text-sm text-primary underline"
             >
               Have a code?
             </button>

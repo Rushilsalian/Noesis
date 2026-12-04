@@ -112,7 +112,7 @@ export function FilterEditor({
   return (
     <div className="rounded-md border border-border p-4" data-testid="filter-editor">
       <h2 className="mb-3 text-lg font-semibold">Dashboard filters</h2>
-      {list.length === 0 ? <p className="mb-3 text-sm text-muted">No filters yet.</p> : null}
+      {list.length === 0 ? <p className="mb-3 text-sm text-muted-foreground">No filters yet.</p> : null}
       <ul className="mb-4 flex flex-col gap-2" data-testid="filter-list">
         {list.map((f) => (
           <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -132,7 +132,7 @@ export function FilterEditor({
         ))}
       </ul>
       {datasets.length === 0 ? (
-        <p className="text-sm text-muted">Add a chart first; filters target the datasets your charts use.</p>
+        <p className="text-sm text-muted-foreground">Add a chart first; filters target the datasets your charts use.</p>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
           <Field label="Label">
@@ -207,11 +207,11 @@ export function FilterEditor({
           onClick={() => onSave(list)}
           disabled={saving}
           data-testid="save-filters"
-          className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground disabled:opacity-60"
+          className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground disabled:opacity-60"
         >
           {saving ? 'Saving…' : 'Save filters'}
         </button>
-        <button type="button" onClick={onClose} className="text-sm text-muted underline">
+        <button type="button" onClick={onClose} className="text-sm text-muted-foreground underline">
           Cancel
         </button>
       </div>

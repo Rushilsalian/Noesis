@@ -36,7 +36,7 @@ export function Modal({
         e.preventDefault();
         onClose();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-md border border-border bg-background p-5 text-foreground backdrop:bg-black/50"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-md border border-border bg-background p-5 text-foreground backdrop:bg-overlay/50"
     >
       <h2 id={titleId} className="mb-3 text-lg font-semibold">
         {title}
@@ -67,7 +67,7 @@ export function ConfirmDialog({
 }): ReactNode {
   return (
     <Modal title={title} onClose={busy ? () => undefined : onCancel} {...(testId ? { testId } : {})}>
-      <div className="mb-4 text-sm text-muted">{children}</div>
+      <div className="mb-4 text-sm text-muted-foreground">{children}</div>
       {error ? (
         <p role="alert" className="mb-3 text-sm text-danger">
           {error}

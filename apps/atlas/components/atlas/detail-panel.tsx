@@ -92,7 +92,7 @@ export function DetailPanel({
           <h2 id="atlas-detail-title" ref={headingRef} tabIndex={-1} className="text-xl font-semibold tracking-tight focus:outline-none">
             {region.name}
           </h2>
-          <p className="text-sm text-muted">{region.district}</p>
+          <p className="text-sm text-muted-foreground">{region.district}</p>
         </div>
         <button type="button" onClick={onClose} className={BTN}>
           Close
@@ -100,12 +100,12 @@ export function DetailPanel({
       </header>
 
       {hpi.data && hpiText ? (
-        <div className="rounded-md bg-accent/10 p-2 text-xs">
+        <div className="rounded-md bg-primary/10 p-2 text-xs">
           <p>{hpiText}</p>
           <SourceLine sources={hpi.data.meta.sources} />
         </div>
       ) : hpi.loading ? null : (
-        <p className="text-xs text-muted">City context is not available right now.</p>
+        <p className="text-xs text-muted-foreground">City context is not available right now.</p>
       )}
 
       <div className="flex flex-wrap gap-2">
@@ -127,7 +127,7 @@ export function DetailPanel({
           <dl className="grid grid-cols-2 gap-2">
             {METRICS.map((m) => (
               <div key={m.key} className="rounded-md border border-border p-2">
-                <dt className="text-xs text-muted">{m.label}</dt>
+                <dt className="text-xs text-muted-foreground">{m.label}</dt>
                 <dd className="text-xl font-semibold tabular-nums">{formatCount(metricOfRow(row, m.key))}</dd>
               </div>
             ))}
@@ -136,7 +136,7 @@ export function DetailPanel({
           <EmptyState title="No counts for this micro-market with the current filters." />
         )}
         {row ? (
-          <p className="mt-1 text-xs text-muted">
+          <p className="mt-1 text-xs text-muted-foreground">
             Units are stated by {formatCount(row.unitsKnownProjects)} of {formatCount(row.projectsRegistered)} registered projects.
           </p>
         ) : null}
@@ -178,7 +178,7 @@ export function DetailPanel({
           sources={sources}
           filters={filters}
         />
-        <p className="text-xs text-muted">{COMPLETION_COPY}</p>
+        <p className="text-xs text-muted-foreground">{COMPLETION_COPY}</p>
       </section>
 
       <section aria-label="Projects" className="flex flex-col gap-2">
@@ -203,7 +203,7 @@ export function DetailPanel({
           </button>
         ) : null}
         <SourceLine sources={projSourceList.length > 0 ? projSourceList : sources} />
-        <p className="text-xs text-muted">
+        <p className="text-xs text-muted-foreground">
           Registration details are as published by MahaRERA. Look up a registration number on the{' '}
           <a href={MAHARERA_HOME_URL} target="_blank" rel="noopener noreferrer" className="underline">
             MahaRERA website
@@ -219,7 +219,7 @@ export function ProjectTable({ rows }: { rows: readonly ProjectRow[] }): ReactNo
   return (
     <div className="overflow-x-auto rounded-md border border-border" tabIndex={0} role="region" aria-label="Projects table, scrollable">
       <table className="w-full min-w-176 text-left text-xs">
-        <thead className="border-b border-border text-muted">
+        <thead className="border-b border-border text-muted-foreground">
           <tr>
             <th scope="col" className="px-2 py-2 font-medium">Project</th>
             <th scope="col" className="px-2 py-2 font-medium">Registration no.</th>

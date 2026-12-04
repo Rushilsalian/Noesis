@@ -9,7 +9,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   return (
     <section className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center gap-3 text-center">
       <h1 className="text-2xl font-semibold tracking-tight">Your workspace is ready</h1>
-      <p className="text-muted">
+      <p className="text-muted-foreground">
         {workspace.name} is ready for Embed. Connect a datasource, define a dataset, then build a dashboard.
       </p>
       <ul className="flex flex-wrap justify-center gap-3 text-sm" data-testid="workspace-quick-links">

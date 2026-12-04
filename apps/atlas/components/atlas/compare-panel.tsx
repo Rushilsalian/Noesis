@@ -91,7 +91,7 @@ export function ComparePanel({
           <div className="overflow-x-auto rounded-md border border-border" tabIndex={0} role="region" aria-label="Comparison table, scrollable">
             <table className="w-full min-w-120 text-left text-sm">
               <caption className="sr-only">Counts for the selected micro-markets</caption>
-              <thead className="border-b border-border text-xs text-muted">
+              <thead className="border-b border-border text-xs text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-3 py-2 font-medium">Micro-market</th>
                   {METRICS.map((m) => (
@@ -121,7 +121,7 @@ export function ComparePanel({
             </table>
           </div>
           <SourceLine sources={sources} boundaries />
-          <p className="text-xs text-muted">{COMPLETION_COPY}</p>
+          <p className="text-xs text-muted-foreground">{COMPLETION_COPY}</p>
           <div>
             <button
               type="button"

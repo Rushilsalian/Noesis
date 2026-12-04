@@ -17,7 +17,7 @@ export function P({ children }: { children: ReactNode }) {
 }
 
 export function Lead({ children }: { children: ReactNode }) {
-  return <p className="mt-3 text-lg text-muted">{children}</p>;
+  return <p className="mt-3 text-lg text-muted-foreground">{children}</p>;
 }
 
 export function Ul({ children }: { children: ReactNode }) {
@@ -30,7 +30,7 @@ export function Ol({ children }: { children: ReactNode }) {
 
 export function C({ children }: { children: ReactNode }) {
   return (
-    <code className="rounded bg-surface px-1 py-0.5 font-mono text-[0.9em] break-words">
+    <code className="rounded bg-card px-1 py-0.5 font-mono text-[0.9em] break-words">
       {children}
     </code>
   );
@@ -40,10 +40,10 @@ export function C({ children }: { children: ReactNode }) {
 export function CodeBlock({ title, children }: { title?: string; children: string }) {
   return (
     <figure className="mt-4">
-      {title ? <figcaption className="mb-1 text-xs text-muted">{title}</figcaption> : null}
+      {title ? <figcaption className="mb-1 text-xs text-muted-foreground">{title}</figcaption> : null}
       <pre
         tabIndex={0}
-        className="overflow-x-auto rounded-md border border-border bg-surface p-4 font-mono text-sm leading-6 focus-visible:outline-2 focus-visible:outline-accent"
+        className="overflow-x-auto rounded-md border border-border bg-card p-4 font-mono text-sm leading-6 focus-visible:outline-2 focus-visible:outline-primary"
       >
         <code>{children}</code>
       </pre>
@@ -60,9 +60,9 @@ export function Callout({
   title: string;
   children: ReactNode;
 }) {
-  const border = tone === 'warning' ? 'border-danger' : 'border-accent';
+  const border = tone === 'warning' ? 'border-danger' : 'border-primary';
   return (
-    <aside role="note" className={`mt-4 rounded-md border-l-4 ${border} bg-surface p-4`}>
+    <aside role="note" className={`mt-4 rounded-md border-l-4 ${border} bg-card p-4`}>
       <p className="font-medium">{title}</p>
       <div className="mt-1 leading-7">{children}</div>
     </aside>

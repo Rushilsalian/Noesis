@@ -4,7 +4,7 @@ import { GITHUB_URL } from '../lib/site-config';
 export function SiteFooter() {
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted sm:px-6 md:flex-row md:items-center md:justify-between">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between">
         <p>Noesis. Lineage and the Embed SDK are open source under Apache-2.0.</p>
         <ul className="flex flex-wrap gap-x-5 gap-y-2">
           <li>

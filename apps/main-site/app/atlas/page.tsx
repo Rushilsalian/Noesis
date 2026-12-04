@@ -13,7 +13,7 @@ export default function AtlasProductPage() {
     <>
       <PageHero title={atlasPage.title} lead={atlasPage.lead}>
         {atlas?.status === 'coming-soon' ? (
-          <span className="rounded-full border border-border px-3 py-1 text-sm text-muted">
+          <span className="rounded-full border border-border px-3 py-1 text-sm text-muted-foreground">
             Coming soon
           </span>
         ) : null}
