@@ -81,7 +81,7 @@ export function AppShell({
           id="main"
           tabIndex={-1}
           className={cn(
-            'min-w-0 flex-1 focus:outline-none',
+            'min-w-0 flex-1 focus:outline-hidden',
             fullBleed ? 'relative' : 'mx-auto w-full max-w-6xl px-4 py-6 sm:px-6',
           )}
         >
