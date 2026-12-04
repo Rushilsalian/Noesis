@@ -9,7 +9,10 @@ import {
   validateWorkspaceForm,
   type FieldErrors,
 } from './new-workspace-logic';
-import { buttonClass, inputClass } from './ui';
+import { Alert, AlertDescription } from '@noesis/ui/components/alert';
+import { Button } from '@noesis/ui/components/button';
+import { Input } from '@noesis/ui/components/input';
+import { Label } from '@noesis/ui/components/label';
 
 export function NewWorkspaceForm() {
   const router = useRouter();
@@ -58,15 +61,13 @@ export function NewWorkspaceForm() {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       {formError ? (
-        <p role="alert" className="text-sm text-danger">
-          {formError}
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription>{formError}</AlertDescription>
+        </Alert>
       ) : null}
-      <div className="flex flex-col gap-1">
-        <label htmlFor="name" className="text-sm font-medium">
-          Workspace name
-        </label>
-        <input
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="name">Workspace name</Label>
+        <Input
           id="name"
           name="name"
           autoComplete="organization"
@@ -77,19 +78,16 @@ export function NewWorkspaceForm() {
           }}
           aria-invalid={errors.name ? true : undefined}
           aria-describedby={errors.name ? 'name-error' : undefined}
-          className={inputClass}
         />
         {errors.name ? (
-          <p id="name-error" className="text-sm text-danger">
+          <p id="name-error" className="text-small text-danger">
             {errors.name}
           </p>
         ) : null}
       </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="slug" className="text-sm font-medium">
-          URL
-        </label>
-        <input
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="slug">URL</Label>
+        <Input
           id="slug"
           name="slug"
           autoComplete="off"
@@ -100,21 +98,20 @@ export function NewWorkspaceForm() {
           }}
           aria-invalid={errors.slug ? true : undefined}
           aria-describedby={errors.slug ? 'slug-error' : 'slug-hint'}
-          className={inputClass}
         />
         {errors.slug ? (
-          <p id="slug-error" className="text-sm text-danger">
+          <p id="slug-error" className="text-small text-danger">
             {errors.slug}
           </p>
         ) : (
-          <p id="slug-hint" className="text-sm text-muted-foreground">
+          <p id="slug-hint" className="text-small text-muted-foreground">
             3-48 lowercase letters, digits or hyphens.
           </p>
         )}
       </div>
-      <button type="submit" disabled={submitting} className={buttonClass}>
+      <Button type="submit" size="lg" disabled={submitting}>
         {submitting ? 'Creating…' : 'Create workspace'}
-      </button>
+      </Button>
     </form>
   );
 }

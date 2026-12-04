@@ -1,6 +1,7 @@
 'use client';
 
 import 'react-grid-layout/css/styles.css';
+import './dashboard-grid.css';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { preloadChartCanvas } from '@noesis/charts';
@@ -32,12 +33,16 @@ import {
   publishChecklist,
   withVersion,
 } from './dashboard-logic';
-import { Badge, PageHeader, secondaryButton } from './console-ui';
+import { Eye, LayoutDashboard, Plus, SlidersHorizontal } from 'lucide-react';
+import { Alert, AlertDescription } from '@noesis/ui/components/alert';
+import { Button, buttonVariants } from '@noesis/ui/components/button';
+import { EmptyState as UiEmptyState } from '@noesis/ui/layout/states';
+import { Badge, Crumbs, PageHeader } from './console-ui';
 import { dashboardsApi, datasetsApi } from './resources';
 import { TenantPicker } from './tenant-picker';
 import { parseStoredTenant, serializeTenant, tenantStorageKey } from './tenant-logic';
 import { LoadingState, ResourceView, useResource } from './use-resource';
-import { buttonClass, inputClass } from '../ui';
+import { inputClass } from '../ui';
 
 export interface BuilderData {
   dashboard: Dashboard;
@@ -300,6 +305,7 @@ function BuilderBody({
   return (
     <>
       <PageHeader
+        breadcrumb={<Crumbs items={[{ label: 'Dashboards', href: `/app/${slug}/dashboards` }, { label: dashboard.name }]} />}
         title={dashboard.name}
         description={editable ? 'Drag charts by their title to rearrange; drag a corner to resize.' : 'Read-only view'}
         actions={
@@ -309,44 +315,45 @@ function BuilderBody({
             </Badge>
             {editable ? (
               <>
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   data-testid="add-chart"
                   onClick={() => setEditing('new')}
                   disabled={datasets.length === 0}
-                  className={secondaryButton}
                 >
+                  <Plus aria-hidden="true" />
                   Add chart
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="outline"
                   data-testid="edit-filters"
                   onClick={() => setShowFilters((s) => !s)}
                   aria-expanded={showFilters}
-                  className={secondaryButton}
                 >
+                  <SlidersHorizontal aria-hidden="true" />
                   Filters
-                </button>
+                </Button>
                 {published ? (
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
                     data-testid="unpublish"
                     disabled={busy}
                     onClick={() => void mutate(() => dashboardsApi.unpublish(dashboard.id))}
-                    className={secondaryButton}
                   >
                     Unpublish
-                  </button>
+                  </Button>
                 ) : (
-                  <button
+                  <Button
                     type="button"
                     data-testid="publish"
                     disabled={busy || checklist.length > 0}
                     onClick={() => void mutate(() => dashboardsApi.publish(dashboard.id))}
-                    className={buttonClass}
                   >
                     {busy ? 'Working…' : 'Publish'}
-                  </button>
+                  </Button>
                 )}
               </>
             ) : null}
@@ -355,7 +362,7 @@ function BuilderBody({
       />
       {editable ? (
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <label htmlFor="dashboard-name" className="text-sm font-medium">
+          <label htmlFor="dashboard-name" className="text-sm font-medium text-foreground">
             Rename
           </label>
           <input
@@ -367,16 +374,17 @@ function BuilderBody({
             onKeyDown={(e) => {
               if (e.key === 'Enter') e.currentTarget.blur();
             }}
-            className={`${inputClass} !w-auto min-w-64 text-lg font-semibold`}
+            className={`${inputClass} !w-auto min-w-0 max-w-full sm:min-w-64 text-base font-semibold`}
           />
-          <Link href={`/app/${slug}/dashboards/${dashboard.id}/view`} className="text-sm text-muted-foreground underline">
+          <Link href={`/app/${slug}/dashboards/${dashboard.id}/view`} className={buttonVariants({ variant: 'ghost' })}>
+            <Eye aria-hidden="true" />
             Open read-only view
           </Link>
         </div>
       ) : null}
 
       {editable && !published && checklist.length > 0 ? (
-        <ul className="mb-4 list-disc pl-5 text-sm text-muted-foreground" data-testid="publish-checklist">
+        <ul className="mb-4 list-disc rounded-lg border bg-card py-3 pr-4 pl-8 text-muted-foreground" data-testid="publish-checklist">
           {checklist.map((r) => (
             <li key={r}>{r}</li>
           ))}
@@ -384,26 +392,28 @@ function BuilderBody({
       ) : null}
 
       {error ? (
-        <div role="alert" data-testid="builder-error" data-error-code={error.code} className="mb-4 rounded-md border border-danger p-3 text-sm text-danger">
-          <p>{describeError(error)}</p>
-          {error.code === 'publish_blocked' ? <p className="mt-1">Fix the items above, then publish again.</p> : null}
-          {conflict ? <p className="mt-1">The latest version has been loaded. Your change was not saved; try again.</p> : null}
-        </div>
+        <Alert variant="destructive" data-testid="builder-error" data-error-code={error.code} className="mb-4">
+          <AlertDescription>
+            <p>{describeError(error)}</p>
+            {error.code === 'publish_blocked' ? <p className="mt-1">Fix the items above, then publish again.</p> : null}
+            {conflict ? <p className="mt-1">The latest version has been loaded. Your change was not saved; try again.</p> : null}
+          </AlertDescription>
+        </Alert>
       ) : null}
 
-      <div className="mb-4 flex flex-col gap-3 rounded-md border border-border bg-card p-3">
+      <div className="mb-4 flex flex-col gap-3 rounded-lg border bg-card p-3">
         <TenantPicker datasetIds={tenantDatasetIds} value={tenant} onChange={onTenant} />
         <FilterBar filters={dashboard.filters} values={rawFilters} onChange={setRawFilters} />
         <div>
-          <button
+          <Button
             type="button"
+            variant="outline"
             data-testid="refresh-dashboard"
             onClick={() => setNonce((n) => n + 1)}
             disabled={tenant === null}
-            className={secondaryButton}
           >
             Refresh data
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -423,15 +433,14 @@ function BuilderBody({
         {!mounted ? (
           <LoadingState label="Preparing layout" />
         ) : dashboard.charts.length === 0 ? (
-          <div data-testid="state-empty" className="flex flex-col items-center gap-2 rounded-md border border-dashed border-border px-4 py-12 text-center">
-            <p className="font-medium">This dashboard has no charts</p>
-            <p className="text-sm text-muted-foreground">
+          <div data-testid="state-empty">
+            <UiEmptyState icon={LayoutDashboard} title="This dashboard has no charts">
               {editable
                 ? datasets.length === 0
                   ? 'Create a dataset first, then add charts here.'
                   : 'Use Add chart to build your first chart.'
                 : 'An editor has not added any charts yet.'}
-            </p>
+            </UiEmptyState>
           </div>
         ) : stacked ? (
           <ul className="flex flex-col gap-3">

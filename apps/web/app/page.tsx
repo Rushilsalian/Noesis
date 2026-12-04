@@ -1,18 +1,15 @@
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { buttonVariants } from '@noesis/ui/components/button';
+import { CenteredCard } from '../components/console/centered-card';
 
 export default function Page() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col items-start justify-center gap-6 px-6">
-      <h1 className="text-4xl font-semibold tracking-tight">Noesis</h1>
-      <p className="text-lg text-muted-foreground">
-        Embedded, multi-tenant dashboards for your SaaS product.
-      </p>
-      <Link
-        href="/sign-in"
-        className="rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground"
-      >
+    <CenteredCard title="Noesis" description="Embedded, multi-tenant dashboards for your SaaS product.">
+      <Link href="/sign-in" className={buttonVariants({ size: 'lg' })}>
         Sign in
+        <ArrowRight aria-hidden="true" />
       </Link>
-    </main>
+    </CenteredCard>
   );
 }

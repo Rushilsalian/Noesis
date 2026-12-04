@@ -5,7 +5,9 @@ import { NoesisChart } from '@noesis/charts';
 import type { ChartSpec, DashboardFilterValues, PreviewTenant, QueryResult } from '@noesis/shared';
 import { describeError } from './api';
 import { cacheModeFor } from './dashboard-logic';
-import { dangerButton, secondaryButton, useChartTheme } from './console-ui';
+import { Button } from '@noesis/ui/components/button';
+import { GripVertical } from 'lucide-react';
+import { dangerButton, useChartTheme } from './console-ui';
 import { queryApi } from './resources';
 import { tenantKey } from './tenant-picker';
 import { useKeyedQuery } from './use-resource';
@@ -62,20 +64,21 @@ export function ChartCard({
       data-chart-id={chart.id}
       data-chart-type={chart.type}
       aria-label={chart.title}
-      className="flex h-full flex-col overflow-hidden rounded-md border border-border bg-background"
+      className="flex h-full flex-col overflow-hidden rounded-lg border bg-card shadow-sm"
     >
-      <header className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
+      <header className="flex min-h-11 items-center justify-between gap-2 border-b px-3 py-1.5">
         <h3
-          className={`min-w-0 truncate text-sm font-medium ${editable ? 'chart-drag-handle cursor-move' : ''}`}
+          className={`flex min-w-0 items-center gap-1 truncate text-sm font-medium text-foreground ${editable ? 'chart-drag-handle cursor-move' : ''}`}
           title={chart.title}
         >
-          {chart.title}
+          {editable ? <GripVertical aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" /> : null}
+          <span className="truncate">{chart.title}</span>
         </h3>
         {editable ? (
           <div className="flex shrink-0 items-center gap-1">
-            <button type="button" onClick={onEdit} className={secondaryButton} data-testid="edit-chart" aria-label={`Edit ${chart.title}`}>
+            <Button type="button" variant="outline" size="sm" onClick={onEdit} data-testid="edit-chart" aria-label={`Edit ${chart.title}`}>
               Edit
-            </button>
+            </Button>
             <button type="button" onClick={onRemove} className={dangerButton} data-testid="remove-chart" aria-label={`Remove ${chart.title}`}>
               Remove
             </button>
@@ -84,7 +87,7 @@ export function ChartCard({
       </header>
       <div className="min-h-0 flex-1 p-2" data-testid="chart-body">
         {tenant === null ? (
-          <p className="p-4 text-sm text-muted-foreground">Pick a tenant to preview this chart.</p>
+          <p className="p-4 text-muted-foreground">Pick a tenant to preview this chart.</p>
         ) : (
           <NoesisChart
             spec={chart}

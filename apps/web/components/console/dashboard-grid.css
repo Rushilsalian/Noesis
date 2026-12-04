@@ -1,0 +1,44 @@
+/*
+ * react-grid-layout skin: placeholder, resize handles and motion, on @noesis/ui tokens.
+ * Loaded after react-grid-layout/css/styles.css, so equal-specificity rules here win.
+ */
+.react-grid-item.react-grid-placeholder {
+  background: var(--primary);
+  opacity: 0.12;
+  border-radius: var(--radius-lg);
+  outline: 1px dashed var(--primary);
+  outline-offset: -1px;
+}
+
+/* 24 x 24 px handle (WCAG 2.5.8), always faintly visible for editors so it can be found. */
+.react-grid-item > .react-resizable-handle {
+  width: 24px;
+  height: 24px;
+  opacity: 0.55;
+}
+
+.react-grid-item:hover > .react-resizable-handle,
+.react-grid-item.resizing > .react-resizable-handle {
+  opacity: 1;
+}
+
+.react-grid-item > .react-resizable-handle::after {
+  right: 5px;
+  bottom: 5px;
+  border-right: 2px solid var(--muted-foreground);
+  border-bottom: 2px solid var(--muted-foreground);
+}
+
+.react-grid-item.react-draggable-dragging {
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-lg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .react-grid-layout,
+  .react-grid-item,
+  .react-grid-item.cssTransforms,
+  .react-grid-item.react-grid-placeholder {
+    transition: none;
+  }
+}

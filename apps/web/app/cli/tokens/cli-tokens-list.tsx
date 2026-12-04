@@ -1,7 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { KeyRound } from 'lucide-react';
 import { ListCliTokensResponse, type CliTokenSummary } from '@noesis/shared';
+import { Alert, AlertDescription } from '@noesis/ui/components/alert';
+import { Badge } from '@noesis/ui/components/badge';
+import { Button } from '@noesis/ui/components/button';
+import { EmptyState } from '@noesis/ui/layout/states';
+import { LoadingState } from '@noesis/ui/layout/states';
 
 type State =
   | { status: 'loading' }
@@ -54,43 +60,51 @@ export function CliTokensList() {
     }
   }
 
-  if (state.status === 'loading') return <p role="status" className="text-sm text-muted-foreground">Loading...</p>;
+  if (state.status === 'loading') return <LoadingState label="Loading tokens" rows={2} rowHeight={64} />;
   if (state.status === 'error') {
     return (
-      <p role="alert" className="text-sm text-danger">
-        {state.message}
-      </p>
+      <Alert variant="destructive">
+        <AlertDescription>{state.message}</AlertDescription>
+      </Alert>
     );
   }
-  if (state.tokens.length === 0) return <p className="text-sm text-muted-foreground">No CLI tokens.</p>;
+  if (state.tokens.length === 0) {
+    return (
+      <EmptyState icon={KeyRound} title="No CLI tokens">
+        Run <code className="font-mono text-small">noesis-lineage login</code> to authorise the CLI.
+      </EmptyState>
+    );
+  }
 
   const now = state.loadedAt;
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-2">
       {state.tokens.map((t) => {
         const inactive = t.revokedAt !== null || new Date(t.expiresAt).getTime() <= now;
         return (
-          <li key={t.id} className="flex items-center justify-between gap-4 rounded-md border border-border p-3 text-sm">
+          <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3">
             <div>
-              <p className="font-medium">
-                {t.name} <code className="text-muted-foreground">{t.prefix}...</code>
+              <p className="font-medium text-foreground">
+                {t.name} <code className="font-mono text-small text-muted-foreground">{t.prefix}...</code>
               </p>
-              <p className="text-muted-foreground">
+              <p className="text-small text-muted-foreground">
                 Created {fmt(t.createdAt)} · Last used {t.lastUsedAt ? fmt(t.lastUsedAt) : 'never'} ·{' '}
                 {t.revokedAt ? `Revoked ${fmt(t.revokedAt)}` : `Expires ${fmt(t.expiresAt)}`}
               </p>
             </div>
             {inactive ? (
-              <span className="text-muted-foreground">Inactive</span>
+              <Badge variant="outline" className="text-muted-foreground">Inactive</Badge>
             ) : (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 disabled={revoking === t.id}
                 onClick={() => revoke(t.id)}
-                className="rounded-md border border-border px-3 py-1 font-medium disabled:opacity-60"
+                className="border-danger/50 text-danger hover:bg-danger/10 hover:text-danger"
               >
                 Revoke
-              </button>
+              </Button>
             )}
           </li>
         );

@@ -6,7 +6,10 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { NoesisChart } from '@noesis/charts';
 import type { ChartSpec, Dataset, DatasourceSummary, MeasureAgg, PreviewTenant, QueryResult } from '@noesis/shared';
 import { describeError, type ApiResult, type ClientError } from './api';
-import { Badge, Field, PageHeader, selectClass, secondaryButton, useChartTheme } from './console-ui';
+import { Check, Database, Table2 } from 'lucide-react';
+import { Alert, AlertDescription } from '@noesis/ui/components/alert';
+import { Button, buttonVariants } from '@noesis/ui/components/button';
+import { Badge, Crumbs, Field, PageHeader, checkClass, selectClass, useChartTheme } from './console-ui';
 import { selectableTables, type TableOption } from './datasource-logic';
 import {
   buildCreateDatasetRequest,
@@ -20,7 +23,7 @@ import {
 import { datasetsApi, datasourcesApi, queryApi } from './resources';
 import { TenantPicker } from './tenant-picker';
 import { EmptyState, ErrorState, LoadingState, ResourceView, useKeyedQuery, useResource } from './use-resource';
-import { buttonClass, inputClass } from '../ui';
+import { inputClass } from '../ui';
 
 export interface EditorData {
   dataset: Dataset | null;
@@ -90,17 +93,26 @@ function DatasourcePicker({ slug, workspaceId }: { slug: string; workspaceId: st
   const { state, reload } = useResource(() => datasourcesApi.list(workspaceId));
   return (
     <>
-      <PageHeader title="New dataset" description="Step 1 of 2: choose a datasource." />
+      <PageHeader
+        breadcrumb={<Crumbs items={[{ label: 'Datasets', href: `/app/${slug}/datasets` }, { label: 'New dataset' }]} />}
+        title="New dataset"
+        description="Step 1 of 2: choose a datasource."
+      />
       <ResourceView state={state} reload={reload} loadingLabel="Loading datasources">
         {(items) => {
           const active = items.filter((d) => d.status === 'active');
           if (active.length === 0) {
             return (
-              <EmptyState title="No active datasources">
-                Add and test a datasource first.{' '}
-                <Link href={`/app/${slug}/datasources`} className="underline">
-                  Go to datasources
-                </Link>
+              <EmptyState
+                icon={Database}
+                title="No active datasources"
+                action={
+                  <Link href={`/app/${slug}/datasources`} className={buttonVariants()}>
+                    Go to datasources
+                  </Link>
+                }
+              >
+                Add and test a datasource first.
               </EmptyState>
             );
           }
@@ -111,9 +123,10 @@ function DatasourcePicker({ slug, workspaceId }: { slug: string; workspaceId: st
                   <Link
                     href={`/app/${slug}/datasets/new?datasource=${d.id}`}
                     data-testid="choose-datasource"
-                    className="block rounded-md border border-border p-3 hover:bg-card"
+                    className={choiceClass}
                   >
-                    {d.name}
+                    <span className="font-medium">{d.name}</span>
+                    <span className="text-small text-muted-foreground">{d.status}</span>
                   </Link>
                 </li>
               ))}
@@ -129,9 +142,13 @@ function TablePicker({ slug, data: { datasource, ...data } }: { slug: string; da
   if (!datasource) return null;
   return (
     <>
-      <PageHeader title="New dataset" description={`Step 2 of 2: choose a table from ${datasource.name}.`} />
+      <PageHeader
+        breadcrumb={<Crumbs items={[{ label: 'Datasets', href: `/app/${slug}/datasets` }, { label: 'New dataset' }]} />}
+        title="New dataset"
+        description={`Step 2 of 2: choose a table from ${datasource.name}.`}
+      />
       {data.tables.length === 0 ? (
-        <EmptyState title="No tables available">
+        <EmptyState icon={Table2} title="No tables available">
           {datasource.config.type === 'demo'
             ? 'The demo tables were not found. Try testing the datasource again.'
             : 'This database has no tables or views visible to the user.'}
@@ -143,12 +160,12 @@ function TablePicker({ slug, data: { datasource, ...data } }: { slug: string; da
               <Link
                 href={`/app/${slug}/datasets/new?datasource=${datasource.id}&schema=${encodeURIComponent(t.schema)}&table=${encodeURIComponent(t.name)}`}
                 data-testid="choose-table"
-                className="block rounded-md border border-border p-3 hover:bg-card"
+                className={choiceClass}
               >
-                <span className="font-medium">
+                <span className="font-mono text-small font-medium">
                   {t.schema}.{t.name}
-                </span>{' '}
-                <span className="text-sm text-muted-foreground">
+                </span>
+                <span className="text-small text-muted-foreground">
                   {t.kind}, {t.columns.length} columns
                 </span>
               </Link>
@@ -159,6 +176,9 @@ function TablePicker({ slug, data: { datasource, ...data } }: { slug: string; da
     </>
   );
 }
+
+const choiceClass =
+  'flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3 text-foreground outline-none transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 const AGGS: MeasureAgg[] = ['sum', 'avg', 'min', 'max', 'count', 'count_distinct'];
 
@@ -215,6 +235,11 @@ function EditorForm({
   return (
     <>
       <PageHeader
+        breadcrumb={
+          <Crumbs
+            items={[{ label: 'Datasets', href: `/app/${slug}/datasets` }, { label: dataset ? dataset.name : 'New dataset' }]}
+          />
+        }
         title={dataset ? dataset.name : 'New dataset'}
         description={`${datasource?.name ?? 'Datasource'} · ${
           table
@@ -226,9 +251,11 @@ function EditorForm({
         actions={dataset ? <Badge tone={dataset.embeddable ? 'ok' : 'neutral'}>{dataset.embeddable ? 'embeddable' : 'not embeddable'}</Badge> : null}
       />
       {dataset && !table && editable ? (
-        <p role="alert" className="mb-4 text-sm text-danger">
-          The source table was not found in the datasource. Existing fields are kept, but you cannot add new columns.
-        </p>
+        <Alert variant="destructive" className="mb-4">
+          <AlertDescription>
+            The source table was not found in the datasource. Existing fields are kept, but you cannot add new columns.
+          </AlertDescription>
+        </Alert>
       ) : null}
       <form
         onSubmit={(e) => {
@@ -253,17 +280,17 @@ function EditorForm({
           </Field>
 
           <div>
-            <h2 className="mb-2 text-lg font-semibold">Columns</h2>
-            <div className="overflow-x-auto rounded-md border border-border">
+            <h2 className="mb-2 text-h3 text-foreground">Columns</h2>
+            <div className="overflow-x-auto rounded-lg border bg-card">
               <table className="w-full min-w-[56rem] text-left text-sm" data-testid="columns-table">
                 <caption className="sr-only">Columns and how they are used</caption>
-                <thead className="bg-card text-muted-foreground">
+                <thead className="font-mono text-caption tracking-wide text-muted-foreground uppercase">
                   <tr>
-                    <th scope="col" className="px-3 py-2 font-medium">Column</th>
-                    <th scope="col" className="px-3 py-2 font-medium">Use as</th>
-                    <th scope="col" className="px-3 py-2 font-medium">Field name</th>
-                    <th scope="col" className="px-3 py-2 font-medium">Label</th>
-                    <th scope="col" className="px-3 py-2 font-medium">Details</th>
+                    <th scope="col" className="px-3 py-2.5 font-medium">Column</th>
+                    <th scope="col" className="px-3 py-2.5 font-medium">Use as</th>
+                    <th scope="col" className="px-3 py-2.5 font-medium">Field name</th>
+                    <th scope="col" className="px-3 py-2.5 font-medium">Label</th>
+                    <th scope="col" className="px-3 py-2.5 font-medium">Details</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -273,9 +300,10 @@ function EditorForm({
                 </tbody>
               </table>
             </div>
-            <label className="mt-3 flex items-center gap-2 text-sm">
+            <label className="mt-3 flex min-h-6 items-center gap-2 text-sm">
               <input
                 type="checkbox"
+                className={checkClass}
                 data-testid="include-row-count"
                 checked={draft.includeRowCount}
                 onChange={(e) => setDraft((d) => ({ ...d, includeRowCount: e.target.checked }))}
@@ -345,9 +373,10 @@ function EditorForm({
               )}
             </Field>
             <div className="flex flex-col justify-end gap-1">
-              <label className="flex items-center gap-2 text-sm font-medium">
+              <label className="flex min-h-6 items-center gap-2 text-sm font-medium">
                 <input
                   type="checkbox"
+                  className={checkClass}
                   data-testid="embeddable-toggle"
                   checked={draft.embeddable}
                   disabled={draft.tenantColumn === '' || draft.tenantColumnType === ''}
@@ -355,7 +384,7 @@ function EditorForm({
                 />
                 Embeddable
               </label>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-small text-muted-foreground">
                 Requires a tenant column and type. Only embeddable datasets can be published.
               </p>
             </div>
@@ -363,27 +392,32 @@ function EditorForm({
         </fieldset>
 
         {issues.length > 0 ? (
-          <ul role="alert" data-testid="dataset-issues" className="list-disc pl-5 text-sm text-danger">
-            {issues.slice(0, 8).map((i, n) => (
-              <li key={n}>
-                {i.path ? `${i.path}: ` : ''}
-                {i.message}
-              </li>
-            ))}
-          </ul>
+          <Alert variant="destructive" data-testid="dataset-issues">
+            <AlertDescription>
+              <ul className="list-disc pl-5">
+                {issues.slice(0, 8).map((i, n) => (
+                  <li key={n}>
+                    {i.path ? <span className="font-mono text-small">{i.path}: </span> : ''}
+                    {i.message}
+                  </li>
+                ))}
+              </ul>
+            </AlertDescription>
+          </Alert>
         ) : null}
         {saveError ? <ErrorState error={saveError} /> : null}
         {saved ? (
-          <p role="status" className="text-sm" data-testid="dataset-saved">
+          <p role="status" className="inline-flex items-center gap-1.5 text-success" data-testid="dataset-saved">
+            <Check aria-hidden="true" className="size-4" />
             Saved.
           </p>
         ) : null}
         {editable ? (
-          <div className="flex items-center gap-3">
-            <button type="submit" disabled={saving} data-testid="save-dataset" className={buttonClass}>
+          <div className="flex items-center gap-2">
+            <Button type="submit" disabled={saving} data-testid="save-dataset">
               {saving ? 'Saving…' : dataset ? 'Save changes' : 'Create dataset'}
-            </button>
-            <Link href={`/app/${slug}/datasets`} className="text-sm text-muted-foreground underline">
+            </Button>
+            <Link href={`/app/${slug}/datasets`} className={buttonVariants({ variant: 'ghost' })}>
               Back to datasets
             </Link>
           </div>
@@ -391,7 +425,7 @@ function EditorForm({
       </form>
 
       {dataset ? <PreviewPanel dataset={dataset} workspaceId={workspaceId} /> : (
-        <p className="mt-8 text-sm text-muted-foreground">Save the dataset to preview its data.</p>
+        <p className="mt-8 text-muted-foreground">Save the dataset to preview its data.</p>
       )}
     </>
   );
@@ -407,10 +441,10 @@ function tenantTypeOf(c: ColumnDraft): DatasetDraft['tenantColumnType'] {
 function ColumnRow({ c, onChange }: { c: ColumnDraft; onChange: (p: Partial<ColumnDraft>) => void }): ReactNode {
   const off = !c.usable || c.role === 'none';
   return (
-    <tr className="border-t border-border align-top" data-testid="column-row" data-column={c.column}>
+    <tr className="border-t align-top" data-testid="column-row" data-column={c.column}>
       <th scope="row" className="px-3 py-2 font-mono font-normal">
         {c.column}
-        <span className="block text-xs text-muted-foreground">{c.dataType}</span>
+        <span className="block text-caption text-muted-foreground">{c.dataType}</span>
       </th>
       <td className="px-3 py-2">
         <select
@@ -424,7 +458,7 @@ function ColumnRow({ c, onChange }: { c: ColumnDraft; onChange: (p: Partial<Colu
           <option value="dimension">Dimension</option>
           <option value="measure">Measure</option>
         </select>
-        {!c.usable ? <span className="block text-xs text-muted-foreground">Unsupported column name</span> : null}
+        {!c.usable ? <span className="block text-caption text-muted-foreground">Unsupported column name</span> : null}
       </td>
       <td className="px-3 py-2">
         <input
@@ -483,8 +517,8 @@ function ColumnRow({ c, onChange }: { c: ColumnDraft; onChange: (p: Partial<Colu
               <option value="number">Number</option>
               <option value="percent">Percent</option>
             </select>
-            <label className="flex items-center gap-1 text-xs">
-              <input type="checkbox" checked={c.compact} onChange={(e) => onChange({ compact: e.target.checked })} />
+            <label className="flex min-h-6 items-center gap-1.5 text-small">
+              <input type="checkbox" className={checkClass} checked={c.compact} onChange={(e) => onChange({ compact: e.target.checked })} />
               Compact (K, L, Cr)
             </label>
           </div>
@@ -548,12 +582,12 @@ function PreviewPanel({ dataset, workspaceId }: { dataset: Dataset; workspaceId:
 
   return (
     <div className="mt-10" data-testid="dataset-preview">
-      <h2 className="mb-2 text-lg font-semibold">Preview</h2>
+      <h2 className="mb-2 text-h3 text-foreground">Preview</h2>
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <TenantPicker datasetIds={ids} value={tenant} onChange={onTenant} />
-        <button type="button" className={secondaryButton} onClick={() => setNonce((n) => n + 1)} disabled={!runnable}>
+        <Button type="button" variant="outline" onClick={() => setNonce((n) => n + 1)} disabled={!runnable}>
           Refresh
-        </button>
+        </Button>
       </div>
       {!runnable ? (
         <EmptyState title="Pick a tenant to preview">Choose a tenant, or tick All tenants.</EmptyState>

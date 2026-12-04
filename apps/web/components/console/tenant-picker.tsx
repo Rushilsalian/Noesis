@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import type { PreviewTenant } from '@noesis/shared';
 import { describeError, type ApiResult } from './api';
-import { selectClass } from './console-ui';
+import { checkClass, secondaryButton, selectClass } from './console-ui';
 import { datasetsApi } from './resources';
 import { reconcileTenant } from './tenant-logic';
 import { useKeyedQuery } from './use-resource';
@@ -104,7 +104,7 @@ export function TenantPicker({
             type="button"
             disabled={all || typed.trim() === ''}
             onClick={() => onChange({ mode: 'value', value: typed.trim() })}
-            className="rounded-md border border-border px-3 py-1.5 text-sm disabled:opacity-60"
+            className={secondaryButton}
           >
             Apply
           </button>
@@ -131,9 +131,10 @@ export function TenantPicker({
           ))}
         </select>
       )}
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex min-h-6 items-center gap-2 text-sm">
         <input
           type="checkbox"
+          className={checkClass}
           data-testid={`${testIdPrefix}all-tenants-toggle`}
           checked={all}
           onChange={(e) => {
@@ -147,12 +148,12 @@ export function TenantPicker({
         All tenants
       </label>
       {all ? (
-        <span role="status" className="text-xs text-muted-foreground" data-testid={`${testIdPrefix}all-tenants-warning`}>
+        <span role="status" className="text-small text-muted-foreground" data-testid={`${testIdPrefix}all-tenants-warning`}>
           Console preview only. Embedded dashboards always show a single tenant.
         </span>
       ) : null}
       {list?.error ? (
-        <span role="alert" className="text-xs text-danger">
+        <span role="alert" className="text-small text-danger">
           {list.error}
         </span>
       ) : null}
