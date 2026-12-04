@@ -1,6 +1,20 @@
 # Phase 4.5 step 3: design directions
 
-Status: **proposal, waiting for the user's pick.** Nothing here is final until the user picks a direction and it is recorded in the spec in step 4.
+Status: **decided 2026-12-04.** The user left the choice to the recommendation, with one requirement: the marketing website must look classy, attractive and eye-catching. The MCP servers are for reference and ideas, not a mandate to use each one.
+
+### Decision
+- **Base system: Schematic** for every surface: tokens, type (IBM Plex Sans + Plex Mono), radius, elevation, motion, chart palettes. Used by the console, Lineage viewer and `render` HTML, docs, Atlas UI chrome and the example host.
+- **Marketing site (`apps/main-site`): Schematic plus a marketing layer** to make it classy and eye-catching:
+  - Newsreader (OFL 1.1) for display headlines only, with Plex for everything else.
+  - Live product visuals in the hero (a real Lineage graph and real `@noesis/charts` charts, as in the preview).
+  - Restrained motion: the blueprint grid, a slow beam or draw-in along graph edges, numbers that count up on scroll, borrowing ideas from Magic UI. All of it is off under `prefers-reduced-motion`, with no layout shift.
+  - Generous whitespace and a dark hero band.
+  - The motion layer stays on the marketing site only. Product apps keep Schematic's calm motion.
+- **Atlas map: Cartograph's basemap treatment** (warm land, contour backdrop) under Schematic UI chrome. Choropleth ramps come from the Schematic sequential palette unless the step 4 contrast check on the warm basemap fails.
+- **Embed SDK default:** Schematic neutrals with system fonts. Customer theme overrides still win.
+- Prism is not used.
+
+The proposal as written before the decision follows.
 
 Inputs: `Overview.md` (brand: "See your data clearly"; four products), `docs/design/inventory.md` §4 (current baseline: one indigo palette per app, system fonts, `prefers-color-scheme` only, no `packages/ui`), and the UI UX Pro Max output in `.design-artifacts/uupm-design-system.txt`. I took these parts of the skill output: the Hero + Features + CTA page pattern, a 4.5:1 floor for CTA labels, visible focus rings, reduced-motion fallbacks, Lucide icons, and its checks at 375/768/1024/1440. I did not take its Cinzel / Josefin Sans pairing (luxury real-estate display fonts that don't suit a developer tool or dense dashboards) or its glassmorphism (backdrop blur costs paint time on maps and dashboards, and keeping text contrast is hard on a moving basemap). Narrower skill queries (typography "developer tool technical dashboard", chart "colorblind categorical") suggested Plex/JetBrains-style mono+sans pairings and said never to rely on colour alone. Both points are built into the directions below.
 
