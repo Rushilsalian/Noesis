@@ -27,13 +27,13 @@ export interface ThemeTokens {
   vars: Record<string, string>;
   /** Names of theme keys that were ignored. */
   rejected: string[];
-  /** Validated corner radius in px (default 8), for components that need a number. */
+  /** Validated corner radius in px (default 4), for components that need a number. */
   radius: number;
 }
 
-export const DEFAULT_RADIUS = 8;
+export const DEFAULT_RADIUS = 4;
 
-const COLOR_KEYS = ['text', 'muted', 'grid', 'background', 'surface', 'border'] as const;
+const COLOR_KEYS = ['text', 'muted', 'grid', 'background', 'surface', 'border', 'danger', 'focus'] as const;
 
 /**
  * Validates a host theme and turns it into CSS custom properties. Values are applied with
@@ -84,6 +84,8 @@ const ALL_VARS = [
   '--noesis-background',
   '--noesis-surface',
   '--noesis-border',
+  '--noesis-danger',
+  '--noesis-focus',
   '--noesis-font-family',
   '--noesis-radius',
   '--noesis-font-size',

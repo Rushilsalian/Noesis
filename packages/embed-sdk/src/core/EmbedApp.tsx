@@ -28,6 +28,7 @@ function buildChartTheme(radius: number): ChartTheme {
     muted: 'var(--noesis-muted)',
     grid: 'var(--noesis-grid)',
     background: 'var(--noesis-surface)',
+    danger: 'var(--noesis-danger)',
     radius,
   };
 }

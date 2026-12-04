@@ -1,9 +1,40 @@
 /**
- * Static stylesheet for the shadow root. Theme values never appear here: they are set as custom
- * properties with `style.setProperty` (see theme.ts), so host input cannot add rules.
+ * Static stylesheet for the shadow root. Theme values never appear in rules: they are custom
+ * properties, overridden with `style.setProperty` on the host (see theme.ts) or by host-page CSS on
+ * the element, both of which beat these `:host` defaults. Host input cannot add rules.
+ *
+ * Defaults are the neutral Schematic light tokens with the system font stack (no font download).
+ * This file is the SDK's allow-listed token file: values are literals (the SDK never imports CSS
+ * from @noesis/ui) and __tests__/styles-tokens.test.ts asserts they equal `@noesis/ui/tokens`.
  */
+export const THEME_DEFAULTS = {
+  '--noesis-text': '#0D1522',
+  '--noesis-muted': '#4A5567',
+  '--noesis-grid': '#DCE1E8',
+  '--noesis-background': 'transparent',
+  '--noesis-surface': '#FFFFFF',
+  '--noesis-border': '#DCE1E8',
+  '--noesis-danger': '#C0262D',
+  '--noesis-focus': '#1F4FD1',
+  '--noesis-radius': '4px',
+  '--noesis-font-size': '14px',
+  '--noesis-font-family': 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+  '--noesis-chart-1': '#1F4FD1',
+  '--noesis-chart-2': '#D97400',
+  '--noesis-chart-3': '#00A69B',
+  '--noesis-chart-4': '#7D3125',
+  '--noesis-chart-5': '#A57CF7',
+  '--noesis-chart-6': '#3E7D5C',
+  '--noesis-chart-7': '#875179',
+  '--noesis-chart-8': '#696900',
+} as const;
+
+const HOST_DEFAULTS = Object.entries(THEME_DEFAULTS)
+  .map(([name, value]) => `${name}:${value}`)
+  .join(';');
+
 export const STYLE_TEXT = `
-:host{display:block;contain:content;--noesis-text:#111827;--noesis-muted:#6b7280;--noesis-grid:#e5e7eb;--noesis-background:transparent;--noesis-surface:#ffffff;--noesis-border:#e5e7eb;--noesis-radius:8px;--noesis-font-size:14px;--noesis-font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--noesis-chart-1:#4338ca;--noesis-chart-2:#0891b2;--noesis-chart-3:#d97706;--noesis-chart-4:#059669;--noesis-chart-5:#db2777;--noesis-chart-6:#7c3aed;--noesis-chart-7:#65a30d;--noesis-chart-8:#dc2626}
+:host{display:block;contain:content;${HOST_DEFAULTS}}
 :host([hidden]){display:none}
 *,*::before,*::after{box-sizing:border-box}
 .nd-root{container-type:inline-size;color:var(--noesis-text);background:var(--noesis-background);font-family:var(--noesis-font-family);font-size:var(--noesis-font-size);line-height:1.4;overflow:auto;padding:4px}
@@ -11,7 +42,7 @@ export const STYLE_TEXT = `
 .nd-field{display:flex;flex-direction:column;gap:4px;min-width:150px;border:0;margin:0;padding:0}
 .nd-field>label,.nd-field>legend,.nd-field summary{color:var(--noesis-muted);font-size:.85em;padding:0}
 .nd-field select,.nd-field input[type=date],.nd-btn{font:inherit;color:var(--noesis-text);background:var(--noesis-surface);border:1px solid var(--noesis-border);border-radius:var(--noesis-radius);padding:6px 10px;min-height:34px}
-.nd-field select:focus-visible,.nd-field input:focus-visible,.nd-btn:focus-visible,.nd-field summary:focus-visible{outline:2px solid var(--noesis-chart-1);outline-offset:2px}
+.nd-field select:focus-visible,.nd-field input:focus-visible,.nd-btn:focus-visible,.nd-field summary:focus-visible{outline:2px solid var(--noesis-focus);outline-offset:2px}
 .nd-btn{cursor:pointer}
 .nd-fixed{color:var(--noesis-muted);padding:6px 0}
 .nd-range{display:flex;gap:6px}
@@ -25,7 +56,7 @@ export const STYLE_TEXT = `
 .nd-card[data-kpi] [role=group]>div:nth-child(2){font-size:clamp(20px,8cqi,44px)!important;overflow-wrap:anywhere}
 .nd-title{margin:0 0 8px;font-size:1em;font-weight:600}
 .nd-state{display:flex;align-items:center;justify-content:center;min-height:160px;padding:16px;text-align:center;color:var(--noesis-muted)}
-.nd-state[role=alert]{color:#b91c1c}
+.nd-state[role=alert]{color:var(--noesis-danger)}
 @container (max-width:640px){.nd-card{grid-column:1/-1}.nd-filters{flex-direction:column;align-items:stretch}.nd-field{min-width:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 `;

@@ -45,6 +45,10 @@ export interface EmbedTheme {
   background?: string;
   surface?: string;
   border?: string;
+  /** Error text colour. */
+  danger?: string;
+  /** Keyboard focus ring colour. */
+  focus?: string;
   /** Corner radius in px (0 to 24). */
   radius?: number;
 }

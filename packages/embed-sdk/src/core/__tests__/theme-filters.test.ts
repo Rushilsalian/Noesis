@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyThemeVars, isSafeColor, isSafeFontFamily, validateTheme } from '../theme';
+import { applyThemeVars, DEFAULT_RADIUS, isSafeColor, isSafeFontFamily, validateTheme } from '../theme';
 import { filtersEqual, normalizeFilters } from '../filters';
 
 describe('theme validation', () => {
@@ -58,7 +58,7 @@ describe('theme validation', () => {
 
   it('bounds radius to 0-24 and palette to 8 entries', () => {
     expect(validateTheme({ radius: 25 }).rejected).toEqual(['radius']);
-    expect(validateTheme({ radius: -1 }).radius).toBe(8);
+    expect(validateTheme({ radius: -1 }).radius).toBe(DEFAULT_RADIUS);
     expect(validateTheme({ radius: 0 }).vars['--noesis-radius']).toBe('0px');
     expect(validateTheme({ palette: Array.from({ length: 9 }, () => '#fff') }).rejected).toEqual(['palette']);
   });
