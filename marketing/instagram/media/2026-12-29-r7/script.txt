@@ -1,0 +1,8 @@
+I wrote 23 SQL Server objects to break my own parser.
+A cursor. Two MERGEs. CTEs. UPDATE with a JOIN. SELECT INTO. A table variable.
+UNION ALL across schemas. Nested EXECs. A CROSS APPLY into a function. A linked server.
+20 of them parsed clean.
+2 came back partial: dynamic SQL built at run time.
+1 failed: WITH ENCRYPTION.
+That's the test I run before I trust it on a real database.
+Comment LINEAGE and I'll send you the repo.

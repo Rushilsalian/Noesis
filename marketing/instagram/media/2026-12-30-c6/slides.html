@@ -1,0 +1,48 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:News;src:url("../../../../apps/main-site/app/_og/fonts/newsreader/Newsreader72pt-Medium.ttf")}
+:root{--bg:#0A0D12;--fg:#E6EBF2;--muted:#8B95A5;--surface:#11161E;--border:#242D39;--primary:#6F9BFF;--hl:#F0A24A}
+*{box-sizing:border-box;margin:0}
+body{background:#000}
+section{width:1080px;height:1350px;background:var(--bg);color:var(--fg);font-family:Inter,sans-serif;position:relative;padding:150px 130px;display:flex;flex-direction:column;justify-content:center;gap:44px;overflow:hidden;
+ background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:54px 54px;background-position:-1px -1px}
+section::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(10,13,18,.55),var(--bg) 75%)}
+section>*{position:relative}
+.k{font-family:"DejaVu Sans Mono",monospace;font-size:32px;color:var(--primary);letter-spacing:.06em;text-transform:uppercase}
+h1{font-family:News,serif;font-weight:500;font-size:120px;line-height:1.02;letter-spacing:-.025em}
+h2{font-family:News,serif;font-weight:500;font-size:84px;line-height:1.08;letter-spacing:-.02em}
+p{font-size:42px;line-height:1.4;color:#C3CBD7}
+.code{font-family:"DejaVu Sans Mono",monospace;background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:34px 38px;font-size:40px;color:var(--fg);line-height:1.45}
+.code b{color:var(--primary);font-weight:600}
+code{white-space:nowrap;font-family:"DejaVu Sans Mono",monospace;font-size:.88em;color:var(--fg);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:2px 10px}
+.acc{color:var(--hl)}
+.foot{position:absolute;left:130px;right:130px;bottom:70px;display:flex;justify-content:space-between;font-family:"DejaVu Sans Mono",monospace;font-size:30px;color:var(--muted)}
+ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:24px}
+li{font-size:46px;line-height:1.25;padding-left:60px;position:relative}
+li::before{content:"";position:absolute;left:0;top:14px;width:28px;height:28px;border:3px solid var(--primary);border-radius:6px}
+.cta{border:3px solid var(--primary);border-radius:18px;padding:48px;font-family:News,serif;font-size:72px;line-height:1.15}
+
+.tag{display:inline-block;font-family:"DejaVu Sans Mono",monospace;font-size:34px;padding:6px 18px;border-radius:10px;border:2px solid currentColor}
+.ok{color:#3CCB8A}.partial{color:#F0B44C}.failed{color:#FF6E6E}.ext{color:#8B95A5}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.code.sm{font-size:34px}
+table{border-collapse:collapse;font-size:38px}td{padding:16px 0;border-bottom:2px solid var(--border);vertical-align:top}td:first-child{color:var(--muted);font-family:"DejaVu Sans Mono",monospace;font-size:32px;padding-right:30px;white-space:nowrap}
+</style></head><body>
+
+<section><div class="k">SQL Server · Noesis Lineage</div><h1>What it <span class="acc">can't see</span> yet.</h1><p>The gaps in my own tool, before you find them.</p><div class="foot"><span>@noesis.18</span><span>1/9 →</span></div></section>
+
+<section><div class="k">The stake</div><h2>Every lineage map has gaps. <span class="acc">The question is whether it tells you.</span></h2><div class="foot"><span>@noesis.18</span><span>2/9</span></div></section>
+
+<section><div class="k">1 · Triggers</div><h2>Not covered in v1.</h2><p>A trigger that writes to an audit table <span class="acc">won't show up as a write.</span> Check <code>sys.triggers</code> by hand.</p><div class="foot"><span>@noesis.18</span><span>3/9</span></div></section>
+
+<section><div class="k">2 · SSIS and Agent jobs</div><h2>Not covered either.</h2><p>If a job step runs a proc, the map shows the proc, <span class="acc">not the job.</span></p><div class="foot"><span>@noesis.18</span><span>4/9</span></div></section>
+
+<section><div class="k">3 · Column-level lineage</div><h2>Not through expressions.</h2><p>Edges carry column lists. Not "<span class="acc">this column became that one</span>".</p><div class="foot"><span>@noesis.18</span><span>5/9</span></div></section>
+
+<section><div class="k">4 · Full-text predicates</div><div class="code sm"><b>WHERE CONTAINS</b>(Description, '…')</div><div class="row"><span class="tag failed">parse_error</span></div><p>The parser doesn't understand it, so the module gets flagged. <span class="acc">Not a silent gap.</span></p><div class="foot"><span>@noesis.18</span><span>6/9</span></div></section>
+
+<section><div class="k">5 · Already flagged</div><div class="row"><span class="tag partial">partial</span><span class="tag partial">dynamic_sql</span></div><p>SQL built at run time.</p><div class="row"><span class="tag failed">failed</span><span class="tag failed">encrypted</span></div><p>WITH ENCRYPTION.</p><div class="foot"><span>@noesis.18</span><span>7/9</span></div></section>
+
+<section><div class="k">Recap · screenshot this</div><ul><li>Triggers: not covered</li><li>SSIS, Agent jobs: not covered</li><li>Column-level via expressions: no</li><li>CONTAINS: parse_error</li><li>Runtime dynamic SQL: partial</li><li>Encrypted: failed</li></ul><div class="foot"><span>@noesis.18</span><span>8/9</span></div></section>
+
+<section><div class="k">Noesis Lineage · open source</div><div class="cta">Follow for updates as items come off the list.</div><p>All of it is in the README. Apache-2.0.</p><div class="foot"><span>@noesis.18</span><span>9/9</span></div></section>
+</body></html>
