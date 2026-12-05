@@ -1,0 +1,11 @@
+Comment LINEAGE and I'll DM you the repo. Who earns commission in usp_sp_comm_calc? Over 250,000, says a HAVING.
+
+usp_sp_comm_calc is a commission stored procedure in the legacy schema I test Noesis Lineage against. Nobody wrote down who qualifies. The answer sits in a WHERE and a HAVING.
+
+My data lineage scan lists each rule it finds: filters, joins, aggregations. Here that's current employees only, a sales quota that isn't NULL, and SUM(SubTotal) over 250,000. Plus the 4 tables it reads and the 2 functions it calls.
+
+It's not a replacement for docs. It's what you read when there aren't any.
+
+SQL Server only. Open source, Apache-2.0.
+
+#sqlserver #storedprocedures #tsql

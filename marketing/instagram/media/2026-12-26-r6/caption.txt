@@ -1,0 +1,9 @@
+Comment LINEAGE and I'll DM you the repo. Two commands, and the output is a single HTML file.
+
+noesis-lineage scan reads your SQL Server catalog read-only and writes lineage.json. noesis-lineage render turns that into one self-contained HTML page: the data lineage graph, search, parse status, the rules in each stored procedure.
+
+The page carries a Content-Security-Policy with connect-src 'none', so it makes no network requests. Open it on a plane. Attach it to a ticket. There's no server to host and nothing for the reader to install.
+
+Open source, Apache-2.0.
+
+#sqlserver #datalineage #dba

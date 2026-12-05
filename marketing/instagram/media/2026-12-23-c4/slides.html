@@ -1,0 +1,50 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:News;src:url("../../../../apps/main-site/app/_og/fonts/newsreader/Newsreader72pt-Medium.ttf")}
+:root{--bg:#0A0D12;--fg:#E6EBF2;--muted:#8B95A5;--surface:#11161E;--border:#242D39;--primary:#6F9BFF;--hl:#F0A24A}
+*{box-sizing:border-box;margin:0}
+body{background:#000}
+section{width:1080px;height:1350px;background:var(--bg);color:var(--fg);font-family:Inter,sans-serif;position:relative;padding:150px 130px;display:flex;flex-direction:column;justify-content:center;gap:44px;overflow:hidden;
+ background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:54px 54px;background-position:-1px -1px}
+section::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(10,13,18,.55),var(--bg) 75%)}
+section>*{position:relative}
+.k{font-family:"DejaVu Sans Mono",monospace;font-size:32px;color:var(--primary);letter-spacing:.06em;text-transform:uppercase}
+h1{font-family:News,serif;font-weight:500;font-size:120px;line-height:1.02;letter-spacing:-.025em}
+h2{font-family:News,serif;font-weight:500;font-size:84px;line-height:1.08;letter-spacing:-.02em}
+p{font-size:42px;line-height:1.4;color:#C3CBD7}
+.code{font-family:"DejaVu Sans Mono",monospace;background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:34px 38px;font-size:40px;color:var(--fg);line-height:1.45}
+.code b{color:var(--primary);font-weight:600}
+code{white-space:nowrap;font-family:"DejaVu Sans Mono",monospace;font-size:.88em;color:var(--fg);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:2px 10px}
+.acc{color:var(--hl)}
+.foot{position:absolute;left:130px;right:130px;bottom:70px;display:flex;justify-content:space-between;font-family:"DejaVu Sans Mono",monospace;font-size:30px;color:var(--muted)}
+ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:24px}
+li{font-size:46px;line-height:1.25;padding-left:60px;position:relative}
+li::before{content:"";position:absolute;left:0;top:14px;width:28px;height:28px;border:3px solid var(--primary);border-radius:6px}
+.cta{border:3px solid var(--primary);border-radius:18px;padding:48px;font-family:News,serif;font-size:72px;line-height:1.15}
+
+.tag{display:inline-block;font-family:"DejaVu Sans Mono",monospace;font-size:34px;padding:6px 18px;border-radius:10px;border:2px solid currentColor}
+.ok{color:#3CCB8A}.partial{color:#F0B44C}.failed{color:#FF6E6E}.ext{color:#8B95A5}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.code.sm{font-size:34px}
+table{border-collapse:collapse;font-size:38px}td{padding:16px 0;border-bottom:2px solid var(--border);vertical-align:top}td:first-child{color:var(--muted);font-family:"DejaVu Sans Mono",monospace;font-size:32px;padding-right:30px;white-space:nowrap}
+</style></head><body>
+
+<section><div class="k">SQL Server · first week</div><h1>Inherited a SQL Server? <span class="acc">Read it in this order.</span></h1><p>6 steps, before you change anything.</p><div class="foot"><span>@noesis.18</span><span>1/10 →</span></div></section>
+
+<section><div class="k">The stake</div><h2>Nobody hands you the docs. <span class="acc">The database is the docs.</span></h2><div class="foot"><span>@noesis.18</span><span>2/10</span></div></section>
+
+<section><div class="k">1 · What's on it</div><h2>Databases and their files.</h2><div class="code sm"><b>SELECT</b> name, state_desc<br><b>FROM</b> sys.databases;<br><b>SELECT</b> * <b>FROM</b> sys.master_files;</div><div class="foot"><span>@noesis.18</span><span>3/10</span></div></section>
+
+<section><div class="k">2 · What depends on what</div><h2>Which procs read and write <span class="acc">which tables.</span></h2><p>The step I built Noesis Lineage for. One read-only scan, one HTML map. Needs <code>VIEW DEFINITION</code>, not sa.</p><div class="foot"><span>@noesis.18</span><span>4/10</span></div></section>
+
+<section><div class="k">3 · What runs on a schedule</div><h2>SQL Agent jobs.</h2><div class="code sm">msdb.dbo.sysjobs<br>msdb.dbo.sysjobsteps<br>msdb.dbo.sysjobschedules</div><p>Lineage v1 doesn't cover these. <span class="acc">Check by hand.</span></p><div class="foot"><span>@noesis.18</span><span>5/10</span></div></section>
+
+<section><div class="k">4 · What fires on its own</div><h2>Triggers.</h2><div class="code sm"><b>SELECT</b> * <b>FROM</b> sys.triggers;</div><p>Not in Lineage v1 either. A trigger writing to an audit table won't show on the map.</p><div class="foot"><span>@noesis.18</span><span>6/10</span></div></section>
+
+<section><div class="k">5 · What's actually used</div><h2>Index usage stats.</h2><div class="code sm">sys.dm_db_index_usage_stats</div><p>Resets when the service restarts. <span class="acc">Check uptime before you call a table dead.</span></p><div class="foot"><span>@noesis.18</span><span>7/10</span></div></section>
+
+<section><div class="k">6 · Who can change what</div><h2>Logins, users, role members.</h2><div class="code sm">sys.server_principals<br>sys.database_principals<br>sys.database_role_members</div><div class="foot"><span>@noesis.18</span><span>8/10</span></div></section>
+
+<section><div class="k">Recap · screenshot this</div><ul><li>Databases and files</li><li>Proc → table dependencies</li><li>Agent jobs</li><li>Triggers</li><li>Index usage (since restart)</li><li>Logins and roles</li></ul><div class="foot"><span>@noesis.18</span><span>9/10</span></div></section>
+
+<section><div class="k">Noesis Lineage · open source</div><div class="cta">Save this for your first week on a new database.</div><p>Step 2, read-only, on your own machine. Apache-2.0.</p><div class="foot"><span>@noesis.18</span><span>10/10</span></div></section>
+</body></html>

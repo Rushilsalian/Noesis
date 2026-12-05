@@ -1,0 +1,7 @@
+Two commands. One HTML file. Wifi off.
+scan reads your SQL Server catalog, read-only, and writes lineage.json.
+render turns that into one HTML file.
+No server to host, nothing to install for whoever opens it.
+The page ships with a CSP that blocks network requests. connect-src 'none'.
+So it works with the wifi off, and it can't phone home.
+Comment LINEAGE and I'll send you the repo.
