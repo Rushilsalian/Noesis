@@ -1,5 +1,5 @@
 export interface NavItem {
-  href: 'datasources' | 'datasets' | 'dashboards' | 'settings/embed';
+  href: 'datasources' | 'datasets' | 'dashboards' | 'settings/embed' | 'settings/billing';
   label: string;
 }
 
@@ -8,6 +8,7 @@ const ALL: readonly NavItem[] = [
   { href: 'datasets', label: 'Datasets' },
   { href: 'dashboards', label: 'Dashboards' },
   { href: 'settings/embed', label: 'Embed settings' },
+  { href: 'settings/billing', label: 'Billing & usage' },
 ];
 
 const EDITOR_ONLY: ReadonlySet<NavItem['href']> = new Set(['datasources', 'settings/embed']);

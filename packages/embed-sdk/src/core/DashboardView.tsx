@@ -283,6 +283,14 @@ export function DashboardView({
           />
         ))}
       </div>
+      {d.showBranding !== false ? (
+        <div className="nd-brand">
+          Powered by{' '}
+          <a href="https://noesis-site.vercel.app" target="_blank" rel="noopener noreferrer">
+            Noesis
+          </a>
+        </div>
+      ) : null}
     </>
   );
 }

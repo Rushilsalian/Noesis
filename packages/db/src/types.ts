@@ -504,6 +504,31 @@ export type Database = {
           },
         ]
       }
+      noesis_billing_events: {
+        Row: {
+          event_id: string
+          event_type: string
+          payload_hash: string
+          processed_at: string
+          subscription_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          event_id: string
+          event_type: string
+          payload_hash: string
+          processed_at?: string
+          subscription_id?: string | null
+        }
+        Update: {
+          event_id?: string
+          event_type?: string
+          payload_hash?: string
+          processed_at?: string
+          subscription_id?: string | null
+        }
+        Relationships: []
+      }
       noesis_charts: {
         Row: {
           chart_type: string
@@ -1261,6 +1286,63 @@ export type Database = {
         }
         Relationships: []
       }
+      noesis_subscriptions: {
+        Row: {
+          cancelled_at: string | null
+          created_at: string
+          created_by: string | null
+          current_end: string | null
+          current_start: string | null
+          id: string
+          provider: string
+          razorpay_plan_id: string
+          razorpay_subscription_id: string
+          status: string
+          target_plan: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancelled_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_end?: string | null
+          current_start?: string | null
+          id?: string
+          provider?: string
+          razorpay_plan_id: string
+          razorpay_subscription_id: string
+          status: string
+          target_plan: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_end?: string | null
+          current_start?: string | null
+          id?: string
+          provider?: string
+          razorpay_plan_id?: string
+          razorpay_subscription_id?: string
+          status?: string
+          target_plan?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "noesis_subscriptions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       noesis_usage_events: {
         Row: {
           event_type: string
@@ -1363,6 +1445,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      noesis_apply_razorpay_event: {
+        Args: {
+          p_cancelled_at?: string
+          p_current_end?: string
+          p_current_start?: string
+          p_event_id: string
+          p_event_type: string
+          p_payload_hash: string
+          p_razorpay_sub_id: string
+          p_status: string
+        }
+        Returns: {
+          applied: boolean
+          duplicate: boolean
+          new_plan: string
+          workspace_id: string
+        }[]
+      }
       noesis_atlas_access: {
         Args: { p_user_id: string; p_workspace_id: string }
         Returns: string
@@ -1523,6 +1623,14 @@ export type Database = {
           status: string
         }[]
       }
+      noesis_has_month_viewer: {
+        Args: {
+          p_month_start: string
+          p_viewer_hash: string
+          p_workspace_id: string
+        }
+        Returns: boolean
+      }
       noesis_is_member: {
         Args: {
           min_role?: Database["public"]["Enums"]["noesis_member_role"]
@@ -1558,6 +1666,15 @@ export type Database = {
       noesis_rollup_query_log: {
         Args: { p_keep_days?: number; p_max_days?: number }
         Returns: number
+      }
+      noesis_usage_month_summary: {
+        Args: { p_month_start: string; p_workspace_id: string }
+        Returns: {
+          cache_hits: number
+          dashboards_count: number
+          mav_count: number
+          queries_count: number
+        }[]
       }
     }
     Enums: {

@@ -58,6 +58,10 @@ export const STYLE_TEXT = `
 .nd-title{margin:0 0 8px;font-size:1em;font-weight:600}
 .nd-state{display:flex;align-items:center;justify-content:center;min-height:160px;padding:16px;text-align:center;color:var(--noesis-muted)}
 .nd-state[role=alert]{color:var(--noesis-danger)}
+.nd-brand{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:8px;font-size:.75em;color:var(--noesis-muted)}
+.nd-brand a{color:inherit;text-decoration:none;font-weight:500}
+.nd-brand a:hover{text-decoration:underline}
+.nd-brand a:focus-visible{outline:2px solid var(--noesis-focus);outline-offset:2px;border-radius:var(--noesis-radius)}
 @container (max-width:640px){.nd-card{grid-column:1/-1}.nd-filters{flex-direction:column;align-items:stretch}.nd-field{min-width:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 `;

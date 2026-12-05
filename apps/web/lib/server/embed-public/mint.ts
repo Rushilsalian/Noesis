@@ -6,6 +6,7 @@ import {
   type MintTokenRequest,
 } from '@noesis/shared';
 import { QueryEngineError, coerceTenantValue } from '@noesis/query-engine';
+import { checkMonthlyViewerLimit, hashEmbedViewer } from '../billing/limits';
 import { scheduleAfter } from '../embed/engine';
 import { DATASET_COLUMNS, rowToDataset } from '../embed/mappers';
 import { fail, ok, rateLimited, type Detail, type EResult } from '../embed/result';
@@ -109,6 +110,22 @@ export async function mintToken(
   }
   if (issues.length > 0) return fail('validation_failed', issues);
 
+  const viewerHash = hashEmbedViewer(key.workspaceId, req.tenantValue, req.userId);
+  const mavCheck = await checkMonthlyViewerLimit(
+    db,
+    key.workspaceId,
+    viewerHash,
+    deps.now ? deps.now() : undefined,
+  );
+  if (!mavCheck.allowed) {
+    return fail('plan_limit_exceeded', [
+      {
+        path: 'plan',
+        message: `${mavCheck.plan.name} plan allows up to ${mavCheck.plan.maxMav} monthly active viewers.`,
+      },
+    ]);
+  }
+
   const allowed = req.allowedFilters ?? [...declared.keys()].filter((id) => !(id in fixed));
   const ttl = req.expiresIn ?? DEFAULT_EMBED_TOKEN_TTL_S;
   let signed: Awaited<ReturnType<typeof signEmbedToken>>;
@@ -139,12 +156,28 @@ export async function mintToken(
 
   // Ids only: never the token, the key, sub or the tenant value.
   scheduleAfter(async () => {
-    const r = await db.from('noesis_usage_events').insert({
-      workspace_id: key.workspaceId,
-      event_type: 'embed.token_minted',
-      quantity: 1,
-      metadata: { apiKeyId: key.apiKeyId, dashboardId: req.dashboardId },
-    });
+    const events: {
+      workspace_id: string;
+      event_type: string;
+      quantity: number;
+      metadata: Record<string, string>;
+    }[] = [
+      {
+        workspace_id: key.workspaceId,
+        event_type: 'embed.token_minted',
+        quantity: 1,
+        metadata: { apiKeyId: key.apiKeyId, dashboardId: req.dashboardId },
+      },
+    ];
+    if (!mavCheck.alreadySeen) {
+      events.push({
+        workspace_id: key.workspaceId,
+        event_type: 'embed.viewer_seen',
+        quantity: 1,
+        metadata: { apiKeyId: key.apiKeyId, dashboardId: req.dashboardId, viewerHash },
+      });
+    }
+    const r = await db.from('noesis_usage_events').insert(events);
     if (r.error) {
       logEvent({
         requestId: deps.requestId,
