@@ -1,0 +1,9 @@
+Comment LINEAGE and I'll DM you the repo.
+
+Dynamic SQL is where most SQL Server data lineage gets vague. I wanted mine to say so out loud.
+
+Every view, function and stored procedure in a Noesis Lineage scan gets a status: ok, partial or failed, with the reason and the line. Dynamic SQL from a string literal gets parsed. SQL assembled at run time is marked partial, and the static parts of the procedure are still mapped. Encrypted modules are marked failed, and their edges come from sys.sql_expression_dependencies.
+
+My test schema has 23 objects written to be ugly on purpose. Result: 20 ok, 2 partial, 1 failed.
+
+#sqlserver #dynamicsql #datalineage
