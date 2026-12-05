@@ -1,5 +1,9 @@
 {
   "mcpServers": {
+    "postzen": {
+      "type": "http",
+      "url": "https://mcp.postzen.dev/mcp?skill=instagram"
+    },
     "shadcn": {
       "command": "cmd",
       "args": ["/c", "npx", "-y", "shadcn@4.24.0", "mcp"]
@@ -10,7 +14,14 @@
     },
     "playwright": {
       "command": "cmd",
-      "args": ["/c", "npx", "-y", "@playwright/mcp@0.0.86", "--output-dir", ".design-artifacts/playwright"]
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@playwright/mcp@0.0.86",
+        "--output-dir",
+        ".design-artifacts/playwright"
+      ]
     },
     "chrome-devtools": {
       "command": "cmd",
