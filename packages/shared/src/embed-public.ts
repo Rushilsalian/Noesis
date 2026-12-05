@@ -33,6 +33,8 @@ export const EmbedDashboard = z.strictObject({
   filters: z.array(EmbedFilter).max(8),
   charts: z.array(EmbedChart).max(24),
   prefetched: z.record(Uuid, QueryResult),
+  /** True on Free/Atlas plans to display "Powered by Noesis"; false on paid Embed plans. */
+  showBranding: z.boolean().optional(),
 });
 export type EmbedDashboard = z.infer<typeof EmbedDashboard>;
 

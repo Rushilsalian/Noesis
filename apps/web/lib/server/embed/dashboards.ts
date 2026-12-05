@@ -18,6 +18,7 @@ import {
   validateQuery,
   type TenantScope,
 } from '@noesis/query-engine';
+import { checkDashboardLimit } from '../billing/limits';
 import type { Json } from '@noesis/db/types';
 import { getDb, type Db } from '../db';
 import { loadDatasource } from './engine';
@@ -172,6 +173,15 @@ export async function createDashboard(
   const slug = req.slug ?? slugify(req.name);
   if (slug === '') {
     return fail('validation_failed', [{ path: 'slug', message: 'Provide a slug' }]);
+  }
+  const limit = await checkDashboardLimit(db, req.workspaceId);
+  if (!limit.allowed) {
+    return fail('plan_limit_exceeded', [
+      {
+        path: 'plan',
+        message: `${limit.plan.name} plan allows up to ${limit.plan.maxDashboards} dashboards.`,
+      },
+    ]);
   }
   const { data, error } = await db
     .from('noesis_dashboards')

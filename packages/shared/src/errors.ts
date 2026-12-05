@@ -34,6 +34,9 @@ export const ApiErrorCode = z.enum([
   'dashboard_not_published',
   'invalid_tenant_value',
   'atlas_plan_required',
+  'plan_limit_exceeded',
+  'billing_unconfigured',
+  'invalid_signature',
   'internal',
 ]);
 export type ApiErrorCode = z.infer<typeof ApiErrorCode>;

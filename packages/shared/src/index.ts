@@ -13,3 +13,4 @@ export * from './dashboard';
 export * from './embed-auth';
 export * from './embed-public';
 export * from './atlas';
+export * from './billing';
