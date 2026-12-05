@@ -14,3 +14,4 @@ export * from './embed-auth';
 export * from './embed-public';
 export * from './atlas';
 export * from './billing';
+export * from './sentry-scrub';

@@ -90,20 +90,27 @@ export function BillingSettings({ workspaceId, role }: { workspaceId: string; ro
   const [busyPlan, setBusyPlan] = useState<PaidPlan | 'cancel' | null>(null);
   const [notice, setNotice] = useState<{ text: string; url?: string | null } | null>(null);
 
-  const load = useCallback(
-    async (signal?: AbortSignal) => {
-      setLoading(true);
-      setError(null);
+  const [refreshNonce, setRefreshNonce] = useState(0);
+
+  const reload = useCallback(async () => {
+    setRefreshNonce((n) => n + 1);
+  }, []);
+
+  useEffect(() => {
+    const ac = new AbortController();
+    let active = true;
+    void (async () => {
       const [sRes, uRes] = await Promise.all([
         call(`/api/v1/billing?workspaceId=${encodeURIComponent(workspaceId)}`, {
           schema: BillingSummaryResponse,
-          signal,
+          signal: ac.signal,
         }),
         call(`/api/v1/billing/usage?workspaceId=${encodeURIComponent(workspaceId)}&days=30`, {
           schema: UsageDashboardResponse,
-          signal,
+          signal: ac.signal,
         }),
       ]);
+      if (!active || ac.signal.aborted) return;
       if (!sRes.ok) {
         setError(describeError(sRes.error));
         setLoading(false);
@@ -111,16 +118,14 @@ export function BillingSettings({ workspaceId, role }: { workspaceId: string; ro
       }
       setSummary(sRes.data);
       if (uRes.ok) setUsage(uRes.data);
+      setError(null);
       setLoading(false);
-    },
-    [workspaceId],
-  );
-
-  useEffect(() => {
-    const ac = new AbortController();
-    void load(ac.signal);
-    return () => ac.abort();
-  }, [load]);
+    })();
+    return () => {
+      active = false;
+      ac.abort();
+    };
+  }, [workspaceId, refreshNonce]);
 
   const handleCheckout = async (plan: PaidPlan) => {
     setBusyPlan(plan);
@@ -143,7 +148,7 @@ export function BillingSettings({ workspaceId, role }: { workspaceId: string; ro
     if (res.data.shortUrl) {
       window.open(res.data.shortUrl, '_blank', 'noopener,noreferrer');
     }
-    await load();
+    await reload();
   };
 
   const handleCancel = async () => {
@@ -393,3 +398,4 @@ export function BillingSettings({ workspaceId, role }: { workspaceId: string; ro
     </section>
   );
 }
+

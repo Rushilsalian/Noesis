@@ -147,7 +147,10 @@ export async function getEmbedDashboard(
   publishedVersion: number,
   claims: EmbedClaims,
 ): Promise<EResult<EmbedDashboard>> {
-  const plan = await getWorkspacePlan(db, spec.workspaceId);
+  const [plan, prefetched] = await Promise.all([
+    getWorkspacePlan(db, spec.workspaceId),
+    prefetch(db, spec, claims),
+  ]);
   return ok({
     id: spec.id,
     name: spec.name,
@@ -155,6 +158,6 @@ export async function getEmbedDashboard(
     showBranding: !plan.hideBranding,
     filters: publicFilters(spec, claims),
     charts: publicCharts(spec),
-    prefetched: await prefetch(db, spec, claims),
+    prefetched,
   });
 }

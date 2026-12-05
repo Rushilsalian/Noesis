@@ -74,3 +74,4 @@ describe('razorpay helpers', () => {
     expect(cancelled.currentEnd).toBe(new Date(1800000000 * 1000).toISOString());
   });
 });
+

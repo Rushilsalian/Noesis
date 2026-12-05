@@ -8,3 +8,4 @@ export default async function BillingSettingsPage({ params }: { params: Promise<
   const ws = await getWorkspaceContext(params);
   return <BillingSettings workspaceId={ws.workspaceId} role={ws.role} />;
 }
+

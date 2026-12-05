@@ -12,3 +12,4 @@ Newest last. One row per handoff, appended by the handoff-writer agent.
 | 2026-12-04 | Phase 4 | PARTIAL (gate met except project data/trends, blocked on MahaRERA permission, and RBI values; nothing merged; branch feat/atlas @ 1b85c25) | phase-4-handoff-partial-20261204.md |
 | 2026-12-04 | Phase 4.5 | PARTIAL (in review: implementation, audits, local tests, code review done; awaiting user preview approval, preview e2e and merge; branch feat/ui-redesign @ 6188810) | phase-4.5-handoff.md |
 | 2026-12-04 | Phase 4 (Open Source) | COMPLETE (local gates passed: 39/39 micro-markets, 15,817 OSM features, 10 data.gov.in HPI rows; zero RERA dependency; Vercel perf re-run pending deploy) | phase-4-handoff.md |
+| 2026-12-05 | Phase 5 | PARTIAL (local gates, build, E2E, RLS, and security audit passed; live Razorpay/Sentry env vars, custom domains, and co-located Vercel p95 < 1.5s re-run pending) | phase-5-handoff.md |

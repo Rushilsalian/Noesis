@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { apiErrorBody, type ApiErrorCode } from '@noesis/shared';
+import { logger } from './logger';
 
 export function newRequestId(): string {
   return crypto.randomUUID();
@@ -32,7 +33,7 @@ export function isJsonContentType(request: Request): boolean {
   return ct.split(';')[0]?.trim().toLowerCase() === 'application/json';
 }
 
-/** Logs only ids and codes. Never bodies, emails, cookies or tokens. */
+/** Logs only ids and codes via structured redacted pino JSON. Never bodies, emails, cookies or tokens. */
 export function logEvent(fields: {
   requestId: string;
   route: string;
@@ -40,5 +41,5 @@ export function logEvent(fields: {
   pgCode?: string;
   event: string;
 }): void {
-  console.error(JSON.stringify(fields));
+  logger.info(fields);
 }
