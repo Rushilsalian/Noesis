@@ -1,0 +1,52 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:News;src:url("../../../../apps/main-site/app/_og/fonts/newsreader/Newsreader72pt-Medium.ttf")}
+:root{--bg:#0A0D12;--fg:#E6EBF2;--muted:#8B95A5;--surface:#11161E;--border:#242D39;--primary:#6F9BFF;--hl:#F0A24A}
+*{box-sizing:border-box;margin:0}
+body{background:#000}
+section{width:1080px;height:1920px;background:var(--bg);color:var(--fg);font-family:Inter,sans-serif;position:relative;padding:300px 110px 380px;display:flex;flex-direction:column;justify-content:center;gap:44px;overflow:hidden;
+ background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:54px 54px;background-position:-1px -1px}
+section::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(10,13,18,.55),var(--bg) 75%)}
+section>*{position:relative}
+.k{font-family:"DejaVu Sans Mono",monospace;font-size:32px;color:var(--primary);letter-spacing:.06em;text-transform:uppercase}
+h1{font-family:News,serif;font-weight:500;font-size:120px;line-height:1.02;letter-spacing:-.025em}
+h2{font-family:News,serif;font-weight:500;font-size:84px;line-height:1.08;letter-spacing:-.02em}
+p{font-size:42px;line-height:1.4;color:#C3CBD7}
+.code{font-family:"DejaVu Sans Mono",monospace;background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:34px 38px;font-size:40px;color:var(--fg);line-height:1.45}
+.code b{color:var(--primary);font-weight:600}
+code{white-space:nowrap;font-family:"DejaVu Sans Mono",monospace;font-size:.88em;color:var(--fg);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:2px 10px}
+.acc{color:var(--hl)}
+.foot{position:absolute;left:130px;right:130px;bottom:70px;display:flex;justify-content:space-between;font-family:"DejaVu Sans Mono",monospace;font-size:30px;color:var(--muted)}
+ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:24px}
+li{font-size:46px;line-height:1.25;padding-left:60px;position:relative}
+li::before{content:"";position:absolute;left:0;top:14px;width:28px;height:28px;border:3px solid var(--primary);border-radius:6px}
+.cta{border:3px solid var(--primary);border-radius:18px;padding:48px;font-family:News,serif;font-size:72px;line-height:1.15}
+
+.tag{display:inline-block;font-family:"DejaVu Sans Mono",monospace;font-size:34px;padding:6px 18px;border-radius:10px;border:2px solid currentColor}
+.ok{color:#3CCB8A}.partial{color:#F0B44C}.failed{color:#FF6E6E}.ext{color:#8B95A5}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.code.sm{font-size:34px}
+table{border-collapse:collapse;font-size:38px}td{padding:16px 0;border-bottom:2px solid var(--border);vertical-align:top}td:first-child{color:var(--muted);font-family:"DejaVu Sans Mono",monospace;font-size:32px;padding-right:30px;white-space:nowrap}
+
+section.ov{background:transparent;background-image:none;height:240px;padding:0 90px;justify-content:center}
+section.ov::before{display:none}
+.ov h3{font-family:News,serif;font-weight:500;font-size:58px;line-height:1.12;color:var(--fg)}
+.space{height:380px}
+.foot{bottom:340px}
+</style></head><body>
+<!-- mon-2 --><section><div class="k">What it shows</div><h2>One read-only scan. Which procs <span class="acc">read and write which tables.</span></h2><p>Open source. Runs on your machine.</p><div class="foot"><span>@noesis.18</span><span>Noesis Lineage</span></div></section>
+<!-- mon-3 --><section><div class="k">Question</div><h2>What's the <span class="acc">worst proc name</span> in your database?</h2><div class="space"></div><div class="foot"><span>@noesis.18</span><span>Noesis Lineage</span></div></section>
+<!-- tue-2 --><section><div class="k">Tonight · 19:30 IST</div><h2>What it reads, <span class="acc">without opening it.</span></h2><div class="space"></div><div class="foot"><span>@noesis.18</span><span>Noesis Lineage</span></div></section>
+<!-- tue-3 --><section><div class="k">It's up</div><h2>Comment <span class="acc">LINEAGE</span> under the reel and I'll DM you the repo.</h2><div class="space"></div><div class="foot"><span>@noesis.18</span><span>Noesis Lineage</span></div></section>
+<!-- wed-2 --><section><div class="k">Poll</div><h2>How old is the <span class="acc">oldest proc</span> in your database?</h2><div class="space"></div><div class="foot"><span>@noesis.18</span><span>Noesis Lineage</span></div></section>
+<!-- wed-3 --><section><div class="k">Tomorrow</div><h2>The one permission it needs. <span class="acc">Not sa.</span></h2><div class="foot"><span>@noesis.18</span><span>Noesis Lineage</span></div></section>
+<!-- thu-1 --><section><div class="k">The whole grant</div><div class="code"><b>GRANT</b> VIEW DEFINITION<br><b>TO</b> [lineage_reader];</div><p>That's what a Lineage scan needs to read your procs.</p><div class="foot"><span>@noesis.18</span><span>Noesis Lineage</span></div></section>
+<!-- thu-2 --><section><div class="k">Quiz</div><h2>Without that grant, what would <span class="acc">you</span> have handed out?</h2><div class="space"></div><div class="foot"><span>@noesis.18</span><span>Noesis Lineage</span></div></section>
+<!-- thu-3 --><section><div class="k">Tonight's carousel</div><h2>What it runs, and what it <span class="acc">never writes.</span></h2><p>Save it for your next access request.</p><div class="space" style="height:200px"></div><div class="foot"><span>@noesis.18</span><span>Noesis Lineage</span></div></section>
+<!-- fri-2 --><section><div class="k">Question</div><h2>Which T-SQL pattern has <span class="acc">broken every tool</span> you've tried?</h2><div class="space"></div><div class="foot"><span>@noesis.18</span><span>Noesis Lineage</span></div></section>
+<!-- fri-3 --><section><div class="k">Tomorrow · 18:30 IST</div><h2>What mine does when it <span class="acc">can't know.</span></h2><div class="foot"><span>@noesis.18</span><span>Noesis Lineage</span></div></section>
+<!-- sat-2 --><section><div class="k">It's up</div><h2>Where my parser stops. Comment <span class="acc">LINEAGE</span> for the repo.</h2><div class="space"></div><div class="foot"><span>@noesis.18</span><span>Noesis Lineage</span></div></section>
+<!-- sat-3 --><section><div class="k">You said</div><h2>"<span class="acc">[their answer]</span>"</h2><p>[one line: what Lineage does with it, or that it's a gap]</p><div class="foot"><span>@noesis.18</span><span>Noesis Lineage</span></div></section>
+<!-- sun-1 --><section><div class="k">How to run it today</div><h2>Not on PyPI yet. It installs <span class="acc">from GitHub with uv.</span></h2><p>Needs Python 3.12+ and ODBC Driver 17 or 18 for SQL Server.</p><div class="foot"><span>@noesis.18</span><span>Noesis Lineage</span></div></section>
+<!-- sun-2 --><section><div class="k">Question</div><h2>What should the map <span class="acc">show next?</span></h2><div class="space"></div><div class="foot"><span>@noesis.18</span><span>Noesis Lineage</span></div></section>
+<!-- sun-3 --><section><div class="k">Monday · 19:30 IST</div><h2>One nightly job. <span class="acc">Its blast radius.</span></h2><div class="foot"><span>@noesis.18</span><span>Noesis Lineage</span></div></section>
+</body></html>
