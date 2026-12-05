@@ -14,6 +14,6 @@ export async function GET(request: Request): Promise<Response> {
     cacheControl: 'private, no-cache',
     parsed: parseWorkspaceQuery(request.url),
     workspaceId: (q) => q.workspaceId,
-    load: (db) => loadShapes(db),
+    load: (db, q) => loadShapes(db, q.city),
   });
 }

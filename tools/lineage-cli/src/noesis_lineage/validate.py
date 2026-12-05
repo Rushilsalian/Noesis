@@ -69,6 +69,10 @@ def check_references(graph: dict[str, Any]) -> list[str]:
         for j, t in enumerate(r.get("tables", [])):
             if t not in node_ids:
                 errors.append(f"rules[{i}].tables[{j}]: unknown node id")
+    for i, ce in enumerate(graph.get("columnEdges", []) or []):
+        for end in ("fromNode", "toNode"):
+            if ce.get(end) not in node_ids:
+                errors.append(f"columnEdges[{i}].{end}: unknown node id")
     return errors
 
 

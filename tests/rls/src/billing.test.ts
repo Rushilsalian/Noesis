@@ -261,5 +261,83 @@ describe('Phase 5 billing RLS, webhook idempotency & usage RPCs', () => {
     expect(unseen.error).toBeNull();
     expect(unseen.data).toBe(false);
   });
+
+  it('enforces RLS on noesis_manual_payments and single-use plan activation in noesis_review_manual_payment', async () => {
+    const payId = randomUUID();
+    const jti = randomUUID();
+    const ins = await svc.from('noesis_manual_payments').insert({
+      id: payId,
+      workspace_id: wsId,
+      submitted_by: ownerUser.id,
+      submitter_email: ownerUser.email,
+      target_plan: 'growth',
+      amount_inr: 9999,
+      upi_id: 'merchant@upi',
+      utr_reference: `UTR_${runId}`,
+      proof_filename: 'proof.png',
+      proof_mime_type: 'image/png',
+      proof_size_bytes: 128,
+      proof_sha256: payloadHash,
+      status: 'pending',
+      review_token_jti: jti,
+    });
+    expect(ins.error).toBeNull();
+
+    // Workspace member can read their manual payment; stranger sees empty; anon/client inserts rejected
+    const ownerRead = await ownerClient.from('noesis_manual_payments').select('id, status').eq('workspace_id', wsId);
+    expect(ownerRead.error).toBeNull();
+    expect(ownerRead.data).toHaveLength(1);
+
+    const strangerRead = await strangerClient.from('noesis_manual_payments').select('id').eq('workspace_id', wsId);
+    expect(strangerRead.error).toBeNull();
+    expect(strangerRead.data).toEqual([]);
+
+    expectDenied(await anon.from('noesis_manual_payments').select('id').eq('workspace_id', wsId));
+    expectDenied(
+      await ownerClient.from('noesis_manual_payments').insert({
+        workspace_id: wsId,
+        submitter_email: ownerUser.email,
+        target_plan: 'growth',
+        amount_inr: 9999,
+        upi_id: 'forged@upi',
+        utr_reference: 'FORGED123',
+        proof_filename: 'a.png',
+        proof_mime_type: 'image/png',
+        proof_size_bytes: 10,
+        proof_sha256: payloadHash,
+        review_token_jti: jti,
+      }),
+    );
+
+    // Client cannot execute review RPC directly
+    expectDenied(
+      await ownerClient.rpc('noesis_review_manual_payment', {
+        p_payment_id: payId,
+        p_decision: 'approved',
+        p_review_jti: jti,
+      }),
+    );
+
+    // Service role approves with matching jti -> upgrades workspace & records manual_upi subscription
+    const approve = await svc.rpc('noesis_review_manual_payment', {
+      p_payment_id: payId,
+      p_decision: 'approved',
+      p_review_jti: jti,
+    });
+    expect(approve.error).toBeNull();
+    expect(approve.data).toMatchObject([{ applied: true, outcome: 'approved', target_plan: 'growth' }]);
+
+    const { data: wsAfter } = await svc.from('noesis_workspaces').select('plan').eq('id', wsId).single();
+    expect(wsAfter?.plan).toBe('growth');
+
+    // Replay is rejected safely
+    const replay = await svc.rpc('noesis_review_manual_payment', {
+      p_payment_id: payId,
+      p_decision: 'rejected',
+      p_review_jti: jti,
+    });
+    expect(replay.error).toBeNull();
+    expect(replay.data).toMatchObject([{ applied: false, outcome: 'already_reviewed', current_status: 'approved' }]);
+  });
 });
 

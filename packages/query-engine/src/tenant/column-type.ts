@@ -26,6 +26,21 @@ const ALLOWED: Record<Dialect, Record<DeclaredType, readonly string[]>> = {
     // char/nchar are blank-padded, so the exact-bytes term could never match: block them.
     string: ['varchar', 'nvarchar'],
   },
+  bigquery: {
+    integer: ['int64', 'integer', 'smallint', 'tinyint', 'byteint'],
+    uuid: ['string'],
+    string: ['string'],
+  },
+  snowflake: {
+    integer: ['number', 'integer', 'bigint', 'smallint', 'tinyint', 'byteint'],
+    uuid: ['text', 'varchar', 'string'],
+    string: ['text', 'varchar', 'string'],
+  },
+  clickhouse: {
+    integer: ['int8', 'int16', 'int32', 'int64', 'uint8', 'uint16', 'uint32', 'uint64'],
+    uuid: ['uuid', 'string'],
+    string: ['string', 'lowcardinality(string)'],
+  },
 };
 
 /** True when the real column type is compatible with the declared tenant column type. */

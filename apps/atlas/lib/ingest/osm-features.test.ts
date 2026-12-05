@@ -123,5 +123,24 @@ describe('buildOverpassIncrementalQuery', () => {
     expect(q).toContain('newer:"2026-12-03T00:00:00Z"');
     expect(q).toContain('18.8,72.72,19.55,73.3');
   });
+
+  it('supports Bengaluru BLR bbox normalization and Overpass query', () => {
+    const res = normaliseOsmElement(
+      {
+        type: 'way',
+        id: 778899,
+        center: { lat: 12.9716, lon: 77.6412 },
+        tags: { building: 'apartments', name: 'Indiranagar Heights', 'addr:suburb': 'Indiranagar' },
+      },
+      'BLR',
+    );
+    expect(isOsmRejected(res)).toBe(false);
+    if (!isOsmRejected(res)) {
+      expect(res.name).toBe('Indiranagar Heights');
+      expect(res.locality).toBe('Indiranagar');
+    }
+    const blrQuery = buildOverpassIncrementalQuery('2026-12-05T00:00:00Z', 'BLR');
+    expect(blrQuery).toContain('12.74,77.45,13.28,77.84');
+  });
 });
 

@@ -16,7 +16,15 @@ export type FieldName = z.infer<typeof FieldName>;
 export const TableRef = z.strictObject({ schema: ColumnName, table: ColumnName });
 export type TableRef = z.infer<typeof TableRef>;
 
-export const DatasourceType = z.enum(['postgres', 'mysql', 'mssql', 'demo']);
+export const DatasourceType = z.enum([
+  'postgres',
+  'mysql',
+  'mssql',
+  'bigquery',
+  'snowflake',
+  'clickhouse',
+  'demo',
+]);
 export type DatasourceType = z.infer<typeof DatasourceType>;
 
 /** Hostname or IP literal; no scheme, path, credentials, whitespace or control characters. */
@@ -68,18 +76,47 @@ export const MssqlConfig = z.strictObject({
   user: DbUser,
   trustServerCertificate: z.boolean(),
 });
+export const BigQueryConfig = z.strictObject({
+  type: z.literal('bigquery'),
+  projectId: z
+    .string()
+    .trim()
+    .regex(/^[a-z][a-z0-9-]{4,61}[a-z0-9]$/, 'Invalid GCP projectId'),
+  dataset: ColumnName,
+  location: z.string().trim().min(1).max(64).optional(),
+});
+export const SnowflakeConfig = z.strictObject({
+  type: z.literal('snowflake'),
+  host: Host,
+  database: DbName,
+  schema: ColumnName,
+  warehouse: DbName,
+  user: DbUser,
+  role: DbName.optional(),
+});
+export const ClickHouseConfig = z.strictObject({
+  type: z.literal('clickhouse'),
+  host: Host,
+  port: Port,
+  database: DbName,
+  user: DbUser,
+  ssl: SslConfig,
+});
 export const DemoConfig = z.strictObject({ type: z.literal('demo') });
 
 export const DatasourceConfig = z.discriminatedUnion('type', [
   PostgresConfig,
   MysqlConfig,
   MssqlConfig,
+  BigQueryConfig,
+  SnowflakeConfig,
+  ClickHouseConfig,
   DemoConfig,
 ]);
 export type DatasourceConfig = z.infer<typeof DatasourceConfig>;
 
-/** Write-only; never present in any response. */
-export const DatasourceSecret = z.strictObject({ password: z.string().min(1).max(1024) });
+/** Write-only; never present in any response. Supports DB passwords, Snowflake PATs, and GCP SA JSON. */
+export const DatasourceSecret = z.strictObject({ password: z.string().min(1).max(16384) });
 export type DatasourceSecret = z.infer<typeof DatasourceSecret>;
 
 export const DatasourceStatus = z.enum(['pending', 'active', 'error']);

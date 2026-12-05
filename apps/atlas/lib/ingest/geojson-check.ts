@@ -1,13 +1,14 @@
+import { ATLAS_CITY_META, type AtlasCity } from '@noesis/shared';
 import { z } from 'zod';
 
 /**
  * Local structural validation of the boundary file before any database call. This is a
- * dependency-free pre-check (rings closed and simple, MMR bounds, 5-6 decimals, unique slugs,
+ * dependency-free pre-check (rings closed and simple, city bounds, 5-6 decimals, unique slugs,
  * no vertex of one micro-market strictly inside another, no proper edge crossings between
  * micro-markets). The authoritative checks are the build step (shapely) and the RPC, which
  * rejects invalid input and overlap area > 1e-8 sq deg inside one transaction.
  */
-export const MMR_BOUNDS = { minLon: 72.3, maxLon: 73.9, minLat: 17.9, maxLat: 20.3 } as const;
+export const MMR_BOUNDS = ATLAS_CITY_META.MMR.envelope;
 
 const Position = z.tuple([z.number().finite(), z.number().finite()]).rest(z.never());
 const Ring = z.array(Position).min(4);
@@ -112,7 +113,12 @@ function ringSelfIntersects(r: readonly Pt[]): boolean {
   return false;
 }
 
-export function validateBoundaries(input: unknown, opts: { minCount: number; maxDecimals?: number }): BoundaryReport {
+export function validateBoundaries(
+  input: unknown,
+  opts: { minCount: number; maxDecimals?: number; city?: AtlasCity },
+): BoundaryReport {
+  const city: AtlasCity = opts.city ?? 'MMR';
+  const bounds = ATLAS_CITY_META[city].envelope;
   const errors: string[] = [];
   const parsed = BoundaryFile.safeParse(input);
   if (!parsed.success) {
@@ -135,8 +141,8 @@ export function validateBoundaries(input: unknown, opts: { minCount: number; max
         const last = ring[ring.length - 1] as Pt;
         if (first[0] !== last[0] || first[1] !== last[1]) errors.push(`${slug}: ring not closed`);
         for (const p of ring) {
-          if (p[0] < MMR_BOUNDS.minLon || p[0] > MMR_BOUNDS.maxLon || p[1] < MMR_BOUNDS.minLat || p[1] > MMR_BOUNDS.maxLat) {
-            errors.push(`${slug}: coordinate outside MMR bounds (lon/lat swapped?)`);
+          if (p[0] < bounds.minLon || p[0] > bounds.maxLon || p[1] < bounds.minLat || p[1] > bounds.maxLat) {
+            errors.push(`${slug}: coordinate outside ${city} bounds (lon/lat swapped?)`);
             break;
           }
           if (decimals(p[0]) > maxDec || decimals(p[1]) > maxDec) {

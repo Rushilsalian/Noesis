@@ -109,6 +109,60 @@ export const BillingSubscriptionSchema = z.strictObject({
 });
 export type BillingSubscription = z.infer<typeof BillingSubscriptionSchema>;
 
+export const ManualPaymentStatus = z.enum(['pending', 'approved', 'rejected']);
+export type ManualPaymentStatus = z.infer<typeof ManualPaymentStatus>;
+
+export const ManualEmailStatus = z.enum(['pending', 'sent', 'skipped', 'failed']);
+export type ManualEmailStatus = z.infer<typeof ManualEmailStatus>;
+
+export const ManualUpiConfigSchema = z.strictObject({
+  enabled: z.boolean(),
+  upiId: z.string().nullable(),
+  payeeName: z.string(),
+  adminEmail: z.string().email(),
+  emailConfigured: z.boolean(),
+});
+export type ManualUpiConfig = z.infer<typeof ManualUpiConfigSchema>;
+
+export const ManualPaymentSubmissionSchema = z.strictObject({
+  id: Uuid,
+  workspaceId: Uuid,
+  targetPlan: PaidPlanSlug,
+  amountInr: z.number().int().min(1),
+  utrReference: z.string(),
+  proofFilename: z.string(),
+  status: ManualPaymentStatus,
+  reviewerNote: z.string().nullable(),
+  reviewedAt: z.iso.datetime({ offset: true }).nullable(),
+  reviewedEmailStatus: ManualEmailStatus,
+  createdAt: z.iso.datetime({ offset: true }),
+});
+export type ManualPaymentSubmission = z.infer<typeof ManualPaymentSubmissionSchema>;
+
+export const ManualUpiQrResponse = z.strictObject({
+  plan: PaidPlanSlug,
+  planName: z.string(),
+  amountInr: z.number().int().min(1),
+  upiId: z.string(),
+  payeeName: z.string(),
+  upiUri: z.string(),
+  qrSvg: z.string(),
+  adminEmail: z.string().email(),
+});
+export type ManualUpiQrResponse = z.infer<typeof ManualUpiQrResponse>;
+
+export const ManualPaymentFieldsSchema = z.strictObject({
+  workspaceId: Uuid,
+  plan: PaidPlanSlug,
+  utrReference: z
+    .string()
+    .trim()
+    .min(6, 'UTR / UPI reference must be at least 6 characters.')
+    .max(64, 'UTR / UPI reference must be at most 64 characters.')
+    .regex(/^[A-Za-z0-9._-]+$/, 'UTR / UPI reference must use letters, digits, ., _, or -.'),
+});
+export type ManualPaymentFields = z.infer<typeof ManualPaymentFieldsSchema>;
+
 export const BillingSummaryResponse = z.strictObject({
   workspaceId: Uuid,
   plan: PlanSlug,
@@ -123,6 +177,8 @@ export const BillingSummaryResponse = z.strictObject({
   }),
   subscription: BillingSubscriptionSchema.nullable(),
   billingConfigured: z.boolean(),
+  manualUpi: ManualUpiConfigSchema,
+  manualPayments: z.array(ManualPaymentSubmissionSchema),
 });
 export type BillingSummaryResponse = z.infer<typeof BillingSummaryResponse>;
 

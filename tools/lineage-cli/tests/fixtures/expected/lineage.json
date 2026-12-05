@@ -2076,6 +2076,236 @@
       "source": "parsed"
     }
   ],
+  "columnEdges": [
+    {
+      "fromNode": "[sales].[salesorderheader]",
+      "fromColumn": "OrderDate",
+      "toNode": "[legacy].[fn_sp_ord_tvf]",
+      "toColumn": "OrderDate",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[salesorderheader]",
+      "fromColumn": "SalesOrderID",
+      "toNode": "[legacy].[fn_sp_ord_tvf]",
+      "toColumn": "SalesOrderID",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[salesorderheader]",
+      "fromColumn": "SubTotal",
+      "toNode": "[legacy].[fn_sp_ord_tvf]",
+      "toColumn": "SubTotal",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[salesorderheader]",
+      "fromColumn": "TerritoryID",
+      "toNode": "[legacy].[fn_sp_ord_tvf]",
+      "toColumn": "TerritoryID",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[salesorderheader]",
+      "fromColumn": "TotalDue",
+      "toNode": "[legacy].[stg_ord_x]",
+      "toColumn": "Amt",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[salesorderheader]",
+      "fromColumn": "CustomerID",
+      "toNode": "[legacy].[stg_ord_x]",
+      "toColumn": "CustID",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[salesorderheader]",
+      "fromColumn": "OrderDate",
+      "toNode": "[legacy].[stg_ord_x]",
+      "toColumn": "OrdDt",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[salesorderheader]",
+      "fromColumn": "SalesOrderID",
+      "toNode": "[legacy].[stg_ord_x]",
+      "toColumn": "OrdID",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[salesorderheader]",
+      "fromColumn": "Status",
+      "toNode": "[legacy].[stg_ord_x]",
+      "toColumn": "StatCd",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[production].[product]",
+      "fromColumn": "ListPrice",
+      "toNode": "[legacy].[tbl_prod_snap]",
+      "toColumn": "ListPr",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[production].[product]",
+      "fromColumn": "ProductID",
+      "toNode": "[legacy].[tbl_prod_snap]",
+      "toColumn": "ProdID",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[production].[product]",
+      "fromColumn": "Name",
+      "toNode": "[legacy].[tbl_prod_snap]",
+      "toColumn": "ProdNm",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[customer]",
+      "fromColumn": "CustomerID",
+      "toNode": "[legacy].[vw_cst_ttl]",
+      "toColumn": "cst_id",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[person].[person]",
+      "fromColumn": "FirstName",
+      "toNode": "[legacy].[vw_cst_ttl]",
+      "toColumn": "cst_nm",
+      "kind": "transform",
+      "expression": "p.FirstName + ' ' + p.LastName"
+    },
+    {
+      "fromNode": "[person].[person]",
+      "fromColumn": "LastName",
+      "toNode": "[legacy].[vw_cst_ttl]",
+      "toColumn": "cst_nm",
+      "kind": "transform",
+      "expression": "p.FirstName + ' ' + p.LastName"
+    },
+    {
+      "fromNode": "[sales].[salesorderheader]",
+      "fromColumn": "TotalDue",
+      "toNode": "[legacy].[vw_cst_ttl]",
+      "toColumn": "ttl",
+      "kind": "aggregate",
+      "expression": "SUM(h.TotalDue)"
+    },
+    {
+      "fromNode": "[legacy].[vw_cst_ttl]",
+      "fromColumn": "cst_id",
+      "toNode": "[legacy].[vw_cst_ttl_hi]",
+      "toColumn": "cst_id",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[legacy].[vw_cst_ttl]",
+      "fromColumn": "cst_nm",
+      "toNode": "[legacy].[vw_cst_ttl_hi]",
+      "toColumn": "cst_nm",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[legacy].[vw_cst_ttl]",
+      "fromColumn": "ttl",
+      "toNode": "[legacy].[vw_cst_ttl_hi]",
+      "toColumn": "tier_cd",
+      "kind": "transform",
+      "expression": "CASE WHEN v.ttl > 100000 THEN 'A' WHEN v.ttl > 50000 THEN 'B' ELSE 'C' END"
+    },
+    {
+      "fromNode": "[legacy].[vw_cst_ttl]",
+      "fromColumn": "ttl",
+      "toNode": "[legacy].[vw_cst_ttl_hi]",
+      "toColumn": "ttl",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[purchasing].[purchaseorderheader]",
+      "fromColumn": "PurchaseOrderID",
+      "toNode": "[legacy].[vw_ord_union_x]",
+      "toColumn": "ord_id",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[salesorderheader]",
+      "fromColumn": "SalesOrderID",
+      "toNode": "[legacy].[vw_ord_union_x]",
+      "toColumn": "ord_id",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[purchasing].[purchaseorderheader]",
+      "fromColumn": "OrderDate",
+      "toNode": "[legacy].[vw_ord_union_x]",
+      "toColumn": "OrderDate",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[salesorderheader]",
+      "fromColumn": "OrderDate",
+      "toNode": "[legacy].[vw_ord_union_x]",
+      "toColumn": "OrderDate",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[purchasing].[purchaseorderheader]",
+      "fromColumn": "TotalDue",
+      "toNode": "[legacy].[vw_ord_union_x]",
+      "toColumn": "TotalDue",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[salesorderheader]",
+      "fromColumn": "TotalDue",
+      "toNode": "[legacy].[vw_ord_union_x]",
+      "toColumn": "TotalDue",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[production].[productcategory]",
+      "fromColumn": "Name",
+      "toNode": "[legacy].[vw_prod_cat_x]",
+      "toColumn": "cat_nm",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[production].[product]",
+      "fromColumn": "ListPrice",
+      "toNode": "[legacy].[vw_prod_cat_x]",
+      "toColumn": "ListPrice",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[production].[product]",
+      "fromColumn": "Name",
+      "toNode": "[legacy].[vw_prod_cat_x]",
+      "toColumn": "prod_nm",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[production].[product]",
+      "fromColumn": "ProductID",
+      "toNode": "[legacy].[vw_prod_cat_x]",
+      "toColumn": "ProductID",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[production].[product]",
+      "fromColumn": "StandardCost",
+      "toNode": "[legacy].[vw_prod_cat_x]",
+      "toColumn": "StandardCost",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[production].[productsubcategory]",
+      "fromColumn": "Name",
+      "toNode": "[legacy].[vw_prod_cat_x]",
+      "toColumn": "subcat_nm",
+      "kind": "direct"
+    }
+  ],
   "rules": [
     {
       "nodeId": "[legacy].[fn_ord_net]",

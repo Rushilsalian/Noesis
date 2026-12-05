@@ -33,7 +33,8 @@ import {
   publishChecklist,
   withVersion,
 } from './dashboard-logic';
-import { Eye, LayoutDashboard, Plus, SlidersHorizontal } from 'lucide-react';
+import { CalendarClock, Eye, LayoutDashboard, Plus, SlidersHorizontal } from 'lucide-react';
+import { ReportSchedulesPanel } from './report-schedules-panel';
 import { Alert, AlertDescription } from '@noesis/ui/components/alert';
 import { Button, buttonVariants } from '@noesis/ui/components/button';
 import { EmptyState as UiEmptyState } from '@noesis/ui/layout/states';
@@ -150,6 +151,7 @@ function BuilderBody({
   const [nonce, setNonce] = useState(0);
   const [editing, setEditing] = useState<ChartSpec | 'new' | null>(null);
   const [showFilters, setShowFilters] = useState(false);
+  const [showSchedules, setShowSchedules] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ClientError | null>(null);
   const [name, setName] = useState(dashboard.name);
@@ -335,6 +337,16 @@ function BuilderBody({
                   <SlidersHorizontal aria-hidden="true" />
                   Filters
                 </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  data-testid="edit-schedules"
+                  onClick={() => setShowSchedules((s) => !s)}
+                  aria-expanded={showSchedules}
+                >
+                  <CalendarClock aria-hidden="true" />
+                  Schedules
+                </Button>
                 {published ? (
                   <Button
                     type="button"
@@ -427,6 +439,14 @@ function BuilderBody({
             onClose={() => setShowFilters(false)}
           />
         </div>
+      ) : null}
+
+      {editable && showSchedules ? (
+        <ReportSchedulesPanel
+          dashboardId={dashboard.id}
+          defaultTenantValue={tenant?.mode === 'value' ? String(tenant.value) : ''}
+          onClose={() => setShowSchedules(false)}
+        />
       ) : null}
 
       <div ref={containerRef} data-testid="dashboard-grid">

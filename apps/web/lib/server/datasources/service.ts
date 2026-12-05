@@ -97,7 +97,7 @@ async function loadForEditor(
 
 /** Server-side config rules beyond Zod. Returns an error result or null. */
 async function checkConfig(deps: DatasourceDeps, config: DatasourceConfig): Promise<EResult<never> | null> {
-  if (config.type === 'demo') return null;
+  if (config.type === 'demo' || config.type === 'bigquery') return null;
   if (config.type === 'mssql' && config.trustServerCertificate && !privateHostsAllowed(deps.env)) {
     return fail('validation_failed', [
       { path: 'config.trustServerCertificate', message: 'trustServerCertificate is only allowed for local development.' },
@@ -365,7 +365,15 @@ export async function getSchema(deps: DatasourceDeps, ctx: Ctx, id: string, sche
 
   const ds = rowToLoaded(row);
   if (!ds) return INTERNAL;
-  const effectiveSchema = row.type === 'demo' ? undefined : schema;
+  const effectiveSchema =
+    row.type === 'demo'
+      ? undefined
+      : (schema ??
+        (ds.config.type === 'bigquery'
+          ? ds.config.dataset
+          : ds.config.type === 'snowflake'
+            ? ds.config.schema
+            : undefined));
   const cacheKey = `schema:${row.id}:${row.config_version}${effectiveSchema ? `:${effectiveSchema}` : ''}`;
   const cached = await deps.db
     .from('noesis_query_cache')
@@ -384,7 +392,7 @@ export async function getSchema(deps: DatasourceDeps, ctx: Ctx, id: string, sche
     const connector = await deps.getConnector(ds);
     response = await introspectSchema(connector, {
       type: row.type,
-      ...(ds.config.type === 'mysql' ? { database: ds.config.database } : {}),
+      ...(ds.config.type === 'mysql' || ds.config.type === 'clickhouse' ? { database: ds.config.database } : {}),
       ...(effectiveSchema ? { schema: effectiveSchema } : {}),
     });
   } catch (e) {

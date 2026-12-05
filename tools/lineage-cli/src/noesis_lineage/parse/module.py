@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
 from sqlglot.tokenizer_core import Token, TokenType
 
 from noesis_lineage.catalog.source import ModuleRow
+from noesis_lineage.parse.columns import ColumnOrigin, extract_column_edges
+from noesis_lineage.parse.pg_splitter import parse_pg_module, split_pg_statements
 from noesis_lineage.parse.resolve import Resolver
 from noesis_lineage.parse.splitter import (
     DML_KINDS,
@@ -63,6 +65,16 @@ class RuleOut:
     statement_index: int
 
 
+@dataclass(frozen=True, slots=True)
+class ColumnEdgeOut:
+    from_node: str
+    from_col: str
+    to_node: str
+    to_col: str
+    kind: str
+    expression: str | None = None
+
+
 @dataclass(slots=True)
 class ModuleAnalysis:
     node_id: str
@@ -73,6 +85,7 @@ class ModuleAnalysis:
     calls: set[str] = field(default_factory=set)
     references: set[str] = field(default_factory=set)
     rules: list[RuleOut] = field(default_factory=list)
+    column_edges: list[ColumnEdgeOut] = field(default_factory=list)
 
 
 def _clip(text: str) -> str:
@@ -88,14 +101,28 @@ def _temp_key(parts: Parts) -> str:
 
 
 class _Analyzer:
-    def __init__(self, resolver: Resolver, module_id: str) -> None:
+    def __init__(
+        self,
+        resolver: Resolver,
+        module_id: str,
+        *,
+        target_self: bool = False,
+        target_columns: Sequence[str] | None = None,
+        known_columns: Mapping[tuple[str, str], Sequence[str]] | None = None,
+        dialect: str = "tsql",
+    ) -> None:
         self.resolver = resolver
         self.out = ModuleAnalysis(module_id)
         self.parsed = 0
         self.temp_sources: dict[str, set[str]] = {}
+        self.temp_col_scopes: dict[str, dict[str, list[ColumnOrigin]]] = {}
         self.proc_sources: set[str] = set()  # procedures that fill temp tables (INSERT ... EXEC)
         self._exec_target: str | None = None
         self._issue_keys: set[tuple[str, str]] = set()
+        self.target_self = target_self
+        self.target_columns = target_columns
+        self.known_columns = known_columns
+        self.dialect = dialect
 
     # -- issues -------------------------------------------------------------------------
     def issue(self, code: str, message: str, line: int | None, *, once: str | None = None) -> None:
@@ -112,7 +139,7 @@ class _Analyzer:
         toks = stmt.tokens
         if kind == "INSERT" and self._exec_index(toks) is not None:
             self._insert_exec(toks, source, idx, line, depth)
-        elif kind in DML_KINDS:
+        elif kind in DML_KINDS or kind == "CREATE_TABLE_AS":
             self._dml(stmt.text, line, idx, kind, toks)
         elif kind == "EXEC":
             self._exec(toks, 1, source, idx, line, depth)
@@ -146,13 +173,60 @@ class _Analyzer:
     # -- DML ----------------------------------------------------------------------------
     def _dml(self, text: str, line: int, idx: int, kind: str, toks: Sequence[Token] = ()) -> None:
         try:
-            tree = parse_statement(text)
+            tree = parse_statement(text, dialect=self.dialect)
         except StatementParseError as exc:
             self.issue("parse_error", f"Could not parse {kind} statement ({exc})", line)
             self._write_fallback(kind, toks, line)
             return
-        self._apply(extract(tree), line, idx)
+        info = extract(tree, dialect=self.dialect)
+        if self.dialect == "postgres":
+            # In PL/pgSQL, `SELECT col INTO local_var FROM tbl` writes to a variable, not a table.
+            info.into_targets = {p for p in info.into_targets if len(p) > 1}
+            info.writes = {
+                p: cols
+                for p, cols in info.writes.items()
+                if not (p not in info.into_targets and len(p) == 1 and "SELECT" in kind)
+            }
+        self._apply(info, line, idx)
+        self._collect_column_edges(tree)
         self.parsed += 1
+
+    def _resolve_col_node(self, parts: Parts | None) -> str | None:
+        if parts is None:
+            return self.out.node_id
+        if _is_temp(parts) or self.resolver.is_system(parts):
+            return None
+        node = self.resolver.resolve(parts)
+        return node.id if node is not None else None
+
+    def _collect_column_edges(self, tree: object) -> None:
+        from sqlglot import exp
+
+        if not isinstance(tree, exp.Expr):
+            return
+        drafts = extract_column_edges(
+            tree,
+            dialect=self.dialect,
+            target_self=self.target_self,
+            target_columns=self.target_columns,
+            known_columns=self.known_columns,
+            temp_scopes=self.temp_col_scopes,
+        )
+        for d in drafts:
+            from_id = self._resolve_col_node(d.from_parts)
+            to_id = self._resolve_col_node(d.to_parts)
+            if from_id is None or to_id is None or from_id == to_id:
+                continue
+            self.out.column_edges.append(
+                ColumnEdgeOut(
+                    from_node=from_id,
+                    from_col=d.from_col,
+                    to_node=to_id,
+                    to_col=d.to_col,
+                    kind=d.kind,
+                    expression=d.expression,
+                )
+            )
 
     def _write_fallback(self, kind: str, toks: Sequence[Token], line: int) -> None:
         """Keep the write edge of an unparseable INSERT/UPDATE/DELETE from its leading tokens."""
@@ -517,16 +591,64 @@ def _cut_definition(definition: str) -> tuple[str, list[Token], Header, bool]:
     raise last_error or SplitError("definition could not be tokenised")
 
 
-def _analyze(row: ModuleRow, module_id: str, resolver: Resolver) -> ModuleAnalysis:
-    run = _Analyzer(resolver, module_id)
+def _analyze(
+    row: ModuleRow,
+    module_id: str,
+    resolver: Resolver,
+    known_columns: Mapping[tuple[str, str], Sequence[str]] | None = None,
+    dialect: str = "tsql",
+) -> ModuleAnalysis:
+    run = _Analyzer(resolver, module_id, known_columns=known_columns, dialect=dialect)
     out = run.out
     if row.definition is None:
-        run.issue(
-            "encrypted",
-            "Module is WITH ENCRYPTION; its definition is not readable, so nothing was parsed",
-            None,
+        msg = (
+            "Module definition is NULL/unreadable, so nothing was parsed"
+            if dialect == "postgres"
+            else "Module is WITH ENCRYPTION; its definition is not readable, so nothing was parsed"
         )
+        run.issue("encrypted", msg, None)
         out.status = "failed"
+        return out
+    if dialect == "postgres":
+        definition = row.definition
+        truncated = len(definition) > MAX_DEFINITION_CHARS
+        if truncated:
+            definition = definition[:MAX_DEFINITION_CHARS]
+            run.issue(
+                "truncated",
+                f"Definition exceeds {MAX_DEFINITION_CHARS} characters; only the start was parsed",
+                None,
+            )
+        try:
+            pg_body = parse_pg_module(definition, row.schema, row.name)
+        except SplitError as exc:
+            run.issue("parse_error", f"Could not read the postgres module header ({exc})", None)
+            out.status = "failed"
+            return out
+        run.target_self = pg_body.header.object_kind == "VIEW" or pg_body.header.returns_table
+        if known_columns is not None and run.target_self:
+            mod_key = (row.schema.lower(), row.name.lower())
+            if mod_key in known_columns:
+                run.target_columns = known_columns[mod_key]
+        if pg_body.language not in {"sql", "plpgsql"}:
+            run.issue(
+                "unsupported_statement",
+                f"PostgreSQL procedural language '{pg_body.language}' is not SQL/PLpgSQL",
+                None,
+            )
+            out.status = "failed"
+            return out
+        stmts, dyn_lines = split_pg_statements(pg_body)
+        for dyn_line in dyn_lines:
+            run.issue(
+                "dynamic_sql",
+                "Dynamic SQL via EXECUTE cannot be statically analysed",
+                dyn_line,
+            )
+        for idx, stmt in enumerate(stmts):
+            run.handle(stmt, pg_body.body_sql, idx, stmt.line, 0)
+        if out.issues:
+            out.status = "partial" if run.parsed > 0 or truncated else "failed"
         return out
     try:
         definition, tokens, header, truncated = _cut_definition(row.definition)
@@ -536,6 +658,11 @@ def _analyze(row: ModuleRow, module_id: str, resolver: Resolver) -> ModuleAnalys
             run.issue("truncated", "Definition is too large and could not be cut cleanly", None)
         out.status = "failed"
         return out
+    run.target_self = header.object_kind == "VIEW" or header.returns_table
+    if known_columns is not None and run.target_self:
+        mod_key = (row.schema.lower(), row.name.lower())
+        if mod_key in known_columns:
+            run.target_columns = known_columns[mod_key]
     if truncated:
         run.issue(
             "truncated",
@@ -550,10 +677,17 @@ def _analyze(row: ModuleRow, module_id: str, resolver: Resolver) -> ModuleAnalys
     return out
 
 
-def analyze_module(row: ModuleRow, module_id: str, resolver: Resolver) -> ModuleAnalysis:
+def analyze_module(
+    row: ModuleRow,
+    module_id: str,
+    resolver: Resolver,
+    *,
+    known_columns: Mapping[tuple[str, str], Sequence[str]] | None = None,
+    dialect: str = "tsql",
+) -> ModuleAnalysis:
     """Analyse one module; an unexpected error fails only this module, never the scan."""
     try:
-        return _analyze(row, module_id, resolver)
+        return _analyze(row, module_id, resolver, known_columns, dialect)
     except Exception as exc:  # deliberately broad: one bad module must not abort a scan
         return ModuleAnalysis(
             module_id,

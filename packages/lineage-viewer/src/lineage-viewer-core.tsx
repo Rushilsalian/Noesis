@@ -31,6 +31,7 @@ import {
 import { exportViewport, type ExportFormat } from './export-image';
 import { applyFilters, createDefaultFilters, type Filters } from './filters';
 import { EDGE_STYLES, connectedNodeIds, toFlowEdges, toFlowNodes, type LineageFlowNode } from './flow';
+import { traceColumnImpact, type ColumnImpactDirection } from './impact';
 import type { LayoutEngine } from './layout/types';
 import { layoutBounds } from './layout/view-layout';
 import { buildIndex, clusterKeyOf, type GraphIndex } from './model';
@@ -112,6 +113,11 @@ function Viewer({
   const [anchorId, setAnchorId] = useState<string | null>(null);
   const [progressiveHops, setProgressiveHops] = useState(DEFAULT_PROGRESSIVE_HOPS);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [impactQuery, setImpactQuery] = useState<{
+    nodeId: string;
+    column: string;
+    direction: ColumnImpactDirection;
+  } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [exportState, setExportState] = useState<'idle' | 'working' | { error: string }>('idle');
 
@@ -146,8 +152,20 @@ function Viewer({
     () => (shown ? toFlowEdges(shown.view, { revealed, selectedId }) : []),
     [shown, revealed, selectedId],
   );
+  const activeImpact = useMemo(() => {
+    if (!impactQuery || impactQuery.nodeId !== selectedId) return null;
+    return traceColumnImpact(index.graph, impactQuery);
+  }, [index.graph, impactQuery, selectedId]);
+
   const nodes = useMemo<LineageFlowNode[]>(() => {
     if (!shown || selectedId === null) return baseNodes;
+    if (activeImpact !== null) {
+      return baseNodes.map((n) => {
+        if (n.type !== 'object') return n;
+        if (n.id === selectedId) return { ...n, selected: true };
+        return activeImpact.affectedNodeIds.has(n.id) ? n : { ...n, className: 'opacity-40' };
+      });
+    }
     const objectEdges = [...shown.view.edges.filter((e) => !e.aggregated), ...shown.view.crossEdges];
     const connected = connectedNodeIds(objectEdges, selectedId);
     return baseNodes.map((n) => {
@@ -155,7 +173,7 @@ function Viewer({
       if (n.id === selectedId) return { ...n, selected: true };
       return connected.has(n.id) ? n : { ...n, className: 'opacity-40' };
     });
-  }, [baseNodes, shown, selectedId]);
+  }, [baseNodes, shown, selectedId, activeImpact]);
 
   const selectedNode = selectedId !== null ? (index.nodeById.get(selectedId) ?? null) : null;
 
@@ -495,9 +513,21 @@ function Viewer({
             <DetailPanel
               index={index}
               node={selectedNode}
+              selectedImpactColumn={
+                impactQuery && impactQuery.nodeId === selectedNode.id ? impactQuery.column : null
+              }
+              impactDirection={impactQuery?.direction ?? 'down'}
+              onInspectColumnImpact={(col, dir = 'down') =>
+                setImpactQuery(
+                  col ? { nodeId: selectedNode.id, column: col, direction: dir } : null,
+                )
+              }
               onSelect={goTo}
               onFocus={startFocus}
-              onClose={() => setSelectedId(null)}
+              onClose={() => {
+                setImpactQuery(null);
+                setSelectedId(null);
+              }}
             />
           ) : null}
         </div>

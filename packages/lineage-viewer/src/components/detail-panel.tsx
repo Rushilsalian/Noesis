@@ -4,6 +4,7 @@ import { Badge } from '@noesis/ui/components/badge';
 import { Button } from '@noesis/ui/components/button';
 import { MAX_HOPS, type FocusDirection } from '../clustering';
 import { describeRelations } from '../detail';
+import { listImpactColumns, traceColumnImpact, type ColumnImpactDirection } from '../impact';
 import type { GraphIndex } from '../model';
 import { XIcon } from './icons';
 import { STATUS_BADGE, TYPE_DOT } from './nodes';
@@ -14,6 +15,9 @@ const selectClass =
 interface DetailPanelProps {
   index: GraphIndex;
   node: LineageNode;
+  selectedImpactColumn?: string | null;
+  impactDirection?: ColumnImpactDirection;
+  onInspectColumnImpact?: (column: string | null, direction?: ColumnImpactDirection) => void;
   onSelect(nodeId: string): void;
   onFocus(nodeId: string, hops: number, direction: FocusDirection): void;
   onClose(): void;
@@ -30,12 +34,30 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function DetailPanel({ index, node, onSelect, onFocus, onClose }: DetailPanelProps) {
+export function DetailPanel({
+  index,
+  node,
+  selectedImpactColumn = null,
+  impactDirection = 'down',
+  onInspectColumnImpact,
+  onSelect,
+  onFocus,
+  onClose,
+}: DetailPanelProps) {
   const [hops, setHops] = useState(2);
   const [direction, setDirection] = useState<FocusDirection>('both');
   const sections = useMemo(() => describeRelations(index, node.id), [index, node.id]);
   const rules = index.rulesByNode.get(node.id) ?? [];
   const issues = node.parseIssues ?? [];
+  const impactColumns = useMemo(() => listImpactColumns(index.graph, node.id), [index.graph, node.id]);
+  const activeImpact = useMemo(() => {
+    if (!selectedImpactColumn) return null;
+    return traceColumnImpact(index.graph, {
+      nodeId: node.id,
+      column: selectedImpactColumn,
+      direction: impactDirection,
+    });
+  }, [index.graph, node.id, selectedImpactColumn, impactDirection]);
 
   return (
     <aside
@@ -168,15 +190,142 @@ export function DetailPanel({ index, node, onSelect, onFocus, onClose }: DetailP
               </tr>
             </thead>
             <tbody>
-              {node.columns.map((c) => (
-                <tr key={c.name}>
-                  <td className="pr-2 font-mono">{c.name}</td>
-                  <td className="pr-2 font-mono">{c.dataType}</td>
-                  <td>{c.nullable ? 'yes' : 'no'}</td>
-                </tr>
-              ))}
+              {node.columns.map((c) => {
+                const isInspected =
+                  selectedImpactColumn !== null &&
+                  selectedImpactColumn.toLowerCase() === c.name.toLowerCase();
+                return (
+                  <tr key={c.name}>
+                    <td className="pr-2 font-mono">
+                      {onInspectColumnImpact ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onInspectColumnImpact(isInspected ? null : c.name, impactDirection)
+                          }
+                          title="What breaks if I change this column?"
+                          className={`rounded px-1 text-left underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                            isInspected ? 'bg-primary/15 font-medium text-primary' : 'text-primary'
+                          }`}
+                        >
+                          {c.name}
+                        </button>
+                      ) : (
+                        c.name
+                      )}
+                    </td>
+                    <td className="pr-2 font-mono">{c.dataType}</td>
+                    <td>{c.nullable ? 'yes' : 'no'}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
+        </Section>
+      ) : null}
+
+      {impactColumns.length > 0 && onInspectColumnImpact ? (
+        <Section title="Column impact">
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1.5 text-caption text-muted-foreground">
+              Column
+              <select
+                aria-label="Column for impact analysis"
+                value={selectedImpactColumn ?? ''}
+                onChange={(e) =>
+                  onInspectColumnImpact(e.target.value || null, impactDirection)
+                }
+                className={selectClass}
+              >
+                <option value="">Select column…</option>
+                {impactColumns.map((col) => (
+                  <option key={col} value={col}>
+                    {col}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex items-center gap-1.5 text-caption text-muted-foreground">
+              Trace
+              <select
+                aria-label="Impact direction"
+                value={impactDirection}
+                onChange={(e) =>
+                  onInspectColumnImpact(
+                    selectedImpactColumn,
+                    e.target.value as ColumnImpactDirection,
+                  )
+                }
+                className={selectClass}
+              >
+                <option value="down">What breaks downstream</option>
+                <option value="up">Upstream origins</option>
+                <option value="both">Both</option>
+              </select>
+            </label>
+            {selectedImpactColumn ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => onInspectColumnImpact(null, impactDirection)}
+              >
+                Clear
+              </Button>
+            ) : null}
+          </div>
+
+          {activeImpact ? (
+            activeImpact.hops.length > 0 ? (
+              <div className="mt-2 space-y-2">
+                <p className="text-caption text-muted-foreground">
+                  Affects <strong>{activeImpact.summary.nodesCount}</strong> object(s) and{' '}
+                  <strong>{activeImpact.summary.columnsCount}</strong> column(s) (
+                  {activeImpact.summary.directCount} direct, {activeImpact.summary.transformCount}{' '}
+                  transform, {activeImpact.summary.aggregateCount} aggregate).
+                </p>
+                <ul className="space-y-1.5">
+                  {activeImpact.hops.map((hop, i) => {
+                    const target = index.nodeById.get(hop.toNode);
+                    const targetLabel = target ? `${target.schema}.${target.name}` : hop.toNode;
+                    return (
+                      <li
+                        key={`${hop.direction}-${hop.depth}-${hop.toNode}-${hop.toColumn}-${i}`}
+                        className="rounded-md bg-muted/60 px-2 py-1 text-caption"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <span className="font-mono text-muted-foreground">
+                            [{hop.depth}] {hop.kind}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onSelect(hop.toNode)}
+                            className="font-mono text-primary underline-offset-2 hover:underline"
+                          >
+                            {targetLabel}.{hop.toColumn}
+                          </button>
+                        </div>
+                        {hop.expression ? (
+                          <div className="mt-0.5 truncate font-mono text-xs text-muted-foreground" title={hop.expression}>
+                            {hop.expression}
+                          </div>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : (
+              <p className="mt-2 text-caption text-muted-foreground">
+                No {impactDirection === 'both' ? '' : `${impactDirection}stream `}column lineage edges found for{' '}
+                <code className="font-mono">{selectedImpactColumn}</code>.
+              </p>
+            )
+          ) : (
+            <p className="mt-2 text-caption text-muted-foreground">
+              Click any column above or pick one here to see what breaks downstream if it changes.
+            </p>
+          )}
         </Section>
       ) : null}
 

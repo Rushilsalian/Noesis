@@ -42,7 +42,10 @@ type NotEmbedReachable =
   | 'atlas_plan_required'
   | 'plan_limit_exceeded'
   | 'billing_unconfigured'
-  | 'invalid_signature';
+  | 'invalid_signature'
+  | 'ai_unconfigured'
+  | 'ai_generation_failed'
+  | 'email_unconfigured';
 
 type Listed = (typeof EMBED_ERROR_CODES)[number];
 

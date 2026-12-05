@@ -10,7 +10,7 @@ from noesis_lineage.catalog.source import ObjectRow, SynonymRow
 
 DEFAULT_DB = "(default)"  # database part of ``server..schema.name``
 NODE_ID_RE = re.compile(r"^(\[([^\]]|\]\])+\]\.){1,3}\[([^\]]|\]\])+\]$")
-SYSTEM_SCHEMAS = frozenset({"sys", "information_schema"})
+SYSTEM_SCHEMAS = frozenset({"sys", "information_schema", "pg_catalog", "pg_toast"})
 _TYPE_BY_CODE = {
     "U": "table",
     "V": "view",
@@ -74,8 +74,11 @@ class Resolver:
         objects: Iterable[ObjectRow],
         synonyms: Iterable[SynonymRow],
         database_name: str,
+        *,
+        default_schema: str = "dbo",
     ) -> None:
         self._db = database_name.lower()
+        self._default_schema = default_schema
         self._local: dict[tuple[str, str], NodeInfo] = {}
         self._synonyms: dict[tuple[str, str], str] = {}
         for o in objects:
@@ -110,7 +113,11 @@ class Resolver:
             return self._external(parts)
         if len(parts) == 3:
             parts = parts[1:]
-        schema, name = (parts[-2] or "dbo", parts[-1]) if len(parts) == 2 else ("dbo", parts[0])
+        schema, name = (
+            (parts[-2] or self._default_schema, parts[-1])
+            if len(parts) == 2
+            else (self._default_schema, parts[0])
+        )
         hit = self.lookup(schema, name)
         if hit is not None:
             return hit
@@ -123,7 +130,10 @@ class Resolver:
         """``[server].[db].[schema].[name]`` as written. Empty parts get fixed placeholders:
         an omitted schema is ``dbo`` and an omitted database is ``(default)``."""
         last_schema = len(parts) - 2
-        clean = [p or ("dbo" if i == last_schema else DEFAULT_DB) for i, p in enumerate(parts)]
+        clean = [
+            p or (self._default_schema if i == last_schema else DEFAULT_DB)
+            for i, p in enumerate(parts)
+        ]
         nid = node_id(*clean)
         if not is_valid_node_id(nid):
             return None
@@ -139,7 +149,11 @@ class Resolver:
             parts = parts[1:]
         if len(parts) > 2:
             return None
-        schema, name = (parts[0] or "dbo", parts[1]) if len(parts) == 2 else ("dbo", parts[0])
+        schema, name = (
+            (parts[0] or self._default_schema, parts[1])
+            if len(parts) == 2
+            else (self._default_schema, parts[0])
+        )
         nid = node_id(schema, name)
         if not is_valid_node_id(nid):
             return None

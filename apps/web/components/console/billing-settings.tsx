@@ -1,21 +1,25 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import Image from 'next/image';
 import { NoesisChart } from '@noesis/charts';
 import {
   BillingSummaryResponse,
   CheckoutResponse,
+  ManualPaymentSubmissionSchema,
+  ManualUpiQrResponse,
   PLAN_DEFINITIONS,
   PaidPlanSlug,
   UsageDashboardResponse,
   type BillingSummaryResponse as BillingSummaryData,
   type ChartSpec,
+  type ManualUpiQrResponse as ManualUpiQrData,
   type PaidPlanSlug as PaidPlan,
   type QueryResult,
   type UsageDashboardResponse as UsageDashboardData,
 } from '@noesis/shared';
 import { Button } from '@noesis/ui/components/button';
-import { CreditCard, ShieldAlert } from 'lucide-react';
+import { Check, Copy, CreditCard, QrCode, ShieldAlert, Upload } from 'lucide-react';
 import { call, describeError } from './api';
 import { Badge, PageHeader, dangerButton, useChartTheme } from './console-ui';
 
@@ -89,6 +93,12 @@ export function BillingSettings({ workspaceId, role }: { workspaceId: string; ro
   const [error, setError] = useState<string | null>(null);
   const [busyPlan, setBusyPlan] = useState<PaidPlan | 'cancel' | null>(null);
   const [notice, setNotice] = useState<{ text: string; url?: string | null } | null>(null);
+  const [upiQr, setUpiQr] = useState<ManualUpiQrData | null>(null);
+  const [loadingQrPlan, setLoadingQrPlan] = useState<PaidPlan | null>(null);
+  const [utrReference, setUtrReference] = useState('');
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const [uploadingProof, setUploadingProof] = useState(false);
+  const [copiedUpi, setCopiedUpi] = useState(false);
 
   const [refreshNonce, setRefreshNonce] = useState(0);
 
@@ -149,6 +159,91 @@ export function BillingSettings({ workspaceId, role }: { workspaceId: string; ro
       window.open(res.data.shortUrl, '_blank', 'noopener,noreferrer');
     }
     await reload();
+  };
+
+  const handleOpenUpi = async (plan: PaidPlan) => {
+    setLoadingQrPlan(plan);
+    setError(null);
+    setNotice(null);
+    const res = await call(
+      `/api/v1/billing/manual/qr?workspaceId=${encodeURIComponent(workspaceId)}&plan=${encodeURIComponent(plan)}`,
+      { schema: ManualUpiQrResponse },
+    );
+    setLoadingQrPlan(null);
+    if (!res.ok) {
+      setError(describeError(res.error));
+      return;
+    }
+    setUpiQr(res.data);
+    setUtrReference('');
+    setProofFile(null);
+    setCopiedUpi(false);
+  };
+
+  const handleCopyUpiId = async () => {
+    if (!upiQr) return;
+    try {
+      await navigator.clipboard.writeText(upiQr.upiId);
+      setCopiedUpi(true);
+      setTimeout(() => setCopiedUpi(false), 2000);
+    } catch {
+      setError('Could not copy UPI ID to clipboard.');
+    }
+  };
+
+  const handleSubmitProof = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!upiQr) return;
+    if (!proofFile) {
+      setError('Please upload your payment screenshot or receipt PDF.');
+      return;
+    }
+    setUploadingProof(true);
+    setError(null);
+    setNotice(null);
+    const fd = new FormData();
+    fd.append('workspaceId', workspaceId);
+    fd.append('plan', upiQr.plan);
+    fd.append('utrReference', utrReference.trim());
+    fd.append('proof', proofFile);
+
+    try {
+      const resp = await fetch('/api/v1/billing/manual', {
+        method: 'POST',
+        body: fd,
+        credentials: 'same-origin',
+      });
+      const json: unknown = await resp.json().catch(() => null);
+      setUploadingProof(false);
+      if (!resp.ok) {
+        const errMsg =
+          json &&
+          typeof json === 'object' &&
+          'error' in json &&
+          json.error &&
+          typeof json.error === 'object' &&
+          'message' in json.error &&
+          typeof json.error.message === 'string'
+            ? json.error.message
+            : 'Could not submit payment proof.';
+        setError(errMsg);
+        return;
+      }
+      const parsed = ManualPaymentSubmissionSchema.safeParse(json);
+      const targetEmail = upiQr.adminEmail;
+      setUpiQr(null);
+      setUtrReference('');
+      setProofFile(null);
+      setNotice({
+        text: parsed.success
+          ? `Payment proof (${parsed.data.utrReference}) sent to ${targetEmail} for verification. You will receive an email confirmation once approved or rejected.`
+          : `Payment proof sent to ${targetEmail} for verification.`,
+      });
+      await reload();
+    } catch {
+      setUploadingProof(false);
+      setError('Network error while uploading payment proof.');
+    }
   };
 
   const handleCancel = async () => {
@@ -274,10 +369,17 @@ export function BillingSettings({ workspaceId, role }: { workspaceId: string; ro
 
       <div>
         <h2 className="mb-3 text-base font-semibold text-foreground">Available plans (INR / month)</h2>
-        {summary && !summary.billingConfigured ? (
+        {summary && !summary.billingConfigured && !summary.manualUpi.enabled ? (
           <p className="mb-3 text-small text-muted-foreground">
-            Razorpay checkout keys are not configured in this environment yet; upgrades return 503 until
-            <code className="mx-1 font-mono">RAZORPAY_*</code> environment variables are added.
+            Payment checkout is not configured in this environment yet. Set <code className="mx-1 font-mono">MANUAL_UPI_ID</code>{' '}
+            and <code className="mx-1 font-mono">SMTP_HOST</code> for manual UPI verification (or{' '}
+            <code className="mx-1 font-mono">RAZORPAY_*</code> keys for automated billing).
+          </p>
+        ) : null}
+        {summary && summary.manualUpi.enabled && !summary.manualUpi.emailConfigured ? (
+          <p className="mb-3 text-small text-muted-foreground">
+            Manual UPI QR is active, but <code className="mx-1 font-mono">SMTP_HOST</code> is unset — proof uploads return
+            503 until SMTP email delivery is configured.
           </p>
         ) : null}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -304,22 +406,160 @@ export function BillingSettings({ workspaceId, role }: { workspaceId: string; ro
                   </ul>
                 </div>
                 {canManage ? (
-                  <Button
-                    type="button"
-                    variant={isCurrent ? 'outline' : 'default'}
-                    size="sm"
-                    className="mt-4 w-full"
-                    disabled={isCurrent || busyPlan !== null}
-                    onClick={() => void handleCheckout(PaidPlanSlug.parse(slug))}
-                  >
-                    {isCurrent ? 'Active plan' : busyPlan === slug ? 'Starting checkout…' : 'Upgrade with Razorpay'}
-                  </Button>
+                  <div className="mt-4 space-y-2">
+                    <Button
+                      type="button"
+                      variant={isCurrent ? 'outline' : 'default'}
+                      size="sm"
+                      className="w-full"
+                      disabled={isCurrent || loadingQrPlan !== null || busyPlan !== null}
+                      onClick={() => void handleOpenUpi(PaidPlanSlug.parse(slug))}
+                    >
+                      <QrCode aria-hidden="true" className="mr-1.5 size-4" />
+                      {isCurrent
+                        ? 'Active plan'
+                        : loadingQrPlan === slug
+                          ? 'Generating QR…'
+                          : 'Pay via UPI'}
+                    </Button>
+                    {summary?.billingConfigured ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="w-full"
+                        disabled={isCurrent || busyPlan !== null}
+                        onClick={() => void handleCheckout(PaidPlanSlug.parse(slug))}
+                      >
+                        {busyPlan === slug ? 'Starting checkout…' : 'Upgrade with Razorpay'}
+                      </Button>
+                    ) : null}
+                  </div>
                 ) : null}
               </div>
             );
           })}
         </div>
       </div>
+
+      {upiQr ? (
+        <div data-testid="manual-upi-panel" className="rounded-lg border bg-card p-5">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b pb-4">
+            <div>
+              <h3 className="text-base font-semibold text-foreground">
+                Pay via UPI — {upiQr.planName} ({inr(upiQr.amountInr)}/mo)
+              </h3>
+              <p className="mt-1 text-small text-muted-foreground">
+                Scan the QR code or transfer {inr(upiQr.amountInr)} to the UPI ID below, then upload your payment screenshot
+                or PDF receipt for verification.
+              </p>
+            </div>
+            <Button type="button" variant="outline" size="sm" onClick={() => setUpiQr(null)}>
+              Close
+            </Button>
+          </div>
+
+          <div className="mt-4 grid gap-6 md:grid-cols-[220px_1fr]">
+            <div className="flex flex-col items-center gap-3">
+              <Image
+                unoptimized
+                src={`data:image/svg+xml;utf8,${encodeURIComponent(upiQr.qrSvg)}`}
+                alt={`UPI QR code for ${upiQr.planName}`}
+                width={192}
+                height={192}
+                className="size-48 rounded-lg border bg-background p-2"
+              />
+              <div className="flex w-full items-center justify-between gap-2 rounded-md border bg-muted/40 px-2.5 py-1.5">
+                <code className="truncate font-mono text-xs text-foreground">{upiQr.upiId}</code>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyUpiId()}
+                  className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-foreground hover:underline"
+                >
+                  {copiedUpi ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                  {copiedUpi ? 'Copied' : 'Copy'}
+                </button>
+              </div>
+              <a
+                href={upiQr.upiUri}
+                className="text-xs font-medium text-foreground underline underline-offset-4"
+              >
+                Open in UPI app
+              </a>
+            </div>
+
+            <form onSubmit={(e) => void handleSubmitProof(e)} className="space-y-4">
+              <div>
+                <label htmlFor="upi-utr" className="block text-small font-medium text-foreground">
+                  UTR / UPI Transaction ID
+                </label>
+                <input
+                  id="upi-utr"
+                  type="text"
+                  required
+                  minLength={6}
+                  maxLength={64}
+                  value={utrReference}
+                  onChange={(e) => setUtrReference(e.target.value)}
+                  placeholder="e.g. 429001122334"
+                  className="mt-1.5 w-full rounded-md border bg-background px-3 py-2 font-mono text-small text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="upi-proof" className="block text-small font-medium text-foreground">
+                  Payment screenshot or receipt (PNG, JPEG, WEBP, or PDF — max 5 MB)
+                </label>
+                <input
+                  id="upi-proof"
+                  type="file"
+                  required
+                  accept="image/png,image/jpeg,image/webp,application/pdf"
+                  onChange={(e) => setProofFile(e.target.files?.[0] ?? null)}
+                  className="mt-1.5 block w-full text-small text-muted-foreground file:mr-3 file:rounded-md file:border file:bg-muted file:px-3 file:py-1.5 file:text-small file:font-medium file:text-foreground"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Button type="submit" disabled={uploadingProof}>
+                  <Upload aria-hidden="true" className="mr-1.5 size-4" />
+                  {uploadingProof ? 'Submitting proof…' : 'Submit proof for verification'}
+                </Button>
+                <span className="text-xs text-muted-foreground">
+                  Sent to {upiQr.adminEmail} with one-click Approve/Reject verification.
+                </span>
+              </div>
+            </form>
+          </div>
+        </div>
+      ) : null}
+
+      {summary && summary.manualPayments.length > 0 ? (
+        <div className="rounded-lg border bg-card p-5">
+          <h3 className="text-base font-semibold text-foreground">Manual UPI payment submissions</h3>
+          <div className="mt-3 divide-y">
+            {summary.manualPayments.map((mp) => (
+              <div key={mp.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-small">
+                <div>
+                  <span className="font-medium text-foreground">{PLAN_DEFINITIONS[mp.targetPlan].name}</span>{' '}
+                  <span className="text-muted-foreground">
+                    · {inr(mp.amountInr)} · UTR <code className="font-mono">{mp.utrReference}</code> ·{' '}
+                    {mp.proofFilename}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge tone={mp.status === 'approved' ? 'ok' : mp.status === 'rejected' ? 'bad' : 'neutral'}>
+                    {mp.status}
+                  </Badge>
+                  <span className="text-xs text-muted-foreground">
+                    {new Date(mp.createdAt).toLocaleDateString('en-IN')}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <div className="space-y-4">
         <h2 className="text-base font-semibold text-foreground">Embed usage &amp; performance (last 30 days)</h2>

@@ -66,6 +66,39 @@ limit ${MAX_COLUMNS + 1}`,
       parameters: o.table !== undefined ? [o.schema ?? o.database ?? '', o.table] : [o.schema ?? o.database ?? ''],
     };
   }
+  if (o.type === 'bigquery') {
+    const filtered = o.schema !== undefined;
+    return {
+      sql: `select table_schema, table_name, 'BASE TABLE' as table_type, column_name, data_type, is_nullable
+from INFORMATION_SCHEMA.COLUMNS
+${filtered ? (o.table !== undefined ? 'where table_schema = @p0 and table_name = @p1' : 'where table_schema = @p0') : ''}
+order by table_schema, table_name, ordinal_position
+limit ${MAX_COLUMNS + 1}`,
+      parameters: filtered ? (o.table !== undefined ? [o.schema, o.table] : [o.schema]) : [],
+    };
+  }
+  if (o.type === 'snowflake') {
+    const filtered = o.schema !== undefined;
+    return {
+      sql: `select table_schema, table_name, 'BASE TABLE' as table_type, column_name, data_type, is_nullable
+from INFORMATION_SCHEMA.COLUMNS
+where ${filtered ? (o.table !== undefined ? 'table_schema = :1 and table_name = :2' : 'table_schema = :1') : "table_schema <> 'INFORMATION_SCHEMA'"}
+order by table_schema, table_name, ordinal_position
+limit ${MAX_COLUMNS + 1}`,
+      parameters: filtered ? (o.table !== undefined ? [o.schema, o.table] : [o.schema]) : [],
+    };
+  }
+  if (o.type === 'clickhouse') {
+    const filtered = o.table !== undefined;
+    return {
+      sql: `select database, table, 'BASE TABLE' as table_type, name, type, if(startsWith(type, 'Nullable('), 'YES', 'NO') as is_nullable
+from system.columns
+where database = {p0:String}${filtered ? ' and table = {p1:String}' : ''}
+order by database, table, position
+limit ${MAX_COLUMNS + 1}`,
+      parameters: filtered ? [o.database ?? '', o.table] : [o.database ?? ''],
+    };
+  }
   const filtered = o.schema !== undefined;
   return {
     sql: `select top (${MAX_COLUMNS + 1}) s.name, o.name, o.type, c.name, ty.name, c.is_nullable

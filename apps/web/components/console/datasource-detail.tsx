@@ -8,7 +8,11 @@ import { Database, PlugZap } from 'lucide-react';
 import { Button, buttonVariants } from '@noesis/ui/components/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@noesis/ui/components/table';
 import { Badge, Crumbs, PageHeader } from './console-ui';
-import { TYPE_LABELS, readOnlyVerdict, selectableTables } from './datasource-logic';
+import {
+  formatDatasourceSubtitle,
+  readOnlyVerdict,
+  selectableTables,
+} from './datasource-logic';
 import { statusTone } from './datasources-list';
 import { datasourcesApi } from './resources';
 import { EmptyState, ErrorState, LoadingState, ResourceView, useResource } from './use-resource';
@@ -52,9 +56,7 @@ export function DatasourceDetail({
             <PageHeader
               breadcrumb={<Crumbs items={[{ label: 'Datasources', href: `/app/${slug}/datasources` }, { label: d.name }]} />}
               title={d.name}
-              description={`${TYPE_LABELS[d.config.type]}${
-                d.config.type !== 'demo' ? ` · ${d.config.host}:${d.config.port} / ${d.config.database}` : ''
-              }`}
+              description={formatDatasourceSubtitle(d.config)}
               actions={
                 <>
                   <Badge tone={statusTone(d.status)} testId="datasource-status">

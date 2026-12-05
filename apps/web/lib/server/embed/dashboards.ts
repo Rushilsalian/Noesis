@@ -63,7 +63,7 @@ async function loadCharts(db: Db, dashboardId: string, workspaceId: string): Pro
  * parsed, so a non-member gets the same 404 whether the dashboard exists, is unreadable or is
  * absent (no existence oracle through a 500). Callers must not re-check access.
  */
-async function loadDashboard(db: Db, id: string, userId: string, min: MemberRole): Promise<Loaded> {
+export async function loadDashboard(db: Db, id: string, userId: string, min: MemberRole): Promise<Loaded> {
   const { data, error } = await db.from('noesis_dashboards').select(DASHBOARD_COLUMNS).eq('id', id).maybeSingle();
   if (error) return { ok: false, result: fail('internal') };
   if (!data) return { ok: false, result: fail('not_found') };
