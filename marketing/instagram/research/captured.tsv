@@ -1,0 +1,61 @@
+account	followers	median	views	hook
+@BrentOzarUnlimited	0	1200	1200	Failover Clusters
+@BrentOzarUnlimited	0	1200	391	Beyond the Plan
+@BrentOzarUnlimited	0	1200	1021	Monitoring Azure SQL DB
+@BrentOzarUnlimited	0	1200	725	Postgres Courses
+@BrentOzarUnlimited	0	1200	375	How to Teach Users
+@BrentOzarUnlimited	0	1200	1375	Tuning AG Speed
+@BrentOzarUnlimited	0	1200	684	So Many Settings
+@BrentOzarUnlimited	0	1200	777	Vendor Lock-In
+@BrentOzarUnlimited	0	1200	2084	Sharding MSSQL
+@BrentOzarUnlimited	0	1200	2649	MSSQL Source Code
+@BrentOzarUnlimited	0	1200	1056	How Many Data Pros?
+@BrentOzarUnlimited	0	1200	1631	Make SQL Server Faster
+@BrentOzarUnlimited	0	1200	3733	When to Use Sequences
+@BrentOzarUnlimited	0	1200	2047	Stand Out in SQL
+@BrentOzarUnlimited	0	1200	3045	MS Data API Builder
+@BrentOzarUnlimited	0	1200	4544	Is SQL Server The New COBOL?
+@DBAGuardians	0	399	299	Database Restore in SQL Server Explained in 60 Seconds
+@DBAGuardians	0	399	588	Login vs User in SQL Server
+@DBAGuardians	0	399	489	How Backups Behave in Log Shipping?
+@DBAGuardians	0	399	298	What is the Difference Between Cloud and On-Prem Backups?
+@DBAGuardians	0	399	382	What are backup bottlenecks in enterprise environments?
+@DBAGuardians	0	399	529	How DBAs Handle Backup in Always On AG
+@DBAGuardians	0	399	468	What is Backup? Types of Backup in SQL Server Explained
+@DBAGuardians	0	399	704	Can You Recover This Crashed Database?
+@DBAGuardians	0	399	399	What is Point-in-Time Recovery in SQL Server?
+@DBAGuardians	0	399	490	12TB Database Migration Explained
+@DBAGuardians	0	399	390	ERROR 1205 in SQL Server Deadlock Victim Explained
+@DBAGuardians	0	399	597	Rolling Upgrade in SQL Server (Step-by-Step)
+@DBAGuardians	0	399	399	Full vs Bulk-Logged Recovery Model in SQL Server
+@DBAGuardians	0	399	703	Why Your Sql Server Is Slow? Check MAX DOP
+@SeattleDataGuy	0	9317	9317	What y'all look like vibe coding
+@SeattleDataGuy	0	9317	3908	Daily data engineering rituals
+@SeattleDataGuy	0	9317	3692	Why it's Important To Develop Maintainable Code As A Data Engineer
+@SeattleDataGuy	0	9317	10361	Why Is Data Engineering Important?
+@SeattleDataGuy	0	9317	11564	How Much Do Data Engineers Make
+@SeattleDataGuy	0	9317	22210	The Best Book Data Engineering Book
+@SeattleDataGuy	0	9317	6234	What Is A Data Migration?
+@SeattleDataGuy	0	9317	14662	Why You Shouldn't Become A Data Engineer
+@SeattleDataGuy	0	9317	13394	The Harsh Reality Of Being A Data Engineer - What No One Will Tell You
+@SeattleDataGuy	0	9317	6032	Why Has Data Engineering Become So Popular
+@SeattleDataGuy	0	9317	3054	Why You Must Develop Maintainable Code As A Data Engineer
+@SeattleDataGuy	0	9317	5113	Data Engineering At A Startup vs At A FAANG
+@SeattleDataGuy	0	9317	6482	Companies Don't Know What To Do With Data Engineers
+@SeattleDataGuy	0	9317	115324	Is Data Engineering Still A Good Career Choice?
+@SeattleDataGuy	0	9317	58250	The Reality Of Being A Data Engineer - Software Engineers Don't Care About Data
+@hnasr	0	3984	10481	The core of backend system design
+@hnasr	0	3984	5751	Someone is always getting blocked
+@hnasr	0	3984	5198	Postgres is now async by Default
+@hnasr	0	3984	2609	ring 3 to ring 0
+@hnasr	0	3984	3858	A private file descriptor per process
+@hnasr	0	3984	4857	Copy on Write needs page faults
+@hnasr	0	3984	3291	The only abstraction I'm ok with, probably
+@hnasr	0	3984	4367	Now what?
+@hnasr	0	3984	2616	Thanks NX bit
+@hnasr	0	3984	4048	Memory Management Unit
+@hnasr	0	3984	3984	The cost of virtual memory
+@hnasr	0	3984	2638	Why is synchronous IO slow?
+@hnasr	0	3984	5196	Offloading CPU Intensive to threads
+@hnasr	0	3984	3645	CPU's TLB
+@hnasr	0	3984	1581	The importance of HTTP 2 Go Away Frame
