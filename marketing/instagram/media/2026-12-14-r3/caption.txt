@@ -1,0 +1,9 @@
+Comment LINEAGE and I'll DM you the repo and the command to run it on your own SQL Server.
+
+sp_x_nightly_batch is a proc from the synthetic legacy schema I test Noesis Lineage against. It calls 4 stored procedures directly. Follow the call chain and it reaches 8, and between them they write to 6 tables.
+
+That's what I want to know before I change a job I didn't write: who calls whom, and which tables move when it runs. The map comes from reading the catalog read-only, so nothing executes.
+
+Works on SQL Server. Open source, Apache-2.0.
+
+#sqlserver #storedprocedures #datalineage

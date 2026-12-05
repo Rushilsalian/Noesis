@@ -1,0 +1,7 @@
+Stop handing out sa so a tool can draw your schema.
+Reading procs takes one grant. VIEW DEFINITION, which covers sys.sql_modules, and that's it.
+Mine connects with ApplicationIntent=ReadOnly and runs SELECTs on catalog views, nothing else, so it never writes a byte to the database it scans.
+Row counts? Pass --row-counts and it reads sys.dm_db_partition_stats. That one needs VIEW DATABASE STATE.
+No flag, no grant.
+If a tool wants more than that for a diagram, ask it why.
+Comment LINEAGE and I'll send you the repo.

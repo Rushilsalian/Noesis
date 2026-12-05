@@ -1,0 +1,9 @@
+Comment LINEAGE and I'll DM you the repo. You'll need one grant, not sa.
+
+I think customer database access should be read-only. Same for your own production SQL Server when all you want is a data lineage diagram.
+
+Noesis Lineage needs VIEW DEFINITION to read your stored procedures. It runs SELECTs against catalog views, connects with ApplicationIntent=ReadOnly, and never writes to the database it scans. You don't need db_datareader. VIEW DATABASE STATE only matters if you ask for row counts.
+
+If your DBA approves one access request this month, make it a small one.
+
+#sqlserver #dba #datalineage

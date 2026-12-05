@@ -1,0 +1,15 @@
+4 T-SQL patterns that hide where your data goes. Here's what Noesis Lineage does with each one.
+
+Any parser hits these in a legacy SQL Server database. I'd rather show you where mine stops than hand you a data lineage map with silent gaps.
+
+Dynamic SQL built at run time? The stored procedure is marked partial, and its static parts still get mapped.
+
+WITH ENCRYPTION? Marked failed. Its edges come from sys.sql_expression_dependencies instead.
+
+Temp tables are followed inside one module. If another proc fills one, you get a temp_table_unresolved flag, not a guess.
+
+Three- and four-part names become external stubs, so a read over a linked server still shows up.
+
+Save this for your next "can we just drop this table?" meeting.
+
+#sqlserver #tsql #datalineage

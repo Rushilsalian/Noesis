@@ -1,0 +1,6 @@
+sp_x_nightly_batch. It runs every night. What does it actually change?
+I didn't open it. I asked the map for everything downstream.
+It calls 4 procs directly. Follow the calls and it's 8.
+And those 8 write to 6 tables. The error log, a staging table, a snapshot, an aggregate, an audit log, and one table that gets created at run time.
+That's the blast radius of one job, before anyone touches it.
+Comment LINEAGE and I'll send you the repo.
