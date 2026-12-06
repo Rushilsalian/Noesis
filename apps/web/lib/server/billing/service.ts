@@ -22,6 +22,7 @@ import {
   isBillingConfigured,
   sha256Hex,
 } from './razorpay';
+import { getManualUpiConfig, listWorkspaceManualPayments } from './manual-upi';
 
 export interface BillingDeps {
   db?: Db;
@@ -91,7 +92,7 @@ export async function getBillingSummary(
   if (!access.ok) return access.result;
 
   const now = deps?.now ? deps.now() : new Date();
-  const [wsRes, summaryRes, subRes] = await Promise.all([
+  const [wsRes, summaryRes, subRes, manualPayments] = await Promise.all([
     db.from('noesis_workspaces').select('plan').eq('id', workspaceId).single(),
     db.rpc('noesis_usage_month_summary', {
       p_workspace_id: workspaceId,
@@ -104,6 +105,7 @@ export async function getBillingSummary(
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle(),
+    listWorkspaceManualPayments(db, workspaceId),
   ]);
 
   if (wsRes.error || !wsRes.data) return fail('not_found');
@@ -138,6 +140,8 @@ export async function getBillingSummary(
     },
     subscription: subRes.data ? toSubscriptionDto(subRes.data) : null,
     billingConfigured: isBillingConfigured(),
+    manualUpi: getManualUpiConfig(),
+    manualPayments,
   });
 }
 

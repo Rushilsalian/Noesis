@@ -1,4 +1,5 @@
 import {
+  DefaultQueryCompiler,
   DummyDriver,
   Kysely,
   MssqlAdapter,
@@ -13,6 +14,45 @@ import {
   sql,
   type RawBuilder,
 } from 'kysely';
+
+class BigQueryQueryCompiler extends PostgresQueryCompiler {
+  protected override getLeftIdentifierWrapper(): string {
+    return '`';
+  }
+  protected override getRightIdentifierWrapper(): string {
+    return '`';
+  }
+  protected override sanitizeIdentifier(identifier: string): string {
+    return identifier.replace(/`/g, '\\`');
+  }
+  protected override getCurrentParameterPlaceholder(): string {
+    return `@p${this.numParameters - 1}`;
+  }
+}
+
+class SnowflakeQueryCompiler extends PostgresQueryCompiler {
+  protected override getCurrentParameterPlaceholder(): string {
+    return `:${this.numParameters}`;
+  }
+}
+
+class ClickHouseQueryCompiler extends PostgresQueryCompiler {
+  protected override appendValue(parameter: unknown): void {
+    this.addParameter(parameter);
+    const idx = this.numParameters - 1;
+    const typeName =
+      typeof parameter === 'number'
+        ? Number.isInteger(parameter)
+          ? 'Int64'
+          : 'Float64'
+        : typeof parameter === 'boolean'
+          ? 'Bool'
+          : 'String';
+    this.append(`{p${idx}:${typeName}}`);
+  }
+}
+
+void DefaultQueryCompiler;
 import type { Grain } from '@noesis/shared';
 import type { Dialect } from '../types';
 
@@ -53,6 +93,36 @@ export function builderFor(dialect: Dialect): BuilderDb {
           createDriver: () => new DummyDriver(),
           createIntrospector: (k) => new MssqlIntrospector(k),
           createQueryCompiler: () => new MssqlQueryCompiler(),
+        },
+      });
+      break;
+    case 'bigquery':
+      db = new Kysely({
+        dialect: {
+          createAdapter: () => new PostgresAdapter(),
+          createDriver: () => new DummyDriver(),
+          createIntrospector: (k) => new PostgresIntrospector(k),
+          createQueryCompiler: () => new BigQueryQueryCompiler(),
+        },
+      });
+      break;
+    case 'snowflake':
+      db = new Kysely({
+        dialect: {
+          createAdapter: () => new PostgresAdapter(),
+          createDriver: () => new DummyDriver(),
+          createIntrospector: (k) => new PostgresIntrospector(k),
+          createQueryCompiler: () => new SnowflakeQueryCompiler(),
+        },
+      });
+      break;
+    case 'clickhouse':
+      db = new Kysely({
+        dialect: {
+          createAdapter: () => new PostgresAdapter(),
+          createDriver: () => new DummyDriver(),
+          createIntrospector: (k) => new PostgresIntrospector(k),
+          createQueryCompiler: () => new ClickHouseQueryCompiler(),
         },
       });
       break;
@@ -110,6 +180,48 @@ export function grainExpr(dialect: Dialect, grain: Grain, c: RawBuilder<unknown>
           return sql`DATEFROMPARTS(YEAR(${c}), 1, 1)`;
       }
       break;
+    case 'bigquery':
+      switch (grain) {
+        case 'day':
+          return sql`DATE_TRUNC(CAST(${c} AS TIMESTAMP), DAY)`;
+        case 'week':
+          return sql`DATE_TRUNC(CAST(${c} AS TIMESTAMP), WEEK(MONDAY))`;
+        case 'month':
+          return sql`DATE_TRUNC(CAST(${c} AS TIMESTAMP), MONTH)`;
+        case 'quarter':
+          return sql`DATE_TRUNC(CAST(${c} AS TIMESTAMP), QUARTER)`;
+        case 'year':
+          return sql`DATE_TRUNC(CAST(${c} AS TIMESTAMP), YEAR)`;
+      }
+      break;
+    case 'snowflake':
+      switch (grain) {
+        case 'day':
+          return sql`DATE_TRUNC('day', CAST(${c} AS TIMESTAMP))`;
+        case 'week':
+          return sql`DATE_TRUNC('week', CAST(${c} AS TIMESTAMP))`;
+        case 'month':
+          return sql`DATE_TRUNC('month', CAST(${c} AS TIMESTAMP))`;
+        case 'quarter':
+          return sql`DATE_TRUNC('quarter', CAST(${c} AS TIMESTAMP))`;
+        case 'year':
+          return sql`DATE_TRUNC('year', CAST(${c} AS TIMESTAMP))`;
+      }
+      break;
+    case 'clickhouse':
+      switch (grain) {
+        case 'day':
+          return sql`toStartOfDay(toDateTime(${c}))`;
+        case 'week':
+          return sql`toMonday(toDateTime(${c}))`;
+        case 'month':
+          return sql`toStartOfMonth(toDateTime(${c}))`;
+        case 'quarter':
+          return sql`toStartOfQuarter(toDateTime(${c}))`;
+        case 'year':
+          return sql`toStartOfYear(toDateTime(${c}))`;
+      }
+      break;
   }
   throw new Error('unreachable');
 }
@@ -127,6 +239,12 @@ export function likeExpr(dialect: Dialect, c: RawBuilder<unknown>, pattern: stri
       return sql<boolean>`lower(${c}) like lower(${pattern}) escape '\\\\'`;
     case 'mssql':
       return sql<boolean>`lower(${c}) like lower(${pattern}) escape '\\'`;
+    case 'bigquery':
+      return sql<boolean>`lower(cast(${c} as string)) like lower(${pattern})`;
+    case 'snowflake':
+      return sql<boolean>`${c} ilike ${pattern} escape '\\'`;
+    case 'clickhouse':
+      return sql<boolean>`ilike(toString(${c}), ${pattern})`;
   }
 }
 
@@ -157,5 +275,9 @@ export function tenantPredicate(
       return sql<boolean>`${c} = ${value} and cast(${c} as binary) = cast(${value} as binary)`;
     case 'mssql':
       return sql<boolean>`${c} = ${value} and cast(cast(${c} as nvarchar(4000)) as varbinary(8000)) = cast(${value} as varbinary(8000))`;
+    case 'bigquery':
+    case 'snowflake':
+    case 'clickhouse':
+      return sql<boolean>`${c} = ${value}`;
   }
 }

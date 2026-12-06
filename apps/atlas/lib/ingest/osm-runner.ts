@@ -1,4 +1,5 @@
 import 'server-only';
+import type { AtlasCity } from '@noesis/shared';
 import { ingestBegin, ingestFinish, upsertProjects, type IngestDb } from './db';
 import { IngestError, toIngestError, type IngestErrorCode } from './errors';
 import { logIngest } from './log';
@@ -24,10 +25,12 @@ export async function runOsmFeatureBatches(opts: {
   db: IngestDb;
   source: ApprovedSource;
   trigger: RunTrigger;
+  city?: AtlasCity;
   batches: AsyncIterable<readonly unknown[]>;
   onBatch?: (counts: Readonly<RunCounts>) => void;
   now?: () => number;
 }): Promise<OsmRunResult> {
+  const city: AtlasCity = opts.city ?? 'MMR';
   const now = opts.now ?? Date.now;
   const started = now();
   const runId = await ingestBegin(opts.db, opts.source.slug, opts.trigger);
@@ -42,7 +45,7 @@ export async function runOsmFeatureBatches(opts: {
     const flush = async (): Promise<void> => {
       if (buffer.length === 0) return;
       for (let i = 0; i < buffer.length; i += UPSERT_CHUNK) {
-        const out = await upsertProjects(opts.db, runId, buffer.slice(i, i + UPSERT_CHUNK));
+        const out = await upsertProjects(opts.db, runId, buffer.slice(i, i + UPSERT_CHUNK), city);
         counts.rowsInserted += out.inserted;
         counts.rowsUpdated += out.updated;
         counts.rowsUnchanged += out.unchanged;
@@ -56,7 +59,7 @@ export async function runOsmFeatureBatches(opts: {
     for await (const batch of opts.batches) {
       for (const raw of batch) {
         counts.rowsSeen += 1;
-        const n = normaliseOsmElement(raw);
+        const n = normaliseOsmElement(raw, city);
         if (isOsmRejected(n)) {
           counts.rowsRejected += 1;
           continue;

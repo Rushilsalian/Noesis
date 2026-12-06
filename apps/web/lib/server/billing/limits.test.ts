@@ -17,7 +17,7 @@ const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock('@noesis/db/service', () => ({ createServiceSupabase: () => h.db }));
 
 import { createDashboard } from '../embed/dashboards';
-import { rowToChart, rowToDashboard } from '../embed/mappers';
+import { rowToChart } from '../embed/mappers';
 import { getEmbedDashboard } from '../embed-public/dashboard';
 import { mintToken } from '../embed-public/mint';
 import { resetRateLimits } from '../lineage/rate-limit';

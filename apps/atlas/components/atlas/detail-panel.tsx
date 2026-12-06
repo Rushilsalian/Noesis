@@ -28,7 +28,10 @@ export function DetailPanel({
   hpi,
   inCompare,
   compareFull,
+  watching,
+  watchPending,
   onToggleCompare,
+  onToggleWatch,
   onClose,
   className,
 }: {
@@ -39,7 +42,10 @@ export function DetailPanel({
   hpi: { data: HpiSeries | null; loading: boolean; error: unknown };
   inCompare: boolean;
   compareFull: boolean;
+  watching?: boolean | undefined;
+  watchPending?: boolean | undefined;
   onToggleCompare: () => void;
+  onToggleWatch?: (() => void) | undefined;
   onClose: () => void;
   className?: string | undefined;
 }): ReactNode {
@@ -115,6 +121,11 @@ export function DetailPanel({
         <Button type="button" size="sm" variant="outline" onClick={onToggleCompare} disabled={!inCompare && compareFull} aria-pressed={inCompare}>
           {inCompare ? 'Remove from compare' : 'Add to compare'}
         </Button>
+        {onToggleWatch ? (
+          <Button type="button" size="sm" variant={watching ? 'secondary' : 'outline'} disabled={watchPending} onClick={onToggleWatch} aria-pressed={Boolean(watching)}>
+            {watching ? 'Watching market' : 'Watch micro-market'}
+          </Button>
+        ) : null}
         <Button
           type="button"
           size="sm"

@@ -72,34 +72,36 @@ describe('GET /api/cron/atlas/osm', () => {
     expect(state.rpc).toHaveLength(0);
   });
 
-  it('upserts Overpass incremental elements and finishes ok', async () => {
+  it('upserts Overpass incremental elements across MMR and BLR and finishes ok', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            elements: [
-              {
-                type: 'way',
-                id: 123,
-                center: { lat: 19.05, lon: 72.85 },
-                timestamp: '2026-12-04T01:00:00Z',
-                tags: { building: 'apartments', name: 'Harbour Tower' },
-              },
-            ],
-          }),
-          { status: 200 },
+      vi.fn().mockImplementation(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              elements: [
+                {
+                  type: 'way',
+                  id: 123,
+                  center: { lat: 19.05, lon: 72.85 },
+                  timestamp: '2026-12-04T01:00:00Z',
+                  tags: { building: 'apartments', name: 'Harbour Tower' },
+                },
+              ],
+            }),
+            { status: 200 },
+          ),
         ),
       ),
     );
     const res = await GET(req(`Bearer ${SECRET}`));
     expect(res.status).toBe(200);
     const body = (await res.json()) as Record<string, unknown>;
-    expect(body).toMatchObject({ ok: true, status: 'ok', counts: { rowsSeen: 1, rowsInserted: 1 } });
+    expect(body).toMatchObject({ ok: true, status: 'ok', counts: { rowsSeen: 2, rowsInserted: 1, rowsRejected: 1 } });
   });
 
   it('records upstream_unavailable as error (never blocked) when Overpass returns 502', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('Bad Gateway', { status: 502 })));
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(new Response('Bad Gateway', { status: 502 }))));
     const res = await GET(req(`Bearer ${SECRET}`));
     expect(res.status).toBe(200);
     const body = (await res.json()) as Record<string, unknown>;

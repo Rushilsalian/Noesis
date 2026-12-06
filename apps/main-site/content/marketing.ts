@@ -1,4 +1,4 @@
-/** Marketing copy. Source of truth: purpose.md and approved specs. No metrics, customers or pricing. */
+/** Marketing copy. Source of truth: purpose.md and approved launch specs. */
 
 export type ProductStatus = 'available' | 'coming-soon' | 'early-access';
 
@@ -225,10 +225,10 @@ export const embedSteps = [
 ] as const;
 
 export const atlasFeatures: readonly Feature[] = [
-  { icon: 'map', title: 'Micro-market map', body: 'Registered projects, launch timelines and unit supply by micro-market.' },
-  { icon: 'trending-up', title: 'Price trends', body: 'Price and transaction trends by micro-market and property type.' },
-  { icon: 'columns-2', title: 'Side by side', body: 'Compare micro-markets side by side and export charts for board and lender decks.' },
-  { icon: 'badge-check', title: 'Sources shown', body: 'Every number shows its source and date.' },
+  { icon: 'map', title: 'Micro-market map', body: 'OpenStreetMap urban fabric, transit corridors, and construction activity across 39 MMR micro-markets.' },
+  { icon: 'trending-up', title: 'Price trends', body: 'Official Mumbai house price indices and quarterly trends sourced from data.gov.in.' },
+  { icon: 'columns-2', title: 'Side by side', body: 'Compare micro-markets side by side and export CSV datasets and charts with attributions.' },
+  { icon: 'badge-check', title: 'Sources shown', body: 'Every number shows its open-data source key (osm ODbL 1.0, data_gov_in GODL) and date.' },
 ];
 
 export const atlasAudience =
@@ -251,46 +251,72 @@ export const trust = [
 
 export type Plan = {
   readonly name: string;
+  readonly priceLabel: string;
   readonly tagline: string;
   readonly features: readonly string[];
   readonly cta: { readonly label: string; readonly kind: 'console' | 'contact' };
   readonly featured?: boolean;
 };
 
-/** Plan tiers without prices (user decision 2026-12-04). Features from Overview.md. */
+/** Launch plans synced with packages/shared PLAN_DEFINITIONS (INR monthly). */
 export const plans: readonly Plan[] = [
   {
     name: 'Free',
+    priceLabel: '₹0 / month',
     tagline: 'For developers mapping a database or building an integration.',
     features: [
-      'Noesis Lineage CLI and viewer, free and open source',
-      'Noesis Embed free plan for development',
-      'Embed SDK under Apache-2.0',
+      'Noesis Lineage CLI and viewer, free and open source (Apache-2.0)',
+      'Up to 2 published dashboards and 50 monthly active viewers',
+      'Embed SDK under Apache-2.0 with Powered by Noesis badge',
     ],
     cta: { label: 'Start free', kind: 'console' },
   },
   {
-    name: 'Team',
-    tagline: 'For SaaS products putting dashboards in front of their customers.',
+    name: 'Embed Starter',
+    priceLabel: '₹2,999 / month',
+    tagline: 'Customer-facing dashboards with your branding for early-stage SaaS.',
     features: [
-      'Monthly plans in INR, based on dashboards and monthly active viewers',
+      'Up to 10 published dashboards and 1,000 monthly active viewers',
       'Your branding and colours, no “powered by” badge',
-      'Tenant isolation on every query, server-side',
+      'Server-side tenant isolation on every query',
       'Read-only connections to PostgreSQL, MySQL or SQL Server',
     ],
-    cta: { label: 'Contact us', kind: 'contact' },
+    cta: { label: 'Start Starter', kind: 'console' },
     featured: true,
   },
   {
-    name: 'Enterprise',
-    tagline: 'For market intelligence and schema workflows across teams.',
+    name: 'Embed Growth',
+    priceLabel: '₹9,999 / month',
+    tagline: 'High-volume embedded analytics across multi-tenant production apps.',
     features: [
-      'Noesis Atlas subscription per city, starting with the Mumbai Metropolitan Region',
-      'GitQL early access, including the team server',
-      'Encrypted credentials and full audit logs',
+      'Up to 50 published dashboards and 10,000 monthly active viewers',
+      'White-label embed delivery with custom themes and Indian notation',
+      'Encrypted credentials and full workspace audit logs',
     ],
-    cta: { label: 'Request early access', kind: 'contact' },
+    cta: { label: 'Start Growth', kind: 'console' },
+  },
+  {
+    name: 'Atlas MMR',
+    priceLabel: '₹4,999 / month',
+    tagline: 'Mumbai Metropolitan Region micro-market intelligence on open-source data.',
+    features: [
+      'Full access to 39 MMR micro-markets (OpenStreetMap & data.gov.in)',
+      'Amenity proximity, transit access, construction signals, and HPI trends',
+      'CSV exports with verified source attribution',
+    ],
+    cta: { label: 'Subscribe to Atlas', kind: 'console' },
+  },
+  {
+    name: 'Noesis Suite',
+    priceLabel: '₹12,999 / month',
+    tagline: 'Embed Growth and Noesis Atlas MMR in one workspace subscription.',
+    features: [
+      'Up to 50 published dashboards and 10,000 monthly active viewers',
+      'White-label embedded dashboards + full Atlas MMR access',
+      'Razorpay INR billing with instant workspace activation',
+    ],
+    cta: { label: 'Start Suite', kind: 'console' },
   },
 ];
 
-export const plansNote = 'Talk to us about the plan that fits your product.';
+export const plansNote = 'All paid workspace plans are billed monthly in INR via Razorpay. Talk to us for enterprise or GitQL early access.';

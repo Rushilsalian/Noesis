@@ -1,12 +1,13 @@
 'use client';
 
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Download, FileSpreadsheet, GitCompareArrows } from 'lucide-react';
-import { ATLAS_MAX_COMPARE, type HpiSeries, type MicromarketFeatureProperties, type MicromarketShapes, type MicromarketSummary } from '@noesis/shared';
+import { Bell, Download, FileSpreadsheet, GitCompareArrows } from 'lucide-react';
+import { ATLAS_CITY_META, ATLAS_MAX_COMPARE, type AtlasCity, type HpiSeries, type MicromarketFeatureProperties, type MicromarketShapes, type MicromarketSummary } from '@noesis/shared';
 import { Button } from '@noesis/ui/components/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@noesis/ui/components/sheet';
 import { cn } from '@noesis/ui/lib/cn';
-import { AtlasApiError, describeError, fetchHpi, fetchShapes, fetchSummary } from './api';
+import { AtlasApiError, createWatch, deleteWatch, describeError, fetchAlerts, fetchHpi, fetchShapes, fetchSummary, fetchWatches, markAlertsRead } from './api';
+import { AlertsPanel } from './alerts-panel';
 import { buildClassing } from './classing';
 import { ComparePanel } from './compare-panel';
 import { downloadText, summaryCsv } from './csv';
@@ -43,7 +44,7 @@ const subscribeDesktop = (notify: () => void): (() => void) => {
 };
 const isDesktopNow = (): boolean => window.matchMedia(DESKTOP_QUERY).matches;
 
-type Panel = { kind: 'detail'; id: string } | { kind: 'compare' } | null;
+type Panel = { kind: 'detail'; id: string } | { kind: 'compare' } | { kind: 'alerts' } | null;
 
 export function AtlasApp({
   workspaceId,
@@ -63,11 +64,13 @@ export function AtlasApp({
   const isDesktop = useSyncExternalStore(subscribeDesktop, isDesktopNow, () => true);
   // MapLibre starts after the first paint so the shell (and the LCP text) is not held up by its chunk.
   const [mapStarted, setMapStarted] = useState(false);
+  const [city, setCity] = useState<AtlasCity>('MMR');
   const [metric, setMetric] = useState<MetricKey>(DEFAULT_METRIC);
   const [raw, setRaw] = useState<RawFilters>({ ...initialRange, statuses: [] });
   const [applied, setApplied] = useState<RawFilters>(raw);
   const [panel, setPanel] = useState<Panel>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [watchPending, setWatchPending] = useState(false);
   const [mapHandle, setMapHandle] = useState<MapHandle | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
@@ -97,12 +100,43 @@ export function AtlasApp({
   const rangeMsg = rangeError(raw);
   const filters = useMemo(() => toAtlasFilters(applied), [applied]);
 
-  const shapes = useAtlasFetch(`shapes:${workspaceId}`, (s) => fetchShapes(workspaceId, s), initial?.shapes);
-  const summary = useAtlasFetch(`summary:${workspaceId}:${filterKey(filters)}`, (s) => fetchSummary(workspaceId, filters, s), initial?.summary);
-  const hpi = useAtlasFetch(`hpi:${workspaceId}`, (s) => fetchHpi(workspaceId, s), initial?.hpi);
+  const shapes = useAtlasFetch(
+    `shapes:${workspaceId}:${city}`,
+    (s) => fetchShapes(workspaceId, city, s),
+    city === 'MMR' ? initial?.shapes : undefined,
+  );
+  const summary = useAtlasFetch(
+    `summary:${workspaceId}:${city}:${filterKey(filters)}`,
+    (s) => fetchSummary(workspaceId, filters, city, s),
+    city === 'MMR' ? initial?.summary : undefined,
+  );
+  const hpi = useAtlasFetch(
+    `hpi:${workspaceId}:${city}`,
+    (s) => fetchHpi(workspaceId, city, s),
+    city === 'MMR' ? initial?.hpi : undefined,
+  );
+  const watches = useAtlasFetch(`watches:${workspaceId}`, (s) => fetchWatches(workspaceId, s));
+  const alerts = useAtlasFetch(`alerts:${workspaceId}`, (s) => fetchAlerts(workspaceId, s));
+
+  const changeCity = useCallback((nextCity: AtlasCity) => {
+    setCity(nextCity);
+    setPanel(null);
+    setCompareIds([]);
+  }, []);
 
   const regions: MicromarketFeatureProperties[] = useMemo(() => shapes.data?.features.map((f) => f.properties) ?? [], [shapes.data]);
   const regionById = useMemo(() => new Map(regions.map((r) => [r.id, r])), [regions]);
+  const watchByMarket = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const w of watches.data?.watches ?? []) {
+      map.set(w.micromarketId, w.id);
+    }
+    return map;
+  }, [watches.data]);
+  const regionNameMap = useMemo(
+    () => new Map(regions.map((r) => [r.id, r.name])),
+    [regions],
+  );
   const classing = useMemo(
     () => buildClassing((summary.data?.rows ?? []).map((r) => metricOfRow(r, metric))),
     [summary.data, metric],
@@ -153,9 +187,9 @@ export function AtlasApp({
     setExportError(null);
     try {
       const blob = await mapHandle.exportPng(
-        footerLines(`Noesis Atlas: ${metricInfo.label} per micro-market`, sources, filters, [BOUNDARY_ATTRIBUTION, 'Basemap: OpenFreeMap, data from OpenStreetMap contributors']),
+        footerLines(`Noesis Atlas (${ATLAS_CITY_META[city].label}): ${metricInfo.label} per micro-market`, sources, filters, [BOUNDARY_ATTRIBUTION, 'Basemap: OpenFreeMap, data from OpenStreetMap contributors']),
       );
-      downloadBlob('atlas-map.png', blob);
+      downloadBlob(`atlas-${city.toLowerCase()}-map.png`, blob);
     } catch {
       setExportError('The map image could not be created. Try again.');
     } finally {
@@ -173,6 +207,36 @@ export function AtlasApp({
   const allZero = summary.data !== null && summary.data.rows.every((r) => r.projectsTotal === 0);
   const statusText = filters.statuses && filters.statuses.length > 0 ? ` with status ${filters.statuses.join(', ')}` : '';
 
+  async function toggleWatch(micromarketId: string): Promise<void> {
+    setWatchPending(true);
+    try {
+      const existingId = watchByMarket.get(micromarketId);
+      if (existingId) {
+        await deleteWatch(workspaceId, existingId);
+      } else {
+        await createWatch({ workspaceId, micromarketId, city });
+      }
+      watches.reload();
+    } finally {
+      setWatchPending(false);
+    }
+  }
+
+  async function removeWatch(watchId: string): Promise<void> {
+    setWatchPending(true);
+    try {
+      await deleteWatch(workspaceId, watchId);
+      watches.reload();
+    } finally {
+      setWatchPending(false);
+    }
+  }
+
+  async function markRead(alertId?: string): Promise<void> {
+    await markAlertsRead(workspaceId, alertId);
+    alerts.reload();
+  }
+
   const panelContent: ReactNode =
     panel?.kind === 'detail' && selectedRegion ? (
       <DetailPanel
@@ -184,7 +248,10 @@ export function AtlasApp({
         hpi={hpi}
         inCompare={compareIds.includes(selectedRegion.id)}
         compareFull={compareIds.length >= ATLAS_MAX_COMPARE}
+        watching={watchByMarket.has(selectedRegion.id)}
+        watchPending={watchPending}
         onToggleCompare={() => toggleCompare(selectedRegion.id)}
+        onToggleWatch={() => void toggleWatch(selectedRegion.id)}
         onClose={closePanel}
         className={isDesktop ? undefined : 'border-0 bg-transparent p-1 shadow-none'}
       />
@@ -199,8 +266,27 @@ export function AtlasApp({
         onClose={closePanel}
         className={isDesktop ? undefined : 'border-0 bg-transparent p-1 shadow-none'}
       />
+    ) : panel?.kind === 'alerts' ? (
+      <AlertsPanel
+        watches={watches.data?.watches ?? []}
+        alerts={alerts.data?.alerts ?? []}
+        unreadCount={alerts.data?.unreadCount ?? 0}
+        loading={alerts.loading}
+        error={alerts.error ? describeError(alerts.error) : null}
+        regionNames={regionNameMap}
+        onSelectRegion={(id) => openDetail(id)}
+        onRemoveWatch={(id) => void removeWatch(id)}
+        onMarkRead={(id) => void markRead(id)}
+        onClose={closePanel}
+        className={isDesktop ? undefined : 'border-0 bg-transparent p-1 shadow-none'}
+      />
     ) : null;
-  const panelLabel = panel?.kind === 'compare' ? 'Compare micro-markets' : 'Micro-market detail';
+  const panelLabel =
+    panel?.kind === 'compare'
+      ? 'Compare micro-markets'
+      : panel?.kind === 'alerts'
+        ? 'Watched micro-markets and alerts'
+        : 'Micro-market detail';
 
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 p-3 sm:p-4">
@@ -209,7 +295,15 @@ export function AtlasApp({
         <p className="text-small text-muted-foreground">{metricInfo.help}</p>
       </div>
 
-      <FiltersBar metric={metric} filters={raw} rangeError={rangeMsg} onMetric={setMetric} onFilters={setRaw} />
+      <FiltersBar
+        city={city}
+        metric={metric}
+        filters={raw}
+        rangeError={rangeMsg}
+        onCity={changeCity}
+        onMetric={setMetric}
+        onFilters={setRaw}
+      />
 
       <div className="grid grid-cols-1 gap-3 lg:h-[calc(100dvh-17.5rem)] lg:min-h-[34rem] lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-h-0 min-w-0 flex-col gap-2">
@@ -217,6 +311,7 @@ export function AtlasApp({
             {mounted && mapStarted ? (
               <Suspense fallback={<MapPlaceholder label="Loading map" />}>
                 <MapView
+                  cityLabel={ATLAS_CITY_META[city].label}
                   shapes={shapes.data}
                   summary={summary.data}
                   metric={metric}
@@ -274,6 +369,18 @@ export function AtlasApp({
               >
                 <GitCompareArrows aria-hidden="true" />
                 Compare ({compareIds.length})
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={(e) => {
+                  restoreFocus.current = e.currentTarget;
+                  setPanel({ kind: 'alerts' });
+                }}
+              >
+                <Bell aria-hidden="true" />
+                Alerts{(alerts.data?.unreadCount ?? 0) > 0 ? ` (${alerts.data?.unreadCount})` : ''}
               </Button>
               <span id="atlas-compare-hint" className="basis-full text-caption text-muted-foreground">
                 Tick 2 to {ATLAS_MAX_COMPARE} micro-markets in the list to compare.

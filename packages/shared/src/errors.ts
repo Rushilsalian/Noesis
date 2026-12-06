@@ -37,6 +37,9 @@ export const ApiErrorCode = z.enum([
   'plan_limit_exceeded',
   'billing_unconfigured',
   'invalid_signature',
+  'ai_unconfigured',
+  'ai_generation_failed',
+  'email_unconfigured',
   'internal',
 ]);
 export type ApiErrorCode = z.infer<typeof ApiErrorCode>;

@@ -34,6 +34,14 @@ describe('billing contracts', () => {
         usage: { dashboards: 1, mav: 5, embedQueries: 42, cacheHitRate: 0.75 },
         subscription: null,
         billingConfigured: false,
+        manualUpi: {
+          enabled: true,
+          upiId: 'merchant@upi',
+          payeeName: 'Noesis Analytics',
+          adminEmail: 'rushilsalian13@gmail.com',
+          emailConfigured: true,
+        },
+        manualPayments: [],
       }).success,
     ).toBe(true);
 

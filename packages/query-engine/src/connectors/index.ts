@@ -5,6 +5,8 @@ import type { EnvLike, LookupAll } from '../net/guard';
 import { SecretError, decryptSecret, loadKeyring } from '../secrets/crypto';
 import type { Keyring } from '../secrets/crypto';
 import { DatasourceError } from './errors';
+import { createBigQueryConnector, openBigQuerySession, parseBigQueryCredentials, type BigQueryTarget } from './bigquery';
+import { createClickHouseConnector, openClickHouseSession, type ClickHouseTarget } from './clickhouse';
 import { createMssqlConnector, openMssqlSession } from './mssql';
 import type { MssqlTarget } from './mssql';
 import { buildMysqlPool, createMysqlConnector, openMysqlSession } from './mysql';
@@ -12,6 +14,7 @@ import type { MysqlTarget } from './mysql';
 import { PoolCache } from './pool-cache';
 import { buildPgPool, createPgConnector, demoTargetFromUrl, openPgSession } from './postgres';
 import type { PgTarget } from './postgres';
+import { createSnowflakeConnector, openSnowflakeSession, type SnowflakeTarget } from './snowflake';
 import type { PooledConnector, TestSession } from './session';
 
 export { DatasourceError, mapDriverError, withDeadline } from './errors';
@@ -47,7 +50,10 @@ export function poolKeys(): string[] {
 type Target =
   | { kind: 'postgres'; target: PgTarget; poolMax?: number }
   | { kind: 'mysql'; target: MysqlTarget }
-  | { kind: 'mssql'; target: MssqlTarget };
+  | { kind: 'mssql'; target: MssqlTarget }
+  | { kind: 'bigquery'; target: BigQueryTarget }
+  | { kind: 'snowflake'; target: SnowflakeTarget }
+  | { kind: 'clickhouse'; target: ClickHouseTarget };
 
 /** Decrypts the secret and resolves the host to a pinned IP. Plaintext stays in this scope. */
 async function buildTarget(ds: LoadedDatasource, deps: ConnectorDeps): Promise<Target> {
@@ -72,6 +78,20 @@ async function buildTarget(ds: LoadedDatasource, deps: ConnectorDeps): Promise<T
     throw e;
   }
 
+  if (cfg.type === 'bigquery') {
+    const creds = parseBigQueryCredentials(password);
+    return {
+      kind: 'bigquery',
+      target: {
+        projectId: cfg.projectId,
+        dataset: cfg.dataset,
+        location: cfg.location,
+        clientEmail: creds.clientEmail,
+        privateKey: creds.privateKey,
+      },
+    };
+  }
+
   let pinned;
   try {
     pinned = await resolvePinnedHost(cfg.host, {
@@ -87,6 +107,34 @@ async function buildTarget(ds: LoadedDatasource, deps: ConnectorDeps): Promise<T
   }
   const allowPrivate = privateHostsAllowed(env);
   const servername = isIP(cfg.host) ? undefined : cfg.host;
+
+  if (cfg.type === 'snowflake') {
+    return {
+      kind: 'snowflake',
+      target: {
+        host: cfg.host,
+        database: cfg.database,
+        schema: cfg.schema,
+        warehouse: cfg.warehouse,
+        user: cfg.user,
+        role: cfg.role,
+        token: password,
+      },
+    };
+  }
+  if (cfg.type === 'clickhouse') {
+    return {
+      kind: 'clickhouse',
+      target: {
+        host: cfg.host,
+        port: cfg.port,
+        database: cfg.database,
+        user: cfg.user,
+        password,
+        tls: !(allowPrivate && cfg.ssl.mode === 'require' && cfg.port === 8123),
+      },
+    };
+  }
 
   if (cfg.type === 'postgres') {
     return {
@@ -162,6 +210,12 @@ function makeConnector(t: Target): PooledConnector {
       return createMysqlConnector(buildMysqlPool(t.target));
     case 'mssql':
       return createMssqlConnector(t.target);
+    case 'bigquery':
+      return createBigQueryConnector(t.target);
+    case 'snowflake':
+      return createSnowflakeConnector(t.target);
+    case 'clickhouse':
+      return createClickHouseConnector(t.target);
   }
 }
 
@@ -214,5 +268,11 @@ export async function openTestSession(ds: LoadedDatasource, deps: ConnectorDeps 
       return openMysqlSession(buildMysqlPool(t.target));
     case 'mssql':
       return openMssqlSession(t.target);
+    case 'bigquery':
+      return openBigQuerySession(t.target);
+    case 'snowflake':
+      return openSnowflakeSession(t.target);
+    case 'clickhouse':
+      return openClickHouseSession(t.target);
   }
 }

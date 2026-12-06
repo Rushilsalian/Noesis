@@ -66,6 +66,9 @@ export function DatasourceForm({ slug, workspaceId }: { slug: string; workspaceI
   }
 
   const isMssql = v.type === 'mssql';
+  const isBigQuery = v.type === 'bigquery';
+  const isSnowflake = v.type === 'snowflake';
+  const hasTls = v.type === 'postgres' || v.type === 'mysql' || v.type === 'clickhouse';
 
   return (
     <section className="mx-auto w-full max-w-xl" data-testid="datasource-form-page">
@@ -114,7 +117,7 @@ export function DatasourceForm({ slug, workspaceId }: { slug: string; workspaceI
               }}
               className={selectClass}
             >
-              {(['postgres', 'mysql', 'mssql'] as const).map((t) => (
+              {(['postgres', 'mysql', 'mssql', 'bigquery', 'snowflake', 'clickhouse'] as const).map((t) => (
                 <option key={t} value={t}>
                   {TYPE_LABELS[t]}
                 </option>
@@ -122,81 +125,176 @@ export function DatasourceForm({ slug, workspaceId }: { slug: string; workspaceI
             </select>
           )}
         </Field>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_8rem]">
-          <Field label="Host" error={errors.host} hint="Hostname or IP address, without a scheme.">
-            {(p) => (
-              <input
-                id={p.id}
-                name="host"
-                autoComplete="off"
-                value={v.host}
-                onChange={(e) => set('host', e.target.value)}
-                aria-invalid={p.invalid}
-                aria-describedby={p.describedBy}
-                className={inputClass}
-              />
-            )}
-          </Field>
-          <Field label="Port" error={errors.port}>
-            {(p) => (
-              <input
-                id={p.id}
-                name="port"
-                inputMode="numeric"
-                value={v.port}
-                onChange={(e) => set('port', e.target.value)}
-                aria-invalid={p.invalid}
-                aria-describedby={p.describedBy}
-                className={inputClass}
-              />
-            )}
-          </Field>
-        </div>
-        <Field label="Database" error={errors.database}>
-          {(p) => (
-            <input
-              id={p.id}
-              name="database"
-              autoComplete="off"
-              value={v.database}
-              onChange={(e) => set('database', e.target.value)}
-              aria-invalid={p.invalid}
-              aria-describedby={p.describedBy}
-              className={inputClass}
-            />
-          )}
-        </Field>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="User" error={errors.user}>
-            {(p) => (
-              <input
-                id={p.id}
-                name="user"
-                autoComplete="off"
-                value={v.user}
-                onChange={(e) => set('user', e.target.value)}
-                aria-invalid={p.invalid}
-                aria-describedby={p.describedBy}
-                className={inputClass}
-              />
-            )}
-          </Field>
-          <Field label="Password" error={errors.password} hint="Stored encrypted. It is never shown again.">
-            {(p) => (
-              <input
-                id={p.id}
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                value={v.password}
-                onChange={(e) => set('password', e.target.value)}
-                aria-invalid={p.invalid}
-                aria-describedby={p.describedBy}
-                className={inputClass}
-              />
-            )}
-          </Field>
-        </div>
+        {isBigQuery ? (
+          <>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="GCP Project ID" error={errors.projectId}>
+                {(p) => (
+                  <input
+                    id={p.id}
+                    name="projectId"
+                    autoComplete="off"
+                    value={v.projectId}
+                    onChange={(e) => set('projectId', e.target.value)}
+                    aria-invalid={p.invalid}
+                    aria-describedby={p.describedBy}
+                    className={inputClass}
+                  />
+                )}
+              </Field>
+              <Field label="BigQuery Dataset" error={errors.dataset}>
+                {(p) => (
+                  <input
+                    id={p.id}
+                    name="dataset"
+                    autoComplete="off"
+                    value={v.dataset}
+                    onChange={(e) => set('dataset', e.target.value)}
+                    aria-invalid={p.invalid}
+                    aria-describedby={p.describedBy}
+                    className={inputClass}
+                  />
+                )}
+              </Field>
+            </div>
+            <Field label="Location (optional)" error={errors.location}>
+              {(p) => (
+                <input
+                  id={p.id}
+                  name="location"
+                  value={v.location}
+                  onChange={(e) => set('location', e.target.value)}
+                  className={inputClass}
+                />
+              )}
+            </Field>
+            <Field label="Service Account JSON" error={errors.password} hint="Stored encrypted. Grant BigQuery Data Viewer + Job User only.">
+              {(p) => (
+                <textarea
+                  id={p.id}
+                  name="password"
+                  rows={4}
+                  value={v.password}
+                  onChange={(e) => set('password', e.target.value)}
+                  aria-invalid={p.invalid}
+                  aria-describedby={p.describedBy}
+                  className={`${inputClass} h-auto py-2 font-mono text-xs`}
+                />
+              )}
+            </Field>
+          </>
+        ) : (
+          <>
+            <div className={isSnowflake ? '' : 'grid grid-cols-1 gap-4 sm:grid-cols-[1fr_8rem]'}>
+              <Field
+                label={isSnowflake ? 'Account Host' : 'Host'}
+                error={errors.host}
+                hint={
+                  isSnowflake
+                    ? 'e.g. org-account.snowflakecomputing.com'
+                    : 'Hostname or IP address, without a scheme.'
+                }
+              >
+                {(p) => (
+                  <input
+                    id={p.id}
+                    name="host"
+                    autoComplete="off"
+                    value={v.host}
+                    onChange={(e) => set('host', e.target.value)}
+                    aria-invalid={p.invalid}
+                    aria-describedby={p.describedBy}
+                    className={inputClass}
+                  />
+                )}
+              </Field>
+              {!isSnowflake ? (
+                <Field label="Port" error={errors.port}>
+                  {(p) => (
+                    <input
+                      id={p.id}
+                      name="port"
+                      inputMode="numeric"
+                      value={v.port}
+                      onChange={(e) => set('port', e.target.value)}
+                      aria-invalid={p.invalid}
+                      aria-describedby={p.describedBy}
+                      className={inputClass}
+                    />
+                  )}
+                </Field>
+              ) : null}
+            </div>
+            <Field label="Database" error={errors.database}>
+              {(p) => (
+                <input
+                  id={p.id}
+                  name="database"
+                  autoComplete="off"
+                  value={v.database}
+                  onChange={(e) => set('database', e.target.value)}
+                  aria-invalid={p.invalid}
+                  aria-describedby={p.describedBy}
+                  className={inputClass}
+                />
+              )}
+            </Field>
+            {isSnowflake ? (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <Field label="Schema" error={errors.schema}>
+                  {(p) => (
+                    <input id={p.id} value={v.schema} onChange={(e) => set('schema', e.target.value)} className={inputClass} />
+                  )}
+                </Field>
+                <Field label="Warehouse" error={errors.warehouse}>
+                  {(p) => (
+                    <input id={p.id} value={v.warehouse} onChange={(e) => set('warehouse', e.target.value)} className={inputClass} />
+                  )}
+                </Field>
+                <Field label="Role (optional)" error={errors.role}>
+                  {(p) => (
+                    <input id={p.id} value={v.role} onChange={(e) => set('role', e.target.value)} className={inputClass} />
+                  )}
+                </Field>
+              </div>
+            ) : null}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="User" error={errors.user}>
+                {(p) => (
+                  <input
+                    id={p.id}
+                    name="user"
+                    autoComplete="off"
+                    value={v.user}
+                    onChange={(e) => set('user', e.target.value)}
+                    aria-invalid={p.invalid}
+                    aria-describedby={p.describedBy}
+                    className={inputClass}
+                  />
+                )}
+              </Field>
+              <Field
+                label={isSnowflake ? 'Programmatic Access Token' : 'Password'}
+                error={errors.password}
+                hint="Stored encrypted. It is never shown again."
+              >
+                {(p) => (
+                  <input
+                    id={p.id}
+                    name="password"
+                    type="password"
+                    autoComplete="new-password"
+                    value={v.password}
+                    onChange={(e) => set('password', e.target.value)}
+                    aria-invalid={p.invalid}
+                    aria-describedby={p.describedBy}
+                    className={inputClass}
+                  />
+                )}
+              </Field>
+            </div>
+          </>
+        )}
         {isMssql ? (
           <label className="flex min-h-6 items-center gap-2 text-sm">
             <input
@@ -207,7 +305,7 @@ export function DatasourceForm({ slug, workspaceId }: { slug: string; workspaceI
             />
             Trust the server certificate (local development only)
           </label>
-        ) : (
+        ) : hasTls ? (
           <>
             <Field label="TLS mode">
               {(p) => (
@@ -235,7 +333,7 @@ export function DatasourceForm({ slug, workspaceId }: { slug: string; workspaceI
               )}
             </Field>
           </>
-        )}
+        ) : null}
         <div className="flex items-center gap-2">
           <Button type="submit" disabled={submitting} data-testid="create-datasource">
             {submitting ? 'Creating…' : 'Create datasource'}

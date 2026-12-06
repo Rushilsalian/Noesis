@@ -96,6 +96,37 @@ describe('LineageGraph', () => {
     expect(LineageGraph.safeParse(g).success).toBe(false);
   });
 
+  it('validates optional columnEdges and checks referenced node ids', () => {
+    const g = clone();
+    g.columnEdges = [
+      {
+        fromNode: '[dbo].[orders]',
+        fromColumn: 'total',
+        toNode: '[dbo].[order_archive]',
+        toColumn: 'total',
+        kind: 'direct',
+      },
+      {
+        fromNode: '[dbo].[orders]',
+        fromColumn: 'total',
+        toNode: '[dbo].[order_archive]',
+        toColumn: 'total_cents',
+        kind: 'transform',
+        expression: 'CAST(total * 100 AS bigint)',
+      },
+    ];
+    expect(LineageGraph.safeParse(g).success).toBe(true);
+    g.columnEdges.push({
+      fromNode: '[dbo].[missing]',
+      fromColumn: 'id',
+      toNode: '[dbo].[order_archive]',
+      toColumn: 'id',
+      kind: 'aggregate',
+    });
+    const paths = issuePaths(g);
+    expect(paths).toContain('columnEdges.2.fromNode');
+  });
+
   it('enforces node and edge caps', () => {
     const g = clone();
     const nodes = Array.from({ length: LINEAGE_MAX_NODES + 1 }, (_, i) => ({

@@ -2,6 +2,53 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "columnEdges": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "expression": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "fromColumn": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "fromNode": {
+            "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "direct",
+              "transform",
+              "aggregate"
+            ],
+            "type": "string"
+          },
+          "toColumn": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "toNode": {
+            "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fromNode",
+          "fromColumn",
+          "toNode",
+          "toColumn",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "maxItems": 500000,
+      "type": "array"
+    },
     "edges": {
       "items": {
         "additionalProperties": false,

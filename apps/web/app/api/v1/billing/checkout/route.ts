@@ -14,3 +14,4 @@ export async function POST(request: Request): Promise<Response> {
     async ({ userId, body }) => createBillingCheckout(userId, body),
   );
 }
+

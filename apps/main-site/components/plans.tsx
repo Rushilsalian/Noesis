@@ -4,11 +4,11 @@ import { ButtonLink } from './blocks';
 import { plans, plansNote } from '../content/marketing';
 import { webAppLinks } from '../lib/site-config';
 
-/** Plan tiers without prices (user decision 2026-12-04): features from Overview.md and a CTA. */
+/** Launch INR plans: features from marketing.ts and billing console CTAs. */
 export function Plans() {
   return (
     <>
-      <ul className="grid gap-5 lg:grid-cols-3">
+      <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {plans.map((p) => (
           <li
             key={p.name}
@@ -20,7 +20,10 @@ export function Plans() {
             {p.featured ? (
               <span className="absolute -top-px left-7 right-7 h-0.5 rounded-full bg-primary" aria-hidden="true" />
             ) : null}
-            <h3 className="font-display text-h2 font-medium">{p.name}</h3>
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 className="font-display text-h2 font-medium">{p.name}</h3>
+              <span className="font-mono text-sm font-medium text-foreground">{p.priceLabel}</span>
+            </div>
             <p className="mt-2 min-h-12 text-sm text-pretty text-muted-foreground">{p.tagline}</p>
             <ul className="mt-6 grid gap-3 border-t border-border pt-6 text-sm">
               {p.features.map((f) => (
