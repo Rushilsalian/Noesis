@@ -10,7 +10,8 @@ const ROUTE = 'GET /api/cron/reports';
 
 export async function GET(request: Request): Promise<Response> {
   const requestId = newRequestId();
-  if (!isCronAuthorized(request)) {
+  // Triggered hourly by Supabase pg_cron with the dedicated REPORTS_CRON_SECRET; CRON_SECRET still works for manual runs.
+  if (!isCronAuthorized(request) && !isCronAuthorized(request, process.env.REPORTS_CRON_SECRET)) {
     return jsonError(401, 'unauthenticated', 'Unauthorized.', requestId);
   }
   try {
