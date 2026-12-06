@@ -7,7 +7,7 @@
 ---
 
 ## 1. Objective
-Allow workspace editors, admins, and owners to configure recurring scheduled report deliveries (`daily`, `weekly`, `monthly`) for any dashboard, pinned to a concrete tenant scope (`tenant_value`) and optional filter preset, generating a self-contained PDF summary attachment (`%PDF-1.4`) and emailing recipients via Resend HTTP API on a Vercel Cron schedule (`/api/cron/reports`).
+Allow workspace editors, admins, and owners to configure recurring scheduled report deliveries (`daily`, `weekly`, `monthly`) for any dashboard, pinned to a concrete tenant scope (`tenant_value`) and optional filter preset, generating a self-contained PDF summary attachment (`%PDF-1.4`) and emailing recipients via Resend HTTP API on an hourly Supabase pg_cron schedule that calls `/api/cron/reports` (Vercel Hobby allows daily crons only).
 
 ---
 
@@ -19,5 +19,5 @@ Allow workspace editors, admins, and owners to configure recurring scheduled rep
    - `noesis_report_schedules` & `noesis_report_deliveries` (prefixed `noesis_`, RLS enabled).
    - Cross-workspace trigger prevents attaching a schedule to another workspace's dashboard.
    - Members (`viewer`+) can read schedules/deliveries; mutations go through validated API routes (`editor`+ role, max 10 schedules per workspace).
-   - Vercel Cron `/api/cron/reports` authorized via `CRON_SECRET` (`isCronAuthorized`).
+   - `/api/cron/reports` authorized via `REPORTS_CRON_SECRET` or `CRON_SECRET` (`isCronAuthorized`), triggered hourly by pg_cron job `noesis_reports_hourly` → `public.noesis_trigger_reports_cron()` (pg_net GET; bearer and base URL read from Vault secrets `noesis_reports_cron_secret` / `noesis_web_url`, see `20261206000700_noesis_reports_cron.sql`).
 
