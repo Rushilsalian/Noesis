@@ -7,13 +7,13 @@
 ---
 
 ## 1. Objective
-Allow workspace editors, admins, and owners to configure recurring scheduled report deliveries (`daily`, `weekly`, `monthly`) for any dashboard, pinned to a concrete tenant scope (`tenant_value`) and optional filter preset, generating a self-contained PDF summary attachment (`%PDF-1.4`) and emailing recipients via Resend HTTP API on an hourly Supabase pg_cron schedule that calls `/api/cron/reports` (Vercel Hobby allows daily crons only).
+Allow workspace editors, admins, and owners to configure recurring scheduled report deliveries (`daily`, `weekly`, `monthly`) for any dashboard, pinned to a concrete tenant scope (`tenant_value`) and optional filter preset, generating a self-contained PDF summary attachment (`%PDF-1.4`) and emailing recipients over SMTP (nodemailer) on an hourly Supabase pg_cron schedule that calls `/api/cron/reports` (Vercel Hobby allows daily crons only).
 
 ---
 
 ## 2. Architecture & Security Guarantees
 1. **Strict tenant scoping:** Every schedule specifies a concrete `tenantValue` string and executes each dashboard chart strictly via `@noesis/query-engine` `runQuery` with `source: 'embed'` and `createEmbedScope(tenantValue)` (reusing read-only DB connections, bound parameters, and query cache). Schedules never leak rows across tenants.
-2. **Fail-closed email delivery:** Uses `RESEND_API_KEY` + `NOESIS_REPORTS_FROM_EMAIL` over HTTPS `fetch` (zero native SMTP/headless Chrome/Docker dependencies). If unset, manual/cron sends fail closed (`503 email_unconfigured`), while CRUD, PDF rendering, cadence calculation, and mocked delivery run 100% deterministically.
+2. **Fail-closed email delivery:** Uses SMTP via nodemailer (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`; `lib/server/reports/mailer.ts`). If `SMTP_HOST` is unset, manual/cron sends fail closed (`503 email_unconfigured`), while CRUD, PDF rendering, cadence calculation, and mocked delivery run 100% deterministically.
 3. **Pure Node.js PDF 1.4 renderer (`lib/server/reports/pdf-renderer.ts`):** Builds a standards-compliant PDF binary directly in Node.js (header, dashboard title, tenant label, KPI highlights, top tabular rows per chart using `en-IN` formatting, page footer).
 4. **Database & RLS (`supabase/migrations/20261206000100_noesis_scheduled_reports.sql`):**
    - `noesis_report_schedules` & `noesis_report_deliveries` (prefixed `noesis_`, RLS enabled).
