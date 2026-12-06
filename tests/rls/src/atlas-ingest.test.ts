@@ -413,8 +413,8 @@ describe('noesis_atlas_norm', () => {
 });
 
 describe('loaded micro-market geometry', () => {
-  it('39 micro-markets (at least 30), all MULTIPOLYGON in SRID 4326, well-formed, display geometry present', () => {
-    expect(mms.length).toBe(39);
+  it('52 micro-markets across MMR (39) and BLR (13), all MULTIPOLYGON in SRID 4326, well-formed, display geometry present', () => {
+    expect(mms.length).toBe(52);
     expect(mms.length).toBeGreaterThanOrEqual(30);
     for (const m of mms) {
       expect(m.geom.type, m.slug).toBe('MultiPolygon');
@@ -425,12 +425,18 @@ describe('loaded micro-market geometry', () => {
     }
   });
 
-  it('shapes RPC returns every micro-market with polygonal geometry', async () => {
+  it('shapes RPC returns every micro-market per city with polygonal geometry', async () => {
     const res = await svc.rpc('noesis_atlas_micromarket_shapes', { p_city: 'MMR' });
     expect(res.error).toBeNull();
     const fc = res.data as { features: { geometry: { type: string } }[]; boundaryVersion: number };
     expect(fc.features).toHaveLength(39);
     expect(fc.features.every((f) => f.geometry.type === 'MultiPolygon')).toBe(true);
+
+    const blrRes = await svc.rpc('noesis_atlas_micromarket_shapes', { p_city: 'BLR' });
+    expect(blrRes.error).toBeNull();
+    const blrFc = blrRes.data as { features: { geometry: { type: string } }[]; boundaryVersion: number };
+    expect(blrFc.features).toHaveLength(13);
+    expect(blrFc.features.every((f) => f.geometry.type === 'MultiPolygon')).toBe(true);
   });
 
   // st_isvalid(geom) and st_isvalid(geom_display) are CHECK constraints (noesis_atlas_micromarkets_geom_valid,

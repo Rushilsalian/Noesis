@@ -66,6 +66,80 @@ export type Database = {
           },
         ]
       }
+      noesis_atlas_alerts: {
+        Row: {
+          city: string
+          created_at: string
+          current_value: number
+          delta: number
+          email_status: string
+          id: string
+          metric: string
+          micromarket_id: string
+          previous_value: number
+          read_at: string | null
+          summary: string
+          user_id: string
+          watch_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          city: string
+          created_at?: string
+          current_value: number
+          delta: number
+          email_status?: string
+          id?: string
+          metric: string
+          micromarket_id: string
+          previous_value: number
+          read_at?: string | null
+          summary: string
+          user_id: string
+          watch_id: string
+          workspace_id: string
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          current_value?: number
+          delta?: number
+          email_status?: string
+          id?: string
+          metric?: string
+          micromarket_id?: string
+          previous_value?: number
+          read_at?: string | null
+          summary?: string
+          user_id?: string
+          watch_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "noesis_atlas_alerts_micromarket_id_fkey"
+            columns: ["micromarket_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_atlas_micromarkets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "noesis_atlas_alerts_watch_id_fkey"
+            columns: ["watch_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_atlas_watches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "noesis_atlas_alerts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       noesis_atlas_city_hpi: {
         Row: {
           base_period: string
@@ -462,6 +536,64 @@ export type Database = {
           },
         ]
       }
+      noesis_atlas_watches: {
+        Row: {
+          city: string
+          created_at: string
+          email_enabled: boolean
+          id: string
+          last_evaluated_at: string | null
+          last_value: number | null
+          metric: string
+          micromarket_id: string
+          min_delta: number
+          user_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          city: string
+          created_at?: string
+          email_enabled?: boolean
+          id?: string
+          last_evaluated_at?: string | null
+          last_value?: number | null
+          metric: string
+          micromarket_id: string
+          min_delta?: number
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          email_enabled?: boolean
+          id?: string
+          last_evaluated_at?: string | null
+          last_value?: number | null
+          metric?: string
+          micromarket_id?: string
+          min_delta?: number
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "noesis_atlas_watches_micromarket_id_fkey"
+            columns: ["micromarket_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_atlas_micromarkets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "noesis_atlas_watches_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       noesis_audit_log: {
         Row: {
           action: string
@@ -503,6 +635,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      noesis_billing_events: {
+        Row: {
+          event_id: string
+          event_type: string
+          payload_hash: string
+          processed_at: string
+          subscription_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          event_id: string
+          event_type: string
+          payload_hash: string
+          processed_at?: string
+          subscription_id?: string | null
+        }
+        Update: {
+          event_id?: string
+          event_type?: string
+          payload_hash?: string
+          processed_at?: string
+          subscription_id?: string | null
+        }
+        Relationships: []
       }
       noesis_charts: {
         Row: {
@@ -1069,6 +1226,81 @@ export type Database = {
           },
         ]
       }
+      noesis_manual_payments: {
+        Row: {
+          amount_inr: number
+          created_at: string
+          id: string
+          proof_filename: string
+          proof_mime_type: string
+          proof_sha256: string
+          proof_size_bytes: number
+          review_token_jti: string
+          reviewed_at: string | null
+          reviewed_email_status: string
+          reviewer_note: string | null
+          status: string
+          submitted_by: string | null
+          submitter_email: string
+          target_plan: string
+          updated_at: string
+          upi_id: string
+          utr_reference: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_inr: number
+          created_at?: string
+          id?: string
+          proof_filename: string
+          proof_mime_type: string
+          proof_sha256: string
+          proof_size_bytes: number
+          review_token_jti: string
+          reviewed_at?: string | null
+          reviewed_email_status?: string
+          reviewer_note?: string | null
+          status?: string
+          submitted_by?: string | null
+          submitter_email: string
+          target_plan: string
+          updated_at?: string
+          upi_id: string
+          utr_reference: string
+          workspace_id: string
+        }
+        Update: {
+          amount_inr?: number
+          created_at?: string
+          id?: string
+          proof_filename?: string
+          proof_mime_type?: string
+          proof_sha256?: string
+          proof_size_bytes?: number
+          review_token_jti?: string
+          reviewed_at?: string | null
+          reviewed_email_status?: string
+          reviewer_note?: string | null
+          status?: string
+          submitted_by?: string | null
+          submitter_email?: string
+          target_plan?: string
+          updated_at?: string
+          upi_id?: string
+          utr_reference?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "noesis_manual_payments_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       noesis_query_cache: {
         Row: {
           byte_size: number | null
@@ -1261,6 +1493,194 @@ export type Database = {
         }
         Relationships: []
       }
+      noesis_report_deliveries: {
+        Row: {
+          delivered_at: string
+          error_code: string | null
+          id: string
+          pdf_bytes: number
+          recipient_count: number
+          schedule_id: string
+          status: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          delivered_at?: string
+          error_code?: string | null
+          id?: string
+          pdf_bytes?: number
+          recipient_count: number
+          schedule_id: string
+          status: string
+          workspace_id: string
+        }
+        Update: {
+          delivered_at?: string
+          error_code?: string | null
+          id?: string
+          pdf_bytes?: number
+          recipient_count?: number
+          schedule_id?: string
+          status?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "noesis_report_deliveries_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_report_schedules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "noesis_report_deliveries_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      noesis_report_schedules: {
+        Row: {
+          cadence: string
+          created_at: string
+          created_by: string | null
+          dashboard_id: string
+          day_of_month: number | null
+          day_of_week: number | null
+          enabled: boolean
+          filter_values: NonNullable<Json>
+          hour_utc: number
+          id: string
+          include_pdf: boolean
+          last_run_at: string | null
+          last_status: string | null
+          name: string
+          next_run_at: string
+          recipients: string[]
+          tenant_value: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cadence: string
+          created_at?: string
+          created_by?: string | null
+          dashboard_id: string
+          day_of_month?: number | null
+          day_of_week?: number | null
+          enabled?: boolean
+          filter_values?: NonNullable<Json>
+          hour_utc?: number
+          id?: string
+          include_pdf?: boolean
+          last_run_at?: string | null
+          last_status?: string | null
+          name: string
+          next_run_at: string
+          recipients: string[]
+          tenant_value: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          cadence?: string
+          created_at?: string
+          created_by?: string | null
+          dashboard_id?: string
+          day_of_month?: number | null
+          day_of_week?: number | null
+          enabled?: boolean
+          filter_values?: NonNullable<Json>
+          hour_utc?: number
+          id?: string
+          include_pdf?: boolean
+          last_run_at?: string | null
+          last_status?: string | null
+          name?: string
+          next_run_at?: string
+          recipients?: string[]
+          tenant_value?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "noesis_report_schedules_dashboard_id_fkey"
+            columns: ["dashboard_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_dashboards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "noesis_report_schedules_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      noesis_subscriptions: {
+        Row: {
+          cancelled_at: string | null
+          created_at: string
+          created_by: string | null
+          current_end: string | null
+          current_start: string | null
+          id: string
+          provider: string
+          razorpay_plan_id: string
+          razorpay_subscription_id: string
+          status: string
+          target_plan: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancelled_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_end?: string | null
+          current_start?: string | null
+          id?: string
+          provider?: string
+          razorpay_plan_id: string
+          razorpay_subscription_id: string
+          status: string
+          target_plan: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_end?: string | null
+          current_start?: string | null
+          id?: string
+          provider?: string
+          razorpay_plan_id?: string
+          razorpay_subscription_id?: string
+          status?: string
+          target_plan?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "noesis_subscriptions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       noesis_usage_events: {
         Row: {
           event_type: string
@@ -1363,6 +1783,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      noesis_apply_razorpay_event: {
+        Args: {
+          p_cancelled_at?: string
+          p_current_end?: string
+          p_current_start?: string
+          p_event_id: string
+          p_event_type: string
+          p_payload_hash: string
+          p_razorpay_sub_id: string
+          p_status: string
+        }
+        Returns: {
+          applied: boolean
+          duplicate: boolean
+          new_plan: string
+          workspace_id: string
+        }[]
+      }
       noesis_atlas_access: {
         Args: { p_user_id: string; p_workspace_id: string }
         Returns: string
@@ -1479,11 +1917,16 @@ export type Database = {
         Returns: number
       }
       noesis_atlas_upsert_micromarkets: {
-        Args: { p_features: Json; p_run_id: string; p_version: number }
+        Args: {
+          p_city?: string
+          p_features: Json
+          p_run_id: string
+          p_version: number
+        }
         Returns: number
       }
       noesis_atlas_upsert_projects: {
-        Args: { p_rows: Json; p_run_id: string }
+        Args: { p_city?: string; p_rows: Json; p_run_id: string }
         Returns: {
           inserted: number
           rejected: number
@@ -1523,6 +1966,14 @@ export type Database = {
           status: string
         }[]
       }
+      noesis_has_month_viewer: {
+        Args: {
+          p_month_start: string
+          p_viewer_hash: string
+          p_workspace_id: string
+        }
+        Returns: boolean
+      }
       noesis_is_member: {
         Args: {
           min_role?: Database["public"]["Enums"]["noesis_member_role"]
@@ -1555,14 +2006,48 @@ export type Database = {
           retry_after_s: number
         }[]
       }
+      noesis_review_manual_payment: {
+        Args: {
+          p_decision: string
+          p_note?: string
+          p_payment_id: string
+          p_review_jti: string
+        }
+        Returns: {
+          amount_inr: number
+          applied: boolean
+          current_status: string
+          outcome: string
+          submitter_email: string
+          target_plan: string
+          utr_reference: string
+          workspace_id: string
+        }[]
+      }
       noesis_rollup_query_log: {
         Args: { p_keep_days?: number; p_max_days?: number }
         Returns: number
       }
+      noesis_usage_month_summary: {
+        Args: { p_month_start: string; p_workspace_id: string }
+        Returns: {
+          cache_hits: number
+          dashboards_count: number
+          mav_count: number
+          queries_count: number
+        }[]
+      }
     }
     Enums: {
       noesis_datasource_status: "pending" | "active" | "error" | "disabled"
-      noesis_datasource_type: "postgres" | "mysql" | "mssql" | "demo"
+      noesis_datasource_type:
+        | "postgres"
+        | "mysql"
+        | "mssql"
+        | "demo"
+        | "bigquery"
+        | "snowflake"
+        | "clickhouse"
       noesis_member_role: "owner" | "admin" | "editor" | "viewer"
     }
     CompositeTypes: {
@@ -1692,7 +2177,15 @@ export const Constants = {
   public: {
     Enums: {
       noesis_datasource_status: ["pending", "active", "error", "disabled"],
-      noesis_datasource_type: ["postgres", "mysql", "mssql", "demo"],
+      noesis_datasource_type: [
+        "postgres",
+        "mysql",
+        "mssql",
+        "demo",
+        "bigquery",
+        "snowflake",
+        "clickhouse",
+      ],
       noesis_member_role: ["owner", "admin", "editor", "viewer"],
     },
   },

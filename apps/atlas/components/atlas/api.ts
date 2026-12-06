@@ -1,10 +1,15 @@
 import {
+  AtlasAlertsResponse,
+  AtlasWatch,
+  AtlasWatchesResponse,
   HpiSeries,
   MicromarketShapes,
   MicromarketSummary,
   ProjectsPage,
   TrendsResponse,
+  type AtlasCity,
   type AtlasFilters,
+  type AtlasWatchMetric,
   type ApiErrorCode,
 } from '@noesis/shared';
 import type { ZodType } from 'zod';
@@ -35,12 +40,15 @@ function filterParams(p: URLSearchParams, f: AtlasFilters): void {
   if (f.statuses && f.statuses.length > 0) p.set('statuses', f.statuses.join(','));
 }
 
-export function shapesUrl(workspaceId: string): string {
-  return `${BASE}/micromarkets?${new URLSearchParams({ workspaceId })}`;
+export function shapesUrl(workspaceId: string, city: AtlasCity = 'MMR'): string {
+  const p = new URLSearchParams({ workspaceId });
+  if (city !== 'MMR') p.set('city', city);
+  return `${BASE}/micromarkets?${p}`;
 }
 
-export function summaryUrl(workspaceId: string, f: AtlasFilters): string {
+export function summaryUrl(workspaceId: string, f: AtlasFilters, city: AtlasCity = 'MMR'): string {
   const p = new URLSearchParams({ workspaceId });
+  if (city !== 'MMR') p.set('city', city);
   filterParams(p, f);
   return `${BASE}/micromarkets/summary?${p}`;
 }
@@ -58,8 +66,10 @@ export function projectsUrl(workspaceId: string, id: string, f: AtlasFilters, af
   return `${BASE}/micromarkets/${encodeURIComponent(id)}/projects?${p}`;
 }
 
-export function hpiUrl(workspaceId: string): string {
-  return `${BASE}/context/hpi?${new URLSearchParams({ workspaceId })}`;
+export function hpiUrl(workspaceId: string, city: AtlasCity = 'MMR'): string {
+  const p = new URLSearchParams({ workspaceId });
+  if (city !== 'MMR') p.set('city', city);
+  return `${BASE}/context/hpi?${p}`;
 }
 
 async function getJson<T>(url: string, schema: ZodType<T>, signal?: AbortSignal): Promise<T> {
@@ -85,14 +95,59 @@ async function getJson<T>(url: string, schema: ZodType<T>, signal?: AbortSignal)
   return parsed.data;
 }
 
-export const fetchShapes = (ws: string, signal?: AbortSignal) => getJson(shapesUrl(ws), MicromarketShapes, signal);
-export const fetchSummary = (ws: string, f: AtlasFilters, signal?: AbortSignal) =>
-  getJson(summaryUrl(ws, f), MicromarketSummary, signal);
+export const fetchShapes = (ws: string, city: AtlasCity = 'MMR', signal?: AbortSignal) =>
+  getJson(shapesUrl(ws, city), MicromarketShapes, signal);
+export const fetchSummary = (ws: string, f: AtlasFilters, city: AtlasCity = 'MMR', signal?: AbortSignal) =>
+  getJson(summaryUrl(ws, f, city), MicromarketSummary, signal);
 export const fetchTrends = (ws: string, ids: readonly string[], f: AtlasFilters, signal?: AbortSignal) =>
   getJson(trendsUrl(ws, ids, f), TrendsResponse, signal);
 export const fetchProjects = (ws: string, id: string, f: AtlasFilters, after?: string, signal?: AbortSignal) =>
   getJson(projectsUrl(ws, id, f, after), ProjectsPage, signal);
-export const fetchHpi = (ws: string, signal?: AbortSignal) => getJson(hpiUrl(ws), HpiSeries, signal);
+export const fetchHpi = (ws: string, city: AtlasCity = 'MMR', signal?: AbortSignal) =>
+  getJson(hpiUrl(ws, city), HpiSeries, signal);
+
+export const fetchWatches = (ws: string, signal?: AbortSignal) =>
+  getJson(`${BASE}/watches?${new URLSearchParams({ workspaceId: ws })}`, AtlasWatchesResponse, signal);
+
+export async function createWatch(args: {
+  workspaceId: string;
+  micromarketId: string;
+  city: AtlasCity;
+  metric?: AtlasWatchMetric;
+  minDelta?: number;
+}): Promise<AtlasWatch> {
+  const res = await fetch(`${BASE}/watches`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(args),
+  });
+  if (!res.ok) throw new AtlasApiError(res.status, null);
+  const parsed = AtlasWatch.safeParse(((await res.json()) as { watch?: unknown }).watch);
+  if (!parsed.success) throw new AtlasApiError(res.status, 'invalid_response');
+  return parsed.data;
+}
+
+export async function deleteWatch(workspaceId: string, watchId: string): Promise<void> {
+  const res = await fetch(`${BASE}/watches?${new URLSearchParams({ workspaceId, id: watchId })}`, {
+    method: 'DELETE',
+    credentials: 'same-origin',
+  });
+  if (!res.ok) throw new AtlasApiError(res.status, null);
+}
+
+export const fetchAlerts = (ws: string, signal?: AbortSignal) =>
+  getJson(`${BASE}/alerts?${new URLSearchParams({ workspaceId: ws })}`, AtlasAlertsResponse, signal);
+
+export async function markAlertsRead(workspaceId: string, alertId?: string): Promise<void> {
+  const res = await fetch(`${BASE}/alerts`, {
+    method: 'PATCH',
+    credentials: 'same-origin',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ workspaceId, ...(alertId ? { alertId } : {}) }),
+  });
+  if (!res.ok) throw new AtlasApiError(res.status, null);
+}
 
 export function describeError(e: unknown): string {
   if (e instanceof AtlasApiError) {

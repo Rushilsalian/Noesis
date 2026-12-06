@@ -1,4 +1,5 @@
 import 'server-only';
+import type { AtlasCity } from '@noesis/shared';
 import { z } from 'zod';
 
 /**
@@ -8,8 +9,14 @@ import { z } from 'zod';
  */
 
 export const MMR_BBOX = { minLat: 18.8, maxLat: 19.55, minLon: 72.72, maxLon: 73.3 } as const;
+export const BLR_BBOX = { minLat: 12.74, maxLat: 13.28, minLon: 77.45, maxLon: 77.84 } as const;
+export const CITY_BBOX: Readonly<Record<AtlasCity, { readonly minLat: number; readonly maxLat: number; readonly minLon: number; readonly maxLon: number }>> = {
+  MMR: MMR_BBOX,
+  BLR: BLR_BBOX,
+};
 
 export const GEOFABRIK_PBF_URL = 'https://download.geofabrik.de/asia/india/western-zone-latest.osm.pbf';
+export const GEOFABRIK_SOUTH_PBF_URL = 'https://download.geofabrik.de/asia/india/southern-zone-latest.osm.pbf';
 
 export type OsmCategory = 'Apartments' | 'Residential' | 'Under Construction' | 'Commercial' | 'Transit Hub';
 
@@ -111,7 +118,7 @@ function parsePincode(raw: string | undefined): string | null {
   return /^[0-9]{6}$/.test(s) ? s : null;
 }
 
-export function normaliseOsmElement(raw: unknown): OsmNormaliseResult {
+export function normaliseOsmElement(raw: unknown, city: AtlasCity = 'MMR'): OsmNormaliseResult {
   const parsed = RawOsmElement.safeParse(raw);
   if (!parsed.success) return { rejected: true, reason: 'bad_shape' };
   const el = parsed.data;
@@ -119,10 +126,11 @@ export function normaliseOsmElement(raw: unknown): OsmNormaliseResult {
   const cls = classifyOsmTags(tags);
   if (!cls) return { rejected: true, reason: 'unclassified' };
 
+  const bbox = CITY_BBOX[city];
   const lat = el.lat ?? el.center?.lat;
   const lon = el.lon ?? el.center?.lon;
   if (lat === undefined || lon === undefined) return { rejected: true, reason: 'no_coordinates' };
-  if (lat < MMR_BBOX.minLat || lat > MMR_BBOX.maxLat || lon < MMR_BBOX.minLon || lon > MMR_BBOX.maxLon) {
+  if (lat < bbox.minLat || lat > bbox.maxLat || lon < bbox.minLon || lon > bbox.maxLon) {
     return { rejected: true, reason: 'outside_bbox' };
   }
 
@@ -179,9 +187,10 @@ export function toOsmRpcRow(f: NormalisedOsmFeature): Record<string, unknown> {
   };
 }
 
-/** Builds a lightweight Overpass QL query for incremental MMR edits since `sinceIso` (UTC). */
-export function buildOverpassIncrementalQuery(sinceIso: string): string {
-  const b = `${MMR_BBOX.minLat},${MMR_BBOX.minLon},${MMR_BBOX.maxLat},${MMR_BBOX.maxLon}`;
+/** Builds a lightweight Overpass QL query for incremental city edits since `sinceIso` (UTC). */
+export function buildOverpassIncrementalQuery(sinceIso: string, city: AtlasCity = 'MMR'): string {
+  const bbox = CITY_BBOX[city];
+  const b = `${bbox.minLat},${bbox.minLon},${bbox.maxLat},${bbox.maxLon}`;
   return [
     '[out:json][timeout:25];',
     '(',

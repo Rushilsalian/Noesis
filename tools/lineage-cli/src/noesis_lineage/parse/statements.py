@@ -40,9 +40,9 @@ class StatementInfo:
     rules: list[RuleDraft] = field(default_factory=list)
 
 
-def parse_statement(text: str) -> exp.Expr:
+def parse_statement(text: str, *, dialect: str = "tsql") -> exp.Expr:
     try:
-        tree = sqlglot.parse_one(text, dialect="tsql")
+        tree = sqlglot.parse_one(text, dialect=dialect)
     except (SqlglotError, RecursionError) as exc:
         raise StatementParseError(type(exc).__name__) from None
     if tree is None or isinstance(tree, exp.Command):
@@ -137,8 +137,9 @@ def _clip(sql: str) -> str:
 
 
 class _Extractor:
-    def __init__(self, root: exp.Expr) -> None:
+    def __init__(self, root: exp.Expr, *, dialect: str = "tsql") -> None:
         self.root = root
+        self.dialect = dialect
         self.info = StatementInfo()
         self.cte_names = {_norm(c.alias) for c in root.find_all(exp.CTE) if c.alias}
         # alias (or bare name) -> parts, for every real table source in the statement
@@ -188,6 +189,16 @@ class _Extractor:
             for t in root.find_all(exp.Table):
                 self.target_nodes.add(id(t))
                 self._set_target(t)
+        elif isinstance(root, exp.Create):
+            this = root.this
+            tbl = this.this if isinstance(this, exp.Schema) else this
+            if isinstance(tbl, exp.Table):
+                self.target_nodes.add(id(tbl))
+                self._set_target(tbl)
+                if root.args.get("kind") and str(root.args.get("kind")).upper().startswith("TEMP"):
+                    parts = table_parts(tbl)
+                    if parts is not None and len(parts) == 1:
+                        self.info.into_targets.add(parts)
         into = self.root.args.get("into")
         if isinstance(into, exp.Into) and isinstance(into.this, exp.Table):
             self.target_nodes.add(id(into.this))
@@ -307,6 +318,12 @@ class _Extractor:
                 left = dot_parts(dot.this)
                 if left is not None:
                     self.info.calls.add((*left, str(dot.expression.this)))
+        for anon in self.root.find_all(exp.Anonymous):
+            if isinstance(anon.parent, (exp.Dot, exp.Table)):
+                continue
+            name = str(anon.this)
+            if name and name.lower() not in XML_METHODS:
+                self.info.calls.add((name,))
 
     def _collect_columns(self) -> None:
         sources = [p for p in self.info.reads if not self._is_cte(p)]
@@ -392,27 +409,37 @@ class _Extractor:
             scope = self._scope(owner)
             where = owner.args.get("where")
             if isinstance(where, exp.Where):
-                self._add_rule("filter", [where.this], where.this.sql(dialect="tsql"), scope)
+                self._add_rule("filter", [where.this], where.this.sql(dialect=self.dialect), scope)
             having = owner.args.get("having")
             if isinstance(having, exp.Having):
-                self._add_rule("filter", [having.this], having.this.sql(dialect="tsql"), scope)
+                self._add_rule(
+                    "filter",
+                    [having.this],
+                    having.this.sql(dialect=self.dialect),
+                    scope,
+                )
             joins = list(owner.args.get("joins") or [])
             for tbl in self._direct_tables(owner):
                 joins.extend(tbl.args.get("joins") or [])
             for join in joins:
                 on = join.args.get("on")
                 if isinstance(on, exp.Expr):
-                    self._add_rule("join", [on], on.sql(dialect="tsql"), scope)
+                    self._add_rule("join", [on], on.sql(dialect=self.dialect), scope)
             if isinstance(owner, exp.Merge):
                 on = owner.args.get("on")
                 if isinstance(on, exp.Expr):
-                    self._add_rule("join", [on], on.sql(dialect="tsql"), scope)
+                    self._add_rule("join", [on], on.sql(dialect=self.dialect), scope)
             group = owner.args.get("group")
             if isinstance(group, exp.Group) and isinstance(owner, exp.Select):
                 aggs: list[exp.Expr] = [
                     a for e in owner.expressions for a in e.find_all(exp.AggFunc)
                 ]
-                self._add_rule("aggregation", [group, *aggs], group.sql(dialect="tsql"), scope)
+                self._add_rule(
+                    "aggregation",
+                    [group, *aggs],
+                    group.sql(dialect=self.dialect),
+                    scope,
+                )
 
 
 def _ancestors_until(node: exp.Expr, stop: exp.Expr) -> list[exp.Expr]:
@@ -424,5 +451,5 @@ def _ancestors_until(node: exp.Expr, stop: exp.Expr) -> list[exp.Expr]:
     return out
 
 
-def extract(tree: exp.Expr) -> StatementInfo:
-    return _Extractor(tree).run()
+def extract(tree: exp.Expr, *, dialect: str = "tsql") -> StatementInfo:
+    return _Extractor(tree, dialect=dialect).run()

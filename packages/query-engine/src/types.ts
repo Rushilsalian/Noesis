@@ -1,6 +1,6 @@
 import type { DatasourceConfig, DatasourceType } from '@noesis/shared';
 
-export type Dialect = 'postgres' | 'mysql' | 'mssql';
+export type Dialect = 'postgres' | 'mysql' | 'mssql' | 'bigquery' | 'snowflake' | 'clickhouse';
 
 /** `demo` compiles and executes as postgres. */
 export function dialectOf(type: DatasourceType): Dialect {

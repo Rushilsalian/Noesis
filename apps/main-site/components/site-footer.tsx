@@ -27,6 +27,15 @@ const COLUMNS = [
       { href: GITHUB_URL, label: 'GitHub', external: true },
     ],
   },
+  {
+    title: 'Legal',
+    links: [
+      { href: '/legal/terms', label: 'Terms of Service' },
+      { href: '/legal/privacy', label: 'Privacy Policy' },
+      { href: '/legal/acceptable-use', label: 'Acceptable Use' },
+      { href: '/legal/atlas-data', label: 'Atlas Data Licenses' },
+    ],
+  },
 ] as const;
 
 const linkClass =
@@ -35,7 +44,7 @@ const linkClass =
 export function SiteFooter() {
   return (
     <footer className="border-t border-border bg-card">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
         <div className="col-span-2 md:col-span-1">
           <p className="inline-flex items-center gap-2.5 text-lg font-semibold tracking-tight">
             <NoesisMark className="size-6" />

@@ -169,7 +169,7 @@ describe('injection and validation', () => {
 });
 
 describe('tenant dual predicate (exact bytes)', () => {
-  const expected: Record<Dialect, RegExp> = {
+  const expected: Partial<Record<Dialect, RegExp>> = {
     postgres: /"tenant_id" = \$1 and "tenant_id"::text collate "C" = \$2/,
     mysql: /`tenant_id` = \? and cast\(`tenant_id` as binary\) = cast\(\? as binary\)/,
     mssql:
@@ -177,12 +177,12 @@ describe('tenant dual predicate (exact bytes)', () => {
   };
   it.each(DIALECTS)('%s: string tenants get both predicates, both bound', (dialect) => {
     const c = compileQuery({ spec: shapes.every_agg!, dataset, dialect, scope: tenant });
-    expect(c.sql).toMatch(expected[dialect]);
+    expect(c.sql).toMatch(expected[dialect]!);
     expect(c.parameters.slice(0, 2)).toEqual(['acme', 'acme']);
     expect(c.sql).not.toContain('acme');
   });
   it.each(DIALECTS)('%s: tricky tenant strings stay bound parameters', (dialect) => {
-    for (const v of ["' or 1=1 --", 'ACME ', 'ácme', '%']) {
+    for (const v of ["' or 1=1 --", 'ACME ', 'ï¿½cme', '%']) {
       const c = compileQuery({
         spec: shapes.every_agg!,
         dataset,

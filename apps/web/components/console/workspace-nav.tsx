@@ -3,7 +3,16 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { BookOpen, Database, KeyRound, LayoutDashboard, LayoutGrid, Table2, type LucideIcon } from 'lucide-react';
+import {
+  BookOpen,
+  CreditCard,
+  Database,
+  KeyRound,
+  LayoutDashboard,
+  LayoutGrid,
+  Table2,
+  type LucideIcon,
+} from 'lucide-react';
 import { Sidebar, type SidebarLinkProps, type SidebarSection } from '@noesis/ui/layout/sidebar';
 
 import { navItems, type NavItem } from './nav-items';
@@ -13,6 +22,7 @@ const ICONS: Record<NavItem['href'], LucideIcon> = {
   datasets: Table2,
   dashboards: LayoutDashboard,
   'settings/embed': KeyRound,
+  'settings/billing': CreditCard,
 };
 
 /** Keeps the stable `nav-*` test ids on the sidebar links. */
@@ -52,11 +62,16 @@ export function WorkspaceNav({
     {
       id: 'build',
       label: 'Build',
-      items: items.filter((i) => i.href !== 'settings/embed').map(toItem),
+      items: items.filter((i) => !i.href.startsWith('settings/')).map(toItem),
     },
     ...(items.some((i) => i.href === 'settings/embed')
       ? [{ id: 'embed', label: 'Embed', items: items.filter((i) => i.href === 'settings/embed').map(toItem) }]
       : []),
+    {
+      id: 'billing',
+      label: 'Workspace',
+      items: items.filter((i) => i.href === 'settings/billing').map(toItem),
+    },
     {
       id: 'help',
       label: 'Help',

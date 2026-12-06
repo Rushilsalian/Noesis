@@ -15,6 +15,7 @@ import {
   parseCached,
   resolveDashboardFilters,
 } from '@noesis/query-engine';
+import { getWorkspacePlan } from '../billing/limits';
 import { loadDatasource } from '../embed/engine';
 import { DATASET_COLUMNS, rowToDataset } from '../embed/mappers';
 import { ok, type EResult } from '../embed/result';
@@ -146,12 +147,17 @@ export async function getEmbedDashboard(
   publishedVersion: number,
   claims: EmbedClaims,
 ): Promise<EResult<EmbedDashboard>> {
+  const [plan, prefetched] = await Promise.all([
+    getWorkspacePlan(db, spec.workspaceId),
+    prefetch(db, spec, claims),
+  ]);
   return ok({
     id: spec.id,
     name: spec.name,
     publishedVersion,
+    showBranding: !plan.hideBranding,
     filters: publicFilters(spec, claims),
     charts: publicCharts(spec),
-    prefetched: await prefetch(db, spec, claims),
+    prefetched,
   });
 }

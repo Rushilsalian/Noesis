@@ -9,7 +9,7 @@ import { Alert, AlertDescription } from '@noesis/ui/components/alert';
 import { Button } from '@noesis/ui/components/button';
 import { TableCell, TableRow } from '@noesis/ui/components/table';
 import { Badge, ListTable, PageHeader, dangerButton } from './console-ui';
-import { buildDemoDatasourceRequest, TYPE_LABELS } from './datasource-logic';
+import { buildDemoDatasourceRequest, formatDatasourceSubtitle } from './datasource-logic';
 import { datasourcesApi } from './resources';
 import { EmptyState, ResourceView, useResource } from './use-resource';
 import { buttonClass } from '../ui';
@@ -125,10 +125,7 @@ export function DatasourcesList({
                     </Link>
                   </TableCell>
                   <TableCell className="hidden px-4 py-3 text-muted-foreground sm:table-cell">
-                    {TYPE_LABELS[ds.config.type]}
-                    {ds.config.type !== 'demo' ? (
-                      <span className="font-mono text-small">{` · ${ds.config.host}:${ds.config.port}`}</span>
-                    ) : null}
+                    {formatDatasourceSubtitle(ds.config)}
                   </TableCell>
                   <TableCell className="px-4 py-3">
                     <Badge tone={statusTone(ds.status)} testId="datasource-status">

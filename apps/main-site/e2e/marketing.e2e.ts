@@ -1,6 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const ROUTES = ['/', '/lineage', '/embed', '/atlas', '/gitql', '/about', '/contact'] as const;
+const ROUTES = [
+  '/',
+  '/lineage',
+  '/embed',
+  '/atlas',
+  '/gitql',
+  '/about',
+  '/contact',
+  '/legal/terms',
+  '/legal/privacy',
+  '/legal/acceptable-use',
+  '/legal/atlas-data',
+] as const;
 
 function trackConsoleErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -134,5 +146,17 @@ test('robots.txt and sitemap.xml respond', async ({ request }) => {
   const xml = await sm.text();
   expect(xml).toContain('<urlset');
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname);
-  expect(locs).toEqual(['/', '/lineage', '/embed', '/atlas', '/gitql', '/about', '/contact']);
+  expect(locs).toEqual([
+    '/',
+    '/lineage',
+    '/embed',
+    '/atlas',
+    '/gitql',
+    '/about',
+    '/contact',
+    '/legal/terms',
+    '/legal/privacy',
+    '/legal/acceptable-use',
+    '/legal/atlas-data',
+  ]);
 });

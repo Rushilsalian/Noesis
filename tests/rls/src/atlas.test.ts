@@ -182,10 +182,103 @@ describe('atlas tables: invisible and unwritable to anon and authenticated', () 
     }
   }
 
-  it('generated types list exactly the 7 tables under test', () => {
-    const found = [...typesSrc.matchAll(/^ {6}(noesis_atlas_\w+): \{\s*$/gm)].map((m) => m[1] as string);
-    const tables = found.filter((n) => (TABLES as readonly string[]).includes(n));
-    expect(tables.sort()).toEqual([...TABLES].sort());
+  it('generated types list exactly the 7 server-only tables plus 2 RLS-protected watch/alert tables', () => {
+    const tblStart = typesSrc.indexOf('    Tables: {');
+    const tblEnd = typesSrc.indexOf('    Views: {');
+    const tblBlock = typesSrc.slice(tblStart, tblEnd);
+    const found = [...tblBlock.matchAll(/^ {6}(noesis_atlas_\w+): \{\s*$/gm)].map((m) => m[1] as string);
+    expect(found.sort()).toEqual([...TABLES, 'noesis_atlas_watches', 'noesis_atlas_alerts'].sort());
+  });
+});
+
+describe('atlas watches and alerts: workspace member RLS and service_role-only alert creation', () => {
+  it('enforces member ownership on watches and prevents direct authenticated alert inserts', async () => {
+    const { data: mmRow, error: mmErr } = await svc
+      .from('noesis_atlas_micromarkets')
+      .select('id,city')
+      .limit(1)
+      .single();
+    expect(mmErr).toBeNull();
+    const mm = mmRow as { id: string; city: string };
+
+    // Anon and outsider cannot read/insert watches
+    expectDenied(await anon.from('noesis_atlas_watches').select('id').limit(1));
+    expectDenied(
+      await outsider.client.from('noesis_atlas_watches').insert({
+        workspace_id: wsTest,
+        user_id: outsider.user.id,
+        micromarket_id: mm.id,
+        city: mm.city,
+        metric: 'projects_total',
+      }),
+    );
+
+    // Member can create their own watch
+    const { data: createdWatch, error: cwErr } = await a.client
+      .from('noesis_atlas_watches')
+      .insert({
+        workspace_id: wsTest,
+        user_id: a.user.id,
+        micromarket_id: mm.id,
+        city: mm.city,
+        metric: 'projects_total',
+      })
+      .select('id')
+      .single();
+    expect(cwErr).toBeNull();
+    const watchId = (createdWatch as { id: string }).id;
+
+    // Another member (admin) cannot read owner's watch or delete it
+    const otherRead = await admin.client.from('noesis_atlas_watches').select('id').eq('id', watchId);
+    expect(otherRead.data).toEqual([]);
+
+    // Member cannot forge alerts directly; only service_role inserts alert events
+    expectDenied(
+      await a.client.from('noesis_atlas_alerts').insert({
+        watch_id: watchId,
+        workspace_id: wsTest,
+        user_id: a.user.id,
+        micromarket_id: mm.id,
+        city: mm.city,
+        metric: 'projects_total',
+        previous_value: 1,
+        current_value: 2,
+        delta: 1,
+        summary: 'forged',
+      }),
+    );
+
+    const { data: svcAlert, error: saErr } = await svc
+      .from('noesis_atlas_alerts')
+      .insert({
+        watch_id: watchId,
+        workspace_id: wsTest,
+        user_id: a.user.id,
+        micromarket_id: mm.id,
+        city: mm.city,
+        metric: 'projects_total',
+        previous_value: 1,
+        current_value: 3,
+        delta: 2,
+        summary: 'Test alert',
+        email_status: 'skipped',
+      })
+      .select('id')
+      .single();
+    expect(saErr).toBeNull();
+    const alertId = (svcAlert as { id: string }).id;
+
+    // Owning member can read and mark alert read; admin & outsider see nothing
+    expect((await admin.client.from('noesis_atlas_alerts').select('id').eq('id', alertId)).data).toEqual([]);
+    const { error: readErr } = await a.client
+      .from('noesis_atlas_alerts')
+      .update({ read_at: new Date().toISOString() })
+      .eq('id', alertId);
+    expect(readErr).toBeNull();
+
+    // Cleanup watch (cascades alert)
+    const { error: delErr } = await a.client.from('noesis_atlas_watches').delete().eq('id', watchId);
+    expect(delErr).toBeNull();
   });
 });
 

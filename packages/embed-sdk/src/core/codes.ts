@@ -39,7 +39,13 @@ type NotEmbedReachable =
   | 'invalid_api_key'
   | 'dashboard_not_published'
   | 'invalid_tenant_value'
-  | 'atlas_plan_required';
+  | 'atlas_plan_required'
+  | 'plan_limit_exceeded'
+  | 'billing_unconfigured'
+  | 'invalid_signature'
+  | 'ai_unconfigured'
+  | 'ai_generation_failed'
+  | 'email_unconfigured';
 
 type Listed = (typeof EMBED_ERROR_CODES)[number];
 

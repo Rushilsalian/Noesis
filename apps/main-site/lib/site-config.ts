@@ -7,7 +7,19 @@ export const GITHUB_URL = 'https://github.com/Rushilsalian/Noesis';
 export const GITHUB_ISSUES_URL = `${GITHUB_URL}/issues`;
 
 /** Exact marketing paths. */
-export const MARKETING_PATHS = ['/', '/lineage', '/embed', '/atlas', '/gitql', '/about', '/contact'] as const;
+export const MARKETING_PATHS = [
+  '/',
+  '/lineage',
+  '/embed',
+  '/atlas',
+  '/gitql',
+  '/about',
+  '/contact',
+  '/legal/terms',
+  '/legal/privacy',
+  '/legal/acceptable-use',
+  '/legal/atlas-data',
+] as const;
 export type MarketingPath = (typeof MARKETING_PATHS)[number];
 
 /** Product app (apps/web) default origin. Override with NEXT_PUBLIC_WEB_APP_URL (https only). */

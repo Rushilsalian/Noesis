@@ -1,3 +1,4 @@
+import type { AtlasCity } from '@noesis/shared';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { isCronAuthorised } from '../../../../../lib/ingest/cron-auth';
@@ -22,8 +23,8 @@ function json(body: Record<string, unknown>, status: number): NextResponse {
   return NextResponse.json(body, { status, headers: NO_STORE });
 }
 
-async function* fetchIncrementalOverpass(sinceIso: string): AsyncIterable<readonly unknown[]> {
-  const ql = buildOverpassIncrementalQuery(sinceIso);
+async function* fetchIncrementalOverpass(sinceIso: string, city: AtlasCity): AsyncIterable<readonly unknown[]> {
+  const ql = buildOverpassIncrementalQuery(sinceIso, city);
   let res: Response;
   try {
     res = await fetch(OVERPASS_URL, {
@@ -62,20 +63,38 @@ export async function GET(request: Request): Promise<Response> {
     const fallbackSince = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const sinceIso = source.lastIngestedAt ?? fallbackSince;
 
-    const result = await runOsmFeatureBatches({
-      db,
-      source,
-      trigger: 'cron',
-      batches: fetchIncrementalOverpass(sinceIso),
-    });
+    const results = [];
+    for (const city of ['MMR', 'BLR'] as const) {
+      results.push(
+        await runOsmFeatureBatches({
+          db,
+          source,
+          trigger: 'cron',
+          city,
+          batches: fetchIncrementalOverpass(sinceIso, city),
+        }),
+      );
+    }
+    const last = results[results.length - 1]!;
+    const totalCounts = results.reduce(
+      (acc, r) => ({
+        rowsSeen: acc.rowsSeen + r.counts.rowsSeen,
+        rowsInserted: acc.rowsInserted + r.counts.rowsInserted,
+        rowsUpdated: acc.rowsUpdated + r.counts.rowsUpdated,
+        rowsUnchanged: acc.rowsUnchanged + r.counts.rowsUnchanged,
+        rowsRejected: acc.rowsRejected + r.counts.rowsRejected,
+        rowsUnmatched: acc.rowsUnmatched + r.counts.rowsUnmatched,
+      }),
+      { rowsSeen: 0, rowsInserted: 0, rowsUpdated: 0, rowsUnchanged: 0, rowsRejected: 0, rowsUnmatched: 0 },
+    );
 
     return json(
       {
-        ok: result.status === 'ok' || result.status === 'partial',
-        runId: result.runId,
-        status: result.status,
-        errorCode: result.errorCode,
-        counts: result.counts,
+        ok: results.every((r) => r.status === 'ok' || r.status === 'partial'),
+        runId: last.runId,
+        status: last.status,
+        errorCode: last.errorCode,
+        counts: totalCounts,
       },
       200,
     );

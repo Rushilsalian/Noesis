@@ -89,9 +89,13 @@ export async function upsertProjects(
   db: IngestDb,
   runId: string,
   rows: readonly Record<string, unknown>[],
+  city: 'MMR' | 'BLR' = 'MMR',
 ): Promise<UpsertProjectsOut> {
   if (rows.length > 500) throw new IngestError('bad_input');
-  const data = parse(UpsertProjectsResult, unwrap(await db.rpc('noesis_atlas_upsert_projects', { p_run_id: runId, p_rows: rows as Json })));
+  const data = parse(
+    UpsertProjectsResult,
+    unwrap(await db.rpc('noesis_atlas_upsert_projects', { p_run_id: runId, p_rows: rows as Json, p_city: city })),
+  );
   const first = data[0];
   if (!first) throw new IngestError('rpc_bad_response');
   return first;
@@ -103,10 +107,18 @@ export async function upsertMicromarkets(
   runId: string,
   version: number,
   features: readonly unknown[],
+  city: 'MMR' | 'BLR' = 'MMR',
 ): Promise<number> {
   return parse(
     Count,
-    unwrap(await db.rpc('noesis_atlas_upsert_micromarkets', { p_run_id: runId, p_version: version, p_features: features as Json })),
+    unwrap(
+      await db.rpc('noesis_atlas_upsert_micromarkets', {
+        p_run_id: runId,
+        p_version: version,
+        p_features: features as Json,
+        p_city: city,
+      }),
+    ),
   );
 }
 

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { ATLAS_MAX_RANGE_MONTHS } from '@noesis/shared';
+import { ATLAS_CITY_META, ATLAS_MAX_RANGE_MONTHS, type AtlasCity } from '@noesis/shared';
 import { Button } from '@noesis/ui/components/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@noesis/ui/components/popover';
 import { CHECKBOX, FIELD } from './controls';
@@ -17,15 +17,19 @@ export interface FilterState {
 const LABEL = 'flex flex-col gap-1 text-caption font-medium text-muted-foreground';
 
 export function FiltersBar({
+  city,
   metric,
   filters,
   rangeError,
+  onCity,
   onMetric,
   onFilters,
 }: {
+  city?: AtlasCity;
   metric: MetricKey;
   filters: FilterState;
   rangeError: string | null;
+  onCity?: (c: AtlasCity) => void;
   onMetric: (m: MetricKey) => void;
   onFilters: (f: FilterState) => void;
 }): ReactNode {
@@ -36,6 +40,18 @@ export function FiltersBar({
   return (
     <form className="flex flex-col gap-2 rounded-lg border bg-card p-3 shadow-sm" aria-label="Map filters" onSubmit={(e) => e.preventDefault()}>
       <div className="flex flex-wrap items-end gap-3">
+        {onCity && city ? (
+          <label className={`${LABEL} min-w-36`}>
+            City
+            <select aria-label="City" value={city} onChange={(e) => onCity(e.target.value as AtlasCity)} className={FIELD}>
+              {(Object.keys(ATLAS_CITY_META) as AtlasCity[]).map((code) => (
+                <option key={code} value={code}>
+                  {ATLAS_CITY_META[code].label}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
         <label className={`${LABEL} min-w-44 flex-1 sm:max-w-64`}>
           Metric
           <select value={metric} onChange={(e) => onMetric(e.target.value as MetricKey)} className={FIELD}>
