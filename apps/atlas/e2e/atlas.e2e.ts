@@ -31,7 +31,7 @@ const FORBIDDEN = /\bprice\b|\bprices\b|₹|\brs\.?\s?\d|per sq\.? ?ft/i;
 
 async function openMap(page: Page, ws: Fixture): Promise<void> {
   await signIn(page, ws.email, `/map?ws=${ws.slug}`);
-  await expect(page.getByRole('heading', { name: 'Noesis Atlas' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Atlas/i })).toBeVisible();
 }
 
 async function mapReady(page: Page): Promise<void> {

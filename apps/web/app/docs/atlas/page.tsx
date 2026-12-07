@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import { C, H1, H2, Lead, P, Ul } from '../../../components/docs/blocks';
 
 export const metadata: Metadata = {
-  title: 'Noesis Atlas documentation',
+  title: 'Atlas by Noesis documentation',
   description: 'Open-source Mumbai Metropolitan Region spatial analytics and housing indices.',
 };
 
 export default function AtlasDocsPage() {
   return (
     <article>
-      <H1>Noesis Atlas</H1>
+      <H1>Atlas by Noesis</H1>
       <Lead>
         Spatial real-estate market intelligence starting with 39 micro-markets across the Mumbai Metropolitan Region
         (MMR).

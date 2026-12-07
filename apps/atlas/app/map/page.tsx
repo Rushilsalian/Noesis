@@ -4,6 +4,7 @@ import { preconnect, preload } from 'react-dom';
 import { createServerSupabase } from '@noesis/db/server';
 import { defaultAtlasRange } from '@noesis/shared';
 import { LogOut } from 'lucide-react';
+import { DEFAULT_STUDIO_URL } from '@noesis/ui/brand/app-brand';
 import { Button } from '@noesis/ui/components/button';
 import { AppShell } from '@noesis/ui/layout/app-shell';
 import { ThemeToggle } from '@noesis/ui/layout/theme-toggle';
@@ -57,6 +58,12 @@ export default async function MapPage({ searchParams }: Props) {
         <>
           <Brand as="h1" />
           <div className="ml-auto flex items-center gap-2">
+            <a
+              href={`${DEFAULT_STUDIO_URL}/products`}
+              className="hidden text-caption text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+            >
+              All Noesis products
+            </a>
             <ThemeToggle />
             <form action="/auth/sign-out" method="post">
               <Button type="submit" size="sm" variant="outline" aria-label="Sign out">

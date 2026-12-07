@@ -3,14 +3,14 @@ import Link from 'next/link';
 import { C, H1, H2, Lead, P, Ul } from '../../../components/docs/blocks';
 
 export const metadata: Metadata = {
-  title: 'Noesis Embed documentation',
-  description: 'Embed multi-tenant Noesis dashboards in your SaaS product.',
+  title: 'Embed by Noesis documentation',
+  description: 'Embed multi-tenant dashboards by Noesis in your SaaS product.',
 };
 
 export default function EmbedDocsPage() {
   return (
     <article>
-      <H1>Noesis Embed</H1>
+      <H1>Embed by Noesis</H1>
       <Lead>
         Show one published dashboard to each of your customers, with every query filtered to that
         customer&apos;s rows.

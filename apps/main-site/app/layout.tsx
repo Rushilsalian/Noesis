@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { darkColors, lightColors } from '@noesis/ui/tokens';
 import type { ReactNode } from 'react';
+import { STUDIO_DESCRIPTION, STUDIO_TAGLINE } from '@noesis/shared';
 import { ThemeScript } from '@noesis/ui/layout/theme-script';
+import { darkColors, lightColors } from '@noesis/ui/tokens';
+import { organizationJsonLd } from '../components/seo';
 import { SiteFooter } from '../components/site-footer';
 import { SiteHeader } from '../components/site-header';
 import { SITE_URL } from '../lib/site-config';
@@ -10,8 +12,8 @@ import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'Noesis: see your data clearly', template: '%s | Noesis' },
-  description: 'Data visualisation products: Noesis Lineage, Noesis Embed, Noesis Atlas and GitQL.',
+  title: { default: `Noesis — ${STUDIO_TAGLINE}`, template: '%s | Noesis' },
+  description: STUDIO_DESCRIPTION,
   applicationName: 'Noesis',
 };
 
@@ -31,6 +33,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <head>
         <ThemeScript />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }}
+        />
       </head>
       <body className="flex min-h-screen flex-col antialiased">
         <a

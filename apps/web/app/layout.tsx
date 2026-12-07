@@ -6,7 +6,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: { default: 'Noesis', template: '%s | Noesis' },
-  description: 'Data visualisation products: Lineage, Embed and Atlas.',
+  description: 'Focused software products by Noesis: Lineage, Embed, Atlas and more.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

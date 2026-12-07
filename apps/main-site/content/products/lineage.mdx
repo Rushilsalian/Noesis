@@ -1,0 +1,51 @@
+---
+slug: lineage
+name: Lineage
+family: data
+status: live
+oneLiner: See how your SQL Server tables and stored procedures connect.
+headline: Map your legacy database in one command.
+problem: Years of business logic live in stored procedures nobody fully understands, so every change is risky and new developers take months to ramp up.
+steps:
+  - title: Scan locally
+    body: Run uvx noesis-lineage scan against your SQL Server. Nothing leaves your machine.
+  - title: Explore the map
+    body: Open the interactive map of tables, views and procedures in your browser.
+  - title: Inspect and share
+    body: Click any procedure to see what it reads, writes and the business rules inside; share a read-only link if you choose.
+features:
+  - icon: terminal
+    title: Local scan, no upload by default
+    body: Scans database catalog views and module definitions locally without sending credentials or schemas to Noesis.
+  - icon: network
+    title: Reads, writes, calls and foreign keys
+    body: Traces how tables, views, functions and stored procedures depend on one another.
+  - icon: file-search
+    title: Business rules extracted per procedure
+    body: Surfaces WHERE filters, joins and aggregations inside each stored procedure.
+  - icon: search
+    title: Search, schema clustering and export
+    body: Filter large schemas, trace impact paths and export diagrams or self-contained HTML reports.
+audience: Developers, data engineers and IT teams on SQL Server; consultants doing audits and migrations.
+trustPoints:
+  - Runs locally on your machine; nothing is uploaded unless you run an explicit share command
+  - Read-only catalog inspection
+  - Open source under Apache-2.0
+cta:
+  label: Open viewer
+  href: https://noesis-web-six.vercel.app/lineage
+secondaryCta:
+  label: View on GitHub
+  href: https://github.com/Rushilsalian/Noesis
+  external: true
+appUrl: https://noesis-web-six.vercel.app/lineage
+githubUrl: https://github.com/Rushilsalian/Noesis
+openSource: true
+related:
+  - embed
+order: 1
+accentFrom: data
+---
+
+Lineage by Noesis is free and open source under Apache-2.0. The local CLI produces a portable `lineage.json` or self-contained HTML viewer file, and the hosted viewer opens files directly in your browser without uploading them.
+

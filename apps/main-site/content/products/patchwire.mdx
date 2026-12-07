@@ -1,0 +1,50 @@
+---
+slug: patchwire
+name: Patchwire
+family: developer-ai
+status: early-access
+oneLiner: Your code keeps working when a third-party API changes.
+headline: When an API you depend on changes, Patchwire opens the fix.
+problem: Dependency bots bump version numbers but don't fix your code. When a payments, messaging or AI provider ships a breaking change, teams find out from production errors and lose days to a mechanical migration.
+steps:
+  - title: Watch vendor specs
+    body: Watches each vendor's API specification and changelog for changes.
+  - title: Map affected call sites
+    body: Finds every affected call site in your connected TypeScript repositories using AST analysis.
+  - title: Open a verified PR
+    body: Writes a patch limited to those sites, verifies it with the compiler and your tests, and opens a pull request with the changelog link and confidence score.
+features:
+  - icon: git-pull-request
+    title: GitHub App install
+    body: Connect only the repositories you choose with per-repo permissions.
+  - icon: bell
+    title: Change classification
+    body: Distinguishes breaking, deprecation and additive vendor API changes.
+  - icon: code
+    title: AST call-site mapping
+    body: Locates real call sites in TypeScript codebases instead of brittle text search.
+  - icon: check-circle-2
+    title: Compiler and test verified
+    body: Runs type-check and your test suite before opening a pull request.
+  - icon: shield-check
+    title: Pull-request only
+    body: Never pushes directly to your branches; every change waits for human review.
+  - icon: layout-dashboard
+    title: Change and PR outcome log
+    body: Track detected vendor updates, affected call sites and pull-request status in one dashboard.
+audience: TypeScript engineering teams running several paid third-party APIs in production with CI tests.
+trustPoints:
+  - Least-privilege per-repo GitHub access
+  - Pull-request-only writes; never pushes to your branches
+  - Every AI call logged for inspection
+cta:
+  label: Join the early-access waitlist
+  waitlist: true
+related:
+  - tandem
+order: 5
+accentFrom: developer-ai
+---
+
+Patchwire by Noesis keeps external API integrations healthy while keeping engineers in control through verified, reviewable pull requests.
+

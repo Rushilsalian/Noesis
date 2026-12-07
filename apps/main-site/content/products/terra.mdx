@@ -1,0 +1,51 @@
+---
+slug: terra
+name: Terra
+family: geo
+status: early-access
+oneLiner: Versioned, source-cited location data and site scores you can defend.
+headline: Location data you can cite.
+problem: Site and valuation decisions rely on stitched-together files with unknown licences, stale versions and no audit trail, and enterprise location-intelligence contracts are out of reach for most teams.
+steps:
+  - title: Ingest with provenance
+    body: Terra ingests open and client datasets (CSV, GeoJSON, APIs, read-only SQL Server) and records source, licence, version and checksum.
+  - title: Publish to Atlas and API
+    body: Layers appear on the Atlas map, kept fresh and flagged automatically when stale.
+  - title: Score with cited inputs
+    body: Suitability scores cite the exact dataset versions behind every number.
+features:
+  - icon: badge-check
+    title: Provenance and versioning
+    body: Every layer records its source, licence, checksum and ingestion timestamp.
+  - icon: map
+    title: Atlas layers and vector-tile API
+    body: Powers map layers inside Atlas and serves versioned vector tiles over an API.
+  - icon: sliders-horizontal
+    title: Rule-based site-suitability scoring
+    body: Transparent scoring formulas whose outputs trace back to exact input dataset versions.
+  - icon: clock
+    title: Freshness monitoring
+    body: Automated checks surface stale layers before decisions rely on outdated figures.
+  - icon: shield-check
+    title: Licence gate
+    body: Restricted datasets are blocked from publication unless licence terms permit use.
+  - icon: search
+    title: Search across dataset metadata
+    body: Find layers by metro, source, licence status and update cadence.
+audience: Real-estate analysts, appraisal teams and small investment or brokerage firms in one metro.
+trustPoints:
+  - Every layer carries recorded licence terms and version checksums
+  - Restricted data is never published
+  - Powers Atlas by Noesis with auditable data provenance
+cta:
+  label: Join the early-access waitlist
+  waitlist: true
+related:
+  - atlas
+relationshipNote: Powers Atlas
+order: 4
+accentFrom: geo
+---
+
+Terra by Noesis is the data and scoring platform underneath Atlas, currently onboarding early-access design partners for single-metro pilots.
+

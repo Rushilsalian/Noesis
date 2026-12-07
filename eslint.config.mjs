@@ -47,6 +47,7 @@ export default defineConfig([
       'apps/atlas/app/api/**/*.ts',
       'apps/atlas/lib/server/**/*.ts',
       'apps/atlas/lib/ingest/**/*.ts',
+      'apps/main-site/lib/server/**/*.ts',
     ],
     rules: { 'no-restricted-imports': 'off' },
   },

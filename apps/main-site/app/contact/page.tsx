@@ -1,16 +1,27 @@
 import { ButtonLink, Container, PageHero } from '../../components/blocks';
 import { pageMetadata } from '../../components/seo';
-import { contactPage } from '../../content/marketing';
+import { getBrandRegistry } from '../../lib/registry';
 import { siteConfig } from '../../lib/site-config';
 
 export const dynamic = 'force-static';
-export const metadata = pageMetadata('/contact', contactPage.title, contactPage.description);
+export const metadata = pageMetadata(
+  '/contact',
+  'Contact',
+  'Get in touch with Noesis about any studio product, billing, or early access.',
+);
 
 export default function ContactPage() {
   const c = siteConfig.contact;
+  const registry = getBrandRegistry();
+  const productNames = registry.products.map((p) => p.name).join(', ');
+
   return (
     <>
-      <PageHero eyebrow="Contact" title="Contact" lead={contactPage.lead} />
+      <PageHero
+        eyebrow="Contact"
+        title="Contact"
+        lead={`Questions about ${productNames}, workspace plans, or early access? Reach us here.`}
+      />
       <section aria-labelledby="reach-title" className="py-20 sm:py-28">
         <Container narrow>
           <div className="rounded-xl border border-border bg-card p-8 shadow-md sm:p-10">
@@ -18,14 +29,17 @@ export default function ContactPage() {
               Reach us
             </h2>
             <p className="mt-3 text-pretty text-muted-foreground">
-              Lineage, Embed, Atlas or GitQL: plans, early access, or a question about your data.
+              Workspace support, enterprise questions, or feedback on any Noesis product.
             </p>
             <div className="mt-8">
               <ButtonLink href={c.href} external={c.kind !== 'email'} arrow>
                 {c.kind === 'github' ? 'Open an issue on GitHub' : c.label}
               </ButtonLink>
             </div>
-            <p className="mt-6 border-t border-border pt-6 text-sm text-muted-foreground">{contactPage.note}</p>
+            <p className="mt-6 border-t border-border pt-6 text-sm text-muted-foreground">
+              Nothing you do on this page is tracked or stored by Noesis. For early-access updates, join the waitlist
+              directly on each product page.
+            </p>
           </div>
         </Container>
       </section>

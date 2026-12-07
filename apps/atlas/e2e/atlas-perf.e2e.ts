@@ -38,7 +38,7 @@ test('cold map load p95 < 3 s', async ({ browser }) => {
       await protectContext(context);
       const page = await context.newPage();
       await signIn(page, fx.email, '/map?ws=' + fx.slug);
-      await page.getByRole('heading', { name: 'Noesis Atlas' }).waitFor();
+      await page.getByRole('heading', { name: /Atlas/i }).waitFor();
       // Cold measurement: clear cache by reloading into a new navigation within the same fresh session
       // is not cold; instead open a second fresh context sharing only the auth cookies.
       const state = await context.storageState();

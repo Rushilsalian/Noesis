@@ -5,8 +5,8 @@ import { plexMono, plexSans } from './fonts';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Noesis Atlas',
-  description: 'Real-estate market maps and trends.',
+  title: 'Atlas by Noesis',
+  description: 'Property markets on a map: projects, supply and price trends.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

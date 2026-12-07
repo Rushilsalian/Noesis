@@ -83,6 +83,15 @@
   --color-map-contour: var(--map-contour);
   --color-map-boundary: var(--map-boundary);
 
+  --color-family-data: var(--family-data);
+  --color-family-data-foreground: var(--family-data-foreground);
+  --color-family-geo: var(--family-geo);
+  --color-family-geo-foreground: var(--family-geo-foreground);
+  --color-family-developer-ai: var(--family-developer-ai);
+  --color-family-developer-ai-foreground: var(--family-developer-ai-foreground);
+  --color-family-cloud: var(--family-cloud);
+  --color-family-cloud-foreground: var(--family-cloud-foreground);
+
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-display: var(--font-display);

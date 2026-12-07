@@ -1,6 +1,6 @@
 # Noesis — Technical Architecture
 
-> Version 0.2 · Scope: Noesis Lineage, Noesis Embed, Noesis Atlas
+> Version 0.3 · Studio Scope: Lineage by Noesis, Embed by Noesis, Atlas by Noesis (plus Terra, Patchwire, Tandem, Nook in Early access)
 > Hosting: Vercel (apps + functions) · Database: shared Supabase Postgres · No Docker anywhere
 
 ---
@@ -16,11 +16,12 @@
                          └───────────┬────────────┬──────────┬────┘
                                      │            │          │
         ┌────────────────────────────▼──┐  ┌──────▼──────┐  ┌▼─────────────────────┐
-        │ Noesis Lineage                │  │ Noesis Embed│  │ Noesis Atlas         │
-        │ tools/lineage-cli (Python)    │  │ apps/web    │  │ apps/atlas (Next.js) │
-        │  → lineage.json (local)       │  │ console +   │  │ maps + trends        │
-        │ apps/web /lineage viewer      │  │ query API   │  │ PostGIS              │
-        └───────────────────────────────┘  │ packages/   │  └──────────────────────┘
+        │ Lineage by Noesis             │  │ Embed       │  │ Atlas by Noesis      │
+        │ tools/lineage-cli (Python)    │  │ by Noesis   │  │ apps/atlas (Next.js) │
+        │  → lineage.json (local)       │  │ apps/web    │  │ maps + trends        │
+        │ apps/web /lineage viewer      │  │ console +   │  │ PostGIS              │
+        └───────────────────────────────┘  │ query API   │  └──────────────────────┘
+                                           │ packages/   │
                                            │  embed-sdk  │
                                            │  query-     │
                                            │  engine     │
@@ -49,7 +50,7 @@ Build order: **Lineage → Embed → Atlas**. Lineage is the fastest to ship and
 noesis/
 ├── apps/
 │   ├── web/                 Next.js (App Router): marketing, console (Embed), /lineage viewer
-│   └── atlas/               Next.js: Noesis Atlas
+│   └── atlas/               Next.js: Atlas by Noesis
 ├── packages/
 │   ├── charts/              React chart components on Apache ECharts
 │   ├── embed-sdk/           npm package: <NoesisDashboard/> + <noesis-dashboard> web component
@@ -69,7 +70,7 @@ Vercel: one Vercel project per app (`noesis-web`, `noesis-atlas`), each with its
 
 ---
 
-## 4. Noesis Lineage
+## 4. Lineage by Noesis
 
 ### 4.1 Flow
 ```
@@ -104,7 +105,7 @@ apps/web /lineage  → open lineage.json locally in the browser (no upload)
 
 ---
 
-## 5. Noesis Embed
+## 5. Embed by Noesis
 
 ### 5.1 Request flow
 ```
@@ -160,7 +161,7 @@ POST /api/v1/embed/query              (verify JWT → compile → tenant filter 
 
 ---
 
-## 6. Noesis Atlas
+## 6. Atlas by Noesis
 
 Spec: `docs/specs/atlas.md`. MVP scope: MMR (Mumbai Metropolitan Region) only.
 

@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { AppBrandFooter, DEFAULT_STUDIO_URL } from '@noesis/ui/brand/app-brand';
+import { NoesisWordmark } from '@noesis/ui/brand/noesis-mark';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@noesis/ui/components/card';
 import { ThemeToggle } from '@noesis/ui/layout/theme-toggle';
 
@@ -23,8 +25,10 @@ export function CenteredCard({
       >
         Skip to content
       </a>
-      <header className="flex h-12 items-center justify-between px-4">
-        <span className="text-sm font-semibold tracking-tight">Noesis</span>
+      <header className="flex h-12 items-center justify-between border-b border-border bg-card px-4">
+        <a href={DEFAULT_STUDIO_URL} className="inline-flex items-center rounded-sm">
+          <NoesisWordmark className="text-sm" markClassName="size-5" />
+        </a>
         <ThemeToggle />
       </header>
       <main id="main" tabIndex={-1} className="flex flex-1 items-center justify-center px-4 py-8 focus:outline-none">
@@ -38,6 +42,7 @@ export function CenteredCard({
           <CardContent>{children}</CardContent>
         </Card>
       </main>
+      <AppBrandFooter productName="Embed" />
     </div>
   );
 }

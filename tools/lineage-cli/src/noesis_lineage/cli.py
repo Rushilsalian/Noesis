@@ -65,7 +65,7 @@ def main(
         typer.Option("--version", callback=_version, is_eager=True, help="Show the version."),
     ] = False,
 ) -> None:
-    """Noesis Lineage."""
+    """Lineage by Noesis."""
 
 
 def make_source(settings: ConnectionSettings) -> CatalogSource:

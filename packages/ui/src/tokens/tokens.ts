@@ -51,6 +51,15 @@ export const lightColors = {
   'map-label-halo': '#FFFEFB',
   'map-contour': '#E2DCCF',
   'map-boundary': '#7A7163',
+  // Product family accents (brand-architecture §3)
+  'family-data': '#1F4FD1',
+  'family-data-foreground': '#FFFFFF',
+  'family-geo': '#0D6B5B',
+  'family-geo-foreground': '#FFFFFF',
+  'family-developer-ai': '#B45309',
+  'family-developer-ai-foreground': '#FFFFFF',
+  'family-cloud': '#5B3DF5',
+  'family-cloud-foreground': '#FFFFFF',
 } as const;
 
 export type ColorToken = keyof typeof lightColors;
@@ -93,6 +102,14 @@ export const darkColors: Record<ColorToken, string> = {
   'map-label-halo': '#13120F',
   'map-contour': '#302D27',
   'map-boundary': '#8A8275',
+  'family-data': '#6F9BFF',
+  'family-data-foreground': '#06101F',
+  'family-geo': '#4FBFA4',
+  'family-geo-foreground': '#07170F',
+  'family-developer-ai': '#F0A24A',
+  'family-developer-ai-foreground': '#1A0F02',
+  'family-cloud': '#9D8BFF',
+  'family-cloud-foreground': '#0C0718',
 };
 
 export const colors = { light: lightColors, dark: darkColors } as const;

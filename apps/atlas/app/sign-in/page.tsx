@@ -1,4 +1,5 @@
 import { safeNext } from '@noesis/shared';
+import { AppBrandFooter } from '@noesis/ui/brand/app-brand';
 import { ThemeToggle } from '@noesis/ui/layout/theme-toggle';
 import { Brand } from '../../components/brand';
 import { SignInForm } from '../../components/sign-in-form';
@@ -23,12 +24,13 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
       <main id="main" className="flex flex-1 items-center justify-center px-4 py-12">
         <div className="flex w-full max-w-sm flex-col gap-5 rounded-lg border bg-card p-6 shadow-md">
           <div className="flex flex-col gap-1">
-            <h1 className="text-h2 text-foreground">Sign in to Noesis Atlas</h1>
+            <h1 className="text-h2 text-foreground">Sign in to Atlas by Noesis</h1>
             <p className="text-small text-muted-foreground">We email you a sign-in link. No password.</p>
           </div>
           <SignInForm next={next} callbackError={callbackError} />
         </div>
       </main>
+      <AppBrandFooter productName="Atlas" />
     </div>
   );
 }

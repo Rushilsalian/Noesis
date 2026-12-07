@@ -7,7 +7,7 @@ import { NavLinks } from './nav-links';
 import './globals.css';
 
 export const metadata = {
-  title: 'Tallyfold (Noesis embed example)',
+  title: 'Tallyfold (Embed by Noesis example)',
   description: 'A fictional SaaS product embedding Noesis dashboards. Demo data only.',
 };
 export const dynamic = 'force-dynamic';

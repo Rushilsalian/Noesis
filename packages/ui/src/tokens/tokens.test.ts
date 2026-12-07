@@ -64,6 +64,18 @@ const EXTRA_PAIRS: readonly [ColorToken, ColorToken, number][] = [
   ['map-label', 'map-label-halo', 4.5],
   ['map-label', 'map-land', 4.5],
   ['map-boundary', 'map-land', 3],
+  ['family-data-foreground', 'family-data', 4.5],
+  ['family-data', 'surface', 4.5],
+  ['family-data', 'background', 4.5],
+  ['family-geo-foreground', 'family-geo', 4.5],
+  ['family-geo', 'surface', 4.5],
+  ['family-geo', 'background', 4.5],
+  ['family-developer-ai-foreground', 'family-developer-ai', 4.5],
+  ['family-developer-ai', 'surface', 4.5],
+  ['family-developer-ai', 'background', 4.5],
+  ['family-cloud-foreground', 'family-cloud', 4.5],
+  ['family-cloud', 'surface', 4.5],
+  ['family-cloud', 'background', 4.5],
 ];
 
 const round2 = (n: number): number => Math.round(n * 100) / 100;

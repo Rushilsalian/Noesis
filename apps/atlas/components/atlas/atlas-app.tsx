@@ -187,7 +187,7 @@ export function AtlasApp({
     setExportError(null);
     try {
       const blob = await mapHandle.exportPng(
-        footerLines(`Noesis Atlas (${ATLAS_CITY_META[city].label}): ${metricInfo.label} per micro-market`, sources, filters, [BOUNDARY_ATTRIBUTION, 'Basemap: OpenFreeMap, data from OpenStreetMap contributors']),
+        footerLines(`Atlas by Noesis (${ATLAS_CITY_META[city].label}): ${metricInfo.label} per micro-market`, sources, filters, [BOUNDARY_ATTRIBUTION, 'Basemap: OpenFreeMap, data from OpenStreetMap contributors']),
       );
       downloadBlob(`atlas-${city.toLowerCase()}-map.png`, blob);
     } catch {
