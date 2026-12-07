@@ -45,6 +45,38 @@ describe('buildCreateDatasourceRequest', () => {
     expect(d.config).toEqual({ type: 'demo' });
     expect(d.secret).toBeUndefined();
   });
+  it('builds bigquery, snowflake, and clickhouse requests cleanly', () => {
+    const bq = buildCreateDatasourceRequest(WS, {
+      ...valid,
+      type: 'bigquery',
+      projectId: 'my-gcp-project',
+      dataset: 'analytics',
+      location: 'asia-south1',
+      password: '{"client_email":"sa@my-gcp-project.iam.gserviceaccount.com","private_key":"-----BEGIN PRIVATE KEY-----\\n"}',
+    });
+    expect(bq.ok).toBe(true);
+    if (bq.ok) expect(bq.value.config).toMatchObject({ type: 'bigquery', projectId: 'my-gcp-project', dataset: 'analytics' });
+
+    const sf = buildCreateDatasourceRequest(WS, {
+      ...valid,
+      type: 'snowflake',
+      host: 'org-acc.snowflakecomputing.com',
+      database: 'PROD_DB',
+      schema: 'ANALYTICS',
+      warehouse: 'COMPUTE_WH',
+    });
+    expect(sf.ok).toBe(true);
+    if (sf.ok) expect(sf.value.config).toMatchObject({ type: 'snowflake', warehouse: 'COMPUTE_WH' });
+
+    const ch = buildCreateDatasourceRequest(WS, {
+      ...valid,
+      type: 'clickhouse',
+      host: 'ch.example.com',
+      port: '8443',
+    });
+    expect(ch.ok).toBe(true);
+    if (ch.ok) expect(ch.value.config).toMatchObject({ type: 'clickhouse', port: 8443 });
+  });
 });
 
 describe('port and tables', () => {

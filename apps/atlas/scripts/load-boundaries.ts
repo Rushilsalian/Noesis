@@ -6,18 +6,34 @@
  * transaction; both steps in the same running osm run) -> assign_micromarkets.
  * --dry-run validates the files and prints counts only; it touches no database.
  */
+import type { AtlasCity } from '@noesis/shared';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { arg, fail, flag, loadAtlasEnv, repoRoot } from './_shared';
 
-const DEFAULT_FILE = ['data', 'atlas', 'micromarkets', 'mmr-v1.geojson'] as const;
-const ALIAS_FILE = ['data', 'atlas', 'micromarkets', 'locality-aliases.csv'] as const;
 const ALIAS_HEADER = ['kind', 'district', 'taluka', 'name', 'slug'] as const;
-const MIN_COUNT = 30;
+const CITY_CONFIG: Record<AtlasCity, { file: string; aliasFile: string; notePrefix: string; minCount: number }> = {
+  MMR: {
+    file: 'mmr-v1.geojson',
+    aliasFile: 'locality-aliases.csv',
+    notePrefix: 'locality-aliases.csv v',
+    minCount: 30,
+  },
+  BLR: {
+    file: 'blr-v1.geojson',
+    aliasFile: 'blr-locality-aliases.csv',
+    notePrefix: 'blr-locality-aliases.csv v',
+    minCount: 12,
+  },
+};
 
 async function main(): Promise<void> {
   const root = repoRoot();
-  const file = arg('file') ?? join(root, ...DEFAULT_FILE);
+  const cityArg = (arg('city') ?? 'MMR').toUpperCase();
+  if (cityArg !== 'MMR' && cityArg !== 'BLR') fail('Usage: --city MMR|BLR');
+  const city: AtlasCity = cityArg;
+  const cfg = CITY_CONFIG[city];
+  const file = arg('file') ?? join(root, 'data', 'atlas', 'micromarkets', cfg.file);
   const version = Number(arg('version') ?? '1');
   if (!Number.isInteger(version) || version < 1) fail('Invalid --version.');
 
@@ -25,7 +41,7 @@ async function main(): Promise<void> {
   const { parseCsvObjects } = await import('../lib/ingest/csv');
 
   const parsedJson: unknown = JSON.parse(readFileSync(file, 'utf8'));
-  const report = validateBoundaries(parsedJson, { minCount: MIN_COUNT });
+  const report = validateBoundaries(parsedJson, { minCount: cfg.minCount, city });
   if (report.errors.length > 0) {
     for (const e of report.errors.slice(0, 20)) console.error(`invalid: ${e}`);
     fail(`Boundary validation failed (${report.errors.length} problem(s)); nothing loaded.`);
@@ -33,7 +49,7 @@ async function main(): Promise<void> {
   const boundaries = BoundaryFile.parse(parsedJson);
   const slugs = new Set(boundaries.features.map((f) => f.properties.slug));
 
-  const aliases = parseCsvObjects(readFileSync(join(root, ...ALIAS_FILE), 'utf8'), ALIAS_HEADER);
+  const aliases = parseCsvObjects(readFileSync(join(root, 'data', 'atlas', 'micromarkets', cfg.aliasFile), 'utf8'), ALIAS_HEADER);
   for (const a of aliases) {
     if (!slugs.has(a.slug)) fail(`Alias refers to an unknown slug (line for kind ${a.kind}); nothing loaded.`);
     if (a.kind !== 'locality' && a.kind !== 'village' && a.kind !== 'pincode') fail('Alias has an invalid kind.');
@@ -51,7 +67,7 @@ async function main(): Promise<void> {
   const db = createIngestDb();
 
   await assertSourceApproved(db, 'osm');
-  const note = 'locality-aliases.csv v' + String(version);
+  const note = cfg.notePrefix + String(version);
   const aliasRows = aliases.map((a) => ({
     kind: a.kind,
     district: a.district,
@@ -62,7 +78,7 @@ async function main(): Promise<void> {
   // One osm run covers both steps. Names are normalised by the database function (single
   // source of truth); the CSV-managed alias rows are replaced in one transaction.
   const loaded = await withManualRun(db, 'osm', async (runId) => {
-    const upserted = await upsertMicromarkets(db, runId, version, boundaries.features);
+    const upserted = await upsertMicromarkets(db, runId, version, boundaries.features, city);
     const al = await replaceAliases(db, runId, note, aliasRows);
     return {
       result: { upserted, aliases: al },

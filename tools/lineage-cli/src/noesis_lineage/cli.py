@@ -15,6 +15,7 @@ import typer
 
 from noesis_lineage import __version__
 from noesis_lineage.catalog.mssql import ConnectionSettings, MssqlCatalogSource
+from noesis_lineage.catalog.postgres import PgConnectionSettings, PostgresCatalogSource
 from noesis_lineage.catalog.source import CatalogError, CatalogSource
 from noesis_lineage.graph import GraphOptions
 from noesis_lineage.scan import ScanSettings, run_scan, write_graph
@@ -40,6 +41,17 @@ class AuthMode(StrEnum):
     entra = "entra"
 
 
+class DialectMode(StrEnum):
+    tsql = "tsql"
+    postgres = "postgres"
+
+
+class ImpactDirection(StrEnum):
+    down = "down"
+    up = "up"
+    both = "both"
+
+
 def _version(value: bool) -> None:
     if value:
         typer.echo(f"noesis-lineage {__version__}")
@@ -61,14 +73,31 @@ def make_source(settings: ConnectionSettings) -> CatalogSource:
     return MssqlCatalogSource(settings)
 
 
+def make_pg_source(settings: PgConnectionSettings) -> CatalogSource:
+    """Factory seam: tests can replace this with a snapshot source."""
+    return PostgresCatalogSource(settings)
+
+
 @app.command()
 def scan(
-    server: Annotated[str, typer.Option("--server", help="SQL Server host[,port] or instance.")],
+    server: Annotated[str, typer.Option("--server", help="Database host/server[,port].")],
     database: Annotated[str, typer.Option("--database", help="Database to scan.")],
+    dialect: Annotated[
+        DialectMode,
+        typer.Option("--dialect", help="SQL dialect: tsql or postgres."),
+    ] = DialectMode.tsql,
+    port: Annotated[
+        int,
+        typer.Option("--port", help="PostgreSQL port (when --dialect postgres)."),
+    ] = 5432,
+    sslmode: Annotated[
+        str,
+        typer.Option("--sslmode", help="PostgreSQL SSL mode: disable, prefer, or require."),
+    ] = "prefer",
     auth: Annotated[AuthMode, typer.Option("--auth", help="sql, windows or entra.")] = AuthMode.sql,
     user: Annotated[
         str | None,
-        typer.Option("--user", envvar="NOESIS_MSSQL_USER", help="Login for sql/entra auth."),
+        typer.Option("--user", envvar="NOESIS_MSSQL_USER", help="Login user."),
     ] = None,
     schema: Annotated[
         list[str] | None, typer.Option("--schema", help="Only parse this schema (repeatable).")
@@ -99,24 +128,51 @@ def scan(
         "lineage.json"
     ),
 ) -> None:
-    """Scan a SQL Server database (read-only) and write lineage.json."""
-    password: str | None = None
-    if auth is AuthMode.sql:
-        if not user:
-            typer.echo("error: --user (or NOESIS_MSSQL_USER) is required for --auth sql", err=True)
+    """Scan a SQL Server or PostgreSQL database (read-only) and write lineage.json."""
+    if dialect is DialectMode.postgres:
+        pg_user = user or os.environ.get("NOESIS_PG_USER")
+        if not pg_user:
+            typer.echo(
+                "error: --user (or NOESIS_PG_USER) is required for --dialect postgres",
+                err=True,
+            )
             raise typer.Exit(2)
-        password = os.environ.get("NOESIS_MSSQL_PASSWORD")
-        if password is None:
-            password = typer.prompt("Password", hide_input=True)
-    settings = ConnectionSettings(
-        server=server,
-        database=database,
-        auth=auth.value,
-        user=user,
-        password=password,
-        timeout=timeout,
-        trust_server_certificate=trust_server_certificate,
-    )
+        pg_password = os.environ.get("NOESIS_PG_PASSWORD")
+        if pg_password is None:
+            pg_password = typer.prompt("Password", hide_input=True)
+        source: CatalogSource = make_pg_source(
+            PgConnectionSettings(
+                host=server,
+                port=port,
+                database=database,
+                user=pg_user,
+                password=pg_password,
+                timeout=timeout,
+                sslmode=sslmode,
+            )
+        )
+    else:
+        password: str | None = None
+        if auth is AuthMode.sql:
+            if not user:
+                typer.echo(
+                    "error: --user (or NOESIS_MSSQL_USER) is required for --auth sql",
+                    err=True,
+                )
+                raise typer.Exit(2)
+            password = os.environ.get("NOESIS_MSSQL_PASSWORD")
+            if password is None:
+                password = typer.prompt("Password", hide_input=True)
+        settings = ConnectionSettings(
+            server=server,
+            database=database,
+            auth=auth.value,
+            user=user,
+            password=password,
+            timeout=timeout,
+            trust_server_certificate=trust_server_certificate,
+        )
+        source = make_source(settings)
     scan_settings = ScanSettings(
         graph=GraphOptions(
             schemas=tuple(schema or ()),
@@ -124,12 +180,13 @@ def scan(
             include_names=include_names,
             row_counts=row_counts,
             server_name=server,
+            dialect=dialect.value,
         ),
         max_objects=max_objects,
         dump_catalog=dump_catalog,
     )
     try:
-        result = run_scan(make_source(settings), scan_settings)
+        result = run_scan(source, scan_settings)
     except CatalogError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(1) from None
@@ -183,6 +240,60 @@ def render(
     typer.echo(
         f"Wrote {output}. Open it in a browser; nothing is loaded from the network.", err=True
     )
+
+
+@app.command()
+def impact(
+    node: Annotated[str, typer.Argument(help="Table, view, or node id (e.g. dbo.orders).")],
+    input_path: Annotated[
+        Path, typer.Option("-i", "--input", help="lineage.json to inspect.")
+    ] = Path("lineage.json"),
+    column: Annotated[
+        str | None, typer.Option("-c", "--column", help="Column name to trace impact from.")
+    ] = None,
+    direction: Annotated[
+        ImpactDirection,
+        typer.Option("-d", "--direction", help="Trace downstream, upstream, or both."),
+    ] = ImpactDirection.down,
+    max_depth: Annotated[
+        int, typer.Option("--max-depth", min=1, max=100, help="Maximum traversal depth.")
+    ] = 20,
+    as_json: Annotated[
+        bool, typer.Option("--json", help="Print impact analysis as JSON.")
+    ] = False,
+) -> None:
+    """Trace column-level or object-level blast radius offline over lineage.json."""
+    import json
+
+    from noesis_lineage.impact import impact_from_file
+
+    try:
+        result = impact_from_file(
+            input_path,
+            node,
+            column=column,
+            direction=direction.value,
+            max_depth=max_depth,
+        )
+    except (OSError, ValueError, GraphValidationError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from None
+
+    if as_json:
+        typer.echo(json.dumps(result.to_dict(), indent=2))
+        return
+
+    target_desc = (
+        f"{result.start_node}.{result.start_column}"
+        if result.start_column
+        else result.start_node
+    )
+    typer.echo(f"Impact ({result.direction}) from {target_desc}: {len(result.hops)} hop(s)")
+    for hop in result.hops:
+        src = f"{hop.from_node}.{hop.from_column}" if hop.from_column else hop.from_node
+        dst = f"{hop.to_node}.{hop.to_column}" if hop.to_column else hop.to_node
+        expr = f" [{hop.expression}]" if hop.expression else ""
+        typer.echo(f"  [{hop.depth}] ({hop.kind}) {src} -> {dst}{expr}")
 
 
 # `login`, `share` and `logout` import the network code lazily, inside the function bodies, so

@@ -32,6 +32,34 @@ export const ATLAS_MAX_COMPARE = 4;
 export const ATLAS_DEFAULT_RANGE_MONTHS = 24;
 export const ATLAS_PROJECTS_PAGE_MAX = 50;
 
+export const AtlasCity = z.enum(['MMR', 'BLR']);
+export type AtlasCity = z.infer<typeof AtlasCity>;
+
+export const ATLAS_CITY_META: Readonly<
+  Record<
+    AtlasCity,
+    {
+      readonly code: AtlasCity;
+      readonly label: string;
+      readonly hpiCity: string;
+      readonly envelope: { readonly minLat: number; readonly maxLat: number; readonly minLon: number; readonly maxLon: number };
+    }
+  >
+> = {
+  MMR: {
+    code: 'MMR',
+    label: 'Mumbai MMR',
+    hpiCity: 'Mumbai',
+    envelope: { minLat: 17.9, maxLat: 20.3, minLon: 72.3, maxLon: 73.9 },
+  },
+  BLR: {
+    code: 'BLR',
+    label: 'Bengaluru',
+    hpiCity: 'Bengaluru',
+    envelope: { minLat: 12.5, maxLat: 13.5, minLon: 77.2, maxLon: 78.1 },
+  },
+};
+
 /** Months since year 0 for an IsoMonth (assumes a valid IsoMonth). */
 export function monthIndex(m: string): number {
   const [y, mo] = m.split('-');
@@ -51,7 +79,10 @@ export function defaultAtlasRange(now: Date = new Date()): { from: IsoMonth; to:
   return { from: fmt(start), to: fmt(end) };
 }
 
-export const AtlasQuery = z.strictObject({ workspaceId: Uuid });
+export const AtlasQuery = z.strictObject({
+  workspaceId: Uuid,
+  city: AtlasCity.optional(),
+});
 export type AtlasQuery = z.infer<typeof AtlasQuery>;
 
 const FiltersShape = {
@@ -73,7 +104,11 @@ export const AtlasFilters = z.strictObject(FiltersShape).superRefine(checkRange)
 export type AtlasFilters = z.infer<typeof AtlasFilters>;
 
 /** Workspace id plus filters, for the summary route. */
-export const SummaryRequest = z.strictObject({ workspaceId: Uuid, ...FiltersShape }).superRefine(checkRange);
+export const SummaryRequest = z.strictObject({
+  workspaceId: Uuid,
+  city: AtlasCity.optional(),
+  ...FiltersShape,
+}).superRefine(checkRange);
 export type SummaryRequest = z.infer<typeof SummaryRequest>;
 
 /** Attribution block present on every Atlas response. `asOf` is the source's last ingest date. */
@@ -208,3 +243,66 @@ export const HpiSeries = z.strictObject({
   meta: AtlasMeta,
 });
 export type HpiSeries = z.infer<typeof HpiSeries>;
+
+// --- Watched micro-markets & alerts --------------------------------------------------------
+
+export const AtlasWatchMetric = z.enum(['projects_total', 'units_launched', 'completions_due']);
+export type AtlasWatchMetric = z.infer<typeof AtlasWatchMetric>;
+
+export const AtlasWatch = z.strictObject({
+  id: Uuid,
+  workspaceId: Uuid,
+  micromarketId: Uuid,
+  city: AtlasCity,
+  metric: AtlasWatchMetric,
+  minDelta: z.number().int().min(1).max(100_000),
+  emailEnabled: z.boolean(),
+  lastValue: z.number().int().nullable(),
+  lastEvaluatedAt: z.string().nullable(),
+  createdAt: z.string(),
+});
+export type AtlasWatch = z.infer<typeof AtlasWatch>;
+
+export const CreateAtlasWatchRequest = z.strictObject({
+  workspaceId: Uuid,
+  micromarketId: Uuid,
+  city: AtlasCity.optional(),
+  metric: AtlasWatchMetric.default('projects_total'),
+  minDelta: z.number().int().min(1).max(100_000).default(1),
+  emailEnabled: z.boolean().default(true),
+});
+export type CreateAtlasWatchRequest = z.infer<typeof CreateAtlasWatchRequest>;
+
+export const AtlasWatchesResponse = z.strictObject({
+  watches: z.array(AtlasWatch).max(200),
+});
+export type AtlasWatchesResponse = z.infer<typeof AtlasWatchesResponse>;
+
+export const AtlasAlert = z.strictObject({
+  id: Uuid,
+  watchId: Uuid,
+  workspaceId: Uuid,
+  micromarketId: Uuid,
+  city: AtlasCity,
+  metric: AtlasWatchMetric,
+  previousValue: z.number().int(),
+  currentValue: z.number().int(),
+  delta: z.number().int(),
+  summary: z.string().min(1).max(500),
+  emailStatus: z.enum(['sent', 'skipped', 'failed']),
+  readAt: z.string().nullable(),
+  createdAt: z.string(),
+});
+export type AtlasAlert = z.infer<typeof AtlasAlert>;
+
+export const AtlasAlertsResponse = z.strictObject({
+  alerts: z.array(AtlasAlert).max(100),
+  unreadCount: Count,
+});
+export type AtlasAlertsResponse = z.infer<typeof AtlasAlertsResponse>;
+
+export const MarkAtlasAlertReadRequest = z.strictObject({
+  workspaceId: Uuid,
+  alertId: Uuid.optional(),
+});
+export type MarkAtlasAlertReadRequest = z.infer<typeof MarkAtlasAlertReadRequest>;

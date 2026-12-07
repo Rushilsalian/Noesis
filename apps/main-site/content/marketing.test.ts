@@ -24,10 +24,19 @@ describe('marketing content', () => {
     ['percentage metrics', /\d\s*%/],
     ['numeric multipliers', /\b\d+\s*x\b/i],
     ['customer or social-proof claims', /\b(trusted by|our customers|testimonial|case stud|used by)\b/i],
-    ['pricing', /(\$|₹|€|£)\s*\d|\bper month\b|\bfree tier\b|\bpricing\b/i],
     ['unconfirmed install commands', /\b(pip|npm|pnpm|yarn) install\b/i],
   ])('contains no %s', (_name, re) => {
     for (const s of all) expect(s).not.toMatch(re);
+  });
+
+  it('publishes INR plans synced with launch billing', () => {
+    expect(copy.plans.map((p) => p.priceLabel)).toEqual([
+      '₹0 / month',
+      '₹2,999 / month',
+      '₹9,999 / month',
+      '₹4,999 / month',
+      '₹12,999 / month',
+    ]);
   });
 
   it('uses "coming soon" only through the Atlas status', () => {

@@ -10,14 +10,14 @@ import { arg, fail, flag, loadAtlasEnv, repoRoot } from './_shared';
 const HEADER = ['city', 'quarter_start', 'index_value', 'base_period', 'published_label'] as const;
 const DATA_GOV_IN_HPI_CSV = 'https://data.gov.in/sites/default/files/datafile/housing_price_index_2010-11_100.csv';
 
-function parseDataGovInHpiCsv(csvText: string): string {
+function parseDataGovInHpiCsv(csvText: string, cityName: string, rowPrefix: string): string {
   const lines = csvText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const headerLine = lines[0];
   if (!headerLine) fail('Empty data.gov.in HPI response.');
   const cols = headerLine.split(',').map((c) => c.trim());
-  const mumbaiLine = lines.find((l) => l.toLowerCase().startsWith('mumbai,'));
-  if (!mumbaiLine) fail('Mumbai row missing from data.gov.in HPI CSV.');
-  const vals = mumbaiLine.split(',').map((v) => v.trim());
+  const cityLine = lines.find((l) => l.toLowerCase().startsWith(rowPrefix));
+  if (!cityLine) fail(`${cityName} row missing from data.gov.in HPI CSV.`);
+  const vals = cityLine.split(',').map((v) => v.trim());
 
   const out: string[] = [HEADER.join(',')];
   for (let i = 1; i < cols.length; i += 1) {
@@ -34,7 +34,7 @@ function parseDataGovInHpiCsv(csvText: string): string {
     const fyStart = mm === 3 ? yyyy - 1 : yyyy;
     const qNum = mm === 6 ? 1 : mm === 9 ? 2 : mm === 12 ? 3 : 4;
     const label = `Q${String(qNum)}:${String(fyStart)}-${String((fyStart + 1) % 100).padStart(2, '0')}`;
-    out.push(`Mumbai,${String(yyyy)}-${startM}-01,${val},2010-11=100,${label}`);
+    out.push(`${cityName},${String(yyyy)}-${startM}-01,${val},2010-11=100,${label}`);
   }
   return `${out.join('\n')}\n`;
 }
@@ -42,33 +42,44 @@ function parseDataGovInHpiCsv(csvText: string): string {
 async function main(): Promise<void> {
   const sourceSlug = arg('source') ?? 'data_gov_in';
   if (sourceSlug !== 'data_gov_in' && sourceSlug !== 'rbi_hpi') {
-    fail('Usage: atlas:load-hpi [--source data_gov_in|rbi_hpi] [--fetch] [--dry-run]');
+    fail('Usage: atlas:load-hpi [--source data_gov_in|rbi_hpi] [--city mumbai|bengaluru|all] [--fetch] [--dry-run]');
   }
+  const cityArg = (arg('city') ?? 'all').toLowerCase();
+  if (cityArg !== 'mumbai' && cityArg !== 'bengaluru' && cityArg !== 'all') {
+    fail('Usage: --city mumbai|bengaluru|all');
+  }
+  const targets = [
+    ...(cityArg === 'mumbai' || cityArg === 'all' ? [{ name: 'Mumbai', prefix: 'mumbai,', file: 'mumbai.csv' }] : []),
+    ...(cityArg === 'bengaluru' || cityArg === 'all' ? [{ name: 'Bengaluru', prefix: 'bangalore,', file: 'bengaluru.csv' }] : []),
+  ];
 
-  const csvPath = join(repoRoot(), 'data', 'atlas', 'rbi-hpi', 'mumbai.csv');
   if (flag('fetch')) {
     const res = await fetch(DATA_GOV_IN_HPI_CSV, { headers: { 'user-agent': 'NoesisAtlasBuild/0.1' } });
     if (!res.ok) fail(`Could not fetch data.gov.in HPI CSV (${String(res.status)}).`);
-    const generated = parseDataGovInHpiCsv(await res.text());
-    writeFileSync(csvPath, generated, 'utf8');
-    console.log('fetched Mumbai HPI series from data.gov.in (GODL)');
+    const csvText = await res.text();
+    for (const t of targets) {
+      const generated = parseDataGovInHpiCsv(csvText, t.name, t.prefix);
+      writeFileSync(join(repoRoot(), 'data', 'atlas', 'rbi-hpi', t.file), generated, 'utf8');
+      console.log(`fetched ${t.name} HPI series from data.gov.in (GODL)`);
+    }
   }
 
   const { parseCsvObjects } = await import('../lib/ingest/csv');
-  const text = readFileSync(csvPath, 'utf8');
-  const parsed = parseCsvObjects(text, HEADER);
-
   const rows: Record<string, string>[] = [];
   const seen = new Set<string>();
-  for (const r of parsed) {
-    const q = /^(\d{4})-(01|04|07|10)-01$/.exec(r.quarter_start ?? '');
-    if (!q) fail('A quarter_start is not the first day of a calendar quarter (YYYY-01|04|07|10-01).');
-    if (!/^\d{1,8}(\.\d{1,2})?$/.test(r.index_value ?? '')) fail('An index_value is not a plain number with at most 2 decimals.');
-    if (!r.city || !r.base_period || !r.published_label) fail('A row has an empty city, base_period or published_label.');
-    const key = `${r.city}|${r.quarter_start}`;
-    if (seen.has(key)) fail('Duplicate (city, quarter_start) row.');
-    seen.add(key);
-    rows.push(r);
+  for (const t of targets) {
+    const text = readFileSync(join(repoRoot(), 'data', 'atlas', 'rbi-hpi', t.file), 'utf8');
+    const parsed = parseCsvObjects(text, HEADER);
+    for (const r of parsed) {
+      const q = /^(\d{4})-(01|04|07|10)-01$/.exec(r.quarter_start ?? '');
+      if (!q) fail('A quarter_start is not the first day of a calendar quarter (YYYY-01|04|07|10-01).');
+      if (!/^\d{1,8}(\.\d{1,2})?$/.test(r.index_value ?? '')) fail('An index_value is not a plain number with at most 2 decimals.');
+      if (!r.city || !r.base_period || !r.published_label) fail('A row has an empty city, base_period or published_label.');
+      const key = `${r.city}|${r.quarter_start}`;
+      if (seen.has(key)) fail('Duplicate (city, quarter_start) row.');
+      seen.add(key);
+      rows.push(r);
+    }
   }
   console.log(`validated: ${rows.length} rows`);
   if (rows.length === 0 || flag('dry-run')) {

@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from '@noesis/ui/components/alert';
 import { Button, buttonVariants } from '@noesis/ui/components/button';
 import { TableCell, TableRow } from '@noesis/ui/components/table';
 import { Badge, ListTable, PageHeader, dangerButton } from './console-ui';
+import { AiDashboardDrawer } from './ai-dashboard-drawer';
 import { dashboardsApi } from './resources';
 import { EmptyState, ResourceView, useResource } from './use-resource';
 import { inputClass } from '../ui';
@@ -78,6 +79,12 @@ export function DashboardsList({
             {busy ? 'Creating…' : 'Create dashboard'}
           </Button>
         </form>
+      ) : null}
+      {editable ? (
+        <AiDashboardDrawer
+          workspaceId={workspaceId}
+          onCreated={(id) => router.push(`/app/${slug}/dashboards/${id}`)}
+        />
       ) : null}
       {error ? (
         <Alert variant="destructive" data-testid="form-error" className="mb-4">

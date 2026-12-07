@@ -3,7 +3,11 @@ import {
   Dashboard,
   Dataset,
   DatasourceSummary,
+  GenerateDashboardResponse,
   QueryResult,
+  ReportDelivery,
+  ReportSchedule,
+  ReportScheduleListResponse,
   SchemaResponse,
   TestDatasourceResponse,
 } from '@noesis/shared';
@@ -89,6 +93,21 @@ export const dashboardsApi = {
     call(`/api/v1/dashboards/${id}/publish`, { method: 'POST', body: {} }),
   unpublish: (id: string): Promise<ApiResult<undefined>> =>
     call(`/api/v1/dashboards/${id}/unpublish`, { method: 'POST', body: {} }),
+  generate: (body: unknown): Promise<ApiResult<GenerateDashboardResponse>> =>
+    call('/api/v1/dashboards/generate', { method: 'POST', body, schema: GenerateDashboardResponse }),
+};
+
+export const schedulesApi = {
+  list: (dashboardId: string): Promise<ApiResult<ReportScheduleListResponse>> =>
+    call(`/api/v1/dashboards/${dashboardId}/schedules`, { schema: ReportScheduleListResponse }),
+  create: (dashboardId: string, body: unknown): Promise<ApiResult<ReportSchedule>> =>
+    call(`/api/v1/dashboards/${dashboardId}/schedules`, { method: 'POST', body, schema: ReportSchedule }),
+  update: (dashboardId: string, scheduleId: string, body: unknown): Promise<ApiResult<ReportSchedule>> =>
+    call(`/api/v1/dashboards/${dashboardId}/schedules/${scheduleId}`, { method: 'PATCH', body, schema: ReportSchedule }),
+  remove: (dashboardId: string, scheduleId: string): Promise<ApiResult<undefined>> =>
+    call(`/api/v1/dashboards/${dashboardId}/schedules/${scheduleId}`, { method: 'DELETE' }),
+  runNow: (dashboardId: string, scheduleId: string): Promise<ApiResult<ReportDelivery>> =>
+    call(`/api/v1/dashboards/${dashboardId}/schedules/${scheduleId}/run`, { method: 'POST', body: {}, schema: ReportDelivery }),
 };
 
 export const queryApi = {

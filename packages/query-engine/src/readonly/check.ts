@@ -142,6 +142,18 @@ async function runChecks(session: TestSession): Promise<ReadOnlyFinding[]> {
       }
       return mysqlFindings({ grants, applicableRoles: roles });
     }
+    case 'bigquery': {
+      const probe = await session.ddlProbe(`noesis_ro_probe_${randomBytes(4).toString('hex')}`);
+      return probe.kind === 'denied' ? [] : [finding(probe.kind === 'allowed' ? 'ddl_probe_allowed' : 'ddl_probe_inconclusive')];
+    }
+    case 'snowflake': {
+      const probe = await session.ddlProbe(`noesis_ro_probe_${randomBytes(4).toString('hex')}`);
+      return probe.kind === 'denied' ? [] : [finding(probe.kind === 'allowed' ? 'ddl_probe_allowed' : 'ddl_probe_inconclusive')];
+    }
+    case 'clickhouse': {
+      const probe = await session.ddlProbe(`noesis_ro_probe_${randomBytes(4).toString('hex')}`);
+      return probe.kind === 'denied' ? [] : [finding(probe.kind === 'allowed' ? 'ddl_probe_allowed' : 'ddl_probe_inconclusive')];
+    }
   }
 }
 

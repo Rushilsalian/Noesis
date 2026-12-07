@@ -34,6 +34,12 @@ const FIXED: Partial<Record<ApiErrorCode, { status: number; message: string }>> 
   expired_token: { status: 401, message: 'The embed token has expired' },
   unsupported_media_type: { status: 415, message: 'Content-Type must be application/json.' },
   payload_too_large: { status: 413, message: 'The request is too large.' },
+  plan_limit_exceeded: { status: 403, message: 'Workspace plan limit reached. Upgrade to continue.' },
+  billing_unconfigured: { status: 503, message: 'Billing is not configured on this environment.' },
+  invalid_signature: { status: 401, message: 'Invalid webhook signature.' },
+  ai_unconfigured: { status: 503, message: 'AI dashboard generation is not configured on this environment.' },
+  ai_generation_failed: { status: 422, message: 'Could not generate a valid dashboard from that prompt.' },
+  email_unconfigured: { status: 503, message: 'Email delivery is not configured on this environment.' },
 };
 
 /** Typed failure with the fixed status and message for the code. */

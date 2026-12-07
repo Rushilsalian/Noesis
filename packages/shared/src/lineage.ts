@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 export const LINEAGE_MAX_NODES = 50_000;
 export const LINEAGE_MAX_EDGES = 200_000;
+export const LINEAGE_MAX_COLUMN_EDGES = 500_000;
 
 /** Lower-cased bracket-quoted parts joined by '.', ']' escaped as ']]'. 2-4 parts. */
 export const NODE_ID_REGEX = /^(\[([^\]]|\]\])+\]\.){1,3}\[([^\]]|\]\])+\]$/;
@@ -93,6 +94,19 @@ export const LineageEdge = z.strictObject({
 });
 export type LineageEdge = z.infer<typeof LineageEdge>;
 
+export const ColumnEdgeKind = z.enum(['direct', 'transform', 'aggregate']);
+export type ColumnEdgeKind = z.infer<typeof ColumnEdgeKind>;
+
+export const ColumnLineageEdge = z.strictObject({
+  fromNode: NodeId,
+  fromColumn: z.string().min(1).max(256),
+  toNode: NodeId,
+  toColumn: z.string().min(1).max(256),
+  kind: ColumnEdgeKind,
+  expression: z.string().max(500).optional(),
+});
+export type ColumnLineageEdge = z.infer<typeof ColumnLineageEdge>;
+
 export const LineageRuleKind = z.enum(['filter', 'join', 'aggregation']);
 export type LineageRuleKind = z.infer<typeof LineageRuleKind>;
 
@@ -135,6 +149,7 @@ export const LineageGraph = z
     meta: LineageMeta,
     nodes: z.array(LineageNode).max(LINEAGE_MAX_NODES),
     edges: z.array(LineageEdge).max(LINEAGE_MAX_EDGES),
+    columnEdges: z.array(ColumnLineageEdge).max(LINEAGE_MAX_COLUMN_EDGES).optional(),
     rules: z.array(LineageRule),
   })
   .superRefine((graph, ctx) => {
@@ -176,6 +191,15 @@ export const LineageGraph = z
           ctx.addIssue({ code: 'custom', path: ['rules', i, 'tables', j], message: 'Unknown node id' });
         }
       });
+    });
+
+    graph.columnEdges?.forEach((ce, i) => {
+      if (!nodeIds.has(ce.fromNode)) {
+        ctx.addIssue({ code: 'custom', path: ['columnEdges', i, 'fromNode'], message: 'Unknown node id' });
+      }
+      if (!nodeIds.has(ce.toNode)) {
+        ctx.addIssue({ code: 'custom', path: ['columnEdges', i, 'toNode'], message: 'Unknown node id' });
+      }
     });
   });
 export type LineageGraph = z.infer<typeof LineageGraph>;

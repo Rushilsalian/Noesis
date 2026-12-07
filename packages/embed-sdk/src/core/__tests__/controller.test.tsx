@@ -320,4 +320,29 @@ describe('chart grain', () => {
     expect(await render('quarter')).toContain('2026-Q1');
     expect(await render('year')).toContain('>2026<');
   });
+
+  it('renders Powered by Noesis branding badge unless showBranding is false', async () => {
+    const base = dashboard();
+    const chart = base.charts[0]!;
+    const renderWithBranding = async (showBranding?: boolean) => {
+      const dash = dashboard({
+        charts: [chart],
+        filters: [],
+        prefetched: { [chart.id]: result([[42]]) },
+        ...(showBranding === undefined ? {} : { showBranding }),
+      });
+      const onLoad = vi.fn();
+      const s = make(routes(dash), { onLoad });
+      s.controller.load();
+      await settled(s.controller, () => onLoad.mock.calls.length > 0);
+      const html = renderToStaticMarkup(
+        <DashboardView controller={s.controller} theme={theme} locale="en-IN" hideFilterBar onFilters={() => undefined} />,
+      );
+      s.controller.dispose();
+      return html;
+    };
+    expect(await renderWithBranding()).toContain('Powered by');
+    expect(await renderWithBranding(true)).toContain('Powered by');
+    expect(await renderWithBranding(false)).not.toContain('Powered by');
+  });
 });

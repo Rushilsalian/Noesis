@@ -30,6 +30,10 @@ describe('sitemap', () => {
       'https://noesis-site.vercel.app/gitql',
       'https://noesis-site.vercel.app/about',
       'https://noesis-site.vercel.app/contact',
+      'https://noesis-site.vercel.app/legal/terms',
+      'https://noesis-site.vercel.app/legal/privacy',
+      'https://noesis-site.vercel.app/legal/acceptable-use',
+      'https://noesis-site.vercel.app/legal/atlas-data',
     ]);
   });
 });

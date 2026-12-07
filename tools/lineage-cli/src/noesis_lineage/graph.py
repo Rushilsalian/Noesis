@@ -34,6 +34,7 @@ class GraphOptions:
     include_names: bool = False
     row_counts: bool = False
     server_name: str | None = None
+    dialect: str = "tsql"
 
 
 @dataclass(slots=True)
@@ -81,6 +82,13 @@ def drop_invalid_ids(analysis: ModuleAnalysis) -> None:
         bad = [t for t in rule.tables if not is_valid_node_id(t)]
         rule.tables[:] = [t for t in rule.tables if is_valid_node_id(t)]
         dropped += len(bad)
+    kept_col_edges = []
+    for ce in analysis.column_edges:
+        if is_valid_node_id(ce.from_node) and is_valid_node_id(ce.to_node):
+            kept_col_edges.append(ce)
+        else:
+            dropped += 1
+    analysis.column_edges[:] = kept_col_edges
     if dropped:
         analysis.issues.append(
             Issue("unresolved_reference", f"{dropped} object name(s) could not be represented")
@@ -93,7 +101,13 @@ def build_graph(
     data: CatalogData, options: GraphOptions, *, now: datetime | None = None
 ) -> GraphResult:
     warnings: list[str] = []
-    resolver = Resolver(data.objects, data.synonyms, data.database_name)
+    default_schema = "public" if options.dialect == "postgres" else "dbo"
+    resolver = Resolver(
+        data.objects,
+        data.synonyms,
+        data.database_name,
+        default_schema=default_schema,
+    )
     selected = {s.lower() for s in options.schemas}
 
     columns: dict[tuple[str, str], list[dict[str, Any]]] = {}
@@ -101,6 +115,9 @@ def build_graph(
         columns.setdefault((c.schema.lower(), c.table.lower()), []).append(
             {"name": c.name, "dataType": c.data_type, "nullable": c.nullable}
         )
+    known_columns: dict[tuple[str, str], list[str]] = {
+        k: [col["name"] for col in cols] for k, cols in columns.items()
+    }
     row_counts = {(r.schema.lower(), r.name.lower()): r.rows for r in data.row_counts}
     modules = {(m.schema.lower(), m.name.lower()): m for m in data.modules}
 
@@ -121,7 +138,13 @@ def build_graph(
         if info.id in analyses:
             warnings.append(f"duplicate module id {info.id} skipped")
             continue
-        analysis = analyze_module(row, info.id, resolver)
+        analysis = analyze_module(
+            row,
+            info.id,
+            resolver,
+            known_columns=known_columns,
+            dialect=options.dialect,
+        )
         drop_invalid_ids(analysis)
         dep_ids = [
             t
@@ -226,6 +249,36 @@ def build_graph(
             e = {k: e[k] for k in ("id", "from", "to", "kind", "columns", "source")}
         edge_list.append(e)
 
+    kind_rank = {"direct": 1, "transform": 2, "aggregate": 3}
+    col_edge_map: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    for mid in sorted(analyses):
+        if mid not in present:
+            continue
+        for ce in analyses[mid].column_edges:
+            if ce.from_node not in present or ce.to_node not in present:
+                continue
+            ce_key = (ce.from_node, ce.from_col.lower(), ce.to_node, ce.to_col.lower())
+            existing = col_edge_map.get(ce_key)
+            if existing is None:
+                entry: dict[str, Any] = {
+                    "fromNode": ce.from_node,
+                    "fromColumn": ce.from_col,
+                    "toNode": ce.to_node,
+                    "toColumn": ce.to_col,
+                    "kind": ce.kind,
+                }
+                if ce.expression:
+                    entry["expression"] = ce.expression
+                col_edge_map[ce_key] = entry
+            elif kind_rank.get(ce.kind, 1) > kind_rank.get(existing["kind"], 1):
+                existing["kind"] = ce.kind
+                if ce.expression:
+                    existing["expression"] = ce.expression
+    column_edges = [
+        col_edge_map[k]
+        for k in sorted(col_edge_map, key=lambda x: (x[2], x[3], x[0], x[1]))
+    ]
+
     rules: list[dict[str, Any]] = []
     for mid in sorted(analyses):
         if mid not in present:
@@ -270,11 +323,13 @@ def build_graph(
     meta["objectCounts"] = counts
     meta["parseSummary"] = summary
 
-    graph = {
+    graph: dict[str, Any] = {
         "schemaVersion": SCHEMA_VERSION,
         "meta": meta,
         "nodes": nodes,
         "edges": edge_list,
-        "rules": rules,
     }
+    if column_edges:
+        graph["columnEdges"] = column_edges
+    graph["rules"] = rules
     return GraphResult(graph, warnings)

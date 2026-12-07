@@ -23,6 +23,7 @@ export interface MapHandle {
 }
 
 export interface MapViewProps {
+  cityLabel?: string;
   shapes: MicromarketShapes | null;
   summary: MicromarketSummary | null;
   metric: MetricKey;
@@ -90,7 +91,7 @@ function readPalettes(): { base: BasemapPalette; overlay: OverlayPalette } {
   };
 }
 
-export function MapView({ shapes, summary, metric, classing, selectedId, compareIds, onSelect, onHandle }: MapViewProps): ReactNode {
+export function MapView({ cityLabel = 'MMR', shapes, summary, metric, classing, selectedId, compareIds, onSelect, onHandle }: MapViewProps): ReactNode {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [ready, setReady] = useState(false);
@@ -98,7 +99,7 @@ export function MapView({ shapes, summary, metric, classing, selectedId, compare
   const [styleRev, setStyleRev] = useState(0);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const fittedRef = useRef(false);
+  const fittedKeyRef = useRef<string | null>(null);
   const onSelectRef = useRef(onSelect);
   useEffect(() => {
     onSelectRef.current = onSelect;
@@ -115,7 +116,7 @@ export function MapView({ shapes, summary, metric, classing, selectedId, compare
     if (!host) return undefined;
     setReady(false);
     setFailed(false);
-    fittedRef.current = false;
+    fittedKeyRef.current = null;
     let teardown: (() => void) | null = null;
     let cancelled = false;
 
@@ -298,12 +299,13 @@ export function MapView({ shapes, summary, metric, classing, selectedId, compare
     const m = new Map<string, { name: string; district: string }>();
     for (const f of shapes.features) m.set(f.properties.id, { name: f.properties.name, district: f.properties.district });
     infoRef.current.names = m;
-    if (!fittedRef.current) {
+    const shapesKey = shapes.features.map((f) => f.properties.id).join(',');
+    if (fittedKeyRef.current !== shapesKey) {
       const b = boundsOf(shapes.features);
       if (b) {
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         map.fitBounds(b, { padding: 32, animate: !reduced, duration: 600, maxZoom: 11 });
-        fittedRef.current = true;
+        fittedKeyRef.current = shapesKey;
       }
     }
   }, [ready, shapes]);
@@ -358,7 +360,7 @@ export function MapView({ shapes, summary, metric, classing, selectedId, compare
     <div className="atlas-map atlas-map-backdrop relative h-full min-h-72 w-full">
       {/* MapLibre sets position:relative on its container, so the container fills an absolutely placed wrapper. */}
       <div className="absolute inset-0">
-        <div ref={hostRef} className="h-full w-full" role="region" aria-label="Map of MMR micro-markets. Use the list for keyboard selection." />
+        <div ref={hostRef} className="h-full w-full" role="region" aria-label={`Map of ${cityLabel} micro-markets. Use the list for keyboard selection.`} />
       </div>
       {failed ? (
         <div role="alert" className="absolute inset-x-3 top-3 z-10 flex flex-col items-start gap-2 rounded-md border border-danger/40 bg-card p-3 text-small shadow-md">

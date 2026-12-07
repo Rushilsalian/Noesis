@@ -4,18 +4,21 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 export const DOCS_NAV = [
-  { href: '/docs/embed', label: 'Overview' },
+  { href: '/docs/embed', label: 'Embed overview' },
   { href: '/docs/embed/quickstart', label: 'Quickstart' },
   { href: '/docs/embed/security', label: 'Security model' },
   { href: '/docs/embed/theming', label: 'Theming and locale' },
   { href: '/docs/embed/api', label: 'API reference' },
+  { href: '/docs/embed/plans', label: 'Plans & quotas' },
+  { href: '/docs/lineage', label: 'Noesis Lineage CLI' },
+  { href: '/docs/atlas', label: 'Noesis Atlas' },
 ] as const;
 
 export function DocsNav() {
   const pathname = usePathname().replace(/\/$/, '');
   return (
-    <nav aria-label="Embed documentation">
-      <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Noesis Embed</p>
+    <nav aria-label="Documentation">
+      <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Documentation</p>
       <ul className="flex gap-1 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0">
         {DOCS_NAV.map((item) => {
           const current = pathname === item.href;

@@ -18,6 +18,7 @@ import {
   validateQuery,
   type TenantScope,
 } from '@noesis/query-engine';
+import { checkDashboardLimit } from '../billing/limits';
 import type { Json } from '@noesis/db/types';
 import { getDb, type Db } from '../db';
 import { loadDatasource } from './engine';
@@ -62,7 +63,7 @@ async function loadCharts(db: Db, dashboardId: string, workspaceId: string): Pro
  * parsed, so a non-member gets the same 404 whether the dashboard exists, is unreadable or is
  * absent (no existence oracle through a 500). Callers must not re-check access.
  */
-async function loadDashboard(db: Db, id: string, userId: string, min: MemberRole): Promise<Loaded> {
+export async function loadDashboard(db: Db, id: string, userId: string, min: MemberRole): Promise<Loaded> {
   const { data, error } = await db.from('noesis_dashboards').select(DASHBOARD_COLUMNS).eq('id', id).maybeSingle();
   if (error) return { ok: false, result: fail('internal') };
   if (!data) return { ok: false, result: fail('not_found') };
@@ -172,6 +173,15 @@ export async function createDashboard(
   const slug = req.slug ?? slugify(req.name);
   if (slug === '') {
     return fail('validation_failed', [{ path: 'slug', message: 'Provide a slug' }]);
+  }
+  const limit = await checkDashboardLimit(db, req.workspaceId);
+  if (!limit.allowed) {
+    return fail('plan_limit_exceeded', [
+      {
+        path: 'plan',
+        message: `${limit.plan.name} plan allows up to ${limit.plan.maxDashboards} dashboards.`,
+      },
+    ]);
   }
   const { data, error } = await db
     .from('noesis_dashboards')

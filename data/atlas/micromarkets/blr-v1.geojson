@@ -1,0 +1,71 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "Devanahalli Airport Corridor", "slug": "devanahalli-airport", "district": "Bengaluru Rural" },
+      "geometry": { "type": "MultiPolygon", "coordinates": [[[[77.62, 13.18], [77.78, 13.18], [77.78, 13.26], [77.62, 13.26], [77.62, 13.18]]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Yelahanka", "slug": "yelahanka", "district": "Bengaluru North" },
+      "geometry": { "type": "MultiPolygon", "coordinates": [[[[77.52, 13.08], [77.66, 13.08], [77.66, 13.18], [77.52, 13.18], [77.52, 13.08]]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Yeshwanthpur & Malleshwaram", "slug": "yeshwanthpur-malleshwaram", "district": "Bengaluru Urban" },
+      "geometry": { "type": "MultiPolygon", "coordinates": [[[[77.48, 12.99], [77.55, 12.99], [77.55, 13.08], [77.48, 13.08], [77.48, 12.99]]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Hebbal & Nagawara", "slug": "hebbal-nagawara", "district": "Bengaluru Urban" },
+      "geometry": { "type": "MultiPolygon", "coordinates": [[[[77.55, 13.02], [77.67, 13.02], [77.67, 13.08], [77.55, 13.08], [77.55, 13.02]]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "CBD & MG Road", "slug": "cbd-mg-road", "district": "Bengaluru Urban" },
+      "geometry": { "type": "MultiPolygon", "coordinates": [[[[77.55, 12.95], [77.62, 12.95], [77.62, 13.02], [77.55, 13.02], [77.55, 12.95]]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Indiranagar", "slug": "indiranagar", "district": "Bengaluru Urban" },
+      "geometry": { "type": "MultiPolygon", "coordinates": [[[[77.62, 12.95], [77.67, 12.95], [77.67, 13.02], [77.62, 13.02], [77.62, 12.95]]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Marathahalli & Outer Ring Road", "slug": "marathahalli-orr", "district": "Bengaluru Urban" },
+      "geometry": { "type": "MultiPolygon", "coordinates": [[[[77.67, 12.93], [77.70, 12.93], [77.70, 13.02], [77.67, 13.02], [77.67, 12.93]]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Whitefield & ITPL", "slug": "whitefield-itpl", "district": "Bengaluru Urban" },
+      "geometry": { "type": "MultiPolygon", "coordinates": [[[[77.70, 12.94], [77.82, 12.94], [77.82, 13.04], [77.70, 13.04], [77.70, 12.94]]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Jayanagar & JP Nagar", "slug": "jayanagar-jp-nagar", "district": "Bengaluru Urban" },
+      "geometry": { "type": "MultiPolygon", "coordinates": [[[[77.52, 12.87], [77.59, 12.87], [77.59, 12.95], [77.52, 12.95], [77.52, 12.87]]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Koramangala", "slug": "koramangala", "district": "Bengaluru Urban" },
+      "geometry": { "type": "MultiPolygon", "coordinates": [[[[77.59, 12.91], [77.64, 12.91], [77.64, 12.95], [77.59, 12.95], [77.59, 12.91]]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Bellandur & HSR Layout", "slug": "bellandur-hsr", "district": "Bengaluru Urban" },
+      "geometry": { "type": "MultiPolygon", "coordinates": [[[[77.64, 12.88], [77.70, 12.88], [77.70, 12.93], [77.64, 12.93], [77.64, 12.88]]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Sarjapur Road", "slug": "sarjapur-road", "district": "Bengaluru Urban" },
+      "geometry": { "type": "MultiPolygon", "coordinates": [[[[77.70, 12.84], [77.82, 12.84], [77.82, 12.94], [77.70, 12.94], [77.70, 12.84]]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Electronic City & Bannerghatta", "slug": "electronic-city-bannerghatta", "district": "Bengaluru Urban" },
+      "geometry": { "type": "MultiPolygon", "coordinates": [[[[77.55, 12.78], [77.70, 12.78], [77.70, 12.87], [77.55, 12.87], [77.55, 12.78]]]] }
+    }
+  ]
+}
+

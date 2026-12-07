@@ -24,6 +24,7 @@ dependencies = [
   "jsonschema>=4.21",
   "httpx>=0.29.0",
   "platformdirs>=4.14.9",
+  "pg8000>=1.31",
 ]
 
 [project.urls]

@@ -48,6 +48,7 @@ describe('filters and urls', () => {
   it('builds the documented routes', () => {
     const f = { from: '2025-01', to: '2025-02', statuses: ['Registered'] };
     expect(shapesUrl('w')).toBe('/api/v1/atlas/micromarkets?workspaceId=w');
+    expect(shapesUrl('w', 'BLR')).toBe('/api/v1/atlas/micromarkets?workspaceId=w&city=BLR');
     expect(summaryUrl('w', f)).toBe('/api/v1/atlas/micromarkets/summary?workspaceId=w&from=2025-01&to=2025-02&statuses=Registered');
     expect(trendsUrl('w', ['a', 'b'], f)).toContain('ids=a%2Cb');
     expect(projectsUrl('w', 'x', f, 'cur')).toContain('/micromarkets/x/projects?');

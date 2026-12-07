@@ -1,5 +1,6 @@
 import {
   CreateDatasourceRequest,
+  type DatasourceConfig,
   type DatasourceType,
   type ReadOnlyFinding,
   type SchemaResponse,
@@ -7,18 +8,40 @@ import {
 
 export type RealDatasourceType = Exclude<DatasourceType, 'demo'>;
 
-export const DEFAULT_PORTS: Record<RealDatasourceType, number> = {
+export const DEFAULT_PORTS: Partial<Record<RealDatasourceType, number>> = {
   postgres: 5432,
   mysql: 3306,
   mssql: 1433,
+  clickhouse: 8443,
 };
 
 export const TYPE_LABELS: Record<DatasourceType, string> = {
   postgres: 'PostgreSQL',
   mysql: 'MySQL',
   mssql: 'SQL Server',
+  bigquery: 'BigQuery',
+  snowflake: 'Snowflake',
+  clickhouse: 'ClickHouse',
   demo: 'Demo data',
 };
+
+/** Safe user-facing connection summary across every datasource config union member. */
+export function formatDatasourceSubtitle(c: DatasourceConfig): string {
+  const label = TYPE_LABELS[c.type];
+  switch (c.type) {
+    case 'demo':
+      return label;
+    case 'bigquery':
+      return `${label} · ${c.projectId}.${c.dataset}${c.location ? ` (${c.location})` : ''}`;
+    case 'snowflake':
+      return `${label} · ${c.host} / ${c.database}.${c.schema}`;
+    case 'postgres':
+    case 'mysql':
+    case 'mssql':
+    case 'clickhouse':
+      return `${label} · ${c.host}:${c.port} / ${c.database}`;
+  }
+}
 
 /** Tables the built-in demo datasource exposes. */
 export const DEMO_TABLES: readonly string[] = ['noesis_demo_orders', 'noesis_demo_customers'];
@@ -34,6 +57,12 @@ export interface DatasourceFormValues {
   sslMode: 'require' | 'verify-full';
   caPem: string;
   trustServerCertificate: boolean;
+  projectId: string;
+  dataset: string;
+  location: string;
+  schema: string;
+  warehouse: string;
+  role: string;
 }
 
 export const EMPTY_DATASOURCE_FORM: DatasourceFormValues = {
@@ -47,13 +76,24 @@ export const EMPTY_DATASOURCE_FORM: DatasourceFormValues = {
   sslMode: 'require',
   caPem: '',
   trustServerCertificate: false,
+  projectId: '',
+  dataset: '',
+  location: 'US',
+  schema: 'PUBLIC',
+  warehouse: '',
+  role: '',
 };
 
 export type DatasourceFormErrors = Partial<Record<keyof DatasourceFormValues, string>>;
 
 /** Keeps the port in step with the type unless the user typed a custom one. */
 export function portForTypeChange(current: string, from: RealDatasourceType, to: RealDatasourceType): string {
-  return current.trim() === '' || current === String(DEFAULT_PORTS[from]) ? String(DEFAULT_PORTS[to]) : current;
+  const toPort = DEFAULT_PORTS[to];
+  if (toPort === undefined) return current;
+  const fromPort = DEFAULT_PORTS[from];
+  return current.trim() === '' || (fromPort !== undefined && current === String(fromPort))
+    ? String(toPort)
+    : current;
 }
 
 const FIELD_FOR_PATH: Record<string, keyof DatasourceFormValues> = {
@@ -67,6 +107,12 @@ const FIELD_FOR_PATH: Record<string, keyof DatasourceFormValues> = {
   mode: 'sslMode',
   caPem: 'caPem',
   trustServerCertificate: 'trustServerCertificate',
+  projectId: 'projectId',
+  dataset: 'dataset',
+  location: 'location',
+  schema: 'schema',
+  warehouse: 'warehouse',
+  role: 'role',
 };
 
 /** Maps the form to a CreateDatasourceRequest, validating with the shared schema. */
@@ -75,24 +121,43 @@ export function buildCreateDatasourceRequest(
   v: DatasourceFormValues,
 ): { ok: true; value: CreateDatasourceRequest } | { ok: false; errors: DatasourceFormErrors } {
   const port = v.port.trim() === '' ? Number.NaN : Number(v.port);
-  const config =
-    v.type === 'mssql'
-      ? {
-          type: 'mssql' as const,
-          host: v.host.trim(),
-          port,
-          database: v.database.trim(),
-          user: v.user.trim(),
-          trustServerCertificate: v.trustServerCertificate,
-        }
-      : {
-          type: v.type,
-          host: v.host.trim(),
-          port,
-          database: v.database.trim(),
-          user: v.user.trim(),
-          ssl: { mode: v.sslMode, ...(v.caPem.trim() ? { caPem: v.caPem.trim() } : {}) },
-        };
+  let config: DatasourceConfig;
+  if (v.type === 'mssql') {
+    config = {
+      type: 'mssql',
+      host: v.host.trim(),
+      port,
+      database: v.database.trim(),
+      user: v.user.trim(),
+      trustServerCertificate: v.trustServerCertificate,
+    };
+  } else if (v.type === 'bigquery') {
+    config = {
+      type: 'bigquery',
+      projectId: v.projectId.trim(),
+      dataset: v.dataset.trim(),
+      ...(v.location.trim() ? { location: v.location.trim() } : {}),
+    };
+  } else if (v.type === 'snowflake') {
+    config = {
+      type: 'snowflake',
+      host: v.host.trim(),
+      database: v.database.trim(),
+      schema: v.schema.trim(),
+      warehouse: v.warehouse.trim(),
+      user: v.user.trim(),
+      ...(v.role.trim() ? { role: v.role.trim() } : {}),
+    };
+  } else {
+    config = {
+      type: v.type,
+      host: v.host.trim(),
+      port,
+      database: v.database.trim(),
+      user: v.user.trim(),
+      ssl: { mode: v.sslMode, ...(v.caPem.trim() ? { caPem: v.caPem.trim() } : {}) },
+    };
+  }
   const parsed = CreateDatasourceRequest.safeParse({
     workspaceId,
     name: v.name,
