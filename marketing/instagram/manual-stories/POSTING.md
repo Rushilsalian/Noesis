@@ -8,13 +8,14 @@ Sticker frames: upload the image, then add the sticker in the empty space under 
 Share frames: open the live post > share > Add to story, then type the text shown.
 After every sticker: reply by DM to people who answered or voted. They acted first.
 
-## Mon 2026-12-07 · PostZen posts frames 1-2 at 12:30
-1. after 12:31 · `2026-12-07-mon/1-mon-3.jpg` + Question box: "What's the worst proc name in your database?"
+## Mon 2026-12-07 · frames 1-2 already out via PostZen · R1 goes live 19:30
+1. now · `2026-12-07-mon/1-mon-3.jpg` + Question box: "What's the worst proc name in your database?"
+2. now · `2026-12-07-mon/2-tue-2.jpg` + Countdown: "R1" ending Mon 12-07 19:30
+3. after 19:30 · share R1 to story, type: "It's up. Comment LINEAGE under it and I'll DM you the repo."
 
-## Tue 2026-12-08 · R1 goes live 19:30
+## Tue 2026-12-08 · day after R1
 0. 12:30 · `2026-12-08-tue/0-tue-1.mp4` · Highlight: Demo
-1. after 12:30 · `2026-12-08-tue/1-tue-2.jpg` + Countdown: "R1" ending Tue 12-08 19:30
-2. after 19:30 · share R1 to story, type: "It's up. Comment LINEAGE under it and I'll DM you the repo."
+1. 20:30 · `2026-12-08-tue/1-tue-3.jpg` (reminder: comment LINEAGE under last night's reel)
 
 ## Wed 2026-12-09
 0. 12:30 · `2026-12-09-wed/0-wed-1.mp4`
