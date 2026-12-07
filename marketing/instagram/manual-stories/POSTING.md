@@ -1,7 +1,7 @@
 # Manual stories · 2026-12-07 to 2027-01-03
 
-PostZen free plan = 20 posts/month. Those 20 are: 15 feed posts (R1-R8, C1-C7) + 5 story frames
-(Mon 12-07 12:30/12:31, Tue 12-08 12:30, Wed 12-09 12:30/20:30). Everything below is posted by hand.
+PostZen automates feed posts and reels only (R1-R8, C1-C7). All stories are posted by hand.
+Mon 12-07 frames 1-2 already went out via PostZen.
 
 How: open the day's folder on your phone, post frames in number order at the time shown (IST).
 Sticker frames: upload the image, then add the sticker in the empty space under the text.
@@ -11,12 +11,15 @@ After every sticker: reply by DM to people who answered or voted. They acted fir
 ## Mon 2026-12-07 · PostZen posts frames 1-2 at 12:30
 1. after 12:31 · `2026-12-07-mon/1-mon-3.jpg` + Question box: "What's the worst proc name in your database?"
 
-## Tue 2026-12-08 · PostZen posts frame 1 at 12:30 · R1 goes live 19:30
+## Tue 2026-12-08 · R1 goes live 19:30
+0. 12:30 · `2026-12-08-tue/0-tue-1.mp4` · Highlight: Demo
 1. after 12:30 · `2026-12-08-tue/1-tue-2.jpg` + Countdown: "R1" ending Tue 12-08 19:30
 2. after 19:30 · share R1 to story, type: "It's up. Comment LINEAGE under it and I'll DM you the repo."
 
-## Wed 2026-12-09 · PostZen posts frame 1 at 12:30 and frame 3 at 20:30
-1. between 12:30 and 20:30 · `2026-12-09-wed/1-wed-2.jpg` + Poll: "<5 yrs / 5-10 yrs / 10+ yrs"
+## Wed 2026-12-09
+0. 12:30 · `2026-12-09-wed/0-wed-1.mp4`
+1. 12:35 · `2026-12-09-wed/1-wed-2.jpg` + Poll: "<5 yrs / 5-10 yrs / 10+ yrs"
+2. 20:30 · `2026-12-09-wed/2-wed-3.jpg`
 
 ## Thu 2026-12-10 · C1 goes live 19:30
 1. 12:30 · `2026-12-10-thu/1-thu-1.jpg` · Highlight: Permissions
