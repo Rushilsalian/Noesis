@@ -85,7 +85,7 @@ export function getAtlasSmtpConfig(env: Record<string, string | undefined> = pro
   const fromEmail =
     env.SMTP_FROM?.trim() ||
     env.NOESIS_REPORTS_FROM_EMAIL?.trim() ||
-    (user ? `Noesis Atlas <${user}>` : 'Noesis Atlas <noreply@localhost>');
+    (user ? `Atlas by Noesis <${user}>` : 'Atlas by Noesis <noreply@localhost>');
   return {
     host,
     port,
@@ -124,7 +124,7 @@ async function sendWatchEmail(args: {
     await args.sendMail(args.smtpCfg, {
       from: args.smtpCfg.fromEmail,
       to: args.toEmail,
-      subject: `[Noesis Atlas Alert] ${args.marketName}`,
+      subject: `[Atlas by Noesis Alert] ${args.marketName}`,
       text: args.summaryText,
     });
     return 'sent';

@@ -4,6 +4,8 @@ import { useCallback, useId, useRef, useState, type DragEvent } from 'react';
 import type { LineageGraph } from '@noesis/shared';
 import { Button } from '@noesis/ui/components/button';
 import { ErrorState } from '@noesis/ui/layout/states';
+import { AppBrandFooter, DEFAULT_STUDIO_URL } from '@noesis/ui/brand/app-brand';
+import { ProductLockup } from '@noesis/ui/brand/product-lockup';
 import { ThemeToggle } from '@noesis/ui/layout/theme-toggle';
 import { FileJson, Upload } from 'lucide-react';
 import { LineageViewer, markLineageOpen, parseLineageGraph } from '@noesis/lineage-viewer';
@@ -107,8 +109,16 @@ export function LineageFileViewer() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="flex items-center gap-3 border-b bg-card px-4 py-2">
-        <span className="font-mono text-small font-medium text-foreground">Noesis Lineage</span>
-        <ThemeToggle className="ml-auto" />
+        <ProductLockup slug="lineage" name="Lineage" family="data" size="sm" />
+        <div className="ml-auto flex items-center gap-3">
+          <a
+            href={`${DEFAULT_STUDIO_URL}/products`}
+            className="hidden text-caption text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+          >
+            All Noesis products
+          </a>
+          <ThemeToggle />
+        </div>
       </header>
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-6 px-4 py-10 sm:px-6">
         <div>
@@ -164,6 +174,7 @@ export function LineageFileViewer() {
           </ErrorState>
         ) : null}
       </main>
+      <AppBrandFooter productName="Lineage" />
     </div>
   );
 }

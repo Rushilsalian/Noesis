@@ -5,7 +5,7 @@ import { CenteredCard } from '../components/console/centered-card';
 
 export default function Page() {
   return (
-    <CenteredCard title="Noesis" description="Embedded, multi-tenant dashboards for your SaaS product.">
+    <CenteredCard title="Embed by Noesis" description="Embedded, multi-tenant dashboards for your SaaS product.">
       <Link href="/sign-in" className={buttonVariants({ size: 'lg' })}>
         Sign in
         <ArrowRight aria-hidden="true" />

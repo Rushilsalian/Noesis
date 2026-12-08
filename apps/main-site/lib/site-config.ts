@@ -6,24 +6,11 @@ export const SITE_NAME = 'Noesis';
 export const GITHUB_URL = 'https://github.com/Rushilsalian/Noesis';
 export const GITHUB_ISSUES_URL = `${GITHUB_URL}/issues`;
 
-/** Exact marketing paths. */
-export const MARKETING_PATHS = [
-  '/',
-  '/lineage',
-  '/embed',
-  '/atlas',
-  '/gitql',
-  '/about',
-  '/contact',
-  '/legal/terms',
-  '/legal/privacy',
-  '/legal/acceptable-use',
-  '/legal/atlas-data',
-] as const;
-export type MarketingPath = (typeof MARKETING_PATHS)[number];
-
 /** Product app (apps/web) default origin. Override with NEXT_PUBLIC_WEB_APP_URL (https only). */
 export const DEFAULT_WEB_APP_URL = 'https://noesis-web-six.vercel.app';
+
+/** Atlas app (apps/atlas) default origin. Override with NEXT_PUBLIC_ATLAS_APP_URL (https only). */
+export const DEFAULT_ATLAS_APP_URL = 'https://noesis-atlas-peach.vercel.app';
 
 const emailSchema = z.string().trim().email();
 const formUrlSchema = z
@@ -32,10 +19,14 @@ const formUrlSchema = z
   .url()
   .refine((u) => u.startsWith('https://'), 'must be https');
 
-/** Pure parser: valid https origin/base (trailing slashes stripped), else the default. Never throws. */
-export function parseWebAppUrl(raw: string | undefined): string {
+/** Pure parser: valid https origin/base (trailing slashes stripped), else fallback. Never throws. */
+export function parseHttpsUrl(raw: string | undefined, fallback: string): string {
   const parsed = formUrlSchema.safeParse(raw);
-  return (parsed.success ? parsed.data : DEFAULT_WEB_APP_URL).replace(/\/+$/, '');
+  return (parsed.success ? parsed.data : fallback).replace(/\/+$/, '');
+}
+
+export function parseWebAppUrl(raw: string | undefined): string {
+  return parseHttpsUrl(raw, DEFAULT_WEB_APP_URL);
 }
 
 export type ContactMethod =
@@ -48,6 +39,7 @@ export type SiteConfig = {
   readonly siteName: string;
   readonly githubUrl: string;
   readonly webAppUrl: string;
+  readonly atlasAppUrl: string;
   /** Exactly one contact method: form, else email, else GitHub issues. Never a placeholder. */
   readonly contact: ContactMethod;
 };
@@ -60,7 +52,14 @@ export function parseSiteConfig(env: Record<string, string | undefined>): SiteCo
   if (form.success) contact = { kind: 'form', href: form.data, label: 'Contact form' };
   else if (email.success) contact = { kind: 'email', href: `mailto:${email.data}`, label: email.data };
   else contact = { kind: 'github', href: GITHUB_ISSUES_URL, label: 'GitHub issues' };
-  return { siteUrl: SITE_URL, siteName: SITE_NAME, githubUrl: GITHUB_URL, webAppUrl: parseWebAppUrl(env.NEXT_PUBLIC_WEB_APP_URL), contact };
+  return {
+    siteUrl: SITE_URL,
+    siteName: SITE_NAME,
+    githubUrl: GITHUB_URL,
+    webAppUrl: parseHttpsUrl(env.NEXT_PUBLIC_WEB_APP_URL, DEFAULT_WEB_APP_URL),
+    atlasAppUrl: parseHttpsUrl(env.NEXT_PUBLIC_ATLAS_APP_URL, DEFAULT_ATLAS_APP_URL),
+    contact,
+  };
 }
 
 /** Absolute URL for a site path. */
@@ -73,12 +72,28 @@ export const siteConfig: SiteConfig = parseSiteConfig({
   NEXT_PUBLIC_CONTACT_EMAIL: process.env.NEXT_PUBLIC_CONTACT_EMAIL,
   NEXT_PUBLIC_CONTACT_FORM_URL: process.env.NEXT_PUBLIC_CONTACT_FORM_URL,
   NEXT_PUBLIC_WEB_APP_URL: process.env.NEXT_PUBLIC_WEB_APP_URL,
+  NEXT_PUBLIC_ATLAS_APP_URL: process.env.NEXT_PUBLIC_ATLAS_APP_URL,
 });
 
-/** Single source for every link into the product app (console, docs, lineage viewer). */
+/** Rewrites default web/atlas origins in content links when env overrides are active. */
+export function resolveProductHref(href: string): string {
+  if (href.startsWith(DEFAULT_WEB_APP_URL)) {
+    return `${siteConfig.webAppUrl}${href.slice(DEFAULT_WEB_APP_URL.length)}`;
+  }
+  if (href.startsWith(DEFAULT_ATLAS_APP_URL)) {
+    return `${siteConfig.atlasAppUrl}${href.slice(DEFAULT_ATLAS_APP_URL.length)}`;
+  }
+  return href;
+}
+
+/** Single source for shared links into the product apps (console, docs, lineage viewer, atlas). */
 export const WEB_APP_URL = siteConfig.webAppUrl;
+export const ATLAS_APP_URL = siteConfig.atlasAppUrl;
 export const webAppLinks = {
   console: `${WEB_APP_URL}/app`,
+  signIn: `${WEB_APP_URL}/sign-in`,
   lineageViewer: `${WEB_APP_URL}/lineage`,
   embedDocs: `${WEB_APP_URL}/docs/embed`,
+  atlasDocs: `${WEB_APP_URL}/docs/atlas`,
+  atlasApp: ATLAS_APP_URL,
 } as const;

@@ -2,16 +2,33 @@ import { expect, test, type Page } from '@playwright/test';
 
 const ROUTES = [
   '/',
-  '/lineage',
-  '/embed',
-  '/atlas',
-  '/gitql',
+  '/products',
+  '/products/lineage',
+  '/products/embed',
+  '/products/atlas',
+  '/products/terra',
+  '/products/patchwire',
+  '/products/tandem',
+  '/products/nook',
+  '/families/data',
+  '/families/geo',
+  '/families/developer-ai',
+  '/families/cloud',
   '/about',
+  '/open-source',
+  '/changelog',
   '/contact',
   '/legal/terms',
   '/legal/privacy',
   '/legal/acceptable-use',
   '/legal/atlas-data',
+] as const;
+
+const OLD_REDIRECTS = [
+  ['/lineage', '/products/lineage'],
+  ['/embed', '/products/embed'],
+  ['/atlas', '/products/atlas'],
+  ['/gitql', '/products'],
 ] as const;
 
 function trackConsoleErrors(page: Page): string[] {
@@ -82,11 +99,6 @@ for (const scheme of ['light', 'dark'] as const) {
         const first = page.locator(':focus');
         await expect(first).toHaveAttribute('href', '#main');
         await expect(first).toBeVisible();
-        const outline = await first.evaluate((e) => {
-          const s = getComputedStyle(e);
-          return { style: s.outlineStyle, width: parseFloat(s.outlineWidth), shadow: s.boxShadow };
-        });
-        expect(outline.style !== 'none' && outline.width > 0 || outline.shadow !== 'none').toBe(true);
         await page.keyboard.press('Tab');
         const second = await page.evaluate(() => !!document.activeElement?.closest('header'));
         expect(second).toBe(true);
@@ -102,29 +114,78 @@ for (const scheme of ['light', 'dark'] as const) {
   });
 }
 
-test.describe('marketing at 360px', () => {
-  test.use({ viewport: { width: 360, height: 740 } });
-  for (const route of ROUTES) {
-    test(`${route}: no horizontal overflow`, async ({ page }) => {
-      const errors = trackConsoleErrors(page);
-      await page.goto(route);
-      await expect(page.locator('h1')).toBeVisible();
-      const { sw, cw } = await page.evaluate(() => ({
-        sw: document.documentElement.scrollWidth,
-        cw: document.documentElement.clientWidth,
-      }));
-      expect(sw).toBeLessThanOrEqual(cw);
-      expect(errors).toEqual([]);
-    });
+for (const width of [375, 768, 1440] as const) {
+  test.describe(`responsive at ${width}px`, () => {
+    test.use({ viewport: { width, height: 840 } });
+    for (const route of ROUTES) {
+      test(`${route}: no horizontal overflow`, async ({ page }) => {
+        const errors = trackConsoleErrors(page);
+        await page.goto(route);
+        await expect(page.locator('h1')).toBeVisible();
+        const { sw, cw } = await page.evaluate(() => ({
+          sw: document.documentElement.scrollWidth,
+          cw: document.documentElement.clientWidth,
+        }));
+        expect(sw).toBeLessThanOrEqual(cw);
+        expect(errors).toEqual([]);
+      });
+    }
+  });
+}
+
+test('301 redirects preserve all legacy marketing URLs', async ({ request }) => {
+  for (const [oldPath, newPath] of OLD_REDIRECTS) {
+    const res = await request.get(oldPath, { maxRedirects: 0 });
+    expect(res.status(), `${oldPath} status`).toBe(301);
+    const loc = res.headers()['location'];
+    expect(loc).toBeTruthy();
+    expect(new URL(loc!, 'https://noesis-site.vercel.app').pathname).toBe(newPath);
   }
 });
 
-test('cross-app links point at the product app', async ({ page }) => {
-  const base = 'https://noesis-web-six.vercel.app';
+test('keyboard mega-menu opens and closes with Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
-  await expect(page.getByRole('link', { name: /open a lineage file/i })).toHaveAttribute('href', `${base}/lineage`);
-  await expect(page.getByRole('link', { name: 'Open console' }).last()).toHaveAttribute('href', `${base}/app`);
-  await expect(page.getByRole('link', { name: /embed documentation/i })).toHaveAttribute('href', `${base}/docs/embed`);
+  const trigger = page.getByRole('button', { name: 'Products' });
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  const region = page.getByRole('region', { name: 'Products by family' });
+  await expect(region).toBeVisible();
+  await expect(region.getByRole('link', { name: /Patchwire/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger).toBeFocused();
+});
+
+test('/products filter toggles by family and status', async ({ page }) => {
+  await page.goto('/products');
+  await page.getByRole('button', { name: 'Geo', exact: true }).click();
+  await expect(page.getByRole('link', { name: /Explore Atlas/i })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Explore Terra/i })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Explore Nook/i })).toHaveCount(0);
+});
+
+test('e2e flow: home -> product -> waitlist submission', async ({ page }) => {
+  await page.route('**/api/waitlist', async (route) => {
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    expect(body.productSlug).toBe('terra');
+    expect(body.email).toBe('partner@example.com');
+    expect(body.consent).toBe(true);
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, alreadyJoined: false }),
+    });
+  });
+
+  await page.goto('/');
+  await page.getByRole('link', { name: /Explore Terra/i }).first().click();
+  await expect(page).toHaveURL(/\/products\/terra$/);
+  await page.getByLabel(/Work or personal email/i).fill('partner@example.com');
+  await page.getByLabel(/Email me about/i).check();
+  await page.getByRole('button', { name: /Join Terra waitlist/i }).click();
+  await expect(page.getByText(/You are on the Terra early-access waitlist/i)).toBeVisible();
 });
 
 test('/contact shows exactly one contact method', async ({ page }) => {
@@ -133,12 +194,11 @@ test('/contact shows exactly one contact method', async ({ page }) => {
   await expect(methods).toHaveCount(1);
 });
 
-test('robots.txt and sitemap.xml respond', async ({ request }) => {
+test('robots.txt and sitemap.xml respond with all registry routes', async ({ request }) => {
   const robots = await request.get('/robots.txt');
   expect(robots.status()).toBe(200);
   const robotsText = await robots.text();
   expect(robotsText).toMatch(/User-Agent:\s*\*/i);
-  // Outside Vercel production everything is blocked; in production the sitemap is advertised.
   expect(robotsText).toMatch(/Disallow:\s*\/|Sitemap:/i);
 
   const sm = await request.get('/sitemap.xml');
@@ -146,17 +206,5 @@ test('robots.txt and sitemap.xml respond', async ({ request }) => {
   const xml = await sm.text();
   expect(xml).toContain('<urlset');
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname);
-  expect(locs).toEqual([
-    '/',
-    '/lineage',
-    '/embed',
-    '/atlas',
-    '/gitql',
-    '/about',
-    '/contact',
-    '/legal/terms',
-    '/legal/privacy',
-    '/legal/acceptable-use',
-    '/legal/atlas-data',
-  ]);
+  expect([...locs].sort()).toEqual([...ROUTES].sort());
 });

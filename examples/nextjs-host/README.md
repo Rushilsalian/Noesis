@@ -1,4 +1,4 @@
-# Noesis embed example: Next.js host app
+# Embed by Noesis example: Next.js host app
 
 A sample SaaS app that embeds a published Noesis dashboard for two **synthetic** tenants, `acme` and `globex`
 (the demo data also contains `initech`, which this example does not use). Each tenant sees different data from the

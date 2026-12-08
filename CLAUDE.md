@@ -1,9 +1,10 @@
 # CLAUDE.md — Noesis
 
-Noesis is a family of data-visualisation products:
-- **Noesis Lineage** — open-source CLI + viewer that maps SQL Server tables and stored procedures.
-- **Noesis Embed** — embedded, multi-tenant dashboards for SaaS products.
-- **Noesis Atlas** — real-estate market maps and trends.
+**Noesis** (*Clarity, built.*) is a multi-product studio building focused software across four families:
+- **Data:** **Lineage by Noesis** (Live, open-source SQL Server/Postgres CLI + viewer) and **Embed by Noesis** (Live, multi-tenant embedded dashboards for SaaS).
+- **Geo:** **Atlas by Noesis** (Live, real-estate market maps and trends) and **Terra by Noesis** (Early access, versioned location data and site scoring powering Atlas).
+- **Developer & AI:** **Patchwire by Noesis** (Early access, verified PRs for third-party API changes) and **Tandem by Noesis** (Early access, shared live AI agent sessions).
+- **Cloud:** **Nook by Noesis** (Early access, hosting for 1–10 user apps).
 
 Read before non-trivial work: `TechnicalArchitecture.md`, `Execution.md`, `docs/handoffs/INDEX.md` + latest handoff, and the relevant `docs/specs/` file.
 
@@ -45,8 +46,8 @@ If a task seems to need breaking a rule, stop and ask.
 
 ```
 apps/web              console (Embed), /lineage viewer
-apps/atlas            Noesis Atlas
-apps/main-site        marketing site (static)
+apps/atlas            Atlas by Noesis
+apps/main-site        studio marketing site (MDX registry + waitlist API)
 packages/charts       ECharts React components
 packages/embed-sdk    noesis-embed (React + web component)
 packages/query-engine dataset → SQL, connectors, tenant filter, cache

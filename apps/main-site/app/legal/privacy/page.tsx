@@ -18,9 +18,11 @@ export default function PrivacyPage() {
         <h2 className="text-h3 font-semibold">1. Data collected &amp; purpose</h2>
         <p className="text-muted-foreground">
           When you sign in to a workspace, Noesis processes your email address strictly for authentication and membership
-          control. Customer SQL data queried through Noesis Embed is read-only and never retained beyond short-lived
+          control. Customer SQL data queried through Embed by Noesis is read-only and never retained beyond short-lived
           workspace-scoped response caches. End-viewer activity for quota metering is stored solely as an irreversible
           HMAC-SHA256 hash (<code className="font-mono">viewerHash</code>) with no email, cookie tracking, or IP address.
+          When you voluntarily join an early-access waitlist, we store the email and optional profile fields you submit
+          solely to notify you about that product&apos;s onboarding.
         </p>
       </section>
       <section className="space-y-2">
@@ -33,11 +35,10 @@ export default function PrivacyPage() {
       <section className="space-y-2">
         <h2 className="text-h3 font-semibold">3. Data Principal rights</h2>
         <p className="text-muted-foreground">
-          Under the DPDP Act 2023, you may request access, correction, or erasure of your workspace account data or raise
-          a grievance through the contact link above.
+          Under the DPDP Act 2023, you may request access, correction, or erasure of your workspace account or waitlist
+          data, or raise a grievance through the contact link above.
         </p>
       </section>
     </LegalDoc>
   );
 }
-

@@ -211,7 +211,7 @@ describe('evaluateAtlasWatches', () => {
     expect(out).toEqual({ evaluated: 1, triggered: 1, emailed: 1, skippedEmail: 0 });
     expect(sendMail).toHaveBeenCalledWith(
       expect.objectContaining({ host: 'smtp.example.com', port: 587 }),
-      expect.objectContaining({ to: 'investor@example.com', subject: '[Noesis Atlas Alert] Indiranagar' }),
+      expect.objectContaining({ to: 'investor@example.com', subject: '[Atlas by Noesis Alert] Indiranagar' }),
     );
     expect(insertedAlerts[0]).toMatchObject({ email_status: 'sent' });
   });

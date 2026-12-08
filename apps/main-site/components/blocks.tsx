@@ -2,8 +2,8 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { cn } from '@noesis/ui/lib/cn';
+import type { ProductFeature } from '@noesis/shared';
 import { FeatureIcon } from './icons';
-import type { Feature } from '../content/marketing';
 
 export function Container({
   children,
@@ -282,7 +282,7 @@ export function Bullets({ items }: { items: readonly string[] }) {
 }
 
 /** Icon feature grid with hairline dividers; cells are equal height. */
-export function FeatureGrid({ features, columns = 3 }: { features: readonly Feature[]; columns?: 2 | 3 | 4 }) {
+export function FeatureGrid({ features, columns = 3 }: { features: readonly ProductFeature[]; columns?: 2 | 3 | 4 }) {
   return (
     <ul
       className={cn(

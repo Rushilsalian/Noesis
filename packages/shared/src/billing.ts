@@ -80,7 +80,7 @@ export const PLAN_DEFINITIONS: Readonly<Record<PlanSlug, PlanDefinition>> = {
     maxMav: 10000,
     atlasCities: 1,
     hideBranding: true,
-    tagline: 'Embed Growth plus Noesis Atlas MMR in one workspace subscription.',
+    tagline: 'Embed Growth plus Atlas MMR in one workspace subscription.',
   },
 };
 

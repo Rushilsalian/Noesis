@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { C, CodeBlock, H1, H2, Lead, P, Ul } from '../../../components/docs/blocks';
 
 export const metadata: Metadata = {
-  title: 'Noesis Lineage CLI documentation',
+  title: 'Lineage by Noesis CLI documentation',
   description: 'Map legacy SQL Server schemas, views, and stored procedures locally.',
 };
 
@@ -11,7 +11,7 @@ const SCAN_CMD = `noesis-lineage scan --server localhost --database AdventureWor
 export default function LineageDocsPage() {
   return (
     <article>
-      <H1>Noesis Lineage CLI</H1>
+      <H1>Lineage by Noesis CLI</H1>
       <Lead>
         Read-only schema and stored-procedure dependency mapping for Microsoft SQL Server, released open source under
         Apache-2.0.

@@ -17,3 +17,4 @@ export * from './billing';
 export * from './sentry-scrub';
 export * from './ai-dashboard';
 export * from './scheduled-reports';
+export * from './brand';

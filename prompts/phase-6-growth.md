@@ -20,6 +20,10 @@ Grow each product. Every item is its own feature: `/spec` → approve → `/buil
 | 6.5 | Lineage for PostgreSQL functions and views | Lineage | data-engineer |
 | 6.6 | Second Atlas city (Pune or Bengaluru) | Atlas | data-engineer, frontend |
 | 6.7 | Atlas alerts: new projects or price moves in watched micro-markets | Atlas | fullstack, frontend |
+| 6.8 | Build **Patchwire by Noesis** (API changelog watcher + verified PRs; PRD in `docs/products/patchwire.md`) | Patchwire | architect, db-engineer, fullstack, frontend, security-reviewer |
+| 6.9 | Build **Tandem by Noesis** (shared live AI agent sessions; PRD in `docs/products/tandem.md`) | Tandem | architect, db-engineer, fullstack, frontend, security-reviewer |
+| 6.10 | Build **Nook by Noesis** (1–10 user app cloud; PRD in `docs/products/nook.md`) | Nook | architect, db-engineer, fullstack, frontend, security-reviewer |
+| 6.11 | Build **Terra by Noesis** (versioned location data & site-suitability scoring; PRD in `docs/products/terra.md`) | Terra | architect, db-engineer, data-engineer, fullstack, frontend, security-reviewer |
 
 ## Exit gate (per feature)
 - [ ] Definition of done in `Execution.md` B.5

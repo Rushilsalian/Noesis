@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="Noesis">
+  <rect x="2" y="2" width="28" height="28" rx="6" stroke="currentColor" stroke-width="2.25"/>
+  <path d="M10 22V10l12 12V10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="10" cy="22" r="2.5" fill="currentColor"/>
+  <circle cx="22" cy="10" r="2.5" fill="currentColor"/>
+</svg>
+

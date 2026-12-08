@@ -1,3 +1,9 @@
+import Link from 'next/link';
+import { STUDIO_DESCRIPTION, STUDIO_PRINCIPLES, STUDIO_TAGLINE } from '@noesis/shared';
+import { getFamilyAccent } from '@noesis/ui/brand/family-accent';
+import { ProductLockup } from '@noesis/ui/brand/product-lockup';
+import { StatusBadge } from '@noesis/ui/brand/status-badge';
+import { cn } from '@noesis/ui/lib/cn';
 import {
   ArrowLink,
   Bullets,
@@ -8,93 +14,63 @@ import {
   DarkBand,
   Eyebrow,
   Section,
-  StatusPill,
 } from '../components/blocks';
-import { CountUp } from '../components/count-up';
-import { FeatureIcon } from '../components/icons';
-import { AtlasIllustration, EmbedIllustration, GitqlIllustration } from '../components/illustrations';
+import { EmbedIllustration } from '../components/illustrations';
 import { Plans } from '../components/plans';
 import { ProductCard } from '../components/product-card';
 import { pageMetadata } from '../components/seo';
-import { heroLineage } from '../components/visuals/generated';
 import { HeroVisual, ProcedureCard } from '../components/visuals/hero-visual';
-import {
-  atlasLaunch,
-  embedPage,
-  fit,
-  hero,
-  mission,
-  products,
-  proofFacts,
-  proofFigures,
-  trust,
-} from '../content/marketing';
 import { embedReactSnippet } from '../content/snippets';
+import { getBrandRegistry, getProductBySlug, groupProductsByFamily } from '../lib/registry';
 import { webAppLinks } from '../lib/site-config';
 
 export const dynamic = 'force-static';
-export const metadata = pageMetadata('/', null, mission.body);
-
-const lineagePoints = [
-  'Run one command against your database. Nothing is sent to us.',
-  'Get an interactive map of tables, views and stored procedures, and how data flows between them.',
-  'Click any procedure to see the tables it reads and writes and the business rules inside it.',
-  'Search, filter by schema and export the map. Optionally share a read-only link with your team.',
-] as const;
-
-const comingNext = [
-  {
-    name: 'Noesis Atlas',
-    status: 'Coming soon',
-    body: `Explore property markets on a map: projects, launches and price trends by micro-market, with every number's source and date. ${atlasLaunch}`,
-    href: '/atlas',
-    visual: <AtlasIllustration />,
-  },
-  {
-    name: 'GitQL',
-    status: 'Early access',
-    body: 'Git-style version control for database schemas on PostgreSQL, MySQL, SQL Server and Oracle: commit, diff, branch, merge, plan and apply.',
-    href: '/gitql',
-    visual: <GitqlIllustration />,
-  },
-] as const;
+export const metadata = pageMetadata('/', null, STUDIO_DESCRIPTION);
 
 export default function HomePage() {
-  const scan = heroLineage.scan;
-  const scanFigures = [
-    { value: scan.tables, label: 'tables' },
-    { value: scan.procedures, label: 'stored procedures' },
-    { value: scan.edges, label: 'dependencies' },
-    { value: scan.rules, label: 'business rules' },
-  ];
+  const registry = getBrandRegistry();
+  const groups = groupProductsByFamily(registry);
+  const featuredEmbed = getProductBySlug('embed', registry);
+  const featuredLineage = getProductBySlug('lineage', registry);
+
   return (
     <>
       <DarkBand labelledBy="page-title">
         <Container className="pt-16 pb-16 sm:pt-24 sm:pb-24">
           <div className="mx-auto max-w-3xl text-center">
             <Eyebrow className="inline-flex rounded-full border border-border bg-card/60 px-3 py-1 font-sans">
-              {hero.eyebrow}
+              Noesis · Product Studio
             </Eyebrow>
             <h1
               id="page-title"
-              className="mk-display mt-7 text-[length:calc(var(--text-display)*0.78)] text-balance sm:text-display lg:text-[length:calc(var(--text-display)*1.3)] lg:leading-[1.02]"
+              className="mk-display mt-7 text-[length:calc(var(--text-display)*0.82)] text-balance sm:text-display lg:text-[length:calc(var(--text-display)*1.3)] lg:leading-[1.02]"
             >
-              {hero.headlineLead} <span className="text-primary">{hero.headlineAccent}</span>
+              {STUDIO_TAGLINE}
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg text-pretty text-muted-foreground">{hero.body}</p>
+            <p className="mx-auto mt-6 max-w-2xl text-lg text-pretty text-muted-foreground">
+              {STUDIO_DESCRIPTION}{' '}
+              <span className="text-foreground">
+                From Greek <em>noesis</em> — pure understanding.
+              </span>
+            </p>
             <div className="mt-9 flex flex-wrap justify-center gap-3">
-              <ButtonLink href={webAppLinks.lineageViewer} arrow>
-                Open a lineage file
+              <ButtonLink href="/products" arrow>
+                Explore all {registry.products.length} products
               </ButtonLink>
-              <ButtonLink href="/embed" variant="secondary">
-                Explore Noesis Embed
+              <ButtonLink href={webAppLinks.console} variant="secondary">
+                Open console
               </ButtonLink>
             </div>
             <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-small text-muted-foreground">
-              {proofFacts.map((f) => (
-                <li key={f} className="inline-flex items-center gap-2">
-                  <span aria-hidden="true" className="size-1 rounded-full bg-primary" />
-                  {f}
+              {groups.map(({ family }) => (
+                <li key={family.slug} className="inline-flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className={cn('size-1.5 rounded-full', getFamilyAccent(family.slug).bgClass)}
+                  />
+                  <Link href={`/families/${family.slug}`} className="hover:text-foreground">
+                    {family.name}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -105,140 +81,130 @@ export default function HomePage() {
         </Container>
       </DarkBand>
 
-      <section aria-label="Noesis in numbers" className="border-b border-border bg-card">
-        <Container>
-          <ul className="grid grid-cols-2 lg:grid-cols-4">
-            {proofFigures.map((f, i) => (
-              <li
-                key={f.label}
-                className={[
-                  'flex flex-col gap-1.5 border-border py-8 sm:py-10',
-                  i % 2 === 1 ? 'border-l pl-5 sm:pl-8' : 'pr-5',
-                  i >= 2 ? 'border-t lg:border-t-0' : '',
-                  i === 2 ? 'lg:border-l lg:pl-8' : '',
-                ].join(' ')}
-              >
-                <span className="font-display text-display leading-none font-medium text-foreground">
-                  <CountUp value={f.value} />
-                </span>
-                <span className="mt-1 text-sm text-pretty text-muted-foreground">{f.label}</span>
-                <span className="font-mono text-caption text-primary">{f.product}</span>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
-
-      <Section id="products" eyebrow="Products" title="Four products, one visual language." lead={fit}>
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((p) => (
-            <li key={p.slug} className="flex">
-              <ProductCard product={p} />
-            </li>
-          ))}
-        </ul>
-      </Section>
-
       <Section
-        id="lineage"
-        tone="muted"
-        eyebrow="Noesis Lineage · free and open source"
-        title="Understand your legacy database."
-        lead="Years of business logic sit inside SQL Server stored procedures. Lineage shows which procedure touches which table, so every change stops being a guess."
+        id="products"
+        eyebrow="Products by family"
+        title="Focused tools, one studio standard."
+        lead="Every Noesis product has its own short name and turns something complex into work that is clear, traceable and trustworthy."
       >
-        <div className="grid items-start gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
-          <div>
-            <Bullets items={lineagePoints} />
-            <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-border pt-8">
-              {scanFigures.map((f) => (
-                <div key={f.label} className="flex flex-col-reverse">
-                  <dt className="text-small text-muted-foreground">{f.label}</dt>
-                  <dd className="font-display text-h1 font-medium">
-                    <CountUp value={f.value} />
-                  </dd>
+        <div className="space-y-14">
+          {groups.map(({ family, products }) => {
+            const accent = getFamilyAccent(family.slug);
+            return (
+              <div key={family.slug} className="space-y-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-border pb-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2.5">
+                      <span aria-hidden="true" className={cn('size-2.5 rounded-full', accent.bgClass)} />
+                      <h3 className="font-display text-h2 font-medium text-foreground">{family.name}</h3>
+                    </div>
+                    <p className="text-sm text-muted-foreground">{family.promise}</p>
+                  </div>
+                  <ArrowLink href={`/families/${family.slug}`}>Explore {family.name}</ArrowLink>
                 </div>
-              ))}
-            </dl>
-            <p className="mt-4 text-caption text-muted-foreground">
-              Counts from the sample scan in the CLI test fixtures.
-            </p>
-            <div className="mt-8">
-              <ArrowLink href="/lineage">Learn about Noesis Lineage</ArrowLink>
-            </div>
-          </div>
-          <ProcedureCard />
+                <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {products.map((p) => (
+                    <li key={p.slug} className="flex">
+                      <ProductCard product={p} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </div>
       </Section>
 
-      <Section id="embed" eyebrow="Noesis Embed" title="Dashboards inside your product." lead={embedPage.lead}>
-        <div className="grid items-start gap-12 lg:grid-cols-[1.15fr_1fr]">
-          <EmbedIllustration />
-          <div className="min-w-0">
-            <Bullets items={embedPage.points} />
-            <div className="mt-8">
+      {featuredEmbed ? (
+        <Section
+          id="featured"
+          tone="muted"
+          eyebrow="Featured live product"
+          title={featuredEmbed.headline}
+          lead={featuredEmbed.problem}
+        >
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <ProductLockup slug={featuredEmbed.slug} name={featuredEmbed.name} family={featuredEmbed.family} />
+            <StatusBadge status={featuredEmbed.status} />
+          </div>
+          <div className="grid items-start gap-12 lg:grid-cols-[1.15fr_1fr]">
+            <EmbedIllustration />
+            <div className="min-w-0 space-y-6">
+              <Bullets items={featuredEmbed.trustPoints} />
               <CodeBlock label="Render the dashboard in your app" code={embedReactSnippet} />
-            </div>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <ArrowLink href="/embed">Learn about Noesis Embed</ArrowLink>
-              <ArrowLink href={webAppLinks.embedDocs}>Embed documentation</ArrowLink>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <ArrowLink href={`/products/${featuredEmbed.slug}`}>Explore {featuredEmbed.name}</ArrowLink>
+                <ArrowLink href={webAppLinks.embedDocs}>Embed documentation</ArrowLink>
+              </div>
             </div>
           </div>
-        </div>
-      </Section>
+        </Section>
+      ) : null}
+
+      {featuredLineage ? (
+        <Section
+          id="open-source-spotlight"
+          eyebrow="Built in the open"
+          title={featuredLineage.headline}
+          lead={featuredLineage.oneLiner}
+        >
+          <div className="grid items-start gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center gap-3">
+                <ProductLockup slug={featuredLineage.slug} name={featuredLineage.name} family={featuredLineage.family} />
+                <StatusBadge status={featuredLineage.status} />
+              </div>
+              <p className="text-pretty text-muted-foreground">{featuredLineage.problem}</p>
+              <Bullets items={featuredLineage.trustPoints} />
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <ArrowLink href={`/products/${featuredLineage.slug}`}>Explore {featuredLineage.name}</ArrowLink>
+                <ArrowLink href={webAppLinks.lineageViewer}>Open local viewer</ArrowLink>
+              </div>
+            </div>
+            <ProcedureCard />
+          </div>
+        </Section>
+      ) : null}
 
       <Section
-        id="next"
+        id="principles"
         tone="muted"
-        eyebrow="On the way"
-        title="Property markets on a map. Schemas under version control."
+        eyebrow="Shared principles"
+        title="How every Noesis product is built."
+        lead="Five non-negotiable rules shared across Data, Geo, Developer & AI, and Cloud."
       >
-        <div className="grid gap-6 lg:grid-cols-2">
-          {comingNext.map((p) => (
-            <article
-              key={p.name}
-              className="flex flex-col gap-5 rounded-xl border border-border bg-background p-6 sm:p-8"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="font-display text-h2 font-medium">{p.name}</h3>
-                <StatusPill>{p.status}</StatusPill>
-              </div>
-              <p className="text-pretty text-muted-foreground">{p.body}</p>
-              <div className="mt-auto">{p.visual}</div>
-              <ArrowLink href={p.href}>Learn about {p.name}</ArrowLink>
-            </article>
-          ))}
-        </div>
-      </Section>
-
-      <Section id="trust" eyebrow="Trust and security" title="Your data stays yours.">
-        <ul className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-          {trust.map((t) => (
-            <li key={t.title} className="flex flex-col gap-3 bg-card p-6 sm:p-7">
-              <FeatureIcon name={t.icon} className="size-5 text-primary" />
-              <h3 className="text-h3 font-semibold">{t.title}</h3>
-              <p className="text-sm text-pretty text-muted-foreground">{t.body}</p>
+        <ol className="grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2 lg:grid-cols-5">
+          {STUDIO_PRINCIPLES.map((p, i) => (
+            <li key={p.title} className="flex flex-col gap-2.5 bg-card p-6">
+              <span aria-hidden="true" className="font-mono text-caption text-primary">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <h3 className="text-base font-semibold text-foreground">{p.title}</h3>
+              <p className="text-sm text-pretty text-muted-foreground">{p.body}</p>
             </li>
           ))}
-        </ul>
+        </ol>
       </Section>
 
       <Section
         id="plans"
-        tone="muted"
-        eyebrow="Plans"
-        title="Start free. Grow when your customers do."
-        lead="Lineage is free and open source. Embed has a free plan for development and monthly plans in INR. Atlas is a subscription per city."
+        eyebrow="Pricing"
+        title="Small and honest pricing."
+        lead="Live products use transparent monthly INR plans. Early-access products are free while we build with design partners."
         center
       >
         <Plans />
       </Section>
 
-      <CtaBand title="See your data clearly." lead={mission.body}>
-        <ButtonLink href={webAppLinks.console} arrow>
-          Open console
+      <CtaBand
+        title="Join early access or start using live tools."
+        lead="Explore our live products in the console, or join the early-access waitlist on Terra, Patchwire, Tandem or Nook."
+      >
+        <ButtonLink href="/products" arrow>
+          Browse all products
         </ButtonLink>
-        <ButtonLink href="/contact" variant="secondary">
-          Contact
+        <ButtonLink href="/changelog" variant="secondary">
+          Read changelog
         </ButtonLink>
       </CtaBand>
     </>

@@ -7,7 +7,7 @@
 
 ## 1. Goal & Scope
 
-Let paid Atlas workspace members watch specific micro-markets (across Mumbai MMR and Bengaluru) for changes in mapped features, tagged housing flats, or upcoming completions, view triggered alerts directly inside Atlas, and optionally receive email notifications via Resend when `RESEND_API_KEY` is configured.
+Let paid Atlas workspace members watch specific micro-markets (across Mumbai MMR and Bengaluru) for changes in mapped features, tagged housing flats, or upcoming completions, view triggered alerts directly inside Atlas, and optionally receive email notifications over SMTP when `SMTP_HOST` is configured.
 
 ---
 
@@ -70,7 +70,7 @@ Add strict schemas in `packages/shared/src/atlas.ts`:
    - Evaluates active watches against current `noesis_atlas_micromarket_summary` counts:
      - When `last_value IS NULL`, sets baseline `last_value = currentValue` without triggering false alert.
      - When `abs(currentValue - last_value) >= min_delta`, records a `noesis_atlas_alerts` event.
-     - If `email_enabled` and `RESEND_API_KEY` is configured, sends concise email alert (otherwise records `email_status = 'skipped'`, zero errors).
+     - If `email_enabled` and `SMTP_HOST` is configured, sends concise email alert (otherwise records `email_status = 'skipped'`, zero errors).
 
 ---
 

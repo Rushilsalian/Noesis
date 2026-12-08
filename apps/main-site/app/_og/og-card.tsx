@@ -1,12 +1,19 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
-import { darkColors } from '@noesis/ui/tokens';
+import { darkColors, type ColorToken } from '@noesis/ui/tokens';
 
 export const ogSize = { width: 1200, height: 630 };
 export const ogContentType = 'image/png';
 
 const c = darkColors;
+
+const FAMILY_ACCENT_TOKEN: Readonly<Record<string, ColorToken>> = {
+  data: 'family-data',
+  geo: 'family-geo',
+  'developer-ai': 'family-developer-ai',
+  cloud: 'family-cloud',
+};
 
 async function fonts() {
   const dir = join(process.cwd(), 'app/_og/fonts');
@@ -21,10 +28,21 @@ async function fonts() {
 }
 
 /**
- * Open Graph card: dark band, blueprint grid, Newsreader headline (spec section 5.1). Colours come from
- * @noesis/ui/tokens (dark scheme); fonts are unmodified upstream OFL TTFs in ./fonts (read at build time only).
+ * Open Graph card: dark band, blueprint grid, Newsreader headline, family accent bar.
  */
-export async function renderOgCard({ eyebrow, title, body }: { eyebrow: string; title: string; body: string }) {
+export async function renderOgCard({
+  eyebrow,
+  title,
+  body,
+  family,
+}: {
+  eyebrow: string;
+  title: string;
+  body: string;
+  family?: string;
+}) {
+  const accentKey = family ? FAMILY_ACCENT_TOKEN[family] : undefined;
+  const accentColor = accentKey ? c[accentKey] : c.primary;
   const grid = `linear-gradient(to right, ${c.border} 1px, transparent 1px), linear-gradient(to bottom, ${c.border} 1px, transparent 1px)`;
   return new ImageResponse(
     (
@@ -75,14 +93,14 @@ export async function renderOgCard({ eyebrow, title, body }: { eyebrow: string; 
           </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ fontFamily: 'Newsreader', fontSize: 84, lineHeight: 1.05, letterSpacing: -1.5, maxWidth: 1000 }}>
+          <div style={{ fontFamily: 'Newsreader', fontSize: 80, lineHeight: 1.06, letterSpacing: -1.5, maxWidth: 1000 }}>
             {title}
           </div>
-          <div style={{ marginTop: 28, fontSize: 28, lineHeight: 1.4, color: c['muted-foreground'], maxWidth: 940 }}>
+          <div style={{ marginTop: 26, fontSize: 28, lineHeight: 1.4, color: c['muted-foreground'], maxWidth: 940 }}>
             {body}
           </div>
         </div>
-        <div style={{ display: 'flex', height: 4, width: 160, background: c.primary, borderRadius: 2 }} />
+        <div style={{ display: 'flex', height: 4, width: 160, background: accentColor, borderRadius: 2 }} />
       </div>
     ),
     { ...ogSize, fonts: await fonts() },

@@ -132,7 +132,7 @@ export function buildAiDashboardPrompt(
   }));
 
   const system = [
-    'You are an analytics designer for Noesis Embed.',
+    'You are an analytics designer for Embed by Noesis.',
     'Generate a structured dashboard specification strictly using ONLY the dimension and measure field names listed below.',
     'Never output raw SQL or invent field names not in the schema.',
     'Chart constraints:',
@@ -309,7 +309,7 @@ async function runDefaultAiGenerate(args: {
       apiKey: args.config.apiKey,
       ...(args.config.baseURL ? { baseURL: args.config.baseURL } : {}),
       ...(args.config.provider === 'openrouter'
-        ? { headers: { 'HTTP-Referer': 'https://noesis.local', 'X-Title': 'Noesis Embed' } }
+        ? { headers: { 'HTTP-Referer': 'https://noesis.local', 'X-Title': 'Embed by Noesis' } }
         : {}),
     });
     model = compat.chat(args.config.model);

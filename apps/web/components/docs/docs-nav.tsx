@@ -10,8 +10,8 @@ export const DOCS_NAV = [
   { href: '/docs/embed/theming', label: 'Theming and locale' },
   { href: '/docs/embed/api', label: 'API reference' },
   { href: '/docs/embed/plans', label: 'Plans & quotas' },
-  { href: '/docs/lineage', label: 'Noesis Lineage CLI' },
-  { href: '/docs/atlas', label: 'Noesis Atlas' },
+  { href: '/docs/lineage', label: 'Lineage CLI' },
+  { href: '/docs/atlas', label: 'Atlas' },
 ] as const;
 
 export function DocsNav() {

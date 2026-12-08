@@ -119,7 +119,7 @@ export function HeroVisual() {
               <span className="size-2 rounded-full bg-input/50" />
             </span>
             <p className="truncate text-caption text-muted-foreground">
-              <span className="font-medium text-foreground">Noesis Lineage</span> · lineage.json · sample scan
+              <span className="font-medium text-foreground">Lineage by Noesis</span> · lineage.json · sample scan
             </p>
           </div>
           <p

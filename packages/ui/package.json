@@ -12,6 +12,9 @@
     "./tokens": "./src/tokens/tokens.ts",
     "./components/*": "./src/components/*.tsx",
     "./layout/*": "./src/layout/*.tsx",
+    "./brand/family-accent": "./src/brand/family-accent.ts",
+    "./brand/*": "./src/brand/*.tsx",
+    "./brand-assets/*": "./brand/*",
     "./lib/*": "./src/lib/*.ts",
     "./hooks/*": "./src/hooks/*.ts",
     "./assets/*": "./assets/*"
@@ -21,6 +24,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@noesis/shared": "workspace:*",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.87.0",
