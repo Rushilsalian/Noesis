@@ -17,23 +17,33 @@ export default function PrivacyPage() {
       <section className="space-y-2">
         <h2 className="text-h3 font-semibold">1. Data collected &amp; purpose</h2>
         <p className="text-muted-foreground">
-          When you sign in to a workspace, Noesis processes your email address strictly for authentication and membership
-          control. Customer SQL data queried through Embed by Noesis is read-only and never retained beyond short-lived
-          workspace-scoped response caches. End-viewer activity for quota metering is stored solely as an irreversible
-          HMAC-SHA256 hash (<code className="font-mono">viewerHash</code>) with no email, cookie tracking, or IP address.
-          When you voluntarily join an early-access waitlist, we store the email and optional profile fields you submit
-          solely to notify you about that product&apos;s onboarding.
+          When you sign in to a workspace, Noesis processes your email address strictly for passwordless email-code
+          authentication and workspace membership control. Customer SQL data queried through Embed by Noesis is
+          read-only and never retained beyond short-lived workspace-scoped response caches. End-viewer activity for
+          quota metering is stored solely as an irreversible HMAC-SHA256 hash (<code className="font-mono">viewerHash</code>)
+          with no email, cookie tracking, or IP address. When you voluntarily join an early-access waitlist, we store
+          the email and optional profile fields you submit solely to notify you about that product&apos;s onboarding.
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-h3 font-semibold">2. Security safeguards</h2>
+        <h2 className="text-h3 font-semibold">2. UPI payment proof retention</h2>
         <p className="text-muted-foreground">
-          Stored datasource credentials are encrypted at rest with versioned AES-GCM keys. Error monitoring and audit
-          logs redact authorization headers, cookies, tokens, and user emails prior to transmission.
+          When you submit a UPI payment screenshot or PDF for manual verification, the proof file is stored in a
+          private, server-only storage bucket solely to verify the transaction and resolve billing disputes. Uploaded
+          payment proof files are retained for 180 days by default and then automatically purged by scheduled
+          housekeeping cron.
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-h3 font-semibold">3. Data Principal rights</h2>
+        <h2 className="text-h3 font-semibold">3. Security safeguards</h2>
+        <p className="text-muted-foreground">
+          Stored datasource credentials are encrypted at rest with versioned AES-GCM keys. Authentication codes and
+          session tokens are stored only as cryptographic HMAC-SHA256 digests. Error monitoring and audit logs redact
+          authorization headers, cookies, tokens, and user emails prior to transmission.
+        </p>
+      </section>
+      <section className="space-y-2">
+        <h2 className="text-h3 font-semibold">4. Data Principal rights</h2>
         <p className="text-muted-foreground">
           Under the DPDP Act 2023, you may request access, correction, or erasure of your workspace account or waitlist
           data, or raise a grievance through the contact link above.

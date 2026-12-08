@@ -1,44 +1,43 @@
 import { createServiceSupabase } from '@noesis/db/service';
+import { isNoesisMailConfigured } from '@noesis/mail';
 import {
-  getPlanDefinition,
   PlanSlug,
-  PaidPlanSlug,
+  SubscriptionSource,
   SubscriptionStatus,
   type BillingSubscription,
   type BillingSummaryResponse,
-  type CancelSubscriptionRequest,
-  type CheckoutRequest,
-  type CheckoutResponse,
   type QueryResult,
   type UsageDashboardResponse,
 } from '@noesis/shared';
 import type { Db } from '../db';
 import { fail, ok, requireRole, type EResult } from '../embed/result';
-import {
-  cancelRazorpaySubscription,
-  createRazorpaySubscription,
-  getRazorpayCheckoutConfig,
-  getRazorpayPlanId,
-  isBillingConfigured,
-  sha256Hex,
-} from './razorpay';
-import { getManualUpiConfig, listWorkspaceManualPayments } from './manual-upi';
+import { getWorkspacePlan } from './limits';
+import { isTestPlanEnabled } from './plans-config';
+import { isUpiConfigured, listWorkspacePaymentRequests } from './upi-payments';
 
 export interface BillingDeps {
   db?: Db;
   now?: () => Date;
-  fetch?: typeof fetch;
+  env?: Record<string, string | undefined>;
 }
 
 const VALID_SUBSCRIPTION_STATUSES = new Set<string>(SubscriptionStatus.options);
+const VALID_SUBSCRIPTION_SOURCES = new Set<string>(SubscriptionSource.options);
 
-function normalizeSubscriptionStatus(raw: string | undefined | null): SubscriptionStatus {
-  if (raw === 'paused') return 'pending';
-  if (raw === 'resumed') return 'active';
+function normalizeSubscriptionStatus(raw: string | undefined | null): BillingSubscription['status'] {
   if (raw && VALID_SUBSCRIPTION_STATUSES.has(raw)) {
-    return raw as SubscriptionStatus;
+    return raw as BillingSubscription['status'];
   }
-  return 'created';
+  if (raw === 'authenticated') return 'active';
+  if (raw === 'halted' || raw === 'completed') return 'expired';
+  return 'expired';
+}
+
+function normalizeSubscriptionSource(raw: string | undefined | null): BillingSubscription['source'] {
+  if (raw && VALID_SUBSCRIPTION_SOURCES.has(raw)) {
+    return raw as BillingSubscription['source'];
+  }
+  return 'upi_manual';
 }
 
 function monthStartIso(now: Date): string {
@@ -51,37 +50,38 @@ function daysAgoDateStr(now: Date, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-function unixSecondsToIso(v: unknown): string | null {
-  if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) return null;
-  return new Date(v * 1000).toISOString();
-}
-
 function resolveDb(deps?: BillingDeps): Db {
   return deps?.db ?? (createServiceSupabase() as unknown as Db);
 }
 
 function toSubscriptionDto(row: {
   id: string;
-  razorpay_subscription_id: string;
+  workspace_id: string;
+  product_slug: string;
+  plan: string;
+  target_plan: string | null;
   status: string;
-  target_plan: string;
+  source: string;
+  current_period_start: string | null;
+  current_period_end: string | null;
   current_start: string | null;
   current_end: string | null;
   cancelled_at: string | null;
 }): BillingSubscription {
-  const targetPlanParsed = PaidPlanSlug.safeParse(row.target_plan);
   return {
     id: row.id,
-    razorpaySubscriptionId: row.razorpay_subscription_id,
+    workspaceId: row.workspace_id,
+    productSlug: row.product_slug || 'embed',
+    plan: row.plan !== 'free' ? row.plan : row.target_plan || 'free',
     status: normalizeSubscriptionStatus(row.status),
-    targetPlan: targetPlanParsed.success ? targetPlanParsed.data : 'starter',
-    currentStart: row.current_start,
-    currentEnd: row.current_end,
+    source: normalizeSubscriptionSource(row.source),
+    currentPeriodStart: row.current_period_start ?? row.current_start,
+    currentPeriodEnd: row.current_period_end ?? row.current_end,
     cancelledAt: row.cancelled_at,
   };
 }
 
-/** Reads workspace plan, current month usage counters, and active Razorpay subscription. */
+/** Reads workspace plan, current month usage counters, active subscriptions, and UPI payment requests. */
 export async function getBillingSummary(
   userId: string,
   workspaceId: string,
@@ -91,28 +91,30 @@ export async function getBillingSummary(
   const access = await requireRole(db, userId, workspaceId, 'viewer');
   if (!access.ok) return access.result;
 
+  const env = deps?.env ?? process.env;
   const now = deps?.now ? deps.now() : new Date();
-  const [wsRes, summaryRes, subRes, manualPayments] = await Promise.all([
-    db.from('noesis_workspaces').select('plan').eq('id', workspaceId).single(),
+  const [def, summaryRes, subsRes, paymentRequests] = await Promise.all([
+    getWorkspacePlan(db, workspaceId),
     db.rpc('noesis_usage_month_summary', {
       p_workspace_id: workspaceId,
       p_month_start: monthStartIso(now),
     }),
     db
       .from('noesis_subscriptions')
-      .select('id, razorpay_subscription_id, status, target_plan, current_start, current_end, cancelled_at')
+      .select(
+        'id, workspace_id, product_slug, plan, target_plan, status, source, current_period_start, current_period_end, current_start, current_end, cancelled_at',
+      )
       .eq('workspace_id', workspaceId)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    listWorkspaceManualPayments(db, workspaceId),
+      .order('updated_at', { ascending: false })
+      .limit(10),
+    listWorkspacePaymentRequests(db, workspaceId),
   ]);
 
-  if (wsRes.error || !wsRes.data) return fail('not_found');
-
-  const planParsed = PlanSlug.safeParse(wsRes.data.plan);
+  const planParsed = PlanSlug.safeParse(def.slug);
   const plan = planParsed.success ? planParsed.data : 'free';
-  const def = getPlanDefinition(plan);
+  const subscriptions = (subsRes.data ?? []).map(toSubscriptionDto);
+  const activeSub =
+    subscriptions.find((s) => s.status === 'active' || s.status === 'grace') ?? subscriptions[0] ?? null;
 
   const summaryRow = Array.isArray(summaryRes.data) ? summaryRes.data[0] : summaryRes.data;
   const dashboards = Number(summaryRow?.dashboards_count ?? 0);
@@ -138,136 +140,17 @@ export async function getBillingSummary(
       embedQueries,
       cacheHitRate,
     },
-    subscription: subRes.data ? toSubscriptionDto(subRes.data) : null,
-    billingConfigured: isBillingConfigured(),
-    manualUpi: getManualUpiConfig(),
-    manualPayments,
+    subscription: activeSub,
+    subscriptions,
+    upiConfigured: isUpiConfigured(env),
+    mailConfigured: isNoesisMailConfigured(env),
+    testPlanEnabled: isTestPlanEnabled(env),
+    paymentRequests,
   });
 }
 
-/** Creates a Razorpay subscription checkout session for an admin/owner. */
-export async function createBillingCheckout(
-  userId: string,
-  req: CheckoutRequest,
-  deps?: BillingDeps,
-): Promise<EResult<CheckoutResponse>> {
-  const db = resolveDb(deps);
-  const access = await requireRole(db, userId, req.workspaceId, 'admin');
-  if (!access.ok) return access.result;
-
-  const cfg = getRazorpayCheckoutConfig();
-  if (!cfg) return fail('billing_unconfigured');
-  const planId = getRazorpayPlanId(cfg, req.plan);
-  if (!planId) return fail('billing_unconfigured');
-
-  let rzp: Awaited<ReturnType<typeof createRazorpaySubscription>>;
-  try {
-    rzp = await createRazorpaySubscription(
-      cfg,
-      { workspaceId: req.workspaceId, plan: req.plan, planId },
-      deps?.fetch,
-    );
-  } catch {
-    return fail('internal');
-  }
-
-  const status = normalizeSubscriptionStatus(rzp.status);
-  const { error: insertErr } = await db.from('noesis_subscriptions').insert({
-    workspace_id: req.workspaceId,
-    provider: 'razorpay',
-    razorpay_subscription_id: rzp.id,
-    razorpay_plan_id: planId,
-    target_plan: req.plan,
-    status,
-    current_start: rzp.currentStart,
-    current_end: rzp.currentEnd,
-    created_by: userId,
-  });
-  if (insertErr) return fail('internal');
-
-  await db.from('noesis_audit_log').insert({
-    workspace_id: req.workspaceId,
-    actor_id: userId,
-    action: 'billing.checkout_created',
-    target_type: 'subscription',
-    target_id: rzp.id,
-    metadata: { targetPlan: req.plan, status },
-  });
-
-  return ok(
-    {
-      subscriptionId: rzp.id,
-      shortUrl: rzp.shortUrl,
-      keyId: cfg.keyId,
-      plan: req.plan,
-    },
-    201,
-  );
-}
-
-/** Cancels the latest active/pending Razorpay subscription at billing cycle end. */
-export async function cancelBillingSubscription(
-  userId: string,
-  req: CancelSubscriptionRequest,
-  deps?: BillingDeps,
-): Promise<EResult<BillingSummaryResponse>> {
-  const db = resolveDb(deps);
-  const access = await requireRole(db, userId, req.workspaceId, 'admin');
-  if (!access.ok) return access.result;
-
-  const { data: sub, error: subErr } = await db
-    .from('noesis_subscriptions')
-    .select('id, razorpay_subscription_id, status')
-    .eq('workspace_id', req.workspaceId)
-    .in('status', ['created', 'authenticated', 'active', 'pending'])
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (subErr) return fail('internal');
-  if (!sub) return fail('not_found');
-
-  const cfg = getRazorpayCheckoutConfig();
-  if (!cfg) return fail('billing_unconfigured');
-
-  let rzp: Awaited<ReturnType<typeof cancelRazorpaySubscription>>;
-  try {
-    rzp = await cancelRazorpaySubscription(cfg, sub.razorpay_subscription_id, true, deps?.fetch);
-  } catch {
-    return fail('internal');
-  }
-
-  const nowIso = (deps?.now ? deps.now() : new Date()).toISOString();
-  const nextStatus =
-    rzp.status === 'cancelled'
-      ? 'cancelled'
-      : normalizeSubscriptionStatus(sub.status);
-
-  const { error: updErr } = await db
-    .from('noesis_subscriptions')
-    .update({
-      status: nextStatus,
-      cancelled_at: nowIso,
-      ...(rzp.currentEnd ? { current_end: rzp.currentEnd } : {}),
-    })
-    .eq('id', sub.id);
-
-  if (updErr) return fail('internal');
-
-  await db.from('noesis_audit_log').insert({
-    workspace_id: req.workspaceId,
-    actor_id: userId,
-    action: 'billing.subscription_cancel_requested',
-    target_type: 'subscription',
-    target_id: sub.razorpay_subscription_id,
-    metadata: { status: nextStatus },
-  });
-
-  return getBillingSummary(userId, req.workspaceId, deps);
-}
-
-/** Aggregates daily queries, cache hits, P95 latency, and distinct MAV time series for the usage dashboard. */
-export async function getWorkspaceUsageDashboard(
+/** Queries 30-day (or N-day) daily query volume, cache hits, p95 latency, and daily MAVs. */
+export async function getUsageDashboard(
   userId: string,
   workspaceId: string,
   rangeDays = 30,
@@ -277,93 +160,127 @@ export async function getWorkspaceUsageDashboard(
   const access = await requireRole(db, userId, workspaceId, 'viewer');
   if (!access.ok) return access.result;
 
-  const days = Math.max(1, Math.min(90, Math.trunc(rangeDays)));
+  const days = Math.min(90, Math.max(1, Math.trunc(rangeDays)));
   const now = deps?.now ? deps.now() : new Date();
-  const cutoffDay = daysAgoDateStr(now, days);
-  const cutoffIso = `${cutoffDay}T00:00:00.000Z`;
+  const sinceDate = daysAgoDateStr(now, days);
+  const sinceIso = `${sinceDate}T00:00:00.000Z`;
+  const monthStart = monthStartIso(now);
 
-  const [dailyRes, mavEventsRes, summaryRes] = await Promise.all([
+  const [rollupRes, rawQueryRes, viewerEventsRes, monthSummaryRes] = await Promise.all([
     db
       .from('noesis_query_log_daily')
       .select('day, query_count, cache_hits, latency_p95_ms')
       .eq('workspace_id', workspaceId)
-      .gte('day', cutoffDay)
+      .gte('day', sinceDate)
       .order('day', { ascending: true }),
+    db
+      .from('noesis_query_log')
+      .select('created_at, status, latency_ms')
+      .eq('workspace_id', workspaceId)
+      .gte('created_at', sinceIso)
+      .order('created_at', { ascending: true })
+      .limit(5000),
     db
       .from('noesis_usage_events')
       .select('occurred_at, metadata')
       .eq('workspace_id', workspaceId)
       .eq('event_type', 'embed.viewer_seen')
-      .gte('occurred_at', cutoffIso)
-      .limit(5000),
+      .gte('occurred_at', sinceIso)
+      .limit(10000),
     db.rpc('noesis_usage_month_summary', {
       p_workspace_id: workspaceId,
-      p_month_start: monthStartIso(now),
+      p_month_start: monthStart,
     }),
   ]);
 
-  if (dailyRes.error || mavEventsRes.error) return fail('internal');
+  if (rollupRes.error && rawQueryRes.error) return fail('internal');
 
-  const dayQueries = new Map<string, { queries: number; cacheHits: number }>();
+  const dayMap = new Map<string, { queries: number; cacheHits: number; latencies: number[]; p95?: number }>();
+  for (let i = 0; i < days; i++) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - (days - 1 - i)));
+    dayMap.set(d.toISOString().slice(0, 10), { queries: 0, cacheHits: 0, latencies: [] });
+  }
+
+  for (const r of rollupRes.data ?? []) {
+    const slot = dayMap.get(r.day);
+    if (!slot) continue;
+    slot.queries += Number(r.query_count ?? 0);
+    slot.cacheHits += Number(r.cache_hits ?? 0);
+    if (typeof r.latency_p95_ms === 'number') slot.p95 = r.latency_p95_ms;
+  }
+
+  for (const r of rawQueryRes.data ?? []) {
+    const day = r.created_at.slice(0, 10);
+    const slot = dayMap.get(day);
+    if (!slot) continue;
+    if (slot.p95 !== undefined) continue;
+    slot.queries += 1;
+    if (r.status === 'cache_hit') slot.cacheHits += 1;
+    if (typeof r.latency_ms === 'number') slot.latencies.push(r.latency_ms);
+  }
+
   let totalQueries = 0;
-  let totalCacheHits = 0;
-  let maxP95 = 0;
+  let totalHits = 0;
+  const allP95: number[] = [];
+  const queryRows: [string, number, number][] = [];
 
-  for (const row of dailyRes.data ?? []) {
-    const existing = dayQueries.get(row.day) ?? { queries: 0, cacheHits: 0 };
-    existing.queries += row.query_count;
-    existing.cacheHits += row.cache_hits;
-    dayQueries.set(row.day, existing);
-    totalQueries += row.query_count;
-    totalCacheHits += row.cache_hits;
-    if (typeof row.latency_p95_ms === 'number' && row.latency_p95_ms > maxP95) {
-      maxP95 = row.latency_p95_ms;
+  for (const [day, slot] of dayMap.entries()) {
+    totalQueries += slot.queries;
+    totalHits += slot.cacheHits;
+    if (slot.p95 !== undefined) {
+      allP95.push(slot.p95);
+    } else if (slot.latencies.length > 0) {
+      const sorted = [...slot.latencies].sort((a, b) => a - b);
+      const idx = Math.min(sorted.length - 1, Math.floor(0.95 * (sorted.length - 1)));
+      allP95.push(sorted[idx] ?? 0);
     }
+    queryRows.push([day, slot.queries, slot.cacheHits]);
   }
 
-  const dayViewers = new Map<string, Set<string>>();
-  for (const ev of mavEventsRes.data ?? []) {
+  const dailyViewers = new Map<string, Set<string>>();
+  for (const day of dayMap.keys()) {
+    dailyViewers.set(day, new Set());
+  }
+  for (const ev of viewerEventsRes.data ?? []) {
     const day = ev.occurred_at.slice(0, 10);
+    const set = dailyViewers.get(day);
+    if (!set) continue;
     const meta = ev.metadata as Record<string, unknown> | null;
-    const hash = meta && typeof meta.viewerHash === 'string' ? meta.viewerHash : null;
-    if (!hash) continue;
-    let set = dayViewers.get(day);
-    if (!set) {
-      set = new Set<string>();
-      dayViewers.set(day, set);
-    }
-    set.add(hash);
+    const vh = typeof meta?.viewerHash === 'string' ? meta.viewerHash : null;
+    if (vh) set.add(vh);
   }
+
+  const mavRows: [string, number][] = [...dailyViewers.entries()].map(([day, set]) => [day, set.size]);
+  const summaryRow = Array.isArray(monthSummaryRes.data) ? monthSummaryRes.data[0] : monthSummaryRes.data;
+  const mavMonth = Number(summaryRow?.mav_count ?? 0);
+  const cacheHitPct = totalQueries > 0 ? Math.round((totalHits / totalQueries) * 1000) / 10 : 0;
+  const p95LatencyMs =
+    allP95.length > 0 ? Math.round((allP95.reduce((a, b) => a + b, 0) / allP95.length) * 10) / 10 : 0;
 
   const dailyQueries: QueryResult = {
     columns: [
-      { key: 'day', label: 'Day', role: 'dimension', type: 'date' },
+      { key: 'day', label: 'Day', role: 'dimension', type: 'string' },
       { key: 'queries', label: 'Queries', role: 'measure', type: 'measure' },
       { key: 'cache_hits', label: 'Cache hits', role: 'measure', type: 'measure' },
     ],
-    rows: [...dayQueries.entries()].map(([day, agg]) => [day, agg.queries, agg.cacheHits]),
-    rowCount: dayQueries.size,
+    rows: queryRows,
+    rowCount: queryRows.length,
     truncated: false,
     cache: 'bypass',
     durationMs: 1,
   };
 
-  const sortedMavDays = [...dayViewers.entries()].sort(([a], [b]) => a.localeCompare(b));
   const dailyMav: QueryResult = {
     columns: [
-      { key: 'day', label: 'Day', role: 'dimension', type: 'date' },
-      { key: 'mav', label: 'Unique viewers', role: 'measure', type: 'measure' },
+      { key: 'day', label: 'Day', role: 'dimension', type: 'string' },
+      { key: 'mav', label: 'Active viewers', role: 'measure', type: 'measure' },
     ],
-    rows: sortedMavDays.map(([day, set]) => [day, set.size]),
-    rowCount: sortedMavDays.length,
+    rows: mavRows,
+    rowCount: mavRows.length,
     truncated: false,
     cache: 'bypass',
     durationMs: 1,
   };
-
-  const summaryRow = Array.isArray(summaryRes.data) ? summaryRes.data[0] : summaryRes.data;
-  const mavMonth = Number(summaryRow?.mav_count ?? 0);
-  const cacheHitPct = totalQueries > 0 ? Math.round((totalCacheHits / totalQueries) * 1000) / 10 : 0;
 
   return ok({
     workspaceId,
@@ -371,101 +288,10 @@ export async function getWorkspaceUsageDashboard(
     kpis: {
       queries30d: totalQueries,
       cacheHitPct,
-      p95LatencyMs: maxP95,
+      p95LatencyMs,
       mavMonth,
     },
     dailyQueries,
     dailyMav,
-  });
-}
-
-function mapEventStatus(eventType: string, entityStatus: unknown): SubscriptionStatus {
-  switch (eventType) {
-    case 'subscription.activated':
-    case 'subscription.resumed':
-    case 'subscription.charged':
-      return 'active';
-    case 'subscription.authenticated':
-      return 'authenticated';
-    case 'subscription.pending':
-    case 'subscription.paused':
-      return 'pending';
-    case 'subscription.halted':
-      return 'halted';
-    case 'subscription.cancelled':
-      return 'cancelled';
-    case 'subscription.completed':
-      return 'completed';
-    default:
-      return normalizeSubscriptionStatus(typeof entityStatus === 'string' ? entityStatus : null);
-  }
-}
-
-export interface WebhookOutcome {
-  duplicate: boolean;
-  applied: boolean;
-  workspaceId: string | null;
-  newPlan: string | null;
-}
-
-/** Verifies and atomically applies a Razorpay subscription lifecycle webhook event. */
-export async function applyRazorpayWebhookEvent(
-  args: { eventId: string; rawBody: string; payload: unknown },
-  deps?: BillingDeps,
-): Promise<EResult<WebhookOutcome>> {
-  const bodyObj =
-    args.payload && typeof args.payload === 'object' ? (args.payload as Record<string, unknown>) : null;
-  if (!bodyObj || typeof bodyObj.event !== 'string' || !bodyObj.event) {
-    return fail('validation_failed', [{ path: 'event', message: 'Missing Razorpay event name.' }]);
-  }
-
-  const eventType = bodyObj.event;
-  const payloadObj =
-    bodyObj.payload && typeof bodyObj.payload === 'object'
-      ? (bodyObj.payload as Record<string, unknown>)
-      : null;
-  const subWrapper =
-    payloadObj?.subscription && typeof payloadObj.subscription === 'object'
-      ? (payloadObj.subscription as Record<string, unknown>)
-      : null;
-  const entity =
-    subWrapper?.entity && typeof subWrapper.entity === 'object'
-      ? (subWrapper.entity as Record<string, unknown>)
-      : null;
-
-  const subId = entity && typeof entity.id === 'string' ? entity.id : '';
-  if (!subId) {
-    return ok({ duplicate: false, applied: false, workspaceId: null, newPlan: null });
-  }
-
-  const db = resolveDb(deps);
-  const status = mapEventStatus(eventType, entity?.status);
-  const payloadHash = sha256Hex(args.rawBody);
-
-  const currentStart = unixSecondsToIso(entity?.current_start);
-  const currentEnd = unixSecondsToIso(entity?.current_end);
-  const cancelledAt =
-    status === 'cancelled'
-      ? unixSecondsToIso(entity?.ended_at) ?? (deps?.now ? deps.now() : new Date()).toISOString()
-      : null;
-
-  const { data, error } = await db.rpc('noesis_apply_razorpay_event', {
-    p_event_id: args.eventId,
-    p_event_type: eventType,
-    p_payload_hash: payloadHash,
-    p_razorpay_sub_id: subId,
-    p_status: status,
-    ...(currentStart ? { p_current_start: currentStart } : {}),
-    ...(currentEnd ? { p_current_end: currentEnd } : {}),
-    ...(cancelledAt ? { p_cancelled_at: cancelledAt } : {}),
-  });
-
-  if (error) return fail('internal');
-  const row = Array.isArray(data) ? data[0] : data;
-  return ok({
-    duplicate: Boolean(row?.duplicate),
-    applied: Boolean(row?.applied),
-    workspaceId: row?.workspace_id ?? null,
-    newPlan: row?.new_plan ?? null,
   });
 }

@@ -15,6 +15,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      noesis_admin_actions: {
+        Row: {
+          action: string
+          created_at: string
+          expires_at: string
+          id: string
+          payment_request_id: string
+          token_hash: string
+          used_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          payment_request_id: string
+          token_hash: string
+          used_at?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          payment_request_id?: string
+          token_hash?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "noesis_admin_actions_payment_request_id_fkey"
+            columns: ["payment_request_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_payment_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       noesis_api_keys: {
         Row: {
           created_at: string
@@ -57,6 +96,20 @@ export type Database = {
           workspace_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "noesis_api_keys_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "noesis_api_keys_revoked_by_fkey"
+            columns: ["revoked_by"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "noesis_api_keys_workspace_id_fkey"
             columns: ["workspace_id"]
@@ -122,6 +175,13 @@ export type Database = {
             columns: ["micromarket_id"]
             isOneToOne: false
             referencedRelation: "noesis_atlas_micromarkets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "noesis_atlas_alerts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
             referencedColumns: ["id"]
           },
           {
@@ -586,6 +646,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "noesis_atlas_watches_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "noesis_atlas_watches_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -635,6 +702,46 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      noesis_auth_codes: {
+        Row: {
+          attempts: number
+          code_hash: string
+          consumed_at: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          ip_hash: string | null
+          link_token_hash: string | null
+          purpose: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          code_hash: string
+          consumed_at?: string | null
+          created_at?: string
+          email: string
+          expires_at: string
+          id?: string
+          ip_hash?: string | null
+          link_token_hash?: string | null
+          purpose: string
+        }
+        Update: {
+          attempts?: number
+          code_hash?: string
+          consumed_at?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          ip_hash?: string | null
+          link_token_hash?: string | null
+          purpose?: string
+        }
+        Relationships: []
       }
       noesis_billing_events: {
         Row: {
@@ -787,7 +894,15 @@ export type Database = {
           user_code?: string
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "noesis_cli_device_codes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       noesis_cli_tokens: {
         Row: {
@@ -827,7 +942,15 @@ export type Database = {
           token_prefix?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "noesis_cli_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       noesis_dashboards: {
         Row: {
@@ -880,6 +1003,13 @@ export type Database = {
           workspace_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "noesis_dashboards_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "noesis_dashboards_workspace_id_fkey"
             columns: ["workspace_id"]
@@ -1133,6 +1263,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "noesis_embed_origins_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "noesis_embed_origins_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -1164,7 +1301,15 @@ export type Database = {
           owner_id?: string
           report_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "noesis_lineage_report_events_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       noesis_lineage_reports: {
         Row: {
@@ -1217,6 +1362,13 @@ export type Database = {
           workspace_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "noesis_lineage_reports_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "noesis_lineage_reports_workspace_id_fkey"
             columns: ["workspace_id"]
@@ -1292,6 +1444,13 @@ export type Database = {
           workspace_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "noesis_manual_payments_submitted_by_fkey"
+            columns: ["submitted_by"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "noesis_manual_payments_workspace_id_fkey"
             columns: ["workspace_id"]
@@ -2005,6 +2164,89 @@ export type Database = {
         }
         Relationships: []
       }
+      noesis_payment_requests: {
+        Row: {
+          amount_inr: number
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_reason: string | null
+          expires_at: string
+          id: string
+          period_months: number
+          plan: string
+          product_slug: string
+          proof_path: string | null
+          reference: string
+          status: string
+          submitted_at: string | null
+          user_id: string
+          utr: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_inr: number
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
+          expires_at: string
+          id?: string
+          period_months?: number
+          plan: string
+          product_slug: string
+          proof_path?: string | null
+          reference: string
+          status?: string
+          submitted_at?: string | null
+          user_id: string
+          utr?: string | null
+          workspace_id: string
+        }
+        Update: {
+          amount_inr?: number
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
+          expires_at?: string
+          id?: string
+          period_months?: number
+          plan?: string
+          product_slug?: string
+          proof_path?: string | null
+          reference?: string
+          status?: string
+          submitted_at?: string | null
+          user_id?: string
+          utr?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "noesis_payment_requests_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "noesis_payment_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "noesis_payment_requests_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       noesis_query_cache: {
         Row: {
           byte_size: number | null
@@ -2313,6 +2555,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "noesis_report_schedules_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "noesis_report_schedules_dashboard_id_fkey"
             columns: ["dashboard_id"]
             isOneToOne: false
@@ -2328,19 +2577,82 @@ export type Database = {
           },
         ]
       }
+      noesis_sessions: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          ip_hash: string | null
+          last_seen_at: string
+          name: string | null
+          purpose: string
+          revoked_at: string | null
+          scopes: string[]
+          token_hash: string
+          token_prefix: string | null
+          user_agent: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          ip_hash?: string | null
+          last_seen_at?: string
+          name?: string | null
+          purpose: string
+          revoked_at?: string | null
+          scopes?: string[]
+          token_hash: string
+          token_prefix?: string | null
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          ip_hash?: string | null
+          last_seen_at?: string
+          name?: string | null
+          purpose?: string
+          revoked_at?: string | null
+          scopes?: string[]
+          token_hash?: string
+          token_prefix?: string | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "noesis_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       noesis_subscriptions: {
         Row: {
           cancelled_at: string | null
           created_at: string
           created_by: string | null
           current_end: string | null
+          current_period_end: string | null
+          current_period_start: string | null
           current_start: string | null
           id: string
+          last_payment_request_id: string | null
+          plan: string
+          product_slug: string
           provider: string
-          razorpay_plan_id: string
-          razorpay_subscription_id: string
+          razorpay_plan_id: string | null
+          razorpay_subscription_id: string | null
+          source: string
           status: string
-          target_plan: string
+          target_plan: string | null
           updated_at: string
           workspace_id: string
         }
@@ -2350,13 +2662,19 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           current_end?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
           current_start?: string | null
           id?: string
+          last_payment_request_id?: string | null
+          plan?: string
+          product_slug?: string
           provider?: string
-          razorpay_plan_id: string
-          razorpay_subscription_id: string
+          razorpay_plan_id?: string | null
+          razorpay_subscription_id?: string | null
+          source?: string
           status: string
-          target_plan: string
+          target_plan?: string | null
           updated_at?: string
           workspace_id: string
         }
@@ -2365,17 +2683,37 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           current_end?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
           current_start?: string | null
           id?: string
+          last_payment_request_id?: string | null
+          plan?: string
+          product_slug?: string
           provider?: string
-          razorpay_plan_id?: string
-          razorpay_subscription_id?: string
+          razorpay_plan_id?: string | null
+          razorpay_subscription_id?: string | null
+          source?: string
           status?: string
-          target_plan?: string
+          target_plan?: string | null
           updated_at?: string
           workspace_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "noesis_subscriptions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "noesis_subscriptions_last_payment_request_id_fkey"
+            columns: ["last_payment_request_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_payment_requests"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "noesis_subscriptions_workspace_id_fkey"
             columns: ["workspace_id"]
@@ -2420,6 +2758,40 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      noesis_users: {
+        Row: {
+          created_at: string
+          disabled_at: string | null
+          email: string
+          email_verified_at: string | null
+          id: string
+          is_platform_admin: boolean
+          last_sign_in_at: string | null
+          name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          disabled_at?: string | null
+          email: string
+          email_verified_at?: string | null
+          id?: string
+          is_platform_admin?: boolean
+          last_sign_in_at?: string | null
+          name?: string | null
+        }
+        Update: {
+          created_at?: string
+          disabled_at?: string | null
+          email?: string
+          email_verified_at?: string | null
+          id?: string
+          is_platform_admin?: boolean
+          last_sign_in_at?: string | null
+          name?: string | null
+        }
+        Relationships: []
       }
       noesis_waitlist: {
         Row: {
@@ -2480,6 +2852,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "noesis_workspace_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "noesis_workspace_members_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
@@ -2517,7 +2896,15 @@ export type Database = {
           slug?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "noesis_workspaces_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -2693,6 +3080,30 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      noesis_decide_payment_request: {
+        Args: {
+          p_action_id?: string
+          p_admin_user_id: string
+          p_decision: string
+          p_reason?: string
+          p_request_id: string
+        }
+        Returns: {
+          amount_inr: number
+          applied: boolean
+          current_status: string
+          outcome: string
+          period_end: string
+          period_months: number
+          plan: string
+          product_slug: string
+          reference: string
+          request_id: string
+          user_id: string
+          utr: string
+          workspace_id: string
+        }[]
       }
       noesis_embed_authorize: {
         Args: {

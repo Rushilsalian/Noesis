@@ -40,6 +40,7 @@ const FIXED: Partial<Record<ApiErrorCode, { status: number; message: string }>> 
   ai_unconfigured: { status: 503, message: 'AI dashboard generation is not configured on this environment.' },
   ai_generation_failed: { status: 422, message: 'Could not generate a valid dashboard from that prompt.' },
   email_unconfigured: { status: 503, message: 'Email delivery is not configured on this environment.' },
+  duplicate_utr: { status: 409, message: 'This UTR reference has already been submitted.' },
 };
 
 /** Typed failure with the fixed status and message for the code. */

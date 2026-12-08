@@ -18,6 +18,7 @@
     "ui:tokens": "node scripts/gen-ui-tokens.mjs",
     "test:scripts": "node --test \"scripts/*.test.mjs\"",
     "db:types": "node scripts/gen-db-types.mjs",
+    "auth:bootstrap-admin": "node scripts/set-platform-admin.mjs",
     "format": "prettier --write .",
     "atlas:backfill": "pnpm -F atlas backfill",
     "atlas:load-boundaries": "pnpm -F atlas load-boundaries",

@@ -13,7 +13,9 @@
     "check:visuals": "node --import ./scripts/ts-resolve.mjs scripts/gen-hero-visuals.mjs --check"
   },
   "dependencies": {
+    "@noesis/auth": "workspace:*",
     "@noesis/db": "workspace:*",
+    "@noesis/mail": "workspace:*",
     "@noesis/shared": "workspace:*",
     "@noesis/ui": "workspace:*",
     "gray-matter": "4.0.3",

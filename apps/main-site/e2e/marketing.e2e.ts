@@ -14,6 +14,7 @@ const ROUTES = [
   '/families/geo',
   '/families/developer-ai',
   '/families/cloud',
+  '/pricing',
   '/about',
   '/open-source',
   '/changelog',

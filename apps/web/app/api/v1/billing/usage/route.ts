@@ -1,4 +1,4 @@
-import { getWorkspaceUsageDashboard } from '../../../../../lib/server/billing/service';
+import { getUsageDashboard } from '../../../../../lib/server/billing/service';
 import { fail } from '../../../../../lib/server/embed/result';
 import { handle, workspaceIdParam } from '../../../../../lib/server/embed/route-helpers';
 
@@ -15,7 +15,7 @@ export async function GET(request: Request): Promise<Response> {
     const rawDays = new URL(request.url).searchParams.get('days');
     const parsedDays = rawDays ? Number(rawDays) : 30;
     const days = Number.isFinite(parsedDays) && parsedDays >= 1 ? Math.min(90, Math.trunc(parsedDays)) : 30;
-    return getWorkspaceUsageDashboard(userId, workspaceId, days);
+    return getUsageDashboard(userId, workspaceId, days);
   });
 }
 

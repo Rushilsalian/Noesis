@@ -25,6 +25,7 @@ describe('sitemap', () => {
     expect(urls).toEqual([
       'https://noesis-site.vercel.app',
       'https://noesis-site.vercel.app/products',
+      'https://noesis-site.vercel.app/pricing',
       'https://noesis-site.vercel.app/about',
       'https://noesis-site.vercel.app/open-source',
       'https://noesis-site.vercel.app/changelog',

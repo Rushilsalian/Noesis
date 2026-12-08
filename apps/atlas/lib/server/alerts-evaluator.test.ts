@@ -193,17 +193,21 @@ describe('evaluateAtlasWatches', () => {
                 }),
               update: () => ({ eq: () => Promise.resolve({ error: null }) }),
             }
-          : {
-              insert: (row: Record<string, unknown>) => {
-                insertedAlerts.push(row);
-                return Promise.resolve({ error: null });
+          : table === 'noesis_users'
+            ? {
+                select: () => ({
+                  eq: () => ({
+                    maybeSingle: () =>
+                      Promise.resolve({ data: { email: 'investor@example.com' }, error: null }),
+                  }),
+                }),
+              }
+            : {
+                insert: (row: Record<string, unknown>) => {
+                  insertedAlerts.push(row);
+                  return Promise.resolve({ error: null });
+                },
               },
-            },
-      auth: {
-        admin: {
-          getUserById: vi.fn().mockResolvedValue({ data: { user: { email: 'investor@example.com' } } }),
-        },
-      },
     } as unknown as AtlasDb;
 
     const sendMail = vi.fn().mockResolvedValue(undefined);

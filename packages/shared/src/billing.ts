@@ -8,20 +8,25 @@ export type PlanSlug = z.infer<typeof PlanSlug>;
 export const PaidPlanSlug = z.enum(['starter', 'growth', 'atlas', 'all']);
 export type PaidPlanSlug = z.infer<typeof PaidPlanSlug>;
 
-export const SubscriptionStatus = z.enum([
-  'created',
-  'authenticated',
-  'active',
-  'pending',
-  'halted',
-  'cancelled',
-  'completed',
-  'expired',
-]);
+export const SubscriptionStatus = z.enum(['active', 'grace', 'expired', 'cancelled']);
 export type SubscriptionStatus = z.infer<typeof SubscriptionStatus>;
+
+export const SubscriptionSource = z.enum(['upi_manual', 'razorpay_legacy']);
+export type SubscriptionSource = z.infer<typeof SubscriptionSource>;
+
+export const PaymentRequestStatus = z.enum([
+  'pending',
+  'submitted',
+  'approved',
+  'rejected',
+  'expired',
+  'cancelled',
+]);
+export type PaymentRequestStatus = z.infer<typeof PaymentRequestStatus>;
 
 export interface PlanDefinition {
   readonly slug: PlanSlug;
+  readonly productSlug: string;
   readonly name: string;
   readonly monthlyInr: number;
   readonly maxDashboards: number;
@@ -29,11 +34,13 @@ export interface PlanDefinition {
   readonly atlasCities: number;
   readonly hideBranding: boolean;
   readonly tagline: string;
+  readonly features: readonly string[];
 }
 
 export const PLAN_DEFINITIONS: Readonly<Record<PlanSlug, PlanDefinition>> = {
   free: {
     slug: 'free',
+    productSlug: 'embed',
     name: 'Free',
     monthlyInr: 0,
     maxDashboards: 2,
@@ -41,9 +48,15 @@ export const PLAN_DEFINITIONS: Readonly<Record<PlanSlug, PlanDefinition>> = {
     atlasCities: 0,
     hideBranding: false,
     tagline: 'Lineage CLI/viewer (open source) and Embed development sandbox.',
+    features: [
+      'Lineage by Noesis CLI and viewer, free and open source (Apache-2.0)',
+      'Up to 2 published dashboards and 50 monthly active viewers',
+      'Embed SDK under Apache-2.0 with Powered by Noesis badge',
+    ],
   },
   starter: {
     slug: 'starter',
+    productSlug: 'embed',
     name: 'Embed Starter',
     monthlyInr: 2999,
     maxDashboards: 10,
@@ -51,9 +64,16 @@ export const PLAN_DEFINITIONS: Readonly<Record<PlanSlug, PlanDefinition>> = {
     atlasCities: 0,
     hideBranding: true,
     tagline: 'Customer-facing dashboards with your branding for early-stage SaaS.',
+    features: [
+      'Up to 10 published dashboards and 1,000 monthly active viewers',
+      'Your branding and colours, no “powered by” badge',
+      'Server-side tenant isolation on every query',
+      'Read-only connections to PostgreSQL, MySQL or SQL Server',
+    ],
   },
   growth: {
     slug: 'growth',
+    productSlug: 'embed',
     name: 'Embed Growth',
     monthlyInr: 9999,
     maxDashboards: 50,
@@ -61,9 +81,15 @@ export const PLAN_DEFINITIONS: Readonly<Record<PlanSlug, PlanDefinition>> = {
     atlasCities: 0,
     hideBranding: true,
     tagline: 'High-volume embedded analytics across multi-tenant production apps.',
+    features: [
+      'Up to 50 published dashboards and 10,000 monthly active viewers',
+      'White-label embed delivery with custom themes and Indian notation',
+      'Encrypted credentials and full workspace audit logs',
+    ],
   },
   atlas: {
     slug: 'atlas',
+    productSlug: 'atlas',
     name: 'Atlas MMR',
     monthlyInr: 4999,
     maxDashboards: 2,
@@ -71,9 +97,15 @@ export const PLAN_DEFINITIONS: Readonly<Record<PlanSlug, PlanDefinition>> = {
     atlasCities: 1,
     hideBranding: false,
     tagline: 'Mumbai Metropolitan Region market maps, trends, and exports.',
+    features: [
+      'Full access to MMR and Bengaluru micro-markets (OpenStreetMap & data.gov.in)',
+      'Amenity proximity, transit access, construction signals and HPI trends',
+      'CSV and PNG exports with verified source attribution',
+    ],
   },
   all: {
     slug: 'all',
+    productSlug: 'suite',
     name: 'Noesis Suite',
     monthlyInr: 12999,
     maxDashboards: 50,
@@ -81,6 +113,39 @@ export const PLAN_DEFINITIONS: Readonly<Record<PlanSlug, PlanDefinition>> = {
     atlasCities: 1,
     hideBranding: true,
     tagline: 'Embed Growth plus Atlas MMR in one workspace subscription.',
+    features: [
+      'Up to 50 published dashboards and 10,000 monthly active viewers',
+      'White-label embedded dashboards + full Atlas access',
+      'UPI INR billing with workspace activation upon verification',
+    ],
+  },
+};
+
+export interface ProductPlanConfigEntry {
+  readonly productSlug: string;
+  readonly productName: string;
+  readonly plans: readonly PlanDefinition[];
+}
+
+/**
+ * Product-keyed INR plan catalog consumed by both the pricing page and payment request handlers.
+ * Adding plans for a new live product requires one entry here.
+ */
+export const PRODUCT_PLAN_CATALOG: Readonly<Record<string, ProductPlanConfigEntry>> = {
+  embed: {
+    productSlug: 'embed',
+    productName: 'Embed by Noesis',
+    plans: [PLAN_DEFINITIONS.free, PLAN_DEFINITIONS.starter, PLAN_DEFINITIONS.growth],
+  },
+  atlas: {
+    productSlug: 'atlas',
+    productName: 'Atlas by Noesis',
+    plans: [PLAN_DEFINITIONS.atlas],
+  },
+  suite: {
+    productSlug: 'suite',
+    productName: 'Noesis Suite',
+    plans: [PLAN_DEFINITIONS.all],
   },
 };
 
@@ -100,68 +165,57 @@ export const PlanLimitsSchema = z.strictObject({
 
 export const BillingSubscriptionSchema = z.strictObject({
   id: Uuid,
-  razorpaySubscriptionId: z.string(),
+  workspaceId: Uuid,
+  productSlug: z.string(),
+  plan: z.string(),
   status: SubscriptionStatus,
-  targetPlan: PaidPlanSlug,
-  currentStart: z.iso.datetime({ offset: true }).nullable(),
-  currentEnd: z.iso.datetime({ offset: true }).nullable(),
+  source: SubscriptionSource,
+  currentPeriodStart: z.iso.datetime({ offset: true }).nullable(),
+  currentPeriodEnd: z.iso.datetime({ offset: true }).nullable(),
   cancelledAt: z.iso.datetime({ offset: true }).nullable(),
 });
 export type BillingSubscription = z.infer<typeof BillingSubscriptionSchema>;
 
-export const ManualPaymentStatus = z.enum(['pending', 'approved', 'rejected']);
-export type ManualPaymentStatus = z.infer<typeof ManualPaymentStatus>;
+export const UtrSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{12}$/, 'Enter the 12-digit UPI UTR / transaction ID.');
 
-export const ManualEmailStatus = z.enum(['pending', 'sent', 'skipped', 'failed']);
-export type ManualEmailStatus = z.infer<typeof ManualEmailStatus>;
-
-export const ManualUpiConfigSchema = z.strictObject({
-  enabled: z.boolean(),
-  upiId: z.string().nullable(),
-  payeeName: z.string(),
-  adminEmail: z.string().email(),
-  emailConfigured: z.boolean(),
-});
-export type ManualUpiConfig = z.infer<typeof ManualUpiConfigSchema>;
-
-export const ManualPaymentSubmissionSchema = z.strictObject({
-  id: Uuid,
+export const CreatePaymentRequestSchema = z.strictObject({
   workspaceId: Uuid,
-  targetPlan: PaidPlanSlug,
-  amountInr: z.number().int().min(1),
-  utrReference: z.string(),
-  proofFilename: z.string(),
-  status: ManualPaymentStatus,
-  reviewerNote: z.string().nullable(),
-  reviewedAt: z.iso.datetime({ offset: true }).nullable(),
-  reviewedEmailStatus: ManualEmailStatus,
+  productSlug: z.string().regex(/^[a-z0-9-]+$/),
+  plan: z.string().trim().min(1).max(64),
+  periodMonths: z.number().int().min(1).max(12).default(1),
+});
+export type CreatePaymentRequestInput = z.infer<typeof CreatePaymentRequestSchema>;
+
+export const PaymentRequestDtoSchema = z.strictObject({
+  id: Uuid,
+  reference: z.string(),
+  workspaceId: Uuid,
+  productSlug: z.string(),
+  plan: z.string(),
+  planName: z.string(),
+  periodMonths: z.number().int().min(1),
+  amountInr: z.number().positive(),
+  status: PaymentRequestStatus,
+  utr: z.string().nullable(),
+  submittedAt: z.iso.datetime({ offset: true }).nullable(),
+  decidedAt: z.iso.datetime({ offset: true }).nullable(),
+  decisionReason: z.string().nullable(),
+  expiresAt: z.iso.datetime({ offset: true }),
   createdAt: z.iso.datetime({ offset: true }),
 });
-export type ManualPaymentSubmission = z.infer<typeof ManualPaymentSubmissionSchema>;
+export type PaymentRequestDto = z.infer<typeof PaymentRequestDtoSchema>;
 
-export const ManualUpiQrResponse = z.strictObject({
-  plan: PaidPlanSlug,
-  planName: z.string(),
-  amountInr: z.number().int().min(1),
-  upiId: z.string(),
-  payeeName: z.string(),
+export const CreatePaymentRequestResponseSchema = z.strictObject({
+  request: PaymentRequestDtoSchema,
   upiUri: z.string(),
   qrSvg: z.string(),
-  adminEmail: z.string().email(),
+  vpa: z.string(),
+  payeeName: z.string(),
 });
-export type ManualUpiQrResponse = z.infer<typeof ManualUpiQrResponse>;
-
-export const ManualPaymentFieldsSchema = z.strictObject({
-  workspaceId: Uuid,
-  plan: PaidPlanSlug,
-  utrReference: z
-    .string()
-    .trim()
-    .min(6, 'UTR / UPI reference must be at least 6 characters.')
-    .max(64, 'UTR / UPI reference must be at most 64 characters.')
-    .regex(/^[A-Za-z0-9._-]+$/, 'UTR / UPI reference must use letters, digits, ., _, or -.'),
-});
-export type ManualPaymentFields = z.infer<typeof ManualPaymentFieldsSchema>;
+export type CreatePaymentRequestResponse = z.infer<typeof CreatePaymentRequestResponseSchema>;
 
 export const BillingSummaryResponse = z.strictObject({
   workspaceId: Uuid,
@@ -176,30 +230,21 @@ export const BillingSummaryResponse = z.strictObject({
     cacheHitRate: z.number().min(0).max(1),
   }),
   subscription: BillingSubscriptionSchema.nullable(),
-  billingConfigured: z.boolean(),
-  manualUpi: ManualUpiConfigSchema,
-  manualPayments: z.array(ManualPaymentSubmissionSchema),
+  subscriptions: z.array(BillingSubscriptionSchema),
+  upiConfigured: z.boolean(),
+  mailConfigured: z.boolean(),
+  testPlanEnabled: z.boolean(),
+  paymentRequests: z.array(PaymentRequestDtoSchema),
 });
 export type BillingSummaryResponse = z.infer<typeof BillingSummaryResponse>;
 
-export const CheckoutRequest = z.strictObject({
-  workspaceId: Uuid,
-  plan: PaidPlanSlug,
+export const AdminDecisionRequestSchema = z.strictObject({
+  requestId: Uuid,
+  decision: z.enum(['approve', 'reject']),
+  reason: z.string().trim().max(500).optional(),
+  actionToken: z.string().trim().min(16).max(512).optional(),
 });
-export type CheckoutRequest = z.infer<typeof CheckoutRequest>;
-
-export const CheckoutResponse = z.strictObject({
-  subscriptionId: z.string(),
-  shortUrl: z.string().url().nullable(),
-  keyId: z.string(),
-  plan: PaidPlanSlug,
-});
-export type CheckoutResponse = z.infer<typeof CheckoutResponse>;
-
-export const CancelSubscriptionRequest = z.strictObject({
-  workspaceId: Uuid,
-});
-export type CancelSubscriptionRequest = z.infer<typeof CancelSubscriptionRequest>;
+export type AdminDecisionRequest = z.infer<typeof AdminDecisionRequestSchema>;
 
 export const UsageDashboardResponse = z.strictObject({
   workspaceId: Uuid,
@@ -214,4 +259,3 @@ export const UsageDashboardResponse = z.strictObject({
   dailyMav: QueryResult,
 });
 export type UsageDashboardResponse = z.infer<typeof UsageDashboardResponse>;
-

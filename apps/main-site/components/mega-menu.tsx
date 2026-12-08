@@ -7,6 +7,7 @@ import { ProductIcon } from '@noesis/ui/brand/product-icon';
 import { StatusBadge } from '@noesis/ui/brand/status-badge';
 import { cn } from '@noesis/ui/lib/cn';
 import type { FamilyWithProducts } from '../lib/registry';
+import { SignInLink } from './sign-in-link';
 
 const triggerClass =
   'inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground';
@@ -201,12 +202,10 @@ export function MobileNavMenu({
                 {l.label}
               </Link>
             ))}
-            <a
-              href={signInHref}
+            <SignInLink
+              signInHref={signInHref}
               className="mt-1 inline-flex h-9 items-center justify-center rounded-md bg-primary px-3.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-            >
-              Sign in
-            </a>
+            />
           </div>
         </nav>
       ) : null}

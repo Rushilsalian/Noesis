@@ -1,47 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { appendFileSync } from 'node:fs';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { loadTestEnv } from './env';
-import { USER_ID_FILE } from './user-ids';
+import { anon, deleteRlsUsers, hasAppDb, mkRlsUser, svc, withAppUser, type Res, type TestUser } from './helpers';
 
-const env = loadTestEnv();
 const runId = randomUUID().slice(0, 8);
-const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false } } as const;
-const svc: SupabaseClient = createClient(env.url, env.secretKey, NO_SESSION);
-const anon: SupabaseClient = createClient(env.url, env.publishableKey, NO_SESSION);
-
-type Err = { code?: string; message: string } | null;
-type Res = { data: unknown; error: Err };
-type TestUser = { id: string; email: string };
-
 const userIds: string[] = [];
+const userEmails: string[] = [];
 const workspaceIds: string[] = [];
-
-async function mkUser(tag: string): Promise<TestUser> {
-  const email = `noesis-rls+${runId}-rep-${tag}@example.com`;
-  const { data, error } = await svc.auth.admin.createUser({
-    email,
-    email_confirm: true,
-    app_metadata: { noesis_test: true },
-  });
-  if (error || !data.user) throw new Error(`createUser ${tag} failed: ${error?.message}`);
-  userIds.push(data.user.id);
-  appendFileSync(USER_ID_FILE, `${data.user.id}\n`);
-  return { id: data.user.id, email };
-}
-
-async function sessionFor(user: TestUser): Promise<SupabaseClient> {
-  const { data, error } = await svc.auth.admin.generateLink({ type: 'magiclink', email: user.email });
-  if (error || !data.properties?.hashed_token) throw new Error(`generateLink: ${error?.message}`);
-  const client: SupabaseClient = createClient(env.url, env.publishableKey, NO_SESSION);
-  const res = await client.auth.verifyOtp({
-    token_hash: data.properties.hashed_token,
-    type: 'magiclink',
-  });
-  if (res.error || !res.data.session) throw new Error(`verifyOtp: ${res.error?.message}`);
-  return client;
-}
 
 async function mkWorkspace(tag: string, owner: string): Promise<string> {
   const res = await svc.rpc('noesis_create_workspace', {
@@ -63,8 +27,6 @@ function expectDenied(res: Res): void {
 describe('Phase 6.2 scheduled report schedules & deliveries RLS', () => {
   let ownerUser: TestUser;
   let strangerUser: TestUser;
-  let ownerClient: SupabaseClient;
-  let strangerClient: SupabaseClient;
   let wsA: string;
   let wsB: string;
   const dashA = randomUUID();
@@ -72,10 +34,10 @@ describe('Phase 6.2 scheduled report schedules & deliveries RLS', () => {
   const schedId = randomUUID();
 
   beforeAll(async () => {
-    ownerUser = await mkUser('owner');
-    strangerUser = await mkUser('stranger');
-    ownerClient = await sessionFor(ownerUser);
-    strangerClient = await sessionFor(strangerUser);
+    ownerUser = await mkRlsUser(runId, 'rep-owner');
+    strangerUser = await mkRlsUser(runId, 'rep-stranger');
+    userIds.push(ownerUser.id, strangerUser.id);
+    userEmails.push(ownerUser.email, strangerUser.email);
     wsA = await mkWorkspace('a', ownerUser.id);
     wsB = await mkWorkspace('b', strangerUser.id);
 
@@ -111,27 +73,14 @@ describe('Phase 6.2 scheduled report schedules & deliveries RLS', () => {
     for (const id of workspaceIds) {
       await svc.from('noesis_workspaces').delete().eq('id', id);
     }
-    for (const uid of userIds) {
-      await svc.auth.admin.deleteUser(uid);
-    }
+    await deleteRlsUsers(userIds, userEmails);
   });
 
-  it('allows member reads while denying non-members, anon, and client mutations', async () => {
-    const ownerRead = await ownerClient.from('noesis_report_schedules').select('id, name').eq('workspace_id', wsA);
-    expect(ownerRead.error).toBeNull();
-    expect(ownerRead.data).toHaveLength(1);
-
-    const delivRead = await ownerClient.from('noesis_report_deliveries').select('status').eq('workspace_id', wsA);
-    expect(delivRead.error).toBeNull();
-    expect(delivRead.data).toHaveLength(1);
-
-    const strangerRead = await strangerClient.from('noesis_report_schedules').select('id').eq('workspace_id', wsA);
-    expect(strangerRead.error).toBeNull();
-    expect(strangerRead.data).toEqual([]);
-
+  it('denies anon reads and writes on report schedules & deliveries', async () => {
     expectDenied(await anon.from('noesis_report_schedules').select('id').eq('workspace_id', wsA));
+    expectDenied(await anon.from('noesis_report_deliveries').select('status').eq('workspace_id', wsA));
     expectDenied(
-      await ownerClient.from('noesis_report_schedules').insert({
+      await anon.from('noesis_report_schedules').insert({
         workspace_id: wsA,
         dashboard_id: dashA,
         name: 'Bypass',
@@ -142,6 +91,28 @@ describe('Phase 6.2 scheduled report schedules & deliveries RLS', () => {
         next_run_at: new Date().toISOString(),
       }),
     );
+  });
+
+  it.skipIf(!hasAppDb())('allows member reads while denying non-members and client writes under noesis_app', async () => {
+    await withAppUser(ownerUser.id, async (client) => {
+      const s = await client.query('select id, name from public.noesis_report_schedules where workspace_id = $1', [
+        wsA,
+      ]);
+      expect(s.rows).toHaveLength(1);
+      const d = await client.query('select status from public.noesis_report_deliveries where workspace_id = $1', [wsA]);
+      expect(d.rows).toHaveLength(1);
+      await expect(
+        client.query(
+          "insert into public.noesis_report_schedules (workspace_id, dashboard_id, name, cadence, hour_utc, tenant_value, recipients, next_run_at) values ($1, $2, 'Bypass', 'daily', 8, 'acme', array['a@b.com'], now())",
+          [wsA, dashA],
+        ),
+      ).rejects.toMatchObject({ code: '42501' });
+    });
+
+    await withAppUser(strangerUser.id, async (client) => {
+      const s = await client.query('select id from public.noesis_report_schedules where workspace_id = $1', [wsA]);
+      expect(s.rows).toHaveLength(0);
+    });
   });
 
   it('rejects schedules pointing at a dashboard from another workspace (trigger)', async () => {
@@ -159,4 +130,3 @@ describe('Phase 6.2 scheduled report schedules & deliveries RLS', () => {
     expect(cross.error?.code).toBe('42501');
   });
 });
-

@@ -1,9 +1,9 @@
 import type { NextRequest } from 'next/server';
+import { handleAuthProxy } from '@noesis/auth/proxy';
 import { redirectToSignIn } from '@noesis/db/http';
-import { updateSession } from '@noesis/db/proxy';
 
 export async function proxy(request: NextRequest) {
-  const { response, user } = await updateSession(request);
+  const { response, user } = await handleAuthProxy(request);
   const { pathname } = request.nextUrl;
 
   if (!user && (pathname === '/map' || pathname.startsWith('/map/'))) {

@@ -45,7 +45,8 @@ type NotEmbedReachable =
   | 'invalid_signature'
   | 'ai_unconfigured'
   | 'ai_generation_failed'
-  | 'email_unconfigured';
+  | 'email_unconfigured'
+  | 'duplicate_utr';
 
 type Listed = (typeof EMBED_ERROR_CODES)[number];
 

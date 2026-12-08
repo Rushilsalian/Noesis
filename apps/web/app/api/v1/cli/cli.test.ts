@@ -12,8 +12,32 @@ import { sha256Hex } from '../../../../lib/server/lineage/generators';
 
 const h = vi.hoisted(() => ({ service: null as unknown, getUser: vi.fn() }));
 vi.mock('@noesis/db/service', () => ({ createServiceSupabase: () => h.service }));
-vi.mock('@noesis/db/server', () => ({
-  createServerSupabase: async () => ({ auth: { getUser: h.getUser } }),
+vi.mock('@noesis/auth', () => ({
+  getCurrentUser: async () => {
+    const r = await h.getUser();
+    return r?.error || !r?.data?.user ? null : r.data.user;
+  },
+  createCliSession: async (input: {
+    userId: string;
+    name: string;
+    rawToken: string;
+    scopes: readonly string[];
+    ttlDays?: number;
+  }) => {
+    const svc = h.service as { from: (t: string) => { insert: (row: unknown) => Promise<{ error: unknown }> } };
+    const expiresAt = new Date(Date.now() + (input.ttlDays ?? 90) * 86_400_000).toISOString();
+    const res = await svc.from('noesis_cli_tokens').insert({
+      user_id: input.userId,
+      name: input.name,
+      token_prefix: input.rawToken.slice(0, 8),
+      token_hash: sha256Hex(input.rawToken),
+      scopes: [...input.scopes],
+      expires_at: expiresAt,
+    });
+    if (res?.error) return null;
+    return { id: 'cli-ses-1', expiresAt };
+  },
+  authenticateCliSession: async () => null,
 }));
 
 import { hashIp, maskEmail } from '../../../../lib/server/lineage/devices';
@@ -176,7 +200,7 @@ describe('hashIp key policy', () => {
   });
 
   it('masks emails', () => {
-    expect(maskEmail('rushil@gmail.com')).toBe('r***@g***.com');
+    expect(maskEmail('user@example.com')).toBe('u***@e***.com');
     expect(maskEmail('a@mail.example.co.uk')).toBe('a***@m***.uk');
     expect(maskEmail('weird')).toBe('***');
   });
@@ -325,14 +349,15 @@ describe('POST /api/v1/cli/device/token', () => {
   });
 
   it('approved: issues the token once, stores only its hash, marks consumed', async () => {
-    replies = (c) =>
-      c.op === 'insert' ? {} : c.op === 'update' ? { data: { id: 'dc-1' } } : { data: row() };
+    replies = (c) => {
+      if (c.table === 'noesis_users') return { data: { email: 'user@example.com' } };
+      return c.op === 'insert' ? {} : c.op === 'update' ? { data: { id: 'dc-1' } } : { data: row() };
+    };
     const res = await poll();
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.token).toMatch(/^nlc_[A-Za-z0-9]{43}$/);
-    expect(body.accountEmail).toBe('r***@g***.com');
-    expect(fake.getUserById).toHaveBeenCalledWith(USER);
+    expect(body.accountEmail).toBe('u***@e***.com');
     const [ins] = fake.ops('noesis_cli_tokens', 'insert');
     const stored = ins?.values as Record<string, unknown>;
     expect(stored).toMatchObject({
@@ -352,8 +377,9 @@ describe('POST /api/v1/cli/device/token', () => {
   });
 
   it('names the token from the sanitised device context', async () => {
-    replies = (c) =>
-      c.op === 'insert'
+    replies = (c) => {
+      if (c.table === 'noesis_users') return { data: { email: 'user@example.com' } };
+      return c.op === 'insert'
         ? {}
         : c.op === 'update'
           ? { data: { id: 'dc-1' } }
@@ -364,6 +390,7 @@ describe('POST /api/v1/cli/device/token', () => {
                 ip_country: 'IN',
               }),
             };
+    };
     expect((await poll()).status).toBe(200);
     const [ins] = fake.ops('noesis_cli_tokens', 'insert');
     const name = (ins?.values as { name: string }).name;
@@ -372,15 +399,17 @@ describe('POST /api/v1/cli/device/token', () => {
   });
 
   it('does not consume the approval if the account email cannot be resolved', async () => {
-    fake.getUserById.mockResolvedValue({ data: { user: null }, error: { message: 'x' } });
-    replies = () => ({ data: row() });
+    replies = (c) => (c.table === 'noesis_users' ? { data: null, error: { message: 'x' } } : { data: row() });
     expect((await poll()).status).toBe(500);
     expect(fake.ops('noesis_cli_device_codes', 'update')).toHaveLength(0);
     expect(fake.ops('noesis_cli_tokens', 'insert')).toHaveLength(0);
   });
 
   it('lost race (consume matches no row) issues no token', async () => {
-    replies = (c) => (c.op === 'update' ? { data: null } : { data: row() });
+    replies = (c) => {
+      if (c.table === 'noesis_users') return { data: { email: 'user@example.com' } };
+      return c.op === 'update' ? { data: null } : { data: row() };
+    };
     const res = await poll();
     expect((await res.json()).error.code).toBe('expired_token');
     expect(fake.ops('noesis_cli_tokens', 'insert')).toHaveLength(0);
@@ -388,6 +417,7 @@ describe('POST /api/v1/cli/device/token', () => {
 
   it('restores approval if token insert fails', async () => {
     replies = (c) => {
+      if (c.table === 'noesis_users') return { data: { email: 'user@example.com' } };
       if (c.table === 'noesis_cli_tokens') return { error: { code: 'XX000' } };
       return c.op === 'update' ? { data: { id: 'dc-1' } } : { data: row() };
     };

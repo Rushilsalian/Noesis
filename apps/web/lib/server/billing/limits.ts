@@ -1,21 +1,61 @@
 import { createHmac } from 'node:crypto';
-import { getPlanDefinition, type PlanDefinition } from '@noesis/shared';
+import { getPlanDefinition, type PlanDefinition, type PlanSlug } from '@noesis/shared';
 import type { Db } from '../db';
+
+const PLAN_PRIORITY: Readonly<Record<string, number>> = {
+  all: 4,
+  growth: 3,
+  atlas: 2,
+  starter: 1,
+  test_1inr: 1,
+  free: 0,
+};
 
 function utcMonthStartIso(nowMs?: number): string {
   const now = nowMs === undefined ? new Date() : new Date(nowMs);
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0, 0)).toISOString();
 }
 
-/** Reads workspace plan from `noesis_workspaces`, defaulting safely to `free`. */
+/**
+ * Resolves the workspace's effective plan from `noesis_subscriptions` (`active` or `grace`),
+ * falling back to `noesis_workspaces.plan` only when no subscription rows exist.
+ */
 export async function getWorkspacePlan(db: Db, workspaceId: string): Promise<PlanDefinition> {
-  const { data, error } = await db
-    .from('noesis_workspaces')
-    .select('plan')
-    .eq('id', workspaceId)
-    .maybeSingle();
-  if (error || !data) return getPlanDefinition('free');
-  return getPlanDefinition(data.plan);
+  const [subRes, wsRes] = await Promise.all([
+    db
+      .from('noesis_subscriptions')
+      .select('plan, target_plan, status')
+      .eq('workspace_id', workspaceId)
+      .order('updated_at', { ascending: false })
+      .limit(10),
+    db
+      .from('noesis_workspaces')
+      .select('plan')
+      .eq('id', workspaceId)
+      .maybeSingle(),
+  ]);
+
+  const subs = subRes.data ?? [];
+  const activeSubs = subs.filter((s) => s.status === 'active' || s.status === 'grace');
+  if (activeSubs.length > 0) {
+    let best: PlanSlug = 'free';
+    for (const s of activeSubs) {
+      const candidate = (s.plan || s.target_plan || 'free') as string;
+      const resolved: PlanSlug = candidate === 'test_1inr' ? 'starter' : (candidate as PlanSlug);
+      if ((PLAN_PRIORITY[resolved] ?? 0) > (PLAN_PRIORITY[best] ?? 0)) {
+        best = resolved;
+      }
+    }
+    return getPlanDefinition(best);
+  }
+
+  // If subscription rows exist and none are active/grace, workspace drops to free limits.
+  if (subs.length > 0) {
+    return getPlanDefinition('free');
+  }
+
+  if (wsRes.error || !wsRes.data) return getPlanDefinition('free');
+  return getPlanDefinition(wsRes.data.plan);
 }
 
 /** Checks whether the workspace can create another dashboard under its current plan. */

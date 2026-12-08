@@ -14,14 +14,16 @@ Read before non-trivial work: `TechnicalArchitecture.md`, `Execution.md`, `docs/
 
 1. **No Docker.** Do not add Dockerfiles, compose files or commands that need Docker (this includes `supabase start`, `supabase db reset` and `supabase db diff` locally). Use the remote Supabase dev project.
 2. **Hosting is Vercel.** Server code runs as Next.js route handlers in the Node.js runtime. Scheduled work uses Vercel Cron. No long-running servers.
-3. **Shared Supabase database.** Every database object Noesis creates is prefixed `noesis_` (tables, enums, functions, triggers, indexes, policies). Storage buckets use `noesis-`. Never create, alter, drop or query non-prefixed objects except `auth.users` / `auth.uid()`.
+3. **Shared Supabase database.** Every database object Noesis creates is prefixed `noesis_` (tables, enums, functions, triggers, indexes, policies). Storage buckets use `noesis-`. Never create, alter, drop or query non-prefixed objects.
 4. **Schema changes only through migrations** in `supabase/migrations/`, with RLS enabled on every new table.
-5. **Service-role key is server-only.** Never import the service client in client components or the embed SDK.
-6. **Tenant isolation (Embed):** the tenant filter comes only from a verified embed token, is injected server-side, and every embeddable dataset must have a `tenant_column`.
-7. **Customer database access is read-only**, with statement timeouts and row caps. Values are always bound parameters; never build SQL by string concatenation.
-8. **Lineage CLI never uploads anything** unless the user runs an explicit share command.
-9. **Atlas ingests no source** without its licence/terms recorded in `noesis_atlas_sources` and permitting the use.
-10. **No secrets in code, logs or the repo.** Use Vercel env vars and `.env.local` (git-ignored).
+5. **No Supabase Auth or browser Supabase client.** Authentication uses `@noesis/auth` (email-code sign-in, `noesis_users`, `noesis_sessions`, `NOESIS_COOKIE_DOMAIN`). Never import `createBrowserClient`, `@supabase/ssr`, or `supabase.auth` anywhere.
+6. **Server-only data access + `noesis_app` role.** All data access runs server-side (Server Components, Route Handlers, Server Actions) through `@noesis/auth` sessions and `withUserRls` (`set local role noesis_app; select set_config('noesis.user_id', $1, true)`). Service-role client (`@noesis/db/service`) is strictly server-only for auth internals, cron, storage, and explicit platform-admin actions.
+7. **Payments only through `noesis_payment_requests`.** Workspace billing uses manual UPI QR + UTR/proof verification (`noesis_payment_requests`, `noesis_subscriptions`, `noesis_admin_actions`, `noesis-payment-proofs`). No Razorpay code or keys.
+8. **Tenant isolation (Embed):** the tenant filter comes only from a verified embed token, is injected server-side, and every embeddable dataset must have a `tenant_column`.
+9. **Customer database access is read-only**, with statement timeouts and row caps. Values are always bound parameters; never build SQL by string concatenation.
+10. **Lineage CLI never uploads anything** unless the user runs an explicit share command.
+11. **Atlas ingests no source** without its licence/terms recorded in `noesis_atlas_sources` and permitting the use.
+12. **No secrets or personal contact details in code, logs or the repo.** Use Vercel env vars and `.env.local` (git-ignored).
 
 If a task seems to need breaking a rule, stop and ask.
 
@@ -34,7 +36,8 @@ If a task seems to need breaking a rule, stop and ask.
 | Apps | Next.js (App Router), React, TypeScript strict, Tailwind |
 | Charts / graph / maps | Apache ECharts, React Flow + ELK.js, MapLibre GL JS |
 | Server | Next.js route handlers (Node.js runtime), Zod, Kysely, `pg`, `mysql2`, `mssql` |
-| Data | Supabase Postgres (+ PostGIS), Supabase Auth, Supabase Storage |
+| Data | Supabase Postgres (+ PostGIS), Supabase Storage (server-only) |
+| Auth & Mail | `@noesis/auth` (6-digit email codes + `noesis_sessions`), `@noesis/mail` (nodemailer SMTP) |
 | Lineage CLI | Python 3.12, uv, sqlglot, pyodbc, typer |
 | Monorepo | pnpm workspaces + Turborepo |
 | Tests | Vitest, Playwright, pytest |
@@ -51,7 +54,9 @@ apps/main-site        studio marketing site (MDX registry + waitlist API)
 packages/charts       ECharts React components
 packages/embed-sdk    noesis-embed (React + web component)
 packages/query-engine dataset → SQL, connectors, tenant filter, cache
-packages/db           Supabase clients + generated types
+packages/auth         Custom email-code auth, sessions, CSRF, role helpers
+packages/mail         SMTP mailer + branded transactional templates
+packages/db           Server-only Supabase service client + `noesis_app` RLS pool
 packages/shared       Zod contracts
 tools/lineage-cli     Python CLI (PyPI: noesis-lineage)
 supabase/migrations   SQL migrations (noesis_ only)
@@ -95,7 +100,7 @@ vercel --prod                 # production (only from main, after gates)
 - Contracts first in `packages/shared` (Zod); infer TS types from schemas.
 - Migration file names: `<timestamp>_noesis_<change>.sql`. Object names per `TechnicalArchitecture.md` §7.1.
 - Route handlers: validate input with Zod, check auth and membership first, return typed errors.
-- Supabase clients: `createBrowserClient` (client), `createServerClient` (session), `createServiceClient` (server-only, explicit membership checks).
+- Data access: `withUserRls(userId, fn)` (`noesis_app` role + `noesis.user_id`) for user-scoped queries, `createServiceSupabase()` strictly server-only for auth internals, cron, storage, and explicit platform-admin actions. Never ship a browser Supabase client.
 - TypeScript: no `any`, no default exports except Next.js pages/layouts.
 - Python: type hints, `ruff`, `mypy --strict`.
 - Commits: Conventional Commits; one feature per branch.

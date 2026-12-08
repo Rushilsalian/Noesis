@@ -1,31 +1,29 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getPublicEnv } from './env';
+import { getServerSupabaseEnv } from './env';
 
-afterEach(() => vi.unstubAllEnvs());
+describe('getServerSupabaseEnv', () => {
+  afterEach(() => vi.unstubAllEnvs());
 
-describe('env', () => {
-  it('parses public env', () => {
-    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
-    vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'pk');
-    expect(getPublicEnv().NEXT_PUBLIC_SUPABASE_URL).toBe('https://example.supabase.co');
+  it('parses valid server env without requiring an anon key', () => {
+    const env = getServerSupabaseEnv({
+      NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
+      SUPABASE_SECRET_KEY: 'sk',
+    });
+    expect(env.SUPABASE_URL).toBe('https://example.supabase.co');
+    expect(env.SUPABASE_SECRET_KEY).toBe('sk');
   });
-  it('public env does not need the secret key', () => {
-    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
-    vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'pk');
-    vi.stubEnv('SUPABASE_SECRET_KEY', '');
-    expect(() => getPublicEnv()).not.toThrow();
-  });
-  it('throws naming bad vars, not values', () => {
-    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'not-a-url-secret-value');
-    vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', '');
+
+  it('never leaks secret values in error messages', () => {
     try {
-      getPublicEnv();
-      expect.unreachable();
+      getServerSupabaseEnv({
+        NEXT_PUBLIC_SUPABASE_URL: 'not-a-url-secret-value',
+        SUPABASE_SECRET_KEY: 'super-secret-value',
+      });
+      expect.fail('should throw');
     } catch (e) {
       const msg = (e as Error).message;
-      expect(msg).toContain('NEXT_PUBLIC_SUPABASE_URL');
-      expect(msg).toContain('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
-      expect(msg).not.toContain('not-a-url-secret-value');
+      expect(msg).toContain('SUPABASE_URL');
+      expect(msg).not.toContain('secret-value');
     }
   });
 });

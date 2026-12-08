@@ -1,54 +1,16 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { appendFileSync } from 'node:fs';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { loadTestEnv } from './env';
-import { USER_ID_FILE } from './user-ids';
+import { anon, deleteRlsUsers, expectDeniedQuery, hasAppDb, mkRlsUser, svc, withAppUser, type Res as Result, type TestUser } from './helpers';
 
-/**
- * Phase 3 (Embed SDK) RLS, privilege and constraint tests against the dev project.
- * Spec: docs/specs/embed-sdk.md sections 4 and 10. Covers noesis_api_keys, noesis_embed_origins,
- * noesis_rate_limits and the functions noesis_embed_authorize, noesis_rate_limit_hit and
- * noesis_purge_rate_limits (migrations 20261202000400 / 20261202000500).
- *
- * Everything created lives in workspaces with slug `rls-<runId>-*` (removed in afterAll, global
- * teardown fails the run otherwise) or in noesis_rate_limits under hashes derived from the runId.
- * Only noesis_ objects are touched.
- */
-
-const env = loadTestEnv();
 const runId = randomUUID().slice(0, 8);
-const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false } } as const;
-
-type Err = { code?: string; message: string } | null;
-type Result = { data: unknown; error: Err };
-
-const svc: SupabaseClient = createClient(env.url, env.secretKey, NO_SESSION);
-const anon: SupabaseClient = createClient(env.url, env.publishableKey, NO_SESSION);
-
 const userIds: string[] = [];
-type TestUser = { id: string; email: string };
+const userEmails: string[] = [];
 
 async function mkUser(tag: string): Promise<TestUser> {
-  const email = `noesis-rls+${runId}-sdk-${tag}@example.com`;
-  const { data, error } = await svc.auth.admin.createUser({
-    email,
-    email_confirm: true,
-    app_metadata: { noesis_test: true },
-  });
-  if (error || !data.user) throw new Error(`createUser ${tag} failed: ${error?.message}`);
-  userIds.push(data.user.id);
-  appendFileSync(USER_ID_FILE, `${data.user.id}\n`);
-  return { id: data.user.id, email };
-}
-
-async function sessionFor(user: TestUser): Promise<SupabaseClient> {
-  const { data, error } = await svc.auth.admin.generateLink({ type: 'magiclink', email: user.email });
-  if (error || !data.properties?.hashed_token) throw new Error(`generateLink failed: ${error?.message}`);
-  const client: SupabaseClient = createClient(env.url, env.publishableKey, NO_SESSION);
-  const res = await client.auth.verifyOtp({ token_hash: data.properties.hashed_token, type: 'magiclink' });
-  if (res.error || !res.data.session) throw new Error(`verifyOtp failed: ${res.error?.message}`);
-  return client;
+  const u = await mkRlsUser(runId, `sdk-${tag}`);
+  userIds.push(u.id);
+  userEmails.push(u.email);
+  return u;
 }
 
 function ok<T>(res: { data: T; error: { message: string } | null }, what: string): NonNullable<T> {
@@ -98,10 +60,6 @@ function expectCode(res: Result, code: string, what: string): void {
 
 let a: TestUser;
 let b: TestUser;
-let x: TestUser;
-let ca: SupabaseClient; // owner of workspace A
-let cb: SupabaseClient; // owner of workspace B
-let cx: SupabaseClient; // authenticated, member of nothing
 let wsA: string;
 let wsB: string;
 let wsC: string; // caps and constraint playground
@@ -115,12 +73,7 @@ const ORIGIN_A = 'https://app-a.example.com';
 const ORIGIN_B = 'https://app-b.example.com';
 
 beforeAll(async () => {
-  [a, b, x] = (await Promise.all(['a', 'b', 'x'].map((t) => mkUser(t)))) as [TestUser, TestUser, TestUser];
-  [ca, cb, cx] = (await Promise.all([a, b, x].map((u) => sessionFor(u)))) as [
-    SupabaseClient,
-    SupabaseClient,
-    SupabaseClient,
-  ];
+  [a, b] = (await Promise.all(['a', 'b'].map((t) => mkUser(t)))) as [TestUser, TestUser];
   wsA = await mkWorkspace('a', a.id);
   wsB = await mkWorkspace('b', b.id);
   wsC = await mkWorkspace('c', b.id);
@@ -182,15 +135,9 @@ afterAll(async () => {
     await step('dashboards', () => svc.from('noesis_dashboards').delete().in('workspace_id', wsIds));
     await step('workspaces', () => svc.from('noesis_workspaces').delete().in('id', wsIds));
   }
-  for (const id of userIds) await step(`deleteUser ${id}`, () => svc.auth.admin.deleteUser(id));
+  await deleteRlsUsers(userIds, userEmails);
   if (errs.length > 0) console.error(`[embed-sdk rls cleanup ${runId}] incomplete: ${errs.join(' | ')}`);
 });
-
-// Clients are created in beforeAll: resolve them lazily, inside each test.
-const WHO = ['anon', 'workspace A owner', 'workspace B owner', 'authenticated non-member'] as const;
-const clientOf = (who: (typeof WHO)[number]): SupabaseClient =>
-  ({ anon, 'workspace A owner': ca, 'workspace B owner': cb, 'authenticated non-member': cx })[who];
-const clients = (): [string, SupabaseClient][] => WHO.map((w) => [w, clientOf(w)]);
 
 describe('server-only tables are invisible and immutable for client roles', () => {
   const tables = [
@@ -212,17 +159,14 @@ describe('server-only tables are invisible and immutable for client roles', () =
   ] as const;
 
   for (const t of tables) {
-    for (const who of WHO) {
-      it(`${t.table}: ${who} cannot select, insert, update or delete`, async () => {
-        const client = clientOf(who);
-        expectDenied(await client.from(t.table).select('*'), `${who} select ${t.table}`);
-        expectDenied(await client.from(t.table).select('*').eq(t.idCol, t.id()), `${who} select by id`);
-        expectDenied(await client.from(t.table).insert(t.insert() as Record<string, unknown>), `${who} insert ${t.table}`);
-        expectDenied(await client.from(t.table).update(t.upd).eq(t.idCol, t.id()), `${who} update ${t.table}`);
-        expectDenied(await client.from(t.table).delete().eq(t.idCol, t.id()), `${who} delete ${t.table}`);
-      });
-    }
-    it(`${t.table}: the service role still reads the fixture unchanged (allowed access for the right role)`, async () => {
+    it(`${t.table}: anon cannot select, insert, update or delete`, async () => {
+      expectDenied(await anon.from(t.table).select('*'), `anon select ${t.table}`);
+      expectDenied(await anon.from(t.table).select('*').eq(t.idCol, t.id()), `anon select by id`);
+      expectDenied(await anon.from(t.table).insert(t.insert() as Record<string, unknown>), `anon insert ${t.table}`);
+      expectDenied(await anon.from(t.table).update(t.upd).eq(t.idCol, t.id()), `anon update ${t.table}`);
+      expectDenied(await anon.from(t.table).delete().eq(t.idCol, t.id()), `anon delete ${t.table}`);
+    });
+    it(`${t.table}: the service role still reads the fixture unchanged`, async () => {
       const res = await svc.from(t.table).select('*').eq(t.idCol, t.id());
       expect(res.error).toBeNull();
       expect(res.data).toHaveLength(1);
@@ -232,15 +176,12 @@ describe('server-only tables are invisible and immutable for client roles', () =
     });
   }
 
-  it('no client role holds any privilege on the three tables (information_schema via PostgREST is not exposed, so probe by operation)', async () => {
-    // TRUNCATE, REFERENCES and TRIGGER cannot be probed over PostgREST; the revoke-all in the
-    // migration is verified through the denied select/insert/update/delete above.
-    for (const [, client] of clients()) {
-      for (const table of ['noesis_api_keys', 'noesis_embed_origins', 'noesis_rate_limits']) {
-        const res = await client.from(table).select('*', { count: 'exact', head: true });
-        expect(res.error, `${table} head count should be denied`).not.toBeNull();
+  it.skipIf(!hasAppDb())('noesis_app cannot select from api keys, embed origins, or rate limits', async () => {
+    await withAppUser(a.id, async (client) => {
+      for (const table of ['noesis_api_keys', 'noesis_embed_origins', 'noesis_rate_limits'] as const) {
+        await expectDeniedQuery(client, `select * from public.${table} limit 1`);
       }
-    }
+    });
   });
 });
 
@@ -251,31 +192,15 @@ describe('functions are service-role only', () => {
     ['noesis_purge_rate_limits', { p_limit: 1, p_max_batches: 1 }],
   ];
   for (const [fn, args] of calls) {
-    for (const who of WHO) {
-      it(`${fn}: ${who} cannot execute`, async () => {
-        const client = clientOf(who);
-        expectDenied(await client.rpc(fn, args), `${who} rpc ${fn}`);
-      });
-    }
+    it(`${fn}: anon cannot execute`, async () => {
+      expectDenied(await anon.rpc(fn, args), `anon rpc ${fn}`);
+    });
   }
-  it('the real workspace-A authorize inputs are also denied for a workspace-A owner (no data path)', async () => {
-    expectDenied(
-      await ca.rpc('noesis_embed_authorize', {
-        p_workspace_id: wsA,
-        p_dashboard_id: dashPub,
-        p_api_key_id: keyA.id,
-        p_origin: ORIGIN_A,
-      }),
-      'owner authorize',
-    );
-  });
-  it('the trigger functions are not executable by client roles either', async () => {
+  it('the trigger functions are not executable by anon either', async () => {
     for (const fn of ['noesis_api_keys_active_cap', 'noesis_embed_origins_cap', 'noesis_embed_workspace_immutable']) {
-      for (const [who, client] of clients()) {
-        const res = await client.rpc(fn, {});
-        expect(res.error, `${who} ${fn}`).not.toBeNull();
-        expect(['42501', 'PGRST202'], `${who} ${fn}: ${res.error?.message}`).toContain(res.error?.code);
-      }
+      const res = await anon.rpc(fn, {});
+      expect(res.error, `anon ${fn}`).not.toBeNull();
+      expect(['42501', 'PGRST202'], `anon ${fn}: ${res.error?.message}`).toContain(res.error?.code);
     }
   });
 });

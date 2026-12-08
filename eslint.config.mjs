@@ -38,10 +38,10 @@ export default defineConfig([
     rules: { 'import/no-default-export': 'off' },
   },
   {
-    // The service client is allowed only in web's server-only route handlers and helpers,
-    // which must check auth/membership explicitly. Atlas does the same in its API routes and
-    // lib/server/ingest helpers (docs/specs/atlas.md §5, §8).
+    // Server-only internals: auth, mail, API routes, and server lib helpers.
     files: [
+      'packages/auth/src/**/*.ts',
+      'packages/mail/src/**/*.ts',
       'apps/web/app/api/**/*.ts',
       'apps/web/lib/server/**/*.ts',
       'apps/atlas/app/api/**/*.ts',
@@ -59,8 +59,17 @@ export default defineConfig([
         {
           patterns: [
             {
-              group: ['@noesis/db/service', '@noesis/db/service/*', '**/db/src/service*'],
-              message: 'The service-role client must never reach client code or the embed SDK.',
+              group: [
+                '@noesis/db/service',
+                '@noesis/db/service/*',
+                '**/db/src/service*',
+                '@noesis/db/rls',
+                '@noesis/auth',
+                '@noesis/auth/*',
+                '@noesis/mail',
+                '@noesis/mail/*',
+              ],
+              message: 'Server-only DB/auth/mail modules must never reach client code or the embed SDK.',
             },
           ],
         },

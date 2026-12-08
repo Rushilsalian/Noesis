@@ -1,34 +1,13 @@
 import Link from 'next/link';
-import { notFound, redirect } from 'next/navigation';
-import { createServerSupabase } from '@noesis/db/server';
+import { requirePlatformAdmin } from '@noesis/auth';
 import { ProductLockup } from '@noesis/ui/brand/product-lockup';
 import { ThemeToggle } from '@noesis/ui/layout/theme-toggle';
-import {
-  isStudioWaitlistAdmin,
-  listStudioWaitlistEntries,
-  type WaitlistAdminRow,
-} from '../../../lib/server/waitlist-admin';
+import { listStudioWaitlistEntries, type WaitlistAdminRow } from '../../../lib/server/waitlist-admin';
 
 export const dynamic = 'force-dynamic';
 
 export default async function StudioWaitlistAdminPage() {
-  const supabase = await createServerSupabase();
-  const { data: userData, error: authError } = await supabase.auth.getUser();
-  if (authError || !userData.user) {
-    redirect('/sign-in?next=/app/waitlist');
-  }
-
-  const { data: ownerRows } = await supabase
-    .from('noesis_workspace_members')
-    .select('workspace_id')
-    .eq('user_id', userData.user.id)
-    .eq('role', 'owner')
-    .limit(1);
-
-  const isOwner = Boolean(ownerRows && ownerRows.length > 0);
-  if (!isStudioWaitlistAdmin(userData.user.email, isOwner)) {
-    notFound();
-  }
+  await requirePlatformAdmin('/app/waitlist');
 
   const rows = await listStudioWaitlistEntries();
   const byProduct = new Map<string, WaitlistAdminRow[]>();
@@ -113,4 +92,3 @@ export default async function StudioWaitlistAdminPage() {
     </div>
   );
 }
-

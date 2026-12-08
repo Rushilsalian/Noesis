@@ -1,0 +1,22 @@
+{
+  "name": "@noesis/mail",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@noesis/ui": "workspace:*",
+    "nodemailer": "^10.6.3",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^8.0.2"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  }
+}
+

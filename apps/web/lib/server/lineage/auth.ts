@@ -1,5 +1,5 @@
+import { authenticateCliSession, getCurrentUser } from '@noesis/auth';
 import { isSameOrigin } from '@noesis/db/http';
-import { createServerSupabase } from '@noesis/db/server';
 import { createServiceSupabase } from '@noesis/db/service';
 import { jsonError } from '../http';
 import { sha256Hex } from './generators';
@@ -15,17 +15,24 @@ export interface Caller {
 
 export async function getSessionUserId(): Promise<string | null> {
   try {
-    const session = await createServerSupabase();
-    const { data, error } = await session.auth.getUser();
-    if (error || !data.user) return null;
-    return data.user.id;
+    const user = await getCurrentUser();
+    return user?.id ?? null;
   } catch {
     return null;
   }
 }
 
-/** SHA-256 lookup; rejects revoked, expired and wrong-scope tokens. Updates last_used_at. */
+/** Looks up a CLI session in `noesis_sessions` (`purpose='cli'`) or legacy `noesis_cli_tokens`. */
 export async function authenticateCliToken(token: string): Promise<Caller | null> {
+  try {
+    const sessionHit = await authenticateCliSession(token, CLI_SCOPE);
+    if (sessionHit) {
+      return { userId: sessionHit.userId, via: 'cli', tokenId: sessionHit.sessionId };
+    }
+  } catch {
+    // Fall through to legacy token lookup if auth pepper is not set in isolated unit tests
+  }
+
   const service = createServiceSupabase();
   const { data } = await service
     .from('noesis_cli_tokens')

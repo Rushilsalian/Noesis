@@ -5,8 +5,10 @@ import { cn } from '@noesis/ui/lib/cn';
 import { groupProductsByFamily } from '../lib/registry';
 import { webAppLinks } from '../lib/site-config';
 import { MobileNavMenu, ProductsMegaMenu } from './mega-menu';
+import { SignInLink } from './sign-in-link';
 
 const TOP_LINKS = [
+  { href: '/pricing', label: 'Pricing' },
   { href: '/about', label: 'About' },
   { href: '/open-source', label: 'Open source' },
   { href: '/changelog', label: 'Changelog' },
@@ -41,9 +43,7 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
-          <a href={webAppLinks.signIn} className={cn(signInClass, 'hidden lg:inline-flex')}>
-            Sign in
-          </a>
+          <SignInLink signInHref={webAppLinks.signIn} className={cn(signInClass, 'hidden lg:inline-flex')} />
           <MobileNavMenu groups={groups} links={TOP_LINKS} signInHref={webAppLinks.signIn} />
         </div>
       </div>

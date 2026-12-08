@@ -44,12 +44,56 @@ export function isPlausibleEmail(value: string): boolean {
   return v.length <= 254 && EMAIL.test(v);
 }
 
-/** Supabase email OTP codes are 6 to 10 digits depending on project settings. */
+/** Noesis email sign-in codes are 6 digits. */
 export function isValidOtpCode(value: string): boolean {
-  return /^\d{6,10}$/.test(value);
+  return /^\d{6}$/.test(value);
 }
 
-/** Email-link redirect target. `next` is encoded; the callback re-validates it. */
+/**
+ * Allows either a same-origin path (`safeNext`) OR an HTTPS URL on a sibling Noesis subdomain
+ * (matching `cookieDomain` or `allowedOrigins`) for cross-app sign-in returns.
+ */
+export function safeSiblingNext(
+  next: string | null | undefined,
+  fallback: string,
+  opts?: {
+    readonly cookieDomain?: string | null | undefined;
+    readonly allowedOrigins?: readonly string[] | undefined;
+  },
+): string {
+  if (typeof next !== 'string' || next.length === 0) return fallback;
+  if (next.startsWith('/')) return safeNext(next, fallback);
+  if (CONTROL_OR_SPACE.test(next) || next.includes('\\')) return fallback;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(next);
+  } catch {
+    return fallback;
+  }
+  if (parsed.username !== '' || parsed.password !== '') return fallback;
+
+  const isLocalHttp =
+    parsed.protocol === 'http:' &&
+    (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');
+  if (parsed.protocol !== 'https:' && !isLocalHttp) return fallback;
+
+  if (opts?.allowedOrigins?.includes(parsed.origin)) {
+    return parsed.toString();
+  }
+
+  const rawDomain = opts?.cookieDomain?.trim().toLowerCase().replace(/^\.+/, '');
+  if (rawDomain) {
+    const host = parsed.hostname.toLowerCase();
+    if (host === rawDomain || host.endsWith(`.${rawDomain}`)) {
+      return parsed.toString();
+    }
+  }
+
+  return fallback;
+}
+
+/** Email-link verification target. `next` is encoded; the endpoint re-validates it. */
 export function buildCallbackUrl(origin: string, next: string): string {
-  return `${origin}/auth/callback?next=${encodeURIComponent(next)}`;
+  return `${origin}/auth/verify?next=${encodeURIComponent(next)}`;
 }

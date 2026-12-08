@@ -44,7 +44,12 @@ const fakeDb = {
   }),
 };
 
-vi.mock('@noesis/db/server', () => ({ createServerSupabase: async () => ({ auth: { getUser } }) }));
+vi.mock('@noesis/auth', () => ({
+  getCurrentUser: async () => {
+    const r = await getUser();
+    return r?.error || !r?.data?.user ? null : r.data.user;
+  },
+}));
 vi.mock('@noesis/db/service', () => ({ createServiceSupabase: () => fakeDb }));
 
 import { GET as getShapes } from './micromarkets/route';

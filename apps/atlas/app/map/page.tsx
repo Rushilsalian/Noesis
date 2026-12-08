@@ -1,9 +1,8 @@
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { preconnect, preload } from 'react-dom';
-import { createServerSupabase } from '@noesis/db/server';
+import { requireUser } from '@noesis/auth';
 import { defaultAtlasRange } from '@noesis/shared';
-import { LogOut } from 'lucide-react';
+import { AccountMenu } from '@noesis/ui/brand/account-menu';
 import { DEFAULT_STUDIO_URL } from '@noesis/ui/brand/app-brand';
 import { Button } from '@noesis/ui/components/button';
 import { AppShell } from '@noesis/ui/layout/app-shell';
@@ -11,7 +10,7 @@ import { ThemeToggle } from '@noesis/ui/layout/theme-toggle';
 import { AtlasApp } from '../../components/atlas/atlas-app';
 import { EmptyState, ErrorState, NotEnabledState } from '../../components/atlas/states';
 import { Brand } from '../../components/brand';
-import { loadInitialAtlas, type InitialResult } from '../../lib/server/initial-data';
+import { listUserWorkspaces, loadInitialAtlas, type InitialResult } from '../../lib/server/initial-data';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,30 +23,21 @@ const TILES_ORIGIN = 'https://tiles.openfreemap.org';
 const STYLE_URL = `${TILES_ORIGIN}/styles/liberty`;
 
 export default async function MapPage({ searchParams }: Props) {
-  // Hints go out with the HTML head: connect to the tile host and start the style fetch before JS runs.
   preconnect(TILES_ORIGIN, { crossOrigin: 'anonymous' });
   preload(STYLE_URL, { as: 'fetch', crossOrigin: 'anonymous' });
 
-  const supabase = await createServerSupabase();
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) redirect('/sign-in?next=%2Fmap');
+  const user = await requireUser('/map');
 
   const params = await searchParams;
   const wsParam = Array.isArray(params.ws) ? params.ws[0] : params.ws;
 
-  // Session client: RLS returns only the workspaces this user belongs to.
-  const { data: rows, error: wsError } = await supabase
-    .from('noesis_workspaces')
-    .select('id, name, slug')
-    .order('name', { ascending: true });
-  const workspaces = rows ?? [];
+  const { workspaces, error: wsError } = await listUserWorkspaces(user.id);
+
   const selected = wsParam ? workspaces.find((w) => w.slug === wsParam) : workspaces[0];
 
-  // Same guard as the API routes (rate limit + access, concurrently); the client never gets data it
-  // could not fetch itself, and the entitlement state comes from this server result.
   const range = defaultAtlasRange();
   const initial: InitialResult = selected
-    ? await loadInitialAtlas(data.user.id, selected.id, range)
+    ? await loadInitialAtlas(user.id, selected.id, range)
     : { status: 'unavailable' };
 
   return (
@@ -65,12 +55,7 @@ export default async function MapPage({ searchParams }: Props) {
               All Noesis products
             </a>
             <ThemeToggle />
-            <form action="/auth/sign-out" method="post">
-              <Button type="submit" size="sm" variant="outline" aria-label="Sign out">
-                <LogOut aria-hidden="true" />
-                <span className="hidden sm:inline">Sign out</span>
-              </Button>
-            </form>
+            <AccountMenu email={user.email} name={user.name} />
           </div>
         </>
       }

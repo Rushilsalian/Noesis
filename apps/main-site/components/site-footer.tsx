@@ -3,12 +3,14 @@ import { STUDIO_TAGLINE } from '@noesis/shared';
 import { NoesisWordmark } from '@noesis/ui/brand/noesis-mark';
 import { groupProductsByFamily } from '../lib/registry';
 import { GITHUB_URL, webAppLinks } from '../lib/site-config';
+import { SignInLink } from './sign-in-link';
 
 const STUDIO_COLUMNS = [
   {
     title: 'Studio',
     links: [
       { href: '/products', label: 'All products' },
+      { href: '/pricing', label: 'Pricing' },
       { href: '/about', label: 'About' },
       { href: '/open-source', label: 'Open source' },
       { href: '/changelog', label: 'Changelog' },
@@ -102,6 +104,11 @@ export function SiteFooter() {
                     )}
                   </li>
                 ))}
+                {col.title === 'Studio' ? (
+                  <li>
+                    <SignInLink signInHref={webAppLinks.signIn} className={linkClass} />
+                  </li>
+                ) : null}
               </ul>
             </nav>
           ))}

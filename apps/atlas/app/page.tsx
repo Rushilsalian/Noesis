@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, FileText, GitCompareArrows, Map as MapIcon } from 'lucide-react';
-import { createServerSupabase } from '@noesis/db/server';
+import { getCurrentUser } from '@noesis/auth';
 import { ATLAS_MAX_COMPARE } from '@noesis/shared';
 import { AppBrandFooter, DEFAULT_STUDIO_URL } from '@noesis/ui/brand/app-brand';
 import { Button } from '@noesis/ui/components/button';
@@ -17,9 +17,8 @@ const FACTS = [
 ] as const;
 
 export default async function Page() {
-  const supabase = await createServerSupabase();
-  const { data } = await supabase.auth.getUser();
-  const signedIn = Boolean(data.user);
+  const user = await getCurrentUser();
+  const signedIn = Boolean(user);
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">

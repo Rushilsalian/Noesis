@@ -19,19 +19,19 @@ export interface SmtpMailPayload {
 
 export type SendMailFn = (cfg: EmailDeliveryConfig, mail: SmtpMailPayload) => Promise<void>;
 
-/** Reads SMTP delivery settings; returns null when `SMTP_HOST` is absent so callers fail closed. */
+/** Reads SMTP delivery settings (`NOESIS_SMTP_*` or `SMTP_*`); returns null when absent. */
 export function getEmailConfig(env: Record<string, string | undefined> = process.env): EmailDeliveryConfig | null {
-  const host = env.SMTP_HOST?.trim() ?? '';
+  const host = (env.NOESIS_SMTP_HOST ?? env.SMTP_HOST)?.trim() ?? '';
   if (!host) return null;
 
-  const rawPort = Number.parseInt(env.SMTP_PORT?.trim() || '587', 10);
+  const rawPort = Number.parseInt((env.NOESIS_SMTP_PORT ?? env.SMTP_PORT)?.trim() || '587', 10);
   const port = Number.isFinite(rawPort) && rawPort > 0 && rawPort <= 65535 ? rawPort : 587;
-  const rawSecure = env.SMTP_SECURE?.trim().toLowerCase();
+  const rawSecure = (env.NOESIS_SMTP_SECURE ?? env.SMTP_SECURE)?.trim().toLowerCase();
   const secure = rawSecure ? rawSecure === 'true' || rawSecure === '1' : port === 465;
-  const user = env.SMTP_USER?.trim() || undefined;
-  const pass = env.SMTP_PASS?.trim() || undefined;
+  const user = (env.NOESIS_SMTP_USER ?? env.SMTP_USER)?.trim() || undefined;
+  const pass = (env.NOESIS_SMTP_PASS ?? env.SMTP_PASS)?.trim() || undefined;
   const fromEmail =
-    env.SMTP_FROM?.trim() ||
+    (env.NOESIS_SMTP_FROM ?? env.SMTP_FROM)?.trim() ||
     env.NOESIS_REPORTS_FROM_EMAIL?.trim() ||
     (user ? `Noesis Reports <${user}>` : 'Noesis Reports <noreply@localhost>');
 

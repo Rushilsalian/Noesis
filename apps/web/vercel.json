@@ -11,6 +11,10 @@
     {
       "path": "/api/cron/embed-housekeeping",
       "schedule": "30 3 * * *"
+    },
+    {
+      "path": "/api/cron/billing-housekeeping",
+      "schedule": "0 4 * * *"
     }
   ]
 }

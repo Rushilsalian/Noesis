@@ -4,7 +4,7 @@ import { C, H1, H2, Lead, P, Ul } from '../../../../components/docs/blocks';
 
 export const metadata: Metadata = {
   title: 'Plans, quotas & billing',
-  description: 'INR workspace tiers, monthly active viewer limits, branding badge behavior, and Razorpay billing.',
+  description: 'INR workspace tiers, monthly active viewer limits, branding badge behavior, and UPI billing.',
 };
 
 const ROWS = [
@@ -19,7 +19,7 @@ export default function EmbedPlansDocsPage() {
   return (
     <article>
       <H1>Plans, quotas &amp; billing</H1>
-      <Lead>Transparent INR workspace plans billed monthly via Razorpay Subscriptions.</Lead>
+      <Lead>Transparent INR workspace plans paid via UPI with email verification.</Lead>
       <H2 id="tiers">Workspace tiers</H2>
       <div className="mt-4 overflow-x-auto rounded-md border">
         <table className="w-full border-collapse text-left text-sm">
@@ -47,7 +47,7 @@ export default function EmbedPlansDocsPage() {
           </tbody>
         </table>
       </div>
-      <H2 id="metering">How quotas are enforced</H2>
+      <H2 id="metering">How quotas and renewals work</H2>
       <Ul>
         <li>
           <strong>Dashboards:</strong> checked on creation. Attempting to exceed the plan cap returns HTTP <C>403</C>{' '}
@@ -62,12 +62,16 @@ export default function EmbedPlansDocsPage() {
           <strong>Branding badge:</strong> free plans include a subtle &ldquo;Powered by Noesis&rdquo; footer returned by{' '}
           <C>showBranding: true</C> on <C>GET /api/v1/embed/dashboards/:id</C>. Paid Embed tiers omit the badge.
         </li>
+        <li>
+          <strong>UPI payments &amp; grace period:</strong> when a workspace upgrades or renews via UPI QR, submitting
+          the 12-digit UTR and screenshot triggers review within 24 hours. Renewal reminders arrive 7 and 1 days before
+          period end, followed by a 3-day grace window before dropping to Free limits (no workspace data is deleted).
+        </li>
       </Ul>
       <P>
-        Workspace owners and admins can upgrade, cancel at period end, and inspect 30-day usage telemetry inside{' '}
+        Workspace owners and admins can upgrade, renew via UPI, and inspect 30-day usage telemetry inside{' '}
         <C>/app/[slug]/settings/billing</C>.
       </P>
     </article>
   );
 }
-

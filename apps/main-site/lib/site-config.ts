@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-/** Canonical public origin. Single constant until a custom domain exists. No trailing slash. */
-export const SITE_URL = 'https://noesis-site.vercel.app';
+/** Canonical public origin. Override with NEXT_PUBLIC_SITE_URL when a custom domain is configured. */
+export const DEFAULT_SITE_URL = 'https://noesis-site.vercel.app';
 export const SITE_NAME = 'Noesis';
 export const GITHUB_URL = 'https://github.com/Rushilsalian/Noesis';
 export const GITHUB_ISSUES_URL = `${GITHUB_URL}/issues`;
@@ -53,7 +53,7 @@ export function parseSiteConfig(env: Record<string, string | undefined>): SiteCo
   else if (email.success) contact = { kind: 'email', href: `mailto:${email.data}`, label: email.data };
   else contact = { kind: 'github', href: GITHUB_ISSUES_URL, label: 'GitHub issues' };
   return {
-    siteUrl: SITE_URL,
+    siteUrl: parseHttpsUrl(env.NEXT_PUBLIC_SITE_URL, DEFAULT_SITE_URL),
     siteName: SITE_NAME,
     githubUrl: GITHUB_URL,
     webAppUrl: parseHttpsUrl(env.NEXT_PUBLIC_WEB_APP_URL, DEFAULT_WEB_APP_URL),
@@ -62,18 +62,21 @@ export function parseSiteConfig(env: Record<string, string | undefined>): SiteCo
   };
 }
 
-/** Absolute URL for a site path. */
-export function absoluteUrl(path: string): string {
-  return path === '/' ? SITE_URL : `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
-}
-
 /** Next inlines NEXT_PUBLIC_* only for literal `process.env.NAME` reads, so list them explicitly. */
 export const siteConfig: SiteConfig = parseSiteConfig({
+  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   NEXT_PUBLIC_CONTACT_EMAIL: process.env.NEXT_PUBLIC_CONTACT_EMAIL,
   NEXT_PUBLIC_CONTACT_FORM_URL: process.env.NEXT_PUBLIC_CONTACT_FORM_URL,
   NEXT_PUBLIC_WEB_APP_URL: process.env.NEXT_PUBLIC_WEB_APP_URL,
   NEXT_PUBLIC_ATLAS_APP_URL: process.env.NEXT_PUBLIC_ATLAS_APP_URL,
 });
+
+export const SITE_URL = siteConfig.siteUrl;
+
+/** Absolute URL for a site path. */
+export function absoluteUrl(path: string): string {
+  return path === '/' ? SITE_URL : `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+}
 
 /** Rewrites default web/atlas origins in content links when env overrides are active. */
 export function resolveProductHref(href: string): string {
