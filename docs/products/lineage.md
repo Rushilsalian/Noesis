@@ -14,7 +14,7 @@ open_source: true
 **Problem (public copy):** Years of business logic live in stored procedures nobody fully understands, so every change is risky and new developers take months to ramp up.
 
 **How it works**
-1. Run `uvx noesis-lineage scan` against your SQL Server. Nothing leaves your machine.
+1. Install the CLI from GitHub with uv (`noesis-lineage` is not on PyPI yet), then run `noesis-lineage scan` against your SQL Server. Nothing leaves your machine.
 2. Open the interactive map of tables, views and procedures.
 3. Click any procedure to see what it reads, writes and the business rules inside; share a read-only link if you choose.
 
