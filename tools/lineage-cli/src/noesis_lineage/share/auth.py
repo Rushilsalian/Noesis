@@ -20,7 +20,7 @@ import platformdirs
 
 from noesis_lineage import __version__
 
-DEFAULT_API_URL = "https://noesis-web-six.vercel.app"
+DEFAULT_API_URL = "https://app.usenoesis.dev"
 APP_NAME = "noesis-lineage"
 REQUEST_TIMEOUT = 30.0
 USER_CODE_RE = re.compile(r"^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$")

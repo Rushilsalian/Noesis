@@ -69,7 +69,7 @@ describe('allow-list and scheme', () => {
     expect(r.text).toBe('hello');
     const init = calls[0]?.init;
     expect((init?.headers as Record<string, string>)['user-agent']).toBe(USER_AGENT);
-    expect(USER_AGENT).toBe('NoesisAtlas/0.1 (+https://noesis-site.vercel.app/atlas-data)');
+    expect(USER_AGENT).toBe('NoesisAtlas/0.1 (+https://usenoesis.dev/atlas-data)');
     expect(init?.redirect).toBe('manual');
     expect(init?.credentials).toBe('omit');
   });

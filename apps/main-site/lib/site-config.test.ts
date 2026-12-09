@@ -5,7 +5,7 @@ describe('parseSiteConfig', () => {
   it('falls back to GitHub issues', () => {
     const c = parseSiteConfig({});
     expect(c.contact).toEqual({ kind: 'github', href: GITHUB_ISSUES_URL, label: 'GitHub issues' });
-    expect(c.siteUrl).toBe('https://noesis-site.vercel.app');
+    expect(c.siteUrl).toBe('https://usenoesis.dev');
   });
   it('uses mailto when only email set', () => {
     expect(parseSiteConfig({ NEXT_PUBLIC_CONTACT_EMAIL: 'a@b.co' }).contact.href).toBe('mailto:a@b.co');
@@ -35,7 +35,7 @@ describe('parseWebAppUrl', () => {
   it('defaults when unset or empty', () => {
     expect(parseWebAppUrl(undefined)).toBe(DEFAULT_WEB_APP_URL);
     expect(parseWebAppUrl('')).toBe(DEFAULT_WEB_APP_URL);
-    expect(parseSiteConfig({}).webAppUrl).toBe('https://noesis-web-six.vercel.app');
+    expect(parseSiteConfig({}).webAppUrl).toBe('https://app.usenoesis.dev');
   });
   it('accepts https and strips trailing slashes', () => {
     expect(parseWebAppUrl('https://app.example.com/')).toBe('https://app.example.com');

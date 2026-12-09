@@ -112,7 +112,7 @@ export default function QuickstartPage() {
 
       <H2 id="react">4a. Embed with React</H2>
       <P>
-        Install <C>noesis-embed</C>. The React entry needs React 19 as a peer dependency. <C>baseUrl</C> defaults to <C>https://noesis-web-six.vercel.app</C>; set it explicitly so a future change of default cannot affect you.
+        Install <C>noesis-embed</C>. The React entry needs React 19 as a peer dependency. <C>baseUrl</C> defaults to <C>https://app.usenoesis.dev</C>; set it explicitly so a future change of default cannot affect you.
       </P>
       <CodeBlock title="Install">{'pnpm add noesis-embed'}</CodeBlock>
       <CodeBlock title="components/sales-dashboard.tsx">{REACT}</CodeBlock>

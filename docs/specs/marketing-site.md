@@ -73,10 +73,10 @@ No conflict with rules 1–10: no Docker, Vercel static output, no DB objects, n
 - **Q1** `/lineage` clash: **product page at `/lineage`, viewer moved to `/lineage/view`**, or keep the viewer at `/lineage` and put the product content above its drop zone (one page; the viewer bundle has to be lazy-loaded to meet the perf budget).
 - **Q2** Install snippets: is `noesis-lineage` on PyPI and `@noesis/embed` on npm? **If not published before merge, show "install from GitHub" with a README link instead of `pip install` / `npm install`.**
 - **Q3** Contact: which email and/or form URL? **Env vars, with the GitHub issues fallback.** Is the repo `Rushilsalian/Noesis` public, and is it fine to link?
-- **Q4** Atlas: **"Coming soon", no app link, contact CTA**, or link the skeleton at `noesis-atlas-peach.vercel.app`.
+- **Q4** Atlas: **"Coming soon", no app link, contact CTA**, or link the skeleton at `https://atlas.usenoesis.dev`.
 - **Q5** Visuals: **static WebP screenshots of the viewer (golden fixture) and the demo dashboard (synthetic tenants, labelled "sample data")**, or text only, or a live `packages/charts` demo (adds about 300 KB of JS and risks the perf budget).
 - **Q6** Font: **Inter via `next/font`, marketing layout only**, or keep the current system stack (zero font bytes).
-- **Q7** Site URL: **`https://noesis-web-six.vercel.app` until a custom domain exists.** Is a domain planned?
+- **Q7** Site URL: **`https://usenoesis.dev` (custom domain configured).**
 - **Q8** May we add `@axe-core/playwright` (dev only) for a11y checks? **Default: no, hand-written checks.**
 - **Q9** Skip the Supabase session refresh on marketing paths for TTFB: **yes, with a security-reviewer glance**, or leave the proxy as is.
 - **Q10** About page: company or legal name and team are not in `purpose.md`. **Default: omit them.**
@@ -87,7 +87,7 @@ The marketing site no longer lives in `apps/web`. It is a standalone Next.js app
 
 - **Location:** `apps/main-site` (pages at `app/`, `components/`, `content/`, `lib/site-config.ts`). All `apps/web/app/(marketing)`, `components/marketing`, `content`, `lib/marketing` paths above now refer to this app. `apps/web` is back to its pre-marketing state (original `/` Embed pitch).
 - **`/lineage` no longer clashes:** `apps/web` keeps the viewer at `/lineage` (and `/lineage/s/[slug]`); main-site owns its own `/lineage` product page on a different origin. The `/lineage/view` move is dropped.
-- **Cross-app links:** one constant, `WEB_APP_URL` in `lib/site-config.ts` (default `https://noesis-web-six.vercel.app`, override `NEXT_PUBLIC_WEB_APP_URL`, https only, invalid values fall back). "Open console" goes to `WEB_APP_URL/app`, "Open a lineage file" to `WEB_APP_URL/lineage`, docs to `WEB_APP_URL/docs/embed`.
+- **Cross-app links:** one constant, `WEB_APP_URL` in `lib/site-config.ts` (default `https://app.usenoesis.dev`, override `NEXT_PUBLIC_WEB_APP_URL`, https only, invalid values fall back). "Open console" goes to `WEB_APP_URL/app`, "Open a lineage file" to `WEB_APP_URL/lineage`, docs to `WEB_APP_URL/docs/embed`.
 - **Proxy change dropped (Q9 superseded):** main-site has no Supabase and no proxy, so no `skipsSessionRefresh` change and no security-reviewer review of it.
 - **Sitemap and robots:** list and allow only main-site's own six routes. The disallow list for `/app`, `/api` etc. is not needed there. Non-production still blocks everything.
 - **Env:** `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_FORM_URL`, `NEXT_PUBLIC_WEB_APP_URL` live in `apps/main-site/.env.example`; `scripts/verify-env.mjs` validates them with the same Zod rules as the runtime parser. `NEXT_PUBLIC_SITE_URL` is not used; `SITE_URL` is the constant.
@@ -106,7 +106,7 @@ User approved the spec, set the site URL, and delegated the remaining choices ("
 | Q4 | Atlas: "Coming soon", no app link |
 | Q5 | Text and CSS/SVG illustrations only; no screenshots, no live chart demo (keeps JS budget) |
 | Q6 | Inter via `next/font` in the main-site root layout |
-| Q7 | Site URL `https://noesis-site.vercel.app` (single constant in site config; no custom domain yet). Was `noesis.vercel.app`, changed 2026-12-03 because that alias belongs to another Vercel account |
+| Q7 | Site URL `https://usenoesis.dev` (custom domain configured). Was `noesis-site.vercel.app`, changed 2026-12-09 to custom domain |
 | Q8 | No new dependency: hand-written a11y checks |
 | Q9 | ~~Skip session refresh on exact marketing paths; security-reviewer must review the proxy change~~ SUPERSEDED: proxy change dropped (see Revision) |
 | Q10 | Leave company/legal name and team out of About |

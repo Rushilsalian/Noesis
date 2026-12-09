@@ -1,16 +1,16 @@
 import { z } from 'zod';
 
 /** Canonical public origin. Override with NEXT_PUBLIC_SITE_URL when a custom domain is configured. */
-export const DEFAULT_SITE_URL = 'https://noesis-site.vercel.app';
+export const DEFAULT_SITE_URL = 'https://usenoesis.dev';
 export const SITE_NAME = 'Noesis';
 export const GITHUB_URL = 'https://github.com/Rushilsalian/Noesis';
 export const GITHUB_ISSUES_URL = `${GITHUB_URL}/issues`;
 
 /** Product app (apps/web) default origin. Override with NEXT_PUBLIC_WEB_APP_URL (https only). */
-export const DEFAULT_WEB_APP_URL = 'https://noesis-web-six.vercel.app';
+export const DEFAULT_WEB_APP_URL = 'https://app.usenoesis.dev';
 
 /** Atlas app (apps/atlas) default origin. Override with NEXT_PUBLIC_ATLAS_APP_URL (https only). */
-export const DEFAULT_ATLAS_APP_URL = 'https://noesis-atlas-peach.vercel.app';
+export const DEFAULT_ATLAS_APP_URL = 'https://atlas.usenoesis.dev';
 
 const emailSchema = z.string().trim().email();
 const formUrlSchema = z

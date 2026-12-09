@@ -91,5 +91,5 @@ export interface NoesisDashboardOptions extends EmbedHandlers {
   height?: number | string;
 }
 
-export const DEFAULT_BASE_URL = 'https://noesis-web-six.vercel.app';
+export const DEFAULT_BASE_URL = 'https://app.usenoesis.dev';
 export const DEFAULT_LOCALE = 'en-IN';

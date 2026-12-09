@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { ProductLockup } from './product-lockup';
 
-export const DEFAULT_STUDIO_URL = 'https://noesis-site.vercel.app';
+export const DEFAULT_STUDIO_URL = 'https://usenoesis.dev';
 
 export interface AppBrandHeaderProps {
   slug: string;

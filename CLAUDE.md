@@ -41,7 +41,7 @@ If a task seems to need breaking a rule, stop and ask.
 | Lineage CLI | Python 3.12, uv, sqlglot, pyodbc, typer |
 | Monorepo | pnpm workspaces + Turborepo |
 | Tests | Vitest, Playwright, pytest |
-| Deploy | Vercel (projects: `noesis-web`, `noesis-atlas`, `noesis-site`) |
+| Deploy | Vercel (projects: `noesis-web` → `app.usenoesis.dev`, `noesis-atlas` → `atlas.usenoesis.dev`, `noesis-site` → `usenoesis.dev`) |
 
 ---
 
@@ -91,6 +91,11 @@ uv run noesis-lineage scan --help
 # deploy
 vercel                        # preview
 vercel --prod                 # production (only from main, after gates)
+
+# Production URLs:
+# Marketing: https://usenoesis.dev (noesis-site project)
+# Console:   https://app.usenoesis.dev (noesis-web project)
+# Atlas:     https://atlas.usenoesis.dev (noesis-atlas project)
 ```
 
 ---

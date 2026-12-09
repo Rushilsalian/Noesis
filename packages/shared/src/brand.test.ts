@@ -31,7 +31,7 @@ const validProduct: ProductFrontmatter = {
   features: [{ title: 'Local scan', body: 'Nothing leaves your machine.' }],
   audience: 'Developers and data engineers.',
   trustPoints: ['Read-only catalog scan'],
-  cta: { label: 'Open viewer', href: 'https://noesis-web-six.vercel.app/lineage' },
+  cta: { label: 'Open viewer', href: 'https://app.usenoesis.dev/lineage' },
   related: [],
   order: 1,
   accentFrom: 'data',

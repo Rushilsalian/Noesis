@@ -45,7 +45,7 @@ Noesis transitions from a single-framing data-visualisation suite ("Noesis Linea
 
 ## 2. Information Architecture & Sitemap (`apps/main-site`)
 
-Marketing app: `apps/main-site` (Vercel project `noesis-site`, production origin `https://noesis-site.vercel.app`).
+Marketing app: `apps/main-site` (Vercel project `noesis-site`, production origin `https://usenoesis.dev`).
 
 | Route | Generation | Content & Purpose |
 |---|---|---|
@@ -178,7 +178,7 @@ All hex colors stay exclusively inside `packages/ui/src/tokens/tokens.ts` so `no
 4. **`<StatusBadge status="live | beta | early-access | exploring" />`:**
    - Single status badge component used across product cards, hero, mega-menu, `/products`, and `/products/[slug]`.
 5. **Cross-app footer/header brand strip (`<AppBrandHeader />` / `<AppBrandFooter />`):**
-   - Shared in `@noesis/ui/brand` for `apps/web` (console, `/lineage`, `/docs`) and `apps/atlas`, providing `<ProductLockup />` + `"All Noesis products"` link back to `https://noesis-site.vercel.app`.
+   - Shared in `@noesis/ui/brand` for `apps/web` (console, `/lineage`, `/docs`) and `apps/atlas`, providing `<ProductLockup />` + `"All Noesis products"` link back to `https://usenoesis.dev`.
 
 ---
 
@@ -196,7 +196,7 @@ All hex colors stay exclusively inside `packages/ui/src/tokens/tokens.ts` so `no
 
 ### 6.2 `apps/web` (Embed console, `/lineage` viewer, `/docs/*`)
 - `app/layout.tsx`: update description (`"Focused software tools by Noesis: Lineage, Embed, Atlas, and more."`).
-- `app/page.tsx`, `app/sign-in/page.tsx`, `components/console/centered-card.tsx`, `app/app/[slug]/layout.tsx`: use `<NoesisMark />` / `<ProductLockup />` for Embed + `"All Noesis products"` link to `https://noesis-site.vercel.app` (preserve existing `data-testid` and auth behaviour).
+- `app/page.tsx`, `app/sign-in/page.tsx`, `components/console/centered-card.tsx`, `app/app/[slug]/layout.tsx`: use `<NoesisMark />` / `<ProductLockup />` for Embed + `"All Noesis products"` link to `https://usenoesis.dev` (preserve existing `data-testid` and auth behaviour).
 - `app/lineage/page.tsx`, `app/lineage/lineage-file-viewer.tsx`, `app/lineage/lineage-header.tsx`: `"Noesis Lineage"` → `"Lineage by Noesis"` lockup + `"All Noesis products"` link.
 - `app/docs/layout.tsx`, `components/docs/docs-nav.tsx`: `"Noesis Lineage CLI"` → `"Lineage CLI"`, `"Noesis Atlas"` → `"Atlas"`, header link back to studio site.
 - `app/docs/lineage/page.tsx`: `"Noesis Lineage CLI"` → `"Lineage by Noesis CLI"`.
@@ -212,7 +212,7 @@ All hex colors stay exclusively inside `packages/ui/src/tokens/tokens.ts` so `no
 - `app/layout.tsx`: `title: 'Atlas by Noesis'`
 - `app/page.tsx`: `"Noesis Atlas"` → `<ProductLockup slug="atlas" />` + `"All Noesis products"` link; update e2e selectors if needed (`apps/atlas/e2e/atlas*.e2e.ts`).
 - `app/sign-in/page.tsx`: `"Sign in to Noesis Atlas"` → `"Sign in to Atlas by Noesis"`.
-- `components/brand.tsx`: render `<ProductLockup slug="atlas" />` + link to `https://noesis-site.vercel.app` / footer `"All Noesis products"`.
+- `components/brand.tsx`: render `<ProductLockup slug="atlas" />` + link to `https://usenoesis.dev` / footer `"All Noesis products"`.
 - `components/atlas/atlas-app.tsx`: PNG export footer `"Noesis Atlas (...)"` → `"Atlas by Noesis (...)"`.
 - `lib/server/alerts-evaluator.ts` & `alerts-evaluator.test.ts`: keep sender address structure; display name `"Atlas by Noesis"` and subject `[Atlas by Noesis Alert]` (or keep `[Noesis Atlas Alert]`? — wait: Step 6 says *"Transactional emails, invoices and in-app notices: update the brand name only; keep sender addresses and templates' structure."* So display name `"Atlas by Noesis <${user}>"` and subject `[Atlas by Noesis Alert] ${args.marketName}`, keeping `user` email address unchanged; update `alerts-evaluator.test.ts` to match).
 - Keep internal HTTP User-Agent `NoesisAtlas/0.1` (`lib/ingest/http.ts`) and cron `NoesisAtlasBuild/0.1` unchanged (not user-facing brand copy, avoids breaking allowlists/tests).

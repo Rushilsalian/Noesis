@@ -49,6 +49,16 @@ docs/                 specs and phase handoffs
 
 Next.js (App Router) · React · TypeScript (strict) · Tailwind · Apache ECharts · React Flow + ELK.js · MapLibre GL JS · Zod · Kysely · Supabase Postgres + PostGIS · Python 3.12 + uv + sqlglot · Vitest · Playwright · pytest · Vercel
 
+## Production URLs
+
+| App | Domain | Vercel Project |
+|-----|--------|----------------|
+| Marketing Site | https://usenoesis.dev | `noesis-site` |
+| Console (Embed + Lineage) | https://app.usenoesis.dev | `noesis-web` |
+| Atlas | https://atlas.usenoesis.dev | `noesis-atlas` |
+
+All apps share authentication via `NOESIS_COOKIE_DOMAIN=.usenoesis.dev`.
+
 ## Getting started
 
 Requires Node.js, pnpm, and (for the CLI) Python 3.12+ with uv.

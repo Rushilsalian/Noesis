@@ -10,10 +10,10 @@
 ## 0. Blocking Prerequisites & Decisions Requiring Approval
 
 ### 0.1 Shared Parent Domain Blocker (`NOESIS_COOKIE_DOMAIN`)
-Currently, the three Noesis Next.js apps run on separate `.vercel.app` origins (`apps/main-site/lib/site-config.ts`):
-- `apps/main-site` (`noesis-site`): `https://noesis-site.vercel.app`
-- `apps/web` (`noesis-web`): `https://noesis-web-six.vercel.app`
-- `apps/atlas` (`noesis-atlas`): `https://noesis-atlas-peach.vercel.app`
+Currently, the three Noesis Next.js apps run on subdomains of the custom domain `usenoesis.dev`:
+- `apps/main-site` (`noesis-site`): `https://usenoesis.dev`
+- `apps/web` (`noesis-web`): `https://app.usenoesis.dev`
+- `apps/atlas` (`noesis-atlas`): `https://atlas.usenoesis.dev`
 
 Because `.vercel.app` is on the Public Suffix List (PSL), browsers reject cookies with `Domain=.vercel.app`. A single shared sign-in session cookie across `main-site`, `web`, and `atlas` requires all apps to be served as subdomains of **one custom parent domain** (for example: `noesis.<tld>`, `app.noesis.<tld>`, `atlas.noesis.<tld>` with `NOESIS_COOKIE_DOMAIN=.noesis.<tld>`).
 
@@ -75,7 +75,7 @@ All required vars must be configured in Vercel Preview + Production and `.env.lo
 - **Marketing header & mobile menu (`apps/main-site/components/{site-header,mega-menu}.tsx`):** "Sign in" CTA currently points to `${WEB_APP_URL}/sign-in` (`apps/main-site/lib/site-config.ts`) with no return-to URL.
 - **Pricing section (`apps/main-site/components/plans.tsx`, rendered on `/`):** Mentions Razorpay INR billing in features and footer note; CTAs all point to `webAppLinks.console` (`${WEB_APP_URL}/app`). Dedicated `/pricing` route does not exist yet (can be added or linked cleanly alongside `/#pricing`).
 - **Product registry & CTAs (`apps/main-site/content/products/*.mdx`):**
-  - Live products (`lineage`, `embed`, `atlas`) use `cta.href` pointing to `noesis-web-six.vercel.app` / `noesis-atlas-peach.vercel.app` (must support custom parent domain overrides via `NEXT_PUBLIC_WEB_APP_URL` / `NEXT_PUBLIC_ATLAS_APP_URL` / `NEXT_PUBLIC_SITE_URL` + upgrade CTAs).
+  - Live products (`lineage`, `embed`, `atlas`) use `cta.href` pointing to `https://app.usenoesis.dev` / `https://atlas.usenoesis.dev` (must support custom parent domain overrides via `NEXT_PUBLIC_WEB_APP_URL` / `NEXT_PUBLIC_ATLAS_APP_URL` / `NEXT_PUBLIC_SITE_URL` + upgrade CTAs).
   - Early-access products (`terra`, `patchwire`, `tandem`, `nook`) use `cta: { label: 'Join the early-access waitlist', waitlist: true }` (unchanged).
 - **Waitlist admin view (`apps/web/app/app/waitlist/page.tsx`, `apps/web/lib/server/waitlist-admin.ts`):** Uses `createServerSupabase().auth.getUser()` and hardcoded fallback `DEFAULT_ADMIN_EMAIL`. Must switch to `requirePlatformAdmin()` from `packages/auth`.
 - **Cross-app lockups & account menus (`apps/web/app/app/[slug]/layout.tsx`, `apps/atlas/app/map/page.tsx`):** Currently show only a `Sign out` form (`POST /auth/sign-out`). Must show the signed-in user's name/email, `Sign out`, and `Sign out everywhere`.

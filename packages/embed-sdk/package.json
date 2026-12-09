@@ -14,7 +14,7 @@
     "react",
     "echarts"
   ],
-  "homepage": "https://noesis-web-six.vercel.app/docs/embed",
+  "homepage": "https://app.usenoesis.dev/docs/embed",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Rushilsalian/Noesis.git",
