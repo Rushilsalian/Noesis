@@ -30,6 +30,7 @@ Paths to `scripts/` and `references/` are relative to this skill's folder.
 - The tenant value comes only from the server-side session. A route that reads the tenant from the request is a data leak between customers: refuse to write one.
 - Mint tokens server-side per request; don't cache one token across users.
 - Per-user restrictions go in the token as `fixedFilters`, not in client props.
+- Never run `mint-token.mjs` against a URL the user did not set themselves; it sends the API key there.
 - Don't log tokens or tenant values; log status codes and counts.
 - Prefer the MCP server (`@noesis/embed-mcp`) if it is connected: `embed_snippet`, `embed_mint_token`, `embed_explain_error` and `embed_checklist` do the same jobs as tools.
 

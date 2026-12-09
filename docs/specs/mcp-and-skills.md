@@ -38,9 +38,10 @@ Ship each product to agents in two forms, from one core:
 | `lineage_node` | `path, node` | node detail, its columns, in and out edges (≤200 each), rules | Resolves `schema.name` / `name` |
 | `lineage_impact` | `path, node, column?, direction, max_depth≤100` | `ImpactResult.to_dict()` (hops capped at 500, `truncated` flag) | Same function as `noesis-lineage impact` |
 | `lineage_render` | `path, output` | output path | Offline HTML |
-| `lineage_scan` | `dialect, server, database, port?, auth?, user?, schemas[], output, include_sql=false` | written path + summary | Password from env only. Off unless `NOESIS_LINEAGE_MCP_ALLOW_SCAN=1` |
+| `lineage_scan` | `output, schemas[], include_sql=false` | written path + summary | Off unless `NOESIS_LINEAGE_MCP_ALLOW_SCAN=1`. Host, port, database, auth, user, password and TLS come **only** from env (`NOESIS_LINEAGE_SCAN_*`, `NOESIS_MSSQL_*`, `NOESIS_PG_*`; Postgres TLS defaults to `require`), so the model can't redirect credentials (security review 2026-12-10) |
 
-- **Path sandbox:** all paths resolve under `NOESIS_LINEAGE_ROOT` (default: the working directory). If a path resolves outside it (`..`, absolute or symlinked), the tool refuses.
+- **Path sandbox:** paths must be relative and are checked lexically before any filesystem call (drives, UNC `\\host`, `..`, `~` and dot-folders are refused), then must resolve under `NOESIS_LINEAGE_ROOT` (default: the working directory), so symlinks can't escape either. Render and scan never overwrite a file that isn't already a lineage file.
+- **Untrusted content:** graph text is labelled as data in the server instructions and tool descriptions, and strings are clipped to 500 characters.
 - **Size cap:** refuse to load a `lineage.json` over 50 MiB, matching the graph caps in `lineage.md`.
 - **Install:** `uvx --from "git+https://github.com/Rushilsalian/Noesis#subdirectory=tools/lineage-mcp" noesis-lineage-mcp`. Later `uvx noesis-lineage-mcp`, once on PyPI.
 - **Client config:** `{"mcpServers":{"noesis-lineage":{"command":"uvx","args":["noesis-lineage-mcp"],"env":{"NOESIS_LINEAGE_ROOT":"..."}}}}`.

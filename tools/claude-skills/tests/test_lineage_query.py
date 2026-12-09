@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -19,7 +20,7 @@ lq = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(lq)
 
 
-def run(capsys: pytest.CaptureFixture[str], *argv: str) -> tuple[int, dict]:
+def run(capsys: pytest.CaptureFixture[str], *argv: str) -> tuple[int, dict[str, Any]]:
     code = lq.main(list(argv))
     out = capsys.readouterr().out
     return code, (json.loads(out) if out else {})

@@ -1,9 +1,15 @@
 """Tool logic for the Lineage MCP server.
 
 Every function here is plain Python over ``noesis_lineage`` so it can be tested without an MCP
-client. Nothing in this module makes a network request: ``share``/``login`` are not exposed
-(CLAUDE.md rule 10), and database passwords are read from the environment only, never from tool
-arguments, so they never reach the model's context or a transcript.
+client. Nothing in this module makes a network request except the opt-in ``scan``, which talks
+only to the database configured in the server's environment: ``share``/``login`` are not
+exposed (CLAUDE.md rule 10), and connection details and passwords come from the environment
+only, never from tool arguments, so a prompt-injected model can neither read them nor point
+them at another host.
+
+Graph content (object names, column names, rules, parse messages) is written by whoever owns
+the database or the file: it is untrusted data, and long strings are clipped before they reach
+the model.
 """
 
 from __future__ import annotations
@@ -12,17 +18,19 @@ import json
 import os
 from collections import Counter
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
 from noesis_lineage.impact import compute_impact, resolve_node_id
-from noesis_lineage.validate import validate_graph
+from noesis_lineage.validate import GraphValidationError, validate_graph
 
 MAX_GRAPH_BYTES = 50 * 1024 * 1024
 MAX_HOPS = 500
 MAX_EDGES_PER_SIDE = 200
 MAX_FIND = 100
+MAX_TEXT = 500
 NODE_TYPES = frozenset({"table", "view", "procedure", "function", "external"})
+VIEWER_MARKER = 'id="noesis-lineage-data"'
 
 
 class ToolError(Exception):
@@ -31,7 +39,7 @@ class ToolError(Exception):
 
 @dataclass(frozen=True, slots=True)
 class Sandbox:
-    """Every path a tool touches must resolve inside ``root``."""
+    """Every path a tool touches must be relative and resolve inside ``root``."""
 
     root: Path
 
@@ -43,11 +51,32 @@ class Sandbox:
     def resolve(self, path: str) -> Path:
         if not path or "\x00" in path:
             raise ToolError("path is required")
-        candidate = Path(path)
-        full = (candidate if candidate.is_absolute() else self.root / candidate).resolve()
+        # Lexical checks BEFORE touching the filesystem: resolving a UNC path (\\host\share)
+        # would already open an SMB connection on Windows.
+        win, posix = PureWindowsPath(path), PurePosixPath(path)
+        if win.drive or win.root or posix.root or path.startswith(("\\", "/", "~")):
+            raise ToolError("path must be relative to the allowed root")
+        if any(part.startswith(".") for part in win.parts):
+            raise ToolError("path must not contain '..' or hidden (dot) folders or files")
+        full = (self.root / path).resolve()
         if not full.is_relative_to(self.root):
             raise ToolError(f"path must be inside {self.root} (set NOESIS_LINEAGE_ROOT to change)")
         return full
+
+
+def _clip(value: Any) -> Any:
+    """Clip long strings anywhere in a result: graph text is untrusted and can be huge."""
+    if isinstance(value, str):
+        return value if len(value) <= MAX_TEXT else value[:MAX_TEXT] + "…[clipped]"
+    if isinstance(value, list):
+        return [_clip(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _clip(v) for k, v in value.items()}
+    return value
+
+
+def _clip_dict(value: dict[str, Any]) -> dict[str, Any]:
+    return {k: _clip(v) for k, v in value.items()}
 
 
 def load_graph(sandbox: Sandbox, path: str) -> dict[str, Any]:
@@ -64,10 +93,30 @@ def load_graph(sandbox: Sandbox, path: str) -> dict[str, Any]:
         raise ToolError(f"{path} is not a lineage graph")
     try:
         validate_graph(data)
-    except Exception as exc:  # GraphValidationError carries the details
-        errors = getattr(exc, "errors", None) or [str(exc)]
-        raise ToolError(f"{path} is not a valid lineage graph: {'; '.join(errors[:5])}") from None
+    except GraphValidationError as exc:
+        raise ToolError(
+            f"{path} is not a valid lineage graph: {'; '.join(exc.errors[:5])}"
+        ) from None
     return data
+
+
+def _writable(out: Path, *, kind: str) -> None:
+    """Refuse to overwrite a file that is not one of ours (package.json, docs/index.html, ...)."""
+    if not out.exists():
+        return
+    if not out.is_file():
+        raise ToolError(f"{out.name} exists and is not a file")
+    head = out.read_bytes()[: 4 * 1024 * 1024].decode("utf-8", errors="replace")
+    if kind == "html" and VIEWER_MARKER in head:
+        return
+    if kind == "json":
+        try:
+            data = json.loads(out.read_text(encoding="utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            data = None
+        if isinstance(data, dict) and data.get("schemaVersion") == 1 and "nodes" in data:
+            return
+    raise ToolError(f"{out.name} exists and is not a lineage file; choose another output name")
 
 
 def _brief(node: dict[str, Any]) -> dict[str, Any]:
@@ -86,15 +135,17 @@ def summary(sandbox: Sandbox, path: str) -> dict[str, Any]:
         for n in nodes
         if n.get("parseStatus") in ("partial", "failed")
     ]
-    return {
-        "meta": meta,
-        "nodeCounts": dict(Counter(n["type"] for n in nodes)),
-        "edgeCounts": dict(Counter(e["kind"] for e in g["edges"])),
-        "columnEdgeCount": len(g.get("columnEdges") or []),
-        "ruleCount": len(g["rules"]),
-        "problemModules": problems[:50],
-        "problemModulesTruncated": len(problems) > 50,
-    }
+    return _clip_dict(
+        {
+            "meta": meta,
+            "nodeCounts": dict(Counter(n["type"] for n in nodes)),
+            "edgeCounts": dict(Counter(e["kind"] for e in g["edges"])),
+            "columnEdgeCount": len(g.get("columnEdges") or []),
+            "ruleCount": len(g["rules"]),
+            "problemModules": problems[:50],
+            "problemModulesTruncated": len(problems) > 50,
+        }
+    )
 
 
 def find(
@@ -111,7 +162,7 @@ def find(
         if (node_type is None or n["type"] == node_type)
         and (needle in n["id"] or needle in f"{n['schema']}.{n['name']}".lower())
     ]
-    return {"matches": hits[:limit], "total": len(hits)}
+    return _clip_dict({"matches": hits[:limit], "total": len(hits)})
 
 
 def node(sandbox: Sandbox, path: str, target: str) -> dict[str, Any]:
@@ -119,18 +170,26 @@ def node(sandbox: Sandbox, path: str, target: str) -> dict[str, Any]:
     try:
         node_id = resolve_node_id(g, target)
     except ValueError as exc:
-        raise ToolError(str(exc)) from None
+        raise ToolError(str(exc)[:MAX_TEXT]) from None
     detail = next(n for n in g["nodes"] if n["id"] == node_id)
     detail = {k: v for k, v in detail.items() if k != "sql"}
     incoming = [e for e in g["edges"] if e["to"] == node_id]
     outgoing = [e for e in g["edges"] if e["from"] == node_id]
-    return {
-        "node": detail,
-        "incoming": incoming[:MAX_EDGES_PER_SIDE],
-        "outgoing": outgoing[:MAX_EDGES_PER_SIDE],
-        "edgesTruncated": max(len(incoming), len(outgoing)) > MAX_EDGES_PER_SIDE,
-        "rules": [r for r in g["rules"] if r["nodeId"] == node_id],
-    }
+    col_edges: list[dict[str, Any]] = g.get("columnEdges") or []
+    col_in = [e for e in col_edges if e["toNode"] == node_id]
+    col_out = [e for e in col_edges if e["fromNode"] == node_id]
+    return _clip_dict(
+        {
+            "node": detail,
+            "incoming": incoming[:MAX_EDGES_PER_SIDE],
+            "outgoing": outgoing[:MAX_EDGES_PER_SIDE],
+            "columnEdgesIn": col_in[:MAX_EDGES_PER_SIDE],
+            "columnEdgesOut": col_out[:MAX_EDGES_PER_SIDE],
+            "edgesTruncated": max(len(incoming), len(outgoing), len(col_in), len(col_out))
+            > MAX_EDGES_PER_SIDE,
+            "rules": [r for r in g["rules"] if r["nodeId"] == node_id],
+        }
+    )
 
 
 def impact(
@@ -147,44 +206,48 @@ def impact(
             g, target, column=column, direction=direction, max_depth=max(1, min(max_depth, 100))
         ).to_dict()
     except ValueError as exc:
-        raise ToolError(str(exc)) from None
+        raise ToolError(str(exc)[:MAX_TEXT]) from None
     hops: list[dict[str, Any]] = result["hops"]
     result["hopCount"] = len(hops)
     result["truncated"] = len(hops) > MAX_HOPS
     result["hops"] = hops[:MAX_HOPS]
-    return result
+    return _clip_dict(result)
 
 
 def render(sandbox: Sandbox, path: str, output: str) -> dict[str, Any]:
-    from noesis_lineage.render import RenderError, render_file
+    from noesis_lineage.render import RenderError, render_html
 
-    load_graph(sandbox, path)  # sandbox, size and validity checks
+    graph = load_graph(sandbox, path)
     out = sandbox.resolve(output)
     if out.suffix.lower() != ".html":
         raise ToolError("output must end in .html")
-    out.parent.mkdir(parents=True, exist_ok=True)
+    _writable(out, kind="html")
     try:
-        render_file(sandbox.resolve(path), out)
+        html = render_html(graph)  # the already-validated graph: no second read of `path`
     except RenderError as exc:
         raise ToolError(str(exc)) from None
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(html.encode("utf-8"))
     return {"output": str(out), "note": "Self-contained and offline; open it in a browser."}
+
+
+def _env(name: str) -> str | None:
+    value = os.environ.get(name)
+    return value if value else None
 
 
 def scan(
     sandbox: Sandbox,
     *,
-    dialect: str,
-    server: str,
-    database: str,
     output: str = "lineage.json",
-    user: str | None = None,
-    port: int = 5432,
-    auth: str = "sql",
     schemas: list[str] | None = None,
     include_sql: bool = False,
-    trust_server_certificate: bool = False,
 ) -> dict[str, Any]:
-    """Read-only catalog scan. Disabled unless NOESIS_LINEAGE_MCP_ALLOW_SCAN=1."""
+    """Read-only catalog scan of the database configured in the server's env.
+
+    Disabled unless NOESIS_LINEAGE_MCP_ALLOW_SCAN=1. Host, port, database, auth, user, password
+    and TLS settings all come from the environment, never from the model.
+    """
     if os.environ.get("NOESIS_LINEAGE_MCP_ALLOW_SCAN") != "1":
         raise ToolError(
             "scan is disabled. Set NOESIS_LINEAGE_MCP_ALLOW_SCAN=1 in the server's env, "
@@ -195,27 +258,48 @@ def scan(
     from noesis_lineage.catalog.source import CatalogError, CatalogSource
     from noesis_lineage.graph import GraphOptions
     from noesis_lineage.scan import ScanSettings, run_scan, write_graph
-    from noesis_lineage.validate import GraphValidationError
 
+    dialect = _env("NOESIS_LINEAGE_SCAN_DIALECT") or "tsql"
+    server = _env("NOESIS_LINEAGE_SCAN_SERVER")
+    database = _env("NOESIS_LINEAGE_SCAN_DATABASE")
+    if not server or not database:
+        raise ToolError(
+            "set NOESIS_LINEAGE_SCAN_SERVER and NOESIS_LINEAGE_SCAN_DATABASE in the MCP "
+            "server's env (connection details are never taken from tool arguments)"
+        )
     out = sandbox.resolve(output)
     if out.suffix.lower() != ".json":
         raise ToolError("output must end in .json")
-    out.parent.mkdir(parents=True, exist_ok=True)
+    _writable(out, kind="json")
+
     source: CatalogSource
     if dialect == "postgres":
-        pg_user = user or os.environ.get("NOESIS_PG_USER")
+        pg_user = _env("NOESIS_PG_USER")
         password = os.environ.get("NOESIS_PG_PASSWORD")
         if not pg_user or password is None:
             raise ToolError("set NOESIS_PG_USER and NOESIS_PG_PASSWORD in the MCP server's env")
+        sslmode = _env("NOESIS_PG_SSLMODE") or "require"  # verified TLS by default
+        if sslmode not in ("disable", "prefer", "require"):
+            raise ToolError("NOESIS_PG_SSLMODE must be disable, prefer or require")
+        try:
+            port = int(_env("NOESIS_LINEAGE_SCAN_PORT") or "5432")
+        except ValueError:
+            raise ToolError("NOESIS_LINEAGE_SCAN_PORT must be a number") from None
         source = PostgresCatalogSource(
             PgConnectionSettings(
-                host=server, port=port, database=database, user=pg_user, password=password
+                host=server,
+                port=port,
+                database=database,
+                user=pg_user,
+                password=password,
+                sslmode=sslmode,
             )
         )
     elif dialect == "tsql":
+        auth = _env("NOESIS_LINEAGE_SCAN_AUTH") or "sql"
         if auth not in ("sql", "windows", "entra"):
-            raise ToolError("auth must be sql, windows or entra")
-        ms_user = user or os.environ.get("NOESIS_MSSQL_USER")
+            raise ToolError("NOESIS_LINEAGE_SCAN_AUTH must be sql, windows or entra")
+        ms_user = _env("NOESIS_MSSQL_USER")
         ms_password = os.environ.get("NOESIS_MSSQL_PASSWORD")
         if auth == "sql" and (not ms_user or ms_password is None):
             raise ToolError(
@@ -228,11 +312,11 @@ def scan(
                 auth=auth,
                 user=ms_user,
                 password=ms_password if auth == "sql" else None,
-                trust_server_certificate=trust_server_certificate,
+                trust_server_certificate=_env("NOESIS_LINEAGE_SCAN_TRUST_CERT") == "1",
             )
         )
     else:
-        raise ToolError("dialect must be tsql or postgres")
+        raise ToolError("NOESIS_LINEAGE_SCAN_DIALECT must be tsql or postgres")
 
     settings = ScanSettings(
         graph=GraphOptions(
@@ -248,12 +332,15 @@ def scan(
         raise ToolError(str(exc)) from None
     except GraphValidationError as exc:
         raise ToolError(f"generated graph failed validation: {'; '.join(exc.errors[:5])}") from None
+    out.parent.mkdir(parents=True, exist_ok=True)
     write_graph(result, out)
-    return {
-        "output": str(out),
-        "nodes": len(result.graph["nodes"]),
-        "edges": len(result.graph["edges"]),
-        "parseSummary": result.graph["meta"]["parseSummary"],
-        "warnings": result.warnings[:20],
-        "uploaded": False,
-    }
+    return _clip_dict(
+        {
+            "output": str(out),
+            "nodes": len(result.graph["nodes"]),
+            "edges": len(result.graph["edges"]),
+            "parseSummary": result.graph["meta"]["parseSummary"],
+            "warnings": result.warnings[:20],
+            "uploaded": False,
+        }
+    )

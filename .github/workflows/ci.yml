@@ -145,10 +145,12 @@ jobs:
       - name: Ruff
         run: |
           uv run ruff check . ../claude-skills
-          uv run ruff format --check .
+          uv run ruff format --check . ../claude-skills
 
       - name: Mypy
-        run: uv run mypy --strict src
+        run: |
+          uv run mypy --strict src
+          uv run mypy --strict ../claude-skills/noesis-lineage/scripts ../claude-skills/tests
 
       - name: Pytest (lineage-mcp + noesis-lineage skill script)
         run: uv run pytest . ../claude-skills/tests
