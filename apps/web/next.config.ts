@@ -2,9 +2,11 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   // Customer-database drivers must not be bundled (native/dynamic requires).
-  serverExternalPackages: ['pg', 'mysql2', 'mssql', 'tedious'],
+  serverExternalPackages: ['pg', 'mysql2', 'mssql', 'tedious', 'nodemailer'],
   transpilePackages: [
+    '@noesis/auth',
     '@noesis/db',
+    '@noesis/mail',
     '@noesis/shared',
     '@noesis/charts',
     '@noesis/lineage-viewer',
@@ -23,6 +25,18 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
+      },
+      {
+        source: '/sign-in',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      {
+        source: '/auth/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      {
+        source: '/cli/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       },
       {
         source: '/app/:path*',

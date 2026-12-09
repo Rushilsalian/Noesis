@@ -52,6 +52,7 @@ playwright-report/
 .design-artifacts/
 
 # Local skill symlinks (created by `npx skills add`; content lives in .agents/skills)
-.claude/skills/*
-!.claude/skills/ig-*
-marketing/instagram/log.md
+.claude/skills/
+
+.vercel
+.env*

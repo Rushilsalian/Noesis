@@ -1,0 +1,73 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "projects": [
+    {
+      "name": "noesis-site",
+      "framework": "nextjs",
+      "rootDirectory": "apps/main-site",
+      "buildCommand": "pnpm turbo run build --filter=main-site",
+      "installCommand": "pnpm install --frozen-lockfile",
+      "outputDirectory": ".next",
+      "devCommand": "pnpm -F main-site dev",
+      "nodeVersion": "24.x",
+      "regions": ["syd1"],
+      "env": {
+        "NEXT_PUBLIC_SITE_URL": "https://usenoesis.dev",
+        "NEXT_PUBLIC_WEB_APP_URL": "https://app.usenoesis.dev",
+        "NEXT_PUBLIC_ATLAS_APP_URL": "https://atlas.usenoesis.dev",
+        "NEXT_PUBLIC_APP_URL": "https://app.usenoesis.dev",
+        "NEXT_PUBLIC_CONTACT_EMAIL": "hello@usenoesis.dev",
+        "NOESIS_COOKIE_DOMAIN": ".usenoesis.dev"
+      },
+      "domains": ["usenoesis.dev", "www.usenoesis.dev"],
+      "ignoredBuildStep": "npx turbo-ignore --fallback=HEAD^1"
+    },
+    {
+      "name": "noesis-web",
+      "framework": "nextjs",
+      "rootDirectory": "apps/web",
+      "buildCommand": "pnpm turbo run build --filter=web",
+      "installCommand": "pnpm install --frozen-lockfile",
+      "outputDirectory": ".next",
+      "devCommand": "pnpm -F web dev",
+      "nodeVersion": "24.x",
+      "regions": ["syd1"],
+      "env": {
+        "NEXT_PUBLIC_SITE_URL": "https://usenoesis.dev",
+        "NEXT_PUBLIC_WEB_APP_URL": "https://app.usenoesis.dev",
+        "NEXT_PUBLIC_ATLAS_APP_URL": "https://atlas.usenoesis.dev",
+        "NEXT_PUBLIC_APP_URL": "https://app.usenoesis.dev",
+        "NOESIS_COOKIE_DOMAIN": ".usenoesis.dev"
+      },
+      "domains": ["app.usenoesis.dev"],
+      "crons": [
+        { "path": "/api/cron/lineage-cleanup", "schedule": "0 3 * * *" },
+        { "path": "/api/cron/embed-housekeeping", "schedule": "30 3 * * *" },
+        { "path": "/api/cron/billing-housekeeping", "schedule": "0 4 * * *" }
+      ],
+      "ignoredBuildStep": "npx turbo-ignore --fallback=HEAD^1"
+    },
+    {
+      "name": "noesis-atlas",
+      "framework": "nextjs",
+      "rootDirectory": "apps/atlas",
+      "buildCommand": "pnpm turbo run build --filter=atlas",
+      "installCommand": "pnpm install --frozen-lockfile",
+      "outputDirectory": ".next",
+      "devCommand": "pnpm -F atlas dev",
+      "nodeVersion": "24.x",
+      "regions": ["syd1"],
+      "env": {
+        "NEXT_PUBLIC_SITE_URL": "https://usenoesis.dev",
+        "NEXT_PUBLIC_WEB_APP_URL": "https://app.usenoesis.dev",
+        "NEXT_PUBLIC_ATLAS_APP_URL": "https://atlas.usenoesis.dev",
+        "NOESIS_COOKIE_DOMAIN": ".usenoesis.dev"
+      },
+      "domains": ["atlas.usenoesis.dev"],
+      "crons": [
+        { "path": "/api/cron/atlas/osm", "schedule": "15 1 * * *" }
+      ],
+      "ignoredBuildStep": "npx turbo-ignore --fallback=HEAD^1"
+    }
+  ]
+}

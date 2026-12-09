@@ -44,7 +44,6 @@ export function NewWorkspaceForm() {
         const ok = CreateWorkspaceResponse.safeParse(body);
         const target = ok.success ? ok.data.workspace.slug : result.value.slug;
         router.push(`/app/${target}`);
-        router.refresh();
         return;
       }
       const err = ApiError.safeParse(body);

@@ -14,6 +14,7 @@ const ROUTES = [
   '/families/geo',
   '/families/developer-ai',
   '/families/cloud',
+  '/pricing',
   '/about',
   '/open-source',
   '/changelog',
@@ -139,7 +140,7 @@ test('301 redirects preserve all legacy marketing URLs', async ({ request }) => 
     expect(res.status(), `${oldPath} status`).toBe(301);
     const loc = res.headers()['location'];
     expect(loc).toBeTruthy();
-    expect(new URL(loc!, 'https://noesis-site.vercel.app').pathname).toBe(newPath);
+    expect(new URL(loc!, 'https://www.usenoesis.dev').pathname).toBe(newPath);
   }
 });
 

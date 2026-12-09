@@ -1,5 +1,5 @@
+import { getCurrentUser } from '@noesis/auth';
 import { isSameOrigin } from '@noesis/db/http';
-import { createServerSupabase } from '@noesis/db/server';
 import { createServiceSupabase } from '@noesis/db/service';
 import { CreateWorkspaceRequest, CreateWorkspaceResponse } from '@noesis/shared';
 import {
@@ -50,12 +50,11 @@ export async function POST(request: Request): Promise<Response> {
       return jsonError(400, 'validation_failed', 'Invalid request.', requestId, details);
     }
 
-    const session = await createServerSupabase();
-    const { data: userData, error: authError } = await session.auth.getUser();
-    if (authError || !userData.user) {
+    const user = await getCurrentUser();
+    if (!user) {
       return jsonError(401, 'unauthenticated', 'Sign in required.', requestId);
     }
-    const userId = userData.user.id;
+    const userId = user.id;
 
     const service = createServiceSupabase();
 

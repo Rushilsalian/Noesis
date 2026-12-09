@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { handleAuthProxy } from '@noesis/auth/proxy';
 import { redirectToSignIn } from '@noesis/db/http';
-import { updateSession } from '@noesis/db/proxy';
 import { isProtectedPath, needsNoindex, skipsSessionRefresh } from './lib/server/proxy-logic';
 
 export async function proxy(request: NextRequest) {
   if (skipsSessionRefresh(request.nextUrl.pathname)) return NextResponse.next();
-  const { response, user } = await updateSession(request);
+  const { response, user } = await handleAuthProxy(request);
   if (!user && isProtectedPath(request.nextUrl.pathname)) {
     return redirectToSignIn(request, response, '/sign-in');
   }

@@ -3,7 +3,7 @@
 Map the tables, views, stored procedures and functions of a SQL Server database into a lineage
 graph, then explore it in a single offline HTML file.
 
-![Exploring a lineage graph in the Noesis viewer](https://raw.githubusercontent.com/Rushilsalian/Noesis/main/tools/lineage-cli/docs/viewer.gif)
+![Exploring a lineage graph in the Noesis viewer](https://raw.githubusercontent.com/usenoesis/Noesis/main/tools/lineage-cli/docs/viewer.gif)
 
 `noesis-lineage scan` reads the catalog views of your database (read-only), parses each module
 with a T-SQL parser, and writes `lineage.json`: which procedures read or write which tables, who
@@ -81,7 +81,7 @@ login that can see the objects works with:
 
 `lineage.json` follows graph schema v1. The JSON Schema ships inside the package and is published
 at
-[`packages/shared/schema/lineage-graph.v1.schema.json`](https://github.com/Rushilsalian/Noesis/blob/main/packages/shared/schema/lineage-graph.v1.schema.json).
+[`packages/shared/schema/lineage-graph.v1.schema.json`](https://github.com/usenoesis/Noesis/blob/main/packages/shared/schema/lineage-graph.v1.schema.json).
 Every `scan` validates its output against it before writing the file.
 
 Nodes are tables, views, procedures, functions and `external` stubs (other databases or servers);

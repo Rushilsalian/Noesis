@@ -1,7 +1,7 @@
 # MahaRERA recon (Phase 4, task 4.4 step 1)
 
 > Date: 2026-12-03 · Author: data-engineer · Status: **BLOCKED, ingestion must not be built until a human clears it** (see §1).
-> Scope: spec `docs/specs/atlas.md` §2 access rules. Read-only, 4 requests in total (limit was 15), each >= 4 s apart, single connection, `User-Agent: NoesisAtlas/0.1 (+https://noesis-site.vercel.app/atlas-data)`. No raw responses stored in the repo.
+> Scope: spec `docs/specs/atlas.md` §2 access rules. Read-only, 4 requests in total (limit was 15), each >= 4 s apart, single connection, `User-Agent: NoesisAtlas/0.1 (+https://usenoesis.dev/atlas-data)`. No raw responses stored in the repo.
 
 ## 1. Blocking findings
 

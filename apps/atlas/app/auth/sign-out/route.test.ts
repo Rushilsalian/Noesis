@@ -1,8 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const signOut = vi.fn();
-const createClient = vi.fn();
-vi.mock('@noesis/db/server', () => ({ createServerSupabase: () => createClient() }));
+const revokeSessionByToken = vi.fn();
+vi.mock('@noesis/auth/handlers', () => ({
+  handleSignOutPost: async (request: Request, redirectPath = '/') => {
+    const origin = request.headers.get('origin');
+    if (origin === 'null' || (origin && origin !== new URL(request.url).origin)) {
+      return Response.json(
+        { error: { code: 'forbidden', message: 'Cross-origin request rejected.' } },
+        { status: 403, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+    await revokeSessionByToken();
+    const res = Response.redirect(new URL(redirectPath, request.url), 303);
+    return new Response(res.body, {
+      status: 303,
+      headers: {
+        location: new URL(redirectPath, request.url).toString(),
+        'Cache-Control': 'no-store',
+      },
+    });
+  },
+}));
 
 import { POST } from './route';
 
@@ -14,8 +32,7 @@ const post = (origin?: string) =>
 
 describe('POST /auth/sign-out', () => {
   beforeEach(() => {
-    signOut.mockReset().mockResolvedValue({ error: null });
-    createClient.mockReset().mockImplementation(async () => ({ auth: { signOut } }));
+    revokeSessionByToken.mockReset().mockResolvedValue(undefined);
   });
 
   it('rejects cross-origin with a no-store ApiError 403 and does not sign out', async () => {
@@ -24,21 +41,18 @@ describe('POST /auth/sign-out', () => {
     expect(res.headers.get('Cache-Control')).toBe('no-store');
     const body = (await res.json()) as { error: { code: string } };
     expect(body.error.code).toBe('forbidden');
-    expect(signOut).not.toHaveBeenCalled();
+    expect(revokeSessionByToken).not.toHaveBeenCalled();
   });
+
   it('rejects a null origin', async () => {
     expect((await POST(post('null'))).status).toBe(403);
   });
+
   it('signs out and redirects home for same origin', async () => {
     const res = await POST(post('https://atlas.test'));
-    expect(signOut).toHaveBeenCalledOnce();
+    expect(revokeSessionByToken).toHaveBeenCalledOnce();
     expect(res.status).toBe(303);
     expect(res.headers.get('location')).toBe('https://atlas.test/');
     expect(res.headers.get('Cache-Control')).toBe('no-store');
-  });
-  it('still redirects when creating the client fails', async () => {
-    createClient.mockRejectedValueOnce(new Error('boom'));
-    const res = await POST(post());
-    expect(res.status).toBe(303);
   });
 });

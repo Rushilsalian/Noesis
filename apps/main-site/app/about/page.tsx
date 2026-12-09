@@ -59,17 +59,6 @@ export default function AboutPage() {
         </ol>
       </Section>
 
-      <Section id="founder-note" eyebrow="Founder note" title="A note from the studio.">
-        <div className="max-w-3xl rounded-xl border border-dashed border-border bg-card p-6 sm:p-8">
-          <p className="font-mono text-caption uppercase tracking-wider text-muted-foreground">
-            Founder note — awaiting final text
-          </p>
-          <p className="mt-3 text-pretty text-muted-foreground">
-            [Founder note will appear here once finalized.]
-          </p>
-        </div>
-      </Section>
-
       <CtaBand
         title="See what we are building."
         lead="Explore our live products or join the early-access waitlist for upcoming studio releases."

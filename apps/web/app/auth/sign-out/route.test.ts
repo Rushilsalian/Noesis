@@ -1,8 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const signOut = vi.fn();
-vi.mock('@noesis/db/server', () => ({
-  createServerSupabase: async () => ({ auth: { signOut } }),
+vi.mock('@noesis/auth/handlers', () => ({
+  handleSignOutPost: async (request: Request, redirectPath = '/') => {
+    const origin = request.headers.get('origin');
+    if (origin && origin !== new URL(request.url).origin) {
+      return Response.json({ error: { code: 'forbidden', message: 'Cross-origin request rejected.' } }, { status: 403 });
+    }
+    await signOut();
+    return Response.redirect(new URL(redirectPath, request.url), 303);
+  },
 }));
 
 import { POST } from './route';
@@ -13,7 +20,7 @@ function req(headers: Record<string, string> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  signOut.mockResolvedValue({ error: null });
+  signOut.mockResolvedValue(undefined);
 });
 
 describe('POST /auth/sign-out', () => {

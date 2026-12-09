@@ -28,7 +28,11 @@ const fakeDb = {
 } as unknown as AtlasDb;
 
 vi.mock('@noesis/db/service', () => ({ createServiceSupabase: () => fakeDb }));
-vi.mock('@noesis/db/server', () => ({ createServerSupabase: async () => ({}) }));
+vi.mock('@noesis/db/rls', () => ({
+  isRlsPoolConfigured: () => false,
+  withUserRls: vi.fn(),
+}));
+vi.mock('@noesis/auth', () => ({ getCurrentUser: async () => null }));
 
 import { loadInitialAtlas } from './initial-data';
 

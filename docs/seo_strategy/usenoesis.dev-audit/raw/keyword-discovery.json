@@ -1,0 +1,941 @@
+{
+  "data_source": "unmeasured_discovery",
+  "note": "Free discovery (on-site n-grams + optional autocomplete). Search volume and difficulty are unmeasured; connect GSC, DataForSEO, or Ahrefs for measured metrics.",
+  "autocomplete_status": "disabled",
+  "keywords": [
+    {
+      "keyword": "developer ai",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 2,
+      "relevance_score": 13.5,
+      "cluster": "ai",
+      "urls": [
+        "https://www.usenoesis.dev/families/developer-ai",
+        "https://www.usenoesis.dev/products"
+      ]
+    },
+    {
+      "keyword": "atlas by noesis",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 3,
+      "doc_frequency": 2,
+      "relevance_score": 12.07,
+      "cluster": "noesis",
+      "urls": [
+        "https://www.usenoesis.dev/legal/atlas-data",
+        "https://www.usenoesis.dev/products/atlas"
+      ]
+    },
+    {
+      "keyword": "open source",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 2,
+      "relevance_score": 12.0,
+      "cluster": "source",
+      "urls": [
+        "https://www.usenoesis.dev/legal/terms",
+        "https://www.usenoesis.dev/open-source"
+      ]
+    },
+    {
+      "keyword": "terms of service",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 3,
+      "doc_frequency": 1,
+      "relevance_score": 10.06,
+      "cluster": "terms",
+      "urls": [
+        "https://www.usenoesis.dev/legal/terms"
+      ]
+    },
+    {
+      "keyword": "acceptable use policy",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 7.91,
+      "cluster": "policy",
+      "urls": [
+        "https://www.usenoesis.dev/legal/acceptable-use"
+      ]
+    },
+    {
+      "keyword": "lineage by noesis",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 7.76,
+      "cluster": "noesis",
+      "urls": [
+        "https://www.usenoesis.dev/open-source",
+        "https://www.usenoesis.dev/products/lineage"
+      ]
+    },
+    {
+      "keyword": "one command",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 7.5,
+      "cluster": "one",
+      "urls": [
+        "https://www.usenoesis.dev/products/lineage",
+        "https://www.usenoesis.dev/products/nook"
+      ]
+    },
+    {
+      "keyword": "privacy policy",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 6.88,
+      "cluster": "policy",
+      "urls": [
+        "https://www.usenoesis.dev/legal/privacy"
+      ]
+    },
+    {
+      "keyword": "case study",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 6.25,
+      "cluster": "study",
+      "urls": [
+        "https://www.usenoesis.dev/case-study"
+      ]
+    },
+    {
+      "keyword": "inr plans",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 6.0,
+      "cluster": "plans",
+      "urls": [
+        "https://www.usenoesis.dev/legal/terms",
+        "https://www.usenoesis.dev/pricing"
+      ]
+    },
+    {
+      "keyword": "paid via upi",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 5.75,
+      "cluster": "upi",
+      "urls": [
+        "https://www.usenoesis.dev/pricing"
+      ]
+    },
+    {
+      "keyword": "real world engineering",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 5.75,
+      "cluster": "world",
+      "urls": [
+        "https://www.usenoesis.dev/case-study"
+      ]
+    },
+    {
+      "keyword": "dpdp act",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 5.0,
+      "cluster": "dpdp",
+      "urls": [
+        "https://www.usenoesis.dev/legal/privacy"
+      ]
+    },
+    {
+      "keyword": "location data",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 5.0,
+      "cluster": "data",
+      "urls": [
+        "https://www.usenoesis.dev/products/terra"
+      ]
+    },
+    {
+      "keyword": "paid via",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 5.0,
+      "cluster": "via",
+      "urls": [
+        "https://www.usenoesis.dev/pricing"
+      ]
+    },
+    {
+      "keyword": "real world",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 5.0,
+      "cluster": "world",
+      "urls": [
+        "https://www.usenoesis.dev/case-study"
+      ]
+    },
+    {
+      "keyword": "studio releases",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 5.0,
+      "cluster": "studio",
+      "urls": [
+        "https://www.usenoesis.dev/changelog"
+      ]
+    },
+    {
+      "keyword": "via upi",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 5.0,
+      "cluster": "upi",
+      "urls": [
+        "https://www.usenoesis.dev/pricing"
+      ]
+    },
+    {
+      "keyword": "world engineering",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 5.0,
+      "cluster": "world",
+      "urls": [
+        "https://www.usenoesis.dev/case-study"
+      ]
+    },
+    {
+      "keyword": "across data",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 4.5,
+      "cluster": "data",
+      "urls": [
+        "https://www.usenoesis.dev/",
+        "https://www.usenoesis.dev/products"
+      ]
+    },
+    {
+      "keyword": "across noesis",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 4.5,
+      "cluster": "noesis",
+      "urls": [
+        "https://www.usenoesis.dev/changelog",
+        "https://www.usenoesis.dev/pricing"
+      ]
+    },
+    {
+      "keyword": "noesis products",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 4.5,
+      "cluster": "noesis",
+      "urls": [
+        "https://www.usenoesis.dev/pricing",
+        "https://www.usenoesis.dev/products"
+      ]
+    },
+    {
+      "keyword": "product studio",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 4.5,
+      "cluster": "product",
+      "urls": [
+        "https://www.usenoesis.dev/",
+        "https://www.usenoesis.dev/about"
+      ]
+    },
+    {
+      "keyword": "sql server",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 4.5,
+      "cluster": "sql",
+      "urls": [
+        "https://www.usenoesis.dev/case-study",
+        "https://www.usenoesis.dev/products/lineage"
+      ]
+    },
+    {
+      "keyword": "atlas open data",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "data",
+      "urls": [
+        "https://www.usenoesis.dev/legal/atlas-data"
+      ]
+    },
+    {
+      "keyword": "developer ai family",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "family",
+      "urls": [
+        "https://www.usenoesis.dev/families/developer-ai"
+      ]
+    },
+    {
+      "keyword": "embed by noesis",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "noesis",
+      "urls": [
+        "https://www.usenoesis.dev/products/embed"
+      ]
+    },
+    {
+      "keyword": "nook by noesis",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "noesis",
+      "urls": [
+        "https://www.usenoesis.dev/products/nook"
+      ]
+    },
+    {
+      "keyword": "open data attributions",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "data",
+      "urls": [
+        "https://www.usenoesis.dev/legal/atlas-data"
+      ]
+    },
+    {
+      "keyword": "patchwire by noesis",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "noesis",
+      "urls": [
+        "https://www.usenoesis.dev/products/patchwire"
+      ]
+    },
+    {
+      "keyword": "tandem by noesis",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "noesis",
+      "urls": [
+        "https://www.usenoesis.dev/products/tandem"
+      ]
+    },
+    {
+      "keyword": "terra by noesis",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "noesis",
+      "urls": [
+        "https://www.usenoesis.dev/products/terra"
+      ]
+    },
+    {
+      "keyword": "data protection",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 3.75,
+      "cluster": "data",
+      "urls": [
+        "https://www.usenoesis.dev/legal/privacy"
+      ]
+    },
+    {
+      "keyword": "ai family",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 3.75,
+      "cluster": "family",
+      "urls": [
+        "https://www.usenoesis.dev/families/developer-ai"
+      ]
+    },
+    {
+      "keyword": "atlas open",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 3.75,
+      "cluster": "open",
+      "urls": [
+        "https://www.usenoesis.dev/legal/atlas-data"
+      ]
+    },
+    {
+      "keyword": "cloud family",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 3.75,
+      "cluster": "family",
+      "urls": [
+        "https://www.usenoesis.dev/families/cloud"
+      ]
+    },
+    {
+      "keyword": "data attributions",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 3.75,
+      "cluster": "data",
+      "urls": [
+        "https://www.usenoesis.dev/legal/atlas-data"
+      ]
+    },
+    {
+      "keyword": "data family",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 3.75,
+      "cluster": "data",
+      "urls": [
+        "https://www.usenoesis.dev/families/data"
+      ]
+    },
+    {
+      "keyword": "geo family",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 3.75,
+      "cluster": "family",
+      "urls": [
+        "https://www.usenoesis.dev/families/geo"
+      ]
+    },
+    {
+      "keyword": "noesis clarity",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 3.75,
+      "cluster": "noesis",
+      "urls": [
+        "https://www.usenoesis.dev/"
+      ]
+    },
+    {
+      "keyword": "open data",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 3.75,
+      "cluster": "data",
+      "urls": [
+        "https://www.usenoesis.dev/legal/atlas-data"
+      ]
+    },
+    {
+      "keyword": "ai agents together",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 3.59,
+      "cluster": "ai",
+      "urls": [
+        "https://www.usenoesis.dev/products/tandem"
+      ]
+    },
+    {
+      "keyword": "api you depend",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 3.59,
+      "cluster": "depend",
+      "urls": [
+        "https://www.usenoesis.dev/products/patchwire"
+      ]
+    },
+    {
+      "keyword": "built for clarity",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 3.59,
+      "cluster": "built",
+      "urls": [
+        "https://www.usenoesis.dev/products"
+      ]
+    },
+    {
+      "keyword": "data licenses attribution",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 3.59,
+      "cluster": "data",
+      "urls": [
+        "https://www.usenoesis.dev/legal/atlas-data"
+      ]
+    },
+    {
+      "keyword": "database in one",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 3.59,
+      "cluster": "database",
+      "urls": [
+        "https://www.usenoesis.dev/products/lineage"
+      ]
+    },
+    {
+      "keyword": "depend on changes",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 3.59,
+      "cluster": "depend",
+      "urls": [
+        "https://www.usenoesis.dev/products/patchwire"
+      ]
+    },
+    {
+      "keyword": "dpdp act 2023",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 3.59,
+      "cluster": "dpdp",
+      "urls": [
+        "https://www.usenoesis.dev/legal/privacy"
+      ]
+    },
+    {
+      "keyword": "give every customer",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 3.59,
+      "cluster": "give",
+      "urls": [
+        "https://www.usenoesis.dev/products/embed"
+      ]
+    },
+    {
+      "keyword": "honest inr plans",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 3.59,
+      "cluster": "plans",
+      "urls": [
+        "https://www.usenoesis.dev/pricing"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "How does atlas by noesis work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.usenoesis.dev/legal/atlas-data",
+        "https://www.usenoesis.dev/products/atlas"
+      ]
+    },
+    {
+      "question": "How does developer ai work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.usenoesis.dev/families/developer-ai",
+        "https://www.usenoesis.dev/products"
+      ]
+    },
+    {
+      "question": "How does lineage by noesis work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.usenoesis.dev/open-source",
+        "https://www.usenoesis.dev/products/lineage"
+      ]
+    },
+    {
+      "question": "How does one command work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.usenoesis.dev/products/lineage",
+        "https://www.usenoesis.dev/products/nook"
+      ]
+    },
+    {
+      "question": "How does open source work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.usenoesis.dev/legal/terms",
+        "https://www.usenoesis.dev/open-source"
+      ]
+    },
+    {
+      "question": "What is atlas by noesis?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.usenoesis.dev/legal/atlas-data",
+        "https://www.usenoesis.dev/products/atlas"
+      ]
+    },
+    {
+      "question": "What is developer ai?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.usenoesis.dev/families/developer-ai",
+        "https://www.usenoesis.dev/products"
+      ]
+    },
+    {
+      "question": "What is lineage by noesis?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.usenoesis.dev/open-source",
+        "https://www.usenoesis.dev/products/lineage"
+      ]
+    },
+    {
+      "question": "What is one command?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.usenoesis.dev/products/lineage",
+        "https://www.usenoesis.dev/products/nook"
+      ]
+    },
+    {
+      "question": "What is open source?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.usenoesis.dev/legal/terms",
+        "https://www.usenoesis.dev/open-source"
+      ]
+    },
+    {
+      "question": "How does acceptable use policy work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.usenoesis.dev/legal/acceptable-use"
+      ]
+    },
+    {
+      "question": "How does privacy policy work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.usenoesis.dev/legal/privacy"
+      ]
+    },
+    {
+      "question": "How does terms of service work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.usenoesis.dev/legal/terms"
+      ]
+    },
+    {
+      "question": "What is acceptable use policy?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.usenoesis.dev/legal/acceptable-use"
+      ]
+    },
+    {
+      "question": "What is privacy policy?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.usenoesis.dev/legal/privacy"
+      ]
+    },
+    {
+      "question": "What is terms of service?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.usenoesis.dev/legal/terms"
+      ]
+    },
+    {
+      "question": "When an API you depend on changes, Patchwire opens the fix.?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.usenoesis.dev/products/patchwire"
+      ]
+    }
+  ],
+  "cannibalization_candidates": [
+    {
+      "phrase": "atlas by noesis",
+      "page_count": 2,
+      "urls": [
+        "https://www.usenoesis.dev/legal/atlas-data",
+        "https://www.usenoesis.dev/products/atlas"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    },
+    {
+      "phrase": "one command",
+      "page_count": 2,
+      "urls": [
+        "https://www.usenoesis.dev/products/lineage",
+        "https://www.usenoesis.dev/products/nook"
+      ],
+      "matched_in": [
+        "h1"
+      ]
+    }
+  ]
+}

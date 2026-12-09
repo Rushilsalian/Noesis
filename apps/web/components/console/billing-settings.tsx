@@ -1,30 +1,35 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 import { NoesisChart } from '@noesis/charts';
 import {
   BillingSummaryResponse,
-  CheckoutResponse,
-  ManualPaymentSubmissionSchema,
-  ManualUpiQrResponse,
+  CreatePaymentRequestResponseSchema,
   PLAN_DEFINITIONS,
-  PaidPlanSlug,
+  PaymentRequestDtoSchema,
   UsageDashboardResponse,
+  UtrSchema,
   type BillingSummaryResponse as BillingSummaryData,
   type ChartSpec,
-  type ManualUpiQrResponse as ManualUpiQrData,
+  type CreatePaymentRequestResponse,
   type PaidPlanSlug as PaidPlan,
   type QueryResult,
   type UsageDashboardResponse as UsageDashboardData,
 } from '@noesis/shared';
 import { Button } from '@noesis/ui/components/button';
-import { Check, Copy, CreditCard, QrCode, ShieldAlert, Upload } from 'lucide-react';
+import { Check, Copy, CreditCard, ExternalLink, QrCode, ShieldAlert, Upload } from 'lucide-react';
 import { call, describeError } from './api';
-import { Badge, PageHeader, dangerButton, useChartTheme } from './console-ui';
+import { Badge, useChartTheme } from './console-ui';
 
 const ZERO_UUID = '00000000-0000-4000-8000-000000000000';
-const PAID_PLANS: readonly PaidPlan[] = ['starter', 'growth', 'atlas', 'all'];
+const PAID_PLANS: readonly { slug: PaidPlan; productSlug: string }[] = [
+  { slug: 'starter', productSlug: 'embed' },
+  { slug: 'growth', productSlug: 'embed' },
+  { slug: 'atlas', productSlug: 'atlas' },
+  { slug: 'all', productSlug: 'suite' },
+];
 
 function inr(amount: number): string {
   return `₹${amount.toLocaleString('en-IN')}`;
@@ -86,23 +91,24 @@ function makeSeriesSpec(id: string, title: string, type: 'bar' | 'line', measure
 
 export function BillingSettings({ workspaceId, role }: { workspaceId: string; role: string }): ReactNode {
   const theme = useChartTheme();
+  const searchParams = useSearchParams();
   const canManage = role === 'owner' || role === 'admin';
   const [summary, setSummary] = useState<BillingSummaryData | null>(null);
   const [usage, setUsage] = useState<UsageDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [busyPlan, setBusyPlan] = useState<PaidPlan | 'cancel' | null>(null);
-  const [notice, setNotice] = useState<{ text: string; url?: string | null } | null>(null);
-  const [upiQr, setUpiQr] = useState<ManualUpiQrData | null>(null);
-  const [loadingQrPlan, setLoadingQrPlan] = useState<PaidPlan | null>(null);
-  const [utrReference, setUtrReference] = useState('');
+  const [notice, setNotice] = useState<string | null>(null);
+  const [activePay, setActivePay] = useState<CreatePaymentRequestResponse | null>(null);
+  const [creatingPlan, setCreatingPlan] = useState<string | null>(null);
+  const [utr, setUtr] = useState('');
   const [proofFile, setProofFile] = useState<File | null>(null);
-  const [uploadingProof, setUploadingProof] = useState(false);
-  const [copiedUpi, setCopiedUpi] = useState(false);
-
+  const [submittingProof, setSubmittingProof] = useState(false);
+  const [copiedVpa, setCopiedVpa] = useState(false);
+  const [copiedRef, setCopiedRef] = useState(false);
   const [refreshNonce, setRefreshNonce] = useState(0);
+  const autoStartedRef = useRef(false);
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(() => {
     setRefreshNonce((n) => n + 1);
   }, []);
 
@@ -137,182 +143,139 @@ export function BillingSettings({ workspaceId, role }: { workspaceId: string; ro
     };
   }, [workspaceId, refreshNonce]);
 
-  const handleCheckout = async (plan: PaidPlan) => {
-    setBusyPlan(plan);
-    setError(null);
-    setNotice(null);
-    const res = await call('/api/v1/billing/checkout', {
-      method: 'POST',
-      body: { workspaceId, plan },
-      schema: CheckoutResponse,
-    });
-    setBusyPlan(null);
-    if (!res.ok) {
-      setError(describeError(res.error));
-      return;
-    }
-    setNotice({
-      text: `Subscription ${res.data.subscriptionId} created (${PLAN_DEFINITIONS[plan].name}). Complete mandate authorisation in Razorpay.`,
-      url: res.data.shortUrl,
-    });
-    if (res.data.shortUrl) {
-      window.open(res.data.shortUrl, '_blank', 'noopener,noreferrer');
-    }
-    await reload();
-  };
+  const startUpiPayment = useCallback(
+    async (productSlug: string, plan: string) => {
+      setCreatingPlan(plan);
+      setError(null);
+      setNotice(null);
+      const res = await call('/api/v1/billing/requests', {
+        method: 'POST',
+        body: { workspaceId, productSlug, plan, periodMonths: 1 },
+        schema: CreatePaymentRequestResponseSchema,
+      });
+      setCreatingPlan(null);
+      if (!res.ok) {
+        setError(describeError(res.error));
+        return;
+      }
+      setActivePay(res.data);
+      setUtr('');
+      setProofFile(null);
+      reload();
+    },
+    [workspaceId, reload],
+  );
 
-  const handleOpenUpi = async (plan: PaidPlan) => {
-    setLoadingQrPlan(plan);
-    setError(null);
-    setNotice(null);
-    const res = await call(
-      `/api/v1/billing/manual/qr?workspaceId=${encodeURIComponent(workspaceId)}&plan=${encodeURIComponent(plan)}`,
-      { schema: ManualUpiQrResponse },
-    );
-    setLoadingQrPlan(null);
-    if (!res.ok) {
-      setError(describeError(res.error));
-      return;
-    }
-    setUpiQr(res.data);
-    setUtrReference('');
-    setProofFile(null);
-    setCopiedUpi(false);
-  };
+  useEffect(() => {
+    if (autoStartedRef.current || !summary || !canManage || !summary.upiConfigured) return;
+    const rawUpgrade = searchParams.get('upgrade')?.trim();
+    if (!rawUpgrade) return;
+    const [prod, plan] = rawUpgrade.split(':');
+    if (!prod || !plan || plan === 'free') return;
+    autoStartedRef.current = true;
+    const ac = new AbortController();
+    void (async () => {
+      const res = await call('/api/v1/billing/requests', {
+        method: 'POST',
+        body: { workspaceId, productSlug: prod, plan, periodMonths: 1 },
+        schema: CreatePaymentRequestResponseSchema,
+        signal: ac.signal,
+      });
+      if (ac.signal.aborted) return;
+      if (!res.ok) {
+        setError(describeError(res.error));
+        return;
+      }
+      setActivePay(res.data);
+      setUtr('');
+      setProofFile(null);
+      reload();
+    })();
+    return () => ac.abort();
+  }, [workspaceId, summary, canManage, searchParams, reload]);
 
-  const handleCopyUpiId = async () => {
-    if (!upiQr) return;
-    try {
-      await navigator.clipboard.writeText(upiQr.upiId);
-      setCopiedUpi(true);
-      setTimeout(() => setCopiedUpi(false), 2000);
-    } catch {
-      setError('Could not copy UPI ID to clipboard.');
-    }
-  };
-
-  const handleSubmitProof = async (e: FormEvent) => {
+  const handleSubmitProof = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!upiQr) return;
-    if (!proofFile) {
-      setError('Please upload your payment screenshot or receipt PDF.');
+    if (!activePay) return;
+    const utrParsed = UtrSchema.safeParse(utr);
+    if (!utrParsed.success) {
+      setError(utrParsed.error.issues[0]?.message ?? 'Enter the 12-digit UTR.');
       return;
     }
-    setUploadingProof(true);
+    if (!proofFile) {
+      setError('Upload a JPG, PNG, or PDF screenshot of your UPI payment.');
+      return;
+    }
+
+    setSubmittingProof(true);
     setError(null);
     setNotice(null);
+
     const fd = new FormData();
-    fd.append('workspaceId', workspaceId);
-    fd.append('plan', upiQr.plan);
-    fd.append('utrReference', utrReference.trim());
+    fd.append('utr', utrParsed.data);
     fd.append('proof', proofFile);
 
     try {
-      const resp = await fetch('/api/v1/billing/manual', {
+      const response = await fetch(`/api/v1/billing/requests/${encodeURIComponent(activePay.request.id)}/proof`, {
         method: 'POST',
         body: fd,
-        credentials: 'same-origin',
       });
-      const json: unknown = await resp.json().catch(() => null);
-      setUploadingProof(false);
-      if (!resp.ok) {
-        const errMsg =
-          json &&
-          typeof json === 'object' &&
-          'error' in json &&
-          json.error &&
-          typeof json.error === 'object' &&
-          'message' in json.error &&
-          typeof json.error.message === 'string'
-            ? json.error.message
-            : 'Could not submit payment proof.';
-        setError(errMsg);
+      const json = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+      if (!response.ok) {
+        const err = json?.error as { message?: string } | undefined;
+        setError(err?.message ?? 'Failed to upload payment proof.');
+        setSubmittingProof(false);
         return;
       }
-      const parsed = ManualPaymentSubmissionSchema.safeParse(json);
-      const targetEmail = upiQr.adminEmail;
-      setUpiQr(null);
-      setUtrReference('');
-      setProofFile(null);
-      setNotice({
-        text: parsed.success
-          ? `Payment proof (${parsed.data.utrReference}) sent to ${targetEmail} for verification. You will receive an email confirmation once approved or rejected.`
-          : `Payment proof sent to ${targetEmail} for verification.`,
-      });
-      await reload();
+      const parsed = PaymentRequestDtoSchema.safeParse(json);
+      if (!parsed.success) {
+        setError('Unexpected response from server.');
+        setSubmittingProof(false);
+        return;
+      }
+      setSubmittingProof(false);
+      setActivePay(null);
+      setNotice('Payment under review, usually within 24 hours. We emailed you a confirmation.');
+      reload();
     } catch {
-      setUploadingProof(false);
+      setSubmittingProof(false);
       setError('Network error while uploading payment proof.');
     }
   };
 
-  const handleCancel = async () => {
-    setBusyPlan('cancel');
-    setError(null);
-    setNotice(null);
-    const res = await call('/api/v1/billing/cancel', {
-      method: 'POST',
-      body: { workspaceId },
-      schema: BillingSummaryResponse,
-    });
-    setBusyPlan(null);
-    if (!res.ok) {
-      setError(describeError(res.error));
-      return;
-    }
-    setSummary(res.data);
-    setNotice({ text: 'Cancellation scheduled at the end of the current billing period.' });
-  };
-
-  const specs = useMemo(
-    () => ({
-      queries: makeKpiSpec('00000000-0000-4000-8000-000000000001', 'Queries (30d)', 'queries_30d', 'number'),
-      cache: makeKpiSpec('00000000-0000-4000-8000-000000000002', 'Cache hit rate', 'cache_hit_pct', 'percent', 1),
-      p95: makeKpiSpec('00000000-0000-4000-8000-000000000003', 'P95 latency (ms)', 'p95_ms', 'number'),
-      mav: makeKpiSpec('00000000-0000-4000-8000-000000000004', 'Monthly active viewers', 'mav_month', 'number'),
-      dailyQueries: makeSeriesSpec(
-        '00000000-0000-4000-8000-000000000005',
-        'Embed queries & cache hits (30d)',
-        'bar',
-        ['queries', 'cache_hits'],
-      ),
-      dailyMav: makeSeriesSpec('00000000-0000-4000-8000-000000000006', 'Daily unique viewers (30d)', 'line', ['mav']),
-    }),
+  const queryChartSpec = useMemo(
+    () => makeSeriesSpec('usage-queries', 'Embed queries (30d)', 'bar', ['queries', 'cache_hits']),
     [],
   );
+  const mavChartSpec = useMemo(
+    () => makeSeriesSpec('usage-mav', 'Daily active embed viewers (30d)', 'line', ['mav']),
+    [],
+  );
+  const kpiQueriesSpec = useMemo(() => makeKpiSpec('kpi-q', 'Queries (30d)', 'q', 'number'), []);
+  const kpiHitSpec = useMemo(() => makeKpiSpec('kpi-hit', 'Cache hit rate', 'hit', 'percent', 1), []);
+  const kpiLatSpec = useMemo(() => makeKpiSpec('kpi-lat', 'p95 query latency (ms)', 'lat', 'number', 1), []);
+  const kpiMavSpec = useMemo(() => makeKpiSpec('kpi-mav', 'Monthly Active Viewers', 'mav', 'number'), []);
 
-  const sub = summary?.subscription ?? null;
-  const subActive =
-    sub !== null && (sub.status === 'active' || sub.status === 'authenticated' || sub.status === 'pending');
+  const sub = summary?.subscription;
 
   return (
-    <section data-testid="billing-settings-page" className="space-y-6">
-      <PageHeader
-        title="Billing & usage"
-        description="Manage your workspace INR subscription and monitor monthly dashboards, viewers, and cache performance."
-      />
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-h1 font-semibold tracking-tight text-foreground">Billing &amp; Usage</h1>
+        <p className="mt-1 text-small text-muted-foreground">
+          Manage your INR workspace plan with UPI, check active subscription periods, and inspect live usage.
+        </p>
+      </div>
 
       {error ? (
-        <div role="alert" className="rounded-lg border border-danger/40 bg-card p-4 text-small text-danger">
+        <div role="alert" className="rounded-lg border border-danger/40 bg-danger/10 p-4 text-small text-danger">
           {error}
         </div>
       ) : null}
 
       {notice ? (
-        <div role="status" className="rounded-lg border bg-card p-4 text-small text-foreground">
-          <p>{notice.text}</p>
-          {notice.url ? (
-            <p className="mt-2">
-              <a
-                href={notice.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium underline underline-offset-4"
-              >
-                Open Razorpay checkout link
-              </a>
-            </p>
-          ) : null}
+        <div role="status" className="rounded-lg border border-success/40 bg-success/10 p-4 text-small text-foreground">
+          {notice}
         </div>
       ) : null}
 
@@ -320,8 +283,7 @@ export function BillingSettings({ workspaceId, role }: { workspaceId: string; ro
         <div role="note" className="flex gap-3 rounded-lg border bg-card p-4">
           <ShieldAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
           <p className="text-small text-muted-foreground">
-            Only workspace owners and admins can upgrade or cancel subscriptions. You can still inspect live quota usage
-            below.
+            Only workspace owners and admins can start or renew UPI payments. You can still inspect live quota usage below.
           </p>
         </div>
       ) : null}
@@ -335,7 +297,7 @@ export function BillingSettings({ workspaceId, role }: { workspaceId: string; ro
                 {loading || !summary ? 'Current plan' : `${summary.planName} (${inr(summary.monthlyInr)}/mo)`}
               </h2>
               {sub ? (
-                <Badge tone={sub.status === 'active' ? 'ok' : sub.status === 'halted' ? 'bad' : 'neutral'}>
+                <Badge tone={sub.status === 'active' ? 'ok' : sub.status === 'grace' ? 'neutral' : 'bad'}>
                   {sub.status}
                 </Badge>
               ) : null}
@@ -347,51 +309,41 @@ export function BillingSettings({ workspaceId, role }: { workspaceId: string; ro
                 {summary.limits.hideBranding ? 'White-label' : 'Powered by Noesis'}
               </p>
             ) : null}
-            {sub?.cancelledAt ? (
+            {sub?.currentPeriodEnd ? (
               <p className="mt-1 text-small text-muted-foreground">
-                Scheduled to cancel
-                {sub.currentEnd ? ` after ${new Date(sub.currentEnd).toLocaleDateString('en-IN')}` : ''}.
+                {sub.source === 'razorpay_legacy' ? 'Legacy subscription access until ' : 'Current period ends '}
+                {new Date(sub.currentPeriodEnd).toLocaleDateString('en-IN')}.
               </p>
             ) : null}
           </div>
-          {canManage && subActive && !sub?.cancelledAt ? (
-            <button
-              type="button"
-              className={dangerButton}
-              disabled={busyPlan !== null}
-              onClick={() => void handleCancel()}
-            >
-              {busyPlan === 'cancel' ? 'Cancelling…' : 'Cancel at period end'}
-            </button>
-          ) : null}
         </div>
       </div>
 
       <div>
-        <h2 className="mb-3 text-base font-semibold text-foreground">Available plans (INR / month)</h2>
-        {summary && !summary.billingConfigured && !summary.manualUpi.enabled ? (
+        <h2 className="mb-3 text-base font-semibold text-foreground">Available plans (INR / month via UPI)</h2>
+        {summary && !summary.upiConfigured ? (
           <p className="mb-3 text-small text-muted-foreground">
-            Payment checkout is not configured in this environment yet. Set <code className="mx-1 font-mono">MANUAL_UPI_ID</code>{' '}
-            and <code className="mx-1 font-mono">SMTP_HOST</code> for manual UPI verification (or{' '}
-            <code className="mx-1 font-mono">RAZORPAY_*</code> keys for automated billing).
+            UPI checkout is not configured in this environment yet. Set <code className="mx-1 font-mono">NOESIS_UPI_VPA</code>{' '}
+            and <code className="mx-1 font-mono">NOESIS_UPI_PAYEE_NAME</code>.
           </p>
         ) : null}
-        {summary && summary.manualUpi.enabled && !summary.manualUpi.emailConfigured ? (
+        {summary && summary.upiConfigured && !summary.mailConfigured ? (
           <p className="mb-3 text-small text-muted-foreground">
-            Manual UPI QR is active, but <code className="mx-1 font-mono">SMTP_HOST</code> is unset — proof uploads return
-            503 until SMTP email delivery is configured.
+            UPI QR is active, but <code className="mx-1 font-mono">NOESIS_SMTP_HOST</code> is unset — proof submission
+            requires SMTP mail configuration.
           </p>
         ) : null}
+
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PAID_PLANS.map((slug) => {
+          {PAID_PLANS.map(({ slug, productSlug }) => {
             const p = PLAN_DEFINITIONS[slug];
-            const isCurrent = summary?.plan === slug;
+            const isCurrent = summary?.plan === slug && sub?.status === 'active';
             return (
               <div key={slug} className="flex flex-col justify-between rounded-lg border bg-card p-4">
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="font-medium text-foreground">{p.name}</h3>
-                    {isCurrent ? <Badge tone="ok">Current</Badge> : null}
+                    {isCurrent ? <Badge tone="ok">Active</Badge> : null}
                   </div>
                   <p className="mt-1 text-lg font-semibold text-foreground">
                     {inr(p.monthlyInr)}
@@ -406,236 +358,233 @@ export function BillingSettings({ workspaceId, role }: { workspaceId: string; ro
                   </ul>
                 </div>
                 {canManage ? (
-                  <div className="mt-4 space-y-2">
+                  <div className="mt-4">
                     <Button
                       type="button"
                       variant={isCurrent ? 'outline' : 'default'}
                       size="sm"
                       className="w-full"
-                      disabled={isCurrent || loadingQrPlan !== null || busyPlan !== null}
-                      onClick={() => void handleOpenUpi(PaidPlanSlug.parse(slug))}
+                      disabled={creatingPlan !== null || !summary?.upiConfigured}
+                      onClick={() => void startUpiPayment(productSlug, slug)}
                     >
                       <QrCode aria-hidden="true" className="mr-1.5 size-4" />
-                      {isCurrent
-                        ? 'Active plan'
-                        : loadingQrPlan === slug
-                          ? 'Generating QR…'
-                          : 'Pay via UPI'}
+                      {creatingPlan === slug
+                        ? 'Preparing QR…'
+                        : isCurrent
+                          ? 'Renew / extend via UPI'
+                          : 'Pay with UPI'}
                     </Button>
-                    {summary?.billingConfigured ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="w-full"
-                        disabled={isCurrent || busyPlan !== null}
-                        onClick={() => void handleCheckout(PaidPlanSlug.parse(slug))}
-                      >
-                        {busyPlan === slug ? 'Starting checkout…' : 'Upgrade with Razorpay'}
-                      </Button>
-                    ) : null}
                   </div>
                 ) : null}
               </div>
             );
           })}
         </div>
+
+        {canManage && summary?.testPlanEnabled ? (
+          <div className="mt-4">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={creatingPlan !== null || !summary.upiConfigured}
+              onClick={() => void startUpiPayment('embed', 'test_1inr')}
+            >
+              {creatingPlan === 'test_1inr' ? 'Preparing ₹1 test…' : 'Run ₹1 UPI verification test'}
+            </Button>
+          </div>
+        ) : null}
       </div>
 
-      {upiQr ? (
-        <div data-testid="manual-upi-panel" className="rounded-lg border bg-card p-5">
+      {activePay ? (
+        <div data-testid="upi-pay-panel" className="rounded-lg border bg-card p-5 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b pb-4">
             <div>
               <h3 className="text-base font-semibold text-foreground">
-                Pay via UPI — {upiQr.planName} ({inr(upiQr.amountInr)}/mo)
+                Pay with UPI — {activePay.request.planName} ({inr(activePay.request.amountInr)})
               </h3>
               <p className="mt-1 text-small text-muted-foreground">
-                Scan the QR code or transfer {inr(upiQr.amountInr)} to the UPI ID below, then upload your payment screenshot
-                or PDF receipt for verification.
+                Scan the QR or open your UPI app. Put reference <code className="font-mono font-semibold">{activePay.request.reference}</code>{' '}
+                in the payment note, then submit your 12-digit UTR and payment proof.
               </p>
             </div>
-            <Button type="button" variant="outline" size="sm" onClick={() => setUpiQr(null)}>
+            <Button type="button" variant="outline" size="sm" onClick={() => setActivePay(null)}>
               Close
             </Button>
           </div>
 
-          <div className="mt-4 grid gap-6 md:grid-cols-[220px_1fr]">
+          <div className="grid gap-6 md:grid-cols-[220px_1fr]">
             <div className="flex flex-col items-center gap-3">
               <Image
                 unoptimized
-                src={`data:image/svg+xml;utf8,${encodeURIComponent(upiQr.qrSvg)}`}
-                alt={`UPI QR code for ${upiQr.planName}`}
+                src={`data:image/svg+xml;utf8,${encodeURIComponent(activePay.qrSvg)}`}
+                alt={`UPI QR code for ${activePay.request.reference}`}
                 width={192}
                 height={192}
                 className="size-48 rounded-lg border bg-background p-2"
               />
-              <div className="flex w-full items-center justify-between gap-2 rounded-md border bg-muted/40 px-2.5 py-1.5">
-                <code className="truncate font-mono text-xs text-foreground">{upiQr.upiId}</code>
-                <button
-                  type="button"
-                  onClick={() => void handleCopyUpiId()}
-                  className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-foreground hover:underline"
-                >
-                  {copiedUpi ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-                  {copiedUpi ? 'Copied' : 'Copy'}
-                </button>
-              </div>
               <a
-                href={upiQr.upiUri}
-                className="text-xs font-medium text-foreground underline underline-offset-4"
+                href={activePay.upiUri}
+                className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-border bg-background px-3 text-small font-medium hover:bg-muted"
               >
-                Open in UPI app
+                <ExternalLink aria-hidden="true" className="size-3.5" />
+                Open UPI app
               </a>
             </div>
 
             <form onSubmit={(e) => void handleSubmitProof(e)} className="space-y-4">
-              <div>
-                <label htmlFor="upi-utr" className="block text-small font-medium text-foreground">
-                  UTR / UPI Transaction ID
-                </label>
-                <input
-                  id="upi-utr"
-                  type="text"
-                  required
-                  minLength={6}
-                  maxLength={64}
-                  value={utrReference}
-                  onChange={(e) => setUtrReference(e.target.value)}
-                  placeholder="e.g. 429001122334"
-                  className="mt-1.5 w-full rounded-md border bg-background px-3 py-2 font-mono text-small text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-md border bg-muted/40 p-3 text-small">
+                  <span className="text-caption text-muted-foreground">Payee UPI ID</span>
+                  <div className="mt-1 flex items-center justify-between gap-2">
+                    <code className="font-mono text-foreground">{activePay.vpa}</code>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        void navigator.clipboard.writeText(activePay.vpa);
+                        setCopiedVpa(true);
+                        setTimeout(() => setCopiedVpa(false), 1500);
+                      }}
+                    >
+                      {copiedVpa ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="rounded-md border bg-muted/40 p-3 text-small">
+                  <span className="text-caption text-muted-foreground">Payment reference (note)</span>
+                  <div className="mt-1 flex items-center justify-between gap-2">
+                    <code className="font-mono font-semibold text-foreground">{activePay.request.reference}</code>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        void navigator.clipboard.writeText(activePay.request.reference);
+                        setCopiedRef(true);
+                        setTimeout(() => setCopiedRef(false), 1500);
+                      }}
+                    >
+                      {copiedRef ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                    </Button>
+                  </div>
+                </div>
               </div>
 
-              <div>
-                <label htmlFor="upi-proof" className="block text-small font-medium text-foreground">
-                  Payment screenshot or receipt (PNG, JPEG, WEBP, or PDF — max 5 MB)
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block space-y-1 text-small">
+                  <span className="font-medium text-foreground">12-digit UTR / transaction ID</span>
+                  <input
+                    type="text"
+                    required
+                    inputMode="numeric"
+                    pattern="\d{12}"
+                    maxLength={12}
+                    value={utr}
+                    onChange={(e) => setUtr(e.target.value.replace(/\D/g, '').slice(0, 12))}
+                    placeholder="412345678901"
+                    className="h-9 w-full rounded-md border border-border bg-background px-3 font-mono text-small"
+                  />
                 </label>
-                <input
-                  id="upi-proof"
-                  type="file"
-                  required
-                  accept="image/png,image/jpeg,image/webp,application/pdf"
-                  onChange={(e) => setProofFile(e.target.files?.[0] ?? null)}
-                  className="mt-1.5 block w-full text-small text-muted-foreground file:mr-3 file:rounded-md file:border file:bg-muted file:px-3 file:py-1.5 file:text-small file:font-medium file:text-foreground"
-                />
+
+                <label className="block space-y-1 text-small">
+                  <span className="font-medium text-foreground">Proof screenshot / PDF (JPG, PNG, PDF ≤ 5 MB)</span>
+                  <input
+                    type="file"
+                    required
+                    accept="image/jpeg,image/png,application/pdf"
+                    onChange={(e) => setProofFile(e.target.files?.[0] ?? null)}
+                    className="block w-full text-small text-muted-foreground file:mr-3 file:rounded-md file:border file:border-border file:bg-background file:px-3 file:py-1.5 file:text-small file:font-medium"
+                  />
+                </label>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <Button type="submit" disabled={uploadingProof}>
-                  <Upload aria-hidden="true" className="mr-1.5 size-4" />
-                  {uploadingProof ? 'Submitting proof…' : 'Submit proof for verification'}
-                </Button>
-                <span className="text-xs text-muted-foreground">
-                  Sent to {upiQr.adminEmail} with one-click Approve/Reject verification.
-                </span>
-              </div>
+              <Button type="submit" disabled={submittingProof}>
+                <Upload aria-hidden="true" className="mr-1.5 size-4" />
+                {submittingProof ? 'Submitting proof…' : 'Submit proof for verification'}
+              </Button>
             </form>
           </div>
         </div>
       ) : null}
 
-      {summary && summary.manualPayments.length > 0 ? (
-        <div className="rounded-lg border bg-card p-5">
-          <h3 className="text-base font-semibold text-foreground">Manual UPI payment submissions</h3>
-          <div className="mt-3 divide-y">
-            {summary.manualPayments.map((mp) => (
-              <div key={mp.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-small">
-                <div>
-                  <span className="font-medium text-foreground">{PLAN_DEFINITIONS[mp.targetPlan].name}</span>{' '}
-                  <span className="text-muted-foreground">
-                    · {inr(mp.amountInr)} · UTR <code className="font-mono">{mp.utrReference}</code> ·{' '}
-                    {mp.proofFilename}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Badge tone={mp.status === 'approved' ? 'ok' : mp.status === 'rejected' ? 'bad' : 'neutral'}>
-                    {mp.status}
-                  </Badge>
-                  <span className="text-xs text-muted-foreground">
-                    {new Date(mp.createdAt).toLocaleDateString('en-IN')}
-                  </span>
-                </div>
-              </div>
-            ))}
+      {summary && summary.paymentRequests.length > 0 ? (
+        <div className="rounded-lg border bg-card p-5 space-y-3">
+          <h2 className="text-base font-semibold text-foreground">Recent UPI payment requests</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-small">
+              <thead className="border-b text-caption uppercase text-muted-foreground">
+                <tr>
+                  <th className="py-2 pr-4 font-medium">Reference</th>
+                  <th className="py-2 pr-4 font-medium">Plan</th>
+                  <th className="py-2 pr-4 font-medium">Amount</th>
+                  <th className="py-2 pr-4 font-medium">UTR</th>
+                  <th className="py-2 pr-4 font-medium">Status</th>
+                  <th className="py-2 font-medium">Notes</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {summary.paymentRequests.map((req) => (
+                  <tr key={req.id}>
+                    <td className="py-2 pr-4 font-mono">{req.reference}</td>
+                    <td className="py-2 pr-4">{req.planName}</td>
+                    <td className="py-2 pr-4 font-mono">{inr(req.amountInr)}</td>
+                    <td className="py-2 pr-4 font-mono">{req.utr ?? '—'}</td>
+                    <td className="py-2 pr-4">
+                      <Badge
+                        tone={
+                          req.status === 'approved'
+                            ? 'ok'
+                            : req.status === 'rejected' || req.status === 'expired'
+                              ? 'bad'
+                              : 'neutral'
+                        }
+                      >
+                        {req.status}
+                      </Badge>
+                    </td>
+                    <td className="py-2 text-muted-foreground">
+                      {req.status === 'submitted'
+                        ? 'Payment under review, usually within 24 hours'
+                        : req.decisionReason ?? '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       ) : null}
 
-      <div className="space-y-4">
-        <h2 className="text-base font-semibold text-foreground">Embed usage &amp; performance (last 30 days)</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-lg border bg-card p-4">
-            <p className="mb-2 text-small font-medium text-muted-foreground">Embed queries (30d)</p>
-            <NoesisChart
-              spec={specs.queries}
-              result={usage ? kpiResult('queries_30d', 'Queries', usage.kpis.queries30d) : null}
-              theme={theme}
-              locale="en-IN"
-              loading={loading}
-              height={110}
-            />
+      {usage ? (
+        <div className="space-y-4">
+          <h2 className="text-base font-semibold text-foreground">Last 30 days telemetry</h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="h-36 rounded-lg border bg-card p-3">
+              <NoesisChart spec={kpiQueriesSpec} result={kpiResult('q', 'Queries (30d)', usage.kpis.queries30d)} theme={theme} />
+            </div>
+            <div className="h-36 rounded-lg border bg-card p-3">
+              <NoesisChart spec={kpiHitSpec} result={kpiResult('hit', 'Cache hit rate', usage.kpis.cacheHitPct / 100)} theme={theme} />
+            </div>
+            <div className="h-36 rounded-lg border bg-card p-3">
+              <NoesisChart spec={kpiLatSpec} result={kpiResult('lat', 'p95 query latency (ms)', usage.kpis.p95LatencyMs)} theme={theme} />
+            </div>
+            <div className="h-36 rounded-lg border bg-card p-3">
+              <NoesisChart spec={kpiMavSpec} result={kpiResult('mav', 'Monthly Active Viewers', usage.kpis.mavMonth)} theme={theme} />
+            </div>
           </div>
-          <div className="rounded-lg border bg-card p-4">
-            <p className="mb-2 text-small font-medium text-muted-foreground">Cache hit rate</p>
-            <NoesisChart
-              spec={specs.cache}
-              result={usage ? kpiResult('cache_hit_pct', 'Cache hit rate', usage.kpis.cacheHitPct / 100) : null}
-              theme={theme}
-              locale="en-IN"
-              loading={loading}
-              height={110}
-            />
-          </div>
-          <div className="rounded-lg border bg-card p-4">
-            <p className="mb-2 text-small font-medium text-muted-foreground">Max P95 query latency (ms)</p>
-            <NoesisChart
-              spec={specs.p95}
-              result={usage ? kpiResult('p95_ms', 'P95 (ms)', usage.kpis.p95LatencyMs) : null}
-              theme={theme}
-              locale="en-IN"
-              loading={loading}
-              height={110}
-            />
-          </div>
-          <div className="rounded-lg border bg-card p-4">
-            <p className="mb-2 text-small font-medium text-muted-foreground">Monthly active viewers</p>
-            <NoesisChart
-              spec={specs.mav}
-              result={usage ? kpiResult('mav_month', 'MAV (month)', usage.kpis.mavMonth) : null}
-              theme={theme}
-              locale="en-IN"
-              loading={loading}
-              height={110}
-            />
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="h-72 rounded-lg border bg-card p-3">
+              <NoesisChart spec={queryChartSpec} result={usage.dailyQueries} theme={theme} />
+            </div>
+            <div className="h-72 rounded-lg border bg-card p-3">
+              <NoesisChart spec={mavChartSpec} result={usage.dailyMav} theme={theme} />
+            </div>
           </div>
         </div>
-
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-lg border bg-card p-4">
-            <h3 className="mb-3 text-sm font-medium text-foreground">Daily embed queries vs cache hits</h3>
-            <NoesisChart
-              spec={specs.dailyQueries}
-              result={usage?.dailyQueries ?? null}
-              theme={theme}
-              locale="en-IN"
-              loading={loading}
-              height={260}
-            />
-          </div>
-          <div className="rounded-lg border bg-card p-4">
-            <h3 className="mb-3 text-sm font-medium text-foreground">Daily unique embed viewers</h3>
-            <NoesisChart
-              spec={specs.dailyMav}
-              result={usage?.dailyMav ?? null}
-              theme={theme}
-              locale="en-IN"
-              loading={loading}
-              height={260}
-            />
-          </div>
-        </div>
-      </div>
-    </section>
+      ) : null}
+    </div>
   );
 }
-

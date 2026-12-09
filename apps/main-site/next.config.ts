@@ -1,7 +1,8 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  transpilePackages: ['@noesis/ui', '@noesis/shared', '@noesis/db'],
+  serverExternalPackages: ['pg', 'nodemailer'],
+  transpilePackages: ['@noesis/ui', '@noesis/shared', '@noesis/db', '@noesis/auth', '@noesis/mail'],
   async redirects() {
     return [
       { source: '/lineage', destination: '/products/lineage', statusCode: 301 },

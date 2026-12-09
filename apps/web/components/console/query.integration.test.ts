@@ -16,8 +16,12 @@ import {
 
 const h = vi.hoisted(() => ({ db: null as unknown, getUser: vi.fn() }));
 vi.mock('@noesis/db/service', () => ({ createServiceSupabase: () => h.db }));
-vi.mock('@noesis/db/server', () => ({
-  createServerSupabase: async () => ({ auth: { getUser: h.getUser } }),
+vi.mock('@noesis/auth', () => ({
+  getCurrentUser: async () => {
+    const r = await h.getUser();
+    return r?.error || !r?.data?.user ? null : r.data.user;
+  },
+  authenticateCliSession: async () => null,
 }));
 
 import { configureEmbedEngine } from '../../lib/server/embed/engine';

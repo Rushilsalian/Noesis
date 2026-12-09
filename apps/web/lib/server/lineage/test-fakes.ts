@@ -43,7 +43,7 @@ export function makeFakeService(reply: (call: Call) => Reply) {
   };
   const rpc = vi.fn();
   const getUserById = vi.fn().mockResolvedValue({
-    data: { user: { email: 'rushil@gmail.com' } },
+    data: { user: { email: 'user@example.com' } },
     error: null,
   });
 

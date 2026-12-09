@@ -170,7 +170,7 @@ def test_api_url_rules(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("NOESIS_API_URL", "http://localhost:3000/")
     assert auth.api_base_url() == "http://localhost:3000"
     monkeypatch.delenv("NOESIS_API_URL")
-    assert auth.api_base_url() == "https://noesis-web-six.vercel.app"
+    assert auth.api_base_url() == "https://app.usenoesis.dev"
 
 
 # -- share ----------------------------------------------------------------------------------

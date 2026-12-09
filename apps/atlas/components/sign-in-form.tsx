@@ -1,28 +1,31 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@noesis/ui/components/button';
 import { Input } from '@noesis/ui/components/input';
 import { Label } from '@noesis/ui/components/label';
-import { createBrowserSupabase } from '@noesis/db/browser';
-import { buildCallbackUrl, isPlausibleEmail, isValidOtpCode, safeNext } from '@noesis/shared';
-
-const OTP_CODE_ENABLED = process.env.NEXT_PUBLIC_NOESIS_OTP_CODE === '1';
+import { isPlausibleEmail, isValidOtpCode } from '@noesis/shared';
 
 type Status = 'idle' | 'sending' | 'sent' | 'verifying' | 'error';
 
 export function SignInForm({ next, callbackError }: { next: string; callbackError: boolean }) {
+  const target = next || '/map';
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [status, setStatus] = useState<Status>('idle');
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [cooldownS, setCooldownS] = useState(0);
   const [error, setError] = useState<string | null>(
-    callbackError ? 'That sign-in link is invalid or has expired. Request a new one.' : null,
+    callbackError ? 'That sign-in link is invalid or has expired. Request a new code.' : null,
   );
-  const [showCode, setShowCode] = useState(false);
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  useEffect(() => {
+    if (cooldownS <= 0) return;
+    const t = setTimeout(() => setCooldownS((s) => Math.max(0, s - 1)), 1000);
+    return () => clearTimeout(t);
+  }, [cooldownS]);
+
+  async function sendCode() {
     const trimmed = email.trim();
     if (!isPlausibleEmail(trimmed)) {
       setStatus('error');
@@ -32,30 +35,36 @@ export function SignInForm({ next, callbackError }: { next: string; callbackErro
     setStatus('sending');
     setError(null);
     try {
-      const supabase = createBrowserSupabase();
-      const { error: err } = await supabase.auth.signInWithOtp({
-        email: trimmed,
-        options: {
-          shouldCreateUser: true,
-          emailRedirectTo: buildCallbackUrl(location.origin, next),
-        },
+      const res = await fetch('/api/auth/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: trimmed, next: target }),
       });
-      if (err) {
-        setStatus('error');
-        setError('We could not send the sign-in email. Try again in a moment.');
+      const body = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
+      if (!res.ok) {
+        setStatus(sentTo ? 'sent' : 'error');
+        setError(body.error?.message ?? 'We could not send the sign-in email. Try again in a moment.');
+        const retry = Number.parseInt(res.headers.get('Retry-After') ?? '', 10);
+        if (Number.isFinite(retry) && retry > 0) setCooldownS(retry);
         return;
       }
       setSentTo(trimmed);
       setStatus('sent');
+      setCooldownS(60);
     } catch {
       setStatus('error');
       setError('We could not send the sign-in email. Try again in a moment.');
     }
   }
 
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await sendCode();
+  }
+
   async function onVerify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const token = code.trim();
+    const token = code.replace(/\D/g, '').slice(0, 6);
     const address = email.trim();
     if (!isPlausibleEmail(address)) {
       setStatus('error');
@@ -64,26 +73,30 @@ export function SignInForm({ next, callbackError }: { next: string; callbackErro
     }
     if (!isValidOtpCode(token)) {
       setStatus('error');
-      setError('Enter the code from the email.');
+      setError('Enter the 6-digit code from the email.');
       return;
     }
     setStatus('verifying');
     setError(null);
     try {
-      const supabase = createBrowserSupabase();
-      const { error: err } = await supabase.auth.verifyOtp({
-        email: address,
-        token,
-        type: 'email',
+      const res = await fetch('/api/auth/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: address, code: token, next: target }),
       });
-      if (err) {
-        setStatus('error');
-        setError('That code is invalid or has expired.');
+      const body = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        redirectTo?: string;
+        error?: { message?: string };
+      };
+      if (!res.ok || !body.ok) {
+        setStatus('sent');
+        setError(body.error?.message ?? 'That code is invalid or expired.');
         return;
       }
-      location.assign(safeNext(next, '/map'));
+      location.assign(body.redirectTo || '/map');
     } catch {
-      setStatus('error');
+      setStatus('sent');
       setError('We could not verify the code. Try again in a moment.');
     }
   }
@@ -99,44 +112,68 @@ export function SignInForm({ next, callbackError }: { next: string; callbackErro
       ) : null}
 
       {sentTo ? (
-        <p role="status" className="text-small text-muted-foreground">
-          Check your inbox. We sent a sign-in link to {sentTo}.
-        </p>
-      ) : null}
-
-      <form onSubmit={onSubmit} className="flex flex-col gap-3" noValidate>
-        <Label htmlFor="email">Email</Label>
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <Button type="submit" size="lg" disabled={busy}>
-          {status === 'sending' ? 'Sending...' : sentTo ? 'Resend link' : 'Email me a link'}
-        </Button>
-      </form>
-
-      {!OTP_CODE_ENABLED ? null : !showCode ? (
-        <Button type="button" variant="link" size="sm" className="self-start px-0" onClick={() => setShowCode(true)}>
-          Have a code?
-        </Button>
+        <>
+          <p role="status" className="text-small text-muted-foreground">
+            Check your inbox. We sent a 6-digit sign-in code (and one-click link) to {sentTo}.
+          </p>
+          <form onSubmit={onVerify} className="flex flex-col gap-3" noValidate>
+            <Label htmlFor="code">6-digit code</Label>
+            <Input
+              id="code"
+              name="code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              placeholder="000000"
+              className="font-mono tracking-widest"
+            />
+            <Button type="submit" size="lg" disabled={busy || !isValidOtpCode(code)}>
+              {status === 'verifying' ? 'Verifying...' : 'Verify code'}
+            </Button>
+          </form>
+          <div className="flex items-center justify-between text-caption text-muted-foreground">
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              className="px-0"
+              disabled={busy || cooldownS > 0}
+              onClick={() => void sendCode()}
+            >
+              {cooldownS > 0 ? `Resend in ${cooldownS}s` : 'Resend code'}
+            </Button>
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              className="px-0"
+              onClick={() => {
+                setSentTo(null);
+                setStatus('idle');
+                setCode('');
+                setError(null);
+              }}
+            >
+              Change email
+            </Button>
+          </div>
+        </>
       ) : (
-        <form onSubmit={onVerify} className="flex flex-col gap-3" noValidate>
-          <Label htmlFor="code">Code from the email</Label>
+        <form onSubmit={onSubmit} className="flex flex-col gap-3" noValidate>
+          <Label htmlFor="email">Email</Label>
           <Input
-            id="code"
-            name="code"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
           />
           <Button type="submit" size="lg" disabled={busy}>
-            {status === 'verifying' ? 'Verifying...' : 'Verify code'}
+            {status === 'sending' ? 'Sending...' : 'Email me a sign-in code'}
           </Button>
         </form>
       )}

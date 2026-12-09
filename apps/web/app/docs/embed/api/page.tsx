@@ -228,7 +228,7 @@ export default function ApiPage() {
         caption="SDK props"
         head={['Prop', 'Web component', 'Notes']}
         rows={[
-          [<C key="b">baseUrl</C>, 'attribute base-url', 'Noesis host. Defaults to https://noesis-web-six.vercel.app; set it explicitly.'],
+          [<C key="b">baseUrl</C>, 'attribute base-url', 'Noesis host. Defaults to https://app.usenoesis.dev; set it explicitly.'],
           [
             <C key="d">dashboardId</C>,
             'attribute dashboard-id',

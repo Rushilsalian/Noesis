@@ -13,8 +13,9 @@ if (new URL(testEnv.url).hostname !== ALLOWED_HOST) {
 }
 const supabaseEnv = {
   NEXT_PUBLIC_SUPABASE_URL: testEnv.url,
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: testEnv.publishableKey,
   SUPABASE_SECRET_KEY: testEnv.secretKey,
+  NOESIS_AUTH_PEPPER: testEnv.authPepper,
+  ...(process.env.NOESIS_ACTION_SIGNING_KEY ? { NOESIS_ACTION_SIGNING_KEY: process.env.NOESIS_ACTION_SIGNING_KEY } : {}),
 };
 
 // Local only. `pnpm -F web build` (and `pnpm -F atlas build` for the Atlas check) first for `start`;
@@ -47,6 +48,7 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   timeout: 60_000,
+  expect: { timeout: 15_000 },
   reporter: [['list']],
   use: {
     baseURL,

@@ -5,8 +5,12 @@ import { hashApiKey } from '../../../../lib/server/api-keys/keys';
 
 const h = vi.hoisted(() => ({ client: null as unknown, getUser: vi.fn() }));
 vi.mock('@noesis/db/service', () => ({ createServiceSupabase: () => h.client }));
-vi.mock('@noesis/db/server', () => ({
-  createServerSupabase: async () => ({ auth: { getUser: h.getUser } }),
+vi.mock('@noesis/auth', () => ({
+  getCurrentUser: async () => {
+    const r = await h.getUser();
+    return r?.error || !r?.data?.user ? null : r.data.user;
+  },
+  authenticateCliSession: async () => null,
 }));
 
 import { GET, POST } from './route';

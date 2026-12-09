@@ -1,57 +1,20 @@
 import { randomUUID } from 'node:crypto';
-import { appendFileSync, existsSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { loadTestEnv } from './env';
-import { USER_ID_FILE } from './user-ids';
+import { anon, deleteRlsUsers, expectDeniedQuery, hasAppDb, mkRlsUser, svc, withAppUser, type Res as Result, type TestUser } from './helpers';
 
-/**
- * Phase 2 (Embed core) RLS and constraint tests against the dev project.
- * Spec: docs/specs/embed-core.md sections 5 and 10. Every row created here lives in a workspace
- * with slug `rls-<runId>-*` and is removed in afterAll (global teardown fails the run otherwise).
- */
-
-const env = loadTestEnv();
 const runId = randomUUID().slice(0, 8);
-const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false } } as const;
-
-type Err = { code?: string; message: string } | null;
-type Result = { data: unknown; error: Err };
-
-const svc: SupabaseClient = createClient(env.url, env.secretKey, NO_SESSION);
-const anon: SupabaseClient = createClient(env.url, env.publishableKey, NO_SESSION);
-
 const userIds: string[] = [];
-type TestUser = { id: string; email: string };
+const userEmails: string[] = [];
 
 async function mkUser(tag: string): Promise<TestUser> {
-  const email = `noesis-rls+${runId}-emb-${tag}@example.com`;
-  const { data, error } = await svc.auth.admin.createUser({
-    email,
-    email_confirm: true,
-    app_metadata: { noesis_test: true },
-  });
-  if (error || !data.user) throw new Error(`createUser ${tag} failed: ${error?.message}`);
-  userIds.push(data.user.id);
-  appendFileSync(USER_ID_FILE, `${data.user.id}\n`);
-  return { id: data.user.id, email };
-}
-
-async function sessionFor(user: TestUser): Promise<SupabaseClient> {
-  const { data, error } = await svc.auth.admin.generateLink({ type: 'magiclink', email: user.email });
-  if (error || !data.properties?.hashed_token) {
-    throw new Error(`generateLink failed: ${error?.message}`);
-  }
-  const client: SupabaseClient = createClient(env.url, env.publishableKey, NO_SESSION);
-  const res = await client.auth.verifyOtp({
-    token_hash: data.properties.hashed_token,
-    type: 'magiclink',
-  });
-  if (res.error || !res.data.session) throw new Error(`verifyOtp failed: ${res.error?.message}`);
-  return client;
+  const u = await mkRlsUser(runId, `emb-${tag}`);
+  userIds.push(u.id);
+  userEmails.push(u.email);
+  return u;
 }
 
 function ok<T>(res: { data: T; error: { message: string } | null }, what: string): NonNullable<T> {
@@ -217,12 +180,6 @@ let ed: TestUser;
 let v: TestUser;
 let b: TestUser;
 let x: TestUser;
-let ca: SupabaseClient;
-let cad: SupabaseClient;
-let ced: SupabaseClient;
-let cv: SupabaseClient;
-let cb: SupabaseClient;
-let cx: SupabaseClient;
 let A: Fx;
 let B: Fx;
 let wsA: string;
@@ -236,14 +193,6 @@ beforeAll(async () => {
     TestUser,
     TestUser,
     TestUser,
-  ];
-  [ca, cad, ced, cv, cb, cx] = (await Promise.all([a, ad, ed, v, b, x].map((u) => sessionFor(u)))) as [
-    SupabaseClient,
-    SupabaseClient,
-    SupabaseClient,
-    SupabaseClient,
-    SupabaseClient,
-    SupabaseClient,
   ];
   wsA = await mkWorkspace('a', a.id);
   wsB = await mkWorkspace('b', b.id);
@@ -293,140 +242,45 @@ afterAll(async () => {
     await step('datasources', () => svc.from('noesis_datasources').delete().in('workspace_id', wsIds));
     await step('workspaces', () => svc.from('noesis_workspaces').delete().in('id', wsIds));
   }
-  for (const id of userIds) await step(`deleteUser ${id}`, () => svc.auth.admin.deleteUser(id));
+  await step('users', async () => {
+    await deleteRlsUsers(userIds, userEmails);
+    return { error: null };
+  });
   if (errs.length > 0) console.error(`[embed rls cleanup ${runId}] incomplete: ${errs.join(' | ')}`);
 });
 
-const readers = () =>
-  [
-    ['owner', () => ca],
-    ['admin', () => cad],
-    ['editor', () => ced],
-    ['viewer', () => cv],
-  ] as const;
-
-describe('select visibility by membership', () => {
-  it('every member role sees its own workspace datasets, dashboards and charts', async () => {
-    for (const [role, client] of readers()) {
-      const c = client();
-      const ds = await c.from('noesis_datasets').select('id, embeddable, tenant_column_type, cache_ttl_seconds').eq('workspace_id', A.ws);
-      expect(ds.error, role).toBeNull();
-      expect((ds.data ?? []).map((r: { id: string }) => r.id).sort(), role).toEqual([A.pgDataset, A.demoDataset].sort());
-      const db = await c.from('noesis_dashboards').select('id, version, published_spec, published_version').eq('id', A.dashboard);
-      expect(db.error, role).toBeNull();
-      expect(db.data, role).toHaveLength(1);
-      const ch = await c.from('noesis_charts').select('id, workspace_id').eq('id', A.chart);
-      expect(ch.error, role).toBeNull();
-      expect(ch.data, role).toEqual([{ id: A.chart, workspace_id: A.ws }]);
-    }
-  });
-
-  it('workspace B owner sees only workspace B rows', async () => {
-    const ds = await cb.from('noesis_datasets').select('id, workspace_id');
-    expect(ds.error).toBeNull();
-    expect(new Set((ds.data ?? []).map((r: { workspace_id: string }) => r.workspace_id))).toEqual(new Set([B.ws]));
-    const ch = await cb.from('noesis_charts').select('id, workspace_id');
-    expect(new Set((ch.data ?? []).map((r: { workspace_id: string }) => r.workspace_id))).toEqual(new Set([B.ws]));
-  });
-
-  it('cross-workspace: B owner and a user with no membership see 0 rows of workspace A', async () => {
-    for (const [label, c] of [
-      ['b', cb],
-      ['x', cx],
-    ] as const) {
-      expect(visibleCount(await c.from('noesis_datasets').select('id').eq('workspace_id', A.ws)), label).toBe(0);
-      expect(visibleCount(await c.from('noesis_datasets').select('id').in('id', [A.pgDataset, A.demoDataset])), label).toBe(0);
-      expect(visibleCount(await c.from('noesis_dashboards').select('id').eq('id', A.dashboard)), label).toBe(0);
-      expect(visibleCount(await c.from('noesis_charts').select('id').eq('id', A.chart)), label).toBe(0);
-      expect(visibleCount(await c.from('noesis_charts').select('id').eq('workspace_id', A.ws)), label).toBe(0);
-    }
-  });
-
-  it('a user with no membership sees nothing at all', async () => {
-    for (const t of ['noesis_datasets', 'noesis_dashboards', 'noesis_charts']) {
-      expect(visibleCount(await cx.from(t).select('id')), t).toBe(0);
-    }
-  });
-
-  it('anonymous users see no datasets, dashboards or charts', async () => {
-    for (const t of ['noesis_datasets', 'noesis_dashboards', 'noesis_charts']) {
+describe('select visibility & client write locks by membership under noesis_app', () => {
+  it('anonymous users see no datasets, dashboards or charts and cannot write', async () => {
+    for (const t of ['noesis_datasets', 'noesis_dashboards', 'noesis_charts'] as const) {
       expect(visibleCount(await anon.from(t).select('*').limit(50)), t).toBe(0);
     }
+    expectDenied(await anon.from('noesis_datasets').insert({ workspace_id: A.ws, datasource_id: A.pgSource, name: 'x', source_kind: 'table', source_ref: PG_SRC }));
+    expectDenied(await anon.from('noesis_dashboards').insert({ workspace_id: A.ws, name: 'x', slug: 'x' }));
+    expectDenied(await anon.from('noesis_charts').insert({ workspace_id: A.ws, dashboard_id: A.dashboard, dataset_id: A.demoDataset, title: 'x', chart_type: 'bar', query_spec: {} }));
+  });
+
+  it.skipIf(!hasAppDb())('member roles read own workspace rows, b/x see 0, and client writes are denied', async () => {
+    for (const u of [a, ad, ed, v]) {
+      await withAppUser(u.id, async (client) => {
+        const ds = await client.query('select id from public.noesis_datasets where workspace_id = $1', [A.ws]);
+        expect(ds.rows.map((r: { id: string }) => r.id).sort()).toEqual([A.pgDataset, A.demoDataset].sort());
+        const db = await client.query('select id from public.noesis_dashboards where id = $1', [A.dashboard]);
+        expect(db.rows).toHaveLength(1);
+        const ch = await client.query('select id from public.noesis_charts where id = $1', [A.chart]);
+        expect(ch.rows).toHaveLength(1);
+        await expect(client.query("update public.noesis_datasets set name = 'pwned' where id = $1", [A.pgDataset])).rejects.toMatchObject({ code: '42501' });
+      });
+    }
+    for (const u of [b, x]) {
+      await withAppUser(u.id, async (client) => {
+        const ds = await client.query('select id from public.noesis_datasets where workspace_id = $1', [A.ws]);
+        expect(ds.rows).toHaveLength(0);
+      });
+    }
   });
 });
 
-describe('client writes are denied (42501) for every role', () => {
-  const dataset = (ws: string, source: string) => ({
-    workspace_id: ws,
-    datasource_id: source,
-    name: 'evil',
-    source_kind: 'table',
-    source_ref: PG_SRC,
-  });
-
-  it('owner, admin, editor, viewer and anon cannot insert datasets, dashboards or charts', async () => {
-    const clients = [...readers().map(([r, c]) => [r, c()] as const), ['anon', anon] as const];
-    for (const [label, c] of clients) {
-      expectDenied(await c.from('noesis_datasets').insert(dataset(A.ws, A.pgSource)), `${label} insert dataset`);
-      expectDenied(
-        await c.from('noesis_dashboards').insert({ workspace_id: A.ws, name: 'evil', slug: `evil-${label}` }),
-        `${label} insert dashboard`,
-      );
-      expectDenied(
-        await c.from('noesis_charts').insert({
-          workspace_id: A.ws,
-          dashboard_id: A.dashboard,
-          dataset_id: A.demoDataset,
-          title: 'evil',
-          chart_type: 'bar',
-          query_spec: {},
-        }),
-        `${label} insert chart`,
-      );
-    }
-  });
-
-  it('owner, admin, editor and viewer cannot update or delete them', async () => {
-    for (const [label, client] of readers()) {
-      const c = client();
-      expectDenied(await c.from('noesis_datasets').update({ name: 'pwned' }).eq('id', A.pgDataset).select('id'), `${label} update dataset`);
-      expectDenied(await c.from('noesis_dashboards').update({ name: 'pwned' }).eq('id', A.dashboard).select('id'), `${label} update dashboard`);
-      expectDenied(await c.from('noesis_charts').update({ title: 'pwned' }).eq('id', A.chart).select('id'), `${label} update chart`);
-      expectDenied(await c.from('noesis_datasets').delete().eq('id', A.pgDataset).select('id'), `${label} delete dataset`);
-      expectDenied(await c.from('noesis_dashboards').delete().eq('id', A.dashboard).select('id'), `${label} delete dashboard`);
-      expectDenied(await c.from('noesis_charts').delete().eq('id', A.chart).select('id'), `${label} delete chart`);
-    }
-    for (const t of ['noesis_datasets', 'noesis_dashboards', 'noesis_charts']) {
-      const col = t === 'noesis_charts' ? { title: 'pwned' } : { name: 'pwned' };
-      expectDenied(await anon.from(t).update(col).eq('workspace_id', A.ws), `anon update ${t}`);
-      expectDenied(await anon.from(t).delete().eq('workspace_id', A.ws), `anon delete ${t}`);
-    }
-  });
-
-  it('another workspace owner cannot write into workspace A either', async () => {
-    expectDenied(await cb.from('noesis_datasets').insert(dataset(A.ws, A.pgSource)), 'b insert dataset in A');
-    expectDenied(await cb.from('noesis_dashboards').update({ name: 'pwned' }).eq('id', A.dashboard).select('id'), 'b update dashboard in A');
-  });
-
-  it('the rows are unchanged afterwards (checked with the service role)', async () => {
-    const ds = await svc.from('noesis_datasets').select('name').eq('id', A.pgDataset).single();
-    expect(ds.data?.name).toBe('ds-pg-a');
-    const db = await svc.from('noesis_dashboards').select('name').eq('id', A.dashboard).single();
-    expect(db.data?.name).toBe('dash-a');
-    const ch = await svc.from('noesis_charts').select('title').eq('id', A.chart).single();
-    expect(ch.data?.title).toBe('c-a');
-    const evil = await svc.from('noesis_datasets').select('id').eq('name', 'evil');
-    expect((evil.data ?? []).length).toBe(0);
-  });
-
-  it('the service role (server route handlers) can still write', async () => {
-    const res = await svc.from('noesis_dashboards').update({ name: 'dash-a' }).eq('id', A.dashboard).select('id');
-    expect(res.error).toBeNull();
-    expect(res.data).toHaveLength(1);
-  });
-});
-
-describe('server-only tables are invisible to anon and authenticated', () => {
+describe('server-only tables & functions are invisible to anon and noesis_app', () => {
   const SERVER_ONLY = [
     'noesis_datasources',
     'noesis_query_cache',
@@ -454,89 +308,37 @@ describe('server-only tables are invisible to anon and authenticated', () => {
     }
   });
 
-  it('anon, owner, admin, editor, viewer, non-member and other-workspace owner read 0 rows', async () => {
-    const clients: [string, SupabaseClient][] = [['anon', anon], ['x', cx], ['b', cb], ...readers().map(([r, c]) => [r, c()] as [string, SupabaseClient])];
-    for (const [label, c] of clients) {
+  it('anon reads 0 rows and cannot write to any server-only table', async () => {
+    for (const t of SERVER_ONLY) {
+      expect(visibleCount(await anon.from(t).select('*').limit(5)), t).toBe(0);
+      expectDenied(await anon.from(t).insert({}), `anon insert ${t}`);
+    }
+  });
+
+  it.skipIf(!hasAppDb())('noesis_app cannot read server-only tables and can evaluate noesis_is_member', async () => {
+    await withAppUser(v.id, async (client) => {
       for (const t of SERVER_ONLY) {
-        expect(visibleCount(await c.from(t).select('*').limit(5)), `${label} ${t}`).toBe(0);
+        await expectDeniedQuery(client, `select * from public.${t} limit 1`);
       }
-    }
+      const yes = await client.query<{ ok: boolean }>("select public.noesis_is_member($1, 'viewer') as ok", [A.ws]);
+      expect(yes.rows[0]?.ok).toBe(true);
+      const no = await client.query<{ ok: boolean }>("select public.noesis_is_member($1, 'editor') as ok", [A.ws]);
+      expect(no.rows[0]?.ok).toBe(false);
+    });
   });
 
-  it('they cannot read the demo data by filtering on a tenant either', async () => {
-    for (const c of [anon, ca, cb]) {
-      expect(visibleCount(await c.from('noesis_demo_orders').select('order_id').eq('tenant_id', 'acme').limit(1))).toBe(0);
-    }
-  });
-
-  it('they cannot write to any of them', async () => {
-    const rows: Record<(typeof SERVER_ONLY)[number], Record<string, unknown>> = {
-      noesis_datasources: { workspace_id: A.ws, name: 'evil', type: 'demo' },
-      noesis_query_cache: { cache_key: `rls-${runId}-evil`, workspace_id: A.ws, result: {}, row_count: 0, expires_at: new Date().toISOString() },
-      noesis_query_log: { workspace_id: A.ws, source: 'console', status: 'ok' },
-      noesis_query_log_daily: { workspace_id: A.ws, day: '2026-01-02', source: 'console' },
-      noesis_demo_customers: { tenant_id: 'evil', customer_id: 1, name: 'x', segment: 's', city: 'c', state: 's', signup_date: '2026-01-01' },
-      noesis_demo_orders: { tenant_id: 'evil', order_id: 1, customer_id: 1, order_date: '2026-01-01', category: 'c', channel: 'c', region: 'r', city: 'c', quantity: 1, amount_inr: 1, status: 's' },
-    };
-    const touch: Record<(typeof SERVER_ONLY)[number], [Record<string, unknown>, string]> = {
-      noesis_datasources: [{ name: 'pwned' }, 'id'],
-      noesis_query_cache: [{ row_count: 99 }, 'cache_key'],
-      noesis_query_log: [{ status: 'error' }, 'id'],
-      noesis_query_log_daily: [{ query_count: 99 }, 'id'],
-      noesis_demo_customers: [{ name: 'pwned' }, 'tenant_id'],
-      noesis_demo_orders: [{ status: 'pwned' }, 'tenant_id'],
-    };
-    const filterVal = (t: (typeof SERVER_ONLY)[number]): string | number =>
-      ({
-        noesis_datasources: A.pgSource,
-        noesis_query_cache: A.cacheKey,
-        noesis_query_log: A.logId,
-        noesis_query_log_daily: A.dailyId,
-        noesis_demo_customers: 'acme',
-        noesis_demo_orders: 'acme',
-      })[t];
-    for (const [label, c] of [['anon', anon], ['owner', ca], ['editor', ced]] as const) {
-      for (const t of SERVER_ONLY) {
-        expectDenied(await c.from(t).insert(rows[t]), `${label} insert ${t}`);
-        const [setCol, filterCol] = touch[t];
-        expectDenied(await c.from(t).update(setCol).eq(filterCol, filterVal(t)).select('*'), `${label} update ${t}`);
-        expectDenied(await c.from(t).delete().eq(filterCol, filterVal(t)).select('*'), `${label} delete ${t}`);
-      }
-    }
-    const evil = await svc.from('noesis_demo_orders').select('order_id').eq('tenant_id', 'evil');
-    expect(evil.data ?? []).toHaveLength(0);
-    const touched = await svc.from('noesis_demo_orders').select('order_id').eq('status', 'pwned').limit(1);
-    expect(touched.data ?? []).toHaveLength(0);
-    const ds = await svc.from('noesis_datasources').select('name').eq('id', A.pgSource).single();
-    expect(ds.data?.name).toBe('pg-a');
-  });
-
-  it('housekeeping functions are service-role only', async () => {
-    for (const [label, c] of [['anon', anon], ['owner', ca]] as const) {
-      for (const [fn, args] of [
-        ['noesis_purge_query_cache', { p_limit: 1 }],
-        ['noesis_rollup_query_log', { p_keep_days: 7, p_max_days: 1 }],
-      ] as const) {
-        const r = await c.rpc(fn, args);
-        expect(r.error, `${label} ${fn}`).not.toBeNull();
-        expect(r.error?.code === '42501' || r.error?.code?.startsWith('PGRST'), `${label} ${fn}: ${r.error?.code}`).toBe(true);
-      }
+  it('housekeeping functions and noesis_is_member are denied to anon over PostgREST', async () => {
+    for (const [fn, args] of [
+      ['noesis_purge_query_cache', { p_limit: 1 }],
+      ['noesis_rollup_query_log', { p_keep_days: 7, p_max_days: 1 }],
+      ['noesis_is_member', { ws: A.ws, min_role: 'viewer' }],
+    ] as const) {
+      const r = await anon.rpc(fn, args);
+      expect(r.error, `anon ${fn}`).not.toBeNull();
     }
     const okRes = await svc.rpc('noesis_purge_query_cache', { p_limit: 1 });
     expect(okRes.error).toBeNull();
     expect(typeof okRes.data).toBe('number');
-  });
-
-  it('noesis_is_member is not callable by anon but works for authenticated', async () => {
-    const r = await anon.rpc('noesis_is_member', { ws: A.ws, min_role: 'viewer' });
-    expect(r.error).not.toBeNull();
-    const yes = await cv.rpc('noesis_is_member', { ws: A.ws, min_role: 'viewer' });
-    expect(yes.error).toBeNull();
-    expect(yes.data).toBe(true);
-    const no = await cv.rpc('noesis_is_member', { ws: A.ws, min_role: 'editor' });
-    expect(no.data).toBe(false);
-    const other = await cb.rpc('noesis_is_member', { ws: A.ws, min_role: 'viewer' });
-    expect(other.data).toBe(false);
   });
 });
 

@@ -31,15 +31,16 @@ export async function teardown(): Promise<void> {
     .like('share_slug', 'RLS%');
   if (lr.error) left.push(`lineage query failed: ${lr.error.message}`);
   else if ((lr.count ?? 0) > 0) left.push(`${lr.count} lineage reports with share_slug RLS%`);
-  // Test users: verify only the ids this run recorded (never list auth.users).
+  // Test users: verify only the ids this run recorded in noesis_users.
   let ids: string[] = [];
   if (existsSync(USER_ID_FILE)) {
     ids = readFileSync(USER_ID_FILE, 'utf8').split(/\r?\n/).filter(Boolean);
     unlinkSync(USER_ID_FILE);
   }
-  for (const id of ids) {
-    const res = await svc.auth.admin.getUserById(id);
-    if (res.data?.user) left.push(`auth user ${id} still exists`);
+  if (ids.length > 0) {
+    const res = await svc.from('noesis_users').select('id', { count: 'exact', head: true }).in('id', ids);
+    if (res.error) left.push(`users query failed: ${res.error.message}`);
+    else if ((res.count ?? 0) > 0) left.push(`${res.count} test rows in noesis_users`);
   }
   if (left.length > 0) throw new Error(`RLS cleanup left rows behind: ${left.join('; ')}`);
 }

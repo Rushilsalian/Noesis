@@ -1,0 +1,9 @@
+{"sxo_gap_score":41,"label":"SXO Gap Score","mismatch":[
+{"url":"/products/lineage","query":"sql server column lineage tool","serp_dominant":"tool docs/PyPI/GitHub + vendor pages","target_type":"product","severity":"MEDIUM","score":48},
+{"url":"/products/embed","query":"embedded analytics for saas","serp_dominant":"guide/vendor landing with build-vs-buy","target_type":"product","severity":"HIGH","score":40},
+{"url":"/products/atlas","query":"real estate price trends map india","serp_dominant":"data reports/portals","target_type":"product","severity":"CRITICAL","score":30},
+{"url":"/pricing","query":"pricing","serp_dominant":"pricing","target_type":"pricing","severity":"ALIGNED","score":46}],
+"dimensions":{"page_type":9,"content_depth":5,"ux":7,"schema":7,"media":1,"authority":5,"freshness":7},
+"personas":{"data_engineer":58,"saas_founder_pm":46,"property_buyer_investor":28,"security_lead":39,"indie_dev":51},
+"question_signals":{"source":"Question-mining fallback (live Google PAA box hidden in WebSearch)","questions":["How to get column-level lineage in SQL Server?","Build vs buy embedded analytics?","How to isolate tenant data in embedded dashboards?","Embedded analytics pricing?","Are house prices rising in India city-wise?","Best open-source SQL lineage tool?"]},
+"issues":["0 images on focus pages","canonical apex vs www host","redundant title suffix","thin 376-478 words","no FAQ/Product/Offer/Breadcrumb schema"]}

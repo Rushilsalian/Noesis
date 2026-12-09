@@ -7,8 +7,12 @@ import type { DatasourceDeps } from '../../lib/server/datasources/service';
 
 const h = vi.hoisted(() => ({ deps: null as unknown, getUser: vi.fn() }));
 vi.mock('@noesis/db/service', () => ({ createServiceSupabase: () => ({}) }));
-vi.mock('@noesis/db/server', () => ({
-  createServerSupabase: async () => ({ auth: { getUser: h.getUser } }),
+vi.mock('@noesis/auth', () => ({
+  getCurrentUser: async () => {
+    const r = await h.getUser();
+    return r?.error || !r?.data?.user ? null : r.data.user;
+  },
+  authenticateCliSession: async () => null,
 }));
 vi.mock('../../lib/server/datasources/deps', () => ({ createDatasourceDeps: () => h.deps }));
 

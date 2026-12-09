@@ -150,8 +150,8 @@ POST /api/v1/embed/query              (verify JWT → compile → tenant filter 
 - The read-only database user remains the real guarantee.
 
 ### 5.5 Console (apps/web)
-- Supabase Auth (email OTP + Google), workspace switcher, members and roles.
-- Datasources (test connection, schema browser), dataset editor (pick table/SQL, mark measures/dimensions, tenant column), dashboard builder (grid layout, chart picker, filters), embed settings (API keys, allowed origins, theme), usage page.
+- Custom email-code sign-in (`@noesis/auth` 6-digit code + one-click link over `@noesis/mail` SMTP; shared `HttpOnly` cookie on `NOESIS_COOKIE_DOMAIN`), workspace switcher, members and roles.
+- Datasources (test connection, schema browser), dataset editor (pick table/SQL, mark measures/dimensions, tenant column), dashboard builder (grid layout, chart picker, filters), embed settings (API keys, allowed origins, theme), billing (manual UPI QR + UTR proof submission) & usage page.
 
 ### 5.6 Embed SDK (`noesis-embed`)
 - React component and a framework-agnostic web component built from the same source.
@@ -220,7 +220,13 @@ Migration: `supabase/migrations/20261201000000_noesis_core.sql` (tested on Postg
 ### 7.2 Tables
 | Table | Purpose | Client access (RLS) |
 |---|---|---|
-| `noesis_workspaces` | Tenants of Noesis | members read, admins update |
+| `noesis_users` | Noesis accounts (migrated preserving UUIDs from `auth.users`) | self read (`noesis_app`) |
+| `noesis_auth_codes` | Hashed 6-digit codes & single-use sign-in links | server only |
+| `noesis_sessions` | Hashed `web` and `cli` sessions with sliding/revocable expiry | server only |
+| `noesis_payment_requests` | UPI QR payment requests, UTR, proof path, review status | members read (`noesis_app`); writes server-only |
+| `noesis_subscriptions` | Workspace subscriptions per product (`upi_manual` \| `razorpay_legacy`) | members read (`noesis_app`); writes server-only |
+| `noesis_admin_actions` | Single-use hashed admin Approve/Reject confirmation tokens | server only |
+| `noesis_workspaces` | Tenants of Noesis | members read, admins update (`noesis_app`) |
 | `noesis_workspace_members` | User ↔ workspace with role | members read |
 | `noesis_api_keys` | Hashed server keys for embed tokens | server only |
 | `noesis_datasources` | Customer DB configs + encrypted secrets; type `postgres|mysql|mssql|demo` (immutable), `config_version` | server only |
@@ -243,11 +249,11 @@ Migration: `supabase/migrations/20261201000000_noesis_core.sql` (tested on Postg
 | `noesis_atlas_ingest_runs` | Ingestion history: `trigger`, `rows_*` counts, `cursor`, `error_code`; one `running` per source | server only |
 
 ### 7.3 Access patterns
-- **Browser:** Supabase anon key + user session → RLS applies.
-- **Server (route handlers, cron):** service-role key, only in Vercel server env; every handler checks membership explicitly before acting.
-- **Pooling:** server-side Postgres access uses supabase-js (HTTP) for CRUD and Atlas RPCs; any direct SQL (heavy aggregates) uses the Supabase pooler connection string in transaction mode.
+- **Browser:** Talks exclusively to Next.js routes, Server Components, and Server Actions over same-origin requests with `HttpOnly; Secure; SameSite=Lax` session cookies (`NOESIS_COOKIE_DOMAIN`). No browser Supabase client or anon key is shipped.
+- **User-scoped DB queries:** Executed inside a Postgres transaction (`pg` pool via `@noesis/db/rls`) that runs `set local role noesis_app; select set_config('noesis.user_id', $1, true);` so RLS enforces workspace membership even if app code has a bug.
+- **Server internals (auth, cron, storage, platform-admin):** Service-role client (`@noesis/db/service`), strictly server-only with explicit checks.
 - **Types:** `supabase gen types typescript --project-id <id>` → `packages/db/src/types.ts`, filtered to `noesis_` objects.
-- **Housekeeping:** Vercel Cron deletes expired `noesis_query_cache` rows and rolls up old `noesis_query_log` rows.
+- **Housekeeping:** Vercel Cron deletes expired `noesis_query_cache` rows, rolls up `noesis_query_log`, expires unpaid `noesis_payment_requests` (48 h), runs subscription `active → grace (3 d) → expired` transitions + 7d/1d renewal reminders, and purges `noesis-payment-proofs` older than 180 days.
 
 ---
 
@@ -295,9 +301,11 @@ All request and response bodies are Zod schemas in `packages/shared`.
 - **API keys:** shown once, stored as SHA-256 hash with prefix for lookup.
 - **Secrets:** only in Vercel environment variables; never in the repo or logs. Service-role key never shipped to the browser.
 - **Customer databases:** read-only user required and verified; statement timeouts; row caps; no raw result logging.
-- **Shared Supabase:** Noesis migrations touch only `noesis_` objects; anon role revoked on all Noesis tables except the public-lineage policy.
-- **Headers:** CSP, frame-ancestors controlled per workspace for embeds, HSTS.
-- **Rate limits:** per API key and per token (Upstash Redis via Vercel Marketplace, or a Postgres counter table if staying single-vendor).
+- **Auth & Sessions:** 6-digit email codes (HMAC-SHA256 with `NOESIS_AUTH_PEPPER`, 10-min expiry, single-use, 5-attempt lockout, 60 s cooldown, rate-limited, no account enumeration); 32-byte random session tokens hashed at rest in `noesis_sessions`; `HttpOnly; Secure; SameSite=Lax` cookie across `NOESIS_COOKIE_DOMAIN`; origin checks on all state-changing requests.
+- **Payments & Approvals:** UPI amounts computed strictly server-side from product plan config; duplicate UTRs rejected; proofs restricted to JPG/PNG/PDF ≤ 5 MB in private `noesis-payment-proofs` bucket (180-day retention); email approval links open a `POST`-only confirmation page requiring `requirePlatformAdmin()` and single-use `noesis_admin_actions` tokens.
+- **Shared Supabase:** Noesis migrations touch only `noesis_` objects; `anon` and `authenticated` roles are revoked on all Noesis tables; `noesis_app` has `NOBYPASSRLS` and least-privilege grants.
+- **Headers:** CSP (`connect-src 'self'` without Supabase endpoints), frame-ancestors controlled per workspace for embeds, HSTS.
+- **Rate limits:** per API key, per token, and per IP/email (`noesis_rate_limits` / `noesis_auth_codes`).
 
 ---
 

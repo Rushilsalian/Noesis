@@ -1,0 +1,1 @@
+{"name":"sitemap","score":65,"urls":23,"findings":[{"title":"Sitemap <loc> URLs use redirecting apex host","severity":"High"},{"title":"No <lastmod>","severity":"Medium"},{"title":"Case studies not individually listed","severity":"Low"}]}

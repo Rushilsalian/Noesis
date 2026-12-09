@@ -1,5 +1,5 @@
 const SENSITIVE_KEYS =
-  /^(authorization|cookie|set-cookie|x-api-key|x-razorpay-signature|x-supabase-api-key|token|secret|password|apikey|api_key|apiKey|key|access_token|refresh_token)$/i;
+  /^(authorization|cookie|set-cookie|x-api-key|x-signature|x-supabase-api-key|token|secret|password|apikey|api_key|apiKey|key|access_token|refresh_token)$/i;
 
 const SENSITIVE_QUERY_PARAMS = ['token', 'key', 'secret', 'code', 'password', 'api_key'];
 

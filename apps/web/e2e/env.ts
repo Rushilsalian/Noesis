@@ -5,8 +5,8 @@ export const ALLOWED_HOST = 'whegskwiqjcllpwkfiro.supabase.co';
 
 export type TestEnv = {
   url: string;
-  publishableKey: string;
   secretKey: string;
+  authPepper: string;
 };
 
 function findRepoRoot(start: string): string {
@@ -22,7 +22,7 @@ function findRepoRoot(start: string): string {
 
 /**
  * Loads the root .env.local (does not override real environment variables),
- * requires the three NOESIS_TEST_* variables and enforces the project guard.
+ * requires the dev-project NOESIS_TEST_* + NOESIS_AUTH_PEPPER variables and enforces the project guard.
  * Throws before any network call. Never prints values.
  */
 export function loadTestEnv(): TestEnv {
@@ -31,8 +31,8 @@ export function loadTestEnv(): TestEnv {
 
   const names = [
     'NOESIS_TEST_SUPABASE_URL',
-    'NOESIS_TEST_SUPABASE_PUBLISHABLE_KEY',
     'NOESIS_TEST_SUPABASE_SECRET_KEY',
+    'NOESIS_AUTH_PEPPER',
   ] as const;
   const missing = names.filter((n) => !process.env[n]);
   if (missing.length > 0) {
@@ -55,7 +55,7 @@ export function loadTestEnv(): TestEnv {
   }
   return {
     url,
-    publishableKey: process.env.NOESIS_TEST_SUPABASE_PUBLISHABLE_KEY as string,
     secretKey: process.env.NOESIS_TEST_SUPABASE_SECRET_KEY as string,
+    authPepper: process.env.NOESIS_AUTH_PEPPER as string,
   };
 }

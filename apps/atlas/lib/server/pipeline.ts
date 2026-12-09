@@ -1,4 +1,4 @@
-import { createServerSupabase } from '@noesis/db/server';
+import { getCurrentUser } from '@noesis/auth';
 import { createServiceSupabase } from '@noesis/db/service';
 import { ATLAS_ERRORS } from '@noesis/shared';
 import { AtlasDbError, rpcAccess, selectSources, type AtlasDb, type AtlasAccess } from './atlas-rpc';
@@ -16,10 +16,9 @@ export type SessionUser = { ok: true; userId: string } | { ok: false };
 
 async function sessionUser(): Promise<SessionUser> {
   try {
-    const supabase = await createServerSupabase();
-    const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) return { ok: false };
-    return { ok: true, userId: data.user.id };
+    const user = await getCurrentUser();
+    if (!user) return { ok: false };
+    return { ok: true, userId: user.id };
   } catch {
     return { ok: false };
   }

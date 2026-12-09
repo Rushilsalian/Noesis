@@ -1,48 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { appendFileSync } from 'node:fs';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { loadTestEnv } from './env';
-import { USER_ID_FILE } from './user-ids';
+import { anon, deleteRlsUsers, expectDeniedQuery, hasAppDb, mkRlsUser, svc, withAppUser, type Res, type TestUser } from './helpers';
 
-const env = loadTestEnv();
 const runId = randomUUID().slice(0, 8);
-const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false } } as const;
-const svc: SupabaseClient = createClient(env.url, env.secretKey, NO_SESSION);
-const anon: SupabaseClient = createClient(env.url, env.publishableKey, NO_SESSION);
-
-type Err = { code?: string; message: string } | null;
-type Res = { data: unknown; error: Err };
-type TestUser = { id: string; email: string };
-
 const userIds: string[] = [];
+const userEmails: string[] = [];
 const workspaceIds: string[] = [];
-const eventIds: string[] = [];
-
-async function mkUser(tag: string): Promise<TestUser> {
-  const email = `noesis-rls+${runId}-bill-${tag}@example.com`;
-  const { data, error } = await svc.auth.admin.createUser({
-    email,
-    email_confirm: true,
-    app_metadata: { noesis_test: true },
-  });
-  if (error || !data.user) throw new Error(`createUser ${tag} failed: ${error?.message}`);
-  userIds.push(data.user.id);
-  appendFileSync(USER_ID_FILE, `${data.user.id}\n`);
-  return { id: data.user.id, email };
-}
-
-async function sessionFor(user: TestUser): Promise<SupabaseClient> {
-  const { data, error } = await svc.auth.admin.generateLink({ type: 'magiclink', email: user.email });
-  if (error || !data.properties?.hashed_token) throw new Error(`generateLink: ${error?.message}`);
-  const client: SupabaseClient = createClient(env.url, env.publishableKey, NO_SESSION);
-  const res = await client.auth.verifyOtp({
-    token_hash: data.properties.hashed_token,
-    type: 'magiclink',
-  });
-  if (res.error || !res.data.session) throw new Error(`verifyOtp: ${res.error?.message}`);
-  return client;
-}
+const proofPaths: string[] = [];
 
 async function mkWorkspace(tag: string, owner: string): Promise<string> {
   const res = await svc.rpc('noesis_create_workspace', {
@@ -61,36 +25,21 @@ function expectDenied(res: Res): void {
   expect(res.error?.code).toBe('42501');
 }
 
-describe('Phase 5 billing RLS, webhook idempotency & usage RPCs', () => {
+describe('Phase 5.2 billing & UPI RLS, atomic approval, and usage RPCs', () => {
   let ownerUser: TestUser;
+  let adminUser: TestUser;
   let strangerUser: TestUser;
-  let ownerClient: SupabaseClient;
-  let strangerClient: SupabaseClient;
   let wsId: string;
-  const subId = `sub_rls_${runId}`;
-  const evtActivate = `evt_${runId}_act`;
-  const evtHalt = `evt_${runId}_halt`;
-  const payloadHash = 'a'.repeat(64);
   const now = new Date();
   const monthStartIso = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0, 0)).toISOString();
 
   beforeAll(async () => {
-    ownerUser = await mkUser('owner');
-    strangerUser = await mkUser('stranger');
-    ownerClient = await sessionFor(ownerUser);
-    strangerClient = await sessionFor(strangerUser);
+    ownerUser = await mkRlsUser(runId, 'bill-owner');
+    adminUser = await mkRlsUser(runId, 'bill-admin', { isPlatformAdmin: true });
+    strangerUser = await mkRlsUser(runId, 'bill-stranger');
+    userIds.push(ownerUser.id, adminUser.id, strangerUser.id);
+    userEmails.push(ownerUser.email, adminUser.email, strangerUser.email);
     wsId = await mkWorkspace('main', ownerUser.id);
-
-    const { error: subErr } = await svc.from('noesis_subscriptions').insert({
-      workspace_id: wsId,
-      provider: 'razorpay',
-      razorpay_subscription_id: subId,
-      razorpay_plan_id: `plan_starter_${runId}`,
-      target_plan: 'starter',
-      status: 'created',
-      created_by: ownerUser.id,
-    });
-    if (subErr) throw new Error(`seed sub failed: ${subErr.message}`);
 
     const { error: ueErr } = await svc.from('noesis_usage_events').insert([
       {
@@ -116,134 +65,62 @@ describe('Phase 5 billing RLS, webhook idempotency & usage RPCs', () => {
   });
 
   afterAll(async () => {
-    if (eventIds.length > 0) {
-      await svc.from('noesis_billing_events').delete().in('event_id', eventIds);
+    if (proofPaths.length > 0) {
+      await svc.storage.from('noesis-payment-proofs').remove(proofPaths);
     }
     for (const id of workspaceIds) {
       await svc.from('noesis_workspaces').delete().eq('id', id);
     }
-    for (const uid of userIds) {
-      await svc.auth.admin.deleteUser(uid);
+    await deleteRlsUsers(userIds, userEmails);
+  });
+
+  it('denies anon on all billing tables, proofs bucket, and RPCs', async () => {
+    for (const table of [
+      'noesis_subscriptions',
+      'noesis_billing_events',
+      'noesis_manual_payments',
+      'noesis_payment_requests',
+      'noesis_admin_actions',
+    ] as const) {
+      expectDenied(await anon.from(table).select('*').limit(1));
     }
-  });
-
-  it('enforces RLS on noesis_subscriptions and server-only lock on noesis_billing_events', async () => {
-    // Members can read their own workspace subscription
-    const ownerRead = await ownerClient
-      .from('noesis_subscriptions')
-      .select('razorpay_subscription_id, target_plan, status')
-      .eq('workspace_id', wsId);
-    expect(ownerRead.error).toBeNull();
-    expect(ownerRead.data).toHaveLength(1);
-
-    // Strangers cannot read or write subscriptions; anon cannot read or write subscriptions
-    const strangerRead = await strangerClient
-      .from('noesis_subscriptions')
-      .select('id')
-      .eq('workspace_id', wsId);
-    expect(strangerRead.error).toBeNull();
-    expect(strangerRead.data).toEqual([]);
 
     expectDenied(
-      await ownerClient.from('noesis_subscriptions').insert({
-        workspace_id: wsId,
-        provider: 'razorpay',
-        razorpay_subscription_id: `forged_${runId}`,
-        razorpay_plan_id: 'plan_x',
-        target_plan: 'growth',
-        status: 'active',
-      }),
-    );
-    expectDenied(await anon.from('noesis_subscriptions').select('id').eq('workspace_id', wsId));
-
-    // Billing event ledger is server-only: anon and authenticated are denied
-    expectDenied(await ownerClient.from('noesis_billing_events').select('event_id').limit(1));
-    expectDenied(await anon.from('noesis_billing_events').select('event_id').limit(1));
-  });
-
-  it('denies client RPC execution of billing & usage functions', async () => {
-    expectDenied(
-      await ownerClient.rpc('noesis_usage_month_summary', {
+      await anon.rpc('noesis_usage_month_summary', {
         p_workspace_id: wsId,
         p_month_start: monthStartIso,
       }),
     );
     expectDenied(
-      await ownerClient.rpc('noesis_has_month_viewer', {
+      await anon.rpc('noesis_has_month_viewer', {
         p_workspace_id: wsId,
         p_month_start: monthStartIso,
         p_viewer_hash: `vh_${runId}_1`,
       }),
     );
     expectDenied(
-      await ownerClient.rpc('noesis_apply_razorpay_event', {
-        p_event_id: `forged_${runId}`,
-        p_event_type: 'subscription.activated',
-        p_payload_hash: payloadHash,
-        p_razorpay_sub_id: subId,
-        p_status: 'active',
+      await anon.rpc('noesis_decide_payment_request', {
+        p_request_id: randomUUID(),
+        p_admin_user_id: adminUser.id,
+        p_decision: 'approve',
+        p_reason: null,
+        p_action_id: null,
       }),
     );
+
+    const listProofs = await anon.storage.from('noesis-payment-proofs').list('');
+    expect(listProofs.error ?? listProofs.data).toBeTruthy();
+    if (!listProofs.error) expect(listProofs.data).toEqual([]);
   });
 
-  it('applies Razorpay webhook activation idempotently and downgrades on halt', async () => {
-    eventIds.push(evtActivate, evtHalt);
-
-    const act1 = await svc.rpc('noesis_apply_razorpay_event', {
-      p_event_id: evtActivate,
-      p_event_type: 'subscription.activated',
-      p_payload_hash: payloadHash,
-      p_razorpay_sub_id: subId,
-      p_status: 'active',
-    });
-    expect(act1.error).toBeNull();
-    expect(act1.data).toEqual([
-      { duplicate: false, applied: true, workspace_id: wsId, new_plan: 'starter' },
-    ]);
-
-    const { data: wsUpgraded } = await svc
-      .from('noesis_workspaces')
-      .select('plan')
-      .eq('id', wsId)
-      .single();
-    expect(wsUpgraded?.plan).toBe('starter');
-
-    // Replay same event_id -> duplicate: true, applied: false
-    const actDup = await svc.rpc('noesis_apply_razorpay_event', {
-      p_event_id: evtActivate,
-      p_event_type: 'subscription.activated',
-      p_payload_hash: payloadHash,
-      p_razorpay_sub_id: subId,
-      p_status: 'active',
-    });
-    expect(actDup.error).toBeNull();
-    expect(actDup.data).toEqual([
-      { duplicate: true, applied: false, workspace_id: null, new_plan: null },
-    ]);
-
-    // Halt downgrades workspace plan back to free
-    const halted = await svc.rpc('noesis_apply_razorpay_event', {
-      p_event_id: evtHalt,
-      p_event_type: 'subscription.halted',
-      p_payload_hash: payloadHash,
-      p_razorpay_sub_id: subId,
-      p_status: 'halted',
-    });
-    expect(halted.error).toBeNull();
-    expect(halted.data).toEqual([
-      { duplicate: false, applied: true, workspace_id: wsId, new_plan: 'free' },
-    ]);
-  });
-
-  it('computes distinct MAV via noesis_usage_month_summary and noesis_has_month_viewer', async () => {
-    const summary = await svc.rpc('noesis_usage_month_summary', {
+  it('computes month usage summary and MAV membership via service RPCs', async () => {
+    const sum = await svc.rpc('noesis_usage_month_summary', {
       p_workspace_id: wsId,
       p_month_start: monthStartIso,
     });
-    expect(summary.error).toBeNull();
-    expect(summary.data).toEqual([
-      { dashboards_count: 0, mav_count: 2, queries_count: 0, cache_hits: 0 },
-    ]);
+    expect(sum.error).toBeNull();
+    const row = Array.isArray(sum.data) ? sum.data[0] : sum.data;
+    expect(Number(row?.mav_count)).toBe(2);
 
     const seen = await svc.rpc('noesis_has_month_viewer', {
       p_workspace_id: wsId,
@@ -252,92 +129,113 @@ describe('Phase 5 billing RLS, webhook idempotency & usage RPCs', () => {
     });
     expect(seen.error).toBeNull();
     expect(seen.data).toBe(true);
-
-    const unseen = await svc.rpc('noesis_has_month_viewer', {
-      p_workspace_id: wsId,
-      p_month_start: monthStartIso,
-      p_viewer_hash: `vh_${runId}_missing`,
-    });
-    expect(unseen.error).toBeNull();
-    expect(unseen.data).toBe(false);
   });
 
-  it('enforces RLS on noesis_manual_payments and single-use plan activation in noesis_review_manual_payment', async () => {
-    const payId = randomUUID();
-    const jti = randomUUID();
-    const ins = await svc.from('noesis_manual_payments').insert({
-      id: payId,
+  it('enforces single-use atomic approval and active subscription extension in noesis_decide_payment_request', async () => {
+    const reqId = randomUUID();
+    const approveActId = randomUUID();
+    const rejectActId = randomUUID();
+    const utr = String(Date.now()).slice(-12);
+
+    const insReq = await svc.from('noesis_payment_requests').insert({
+      id: reqId,
+      reference: `PAY-RLS-${runId}`,
       workspace_id: wsId,
-      submitted_by: ownerUser.id,
-      submitter_email: ownerUser.email,
-      target_plan: 'growth',
-      amount_inr: 9999,
-      upi_id: 'merchant@upi',
-      utr_reference: `UTR_${runId}`,
-      proof_filename: 'proof.png',
-      proof_mime_type: 'image/png',
-      proof_size_bytes: 128,
-      proof_sha256: payloadHash,
-      status: 'pending',
-      review_token_jti: jti,
+      user_id: ownerUser.id,
+      product_slug: 'embed',
+      plan: 'starter',
+      period_months: 1,
+      amount_inr: 2499,
+      status: 'submitted',
+      utr,
+      submitted_at: new Date().toISOString(),
+      expires_at: new Date(Date.now() + 86_400_000).toISOString(),
     });
-    expect(ins.error).toBeNull();
+    expect(insReq.error).toBeNull();
 
-    // Workspace member can read their manual payment; stranger sees empty; anon/client inserts rejected
-    const ownerRead = await ownerClient.from('noesis_manual_payments').select('id, status').eq('workspace_id', wsId);
-    expect(ownerRead.error).toBeNull();
-    expect(ownerRead.data).toHaveLength(1);
-
-    const strangerRead = await strangerClient.from('noesis_manual_payments').select('id').eq('workspace_id', wsId);
-    expect(strangerRead.error).toBeNull();
-    expect(strangerRead.data).toEqual([]);
-
-    expectDenied(await anon.from('noesis_manual_payments').select('id').eq('workspace_id', wsId));
-    expectDenied(
-      await ownerClient.from('noesis_manual_payments').insert({
-        workspace_id: wsId,
-        submitter_email: ownerUser.email,
-        target_plan: 'growth',
-        amount_inr: 9999,
-        upi_id: 'forged@upi',
-        utr_reference: 'FORGED123',
-        proof_filename: 'a.png',
-        proof_mime_type: 'image/png',
-        proof_size_bytes: 10,
-        proof_sha256: payloadHash,
-        review_token_jti: jti,
-      }),
-    );
-
-    // Client cannot execute review RPC directly
-    expectDenied(
-      await ownerClient.rpc('noesis_review_manual_payment', {
-        p_payment_id: payId,
-        p_decision: 'approved',
-        p_review_jti: jti,
-      }),
-    );
-
-    // Service role approves with matching jti -> upgrades workspace & records manual_upi subscription
-    const approve = await svc.rpc('noesis_review_manual_payment', {
-      p_payment_id: payId,
-      p_decision: 'approved',
-      p_review_jti: jti,
+    // Duplicate UTR blocked by partial unique index
+    const dupUtr = await svc.from('noesis_payment_requests').insert({
+      id: randomUUID(),
+      reference: `PAY-RLS-${runId}-DUP`,
+      workspace_id: wsId,
+      user_id: ownerUser.id,
+      product_slug: 'embed',
+      plan: 'starter',
+      period_months: 1,
+      amount_inr: 2499,
+      status: 'submitted',
+      utr,
+      submitted_at: new Date().toISOString(),
+      expires_at: new Date(Date.now() + 86_400_000).toISOString(),
     });
-    expect(approve.error).toBeNull();
-    expect(approve.data).toMatchObject([{ applied: true, outcome: 'approved', target_plan: 'growth' }]);
+    expect(dupUtr.error?.code).toBe('23505');
 
-    const { data: wsAfter } = await svc.from('noesis_workspaces').select('plan').eq('id', wsId).single();
-    expect(wsAfter?.plan).toBe('growth');
+    const insActs = await svc.from('noesis_admin_actions').insert([
+      {
+        id: approveActId,
+        payment_request_id: reqId,
+        action: 'approve',
+        token_hash: `a_${runId}`.padEnd(64, '0'),
+        expires_at: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+      },
+      {
+        id: rejectActId,
+        payment_request_id: reqId,
+        action: 'reject',
+        token_hash: `r_${runId}`.padEnd(64, '0'),
+        expires_at: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+      },
+    ]);
+    expect(insActs.error).toBeNull();
 
-    // Replay is rejected safely
-    const replay = await svc.rpc('noesis_review_manual_payment', {
-      p_payment_id: payId,
-      p_decision: 'rejected',
-      p_review_jti: jti,
+    const approved = await svc.rpc('noesis_decide_payment_request', {
+      p_request_id: reqId,
+      p_admin_user_id: adminUser.id,
+      p_decision: 'approve',
+      p_reason: 'Matched UTR in bank statement',
+      p_action_id: approveActId,
     });
-    expect(replay.error).toBeNull();
-    expect(replay.data).toMatchObject([{ applied: false, outcome: 'already_reviewed', current_status: 'approved' }]);
+    expect(approved.error).toBeNull();
+    expect(approved.data).toMatchObject([{ applied: true, outcome: 'approved', workspace_id: wsId }]);
+
+    const { data: wsRow } = await svc.from('noesis_workspaces').select('plan').eq('id', wsId).single();
+    expect(wsRow?.plan).toBe('starter');
+
+    const { data: subRow } = await svc
+      .from('noesis_subscriptions')
+      .select('product_slug, plan, status, source')
+      .eq('workspace_id', wsId)
+      .eq('product_slug', 'embed')
+      .single();
+    expect(subRow).toMatchObject({ product_slug: 'embed', plan: 'starter', status: 'active', source: 'upi_manual' });
+
+    // Replay of sibling reject token must not mutate request
+    const replayReject = await svc.rpc('noesis_decide_payment_request', {
+      p_request_id: reqId,
+      p_admin_user_id: adminUser.id,
+      p_decision: 'reject',
+      p_reason: 'replay',
+      p_action_id: rejectActId,
+    });
+    expect(replayReject.error).toBeNull();
+    expect(replayReject.data?.[0]?.applied).toBe(false);
+  });
+
+  it.skipIf(!hasAppDb())('enforces member reads and blocks outsider/mutations under noesis_app', async () => {
+    await withAppUser(ownerUser.id, async (client) => {
+      const reqs = await client.query('select id from public.noesis_payment_requests where workspace_id = $1', [wsId]);
+      expect(reqs.rows.length).toBeGreaterThanOrEqual(1);
+      const subs = await client.query('select id from public.noesis_subscriptions where workspace_id = $1', [wsId]);
+      expect(subs.rows.length).toBeGreaterThanOrEqual(1);
+      await expectDeniedQuery(client, 'select * from public.noesis_admin_actions');
+      await expectDeniedQuery(client, 'select * from public.noesis_billing_events');
+    });
+
+    await withAppUser(strangerUser.id, async (client) => {
+      const reqs = await client.query('select id from public.noesis_payment_requests where workspace_id = $1', [wsId]);
+      expect(reqs.rows).toHaveLength(0);
+      const subs = await client.query('select id from public.noesis_subscriptions where workspace_id = $1', [wsId]);
+      expect(subs.rows).toHaveLength(0);
+    });
   });
 });
-

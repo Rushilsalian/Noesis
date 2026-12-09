@@ -1,63 +1,26 @@
 import { randomUUID } from 'node:crypto';
-import { appendFileSync } from 'node:fs';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { loadTestEnv } from './env';
-import { USER_ID_FILE } from './user-ids';
+import { anon, deleteRlsUsers, env, expectDeniedQuery, hasAppDb, mkRlsUser, svc, withAppUser, type Res, type TestUser } from './helpers';
 
-/**
- * Phase 1 lineage sharing: RLS, column grants, CHECK constraints and storage privacy for
- * noesis_lineage_reports, noesis_cli_tokens, noesis_cli_device_codes and bucket noesis-lineage.
- * Seeds only its own rows through the service role (slugs start with "RLS" so the global
- * teardown flags leftovers) and removes them in afterAll.
- */
-const env = loadTestEnv();
 const runId = randomUUID().slice(0, 8);
 const BUCKET = 'noesis-lineage';
-const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false } } as const;
-const PUBLIC_COLUMNS = 'id,title,visibility,share_slug,object_count,schema_version,created_at';
 const SHA = 'b'.repeat(64);
 
-const svc: SupabaseClient = createClient(env.url, env.secretKey, NO_SESSION);
-const anon: SupabaseClient = createClient(env.url, env.publishableKey, NO_SESSION);
-
-type TestUser = { id: string; email: string };
 type Err = { code?: string; message: string } | null;
-type Res = { data: unknown; error: Err };
 type Seed = { id: string; slug: string; path: string; owner: string };
 
 const userIds: string[] = [];
+const userEmails: string[] = [];
 const reportIds: string[] = [];
 const storagePaths: string[] = [];
 const deviceCodeIds: string[] = [];
 const tokenIds: string[] = [];
 
 async function mkUser(tag: string): Promise<TestUser> {
-  const email = `noesis-rls+${runId}-lin-${tag}@example.com`;
-  const { data, error } = await svc.auth.admin.createUser({
-    email,
-    email_confirm: true,
-    app_metadata: { noesis_test: true },
-  });
-  if (error || !data.user) throw new Error(`createUser ${tag} failed: ${error?.message}`);
-  userIds.push(data.user.id);
-  appendFileSync(USER_ID_FILE, `${data.user.id}\n`);
-  return { id: data.user.id, email };
-}
-
-async function sessionFor(user: TestUser): Promise<SupabaseClient> {
-  const { data, error } = await svc.auth.admin.generateLink({
-    type: 'magiclink',
-    email: user.email,
-  });
-  if (error || !data.properties?.hashed_token) throw new Error(`generateLink: ${error?.message}`);
-  const client: SupabaseClient = createClient(env.url, env.publishableKey, NO_SESSION);
-  const res = await client.auth.verifyOtp({
-    token_hash: data.properties.hashed_token,
-    type: 'magiclink',
-  });
-  if (res.error || !res.data.session) throw new Error(`verifyOtp: ${res.error?.message}`);
-  return client;
+  const u = await mkRlsUser(runId, `lin-${tag}`);
+  userIds.push(u.id);
+  userEmails.push(u.email);
+  return u;
 }
 
 let counter = 0;
@@ -103,15 +66,12 @@ function rows(res: Res): { [k: string]: unknown }[] {
 
 let a: TestUser;
 let b: TestUser;
-let ca: SupabaseClient;
-let cb: SupabaseClient;
 const A = {} as Record<'privReady' | 'unlReady' | 'pubReady' | 'pubPending' | 'unlPending', Seed>;
 const B = {} as Record<'pubReady' | 'privReady', Seed>;
 
 beforeAll(async () => {
   a = await mkUser('a');
   b = await mkUser('b');
-  [ca, cb] = await Promise.all([sessionFor(a), sessionFor(b)]);
   A.privReady = await seed(a.id, 'a', 'private', 'ready');
   A.unlReady = await seed(a.id, 'a', 'unlisted', 'ready');
   A.pubReady = await seed(a.id, 'a', 'public', 'ready');
@@ -151,11 +111,10 @@ afterAll(async () => {
   if (tokenIds.length > 0) {
     await step('tokens', () => svc.from('noesis_cli_tokens').delete().in('id', tokenIds));
   }
-  for (const id of userIds) {
-    await step(`user ${id}`, async () => ({
-      error: (await svc.auth.admin.deleteUser(id)).error as Err,
-    }));
-  }
+  await step('users', async () => {
+    await deleteRlsUsers(userIds, userEmails);
+    return { error: null };
+  });
   const left = await svc
     .from('noesis_lineage_reports')
     .select('id', { count: 'exact', head: true })
@@ -164,184 +123,45 @@ afterAll(async () => {
   if (errs.length > 0) throw new Error(`lineage RLS cleanup: ${errs.join('; ')}`);
 });
 
-describe('authenticated cannot write reports', () => {
-  const body = (owner: string, over: Record<string, unknown> = {}) => {
-    const id = randomUUID();
-    return {
-      id,
-      owner_id: owner,
-      title: 'x',
-      storage_path: `reports/${owner}/${id}.json`,
-      visibility: 'private',
-      share_slug: `RLS${runId}ins${randomUUID().replace(/-/g, '').slice(0, 8)}`,
-      ...over,
-    };
-  };
+describe('noesis_app owner isolation and immutability on reports', () => {
+  it.skipIf(!hasAppDb())('owner reads own rows across all visibilities; B sees 0; noesis_app cannot write', async () => {
+    await withAppUser(a.id, async (client) => {
+      const ids = Object.values(A).map((s) => s.id);
+      const r = await client.query('select id from public.noesis_lineage_reports where id = any($1::uuid[])', [ids]);
+      expect(r.rows).toHaveLength(ids.length);
+      await expectDeniedQuery(
+        client,
+        "update public.noesis_lineage_reports set title = 'hacked' where id = $1",
+        [A.privReady.id],
+      );
+      await expectDeniedQuery(
+        client,
+        'delete from public.noesis_lineage_reports where id = $1',
+        [A.privReady.id],
+      );
+    });
 
-  it('insert is denied, including a storage_path under B prefix', async () => {
-    denied(await ca.from('noesis_lineage_reports').insert(body(a.id)), 'insert own');
-    denied(
-      await ca
-        .from('noesis_lineage_reports')
-        .insert(body(a.id, { storage_path: B.privReady.path })),
-      'insert B path',
-    );
-    denied(
-      await ca
-        .from('noesis_lineage_reports')
-        .insert(body(a.id, { storage_path: `reports/${b.id}/${randomUUID()}.json` })),
-      'insert B prefix',
-    );
-    denied(await ca.from('noesis_lineage_reports').insert(body(b.id)), 'insert as owner B');
-    const left = await svc
-      .from('noesis_lineage_reports')
-      .select('id', { count: 'exact', head: true })
-      .like('share_slug', `RLS${runId}ins%`);
-    expect(left.count).toBe(0);
-  });
-
-  it('update is denied for own rows, incl. storage_path and visibility', async () => {
-    denied(
-      await ca.from('noesis_lineage_reports').update({ title: 'hacked' }).eq('id', A.privReady.id),
-      'update title',
-    );
-    denied(
-      await ca
-        .from('noesis_lineage_reports')
-        .update({ storage_path: B.privReady.path })
-        .eq('id', A.privReady.id),
-      'update storage_path',
-    );
-    denied(
-      await ca
-        .from('noesis_lineage_reports')
-        .update({ visibility: 'public' })
-        .eq('id', A.privReady.id),
-      'update visibility',
-    );
-    const row = await svc
-      .from('noesis_lineage_reports')
-      .select('title,storage_path,visibility')
-      .eq('id', A.privReady.id)
-      .single();
-    expect(row.data).toEqual({
-      title: 'lin-a',
-      storage_path: A.privReady.path,
-      visibility: 'private',
+    await withAppUser(b.id, async (client) => {
+      const aIds = Object.values(A).map((s) => s.id);
+      const rA = await client.query('select id from public.noesis_lineage_reports where id = any($1::uuid[])', [aIds]);
+      expect(rA.rows).toHaveLength(0);
+      const rB = await client.query('select id, owner_id from public.noesis_lineage_reports where share_slug like $1', [
+        `RLS${runId}%`,
+      ]);
+      expect(rB.rows).toHaveLength(Object.keys(B).length);
+      expect(rB.rows.every((x) => (x as { owner_id: string }).owner_id === b.id)).toBe(true);
     });
   });
-
-  it('delete is denied', async () => {
-    denied(await ca.from('noesis_lineage_reports').delete().eq('id', A.privReady.id), 'delete own');
-    denied(
-      await cb.from('noesis_lineage_reports').delete().eq('id', A.privReady.id),
-      'delete A as B',
-    );
-    const still = await svc.from('noesis_lineage_reports').select('id').eq('id', A.privReady.id);
-    expect(still.data).toHaveLength(1);
-  });
-
-  it('owner can still read own rows (all visibilities and statuses)', async () => {
-    const res = await ca
-      .from('noesis_lineage_reports')
-      .select('id')
-      .in(
-        'id',
-        Object.values(A).map((s) => s.id),
-      );
-    expect(res.error).toBeNull();
-    expect((res.data ?? []).length).toBe(Object.keys(A).length);
-  });
 });
 
-describe('user B cannot read A reports', () => {
-  it('sees 0 of A private, unlisted and public rows', async () => {
-    const ids = Object.values(A).map((s) => s.id);
-    expect(rows(await cb.from('noesis_lineage_reports').select('*').in('id', ids))).toHaveLength(0);
-    expect(
-      rows(await cb.from('noesis_lineage_reports').select('id').eq('owner_id', a.id)),
-    ).toHaveLength(0);
-    for (const key of ['privReady', 'unlReady', 'pubReady'] as const) {
-      const r = await cb.from('noesis_lineage_reports').select('id').eq('share_slug', A[key].slug);
-      expect(rows(r), key).toHaveLength(0);
-    }
-  });
-
-  it('B sees only own rows in an unfiltered select', async () => {
-    const r = await cb
-      .from('noesis_lineage_reports')
-      .select('id,owner_id')
-      .like('share_slug', `RLS${runId}%`);
-    expect(r.error).toBeNull();
-    const got = (r.data ?? []) as { id: string; owner_id: string }[];
-    expect(got.length).toBe(Object.keys(B).length);
-    expect(got.every((x) => x.owner_id === b.id)).toBe(true);
-  });
-});
-
-describe('anon access to reports', () => {
-  it('select * is permission denied', async () => {
+describe('anon access to reports (locked down in Phase 5.2)', () => {
+  it('anon is permission-denied for all selects and writes on noesis_lineage_reports', async () => {
     denied(await anon.from('noesis_lineage_reports').select('*'), 'select *');
-  });
-
-  it('owner_id and storage_path are denied, alone or with granted columns', async () => {
-    denied(await anon.from('noesis_lineage_reports').select('owner_id'), 'owner_id');
-    denied(await anon.from('noesis_lineage_reports').select('storage_path'), 'storage_path');
+    denied(await anon.from('noesis_lineage_reports').select('id').eq('id', A.pubReady.id), 'select pub id');
     denied(
-      await anon.from('noesis_lineage_reports').select(`${PUBLIC_COLUMNS},owner_id`),
-      'cols+owner_id',
+      await anon.from('noesis_lineage_reports').select('id').eq('share_slug', A.pubReady.slug),
+      'select by pub slug',
     );
-    denied(
-      await anon.from('noesis_lineage_reports').select(`${PUBLIC_COLUMNS},storage_path`),
-      'cols+path',
-    );
-    denied(
-      await anon.from('noesis_lineage_reports').select('id').eq('owner_id', a.id),
-      'filter owner_id',
-    );
-    denied(
-      await anon.from('noesis_lineage_reports').select('id').eq('storage_path', A.pubReady.path),
-      'filter path',
-    );
-  });
-
-  it('filtering or selecting status / size / sha is denied', async () => {
-    denied(
-      await anon.from('noesis_lineage_reports').select('id').eq('status', 'ready'),
-      'filter status',
-    );
-    denied(await anon.from('noesis_lineage_reports').select('status'), 'select status');
-    denied(await anon.from('noesis_lineage_reports').select('sha256'), 'select sha256');
-    denied(await anon.from('noesis_lineage_reports').select('id').order('status'), 'order status');
-  });
-
-  it('the 7 explicit columns return only public+ready rows', async () => {
-    const seeded = [...Object.values(A), ...Object.values(B)].map((s) => s.id);
-    const res = await anon.from('noesis_lineage_reports').select(PUBLIC_COLUMNS).in('id', seeded);
-    expect(res.error).toBeNull();
-    const got = ((res.data ?? []) as { id: string; visibility: string }[]).map((r) => r.id).sort();
-    expect(got).toEqual([A.pubReady.id, B.pubReady.id].sort());
-    // controls: these exist in the table but must be invisible
-    for (const hidden of [A.pubPending, A.unlReady, A.unlPending, A.privReady, B.privReady]) {
-      expect(got, hidden.slug).not.toContain(hidden.id);
-    }
-    const first = (res.data as Record<string, unknown>[])[0] ?? {};
-    expect(Object.keys(first).sort()).toEqual(PUBLIC_COLUMNS.split(',').sort());
-  });
-
-  it('anon cannot look up a hidden row by its slug, and cannot write', async () => {
-    for (const hidden of [A.unlReady, A.pubPending, A.privReady]) {
-      const r = await anon
-        .from('noesis_lineage_reports')
-        .select(PUBLIC_COLUMNS)
-        .eq('share_slug', hidden.slug);
-      expect(rows(r), hidden.slug).toHaveLength(0);
-    }
-    const hit = await anon
-      .from('noesis_lineage_reports')
-      .select(PUBLIC_COLUMNS)
-      .eq('share_slug', A.pubReady.slug);
-    expect(hit.data).toHaveLength(1);
     denied(await anon.from('noesis_lineage_reports').insert({ title: 'x' }), 'anon insert');
     denied(
       await anon.from('noesis_lineage_reports').update({ title: 'x' }).eq('id', A.pubReady.id),
@@ -385,35 +205,16 @@ describe('CLI token and device-code tables are server-only', () => {
   });
 
   it.each(['noesis_cli_tokens', 'noesis_cli_device_codes'])(
-    '%s: anon and authenticated get nothing',
+    '%s: anon gets nothing',
     async (table) => {
-      for (const [label, client] of [
-        ['anon', anon],
-        ['a', ca],
-        ['b', cb],
-      ] as const) {
-        expect(rows(await client.from(table).select('*')), `${label} select`).toHaveLength(0);
-        denied(await client.from(table).insert({}), `${label} insert`);
-        denied(
-          await client
-            .from(table)
-            .update({ created_at: new Date().toISOString() })
-            .not('id', 'is', null),
-          `${label} update`,
-        );
-        denied(await client.from(table).delete().not('id', 'is', null), `${label} delete`);
-      }
+      expect(rows(await anon.from(table).select('*')), 'anon select').toHaveLength(0);
+      denied(await anon.from(table).insert({}), 'anon insert');
+      denied(await anon.from(table).update({ created_at: new Date().toISOString() }).not('id', 'is', null), 'anon update');
+      denied(await anon.from(table).delete().not('id', 'is', null), 'anon delete');
       const count = await svc.from(table).select('id', { count: 'exact', head: true });
       expect(count.count ?? 0).toBeGreaterThan(0);
     },
   );
-
-  it('owner A cannot read own token via filter on user_id', async () => {
-    expect(rows(await ca.from('noesis_cli_tokens').select('id').eq('user_id', a.id))).toHaveLength(
-      0,
-    );
-    expect(rows(await ca.from('noesis_cli_tokens').select('token_hash'))).toHaveLength(0);
-  });
 });
 
 describe('report events table and reserve function are server-only (migration 0500)', () => {
@@ -441,59 +242,27 @@ describe('report events table and reserve function are server-only (migration 05
     expect(ev.data?.[0]).toMatchObject({ owner_id: a.id, kind: 'created' });
   });
 
-  it('anon and authenticated cannot select, insert, update or delete noesis_lineage_report_events', async () => {
+  it('anon cannot select, insert, update or delete noesis_lineage_report_events', async () => {
     const table = 'noesis_lineage_report_events';
-    for (const [label, client] of [
-      ['anon', anon],
-      ['a', ca],
-      ['b', cb],
-    ] as const) {
-      expect(rows(await client.from(table).select('*')), `${label} select`).toHaveLength(0);
-      denied(await client.from(table).select('id').eq('owner_id', a.id), `${label} select owner`);
-      denied(
-        await client
-          .from(table)
-          .insert({ owner_id: a.id, report_id: randomUUID(), kind: 'created' }),
-        `${label} insert`,
-      );
-      denied(
-        await client.from(table).update({ kind: 'created' }).not('id', 'is', null),
-        `${label} update`,
-      );
-      denied(await client.from(table).delete().not('id', 'is', null), `${label} delete`);
-    }
-    const count = await svc
-      .from(table)
-      .select('id', { count: 'exact', head: true })
-      .eq('owner_id', a.id);
-    expect(count.count ?? 0).toBeGreaterThan(0);
+    expect(rows(await anon.from(table).select('*')), 'anon select').toHaveLength(0);
+    denied(await anon.from(table).select('id').eq('owner_id', a.id), 'anon select owner');
+    denied(await anon.from(table).insert({ owner_id: a.id, report_id: randomUUID(), kind: 'created' }), 'anon insert');
+    denied(await anon.from(table).update({ kind: 'created' }).not('id', 'is', null), 'anon update');
+    denied(await anon.from(table).delete().not('id', 'is', null), 'anon delete');
   });
 
-  it('anon and authenticated cannot execute noesis_lineage_reserve_report', async () => {
-    for (const [label, client, owner] of [
-      ['anon', anon, a.id],
-      ['a (own id)', ca, a.id],
-      ['b (as A)', cb, a.id],
-      ['b (own id)', cb, b.id],
-    ] as const) {
-      const args = reserveArgs(owner);
-      const res = await client.rpc('noesis_lineage_reserve_report', args);
-      denied(res, `${label} rpc`);
-      const made = await svc.from('noesis_lineage_reports').select('id').eq('id', args.p_id);
-      expect(made.data, `${label} created nothing`).toHaveLength(0);
-    }
+  it('anon cannot execute noesis_lineage_reserve_report', async () => {
+    const args = reserveArgs(a.id);
+    const res = await anon.rpc('noesis_lineage_reserve_report', args);
+    denied(res, 'anon rpc');
+    const made = await svc.from('noesis_lineage_reports').select('id').eq('id', args.p_id);
+    expect(made.data).toHaveLength(0);
   });
 
-  it('device-code context columns are not readable by clients', async () => {
-    for (const [label, client] of [
-      ['anon', anon],
-      ['a', ca],
-    ] as const) {
-      expect(
-        rows(await client.from('noesis_cli_device_codes').select('ip_hash,ip_country,user_agent')),
-        label,
-      ).toHaveLength(0);
-    }
+  it('device-code context columns are not readable by anon', async () => {
+    expect(rows(await anon.from('noesis_cli_device_codes').select('ip_hash,ip_country,user_agent')), 'anon').toHaveLength(
+      0,
+    );
   });
 });
 
@@ -588,21 +357,15 @@ describe('service role CHECK constraints', () => {
 });
 
 describe('storage object in noesis-lineage', () => {
-  it('is unreadable by anon or another user without a signed URL', async () => {
+  it('is unreadable by anon without a signed URL', async () => {
     const path = A.privReady.path;
-    for (const [label, client] of [
-      ['anon', anon],
-      ['a', ca],
-      ['b', cb],
-    ] as const) {
-      const dl = await client.storage.from(BUCKET).download(path);
-      expect(dl.error, `${label} download`).not.toBeNull();
-      const signed = await client.storage.from(BUCKET).createSignedUrl(path, 60);
-      expect(signed.error, `${label} createSignedUrl`).not.toBeNull();
-      expect(signed.data?.signedUrl, `${label} signed url`).toBeUndefined();
-      const list = await client.storage.from(BUCKET).list(`reports/${a.id}`);
-      expect(list.error ? [] : list.data, `${label} list`).toEqual([]);
-    }
+    const dl = await anon.storage.from(BUCKET).download(path);
+    expect(dl.error, 'anon download').not.toBeNull();
+    const signed = await anon.storage.from(BUCKET).createSignedUrl(path, 60);
+    expect(signed.error, 'anon createSignedUrl').not.toBeNull();
+    expect(signed.data?.signedUrl, 'anon signed url').toBeUndefined();
+    const list = await anon.storage.from(BUCKET).list(`reports/${a.id}`);
+    expect(list.error ? [] : list.data, 'anon list').toEqual([]);
     const pub = await fetch(`${env.url}/storage/v1/object/public/${BUCKET}/${path}`);
     expect(pub.ok, 'public URL must not serve a private bucket').toBe(false);
     const raw = await fetch(`${env.url}/storage/v1/object/${BUCKET}/${path}`, {
@@ -622,10 +385,10 @@ describe('storage object in noesis-lineage', () => {
     expect((await fetch(tampered)).ok).toBe(false);
   });
 
-  it('upload by authenticated users is denied, also under their own prefix', async () => {
+  it('upload by anon is denied', async () => {
     const evil = `reports/${a.id}/${randomUUID()}.json`;
     storagePaths.push(evil);
-    const up = await ca.storage
+    const up = await anon.storage
       .from(BUCKET)
       .upload(evil, new Blob(['{}'], { type: 'application/json' }), {
         contentType: 'application/json',

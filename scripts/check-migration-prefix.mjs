@@ -20,17 +20,21 @@ const KINDS =
 const KIND_SET = new Set(KINDS.split('|'));
 const NO_LIST_KINDS = new Set(['function', 'procedure', 'aggregate', 'operator']);
 
-// Narrow exception (spec docs/specs/embed-core.md section 5, user decision Q1):
-// exactly one cluster-level role may be created, and only with these exact
-// statements (whitespace and case normalised). Anything else, including a
-// password, extra attributes or any other role name, is still rejected.
+// Narrow exceptions:
+// - `noesis_demo_reader` (Phase 2 embed-core): read-only role for built-in demo datasets.
+// - `noesis_app` (Phase 5.2 custom-auth): NOLOGIN, NOBYPASSRLS role used by server transactions.
 const ALLOWED_ROLE_STATEMENTS = new Set([
   'create role noesis_demo_reader login noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls connection limit 3',
   'alter role noesis_demo_reader set default_transaction_read_only = on',
   "alter role noesis_demo_reader set statement_timeout = '10s'",
   "alter role noesis_demo_reader set idle_in_transaction_session_timeout = '15s'",
+  'create role noesis_app nologin noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls',
 ]);
-const ALLOWED_GRANT_STATEMENTS = new Set(['grant usage on schema public to noesis_demo_reader']);
+const ALLOWED_GRANT_STATEMENTS = new Set([
+  'grant usage on schema public to noesis_demo_reader',
+  'grant usage on schema public to noesis_app',
+  'grant noesis_app to postgres with set true',
+]);
 const normStmt = (s) => s.replace(/\s+/g, ' ').trim().toLowerCase();
 
 const IDENT = '(?:"(?:[^"]|"")+"|[a-z_][a-z0-9_$]*)';

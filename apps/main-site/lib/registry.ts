@@ -149,8 +149,10 @@ export function getRelatedProducts(
 export const STATIC_MARKETING_PATHS = [
   '/',
   '/products',
+  '/pricing',
   '/about',
   '/open-source',
+  '/case-study',
   '/changelog',
   '/contact',
   '/legal/terms',

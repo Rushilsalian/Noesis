@@ -1,6 +1,6 @@
 # noesis-embed
 
-Embed published [Noesis](https://noesis-web-six.vercel.app/docs/embed) dashboards in your product. Each of your customers (tenants) sees only their own data.
+Embed published [Noesis](https://app.usenoesis.dev/docs/embed) dashboards in your product. Each of your customers (tenants) sees only their own data.
 
 Two ways to use it, built from the same source:
 
@@ -20,7 +20,7 @@ npm install noesis-embed
 1. **Your server** mints a short-lived embed token (15 minutes at most) with your workspace API key. The tenant is fixed in the token. Never call this from the browser, and never ship the API key to the browser.
 
    ```ts
-   const res = await fetch('https://noesis-web-six.vercel.app/api/v1/embed-tokens', {
+   const res = await fetch('https://app.usenoesis.dev/api/v1/embed-tokens', {
      method: 'POST',
      headers: { authorization: `Bearer ${process.env.NOESIS_API_KEY}`, 'content-type': 'application/json' },
      body: JSON.stringify({ dashboardId, tenantValue: currentUser.tenantId, userId: currentUser.id }),
@@ -37,7 +37,7 @@ npm install noesis-embed
      dashboardId={dashboardId}
      token={token}
      getToken={() => fetch('/api/noesis-token', { method: 'POST' }).then((r) => r.json()).then((b) => b.token)}
-     baseUrl="https://noesis-web-six.vercel.app"
+     baseUrl="https://app.usenoesis.dev"
    />;
    ```
 
@@ -47,18 +47,18 @@ npm install noesis-embed
    <script type="module">
      import 'noesis-embed';
    </script>
-   <noesis-dashboard dashboard-id="..." token="..." base-url="https://noesis-web-six.vercel.app"></noesis-dashboard>
+   <noesis-dashboard dashboard-id="..." token="..." base-url="https://app.usenoesis.dev"></noesis-dashboard>
    ```
 
 3. Add your site's origin (for example `https://app.example.com`) to **Settings → Embed settings → Allowed origins** in the Noesis console. Embeds from any other origin are refused.
 
 ## Docs
 
-- [Quickstart](https://noesis-web-six.vercel.app/docs/embed/quickstart)
-- [Security model](https://noesis-web-six.vercel.app/docs/embed/security)
-- [Theming](https://noesis-web-six.vercel.app/docs/embed/theming)
-- [API reference](https://noesis-web-six.vercel.app/docs/embed/api)
-- [Example host app](https://github.com/Rushilsalian/Noesis/tree/main/examples/nextjs-host)
+- [Quickstart](https://app.usenoesis.dev/docs/embed/quickstart)
+- [Security model](https://app.usenoesis.dev/docs/embed/security)
+- [Theming](https://app.usenoesis.dev/docs/embed/theming)
+- [API reference](https://app.usenoesis.dev/docs/embed/api)
+- [Example host app](https://github.com/usenoesis/Noesis/tree/main/examples/nextjs-host)
 
 ## License
 

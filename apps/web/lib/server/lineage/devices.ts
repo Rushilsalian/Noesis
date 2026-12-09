@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { createCliSession } from '@noesis/auth';
 import { createServiceSupabase } from '@noesis/db/service';
 import {
   DeviceLookupResponse,
@@ -260,9 +261,13 @@ export async function exchangeDeviceCode(deviceCode: string): Promise<Result<Dev
     return failResult(400, 'authorization_pending', 'Waiting for approval.');
   }
 
-  // Resolve the approving account first so a failure here does not burn the approval.
-  const { data: userData, error: userError } = await service.auth.admin.getUserById(row.user_id);
-  const email = userData?.user?.email;
+  // Resolve the approving account from noesis_users so a failure here does not burn the approval.
+  const { data: userData, error: userError } = await service
+    .from('noesis_users')
+    .select('email')
+    .eq('id', row.user_id)
+    .maybeSingle();
+  const email = userData?.email;
   if (userError || !email) return internal();
 
   const { data: consumed, error: consumeError } = await service
@@ -276,35 +281,54 @@ export async function exchangeDeviceCode(deviceCode: string): Promise<Result<Dev
   if (!consumed) return expired; // lost a race with another poll
 
   const token = generateCliToken();
-  const expiresAt = new Date(Date.now() + TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString();
-  const { error: insertError } = await service.from('noesis_cli_tokens').insert({
-    user_id: row.user_id,
+  const createdSession = await createCliSession({
+    userId: row.user_id,
     name: tokenName(row),
-    token_prefix: token.slice(0, 8),
-    token_hash: sha256Hex(token),
+    rawToken: token,
     scopes: [CLI_SCOPE],
-    expires_at: expiresAt,
+    ttlDays: TOKEN_TTL_DAYS,
   });
-  if (insertError) {
+  if (!createdSession) {
     // Let the CLI retry rather than burn the approval.
     await service.from('noesis_cli_device_codes').update({ status: 'approved' }).eq('id', row.id);
     return internal();
   }
-  return okResult(DeviceTokenResponse.parse({ token, expiresAt, accountEmail: maskEmail(email) }));
+  return okResult(
+    DeviceTokenResponse.parse({ token, expiresAt: createdSession.expiresAt, accountEmail: maskEmail(email) }),
+  );
 }
 
 export async function listCliTokens(userId: string): Promise<Result<ListCliTokensResponse>> {
   const service = createServiceSupabase();
-  const { data, error } = await service
-    .from('noesis_cli_tokens')
-    .select('id, name, token_prefix, scopes, created_at, last_used_at, expires_at, revoked_at')
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
-    .limit(100);
-  if (error || !data) return internal();
+  const [sesRes, legacyRes] = await Promise.all([
+    service
+      .from('noesis_sessions')
+      .select('id, name, token_prefix, scopes, created_at, last_seen_at, expires_at, revoked_at')
+      .eq('user_id', userId)
+      .eq('purpose', 'cli')
+      .order('created_at', { ascending: false })
+      .limit(100),
+    service
+      .from('noesis_cli_tokens')
+      .select('id, name, token_prefix, scopes, created_at, last_used_at, expires_at, revoked_at')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(100),
+  ]);
+  if (sesRes.error && legacyRes.error) return internal();
   const iso = (v: string) => new Date(v).toISOString();
-  return okResult({
-    tokens: data.map((t) => ({
+  const combined = [
+    ...(sesRes.data ?? []).map((t) => ({
+      id: t.id,
+      name: t.name ?? 'Noesis CLI',
+      prefix: t.token_prefix ?? 'nlc_****',
+      scopes: t.scopes,
+      createdAt: iso(t.created_at),
+      lastUsedAt: t.last_seen_at ? iso(t.last_seen_at) : null,
+      expiresAt: iso(t.expires_at),
+      revokedAt: t.revoked_at ? iso(t.revoked_at) : null,
+    })),
+    ...(legacyRes.data ?? []).map((t) => ({
       id: t.id,
       name: t.name,
       prefix: t.token_prefix,
@@ -314,14 +338,29 @@ export async function listCliTokens(userId: string): Promise<Result<ListCliToken
       expiresAt: iso(t.expires_at),
       revokedAt: t.revoked_at ? iso(t.revoked_at) : null,
     })),
-  });
+  ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  return okResult({ tokens: combined.slice(0, 100) });
 }
 
 export async function revokeCliToken(userId: string, id: string): Promise<Result<{ revoked: true }>> {
   const service = createServiceSupabase();
+  const nowIso = new Date().toISOString();
+  const sesUpd = await service
+    .from('noesis_sessions')
+    .update({ revoked_at: nowIso })
+    .eq('id', id)
+    .eq('user_id', userId)
+    .eq('purpose', 'cli')
+    .is('revoked_at', null)
+    .select('id')
+    .maybeSingle();
+  if (sesUpd.error) return internal();
+  if (sesUpd.data) return okResult({ revoked: true });
+
   const { data, error } = await service
     .from('noesis_cli_tokens')
-    .update({ revoked_at: new Date().toISOString() })
+    .update({ revoked_at: nowIso })
     .eq('id', id)
     .eq('user_id', userId)
     .is('revoked_at', null)
@@ -335,9 +374,19 @@ export async function revokeCliToken(userId: string, id: string): Promise<Result
 /** Revokes the token that authenticated the request (CLI logout). */
 export async function revokeCurrentToken(userId: string, tokenId: string): Promise<Result<null>> {
   const service = createServiceSupabase();
+  const nowIso = new Date().toISOString();
+  const sesUpd = await service
+    .from('noesis_sessions')
+    .update({ revoked_at: nowIso })
+    .eq('id', tokenId)
+    .eq('user_id', userId)
+    .eq('purpose', 'cli')
+    .is('revoked_at', null);
+  if (sesUpd.error) return internal();
+
   const { error } = await service
     .from('noesis_cli_tokens')
-    .update({ revoked_at: new Date().toISOString() })
+    .update({ revoked_at: nowIso })
     .eq('id', tokenId)
     .eq('user_id', userId)
     .is('revoked_at', null);

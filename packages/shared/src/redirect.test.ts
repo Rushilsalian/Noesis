@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCallbackUrl, isPlausibleEmail, isValidOtpCode, safeNext } from './redirect';
+import { buildCallbackUrl, isPlausibleEmail, isValidOtpCode, safeNext, safeSiblingNext } from './redirect';
 
 describe('safeNext', () => {
   const fb = '/app';
@@ -50,17 +50,32 @@ describe('auth helpers', () => {
     expect(isPlausibleEmail('')).toBe(false);
     expect(isPlausibleEmail(`${'a'.repeat(250)}@b.co`)).toBe(false);
   });
-  it('validates 6-10 digit codes', () => {
+  it('validates 6 digit codes', () => {
     expect(isValidOtpCode('123456')).toBe(true);
-    expect(isValidOtpCode('1234567890')).toBe(true);
+    expect(isValidOtpCode('1234567')).toBe(false);
     expect(isValidOtpCode('12345')).toBe(false);
-    expect(isValidOtpCode('12345678901')).toBe(false);
     expect(isValidOtpCode('12345a')).toBe(false);
   });
-  it('builds an encoded callback url', () => {
+  it('builds an encoded verify url', () => {
     expect(buildCallbackUrl('https://x.test', '/app/a?b=1')).toBe(
-      'https://x.test/auth/callback?next=%2Fapp%2Fa%3Fb%3D1',
+      'https://x.test/auth/verify?next=%2Fapp%2Fa%3Fb%3D1',
     );
+  });
+  it('validates sibling app next URLs against cookie domain and allowlist', () => {
+    expect(
+      safeSiblingNext('https://atlas.noesis.test/map?ws=1', '/app', { cookieDomain: '.noesis.test' }),
+    ).toBe('https://atlas.noesis.test/map?ws=1');
+    expect(
+      safeSiblingNext('https://evil.test/steal', '/app', { cookieDomain: '.noesis.test' }),
+    ).toBe('/app');
+    expect(
+      safeSiblingNext('https://notnoesis.test/map', '/app', { cookieDomain: '.noesis.test' }),
+    ).toBe('/app');
+    expect(
+      safeSiblingNext('http://localhost:3002/products/embed', '/app', {
+        allowedOrigins: ['http://localhost:3002'],
+      }),
+    ).toBe('http://localhost:3002/products/embed');
   });
 });
 

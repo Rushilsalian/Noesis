@@ -3,7 +3,7 @@ import { IngestError } from './errors';
 import { isPathAllowed } from './robots';
 
 /** Spec §2 (user agent, rate and budget). No personal data; the page states purpose and contact. */
-export const USER_AGENT = 'NoesisAtlas/0.1 (+https://noesis-site.vercel.app/atlas-data)';
+export const USER_AGENT = 'NoesisAtlas/0.1 (+https://usenoesis.dev/atlas-data)';
 export const PRODUCT_TOKEN = 'NoesisAtlas';
 
 /** Host allow-lists for open-source / open-government endpoints. */

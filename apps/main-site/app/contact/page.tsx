@@ -31,9 +31,12 @@ export default function ContactPage() {
             <p className="mt-3 text-pretty text-muted-foreground">
               Workspace support, enterprise questions, or feedback on any Noesis product.
             </p>
-            <div className="mt-8">
+            <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href={c.href} external={c.kind !== 'email'} arrow>
                 {c.kind === 'github' ? 'Open an issue on GitHub' : c.label}
+              </ButtonLink>
+              <ButtonLink href="https://gravatar.com/usenoesis" external variant="secondary" arrow>
+                Gravatar profile
               </ButtonLink>
             </div>
             <p className="mt-6 border-t border-border pt-6 text-sm text-muted-foreground">

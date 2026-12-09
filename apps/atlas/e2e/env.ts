@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 
 export const ALLOWED_HOST = 'whegskwiqjcllpwkfiro.supabase.co';
 
-export type TestEnv = { url: string; publishableKey: string; secretKey: string };
+export type TestEnv = { url: string; secretKey: string; authPepper: string };
 
 function findRepoRoot(start: string): string {
   let dir = start;
@@ -21,8 +21,8 @@ export function tryLoadTestEnv(): { env: TestEnv } | { reason: string } {
   if (existsSync(file)) process.loadEnvFile(file);
   const names = [
     'NOESIS_TEST_SUPABASE_URL',
-    'NOESIS_TEST_SUPABASE_PUBLISHABLE_KEY',
     'NOESIS_TEST_SUPABASE_SECRET_KEY',
+    'NOESIS_AUTH_PEPPER',
   ] as const;
   const missing = names.filter((n) => !process.env[n]);
   if (missing.length > 0) return { reason: `missing env: ${missing.join(', ')}` };
@@ -39,8 +39,8 @@ export function tryLoadTestEnv(): { env: TestEnv } | { reason: string } {
   return {
     env: {
       url,
-      publishableKey: process.env.NOESIS_TEST_SUPABASE_PUBLISHABLE_KEY as string,
       secretKey: process.env.NOESIS_TEST_SUPABASE_SECRET_KEY as string,
+      authPepper: process.env.NOESIS_AUTH_PEPPER as string,
     },
   };
 }

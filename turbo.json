@@ -18,9 +18,10 @@
         "dist/**"
       ],
       "env": [
-        "NEXT_PUBLIC_SUPABASE_URL",
-        "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
-        "NEXT_PUBLIC_NOESIS_OTP_CODE"
+        "NEXT_PUBLIC_SITE_URL",
+        "NEXT_PUBLIC_WEB_APP_URL",
+        "NEXT_PUBLIC_ATLAS_APP_URL",
+        "NEXT_PUBLIC_APP_URL"
       ]
     },
     "lint": { "dependsOn": ["^build"] },

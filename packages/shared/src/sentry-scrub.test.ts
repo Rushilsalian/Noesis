@@ -8,7 +8,7 @@ describe('scrubSentryEvent', () => {
         headers: {
           authorization: 'Bearer nk_secret',
           cookie: 'sb=abc',
-          'x-razorpay-signature': 'sig123',
+          'x-signature': 'sig123',
           'user-agent': 'vitest',
         },
         url: 'https://noesis.test/api/v1/embed?token=eyJabc&dashboard=d1',
@@ -22,7 +22,7 @@ describe('scrubSentryEvent', () => {
     expect(scrubbed.request?.headers).toEqual({
       authorization: '[Filtered]',
       cookie: '[Filtered]',
-      'x-razorpay-signature': '[Filtered]',
+      'x-signature': '[Filtered]',
       'user-agent': 'vitest',
     });
     expect(scrubbed.request?.url).toBe('https://noesis.test/api/v1/embed?token=%5BFiltered%5D&dashboard=d1');

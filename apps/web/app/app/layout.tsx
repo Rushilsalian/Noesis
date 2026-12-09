@@ -1,10 +1,7 @@
-import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { createServerSupabase } from '@noesis/db/server';
+import { requireUser } from '@noesis/auth';
 
 export default async function ConsoleLayout({ children }: { children: ReactNode }) {
-  const supabase = await createServerSupabase();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) redirect('/sign-in?next=/app');
+  await requireUser('/app');
   return <>{children}</>;
 }

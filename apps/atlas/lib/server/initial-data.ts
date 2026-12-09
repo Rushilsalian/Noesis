@@ -1,3 +1,5 @@
+import { isRlsPoolConfigured, withUserRls } from '@noesis/db/rls';
+import { createServiceSupabase } from '@noesis/db/service';
 import { HpiSeries, MicromarketShapes, MicromarketSummary } from '@noesis/shared';
 import { selectSources, type AtlasDb } from './atlas-rpc';
 import { getAtlasDb, guardAtlasAccess } from './pipeline';
@@ -73,4 +75,35 @@ export async function loadInitialAtlas(
     )),
   ]);
   return { status: 'ok', data: { shapes, summary, hpi } };
+}
+
+export async function listUserWorkspaces(
+  userId: string,
+): Promise<{ workspaces: { id: string; name: string; slug: string }[]; error: boolean }> {
+  try {
+    if (isRlsPoolConfigured()) {
+      const workspaces = await withUserRls(userId, async (client) => {
+        const r = await client.query<{ id: string; name: string; slug: string }>(
+          'select id, name, slug from public.noesis_workspaces order by name asc',
+        );
+        return r.rows;
+      });
+      return { workspaces, error: false };
+    }
+    const db = createServiceSupabase();
+    const { data: rows, error } = await db
+      .from('noesis_workspace_members')
+      .select('noesis_workspaces(id, name, slug)')
+      .eq('user_id', userId);
+    if (error) {
+      return { workspaces: [], error: true };
+    }
+    const workspaces = (rows ?? [])
+      .map((r) => r.noesis_workspaces)
+      .filter((w): w is { id: string; name: string; slug: string } => Boolean(w))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return { workspaces, error: false };
+  } catch {
+    return { workspaces: [], error: true };
+  }
 }

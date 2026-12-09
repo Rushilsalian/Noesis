@@ -11,8 +11,8 @@ const supabaseEnv =
   'env' in loaded
     ? {
         NEXT_PUBLIC_SUPABASE_URL: loaded.env.url,
-        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: loaded.env.publishableKey,
         SUPABASE_SECRET_KEY: loaded.env.secretKey,
+        NOESIS_AUTH_PEPPER: loaded.env.authPepper,
       }
     : null;
 if (supabaseEnv && new URL(supabaseEnv.NEXT_PUBLIC_SUPABASE_URL).hostname !== ALLOWED_HOST) {

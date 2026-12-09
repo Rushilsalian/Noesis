@@ -1,8 +1,11 @@
-import { safeNext } from '@noesis/shared';
+import { getAllowedReturnOrigins } from '@noesis/auth';
+import { safeSiblingNext } from '@noesis/shared';
 import { AppBrandFooter } from '@noesis/ui/brand/app-brand';
 import { ThemeToggle } from '@noesis/ui/layout/theme-toggle';
 import { Brand } from '../../components/brand';
 import { SignInForm } from '../../components/sign-in-form';
+
+export const dynamic = 'force-dynamic';
 
 type SearchParams = Promise<{ next?: string | string[]; error?: string | string[] }>;
 
@@ -12,7 +15,10 @@ function first(value: string | string[] | undefined): string | undefined {
 
 export default async function SignInPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
-  const next = safeNext(first(params.next), '/map');
+  const next = safeSiblingNext(first(params.next), '/map', {
+    cookieDomain: process.env.NOESIS_COOKIE_DOMAIN,
+    allowedOrigins: getAllowedReturnOrigins(),
+  });
   const callbackError = first(params.error) === 'callback';
 
   return (
@@ -25,7 +31,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
         <div className="flex w-full max-w-sm flex-col gap-5 rounded-lg border bg-card p-6 shadow-md">
           <div className="flex flex-col gap-1">
             <h1 className="text-h2 text-foreground">Sign in to Atlas by Noesis</h1>
-            <p className="text-small text-muted-foreground">We email you a sign-in link. No password.</p>
+            <p className="text-small text-muted-foreground">We email you a 6-digit code. No password.</p>
           </div>
           <SignInForm next={next} callbackError={callbackError} />
         </div>

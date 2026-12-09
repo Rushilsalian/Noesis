@@ -72,4 +72,12 @@ Every product carries its own short name and the studio endorsement (**`<Product
 
 ---
 
+## Trust & architecture
+
+- **Passwordless email-code auth:** One sign-in works across Noesis apps via short-lived, single-use 6-digit email codes and `HttpOnly` server-verified sessions (no third-party OAuth tracking or browser database keys).
+- **Server-side isolation:** All customer queries, lineage shares, and workspace data run strictly on the server with read-only database users, statement timeouts, and Postgres row-level security.
+- **Transparent UPI billing:** Live plans are billed in INR via UPI QR with manual verification and explicit renewal reminders—no surprise auto-debits.
+
+---
+
 *Noesis — Clarity, built.*

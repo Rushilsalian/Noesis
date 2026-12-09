@@ -1,20 +1,9 @@
 import type { NextConfig } from 'next';
 
-function supabaseOrigin(): string | null {
-  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!raw) return null;
-  try {
-    return new URL(raw).origin;
-  } catch {
-    return null;
-  }
-}
-
 /** CSP for /map (docs/specs/atlas.md §6). MapLibre needs blob: workers; tiles come from OpenFreeMap. */
 function mapCsp(): string {
-  const supabase = supabaseOrigin();
   const isDev = process.env.NODE_ENV !== 'production';
-  const connect = ["'self'", 'https://tiles.openfreemap.org', ...(supabase ? [supabase] : [])];
+  const connect = ["'self'", 'https://tiles.openfreemap.org'];
   return [
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
@@ -31,8 +20,11 @@ function mapCsp(): string {
 }
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ['pg', 'nodemailer'],
   transpilePackages: [
+    '@noesis/auth',
     '@noesis/db',
+    '@noesis/mail',
     '@noesis/shared',
     '@noesis/charts',
     '@noesis/query-engine',
@@ -49,6 +41,14 @@ const nextConfig: NextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
           { key: 'X-Frame-Options', value: 'DENY' },
         ],
+      },
+      {
+        source: '/sign-in',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      {
+        source: '/auth/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       },
       {
         source: '/map/:path*',

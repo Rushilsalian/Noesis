@@ -5,7 +5,7 @@ export const dynamic = 'force-static';
 export const metadata = pageMetadata(
   '/legal/terms',
   'Terms of Service',
-  'Terms of Service for hosted Noesis workspaces, billing subscriptions, and open-source components.',
+  'Terms of Service for hosted Noesis workspaces, UPI INR plans, and open-source components.',
 );
 
 export default function TermsPage() {
@@ -23,15 +23,23 @@ export default function TermsPage() {
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-h3 font-semibold">2. Subscriptions &amp; INR billing</h2>
+        <h2 className="text-h3 font-semibold">2. UPI payments &amp; manual verification</h2>
         <p className="text-muted-foreground">
-          Paid workspace plans are billed monthly in Indian Rupees (INR) via Razorpay Subscriptions. You may cancel at
-          any time from workspace billing settings; cancellations take effect at the end of the active billing cycle
-          and downgrade the workspace to the Free tier.
+          Paid workspace plans are billed in Indian Rupees (INR) via UPI QR transfers with manual verification. After
+          submitting your 12-digit UTR reference and payment proof, verification is typically completed within 24 hours.
+          There are no automatic recurring debits: you receive renewal reminders before the end of each period, followed
+          by a 3-day grace window before workspace limits revert to the Free tier (your data is preserved).
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-h3 font-semibold">3. Customer data &amp; availability</h2>
+        <h2 className="text-h3 font-semibold">3. Refund policy</h2>
+        <p className="text-muted-foreground">
+          [PLACEHOLDER — Refund policy to be completed by the Noesis operator before general launch: specify conditions
+          for duplicate transfers, rejected proofs, and pro-rata/cancellation refunds.]
+        </p>
+      </section>
+      <section className="space-y-2">
+        <h2 className="text-h3 font-semibold">4. Customer data &amp; availability</h2>
         <p className="text-muted-foreground">
           You retain all rights to schemas, datasets, and dashboards connected via read-only database credentials. Hosted
           services are provided &ldquo;as is&rdquo; with best-effort availability and automated rollback safeguards.

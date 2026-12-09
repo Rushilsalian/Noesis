@@ -1,0 +1,360 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://www.usenoesis.dev/products/atlas#software",
+      "name": "Atlas by Noesis",
+      "description": "Property markets on a map: projects, supply and price trends.",
+      "url": "https://atlas.usenoesis.dev",
+      "applicationCategory": "BusinessApplication",
+      "publisher": {
+        "@id": "https://www.usenoesis.dev/#organization"
+      },
+      "mainEntityOfPage": {
+        "@id": "https://www.usenoesis.dev/products/atlas#webpage"
+      },
+      "operatingSystem": "Web"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://www.usenoesis.dev/products/atlas#webpage",
+      "url": "https://www.usenoesis.dev/products/atlas",
+      "name": "Atlas by Noesis",
+      "isPartOf": {
+        "@id": "https://www.usenoesis.dev/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://www.usenoesis.dev/products/atlas#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://www.usenoesis.dev/products/atlas#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.usenoesis.dev"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Products",
+          "item": "https://www.usenoesis.dev/products"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Atlas by Noesis",
+          "item": "https://www.usenoesis.dev/products/atlas"
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://www.usenoesis.dev/products/embed#software",
+      "name": "Embed by Noesis",
+      "description": "Secure, beautiful dashboards inside your own product.",
+      "url": "https://app.usenoesis.dev/app",
+      "applicationCategory": "BusinessApplication",
+      "publisher": {
+        "@id": "https://www.usenoesis.dev/#organization"
+      },
+      "mainEntityOfPage": {
+        "@id": "https://www.usenoesis.dev/products/embed#webpage"
+      },
+      "operatingSystem": "Web"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://www.usenoesis.dev/products/embed#webpage",
+      "url": "https://www.usenoesis.dev/products/embed",
+      "name": "Embed by Noesis",
+      "isPartOf": {
+        "@id": "https://www.usenoesis.dev/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://www.usenoesis.dev/products/embed#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://www.usenoesis.dev/products/embed#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.usenoesis.dev"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Products",
+          "item": "https://www.usenoesis.dev/products"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Embed by Noesis",
+          "item": "https://www.usenoesis.dev/products/embed"
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://www.usenoesis.dev/products/lineage#software",
+      "name": "Lineage by Noesis",
+      "description": "See how your SQL Server tables and stored procedures connect.",
+      "url": "https://app.usenoesis.dev/lineage",
+      "applicationCategory": "BusinessApplication",
+      "publisher": {
+        "@id": "https://www.usenoesis.dev/#organization"
+      },
+      "mainEntityOfPage": {
+        "@id": "https://www.usenoesis.dev/products/lineage#webpage"
+      },
+      "operatingSystem": "Web",
+      "downloadUrl": "https://pypi.org/project/noesis-lineage/",
+      "isAccessibleForFree": true
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://www.usenoesis.dev/products/lineage#webpage",
+      "url": "https://www.usenoesis.dev/products/lineage",
+      "name": "Lineage by Noesis",
+      "isPartOf": {
+        "@id": "https://www.usenoesis.dev/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://www.usenoesis.dev/products/lineage#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://www.usenoesis.dev/products/lineage#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.usenoesis.dev"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Products",
+          "item": "https://www.usenoesis.dev/products"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Lineage by Noesis",
+          "item": "https://www.usenoesis.dev/products/lineage"
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://www.usenoesis.dev/products/nook#software",
+      "name": "Nook by Noesis",
+      "description": "The cloud for software with one to ten users.",
+      "url": "https://www.usenoesis.dev/products/nook",
+      "applicationCategory": "BusinessApplication",
+      "publisher": {
+        "@id": "https://www.usenoesis.dev/#organization"
+      },
+      "mainEntityOfPage": {
+        "@id": "https://www.usenoesis.dev/products/nook#webpage"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://www.usenoesis.dev/products/nook#webpage",
+      "url": "https://www.usenoesis.dev/products/nook",
+      "name": "Nook by Noesis",
+      "isPartOf": {
+        "@id": "https://www.usenoesis.dev/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://www.usenoesis.dev/products/nook#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://www.usenoesis.dev/products/nook#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.usenoesis.dev"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Products",
+          "item": "https://www.usenoesis.dev/products"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Nook by Noesis",
+          "item": "https://www.usenoesis.dev/products/nook"
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://www.usenoesis.dev/products/patchwire#software",
+      "name": "Patchwire by Noesis",
+      "description": "Your code keeps working when a third-party API changes.",
+      "url": "https://www.usenoesis.dev/products/patchwire",
+      "applicationCategory": "BusinessApplication",
+      "publisher": {
+        "@id": "https://www.usenoesis.dev/#organization"
+      },
+      "mainEntityOfPage": {
+        "@id": "https://www.usenoesis.dev/products/patchwire#webpage"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://www.usenoesis.dev/products/patchwire#webpage",
+      "url": "https://www.usenoesis.dev/products/patchwire",
+      "name": "Patchwire by Noesis",
+      "isPartOf": {
+        "@id": "https://www.usenoesis.dev/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://www.usenoesis.dev/products/patchwire#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://www.usenoesis.dev/products/patchwire#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.usenoesis.dev"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Products",
+          "item": "https://www.usenoesis.dev/products"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Patchwire by Noesis",
+          "item": "https://www.usenoesis.dev/products/patchwire"
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://www.usenoesis.dev/products/terra#software",
+      "name": "Terra by Noesis",
+      "description": "Versioned, source-cited location data and site scores you can defend.",
+      "url": "https://www.usenoesis.dev/products/terra",
+      "applicationCategory": "BusinessApplication",
+      "publisher": {
+        "@id": "https://www.usenoesis.dev/#organization"
+      },
+      "mainEntityOfPage": {
+        "@id": "https://www.usenoesis.dev/products/terra#webpage"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://www.usenoesis.dev/products/terra#webpage",
+      "url": "https://www.usenoesis.dev/products/terra",
+      "name": "Terra by Noesis",
+      "isPartOf": {
+        "@id": "https://www.usenoesis.dev/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://www.usenoesis.dev/products/terra#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://www.usenoesis.dev/products/terra#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.usenoesis.dev"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Products",
+          "item": "https://www.usenoesis.dev/products"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Terra by Noesis",
+          "item": "https://www.usenoesis.dev/products/terra"
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://www.usenoesis.dev/products/tandem#software",
+      "name": "Tandem by Noesis",
+      "description": "Shared live agent sessions your whole team can watch, steer and hand off.",
+      "url": "https://www.usenoesis.dev/products/tandem",
+      "applicationCategory": "BusinessApplication",
+      "publisher": {
+        "@id": "https://www.usenoesis.dev/#organization"
+      },
+      "mainEntityOfPage": {
+        "@id": "https://www.usenoesis.dev/products/tandem#webpage"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://www.usenoesis.dev/products/tandem#webpage",
+      "url": "https://www.usenoesis.dev/products/tandem",
+      "name": "Tandem by Noesis",
+      "isPartOf": {
+        "@id": "https://www.usenoesis.dev/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://www.usenoesis.dev/products/tandem#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://www.usenoesis.dev/products/tandem#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.usenoesis.dev"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Products",
+          "item": "https://www.usenoesis.dev/products"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Tandem by Noesis",
+          "item": "https://www.usenoesis.dev/products/tandem"
+        }
+      ]
+    }
+  ]
+}
