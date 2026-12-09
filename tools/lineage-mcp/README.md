@@ -30,7 +30,7 @@ Claude Code:
 
 ```bash
 claude mcp add noesis-lineage -e NOESIS_LINEAGE_ROOT="$PWD" -- \
-  uvx --from "git+https://github.com/usenoesis/Noesis#subdirectory=tools/lineage-mcp" noesis-lineage-mcp
+  uvx --from "git+https://github.com/Rushilsalian/Noesis#subdirectory=tools/lineage-mcp" noesis-lineage-mcp
 ```
 
 Claude Desktop / other clients (`mcpServers`):
@@ -39,7 +39,7 @@ Claude Desktop / other clients (`mcpServers`):
 {
   "noesis-lineage": {
     "command": "uvx",
-    "args": ["--from", "git+https://github.com/usenoesis/Noesis#subdirectory=tools/lineage-mcp", "noesis-lineage-mcp"],
+    "args": ["--from", "git+https://github.com/Rushilsalian/Noesis#subdirectory=tools/lineage-mcp", "noesis-lineage-mcp"],
     "env": { "NOESIS_LINEAGE_ROOT": "/path/to/project" }
   }
 }
