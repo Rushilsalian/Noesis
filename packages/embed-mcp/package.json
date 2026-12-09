@@ -1,0 +1,28 @@
+{
+  "name": "@noesis/embed-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP server for Embed by Noesis: mint test embed tokens, generate integration code, explain embed errors.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "noesis-embed-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "start": "node dist/index.js",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2"
+  },
+  "devDependencies": {
+    "@noesis/shared": "workspace:*",
+    "tsup": "9.0.0",
+    "zod": "4.6.7"
+  }
+}
