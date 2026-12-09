@@ -53,3 +53,6 @@ playwright-report/
 
 # Local skill symlinks (created by `npx skills add`; content lives in .agents/skills)
 .claude/skills/
+
+.vercel
+.env*
