@@ -43,6 +43,14 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: '/sign-in',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      {
+        source: '/auth/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      {
         source: '/map/:path*',
         headers: [{ key: 'Content-Security-Policy', value: mapCsp() }],
       },

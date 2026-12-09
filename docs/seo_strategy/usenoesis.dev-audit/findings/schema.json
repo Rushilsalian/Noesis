@@ -1,0 +1,53 @@
+{
+  "schema_score": 38,
+  "detected": {
+    "Organization": "all pages, minimal",
+    "SoftwareApplication": [
+      "atlas",
+      "embed",
+      "lineage"
+    ]
+  },
+  "missing": [
+    "WebSite",
+    "BreadcrumbList",
+    "logo",
+    "sameAs",
+    "@id graph",
+    "SoftwareApplication x4",
+    "offers"
+  ],
+  "issues": [
+    {
+      "severity": "High",
+      "issue": "No product schema on 4 product pages"
+    },
+    {
+      "severity": "Medium",
+      "issue": "Organization lacks logo/sameAs/@id"
+    },
+    {
+      "severity": "Medium",
+      "issue": "No BreadcrumbList/WebSite"
+    },
+    {
+      "severity": "Low",
+      "issue": "www vs apex host mismatch"
+    }
+  ],
+  "unconfirmed_facts": [
+    "Organization logo URL (ImageObject, min 112x112 px)",
+    "Social profiles beyond GitHub (LinkedIn, X, etc.) for sameAs",
+    "Prices / free tier per product (Offer) - required for SoftwareApplication rich results",
+    "operatingSystem for Nook, Patchwire, Terra, Tandem (and whether Lineage CLI should list Windows/Linux/macOS)",
+    "Exact product page URL paths (assumed /products/<slug>) and whether /products index exists",
+    "Canonical host: pages served at www.usenoesis.dev but canonical/schema use apex usenoesis.dev; confirm redirect",
+    "Whether GitHub repo Rushilsalian/Noesis is the studio's official org presence",
+    "Contact email/contactPoint (do not add personal details)",
+    "Public AggregateRating/reviews: none exist, do not add"
+  ],
+  "fixes": [
+    "fixes/01-organization-schema.jsonld",
+    "fixes/02-software-schema.jsonld"
+  ]
+}

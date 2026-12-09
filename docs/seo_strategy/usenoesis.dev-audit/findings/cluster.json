@@ -1,0 +1,972 @@
+{
+  "site": "https://www.usenoesis.dev",
+  "data_source": "unmeasured_discovery + 9 WebSearch queries (autocomplete not used)",
+  "search_volume_note": "All volumes and difficulty scores null; est_difficulty and opportunity are qualitative from SERP inspection",
+  "keyword_opportunities": [
+    {
+      "keyword": "sql server column level lineage",
+      "cluster": "Data / Lineage",
+      "intent": "Commercial",
+      "est_difficulty": "medium",
+      "opportunity": "high",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "PAA, vendor docs (Dataedo), PyPI, GitHub",
+      "recommended_action": "Rewrite H1/title around keyword; add comparison table vs Dataedo/InfoTracker/sqllineage",
+      "target_url": "https://www.usenoesis.dev/products/lineage"
+    },
+    {
+      "keyword": "sql server stored procedure lineage tool",
+      "cluster": "Data / Lineage",
+      "intent": "Commercial",
+      "est_difficulty": "medium",
+      "opportunity": "high",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "vendor docs, GitHub, forum threads",
+      "recommended_action": "New how-to spoke + CLI quickstart",
+      "target_url": "https://www.usenoesis.dev/guides/sql-server-stored-procedure-lineage"
+    },
+    {
+      "keyword": "open source data lineage tool sql server",
+      "cluster": "Data / Lineage",
+      "intent": "Commercial",
+      "est_difficulty": "medium",
+      "opportunity": "high",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "listicles, GitHub, PyPI",
+      "recommended_action": "Open-source page section + PyPI/GitHub backlinks",
+      "target_url": "https://www.usenoesis.dev/open-source"
+    },
+    {
+      "keyword": "sql server dependency analysis column level",
+      "cluster": "Data / Lineage",
+      "intent": "Informational",
+      "est_difficulty": "low-medium",
+      "opportunity": "medium",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "SQLServerCentral, blogs, sys.sql_expression_dependencies docs",
+      "recommended_action": "How-to spoke: limits of sys.sql_expression_dependencies",
+      "target_url": "https://www.usenoesis.dev/guides/sql-server-dependency-analysis"
+    },
+    {
+      "keyword": "noesis-lineage pip install",
+      "cluster": "Data / Lineage",
+      "intent": "Navigational",
+      "est_difficulty": "low",
+      "opportunity": "medium",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "PyPI listing",
+      "recommended_action": "Add install snippet and PyPI link on page",
+      "target_url": "https://www.usenoesis.dev/products/lineage"
+    },
+    {
+      "keyword": "embedded analytics for saas multi-tenant",
+      "cluster": "Data / Embed",
+      "intent": "Commercial",
+      "est_difficulty": "high",
+      "opportunity": "medium",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "vendor pages (Metabase, Sisense, Embeddable), AWS blogs",
+      "recommended_action": "Reposition Embed page; target long-tail tenant-isolation variants first",
+      "target_url": "https://www.usenoesis.dev/products/embed"
+    },
+    {
+      "keyword": "multi tenant dashboard row level security embed token",
+      "cluster": "Data / Embed",
+      "intent": "Informational",
+      "est_difficulty": "medium",
+      "opportunity": "high",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "blogs, docs, Tinybird/Embeddable guides",
+      "recommended_action": "How-to spoke on token-injected tenant filtering",
+      "target_url": "https://www.usenoesis.dev/guides/multi-tenant-dashboards-embed-tokens"
+    },
+    {
+      "keyword": "metabase embedding alternative",
+      "cluster": "Data / Embed",
+      "intent": "Commercial",
+      "est_difficulty": "high",
+      "opportunity": "medium",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "vendor comparison pages (Explo, Embeddable, Luzmo)",
+      "recommended_action": "Alternatives page with honest feature table",
+      "target_url": "https://www.usenoesis.dev/compare/metabase-embedded-alternative"
+    },
+    {
+      "keyword": "embedded analytics pricing inr small saas",
+      "cluster": "Data / Embed",
+      "intent": "Commercial",
+      "est_difficulty": "low",
+      "opportunity": "high",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "few India-specific results expected",
+      "recommended_action": "Pricing-led landing section; INR UPI pricing is a differentiator",
+      "target_url": "https://www.usenoesis.dev/pricing"
+    },
+    {
+      "keyword": "real estate market map india",
+      "cluster": "Geo / Atlas",
+      "intent": "Commercial",
+      "est_difficulty": "high",
+      "opportunity": "medium",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "portal pages (Housing, MagicBricks), reports, maps",
+      "recommended_action": "Differentiate on project/supply map; add city landing pages",
+      "target_url": "https://www.usenoesis.dev/products/atlas"
+    },
+    {
+      "keyword": "property price trends by locality india map",
+      "cluster": "Geo / Atlas",
+      "intent": "Informational",
+      "est_difficulty": "high",
+      "opportunity": "medium",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "portal locality pages, news reports",
+      "recommended_action": "City/locality trend pages with cited open data",
+      "target_url": "https://www.usenoesis.dev/products/atlas"
+    },
+    {
+      "keyword": "housing supply and price trends india city",
+      "cluster": "Geo / Atlas",
+      "intent": "Informational",
+      "est_difficulty": "medium",
+      "opportunity": "high",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "JLL, Knight Frank PDFs, news",
+      "recommended_action": "Publish data-led quarterly insight posts",
+      "target_url": "https://www.usenoesis.dev/guides/india-housing-supply-price-trends"
+    },
+    {
+      "keyword": "openstreetmap data.gov.in real estate analysis",
+      "cluster": "Geo / Atlas",
+      "intent": "Informational",
+      "est_difficulty": "low",
+      "opportunity": "medium",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "docs, GitHub",
+      "recommended_action": "Methodology/data-sources page (already has attribution page)",
+      "target_url": "https://www.usenoesis.dev/legal/atlas-data"
+    },
+    {
+      "keyword": "versioned location data api",
+      "cluster": "Geo / Terra",
+      "intent": "Commercial",
+      "est_difficulty": "medium",
+      "opportunity": "medium",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "API vendors, Targomo, PolicyMap",
+      "recommended_action": "Rewrite Terra page; add versioning/citation explainer",
+      "target_url": "https://www.usenoesis.dev/products/terra"
+    },
+    {
+      "keyword": "site selection scoring methodology location data",
+      "cluster": "Geo / Terra",
+      "intent": "Informational",
+      "est_difficulty": "medium",
+      "opportunity": "medium",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "PolicyMap, CARTO, Felt, Google docs",
+      "recommended_action": "Methodology spoke with worked example",
+      "target_url": "https://www.usenoesis.dev/guides/site-scoring-methodology"
+    },
+    {
+      "keyword": "detect third party api breaking changes",
+      "cluster": "Developer & AI / Patchwire",
+      "intent": "Commercial",
+      "est_difficulty": "low-medium",
+      "opportunity": "high",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "early-stage tools (Okapi, Versionly), blogs, arXiv",
+      "recommended_action": "Strong target: lead with this on page and a how-to",
+      "target_url": "https://www.usenoesis.dev/products/patchwire"
+    },
+    {
+      "keyword": "automatic pull request api deprecation fix",
+      "cluster": "Developer & AI / Patchwire",
+      "intent": "Commercial",
+      "est_difficulty": "low",
+      "opportunity": "high",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "GitHub apps, Product Hunt",
+      "recommended_action": "Use-case spoke with a real example PR",
+      "target_url": "https://www.usenoesis.dev/guides/automate-api-deprecation-fixes"
+    },
+    {
+      "keyword": "shared ai agent session team",
+      "cluster": "Developer & AI / Tandem",
+      "intent": "Commercial",
+      "est_difficulty": "medium",
+      "opportunity": "medium",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "Warp docs, forum requests, Product Hunt",
+      "recommended_action": "Lead with watch/steer/hand-off; compare with Warp session sharing",
+      "target_url": "https://www.usenoesis.dev/products/tandem"
+    },
+    {
+      "keyword": "claude code live collaboration share session",
+      "cluster": "Developer & AI / Tandem",
+      "intent": "Informational",
+      "est_difficulty": "low",
+      "opportunity": "high",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "GitHub issues, forums",
+      "recommended_action": "Spoke on multiplayer agent workflows",
+      "target_url": "https://www.usenoesis.dev/guides/multiplayer-ai-agent-sessions"
+    },
+    {
+      "keyword": "host small internal app with login and database",
+      "cluster": "Cloud / Nook",
+      "intent": "Commercial",
+      "est_difficulty": "medium",
+      "opportunity": "high",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "Railway, Render, Appwrite, Coolify listicles",
+      "recommended_action": "Rewrite Nook page around this use case",
+      "target_url": "https://www.usenoesis.dev/products/nook"
+    },
+    {
+      "keyword": "heroku alternative small app",
+      "cluster": "Cloud / Nook",
+      "intent": "Commercial",
+      "est_difficulty": "high",
+      "opportunity": "low-medium",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "Vercel, Hostinger, DigitalOcean listicles",
+      "recommended_action": "Defer; publish only after Nook ships GA",
+      "target_url": "https://www.usenoesis.dev/compare/heroku-alternative-small-apps"
+    },
+    {
+      "keyword": "noesis product studio software",
+      "cluster": "Brand",
+      "intent": "Navigational",
+      "est_difficulty": "low",
+      "opportunity": "medium",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "knowledge panel absent; name is a common word",
+      "recommended_action": "Homepage: add studio/product-list title and Organization sameAs",
+      "target_url": "https://www.usenoesis.dev/"
+    },
+    {
+      "keyword": "noesis lineage embed atlas",
+      "cluster": "Brand",
+      "intent": "Navigational",
+      "est_difficulty": "low",
+      "opportunity": "medium",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": "not ranking / unmeasured",
+      "serp_features": "sitelinks",
+      "recommended_action": "Strengthen products hub internal links",
+      "target_url": "https://www.usenoesis.dev/products"
+    }
+  ],
+  "paa_and_questions": [
+    {
+      "question": "How do I get column-level lineage in SQL Server?",
+      "cluster": "Data / Lineage",
+      "intent": "Informational",
+      "funnel_stage": "awareness",
+      "source_type": "autocomplete_or_forum",
+      "answered_on_site": false,
+      "target_url": "https://www.usenoesis.dev/guides/sql-server-column-lineage",
+      "serp_format": "how-to",
+      "data_source": "question-mining fallback (WebSearch hides live PAA boxes; forum/feature-request titles and inferred queries)"
+    },
+    {
+      "question": "Does SQL Server have built-in data lineage?",
+      "cluster": "Data / Lineage",
+      "intent": "Informational",
+      "funnel_stage": "awareness",
+      "source_type": "inferred_question",
+      "answered_on_site": false,
+      "target_url": "https://www.usenoesis.dev/guides/sql-server-dependency-analysis",
+      "serp_format": "explainer",
+      "data_source": "question-mining fallback (WebSearch hides live PAA boxes; forum/feature-request titles and inferred queries)"
+    },
+    {
+      "question": "Can sqllineage parse T-SQL stored procedures?",
+      "cluster": "Data / Lineage",
+      "intent": "Informational",
+      "funnel_stage": "consideration",
+      "source_type": "inferred_question",
+      "answered_on_site": false,
+      "target_url": "https://www.usenoesis.dev/compare/lineage-tools",
+      "serp_format": "comparison",
+      "data_source": "question-mining fallback (WebSearch hides live PAA boxes; forum/feature-request titles and inferred queries)"
+    },
+    {
+      "question": "What is the difference between table-level and column-level lineage?",
+      "cluster": "Data / Lineage",
+      "intent": "Informational",
+      "funnel_stage": "awareness",
+      "source_type": "inferred_question",
+      "answered_on_site": false,
+      "target_url": "https://www.usenoesis.dev/guides/table-vs-column-lineage",
+      "serp_format": "explainer",
+      "data_source": "question-mining fallback (WebSearch hides live PAA boxes; forum/feature-request titles and inferred queries)"
+    },
+    {
+      "question": "How do you isolate tenant data in embedded dashboards?",
+      "cluster": "Data / Embed",
+      "intent": "Informational",
+      "funnel_stage": "consideration",
+      "source_type": "autocomplete_or_forum",
+      "answered_on_site": false,
+      "target_url": "https://www.usenoesis.dev/guides/multi-tenant-dashboards-embed-tokens",
+      "serp_format": "how-to",
+      "data_source": "question-mining fallback (WebSearch hides live PAA boxes; forum/feature-request titles and inferred queries)"
+    },
+    {
+      "question": "Is Metabase embedding free for multi-tenant SaaS?",
+      "cluster": "Data / Embed",
+      "intent": "Commercial",
+      "funnel_stage": "consideration",
+      "source_type": "inferred_question",
+      "answered_on_site": false,
+      "target_url": "https://www.usenoesis.dev/compare/metabase-embedded-alternative",
+      "serp_format": "comparison",
+      "data_source": "question-mining fallback (WebSearch hides live PAA boxes; forum/feature-request titles and inferred queries)"
+    },
+    {
+      "question": "How much does embedded analytics cost?",
+      "cluster": "Data / Embed",
+      "intent": "Commercial",
+      "funnel_stage": "decision",
+      "source_type": "inferred_question",
+      "answered_on_site": false,
+      "target_url": "https://www.usenoesis.dev/pricing",
+      "serp_format": "pricing",
+      "data_source": "question-mining fallback (WebSearch hides live PAA boxes; forum/feature-request titles and inferred queries)"
+    },
+    {
+      "question": "Which areas in India have rising property prices and supply?",
+      "cluster": "Geo / Atlas",
+      "intent": "Informational",
+      "funnel_stage": "awareness",
+      "source_type": "inferred_question",
+      "answered_on_site": false,
+      "target_url": "https://www.usenoesis.dev/guides/india-housing-supply-price-trends",
+      "serp_format": "data article",
+      "data_source": "question-mining fallback (WebSearch hides live PAA boxes; forum/feature-request titles and inferred queries)"
+    },
+    {
+      "question": "Where does Atlas get its data?",
+      "cluster": "Geo / Atlas",
+      "intent": "Informational",
+      "funnel_stage": "consideration",
+      "source_type": "inferred_question",
+      "answered_on_site": false,
+      "target_url": "https://www.usenoesis.dev/legal/atlas-data",
+      "serp_format": "methodology",
+      "data_source": "question-mining fallback (WebSearch hides live PAA boxes; forum/feature-request titles and inferred queries)"
+    },
+    {
+      "question": "How are site scores calculated and versioned?",
+      "cluster": "Geo / Terra",
+      "intent": "Informational",
+      "funnel_stage": "consideration",
+      "source_type": "inferred_question",
+      "answered_on_site": false,
+      "target_url": "https://www.usenoesis.dev/guides/site-scoring-methodology",
+      "serp_format": "methodology",
+      "data_source": "question-mining fallback (WebSearch hides live PAA boxes; forum/feature-request titles and inferred queries)"
+    },
+    {
+      "question": "How do I know when a third-party API changes?",
+      "cluster": "Developer & AI / Patchwire",
+      "intent": "Informational",
+      "funnel_stage": "awareness",
+      "source_type": "autocomplete_or_forum",
+      "answered_on_site": false,
+      "target_url": "https://www.usenoesis.dev/guides/automate-api-deprecation-fixes",
+      "serp_format": "how-to",
+      "data_source": "question-mining fallback (WebSearch hides live PAA boxes; forum/feature-request titles and inferred queries)"
+    },
+    {
+      "question": "Can AI agents open pull requests for API migrations?",
+      "cluster": "Developer & AI / Patchwire",
+      "intent": "Informational",
+      "funnel_stage": "consideration",
+      "source_type": "inferred_question",
+      "answered_on_site": false,
+      "target_url": "https://www.usenoesis.dev/guides/automate-api-deprecation-fixes",
+      "serp_format": "how-to",
+      "data_source": "question-mining fallback (WebSearch hides live PAA boxes; forum/feature-request titles and inferred queries)"
+    },
+    {
+      "question": "Can multiple people watch and steer the same AI agent session?",
+      "cluster": "Developer & AI / Tandem",
+      "intent": "Informational",
+      "funnel_stage": "consideration",
+      "source_type": "autocomplete_or_forum",
+      "answered_on_site": false,
+      "target_url": "https://www.usenoesis.dev/guides/multiplayer-ai-agent-sessions",
+      "serp_format": "explainer",
+      "data_source": "question-mining fallback (WebSearch hides live PAA boxes; forum/feature-request titles and inferred queries)"
+    },
+    {
+      "question": "Where can I host a small app with login and a database?",
+      "cluster": "Cloud / Nook",
+      "intent": "Commercial",
+      "funnel_stage": "consideration",
+      "source_type": "autocomplete_or_forum",
+      "answered_on_site": false,
+      "target_url": "https://www.usenoesis.dev/products/nook",
+      "serp_format": "landing + FAQ",
+      "data_source": "question-mining fallback (WebSearch hides live PAA boxes; forum/feature-request titles and inferred queries)"
+    }
+  ],
+  "competitor_comparison": [
+    {
+      "product": "Lineage",
+      "selection_method": "Organic results for SQL Server column-level lineage queries",
+      "competitors": [
+        {
+          "name": "Dataedo (docs.dataedo.com / dataedo.com/kb)",
+          "type": "commercial",
+          "notes": "Ranks on SQL Server lineage docs and KB; parses stored procedures; strong explainer content; not open source"
+        },
+        {
+          "name": "InfoTracker (PyPI)",
+          "type": "open source",
+          "notes": "Python CLI, MS SQL first, column-level, OpenLineage output; closest direct rival"
+        },
+        {
+          "name": "dbt docs / OpenMetadata / sqllineage",
+          "type": "open source / platform",
+          "notes": "dbt column lineage is model-SQL only, no joins/filters; sqllineage lacks wildcard expansion without metadata; SQL Server support unverified"
+        }
+      ],
+      "dimensions": {
+        "landing_pages": "Rivals have dedicated SQL Server doc pages; Noesis has one product page",
+        "depth": "Rivals publish limitation and how-it-works content; Noesis ~417 words",
+        "proof": "No benchmarks, screenshots or case studies on product page; /case-study is 92 words",
+        "schema": "Noesis has SoftwareApplication; rivals mostly docs/none",
+        "tools_assets": "PyPI and GitHub listings are a rival strength; Noesis should link its own prominently",
+        "pricing_clarity": "Open source is a clear Noesis advantage vs Dataedo"
+      }
+    },
+    {
+      "product": "Embed",
+      "selection_method": "Organic results for multi-tenant embedded analytics and Metabase alternative queries",
+      "competitors": [
+        {
+          "name": "Metabase",
+          "type": "OSS/commercial",
+          "notes": "Product page claims same dashboards filtered per tenant; enterprise tier cited near $20k/yr by a rival blog"
+        },
+        {
+          "name": "Explo / Embeddable / Luzmo",
+          "type": "commercial",
+          "notes": "Run many comparison and alternatives pages; own the 'metabase alternatives' SERP"
+        },
+        {
+          "name": "Cube",
+          "type": "semantic layer",
+          "notes": "Free tier, developer-led; targets headless analytics"
+        }
+      ],
+      "dimensions": {
+        "landing_pages": "Rivals have many comparison pages; Noesis none",
+        "depth": "Rivals publish tenant-isolation guides; Noesis has no guide",
+        "proof": "Rivals show customer logos and case studies; Noesis none yet",
+        "schema": "Noesis has SoftwareApplication",
+        "tools_assets": "Embed SDK is open source (noesis-embed), an asset to publish docs for",
+        "pricing_clarity": "Noesis INR UPI pricing is distinctive; rivals mostly contact sales"
+      }
+    },
+    {
+      "product": "Atlas",
+      "selection_method": "Organic results for India real-estate market and price-trend queries; portals named by the requester (99acres, MagicBricks, Housing.com) were not verified in the SERP sample",
+      "competitors": [
+        {
+          "name": "Magicbricks PropIndex / Housing.com research",
+          "type": "portal",
+          "notes": "Quarterly price and supply reports with huge domain authority"
+        },
+        {
+          "name": "JLL / Knight Frank India reports",
+          "type": "consultancy",
+          "notes": "Authoritative PDFs ranking for supply/price trend queries"
+        },
+        {
+          "name": "NoBroker / PropTiger reports",
+          "type": "portal",
+          "notes": "Gated yearly reports"
+        }
+      ],
+      "dimensions": {
+        "landing_pages": "Portals have city and locality pages at scale; Atlas has one page",
+        "depth": "Reports are narrative; Atlas is interactive map (differentiator)",
+        "proof": "Reports cite named data; Atlas has open-data attribution page, a trust asset",
+        "schema": "Atlas has SoftwareApplication",
+        "tools_assets": "No public map preview indexable",
+        "pricing_clarity": "Not shown on product page"
+      }
+    },
+    {
+      "product": "Patchwire/Tandem/Nook (lighter snapshot)",
+      "selection_method": "Single exploratory query each",
+      "competitors": [
+        {
+          "name": "Okapi, Versionly, APISentry",
+          "type": "Patchwire rivals",
+          "notes": "Early-stage, low authority, winnable"
+        },
+        {
+          "name": "Warp Agent Session Sharing; team-coding (OSS)",
+          "type": "Tandem rivals",
+          "notes": "Warp has mature docs; Claude Code/Cursor/Codex lack native live sharing"
+        },
+        {
+          "name": "Railway, Render, Appwrite, Coolify",
+          "type": "Nook rivals",
+          "notes": "Listicle-dominated SERP; high difficulty for generic queries"
+        }
+      ],
+      "dimensions": {}
+    }
+  ],
+  "content_gaps": [
+    {
+      "topic": "SQL Server lineage how-to + limits (dynamic SQL, SELECT *)",
+      "gap_type": "content",
+      "funnel_stage": "awareness",
+      "why_it_matters": "Core Lineage demand; rivals own SERP with docs",
+      "recommended_format": "how-to guide",
+      "priority": "high",
+      "effort": "M"
+    },
+    {
+      "topic": "Lineage vs Dataedo / InfoTracker / sqllineage / OpenMetadata",
+      "gap_type": "comparison",
+      "funnel_stage": "consideration",
+      "why_it_matters": "Captures evaluation traffic",
+      "recommended_format": "comparison table page",
+      "priority": "high",
+      "effort": "M"
+    },
+    {
+      "topic": "Embed tenant-isolation / embed-token guide",
+      "gap_type": "content",
+      "funnel_stage": "consideration",
+      "why_it_matters": "Technical differentiator (server-injected tenant filter)",
+      "recommended_format": "how-to guide",
+      "priority": "high",
+      "effort": "M"
+    },
+    {
+      "topic": "Embed vs Metabase / Explo / Embeddable alternatives",
+      "gap_type": "comparison",
+      "funnel_stage": "decision",
+      "why_it_matters": "Rivals dominate this SERP",
+      "recommended_format": "comparison page",
+      "priority": "medium",
+      "effort": "M"
+    },
+    {
+      "topic": "Patchwire API-change detection use-case + example PR",
+      "gap_type": "content",
+      "funnel_stage": "consideration",
+      "why_it_matters": "Low-competition SERP, clear problem phrase",
+      "recommended_format": "use-case page with demo",
+      "priority": "high",
+      "effort": "M"
+    },
+    {
+      "topic": "Tandem vs Warp session sharing; multiplayer agents",
+      "gap_type": "comparison",
+      "funnel_stage": "consideration",
+      "why_it_matters": "Fresh topic, forum demand",
+      "recommended_format": "explainer + comparison",
+      "priority": "medium",
+      "effort": "M"
+    },
+    {
+      "topic": "Atlas city pages and quarterly India supply/price insight",
+      "gap_type": "content",
+      "funnel_stage": "awareness",
+      "why_it_matters": "Portals win generic; data-led pages are winnable",
+      "recommended_format": "data articles + city landing",
+      "priority": "medium",
+      "effort": "H"
+    },
+    {
+      "topic": "Terra methodology (versioning, citation, scoring)",
+      "gap_type": "trust",
+      "funnel_stage": "consideration",
+      "why_it_matters": "Defensibility is the pitch; no evidence on site",
+      "recommended_format": "methodology doc",
+      "priority": "medium",
+      "effort": "M"
+    },
+    {
+      "topic": "Nook small-app hosting use cases and pricing",
+      "gap_type": "content",
+      "funnel_stage": "consideration",
+      "why_it_matters": "Early access; capture waitlist intent",
+      "recommended_format": "landing + FAQ",
+      "priority": "medium",
+      "effort": "L"
+    },
+    {
+      "topic": "Case studies thin (92 words) and families pages under 150 words",
+      "gap_type": "depth",
+      "funnel_stage": "all",
+      "why_it_matters": "Family hubs cannot act as pillars as is",
+      "recommended_format": "expand to 1000+ words (coverage floor)",
+      "priority": "high",
+      "effort": "M"
+    },
+    {
+      "topic": "Product-level proof: screenshots, GitHub/PyPI links, demo",
+      "gap_type": "proof",
+      "funnel_stage": "decision",
+      "why_it_matters": "Zero proof signals in crawl",
+      "recommended_format": "assets",
+      "priority": "high",
+      "effort": "L"
+    },
+    {
+      "topic": "Free tools: SQL dependency checker, lineage viewer demo",
+      "gap_type": "tool",
+      "funnel_stage": "awareness",
+      "why_it_matters": "Linkable assets",
+      "recommended_format": "interactive tool",
+      "priority": "low",
+      "effort": "H"
+    }
+  ],
+  "hub_spoke": [
+    {
+      "family": "Data",
+      "pillar": {
+        "keyword": "data lineage and embedded analytics toolkit",
+        "url": "/families/data",
+        "note": "Pillar should be a real guide: when to use lineage vs embedded analytics; coverage floor 2500+ words"
+      },
+      "clusters": [
+        {
+          "name": "Lineage",
+          "spokes": [
+            {
+              "kw": "sql server column level lineage",
+              "type": "product",
+              "url": "/products/lineage"
+            },
+            {
+              "kw": "sql server stored procedure lineage",
+              "type": "how-to",
+              "url": "/guides/sql-server-stored-procedure-lineage"
+            },
+            {
+              "kw": "lineage vs dataedo infotracker sqllineage",
+              "type": "comparison",
+              "url": "/compare/lineage-tools"
+            },
+            {
+              "kw": "sql server dependency analysis",
+              "type": "how-to",
+              "url": "/guides/sql-server-dependency-analysis"
+            }
+          ]
+        },
+        {
+          "name": "Embed",
+          "spokes": [
+            {
+              "kw": "embedded analytics multi-tenant saas",
+              "type": "product",
+              "url": "/products/embed"
+            },
+            {
+              "kw": "multi-tenant dashboards embed tokens",
+              "type": "how-to",
+              "url": "/guides/multi-tenant-dashboards-embed-tokens"
+            },
+            {
+              "kw": "metabase embedding alternative",
+              "type": "comparison",
+              "url": "/compare/metabase-embedded-alternative"
+            },
+            {
+              "kw": "embedded analytics pricing inr",
+              "type": "pricing",
+              "url": "/pricing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Geo",
+      "pillar": {
+        "keyword": "india real estate market data and location intelligence",
+        "url": "/families/geo",
+        "note": "Explain Terra (data) powering Atlas (maps)"
+      },
+      "clusters": [
+        {
+          "name": "Atlas",
+          "spokes": [
+            {
+              "kw": "real estate market map india",
+              "type": "product",
+              "url": "/products/atlas"
+            },
+            {
+              "kw": "housing supply price trends india",
+              "type": "data article",
+              "url": "/guides/india-housing-supply-price-trends"
+            },
+            {
+              "kw": "atlas vs portal insights",
+              "type": "comparison",
+              "url": "/compare/atlas-vs-property-portals"
+            }
+          ]
+        },
+        {
+          "name": "Terra",
+          "spokes": [
+            {
+              "kw": "versioned location data api",
+              "type": "product",
+              "url": "/products/terra"
+            },
+            {
+              "kw": "site scoring methodology",
+              "type": "how-to",
+              "url": "/guides/site-scoring-methodology"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Developer & AI",
+      "pillar": {
+        "keyword": "reliable ai-assisted development",
+        "url": "/families/developer-ai",
+        "note": "Frame API drift plus multi-person agent supervision"
+      },
+      "clusters": [
+        {
+          "name": "Patchwire",
+          "spokes": [
+            {
+              "kw": "detect third party api breaking changes",
+              "type": "product",
+              "url": "/products/patchwire"
+            },
+            {
+              "kw": "automate api deprecation fixes",
+              "type": "how-to",
+              "url": "/guides/automate-api-deprecation-fixes"
+            },
+            {
+              "kw": "patchwire vs okapi versionly",
+              "type": "comparison",
+              "url": "/compare/api-change-tools"
+            }
+          ]
+        },
+        {
+          "name": "Tandem",
+          "spokes": [
+            {
+              "kw": "shared ai agent session",
+              "type": "product",
+              "url": "/products/tandem"
+            },
+            {
+              "kw": "multiplayer ai agent sessions",
+              "type": "how-to",
+              "url": "/guides/multiplayer-ai-agent-sessions"
+            },
+            {
+              "kw": "tandem vs warp session sharing",
+              "type": "comparison",
+              "url": "/compare/warp-session-sharing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Cloud",
+      "pillar": {
+        "keyword": "hosting for small apps",
+        "url": "/families/cloud",
+        "note": "Single cluster; wait until Nook leaves early access before heavy comparison content"
+      },
+      "clusters": [
+        {
+          "name": "Nook",
+          "spokes": [
+            {
+              "kw": "host small internal app with login and database",
+              "type": "product",
+              "url": "/products/nook"
+            },
+            {
+              "kw": "deploy a small app in one command",
+              "type": "how-to",
+              "url": "/guides/deploy-small-app-one-command"
+            },
+            {
+              "kw": "nook vs railway render",
+              "type": "comparison",
+              "url": "/compare/nook-vs-railway-render"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "focus_keyword_map": [
+    {
+      "url": "https://www.usenoesis.dev/",
+      "focus": "noesis product studio software (brand)",
+      "secondary": "noesis studio data geo developer cloud software"
+    },
+    {
+      "url": "https://www.usenoesis.dev/products/lineage",
+      "focus": "sql server column level lineage",
+      "secondary": "open source data lineage tool sql server"
+    },
+    {
+      "url": "https://www.usenoesis.dev/products/embed",
+      "focus": "embedded analytics for saas multi-tenant",
+      "secondary": "multi tenant dashboard embed"
+    },
+    {
+      "url": "https://www.usenoesis.dev/products/atlas",
+      "focus": "real estate market map india",
+      "secondary": "property price trends india map"
+    },
+    {
+      "url": "https://www.usenoesis.dev/products/patchwire",
+      "focus": "detect third party api breaking changes",
+      "secondary": "automatic pull request api deprecation fix"
+    },
+    {
+      "url": "https://www.usenoesis.dev/products/nook",
+      "focus": "host small internal app with login and database",
+      "secondary": "deploy small app one command"
+    },
+    {
+      "url": "https://www.usenoesis.dev/products/tandem",
+      "focus": "shared ai agent session team",
+      "secondary": "claude code live collaboration"
+    },
+    {
+      "url": "https://www.usenoesis.dev/products/terra",
+      "focus": "versioned location data api",
+      "secondary": "site scoring location data"
+    }
+  ],
+  "category_findings": [
+    {
+      "id": "canonical_host_mismatch",
+      "severity": "high",
+      "detail": "All page canonicals point to apex usenoesis.dev while the crawled and target host is www.usenoesis.dev; apex URLs appear as orphans. Pick one host and align canonical, sitemap, and redirects."
+    },
+    {
+      "id": "weak_titles",
+      "severity": "medium",
+      "detail": "Product titles are 'Atlas by Noesis | Noesis' (brand repeated, no keyword). Move focus keywords into titles and H1s."
+    },
+    {
+      "id": "duplicate_h1",
+      "severity": "low",
+      "detail": "Homepage and /about share H1 'Clarity, built.'"
+    },
+    {
+      "id": "schema_gap",
+      "severity": "medium",
+      "detail": "Nook, Patchwire, Tandem and Terra pages have no SoftwareApplication schema, only Organization."
+    },
+    {
+      "id": "thin_hubs",
+      "severity": "high",
+      "detail": "14 of 23 pages are under 300 words including all four family pages; they cannot serve as pillars yet."
+    },
+    {
+      "id": "cannibalization",
+      "severity": "low",
+      "detail": "No two planned pages share a primary keyword. Watch /pricing vs product pages for 'pricing' terms, and /open-source vs /products/lineage for open-source lineage queries; /open-source should link to the product page as canonical target for lineage keywords."
+    },
+    {
+      "id": "brand_ambiguity",
+      "severity": "medium",
+      "detail": "'Noesis' is a common word; keep product-qualified brand terms ('Lineage by Noesis') and add Organization sameAs links."
+    }
+  ]
+}

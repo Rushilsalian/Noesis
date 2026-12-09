@@ -1,0 +1,3 @@
+{"supplementary":{"visual_mobile":{"viewport_meta":true,"horizontal_scroll":false,"hamburger_nav":true,"cta_above_fold":true,"cta_height_css_px":40,"wcag_2_5_8_pass":true,"mobile_48px_guideline":"borderline"}},
+"images":{"score":62,"img_tags":0,"inline_svg_home":67,"og_image":{"home":true,"products":false,"pricing":false,"size":"1200x630","bytes":61582,"url_uses_redirecting_apex":true},"favicons":true},
+"issues":[{"sev":"medium","msg":"No og:image/twitter:image on /products and /pricing"},{"sev":"low","msg":"OG image URL on apex host 308-redirects to www"},{"sev":"low","msg":"H1 brand-led, lacks concrete product outcome"},{"sev":"low","msg":"No raster product imagery; verify SVG aria-hidden/titles"}]}

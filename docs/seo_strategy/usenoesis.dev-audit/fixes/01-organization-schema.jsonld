@@ -1,0 +1,36 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.usenoesis.dev/#organization",
+      "name": "Noesis",
+      "url": "https://www.usenoesis.dev",
+      "description": "Noesis is a product studio building focused software that turns complexity into understanding across data, places, code and cloud.",
+      "sameAs": [
+        "https://github.com/Rushilsalian/Noesis"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.usenoesis.dev/#website",
+      "url": "https://www.usenoesis.dev",
+      "name": "Noesis",
+      "publisher": {
+        "@id": "https://www.usenoesis.dev/#organization"
+      },
+      "inLanguage": "en-IN"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://www.usenoesis.dev/#webpage",
+      "url": "https://www.usenoesis.dev",
+      "isPartOf": {
+        "@id": "https://www.usenoesis.dev/#website"
+      },
+      "about": {
+        "@id": "https://www.usenoesis.dev/#organization"
+      }
+    }
+  ]
+}

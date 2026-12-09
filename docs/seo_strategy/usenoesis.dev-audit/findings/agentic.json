@@ -1,0 +1,5 @@
+{"category":"AI Search Readiness","lighthouse_agentic":{"status":"unavailable","reason":"PSI 429 quota"},"agent_ux":{"score":100,"status":"complete"},"findings":[
+{"title":"No Content-Signal in robots.txt","severity":"low","description":"All AI agents fall through to the * group; policy for training vs search is unstated.","recommendation":"Add Content-Signal: search=yes, ai-input=yes, ai-train=no (draft preference). See fixes/agentic-robots.txt."},
+{"title":"No /llms.txt","severity":"low","description":"404; Lighthouse counts a valid llms.txt, Google Search ignores it.","recommendation":"Publish fixes/agentic-llms.txt (reconcile with geo 03-llms.txt)."},
+{"title":"robots.txt sitemap host differs from www","severity":"low","description":"Sitemap line uses apex usenoesis.dev.","recommendation":"Use the canonical host consistently."},
+{"title":"No Markdown delivery, WebMCP or ai-catalog","severity":"info","description":"Optional opportunities; drafts/proposals.","recommendation":"Optional; skip WebMCP until forms exist."}]}

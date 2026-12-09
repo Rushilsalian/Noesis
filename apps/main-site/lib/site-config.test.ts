@@ -5,7 +5,7 @@ describe('parseSiteConfig', () => {
   it('falls back to GitHub issues', () => {
     const c = parseSiteConfig({});
     expect(c.contact).toEqual({ kind: 'github', href: GITHUB_ISSUES_URL, label: 'GitHub issues' });
-    expect(c.siteUrl).toBe('https://usenoesis.dev');
+    expect(c.siteUrl).toBe('https://www.usenoesis.dev');
   });
   it('uses mailto when only email set', () => {
     expect(parseSiteConfig({ NEXT_PUBLIC_CONTACT_EMAIL: 'a@b.co' }).contact.href).toBe('mailto:a@b.co');
