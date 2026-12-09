@@ -257,7 +257,7 @@ examples/nextjs-host/
 └── e2e/tenants.e2e.ts               // Acme vs Globex data differs
 ```
 
-**Deployed at:** https://noesis-nextjs-host.vercel.app
+**Deployed at:** https://nextjs-host.usenoesis.dev (custom domain on Vercel, syd1 region)
 
 **What it proves:**
 - Same dashboard, two tenants, different data (Acme: ₹30.5Cr / 20K orders vs Globex: ₹21.6Cr / 18K orders)
@@ -265,6 +265,7 @@ examples/nextjs-host/
 - `getToken` callback auto-refreshes before expiry
 - Theme overrides from host CSS (`--noesis-palette-0`, etc.)
 - Zero Docker, pure Vercel
+- Hosted on `usenoesis.dev` subdomain with automatic GitHub deploys
 
 ---
 
@@ -360,7 +361,7 @@ exports: { ".", "./react", "./theme-defaults", "./package.json" }
 ✅ **Running on Vercel** — no Docker, no long-running servers, fluid compute  
 ✅ **Being auditable** — query logs, cache stats, rate limits, all per-tenant  
 
-**Try it:** `npm install noesis-embed` → [Quickstart](https://app.usenoesis.dev/docs/embed/quickstart) → [Example host](https://github.com/Rushilsalian/Noesis/tree/main/examples/nextjs-host)
+**Try it:** `npm install noesis-embed` → [Quickstart](https://app.usenoesis.dev/docs/embed/quickstart) → [Live Demo](https://nextjs-host.usenoesis.dev) → [Example Host Code](https://github.com/usenoesis/Noesis/tree/main/examples/nextjs-host)
 
 ---
 
