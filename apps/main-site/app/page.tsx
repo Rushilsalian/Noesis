@@ -35,7 +35,11 @@ export default function HomePage() {
 
   return (
     <>
-      <DarkBand labelledBy="page-title">
+      <DarkBand
+        labelledBy="page-title"
+        className="relative overflow-hidden bg-cover bg-center"
+        style={{ backgroundImage: "linear-gradient(to bottom, rgba(10, 12, 16, 0.72), rgba(10, 12, 16, 0.92)), url('/images/company-overview-bg.jpg')" }}
+      >
         <Container className="pt-16 pb-16 sm:pt-24 sm:pb-24">
           <div className="mx-auto max-w-3xl text-center">
             <Eyebrow className="inline-flex rounded-full border border-border bg-card/60 px-3 py-1 font-sans">
