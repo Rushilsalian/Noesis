@@ -5,6 +5,7 @@ export interface CaseStudyReference {
 }
 
 export interface CaseStudy {
+  id: string;
   slug: string;
   title: string;
   subtitle: string;
@@ -39,6 +40,7 @@ export interface CaseStudy {
 
 export const CASE_STUDIES: CaseStudy[] = [
   {
+    id: 'cs-001',
     slug: 'catching-missing-cross-database-dependencies',
     title: 'Catching Missing Cross-Database Dependencies Before They Break Production',
     subtitle: 'A deployment passed testing but still carried a hidden dependency that could break production.',
