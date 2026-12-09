@@ -1,0 +1,33 @@
+# Noesis — Clarity, built.
+
+> Noesis is a product studio building focused software that turns complexity into understanding across data, places, code and cloud.
+
+## Pages
+
+- [Noesis](https://www.usenoesis.dev/)
+- [Pricing](https://www.usenoesis.dev/pricing)
+- [About](https://www.usenoesis.dev/about)
+- [Open source](https://www.usenoesis.dev/open-source)
+- [Case study](https://www.usenoesis.dev/case-study)
+- [Changelog](https://www.usenoesis.dev/changelog)
+- [Data](https://www.usenoesis.dev/families/data)
+- [Lineage](https://www.usenoesis.dev/products/lineage)
+- [Embed](https://www.usenoesis.dev/products/embed)
+- [Geo](https://www.usenoesis.dev/families/geo)
+- [Atlas](https://www.usenoesis.dev/products/atlas)
+- [Terra](https://www.usenoesis.dev/products/terra)
+- [Developer & AI](https://www.usenoesis.dev/families/developer-ai)
+- [Patchwire](https://www.usenoesis.dev/products/patchwire)
+- [Tandem](https://www.usenoesis.dev/products/tandem)
+- [Cloud](https://www.usenoesis.dev/families/cloud)
+- [Nook](https://www.usenoesis.dev/products/nook)
+- [All products](https://www.usenoesis.dev/products)
+- [Contact](https://www.usenoesis.dev/contact)
+- [Terms of Service](https://www.usenoesis.dev/legal/terms)
+- [Privacy Policy](https://www.usenoesis.dev/legal/privacy)
+- [Acceptable Use](https://www.usenoesis.dev/legal/acceptable-use)
+- [Atlas Data Licenses](https://www.usenoesis.dev/legal/atlas-data)
+
+## Optional
+
+- TODO: secondary links agents may skip

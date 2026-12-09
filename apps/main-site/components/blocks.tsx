@@ -80,14 +80,17 @@ export function DarkBand({
   children,
   className,
   labelledBy,
+  style,
 }: {
   children: ReactNode;
   className?: string;
   labelledBy?: string;
+  style?: import('react').CSSProperties;
 }) {
   return (
     <section
       aria-labelledby={labelledBy}
+      style={style}
       className={cn('dark relative isolate overflow-hidden border-b border-border bg-background text-foreground', className)}
     >
       <BlueprintBackdrop />

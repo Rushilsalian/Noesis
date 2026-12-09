@@ -1,0 +1,31 @@
+{
+  "domain": "usenoesis.dev",
+  "date": "2026-12-09",
+  "tier": 0,
+  "health_score": "INSUFFICIENT DATA",
+  "sources_used": ["Common Crawl web graph (confidence 0.50)"],
+  "sources_unavailable": ["Moz", "Bing Webmaster", "DataForSEO", "Keywords Everywhere"],
+  "commoncrawl": {"release": "cc-main-2026-sep-oct-nov", "in_crawl": false, "in_rankings": false, "pagerank": null, "harmonic_centrality": null},
+  "referring_domains": null,
+  "backlinks_total": null,
+  "anchor_text": null,
+  "spam_score": null,
+  "verification": "No known backlinks supplied; not run",
+  "interpretation": "Absent from CC graph is consistent with a new/small domain; it is not proof of zero links.",
+  "findings": [
+    {"priority": "High", "issue": "No measurable link authority; domain absent from Common Crawl graph"},
+    {"priority": "Medium", "issue": "No Moz/Bing keys; set up Bing Webmaster (free) and verify domain for first-party link data"}
+  ],
+  "acquisition_shortlist": [
+    "GitHub: link usenoesis.dev in Lineage repo About/README and org profile",
+    "PyPI: noesis-lineage project_urls (Homepage, Docs, Source)",
+    "npm: noesis-embed package homepage field",
+    "Awesome lists: awesome-sql, awesome-data-engineering, awesome-postgres, awesome-dbt-adjacent lineage lists",
+    "Show HN: Lineage CLI (open-source, local-only)",
+    "Product Hunt launches for Lineage, Embed, Atlas",
+    "dev.to / Hashnode: tutorials on SQL Server column lineage with sqlglot, canonical back to site",
+    "Directories: AlternativeTo, StackShare, DevHunt, Uneed, SaaSHub, BetaList, Console.dev, Open Source Alternative lists",
+    "Data catalog/lineage tool lists (OpenLineage ecosystem, Data Engineering Weekly, PostgreSQL Weekly submissions)",
+    "Atlas/Terra: Reddit r/gis, GIS StackExchange resources, open-data portals citing Terra datasets"
+  ]
+}

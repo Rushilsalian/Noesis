@@ -93,7 +93,7 @@ vercel                        # preview
 vercel --prod                 # production (only from main, after gates)
 
 # Production URLs:
-# Marketing: https://usenoesis.dev (noesis-site project)
+# Marketing: https://www.usenoesis.dev (noesis-site project; apex usenoesis.dev redirects here)
 # Console:   https://app.usenoesis.dev (noesis-web project)
 # Atlas:     https://atlas.usenoesis.dev (noesis-atlas project)
 ```

@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
+import { STUDIO_ORIGIN } from '../../lib/site';
 
 export const dynamic = 'force-static';
 
 export const metadata: Metadata = {
+  // The studio site on www is the canonical home of this page; the app-host copy must not compete with it.
+  alternates: { canonical: `${STUDIO_ORIGIN}/contact` },
   title: 'Contact | Noesis',
   description: 'Get in touch with Noesis about any studio product, billing, or early access.',
 };

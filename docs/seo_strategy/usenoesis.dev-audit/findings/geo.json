@@ -1,0 +1,23 @@
+{
+ "agent":"geo","tested_date":"2026-12-09","recheck_date":"2027-01-08",
+ "ai_search_readiness_score":51,"citability_score":55,
+ "dimensions":{"citability":55,"structural_readability":65,"multimodal":35,"authority_brand":35,"technical_accessibility":60},
+ "score_note":"Heuristic checklist only, not a predicted citation rate.",
+ "ai_crawlers":{"robots":"User-agent * Allow /; no AI-specific rules","OAI-SearchBot":"allowed","Claude-SearchBot":"allowed","PerplexityBot":"allowed","GPTBot_training":"allowed","ClaudeBot_training":"allowed","Google-Extended":"allowed","Applebot-Extended":"allowed","CCBot":"allowed"},
+ "llms_txt":"missing (404); draft in fixes/03-llms.txt",
+ "rendering":"SSR (is_spa false); single Organization JSON-LD with url set to apex while site redirects to www",
+ "assistant_visibility":{"label":"Search & Entity Grounding Check (WebSearch Proxy)","disclaimer":"AI/search answers vary by model, session and location; directional only.","queries":[
+  {"query":"\"Noesis\" \"Lineage by Noesis\"","query_type":"Brand","appeared":false,"domain_cited":false,"sources_cited":["wikiwand Noesis (software)","noesis.pt","siemens.com noesis-solutions","rainbird.ai","dealroom.co"],"factual_errors":"Namesakes returned (Noesis Technologies/software, Noesis Solutions, Noesis Portugal); no usenoesis.dev"},
+  {"query":"Noesis studio usenoesis.dev","query_type":"Brand","appeared":false,"domain_cited":false,"sources_cited":["noesisengine.com","cal.com/noesisstudio","noesis.co.nl","clutch.co"],"factual_errors":"Confused with Noesis Studio (noesisengine.com XAML editor) and a web agency; domain not indexed in results"},
+  {"query":"open source SQL Server lineage CLI column-level lineage viewer","query_type":"Category","appeared":false,"domain_cited":false,"sources_cited":["pypi.org/project/InfoTracker","lineagex","flowscope-cli","sqllineage"],"factual_errors":"None observed"},
+  {"query":"multi-tenant embedded dashboards for SaaS tool","query_type":"Category","appeared":false,"domain_cited":false,"sources_cited":["metabase.com","aws.amazon.com","sisense.com","embeddable.com"],"factual_errors":"None observed"},
+  {"query":"how to map SQL Server stored procedure lineage with sqlglot","query_type":"Use-Case","appeared":false,"domain_cited":false,"sources_cited":["docs.datahub.com","pypi.org/project/sql-code-graph","dpriver.com","docs.dataedo.com"],"factual_errors":"None observed"},
+  {"query":"Atlas by Noesis real estate market maps","query_type":"Brand","appeared":false,"domain_cited":false,"sources_cited":["atlas.co","saundersrealestate.com","greenstreet.com"],"factual_errors":"Atlas namesakes returned; no Noesis product found"}]},
+ "offsite_entity":{"matrix":[
+  {"platform":"GitHub repo","url":"https://github.com/Rushilsalian/Noesis","links_to_site":false,"name_match":"partial (README says Noesis; owner is personal account Rushil Salian)","facts_status":"conflict","notes":"Homepage field = noesis-nextjs-host.vercel.app; description empty; no license detected vs Apache-2.0 claim; 1 star; README product table matches site"},
+  {"platform":"GitHub owner profile","url":"https://github.com/Rushilsalian","links_to_site":false,"name_match":"n/a","facts_status":"unrelated","notes":"Bio/blog point to rushil-salian.com portfolio"},
+  {"platform":"PyPI noesis-lineage","url":"https://pypi.org/project/noesis-lineage/","links_to_site":"unverified","name_match":"unverified","facts_status":"unverified","notes":"JSON API returned 404 and HTML page behind bot challenge; publication not confirmed"},
+  {"platform":"LinkedIn/X/YouTube/Product Hunt/Crunchbase/Wikidata","url":null,"links_to_site":false,"name_match":"n/a","facts_status":"not found","notes":"None surfaced in brand searches; no sameAs declared in JSON-LD"}],
+  "fact_contradictions":["Site claims Lineage Apache-2.0; GitHub detects no license","GitHub homepage is stale vercel URL","Sitemap/robots/canonicals use apex while apex 308s to www","Brand searches resolve to other Noesis entities"]},
+ "top_actions":["Fix canonical host (apex vs www) across canonicals/sitemap/JSON-LD [Codebase/CMS, 1h]","Expand Organization JSON-LD with sameAs, logo, disambiguation; add SoftwareApplication per product [Codebase/CMS, 3h]","Fix GitHub homepage/description/license and verify PyPI metadata [Off-Site Accounts, 1h]","Add question-led, self-contained answer passages and depth to thin product/about pages (23 pages, many under 300 words) [Codebase/CMS, 1-2d]","Create consistent off-site profiles (LinkedIn, Product Hunt, YouTube demo) [Off-Site Accounts, 1-2d]"]
+}

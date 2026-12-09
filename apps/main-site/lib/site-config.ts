@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Canonical public origin. Override with NEXT_PUBLIC_SITE_URL when a custom domain is configured. */
-export const DEFAULT_SITE_URL = 'https://usenoesis.dev';
+export const DEFAULT_SITE_URL = 'https://www.usenoesis.dev';
 export const SITE_NAME = 'Noesis';
 export const GITHUB_URL = 'https://github.com/Rushilsalian/Noesis';
 export const GITHUB_ISSUES_URL = `${GITHUB_URL}/issues`;

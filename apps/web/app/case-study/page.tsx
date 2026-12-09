@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
 import { CaseStudyList } from '../../components/case-study-list';
 import { CASE_STUDIES } from '../../content/case-studies';
+import { STUDIO_ORIGIN } from '../../lib/site';
 
 export const dynamic = 'force-static';
 
 export const metadata: Metadata = {
+  // The studio site on www is the canonical home of this page; the app-host copy must not compete with it.
+  alternates: { canonical: `${STUDIO_ORIGIN}/case-study` },
   title: 'Case Study | Noesis',
   description:
     'Real-world engineering case studies on SQL Server dependency lineage, environment drift, and production readiness.',

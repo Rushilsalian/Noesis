@@ -14,7 +14,7 @@ describe('robots', () => {
   it('allows / and points to sitemap in production', () => {
     vi.stubEnv('VERCEL_ENV', 'production');
     const r = robots();
-    expect(r.sitemap).toBe('https://usenoesis.dev/sitemap.xml');
+    expect(r.sitemap).toBe('https://www.usenoesis.dev/sitemap.xml');
     expect(r.rules).toEqual([{ userAgent: '*', allow: '/' }]);
   });
 });
@@ -23,29 +23,29 @@ describe('sitemap', () => {
   it('generates studio, family, product, and legal routes from the registry', () => {
     const urls = sitemap().map((e) => e.url);
     expect(urls).toEqual([
-      'https://usenoesis.dev',
-      'https://usenoesis.dev/products',
-      'https://usenoesis.dev/pricing',
-      'https://usenoesis.dev/about',
-      'https://usenoesis.dev/open-source',
-      'https://usenoesis.dev/case-study',
-      'https://usenoesis.dev/changelog',
-      'https://usenoesis.dev/contact',
-      'https://usenoesis.dev/legal/terms',
-      'https://usenoesis.dev/legal/privacy',
-      'https://usenoesis.dev/legal/acceptable-use',
-      'https://usenoesis.dev/legal/atlas-data',
-      'https://usenoesis.dev/families/data',
-      'https://usenoesis.dev/families/geo',
-      'https://usenoesis.dev/families/developer-ai',
-      'https://usenoesis.dev/families/cloud',
-      'https://usenoesis.dev/products/lineage',
-      'https://usenoesis.dev/products/embed',
-      'https://usenoesis.dev/products/atlas',
-      'https://usenoesis.dev/products/terra',
-      'https://usenoesis.dev/products/patchwire',
-      'https://usenoesis.dev/products/tandem',
-      'https://usenoesis.dev/products/nook',
+      'https://www.usenoesis.dev',
+      'https://www.usenoesis.dev/products',
+      'https://www.usenoesis.dev/pricing',
+      'https://www.usenoesis.dev/about',
+      'https://www.usenoesis.dev/open-source',
+      'https://www.usenoesis.dev/case-study',
+      'https://www.usenoesis.dev/changelog',
+      'https://www.usenoesis.dev/contact',
+      'https://www.usenoesis.dev/legal/terms',
+      'https://www.usenoesis.dev/legal/privacy',
+      'https://www.usenoesis.dev/legal/acceptable-use',
+      'https://www.usenoesis.dev/legal/atlas-data',
+      'https://www.usenoesis.dev/families/data',
+      'https://www.usenoesis.dev/families/geo',
+      'https://www.usenoesis.dev/families/developer-ai',
+      'https://www.usenoesis.dev/families/cloud',
+      'https://www.usenoesis.dev/products/lineage',
+      'https://www.usenoesis.dev/products/embed',
+      'https://www.usenoesis.dev/products/atlas',
+      'https://www.usenoesis.dev/products/terra',
+      'https://www.usenoesis.dev/products/patchwire',
+      'https://www.usenoesis.dev/products/tandem',
+      'https://www.usenoesis.dev/products/nook',
     ]);
   });
 });

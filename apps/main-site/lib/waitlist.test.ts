@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { handleWaitlistPost, type WaitlistDeps } from './waitlist';
 
 function makeRequest(body: unknown, headers: Record<string, string> = {}): Request {
-  return new Request('https://usenoesis.dev/api/waitlist', {
+  return new Request('https://www.usenoesis.dev/api/waitlist', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-real-ip': '203.0.113.10', ...headers },
     body: typeof body === 'string' ? body : JSON.stringify(body),

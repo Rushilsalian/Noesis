@@ -1,0 +1,27 @@
+{
+  "url": "https://www.usenoesis.dev/",
+  "status_code": 200,
+  "render_error": null,
+  "html_findings": {
+    "real_buttons": 5,
+    "real_anchors": 64,
+    "div_onclick_widgets": 0,
+    "semantic_landmarks": 19,
+    "inputs_without_aria": 0,
+    "inputs_without_label": 0
+  },
+  "a11y_findings": {
+    "tree_present": true,
+    "total_nodes": 1253,
+    "interactive_nodes": 68,
+    "role_button": 4,
+    "role_link": 64,
+    "role_generic": 53,
+    "unnamed_interactive": 0
+  },
+  "score": 100,
+  "score_status": "complete",
+  "partial": false,
+  "partial_reasons": [],
+  "issues": []
+}

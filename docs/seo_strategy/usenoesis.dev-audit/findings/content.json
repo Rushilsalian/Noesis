@@ -1,0 +1,32 @@
+{
+ "content_score": 58,
+ "onpage_score": 66,
+ "eeat": {
+  "experience": 55,
+  "expertise": 45,
+  "authoritativeness": 30,
+  "trust": 60
+ },
+ "fact_contradictions": [
+  {
+   "item": "canonical host",
+   "detail": "Pages served on www but canonical points to apex usenoesis.dev"
+  },
+  {
+   "item": "H1",
+   "detail": "Home and About share H1 'Clarity, built.'"
+  }
+ ],
+ "findings": [
+  "Founder note placeholder live on /about",
+  "Product pages 370-420w, family 90-133w, contact 65w, case-study 92w",
+  "Generic titles e.g. 'Atlas by Noesis | Noesis'",
+  "Organization-only schema on 4 product pages",
+  "No named author/team"
+ ],
+ "content_quality_home": {
+  "overall": 81,
+  "filler": 0,
+  "ai_pattern": 0
+ }
+}

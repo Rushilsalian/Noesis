@@ -49,7 +49,7 @@ describe('brand components', () => {
     expect(header).toContain('by Noesis');
     const footer = renderToStaticMarkup(<AppBrandFooter productName="Atlas" />);
     expect(footer).toContain('All Noesis products');
-    expect(footer).toContain('https://usenoesis.dev/products');
+    expect(footer).toContain('https://www.usenoesis.dev/products');
   });
 });
 

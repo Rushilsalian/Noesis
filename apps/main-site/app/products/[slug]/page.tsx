@@ -21,7 +21,7 @@ import {
 import { AtlasIllustration, EmbedIllustration, LineageIllustration } from '../../../components/illustrations';
 import { MdxBody } from '../../../components/mdx-content';
 import { ProductCard } from '../../../components/product-card';
-import { pageMetadata, softwareApplicationJsonLd } from '../../../components/seo';
+import { breadcrumbJsonLd, pageMetadata, softwareApplicationJsonLd } from '../../../components/seo';
 import { WaitlistForm } from '../../../components/waitlist-form';
 import {
   getBrandRegistry,
@@ -85,18 +85,27 @@ export default async function ProductDetailPage({
   const accent = getFamilyAccent(product.family);
   const visual = productVisual(product.slug);
   const acceptsWaitlist = isWaitlistStatus(product.status);
-  const includeSoftwareSchema = product.status === 'live' || product.status === 'beta';
+  const pageUrl = absoluteUrl(`/products/${product.slug}`);
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: 'Home', url: absoluteUrl('/') },
+    { name: 'Products', url: absoluteUrl('/products') },
+    { name: product.name, url: pageUrl },
+  ]);
 
   return (
     <>
-      {includeSoftwareSchema ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(softwareApplicationJsonLd(product, absoluteUrl(`/products/${product.slug}`))),
-          }}
-        />
-      ) : null}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(softwareApplicationJsonLd(product, pageUrl)),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbs),
+        }}
+      />
 
       <DarkBand labelledBy="page-title">
         <Container

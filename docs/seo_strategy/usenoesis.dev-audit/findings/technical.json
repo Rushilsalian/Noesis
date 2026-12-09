@@ -1,0 +1,1 @@
+{"technical_score":72,"issues":[{"sev":"High","id":"canonical-host-conflict","fix":"lib/site-config.ts:4"},{"sev":"Medium","id":"sitemap-no-lastmod","fix":"app/sitemap.ts:6"},{"sev":"Medium","id":"csp-weak"},{"sev":"Medium","id":"apex-cert-no-san"},{"sev":"Medium","id":"duplicate-h1"},{"sev":"Low","id":"llms-txt-404"}]}
