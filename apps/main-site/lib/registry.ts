@@ -152,6 +152,7 @@ export const STATIC_MARKETING_PATHS = [
   '/pricing',
   '/about',
   '/open-source',
+  '/case-study',
   '/changelog',
   '/contact',
   '/legal/terms',

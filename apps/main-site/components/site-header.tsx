@@ -11,6 +11,7 @@ const TOP_LINKS = [
   { href: '/pricing', label: 'Pricing' },
   { href: '/about', label: 'About' },
   { href: '/open-source', label: 'Open source' },
+  { href: '/case-study', label: 'Case study' },
   { href: '/changelog', label: 'Changelog' },
 ] as const;
 

@@ -13,6 +13,7 @@ const STUDIO_COLUMNS = [
       { href: '/pricing', label: 'Pricing' },
       { href: '/about', label: 'About' },
       { href: '/open-source', label: 'Open source' },
+      { href: '/case-study', label: 'Case study' },
       { href: '/changelog', label: 'Changelog' },
       { href: '/contact', label: 'Contact' },
     ],
