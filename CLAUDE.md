@@ -53,12 +53,15 @@ apps/atlas            Atlas by Noesis
 apps/main-site        studio marketing site (MDX registry + waitlist API)
 packages/charts       ECharts React components
 packages/embed-sdk    noesis-embed (React + web component)
+packages/embed-mcp    @noesis/embed-mcp (stdio MCP server for Embed)
 packages/query-engine dataset → SQL, connectors, tenant filter, cache
 packages/auth         Custom email-code auth, sessions, CSRF, role helpers
 packages/mail         SMTP mailer + branded transactional templates
 packages/db           Server-only Supabase service client + `noesis_app` RLS pool
 packages/shared       Zod contracts
 tools/lineage-cli     Python CLI (PyPI: noesis-lineage)
+tools/lineage-mcp     noesis-lineage-mcp (stdio MCP server over the CLI core)
+tools/claude-skills   Claude skills: noesis-lineage, noesis-embed
 supabase/migrations   SQL migrations (noesis_ only)
 docs/specs            feature specs
 docs/handoffs         phase handoffs + INDEX.md

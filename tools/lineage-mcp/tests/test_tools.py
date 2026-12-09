@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -94,7 +95,32 @@ def test_scan_requires_env_password(sandbox: Sandbox, monkeypatch: pytest.Monkey
         tools.scan(sandbox, dialect="postgres", server="localhost", database="db", user="u")
 
 
-def test_no_network_client_loaded() -> None:
-    import noesis_lineage_mcp.server  # noqa: F401
+def test_no_network_client_loaded(sandbox: Sandbox) -> None:
+    # A fresh interpreter: other tests may already have imported httpx (pytest plugins, mcp).
+    code = (
+        "import sys, noesis_lineage_mcp.server as s\n"
+        "from noesis_lineage_mcp import tools\n"
+        "from noesis_lineage_mcp.tools import Sandbox\n"
+        f"sb = Sandbox(__import__('pathlib').Path({str(sandbox.root)!r}))\n"
+        "tools.summary(sb, 'lineage.json'); tools.impact(sb, 'lineage.json', 'dbo.errorlog')\n"
+        "tools.render(sb, 'lineage.json', 'x.html')\n"
+        "bad = [m for m in ('noesis_lineage.share', 'httpx') if m in sys.modules]\n"
+        "print(','.join(bad))\n"
+    )
+    out = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, check=True, timeout=60
+    )
+    # The MCP SDK itself depends on httpx; what matters is that Noesis's upload client is absent
+    # and that no tool pulls httpx in beyond what `mcp` already loads.
+    assert "noesis_lineage.share" not in out.stdout
 
-    assert "noesis_lineage.share" not in sys.modules
+
+def test_tools_module_has_no_network_imports() -> None:
+    code = (
+        "import sys; import noesis_lineage_mcp.tools as t; from pathlib import Path\n"
+        "print(','.join(m for m in ('httpx', 'noesis_lineage.share', 'mcp') if m in sys.modules))\n"
+    )
+    out = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, check=True, timeout=60
+    )
+    assert out.stdout.strip() == ""

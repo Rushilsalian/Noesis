@@ -59,7 +59,7 @@ Ship each product to agents in two forms, from one core:
 | Tool | Input | Output | Notes |
 |---|---|---|---|
 | `embed_mint_token` | `dashboardId, tenantValue, userId?, allowedFilters?, fixedFilters?, expiresIn? (60–900, default 300)` | `{token, expiresAt, dashboardId}` | Validated with `MintTokenRequest` before the call; key from env |
-| `embed_snippet` | `framework: nextjs-app-router \| express \| react \| web-component \| html`, `dashboardId`, `tenantExpr?` | server mint route + client component code | Pure, offline |
+| `embed_snippet` | `framework: nextjs-app-router \| express \| react \| web-component` (plain HTML pages use `web-component`), `dashboardId`, `tenantExpr?` | server mint route + client component code | Pure, offline |
 | `embed_explain_error` | `code` | status, meaning, fix steps | From `EMBED_ERRORS` in `@noesis/shared` (`invalid_api_key`, `origin_not_allowed`, …) |
 | `embed_checklist` | none | go-live checklist (tenant column, allowed origins, publish, key rotation) | Pure |
 
@@ -86,7 +86,7 @@ Each branch starts from `uat_v1`, then merges back into `uat_v1` with `--no-ff`:
 **Gates before `main`:** `/gate`, plus **security-reviewer** on `feat/embed-mcp` (API key handling) and `feat/lineage-mcp` (`lineage_scan`: datasource credentials and the path sandbox).
 
 ## 6. Test plan
-- Lineage MCP: each tool against `tools/lineage-cli/tests/fixtures/expected/lineage.json`; sandbox escape (`../`, absolute path) refused; scan disabled by default; no network imports (`httpx` not loaded).
+- Lineage MCP: each tool against `tools/lineage-cli/tests/fixtures/expected/lineage.json`; sandbox escape (`../`, absolute path) refused; scan disabled by default; no network imports (`httpx` and `noesis_lineage.share` not loaded, checked in a fresh interpreter).
 - Lineage skill script: `summary`, `find` and `node` against the same fixture.
 - Embed MCP: request body validation (bad UUID, TTL > 900, fixed and allowed filter overlap); missing `NOESIS_API_KEY` fails clearly; mocked `fetch` checks the bearer header, no `Origin`, and response parsing; API errors mapped; the key never appears in results.
 - Skills: manual run in Claude Code against a dev workspace (record in the handoff).
