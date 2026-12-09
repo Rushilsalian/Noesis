@@ -1,6 +1,6 @@
 # Spec — MCP servers and Claude skills for Lineage and Embed
 
-> Status: DRAFT, v1 scaffolds built on `uat_v1` · Date: 2026-12-10
+> Status: v1 built on `uat_v1`; security review and `/gate` pending before `main` · Date: 2026-12-10
 > Inputs: `CLAUDE.md`, `docs/specs/lineage.md`, `docs/specs/column-lineage-impact.md`, `docs/specs/embed-core.md`, `docs/specs/embed-sdk.md`, `tools/lineage-cli/src/noesis_lineage/`, `apps/web/app/api/v1/embed-tokens/route.ts`, `packages/shared/src/embed-auth.ts`.
 
 ## 1. Goal
@@ -23,7 +23,7 @@ Ship each product to agents in two forms, from one core:
 - **Read-only customer DB access (rule 9).** `lineage_scan` reuses `MssqlCatalogSource` / `PostgresCatalogSource`, which already set statement timeouts, `--max-objects` caps and bound parameters.
 - **Tenant isolation (rule 8).** The Embed MCP only mints tokens through the server-side route. The tenant is fixed in the token. No tool accepts a tenant filter at query time.
 - **No secrets or PII in logs (rule 12).** Servers log to stderr only, and only counts and ids.
-- **Dependencies need a note.** New deps: `mcp` (Python, official SDK) and `@modelcontextprotocol/sdk` (TS, official SDK). Reason: the MCP protocol, maintained by its authors. Nothing else.
+- **Dependencies need a note.** New deps: `mcp>=1.20,<2` (Python, official SDK; tested on 1.30.0) and `@modelcontextprotocol/sdk` 1.32.2 (TS, official SDK). Reason: the MCP protocol, maintained by its authors. Nothing else.
 
 ## 3. Lineage
 
@@ -42,7 +42,7 @@ Ship each product to agents in two forms, from one core:
 
 - **Path sandbox:** all paths resolve under `NOESIS_LINEAGE_ROOT` (default: the working directory). If a path resolves outside it (`..`, absolute or symlinked), the tool refuses.
 - **Size cap:** refuse to load a `lineage.json` over 50 MiB, matching the graph caps in `lineage.md`.
-- **Install:** `uvx --from "git+https://github.com/usenoesis/Noesis#subdirectory=tools/lineage-mcp" noesis-lineage-mcp`. Later `uvx noesis-lineage-mcp`, once on PyPI.
+- **Install:** `uvx --from "git+https://github.com/Rushilsalian/Noesis#subdirectory=tools/lineage-mcp" noesis-lineage-mcp`. Later `uvx noesis-lineage-mcp`, once on PyPI.
 - **Client config:** `{"mcpServers":{"noesis-lineage":{"command":"uvx","args":["noesis-lineage-mcp"],"env":{"NOESIS_LINEAGE_ROOT":"..."}}}}`.
 
 ### 3.3 Skill `tools/claude-skills/noesis-lineage/`
@@ -65,7 +65,7 @@ Ship each product to agents in two forms, from one core:
 
 - `NOESIS_API_URL` defaults to `https://app.usenoesis.dev`. Requests carry no `Origin` header (the route rejects browser calls), use a 10 s timeout, and the response is parsed with `MintTokenResponse`.
 - Tokens are bearer credentials. Default TTL in the MCP is 300 s, and results say "test use only, mint from your server in production".
-- **Install:** `npx @noesis/embed-mcp` after publishing; until then `node packages/embed-mcp/dist/index.js`.
+- **Install:** `node packages/embed-mcp/dist/index.js` after `pnpm -F @noesis/embed-mcp build`. The package stays `private: true` until we decide to publish to npm (then `npx @noesis/embed-mcp`).
 
 ### 4.3 Skill `tools/claude-skills/noesis-embed/`
 - `SKILL.md`: when it triggers ("embed a dashboard", "multi-tenant analytics in my app", embed errors); a workflow (detect framework → add server mint route → add component → add origin in console → verify); hard rules (API key never in the browser or client bundle, tenant from the server session and never from the request body, `getToken` for refresh).
@@ -91,7 +91,19 @@ Each branch starts from `uat_v1`, then merges back into `uat_v1` with `--no-ff`:
 - Embed MCP: request body validation (bad UUID, TTL > 900, fixed and allowed filter overlap); missing `NOESIS_API_KEY` fails clearly; mocked `fetch` checks the bearer header, no `Origin`, and response parsing; API errors mapped; the key never appears in results.
 - Skills: manual run in Claude Code against a dev workspace (record in the handoff).
 
-## 7. Next (v2)
+## 7. Verification (2026-12-10, local)
+| Subproject | Command | Result |
+|---|---|---|
+| `tools/lineage-mcp` | `pytest` · `ruff check` · `ruff format --check` · `mypy --strict` | 13 passed · clean · clean · clean |
+| `tools/lineage-mcp` | stdio smoke test (MCP client → `tools/list`, `lineage_impact`, sandbox escape) | 6 tools; impact OK; escape refused |
+| `tools/claude-skills/noesis-lineage` | `pytest tools/claude-skills/tests` | 4 passed |
+| `packages/embed-mcp` | `typecheck` · `lint` · `vitest` · `build` | clean · clean · 13 passed · `dist/index.js` |
+| `packages/embed-mcp` | stdio smoke test (`tools/list`, `embed_explain_error`) | OK |
+| `tools/claude-skills/noesis-embed` | `node --test tools/claude-skills/tests/*.test.mjs` | 3 passed |
+
+Not yet verified: a live mint against `app.usenoesis.dev`, a live SQL Server/Postgres scan through `lineage_scan`, `uvx --from git+…` install of `lineage-mcp` (its `noesis-lineage` path source), and both skills in a real Claude Code session.
+
+## 8. Next (v2)
 1. Publish `noesis-lineage-mcp` (PyPI) and `@noesis/embed-mcp` (npm), and package the two skills as a Claude Code plugin marketplace entry.
 2. Workspace-scoped API-key routes for listing dashboards and datasets, so the Embed MCP can browse without a session (needs spec + security review).
 3. `lineage_diff` (two scans) once the CLI has it.
