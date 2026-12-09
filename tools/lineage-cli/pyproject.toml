@@ -28,9 +28,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Rushilsalian/Noesis/tree/main/tools/lineage-cli"
-Repository = "https://github.com/Rushilsalian/Noesis"
-Issues = "https://github.com/Rushilsalian/Noesis/issues"
+Homepage = "https://github.com/usenoesis/Noesis/tree/main/tools/lineage-cli"
+Repository = "https://github.com/usenoesis/Noesis"
+Issues = "https://github.com/usenoesis/Noesis/issues"
 
 [project.scripts]
 noesis-lineage = "noesis_lineage.cli:app"

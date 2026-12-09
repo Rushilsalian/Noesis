@@ -58,7 +58,7 @@ npm install noesis-embed
 - [Security model](https://app.usenoesis.dev/docs/embed/security)
 - [Theming](https://app.usenoesis.dev/docs/embed/theming)
 - [API reference](https://app.usenoesis.dev/docs/embed/api)
-- [Example host app](https://github.com/Rushilsalian/Noesis/tree/main/examples/nextjs-host)
+- [Example host app](https://github.com/usenoesis/Noesis/tree/main/examples/nextjs-host)
 
 ## License
 

@@ -17,11 +17,11 @@
   "homepage": "https://app.usenoesis.dev/docs/embed",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Rushilsalian/Noesis.git",
+    "url": "git+https://github.com/usenoesis/Noesis.git",
     "directory": "packages/embed-sdk"
   },
   "bugs": {
-    "url": "https://github.com/Rushilsalian/Noesis/issues"
+    "url": "https://github.com/usenoesis/Noesis/issues"
   },
   "sideEffects": [
     "./dist/index.js",
