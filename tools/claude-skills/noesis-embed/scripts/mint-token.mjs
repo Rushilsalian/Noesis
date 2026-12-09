@@ -22,7 +22,10 @@ for (let i = 0; i < args.length; i++) {
   if (a === '--ttl') opts.ttl = Number(args[++i]);
   else if (a === '--user') opts.user = args[++i];
   else if (a === '--number') opts.number = true;
-  else if (a === '-h' || a === '--help') die('usage: node mint-token.mjs <dashboardId> <tenantValue> [--ttl 60-900] [--user id] [--number]', 0);
+  else if (a === '-h' || a === '--help') {
+    console.log('usage: node mint-token.mjs <dashboardId> <tenantValue> [--ttl 60-900] [--user id] [--number]');
+    process.exit(0);
+  }
   else positional.push(a);
 }
 const [dashboardId, tenantRaw] = positional;
@@ -51,6 +54,7 @@ try {
     method: 'POST',
     headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
     body: JSON.stringify(body),
+    redirect: 'error', // never follow a redirect with the API key attached
     signal: AbortSignal.timeout(10_000),
   });
 } catch {

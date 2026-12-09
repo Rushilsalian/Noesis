@@ -15,18 +15,21 @@ export class ToolError extends Error {}
 
 const ApiErrorBody = z.object({ error: z.object({ code: z.string(), message: z.string(), requestId: z.string().optional() }) });
 
-/** `NOESIS_API_URL` must be https (http only for localhost dev). Returns the origin only. */
+/**
+ * `NOESIS_BASE_URL` (same name as the generated snippets and the skill script; `NOESIS_API_URL` is
+ * accepted as a fallback) must be https, or http only for localhost. Returns the origin only.
+ */
 export function apiBaseUrl(env: Record<string, string | undefined>): string {
-  const raw = env['NOESIS_API_URL'] ?? DEFAULT_API_URL;
+  const raw = env['NOESIS_BASE_URL'] ?? env['NOESIS_API_URL'] ?? DEFAULT_API_URL;
   let url: URL;
   try {
     url = new URL(raw);
   } catch {
-    throw new ToolError('NOESIS_API_URL is not a valid URL');
+    throw new ToolError('NOESIS_BASE_URL is not a valid URL');
   }
   const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
   if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) {
-    throw new ToolError('NOESIS_API_URL must use https (http is allowed only for localhost)');
+    throw new ToolError('NOESIS_BASE_URL must use https (http is allowed only for localhost)');
   }
   return url.origin;
 }
@@ -56,6 +59,8 @@ export async function mintEmbedToken(input: unknown, deps: MintDeps): Promise<Mi
       method: 'POST',
       headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
       body: JSON.stringify(parsed.data),
+      // Never follow a redirect with the API key attached.
+      redirect: 'error',
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch {

@@ -64,7 +64,7 @@ Ship each product to agents in two forms, from one core:
 | `embed_explain_error` | `code` | status, meaning, fix steps | From `EMBED_ERRORS` in `@noesis/shared` (`invalid_api_key`, `origin_not_allowed`, …) |
 | `embed_checklist` | none | go-live checklist (tenant column, allowed origins, publish, key rotation) | Pure |
 
-- `NOESIS_API_URL` defaults to `https://app.usenoesis.dev`. Requests carry no `Origin` header (the route rejects browser calls), use a 10 s timeout, and the response is parsed with `MintTokenResponse`.
+- `NOESIS_BASE_URL` (fallback `NOESIS_API_URL`) defaults to `https://app.usenoesis.dev`, https only except localhost. Requests carry no `Origin` header (the route rejects browser calls), use `redirect: 'error'` and a 10 s timeout, and the response is parsed with `MintTokenResponse`. `embed_snippet`'s `tenantExpr` must be a path on the signed-in `user` (never request data).
 - Tokens are bearer credentials. Default TTL in the MCP is 300 s, and results say "test use only, mint from your server in production".
 - **Install:** `node packages/embed-mcp/dist/index.js` after `pnpm -F @noesis/embed-mcp build`. The package stays `private: true` until we decide to publish to npm (then `npx @noesis/embed-mcp`).
 

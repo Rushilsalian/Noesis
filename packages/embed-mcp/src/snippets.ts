@@ -17,8 +17,11 @@ export interface SnippetFile {
   code: string;
 }
 
-/** A dotted identifier path, e.g. `user.tenantId`. Anything else would be pasted into code. */
-const EXPR = /^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*){0,4}$/;
+/**
+ * A dotted path on the server-verified `user` object, e.g. `user.tenantId`. Anything else would be
+ * pasted into code, and request data (`req.body.tenant`) must never become the tenant.
+ */
+const EXPR = /^user(\.[A-Za-z_$][\w$]*){1,4}$/;
 
 /** The host's own server mint helper: tenant from the session, key from env, never from the request. */
 function serverMint(tenantExpr: string): string {
@@ -26,13 +29,17 @@ function serverMint(tenantExpr: string): string {
 
 // Call only after you have verified the signed-in user on YOUR server.
 // The tenant comes from that session, never from the request body or query string.
-export async function mintNoesisToken(user: { id: string; tenantId: string | number }) {
+// Replace with your own signed-in user type.
+type SessionUser = { id: string; tenantId: string | number };
+
+export async function mintNoesisToken(user: SessionUser) {
   const res = await fetch(new URL('/api/v1/embed-tokens', NOESIS_URL), {
     method: 'POST',
     headers: {
       authorization: \`Bearer \${process.env.NOESIS_API_KEY}\`, // server env only
       'content-type': 'application/json',
     },
+    redirect: 'error',
     body: JSON.stringify({
       dashboardId: process.env.NOESIS_DASHBOARD_ID,
       tenantValue: ${tenantExpr},
@@ -77,7 +84,7 @@ export function embedSnippet(input: SnippetInput): { files: SnippetFile[]; env: 
   }
   if (!Uuid.safeParse(input.dashboardId).success) throw new ToolError('dashboardId must be a UUID');
   const tenantExpr = input.tenantExpr ?? 'user.tenantId';
-  if (!EXPR.test(tenantExpr)) throw new ToolError('tenantExpr must be a dotted identifier such as user.tenantId');
+  if (!EXPR.test(tenantExpr)) throw new ToolError('tenantExpr must be a path on the signed-in user, such as user.tenantId or user.org.id');
   const id = input.dashboardId;
   const files: SnippetFile[] = [];
 
@@ -115,15 +122,20 @@ export async function POST(request: Request) {
           language: 'ts',
           code: `import { Router } from 'express';
 import { mintNoesisToken } from '../noesis';
+import { requireUser } from '../auth'; // your middleware that sets req.user from the session
 
 export const noesisToken = Router();
 
-// requireUser: your auth middleware that sets req.user from the session.
 noesisToken.post('/api/noesis-token', requireUser, async (req, res) => {
+  // Same-origin callers only.
+  const site = req.get('sec-fetch-site');
+  if (site && site !== 'same-origin' && site !== 'none') return res.sendStatus(403);
+  // The tenant comes from req.user (the session), never from req.body or req.query.
   const { token, expiresAt } = await mintNoesisToken(req.user);
   res.set('Cache-Control', 'no-store').json({ token, expiresAt });
 });`,
         },
+        { path: 'client/AnalyticsDashboard.tsx', language: 'tsx', code: reactComponent(id, false) },
       );
       break;
     case 'react':

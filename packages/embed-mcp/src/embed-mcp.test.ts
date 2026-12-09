@@ -49,6 +49,25 @@ describe('mintEmbedToken', () => {
     expect((err as Error).message).not.toContain(KEY);
   });
 
+  it('refuses redirects so the key is never re-sent', async () => {
+    const f = fakeFetch(200, { token: 'tok', expiresAt: '2026-12-10T00:05:00.000Z', dashboardId: DASH });
+    await mintEmbedToken({ dashboardId: DASH, tenantValue: 'a' }, { env: { NOESIS_API_KEY: KEY }, fetch: f });
+    expect(f.mock.calls[0]![1]!.redirect).toBe('error');
+  });
+
+  it.each([
+    ['a malformed 200 body', fakeFetch(200, { token: 1 }), 'Unexpected response'],
+    ['a non-JSON error body', vi.fn<typeof fetch>(async () => new Response('<html>bad gateway</html>', { status: 502 })), 'HTTP 502'],
+    ['a network error', vi.fn<typeof fetch>(async () => { throw new TypeError('fetch failed'); }), 'Could not reach'],
+  ])('reports %s', async (_label, f, message) => {
+    await expect(mintEmbedToken({ dashboardId: DASH, tenantValue: 'a' }, { env: { NOESIS_API_KEY: KEY }, fetch: f })).rejects.toThrow(message);
+  });
+
+  it('reads NOESIS_BASE_URL first, NOESIS_API_URL as fallback', () => {
+    expect(apiBaseUrl({ NOESIS_BASE_URL: 'https://a.example', NOESIS_API_URL: 'https://b.example' })).toBe('https://a.example');
+    expect(apiBaseUrl({ NOESIS_API_URL: 'https://b.example' })).toBe('https://b.example');
+  });
+
   it('only allows https (or http on localhost)', () => {
     expect(apiBaseUrl({ NOESIS_API_URL: 'http://localhost:3000/x' })).toBe('http://localhost:3000');
     expect(() => apiBaseUrl({ NOESIS_API_URL: 'http://evil.example' })).toThrow('https');
@@ -66,9 +85,19 @@ describe('embedSnippet', () => {
     expect(client.code).toContain(DASH);
   });
 
-  it('rejects code-injection in tenantExpr and bad ids', () => {
+  it('rejects code-injection or request data in tenantExpr, and bad ids', () => {
     expect(() => embedSnippet({ framework: 'react', dashboardId: DASH, tenantExpr: 'req.body.tenant); evil(' })).toThrow('tenantExpr');
+    expect(() => embedSnippet({ framework: 'react', dashboardId: DASH, tenantExpr: 'req.body.tenantId' })).toThrow('tenantExpr');
+    expect(() => embedSnippet({ framework: 'react', dashboardId: DASH, tenantExpr: 'user' })).toThrow('tenantExpr');
     expect(() => embedSnippet({ framework: 'react', dashboardId: 'x' })).toThrow('UUID');
+  });
+
+  it('gives Express a guarded route and a client component', () => {
+    const out = embedSnippet({ framework: 'express', dashboardId: DASH });
+    const route = out.files.find((f) => f.path.endsWith('noesis-token.ts'))!;
+    expect(route.code).toContain("import { requireUser }");
+    expect(route.code).toContain('sec-fetch-site');
+    expect(out.files.some((f) => f.path.endsWith('.tsx'))).toBe(true);
   });
 });
 
@@ -89,5 +118,6 @@ describe('server', () => {
   it('explains every catalogued error', () => {
     expect(explainError('origin_not_allowed').status).toBe(403);
     expect(() => explainError('teapot')).toThrow('Unknown');
+    for (const inherited of ['constructor', 'toString', '__proto__']) expect(() => explainError(inherited)).toThrow('Unknown');
   });
 });

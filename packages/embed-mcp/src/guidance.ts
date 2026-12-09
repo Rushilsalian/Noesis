@@ -38,7 +38,7 @@ const FIXES: Record<EmbedErrorCode, string[]> = {
 };
 
 export function explainError(code: string): { code: string; status: number; message: string; fixes: string[] } {
-  if (!(code in EMBED_ERRORS)) {
+  if (!Object.hasOwn(EMBED_ERRORS, code)) {
     throw new ToolError(`Unknown embed error code. Known: ${Object.keys(EMBED_ERRORS).join(', ')}`);
   }
   const c = code as EmbedErrorCode;
