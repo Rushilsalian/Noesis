@@ -38,9 +38,10 @@ Ship each product to agents in two forms, from one core:
 | `lineage_node` | `path, node` | node detail, its columns, in and out edges (≤200 each), rules | Resolves `schema.name` / `name` |
 | `lineage_impact` | `path, node, column?, direction, max_depth≤100` | `ImpactResult.to_dict()` (hops capped at 500, `truncated` flag) | Same function as `noesis-lineage impact` |
 | `lineage_render` | `path, output` | output path | Offline HTML |
-| `lineage_scan` | `dialect, server, database, port?, auth?, user?, schemas[], output, include_sql=false` | written path + summary | Password from env only. Off unless `NOESIS_LINEAGE_MCP_ALLOW_SCAN=1` |
+| `lineage_scan` | `output, schemas[], include_sql=false` | written path + summary | Off unless `NOESIS_LINEAGE_MCP_ALLOW_SCAN=1`. Host, port, database, auth, user, password and TLS come **only** from env (`NOESIS_LINEAGE_SCAN_*`, `NOESIS_MSSQL_*`, `NOESIS_PG_*`; Postgres TLS defaults to `require`), so the model can't redirect credentials (security review 2026-12-10) |
 
-- **Path sandbox:** all paths resolve under `NOESIS_LINEAGE_ROOT` (default: the working directory). If a path resolves outside it (`..`, absolute or symlinked), the tool refuses.
+- **Path sandbox:** paths must be relative and are checked lexically before any filesystem call (drives, UNC `\\host`, `..`, `~` and dot-folders are refused), then must resolve under `NOESIS_LINEAGE_ROOT` (default: the working directory), so symlinks can't escape either. Render and scan never overwrite a file that isn't already a lineage file.
+- **Untrusted content:** graph text is labelled as data in the server instructions and tool descriptions, and strings are clipped to 500 characters.
 - **Size cap:** refuse to load a `lineage.json` over 50 MiB, matching the graph caps in `lineage.md`.
 - **Install:** `uvx --from "git+https://github.com/Rushilsalian/Noesis#subdirectory=tools/lineage-mcp" noesis-lineage-mcp`. Later `uvx noesis-lineage-mcp`, once on PyPI.
 - **Client config:** `{"mcpServers":{"noesis-lineage":{"command":"uvx","args":["noesis-lineage-mcp"],"env":{"NOESIS_LINEAGE_ROOT":"..."}}}}`.
@@ -59,11 +60,11 @@ Ship each product to agents in two forms, from one core:
 | Tool | Input | Output | Notes |
 |---|---|---|---|
 | `embed_mint_token` | `dashboardId, tenantValue, userId?, allowedFilters?, fixedFilters?, expiresIn? (60–900, default 300)` | `{token, expiresAt, dashboardId}` | Validated with `MintTokenRequest` before the call; key from env |
-| `embed_snippet` | `framework: nextjs-app-router \| express \| react \| web-component \| html`, `dashboardId`, `tenantExpr?` | server mint route + client component code | Pure, offline |
+| `embed_snippet` | `framework: nextjs-app-router \| express \| react \| web-component` (plain HTML pages use `web-component`), `dashboardId`, `tenantExpr?` | server mint route + client component code | Pure, offline |
 | `embed_explain_error` | `code` | status, meaning, fix steps | From `EMBED_ERRORS` in `@noesis/shared` (`invalid_api_key`, `origin_not_allowed`, …) |
 | `embed_checklist` | none | go-live checklist (tenant column, allowed origins, publish, key rotation) | Pure |
 
-- `NOESIS_API_URL` defaults to `https://app.usenoesis.dev`. Requests carry no `Origin` header (the route rejects browser calls), use a 10 s timeout, and the response is parsed with `MintTokenResponse`.
+- `NOESIS_BASE_URL` (fallback `NOESIS_API_URL`) defaults to `https://app.usenoesis.dev`, https only except localhost. Requests carry no `Origin` header (the route rejects browser calls), use `redirect: 'error'` and a 10 s timeout, and the response is parsed with `MintTokenResponse`. `embed_snippet`'s `tenantExpr` must be a path on the signed-in `user` (never request data).
 - Tokens are bearer credentials. Default TTL in the MCP is 300 s, and results say "test use only, mint from your server in production".
 - **Install:** `node packages/embed-mcp/dist/index.js` after `pnpm -F @noesis/embed-mcp build`. The package stays `private: true` until we decide to publish to npm (then `npx @noesis/embed-mcp`).
 
@@ -86,7 +87,7 @@ Each branch starts from `uat_v1`, then merges back into `uat_v1` with `--no-ff`:
 **Gates before `main`:** `/gate`, plus **security-reviewer** on `feat/embed-mcp` (API key handling) and `feat/lineage-mcp` (`lineage_scan`: datasource credentials and the path sandbox).
 
 ## 6. Test plan
-- Lineage MCP: each tool against `tools/lineage-cli/tests/fixtures/expected/lineage.json`; sandbox escape (`../`, absolute path) refused; scan disabled by default; no network imports (`httpx` not loaded).
+- Lineage MCP: each tool against `tools/lineage-cli/tests/fixtures/expected/lineage.json`; sandbox escape (`../`, absolute path) refused; scan disabled by default; no network imports (`httpx` and `noesis_lineage.share` not loaded, checked in a fresh interpreter).
 - Lineage skill script: `summary`, `find` and `node` against the same fixture.
 - Embed MCP: request body validation (bad UUID, TTL > 900, fixed and allowed filter overlap); missing `NOESIS_API_KEY` fails clearly; mocked `fetch` checks the bearer header, no `Origin`, and response parsing; API errors mapped; the key never appears in results.
 - Skills: manual run in Claude Code against a dev workspace (record in the handoff).

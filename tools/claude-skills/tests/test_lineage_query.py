@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -13,12 +14,13 @@ FIXTURE = ROOT.parent / "lineage-cli" / "tests" / "fixtures" / "expected" / "lin
 _spec = importlib.util.spec_from_file_location(
     "lineage_query", ROOT / "noesis-lineage" / "scripts" / "lineage_query.py"
 )
-assert _spec and _spec.loader
+assert _spec
+assert _spec.loader
 lq = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(lq)
 
 
-def run(capsys: pytest.CaptureFixture[str], *argv: str) -> tuple[int, dict]:
+def run(capsys: pytest.CaptureFixture[str], *argv: str) -> tuple[int, dict[str, Any]]:
     code = lq.main(list(argv))
     out = capsys.readouterr().out
     return code, (json.loads(out) if out else {})

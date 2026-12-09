@@ -42,6 +42,9 @@ jobs:
       - name: Script tests
         run: node --test "scripts/*.test.mjs"
 
+      - name: Claude skill script tests (noesis-embed)
+        run: node --test "tools/claude-skills/tests/*.test.mjs"
+
       - name: UI tokens drift check
         run: node scripts/gen-ui-tokens.mjs --check
 
@@ -118,3 +121,36 @@ jobs:
 
       - name: Pytest (no live SQL Server)
         run: uv run pytest -m "not live_mssql"
+
+  lineage-mcp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/lineage-mcp
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      # No uv.lock committed yet (see manual_attention.md): switch to `uv sync --frozen` once it is.
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Ruff
+        run: |
+          uv run ruff check . ../claude-skills
+          uv run ruff format --check . ../claude-skills
+
+      - name: Mypy
+        run: |
+          uv run mypy --strict src
+          uv run mypy --strict ../claude-skills/noesis-lineage/scripts ../claude-skills/tests
+
+      - name: Pytest (lineage-mcp + noesis-lineage skill script)
+        run: uv run pytest . ../claude-skills/tests

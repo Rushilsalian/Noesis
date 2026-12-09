@@ -39,7 +39,7 @@ def load(path: str) -> dict[str, Any]:
 
 
 def brief(n: dict[str, Any]) -> dict[str, Any]:
-    out = {k: n[k] for k in ("id", "type", "schema", "name") if k in n}
+    out: dict[str, Any] = {k: n[k] for k in ("id", "type", "schema", "name") if k in n}
     if "parseStatus" in n:
         out["parseStatus"] = n["parseStatus"]
     return out
@@ -107,7 +107,7 @@ def node(g: dict[str, Any], target: str) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Query a Noesis lineage.json offline.")
     sub = parser.add_subparsers(dest="cmd", required=True)
     p_sum = sub.add_parser("summary")
     p_sum.add_argument("path")
@@ -128,7 +128,7 @@ def main(argv: list[str] | None = None) -> int:
             out = find(g, args.query, args.type, max(1, min(args.limit, 100)))
         else:
             out = node(g, args.target)
-    except (QueryError, json.JSONDecodeError, KeyError) as exc:
+    except (QueryError, json.JSONDecodeError, UnicodeDecodeError, KeyError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(out, indent=2, ensure_ascii=False))

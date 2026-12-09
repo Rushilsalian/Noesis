@@ -1,0 +1,55 @@
+# Manual attention
+
+Items that need a person: decisions, credentials, external accounts, or checks that couldn't be run from the dev machine. Add new items under a dated heading; tick them off when done.
+
+## 2026-12-10: MCP servers and Claude skills (Lineage, Embed) on `uat_v1`
+
+Spec: `docs/specs/mcp-and-skills.md`. Code: `tools/lineage-mcp`, `packages/embed-mcp`, `tools/claude-skills/`.
+
+### Before merging `uat_v1` to `main`
+- [ ] **Commit `tools/lineage-mcp/uv.lock`.** `uv` isn't installed on the dev machine, so no lockfile exists. Run `cd tools/lineage-mcp && uv lock`, commit, then in `.github/workflows/ci.yml` (job `lineage-mcp`) switch `uv sync` to `uv sync --frozen` and add `cache-dependency-glob: tools/lineage-mcp/uv.lock`.
+- [ ] **Watch the first CI run of the new jobs** (`lineage-mcp`, and the `noesis-embed` script tests in `checks`). They passed locally but have never run on GitHub Actions. The symlink sandbox test only runs there (it's skipped on Windows).
+- [ ] **Repo-wide lint fails on errors that are already on `main`** (not from this work; the files are identical to `origin/main`):
+  - `apps/main-site/components/blocks.tsx:95`: `react/jsx-no-duplicate-props`
+  - `apps/{main-site,atlas,web}/components/case-study-list.tsx:102`: setState called synchronously in an effect (`react-hooks/set-state-in-effect`)
+  `/gate` can't pass until these are fixed.
+- [ ] **Repo-wide typecheck and tests also fail on code that's already on `main`** (run 2026-12-10 on `chore/mcp-skills-hardening`; `apps/` is identical to `origin/main`):
+  - `pnpm typecheck`: 15/16 packages pass. `main-site` fails with `components/blocks.tsx(95,7): TS17001 JSX elements cannot have multiple attributes with the same name` (the same bug as the lint error above).
+  - `pnpm test`: 133 files / 2,269 tests pass, 4 files / 20 tests skipped, **1 failed**: `apps/web/next-config.test.ts > next.config headers > applies baseline headers globally and forbids framing on /app only`. `apps/web/next.config.ts` was last changed in `b2ad3f4` (SEO work); the test expectations need updating, or the header change needs fixing.
+  - All MCP/skill packages pass: `@noesis/embed-mcp` typecheck, lint and 19 tests.
+- [ ] **qa-engineer gate step not run.** The spec §6 test plan is covered by the tests written here: lineage-mcp 30 passed + 1 skipped, embed-mcp 19, skill scripts 4 + 3. Run `/gate` to have qa-engineer extend them if you want that step on record.
+- [ ] **Re-run security-reviewer after the fixes.** Its first pass failed on two blockers in `lineage-mcp`: model-chosen scan host, and UNC paths reaching the network. Both are fixed in `2134df6`, along with the should-fix items, and the embed nits in `0454cd0`. A second review pass hasn't been done.
+- [ ] **Write the phase handoff** (`/handoff mcp-skills`) and add it to `docs/handoffs/INDEX.md`.
+
+### Verification that needs real systems or accounts
+- [ ] Mint a token with `embed_mcp`/`mint-token.mjs` against `app.usenoesis.dev`, using a **test workspace** API key.
+- [ ] Run `lineage_scan` against a real SQL Server and a real PostgreSQL database (env-only config: `NOESIS_LINEAGE_SCAN_*`).
+- [ ] Install `lineage-mcp` with `uvx --from "git+https://github.com/Rushilsalian/Noesis#subdirectory=tools/lineage-mcp" noesis-lineage-mcp`. Confirm the `../lineage-cli` path source resolves from a git checkout.
+- [ ] Load both skills in Claude Code (`cp -r tools/claude-skills/* ~/.claude/skills/`) and run one real task each.
+
+### Decisions
+- [ ] **Reserve the `noesis-lineage` name on PyPI** (dependency confusion). `lineage-mcp` depends on `noesis-lineage>=0.1.0rc1`. Until the name is ours, a published `noesis-lineage-mcp` wheel could resolve a squatted package. Alternative: pin a git URL with a commit hash.
+- [ ] Publish `@noesis/embed-mcp` to npm? It is `private: true` for now.
+- [ ] `mcp` (Python) is pinned `<2`; 2.x exists. Decide when to test and move to it.
+- [ ] Residual, accepted for a local tool: a symlink that already exists inside `NOESIS_LINEAGE_ROOT` and points to a UNC path would be followed by `resolve()` before the inside-root check refuses it.
+
+## 2026-12-10: SEO report for www.usenoesis.dev (SEOmator 91, Seobility 86%), verified against the live site
+
+Checked with `curl` against production on 2026-12-10. **Confirmed** = reproduced; **Not accurate** = the live site disagrees; **Not checked** = needs the external tool or an account.
+
+| Report item | Verdict | Evidence / action |
+|---|---|---|
+| Canonical and og:url point to non-www | **Confirmed, high priority** | `<link rel="canonical" href="https://usenoesis.dev">`, `og:url`, the Organization schema `url`, `sitemap.xml` `<loc>`s and the `robots.txt` `Sitemap:` line all use the apex, and the apex **308-redirects to www**. Code default is already `https://www.usenoesis.dev` (`apps/main-site/lib/site-config.ts`), so production must have `NEXT_PUBLIC_SITE_URL=https://usenoesis.dev` set. **Action:** set it to `https://www.usenoesis.dev` in the `noesis-site` Vercel project (or remove it) and redeploy. |
+| `/llms.txt` missing | **Confirmed live, but the route exists on `main`** | Live `https://www.usenoesis.dev/llms.txt` → 404, yet `apps/main-site/app/llms.txt/route.ts` is on `origin/main` (commit `b2ad3f4`). **Action:** check the latest `noesis-site` production deploy (it looks stale or failed) and redeploy. |
+| 2 `<title>` elements | **Not accurate** | One is the document `<title>`. The other is an SVG accessibility `<title id="hero-graph-title">` inside the hero graph, which is valid HTML. No action. |
+| No Gzip/Brotli compression | **Not accurate** | A GET with `Accept-Encoding: br, gzip` returns `Content-Encoding: br`. The tool probably sent no `Accept-Encoding`. No action. |
+| Render-blocking `0c0hxoamwjsbw.js` | **Not accurate in practice** | It's `<script noModule>`, the legacy polyfill. Modern browsers skip it. All other head scripts are `async`. No action. |
+| HTML 252 KB, inline JS ~153 KB, 956 DOM elements, text ratio 3% | **Confirmed** | 258,506 bytes uncompressed; 157,424 bytes of inline script (mostly the RSC payload); ~1,005 elements; 3.1% text. **Action (optional):** trim the RSC payload (smaller client components, move static data to server-only), lazy-load below-the-fold sections. |
+| Title 24 chars, H1 15 chars | **Confirmed** | `Noesis — Clarity, built.` / `Clarity, built.`. **Action:** lengthen the title, e.g. "Noesis: data lineage, embedded dashboards and geo data", and keep the H1 as brand or add a descriptive subline. |
+| Headings 1 H1 / 6 H2 / 21 H3, `lang="en"` | **Confirmed** | Matches. |
+| Organization schema has no `logo` | **Confirmed** | `ld+json` Organization has no `logo`. **Action:** add `logo` (absolute URL to a square PNG/SVG). |
+| 1 of 4 `<figure>` has no `<figcaption>` | **Confirmed** | 4 figures, 3 figcaptions. **Action:** add the missing caption. |
+| HSTS, X-Frame-Options, Permissions-Policy, CSP | **Confirmed, with a caveat** | All present. The CSP is only `frame-ancestors 'self'` (clickjacking protection, no script/style policy), so "ironclad CSP" overstates it. **Action (optional):** add a nonce-based script CSP. |
+| No `alt-svc` / HTTP/3 header | **Confirmed, no action** | Not sent by Vercel on this response. Not an SEO factor. |
+| Lighthouse 98–100, CWV (FCP 0.3 s, LCP 0.8 s, CLS 0.001) | Not checked | Needs a Lighthouse run. Consistent with the cached (`X-Vercel-Cache: HIT`) static page. |
+| Backlinks (1 referring domain), E-E-A-T signals, reading grade 14.9, link density 24%, 14 small mobile fonts, ~266 KiB image savings | Not checked | Needs the external tools or Search Console. Backlinks and trust signals (customer logos, dates, address) are content and marketing work. |

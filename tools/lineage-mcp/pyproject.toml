@@ -12,7 +12,7 @@ license = "Apache-2.0"
 authors = [{ name = "Noesis" }]
 keywords = ["mcp", "lineage", "sql-server", "postgres", "claude"]
 dependencies = [
-  "noesis-lineage",
+  "noesis-lineage>=0.1.0rc1",
   # Official MCP Python SDK (FastMCP + stdio transport). New dependency: the MCP protocol itself.
   "mcp>=1.20,<2",
 ]

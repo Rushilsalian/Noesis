@@ -8,7 +8,7 @@ Runs locally over stdio. The workspace API key is read from the server's environ
 
 | Tool | What it does |
 |---|---|
-| `embed_snippet` | Server token route + client component for `nextjs-app-router`, `express`, `react`, `web-component` |
+| `embed_snippet` | Server token route + client component for `nextjs-app-router`, `express`, `react`, `web-component`. `tenantExpr` must be a path on the signed-in `user` |
 | `embed_mint_token` | Mint a test token via `POST /api/v1/embed-tokens` (default 300 s, max 900 s) |
 | `embed_explain_error` | Status, meaning and fixes for any Embed error code |
 | `embed_checklist` | Multi-tenant go-live checklist |
@@ -18,7 +18,7 @@ Runs locally over stdio. The workspace API key is read from the server's environ
 | Variable | Purpose |
 |---|---|
 | `NOESIS_API_KEY` | Workspace API key (`nk_…`). Needed only for `embed_mint_token` |
-| `NOESIS_API_URL` | Default `https://app.usenoesis.dev`; https only (http allowed for localhost) |
+| `NOESIS_BASE_URL` | Default `https://app.usenoesis.dev`; https only (http allowed for localhost). `NOESIS_API_URL` is accepted as a fallback. Redirects are refused so the key is never re-sent |
 
 ## Run from the repo
 
