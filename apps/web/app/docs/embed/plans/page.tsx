@@ -11,8 +11,6 @@ const ROWS = [
   PLAN_DEFINITIONS.free,
   PLAN_DEFINITIONS.starter,
   PLAN_DEFINITIONS.growth,
-  PLAN_DEFINITIONS.atlas,
-  PLAN_DEFINITIONS.all,
 ];
 
 export default function EmbedPlansDocsPage() {
@@ -29,7 +27,6 @@ export default function EmbedPlansDocsPage() {
               <th className="px-3 py-2 font-medium">Price (INR/mo)</th>
               <th className="px-3 py-2 font-medium">Dashboards</th>
               <th className="px-3 py-2 font-medium">Monthly Active Viewers</th>
-              <th className="px-3 py-2 font-medium">Atlas cities</th>
               <th className="px-3 py-2 font-medium">Branding</th>
             </tr>
           </thead>
@@ -40,7 +37,6 @@ export default function EmbedPlansDocsPage() {
                 <td className="px-3 py-2">₹{p.monthlyInr.toLocaleString('en-IN')}</td>
                 <td className="px-3 py-2">{p.maxDashboards}</td>
                 <td className="px-3 py-2">{p.maxMav.toLocaleString('en-IN')}</td>
-                <td className="px-3 py-2">{p.atlasCities}</td>
                 <td className="px-3 py-2">{p.hideBranding ? 'White-label' : 'Powered by Noesis'}</td>
               </tr>
             ))}

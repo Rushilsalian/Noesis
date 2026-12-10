@@ -27,8 +27,6 @@ const ZERO_UUID = '00000000-0000-4000-8000-000000000000';
 const PAID_PLANS: readonly { slug: PaidPlan; productSlug: string }[] = [
   { slug: 'starter', productSlug: 'embed' },
   { slug: 'growth', productSlug: 'embed' },
-  { slug: 'atlas', productSlug: 'atlas' },
-  { slug: 'all', productSlug: 'suite' },
 ];
 
 function inr(amount: number): string {
@@ -305,7 +303,8 @@ export function BillingSettings({ workspaceId, role }: { workspaceId: string; ro
             {summary ? (
               <p className="mt-1 text-small text-muted-foreground">
                 Dashboards: {summary.usage.dashboards} / {summary.limits.maxDashboards} · Monthly Active Viewers:{' '}
-                {summary.usage.mav} / {summary.limits.maxMav} · Atlas cities: {summary.limits.atlasCities} · Branding:{' '}
+                {summary.usage.mav} / {summary.limits.maxMav} ·{' '}
+                {summary.limits.atlasCities > 0 ? `Atlas preview access: yes · ` : ''}Branding:{' '}
                 {summary.limits.hideBranding ? 'White-label' : 'Powered by Noesis'}
               </p>
             ) : null}
@@ -334,7 +333,7 @@ export function BillingSettings({ workspaceId, role }: { workspaceId: string; ro
           </p>
         ) : null}
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           {PAID_PLANS.map(({ slug, productSlug }) => {
             const p = PLAN_DEFINITIONS[slug];
             const isCurrent = summary?.plan === slug && sub?.status === 'active';
@@ -353,7 +352,6 @@ export function BillingSettings({ workspaceId, role }: { workspaceId: string; ro
                   <ul className="mt-3 space-y-1 text-small text-muted-foreground">
                     <li>{p.maxDashboards} published dashboards</li>
                     <li>{p.maxMav.toLocaleString('en-IN')} monthly active viewers</li>
-                    <li>{p.atlasCities > 0 ? `${p.atlasCities} Atlas region (MMR)` : 'No Atlas city license'}</li>
                     <li>{p.hideBranding ? 'Remove Powered by Noesis badge' : 'Includes Powered by Noesis badge'}</li>
                   </ul>
                 </div>

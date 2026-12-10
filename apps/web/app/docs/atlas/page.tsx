@@ -30,9 +30,9 @@ export default function AtlasDocsPage() {
         </li>
       </Ul>
       <P>
-        Every KPI card, trend chart, and CSV export in Atlas carries an inline source key and refresh timestamp. Atlas is
-        licensed per workspace under the <C>Atlas MMR</C> (<C>₹4,999/mo</C>) or <C>Noesis Suite</C> (<C>₹12,999/mo</C>)
-        plans.
+        Every KPI card, trend chart, and CSV export in Atlas carries an inline source key and refresh timestamp. Atlas is a
+        Noesis Lab research preview and is not sold. Access is granted per workspace by invitation; contact us to request
+        it.
       </P>
     </article>
   );

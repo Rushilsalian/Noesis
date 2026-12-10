@@ -1,6 +1,7 @@
 import {
   PLAN_DEFINITIONS,
   PRODUCT_PLAN_CATALOG,
+  RETIRED_PRODUCT_NAMES,
   type PlanDefinition,
   type ProductPlanConfigEntry,
 } from '@noesis/shared';
@@ -41,7 +42,7 @@ export function listProductPlanCatalog(): readonly ProductPlanConfigEntry[] {
 
 /**
  * Resolves a billable plan strictly from server-side config keyed by `productSlug`.
- * Returns `null` for free, unknown, or early-access products.
+ * Returns `null` for free, unknown, Noesis Lab, or retired products (Atlas, Noesis Suite).
  */
 export function resolveServerPlan(
   productSlug: string,
@@ -53,22 +54,7 @@ export function resolveServerPlan(
 
   if (planKey === 'test_1inr') {
     if (!isTestPlanEnabled(env)) return null;
-    if (slug === 'atlas') {
-      return {
-        ...TEST_1INR_PLAN,
-        productSlug: 'atlas',
-        productName: 'Atlas by Noesis',
-        atlasCities: 1,
-      };
-    }
-    if (slug === 'embed' || slug === 'suite') {
-      return {
-        ...TEST_1INR_PLAN,
-        productSlug: slug,
-        productName: slug === 'suite' ? 'Noesis Suite' : 'Embed by Noesis',
-      };
-    }
-    return null;
+    return slug === 'embed' ? TEST_1INR_PLAN : null;
   }
 
   const entry = PRODUCT_PLAN_CATALOG[slug];
@@ -93,6 +79,9 @@ export function resolveServerPlan(
 export function resolveProductName(productSlug: string): string {
   if (productSlug in PRODUCT_PLAN_CATALOG) {
     return PRODUCT_PLAN_CATALOG[productSlug]!.productName;
+  }
+  if (productSlug in RETIRED_PRODUCT_NAMES) {
+    return RETIRED_PRODUCT_NAMES[productSlug]!;
   }
   return productSlug.charAt(0).toUpperCase() + productSlug.slice(1);
 }

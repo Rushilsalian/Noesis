@@ -468,8 +468,20 @@ describe('UPI payment lifecycle & security', () => {
     expect(new Date(secondEnd).getTime()).toBeGreaterThan(new Date(firstEnd).getTime());
 
     // Cron: expire pending requests, send 7d reminder, transition active -> grace -> expired, purge 180d proofs
+    // Atlas and Noesis Suite are no longer sold (Atlas is an invite-only Noesis Lab preview).
+    for (const [productSlug, plan] of [
+      ['atlas', 'atlas'],
+      ['suite', 'all'],
+    ] as const) {
+      const retired = await createPaymentRequest(
+        { userId: USER_ID, workspaceId: WS_ID, productSlug, plan, periodMonths: 1 },
+        deps,
+      );
+      expect(retired.ok).toBe(false);
+    }
+
     const created3 = await createPaymentRequest(
-      { userId: USER_ID, workspaceId: WS_ID, productSlug: 'atlas', plan: 'atlas', periodMonths: 1 },
+      { userId: USER_ID, workspaceId: WS_ID, productSlug: 'embed', plan: 'growth', periodMonths: 1 },
       deps,
     );
     expect(created3.ok).toBe(true);

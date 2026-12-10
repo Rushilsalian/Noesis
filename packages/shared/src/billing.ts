@@ -2,10 +2,16 @@ import { z } from 'zod';
 import { Uuid } from './common';
 import { QueryResult } from './query';
 
+/**
+ * Every plan value a workspace can hold. `atlas` and `all` (Noesis Suite) are no longer sold:
+ * Atlas is a Noesis Lab research preview, granted per workspace by an operator (`pnpm atlas:grant`).
+ * They stay here so existing and granted workspaces keep resolving to their limits and Atlas access.
+ */
 export const PlanSlug = z.enum(['free', 'starter', 'growth', 'atlas', 'all']);
 export type PlanSlug = z.infer<typeof PlanSlug>;
 
-export const PaidPlanSlug = z.enum(['starter', 'growth', 'atlas', 'all']);
+/** Plans that can be bought today. */
+export const PaidPlanSlug = z.enum(['starter', 'growth']);
 export type PaidPlanSlug = z.infer<typeof PaidPlanSlug>;
 
 export const SubscriptionStatus = z.enum(['active', 'grace', 'expired', 'cancelled']);
@@ -87,6 +93,7 @@ export const PLAN_DEFINITIONS: Readonly<Record<PlanSlug, PlanDefinition>> = {
       'Encrypted credentials and full workspace audit logs',
     ],
   },
+  // Not sold: operator-granted access to the Atlas research preview (Noesis Lab).
   atlas: {
     slug: 'atlas',
     productSlug: 'atlas',
@@ -103,6 +110,7 @@ export const PLAN_DEFINITIONS: Readonly<Record<PlanSlug, PlanDefinition>> = {
       'CSV and PNG exports with verified source attribution',
     ],
   },
+  // Not sold: legacy Noesis Suite (Embed Growth limits plus Atlas access) for workspaces that already hold it.
   all: {
     slug: 'all',
     productSlug: 'suite',
@@ -129,7 +137,7 @@ export interface ProductPlanConfigEntry {
 
 /**
  * Product-keyed INR plan catalog consumed by both the pricing page and payment request handlers.
- * Adding plans for a new live product requires one entry here.
+ * Only plans listed here can be bought. Adding plans for a new live product requires one entry here.
  */
 export const PRODUCT_PLAN_CATALOG: Readonly<Record<string, ProductPlanConfigEntry>> = {
   embed: {
@@ -137,16 +145,12 @@ export const PRODUCT_PLAN_CATALOG: Readonly<Record<string, ProductPlanConfigEntr
     productName: 'Embed by Noesis',
     plans: [PLAN_DEFINITIONS.free, PLAN_DEFINITIONS.starter, PLAN_DEFINITIONS.growth],
   },
-  atlas: {
-    productSlug: 'atlas',
-    productName: 'Atlas by Noesis',
-    plans: [PLAN_DEFINITIONS.atlas],
-  },
-  suite: {
-    productSlug: 'suite',
-    productName: 'Noesis Suite',
-    plans: [PLAN_DEFINITIONS.all],
-  },
+};
+
+/** Display names for products whose plans are no longer sold but may still appear on past payments and subscriptions. */
+export const RETIRED_PRODUCT_NAMES: Readonly<Record<string, string>> = {
+  atlas: 'Atlas by Noesis',
+  suite: 'Noesis Suite',
 };
 
 export function getPlanDefinition(plan: string | null | undefined): PlanDefinition {
