@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "toolVersion": "0.2.0",
+    "scannedAt": "2026-12-01T12:00:00+00:00",
+    "serverVersionHash": "b3eacd33433b31b5252351032c9b3e7a2e7aa7738d5decdf0dd6c62680853c06",
+    "databaseHash": "8950abfda7b727630760dd35bcf5c3daa7631aff223a90f7728c0d2521dde10c",
+    "objectCounts": {
+      "tables": 0,
+      "views": 0,
+      "procedures": 2,
+      "functions": 0
+    },
+    "parseSummary": {
+      "ok": 0,
+      "partial": 1,
+      "failed": 1
+    },
+    "dialect": "tsql"
+  },
+  "nodes": [
+    {
+      "id": "[dbo].[p1]",
+      "type": "procedure",
+      "schema": "dbo",
+      "name": "p1",
+      "parseStatus": "failed",
+      "parseIssues": [
+        {
+          "code": "parse_error",
+          "message": "Could not parse the module"
+        }
+      ]
+    },
+    {
+      "id": "[dbo].[p2]",
+      "type": "procedure",
+      "schema": "dbo",
+      "name": "p2",
+      "parseStatus": "partial",
+      "parseIssues": [
+        {
+          "code": "dynamic_sql",
+          "message": "EXEC(...) builds SQL at run time"
+        }
+      ]
+    }
+  ],
+  "edges": [],
+  "rules": []
+}

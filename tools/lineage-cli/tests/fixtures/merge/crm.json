@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "toolVersion": "0.2.0",
+    "scannedAt": "2026-12-01T12:00:00+00:00",
+    "serverVersionHash": "b3eacd33433b31b5252351032c9b3e7a2e7aa7738d5decdf0dd6c62680853c06",
+    "databaseHash": "9261ceef0b969e70ac20f1510f07a1e0d8db05f20c75161a2ef43b4eba27a7aa",
+    "objectCounts": {
+      "tables": 1,
+      "views": 1,
+      "procedures": 0,
+      "functions": 0
+    },
+    "parseSummary": {
+      "ok": 1,
+      "partial": 0,
+      "failed": 0
+    },
+    "dialect": "tsql"
+  },
+  "nodes": [
+    {
+      "id": "[dbo].[customers]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "customers",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "dataType": "varchar",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[dbo].[v_cust]",
+      "type": "view",
+      "schema": "dbo",
+      "name": "v_cust",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false
+        }
+      ],
+      "parseStatus": "ok"
+    }
+  ],
+  "edges": [
+    {
+      "id": "reads:[dbo].[customers]->[dbo].[v_cust]",
+      "from": "[dbo].[customers]",
+      "to": "[dbo].[v_cust]",
+      "kind": "reads",
+      "columns": [
+        "id"
+      ],
+      "source": "parsed"
+    }
+  ],
+  "columnEdges": [
+    {
+      "fromNode": "[dbo].[customers]",
+      "fromColumn": "id",
+      "toNode": "[dbo].[v_cust]",
+      "toColumn": "id",
+      "kind": "direct"
+    }
+  ],
+  "rules": []
+}

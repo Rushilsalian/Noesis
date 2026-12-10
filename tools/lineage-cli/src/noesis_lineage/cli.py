@@ -49,6 +49,13 @@ class DialectMode(StrEnum):
     postgres = "postgres"
 
 
+class FailOn(StrEnum):
+    removed = "removed"
+    removed_dependents = "removed-dependents"
+    parse_regressions = "parse-regressions"
+    any = "any"
+
+
 class ImpactDirection(StrEnum):
     down = "down"
     up = "up"
@@ -293,6 +300,131 @@ def impact(
         dst = f"{hop.to_node}.{hop.to_column}" if hop.to_column else hop.to_node
         expr = f" [{hop.expression}]" if hop.expression else ""
         typer.echo(f"  [{hop.depth}] ({hop.kind}) {src} -> {dst}{expr}")
+
+
+@app.command()
+def diff(
+    a: Annotated[Path, typer.Argument(help="Base lineage.json (before).")],
+    b: Annotated[Path, typer.Argument(help="Head lineage.json (after).")],
+    as_json: Annotated[bool, typer.Option("--json", help="Print the diff as JSON.")] = False,
+    fail_on: Annotated[
+        list[FailOn] | None,
+        typer.Option(
+            "--fail-on",
+            help="Exit 1 when this holds (repeatable): removed, removed-dependents, "
+            "parse-regressions, any.",
+        ),
+    ] = None,
+) -> None:
+    """Compare two lineage graphs offline. Exit 0 = no failing change, 1 = --fail-on matched,
+    2 = invalid input."""
+    from noesis_lineage.analysis import AnalysisInputError, load_graph, to_json
+    from noesis_lineage.diff import dialect_warning, diff_graphs, format_human, matched_conditions
+
+    try:
+        graph_a = load_graph(a)
+        graph_b = load_graph(b)
+    except AnalysisInputError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from None
+    warning = dialect_warning(graph_a, graph_b)
+    if warning:
+        typer.echo(warning, err=True)
+    result = diff_graphs(graph_a, graph_b)
+    typer.echo(to_json(result), nl=False) if as_json else typer.echo(format_human(result))
+    matched = matched_conditions(result, graph_a, graph_b, [f.value for f in fail_on or []])
+    if matched:
+        typer.echo(f"--fail-on matched: {', '.join(matched)}", err=True)
+        raise typer.Exit(1)
+
+
+@app.command()
+def merge(
+    inputs: Annotated[
+        list[Path] | None, typer.Option("-i", "--input", help="lineage.json to merge (repeatable).")
+    ] = None,
+    aliases: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--as", help="Alias for the preceding -i: `db` or `server.db` (repeatable, unique)."
+        ),
+    ] = None,
+    output: Annotated[Path, typer.Option("-o", "--output", help="Merged output file.")] = Path(
+        "merged.json"
+    ),
+) -> None:
+    """Merge graphs from several databases into one. Ids become [alias].[schema].[name]."""
+    from noesis_lineage.analysis import AnalysisInputError, load_graph, to_json
+    from noesis_lineage.merge import merge_graphs
+
+    paths, names = inputs or [], aliases or []
+    if not paths:
+        typer.echo("error: give at least one -i FILE --as ALIAS pair", err=True)
+        raise typer.Exit(2)
+    if len(paths) != len(names):
+        typer.echo(
+            f"error: {len(paths)} -i input(s) but {len(names)} --as alias(es); "
+            "every -i needs its own --as",
+            err=True,
+        )
+        raise typer.Exit(2)
+    try:
+        merged = merge_graphs([(load_graph(p), n) for p, n in zip(paths, names, strict=True)])
+    except AnalysisInputError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from None
+    except GraphValidationError as exc:
+        typer.echo("error: the merged graph failed validation; nothing was written:", err=True)
+        for line in exc.errors[:10]:
+            typer.echo(f"  {line}", err=True)
+        raise typer.Exit(2) from None
+    output.write_bytes(to_json(merged).encode("utf-8"))  # LF endings on every platform
+    stubs = sum(1 for n in merged["nodes"] if n["type"] == "external")
+    typer.echo(
+        f"Wrote {output}: {len(merged['nodes'])} nodes ({stubs} unresolved external), "
+        f"{len(merged['edges'])} edges from {len(paths)} inputs. Nothing was uploaded.",
+        err=True,
+    )
+
+
+@app.command()
+def unused(
+    input_path: Annotated[
+        Path, typer.Option("-i", "--input", help="lineage.json to inspect.")
+    ] = Path("lineage.json"),
+    as_json: Annotated[bool, typer.Option("--json", help="Print the report as JSON.")] = False,
+    exclude_schema: Annotated[
+        list[str] | None,
+        typer.Option("--exclude-schema", help="Ignore objects in this schema (repeatable)."),
+    ] = None,
+    ignore_file: Annotated[
+        Path | None,
+        typer.Option(
+            "--ignore-file",
+            help="Glob patterns (* and ?) on node ids, one per line. "
+            "Default: ./.noesis-lineage-ignore when present.",
+        ),
+    ] = None,
+) -> None:
+    """List objects not referenced by other database objects, and broken references."""
+    from noesis_lineage.analysis import AnalysisInputError, load_graph, to_json
+    from noesis_lineage.unused import (
+        DEFAULT_IGNORE_FILE,
+        find_unused,
+        format_human,
+        read_ignore_file,
+    )
+
+    try:
+        graph = load_graph(input_path)
+        if ignore_file is None and Path(DEFAULT_IGNORE_FILE).is_file():
+            ignore_file = Path(DEFAULT_IGNORE_FILE)
+        patterns = read_ignore_file(ignore_file) if ignore_file is not None else []
+    except AnalysisInputError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from None
+    report = find_unused(graph, exclude_schemas=tuple(exclude_schema or ()), ignore=patterns)
+    typer.echo(to_json(report), nl=False) if as_json else typer.echo(format_human(report))
 
 
 # `login`, `share` and `logout` import the network code lazily, inside the function bodies, so

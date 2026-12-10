@@ -1,0 +1,48 @@
+{
+  "cases": [
+    {
+      "name": "stubs",
+      "inputs": [
+        {
+          "file": "sales.json",
+          "alias": "salesdb"
+        },
+        {
+          "file": "crm.json",
+          "alias": "crmdb"
+        },
+        {
+          "file": "srv2.json",
+          "alias": "srv2.crm"
+        }
+      ],
+      "expected": "stubs.expected.json"
+    },
+    {
+      "name": "alias_conflict",
+      "inputs": [
+        {
+          "file": "sales.json",
+          "alias": "Shop"
+        },
+        {
+          "file": "crm.json",
+          "alias": "shop"
+        }
+      ],
+      "error": "duplicate alias",
+      "exitCode": 2
+    },
+    {
+      "name": "alias_too_deep",
+      "inputs": [
+        {
+          "file": "sales.json",
+          "alias": "a.b.c"
+        }
+      ],
+      "error": "at most one dot",
+      "exitCode": 2
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "cases": [
+    {
+      "name": "basic",
+      "a": "basic/a.json",
+      "b": "basic/b.json",
+      "expected": "basic/expected.json",
+      "runs": [
+        {
+          "failOn": [],
+          "exitCode": 0
+        },
+        {
+          "failOn": [
+            "removed"
+          ],
+          "exitCode": 1
+        },
+        {
+          "failOn": [
+            "removed-dependents"
+          ],
+          "exitCode": 1
+        },
+        {
+          "failOn": [
+            "parse-regressions"
+          ],
+          "exitCode": 1
+        },
+        {
+          "failOn": [
+            "any"
+          ],
+          "exitCode": 1
+        },
+        {
+          "failOn": [
+            "parse-regressions",
+            "any"
+          ],
+          "exitCode": 1
+        }
+      ]
+    },
+    {
+      "name": "identical",
+      "a": "identical/a.json",
+      "b": "identical/b.json",
+      "expected": "identical/expected.json",
+      "runs": [
+        {
+          "failOn": [
+            "removed",
+            "removed-dependents",
+            "parse-regressions",
+            "any"
+          ],
+          "exitCode": 0
+        }
+      ]
+    },
+    {
+      "name": "removed_only",
+      "a": "removed_only/a.json",
+      "b": "removed_only/b.json",
+      "expected": "removed_only/expected.json",
+      "runs": [
+        {
+          "failOn": [
+            "removed"
+          ],
+          "exitCode": 1
+        },
+        {
+          "failOn": [
+            "removed-dependents"
+          ],
+          "exitCode": 0
+        },
+        {
+          "failOn": [
+            "parse-regressions"
+          ],
+          "exitCode": 0
+        },
+        {
+          "failOn": [
+            "any"
+          ],
+          "exitCode": 1
+        }
+      ]
+    },
+    {
+      "name": "added_only",
+      "a": "added_only/a.json",
+      "b": "added_only/b.json",
+      "expected": "added_only/expected.json",
+      "runs": [
+        {
+          "failOn": [
+            "removed"
+          ],
+          "exitCode": 0
+        },
+        {
+          "failOn": [
+            "removed-dependents"
+          ],
+          "exitCode": 0
+        },
+        {
+          "failOn": [
+            "parse-regressions"
+          ],
+          "exitCode": 0
+        },
+        {
+          "failOn": [
+            "any"
+          ],
+          "exitCode": 1
+        }
+      ]
+    },
+    {
+      "name": "parse_regression",
+      "a": "parse_regression/a.json",
+      "b": "parse_regression/b.json",
+      "expected": "parse_regression/expected.json",
+      "runs": [
+        {
+          "failOn": [
+            "removed"
+          ],
+          "exitCode": 0
+        },
+        {
+          "failOn": [
+            "removed-dependents"
+          ],
+          "exitCode": 0
+        },
+        {
+          "failOn": [
+            "parse-regressions"
+          ],
+          "exitCode": 1
+        },
+        {
+          "failOn": [
+            "any"
+          ],
+          "exitCode": 1
+        }
+      ]
+    },
+    {
+      "name": "dialects",
+      "a": "dialects/a.json",
+      "b": "dialects/b.json",
+      "expected": "dialects/expected.json",
+      "stderrContains": "different dialects",
+      "runs": [
+        {
+          "failOn": [
+            "any"
+          ],
+          "exitCode": 0
+        }
+      ]
+    }
+  ]
+}

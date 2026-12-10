@@ -1,0 +1,73 @@
+{
+  "reportVersion": 1,
+  "items": [
+    {
+      "id": "[audit].[log]",
+      "category": "table_unread",
+      "confidence": "high",
+      "reason": "Never read or written; not referenced by database code; apps may still use it"
+    },
+    {
+      "id": "[dbo].[old_codes]",
+      "category": "table_unread",
+      "confidence": "high",
+      "reason": "Never read or written; not referenced by database code; apps may still use it"
+    },
+    {
+      "id": "[dbo].[stage_import]",
+      "category": "table_write_only",
+      "confidence": "high",
+      "reason": "Written but never read; not referenced by database code; apps may still use it"
+    },
+    {
+      "id": "[dbo].[v_stale]",
+      "category": "view_unread",
+      "confidence": "high",
+      "reason": "Never read; not referenced by database code; apps may still use it"
+    },
+    {
+      "id": "[dbo].[usp_enc]",
+      "category": "procedure_uncalled",
+      "confidence": "high",
+      "reason": "Never called; not referenced by database code; apps may still use it"
+    },
+    {
+      "id": "[dbo].[usp_load]",
+      "category": "procedure_uncalled",
+      "confidence": "high",
+      "reason": "Never called; not referenced by database code; apps may still use it"
+    },
+    {
+      "id": "[dbo].[usp_report]",
+      "category": "procedure_uncalled",
+      "confidence": "high",
+      "reason": "Never called; not referenced by database code; apps may still use it"
+    },
+    {
+      "id": "[dbo].[fn_unused]",
+      "category": "function_uncalled",
+      "confidence": "high",
+      "reason": "Never called; not referenced by database code; apps may still use it"
+    },
+    {
+      "id": "[dbo].[usp_broken]",
+      "category": "broken_reference",
+      "missing": "[dbo].[missing_tbl]",
+      "confidence": "high",
+      "reason": "References [dbo].[missing_tbl], which is not in the scanned database"
+    }
+  ],
+  "summary": {
+    "total": 9,
+    "byCategory": {
+      "table_unread": 2,
+      "table_write_only": 1,
+      "view_unread": 1,
+      "procedure_uncalled": 3,
+      "function_uncalled": 1,
+      "broken_reference": 1
+    },
+    "high": 9,
+    "low": 0
+  }
+}

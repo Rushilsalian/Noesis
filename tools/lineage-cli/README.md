@@ -88,6 +88,69 @@ debugging). Run `noesis-lineage scan --help` for the full list.
 Useful `impact` options: `-c/--column`, `-d/--direction down|up|both`, `--max-depth N` (default
 20) and `--json`. Without `--column` it traces at object level.
 
+## Compare, merge and find unused objects
+
+`diff`, `merge` and `unused` read `lineage.json` files only. They make no network requests and
+never connect to a database.
+
+```bash
+# What changed between two scans? Exit 1 when a --fail-on condition matches (repeatable).
+uvx noesis-lineage diff base.json head.json --fail-on removed-dependents
+uvx noesis-lineage diff base.json head.json --json > diff.json
+
+# Combine graphs from several databases (every -i needs its own --as).
+uvx noesis-lineage merge -i sales.json --as salesdb -i crm.json --as srv2.crm -o merged.json
+
+# Objects nothing else in the database uses, plus broken references.
+uvx noesis-lineage unused -i lineage.json --exclude-schema audit
+```
+
+**diff.** Objects are matched by node id, edges by edge id, column edges by
+`fromNode|fromColumn|toNode|toColumn` and rules by `nodeId|kind|sha256(sql)[:16]`. A node counts as
+`changed` when its `type`, `parseStatus`, `columns` (order ignored), `sql` (only when both graphs
+carry it) or `parameters` differ. The JSON output (`diffVersion: 1`) has sorted arrays, so it is
+byte-stable. Findings:
+
+- `removed_with_dependents`: an object, or a column of a surviving object, that is gone from the
+  second graph while a surviving node still depends on it (up to 50 dependents are listed).
+  A node counts as a dependent when the second graph still references the removed thing, or the
+  first did and the node's SQL is not known to have changed. Scan with `--include-sql` for
+  fewer false positives.
+- `new_parse_failure`: a module that is `failed` in the second graph and was not before.
+- `new_unresolved_reference`: an `external` stub that appears only in the second graph.
+
+`--fail-on` modes: `removed` (any node removed), `removed-dependents` (any
+`removed_with_dependents` finding), `parse-regressions` (a `new_parse_failure` finding, or a node
+whose `parseStatus` got worse), `any` (any difference). Exit codes: 0 = no failing change,
+1 = a `--fail-on` condition matched, 2 = invalid input. Graphs with different dialects are
+compared with a warning. A GitHub Actions example is in
+[`examples/lineage-diff.yml`](examples/lineage-diff.yml).
+
+**merge.** Local ids become `[alias].[schema].[name]`; an alias of the form `server.db` gives a
+4-part id. An `external` stub whose id equals a rewritten id (for example `[crmdb].[dbo].[customers]`
+or `[srv2].[crm].[dbo].[accounts]`) is replaced by the real node and its edges, column edges and
+rules are re-pointed; other stubs stay `external`. `database` and `server` on each node come from
+the alias text, and `meta.inputKind` is `merge` with one `meta.sources[]` entry per input.
+`meta.databaseHash` is the sha256 of the sorted input hashes joined with newlines, and
+`objectCounts` and `parseSummary` are summed. Duplicate aliases (compared case-insensitively),
+a missing `--as`, or an input that is already merged exit 2. The result is validated before it is
+written.
+
+**unused.** Categories (mutually exclusive): `table_unread` (never read or written),
+`table_write_only` (written, never read), `view_unread`, `procedure_uncalled`,
+`function_uncalled` and `broken_reference` (a module whose parse issues name an object missing
+from the catalog, or that uses an unresolved stub pointing into a database that is part of the
+graph). How edges count: `reads` out of a table or view is a read; `writes` into one is a write;
+`calls` and `references` into an object are uses; a table that is the parent of a foreign key
+counts as used (the child side does not); self edges are ignored. Results are `confidence: low`
+whenever any module has a `dynamic_sql` issue, otherwise `high`. `--exclude-schema` is
+repeatable. The ignore file (`--ignore-file`, default `./.noesis-lineage-ignore` when present)
+holds one glob per line (`*` and `?`, case-insensitive, `#` comments) matched against the node id
+(`[dbo].[stage_*]`) or the plain `schema.name`.
+
+Everything reported is **not referenced by database code; apps may still use it.** Check
+application code, jobs and reports before removing anything.
+
 ## Permissions
 
 The scan only runs `SELECT`s against catalog views.

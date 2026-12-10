@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "toolVersion": "0.2.0",
+    "scannedAt": "2026-12-01T12:00:00+00:00",
+    "serverVersionHash": "b3eacd33433b31b5252351032c9b3e7a2e7aa7738d5decdf0dd6c62680853c06",
+    "databaseHash": "8950abfda7b727630760dd35bcf5c3daa7631aff223a90f7728c0d2521dde10c",
+    "objectCounts": {
+      "tables": 1,
+      "views": 0,
+      "procedures": 0,
+      "functions": 0
+    },
+    "parseSummary": {
+      "ok": 0,
+      "partial": 0,
+      "failed": 0
+    },
+    "dialect": "tsql"
+  },
+  "nodes": [
+    {
+      "id": "[dbo].[t2]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "t2"
+    }
+  ],
+  "edges": [],
+  "rules": []
+}

@@ -56,6 +56,8 @@ export type LineageDiffFindingCode = z.infer<typeof LineageDiffFindingCode>;
 export const LineageDiffFinding = z.strictObject({
   code: LineageDiffFindingCode,
   id: NodeId,
+  /** Set when the finding is about one removed column of `id`. */
+  column: z.string().min(1).max(256).optional(),
   dependents: z.array(NodeId).max(LINEAGE_DIFF_MAX_DEPENDENTS),
 });
 export type LineageDiffFinding = z.infer<typeof LineageDiffFinding>;

@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "name": "categories",
+      "input": "categories.json",
+      "expected": "categories.expected.json"
+    },
+    {
+      "name": "dynamic_sql",
+      "input": "dynamic_sql.json",
+      "expected": "dynamic_sql.expected.json"
+    },
+    {
+      "name": "filtered",
+      "input": "categories.json",
+      "excludeSchema": [
+        "audit"
+      ],
+      "ignoreFile": "ignore.txt",
+      "expected": "filtered.expected.json"
+    },
+    {
+      "name": "merged_stub",
+      "input": "../merge/stubs.expected.json",
+      "expected": "merged_stub.expected.json"
+    }
+  ]
+}

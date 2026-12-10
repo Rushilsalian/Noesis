@@ -212,6 +212,30 @@ def test_scan_and_render_import_closure_has_no_network_modules() -> None:
     assert not [m for m, imps in render_closure.items() if any(_is_forbidden(i) for i in imps)]
 
 
+@pytest.mark.parametrize(
+    "entry",
+    ["noesis_lineage.diff", "noesis_lineage.merge", "noesis_lineage.unused"],
+)
+def test_analysis_commands_import_closure_is_offline_and_driverless(entry: str) -> None:
+    closure = _closure(entry)
+    assert entry in closure
+    drivers = (
+        "pyodbc",
+        "pg8000",
+        "noesis_lineage.catalog.mssql",
+        "noesis_lineage.catalog.postgres",
+    )
+    bad = {
+        mod: sorted(
+            i
+            for i in imps
+            if _is_forbidden(i) or any(i == d or i.startswith(d + ".") for d in drivers)
+        )
+        for mod, imps in closure.items()
+    }
+    assert {m: o for m, o in bad.items() if o} == {}
+
+
 def test_no_source_file_outside_share_imports_network_modules() -> None:
     offenders: dict[str, list[str]] = {}
     for path in SRC.rglob("*.py"):
