@@ -9,12 +9,12 @@ Spec: `docs/specs/mcp-and-skills.md`. Code: `tools/lineage-mcp`, `packages/embed
 ### Before merging `uat_v1` to `main`
 - [ ] **Commit `tools/lineage-mcp/uv.lock`.** `uv` isn't installed on the dev machine, so no lockfile exists. Run `cd tools/lineage-mcp && uv lock`, commit, then in `.github/workflows/ci.yml` (job `lineage-mcp`) switch `uv sync` to `uv sync --frozen` and add `cache-dependency-glob: tools/lineage-mcp/uv.lock`.
 - [ ] **Watch the first CI run of the new jobs** (`lineage-mcp`, and the `noesis-embed` script tests in `checks`). They passed locally but have never run on GitHub Actions. The symlink sandbox test only runs there (it's skipped on Windows).
-- [ ] **Repo-wide lint fails on errors that are already on `main`** (not from this work; the files are identical to `origin/main`):
+- [x] **Repo-wide lint fails on errors that are already on `main`** (fixed on `feat/site-core-and-lab`, 2026-12-10: duplicate `style` removed; case-study list reads `?id=` with `useSyncExternalStore`; `pnpm lint` clean in main-site, atlas and web) (not from this work; the files are identical to `origin/main`):
   - `apps/main-site/components/blocks.tsx:95`: `react/jsx-no-duplicate-props`
   - `apps/{main-site,atlas,web}/components/case-study-list.tsx:102`: setState called synchronously in an effect (`react-hooks/set-state-in-effect`)
   `/gate` can't pass until these are fixed.
 - [ ] **Repo-wide typecheck and tests also fail on code that's already on `main`** (run 2026-12-10 on `chore/mcp-skills-hardening`; `apps/` is identical to `origin/main`):
-  - `pnpm typecheck`: 15/16 packages pass. `main-site` fails with `components/blocks.tsx(95,7): TS17001 JSX elements cannot have multiple attributes with the same name` (the same bug as the lint error above).
+  - `pnpm typecheck`: 15/16 packages pass. `main-site` fails with `components/blocks.tsx(95,7): TS17001 JSX elements cannot have multiple attributes with the same name` (the same bug as the lint error above). Fixed on `feat/site-core-and-lab`.
   - `pnpm test`: 133 files / 2,269 tests pass, 4 files / 20 tests skipped, **1 failed**: `apps/web/next-config.test.ts > next.config headers > applies baseline headers globally and forbids framing on /app only`. `apps/web/next.config.ts` was last changed in `b2ad3f4` (SEO work); the test expectations need updating, or the header change needs fixing.
   - All MCP/skill packages pass: `@noesis/embed-mcp` typecheck, lint and 19 tests.
 - [ ] **qa-engineer gate step not run.** The spec §6 test plan is covered by the tests written here: lineage-mcp 30 passed + 1 skipped, embed-mcp 19, skill scripts 4 + 3. Run `/gate` to have qa-engineer extend them if you want that step on record.
