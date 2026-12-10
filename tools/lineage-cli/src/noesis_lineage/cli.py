@@ -23,7 +23,10 @@ from noesis_lineage.validate import GraphValidationError
 
 app = typer.Typer(
     name="noesis-lineage",
-    help="Map SQL Server tables, views and stored procedures. Runs locally; uploads nothing.",
+    help=(
+        "Map SQL Server and PostgreSQL tables, views and stored procedures. "
+        "Runs locally; uploads nothing unless you run `share`."
+    ),
     no_args_is_help=True,
     add_completion=False,
 )
