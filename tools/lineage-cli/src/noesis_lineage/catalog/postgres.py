@@ -158,9 +158,7 @@ class PostgresCatalogSource:
                 mod_rows = fetch(pg_queries.MODULES_ALL)
                 dep_rows = fetch(pg_queries.DEPENDENCIES_ALL)
 
-            data.modules = [
-                ModuleRow(str(r[0]), str(r[1]), _text(r[2])) for r in mod_rows
-            ]
+            data.modules = [ModuleRow(str(r[0]), str(r[1]), _text(r[2])) for r in mod_rows]
             data.dependencies = [
                 DependencyRow(str(r[0]), str(r[1]), None, None, _text(r[2]), str(r[3]))
                 for r in dep_rows

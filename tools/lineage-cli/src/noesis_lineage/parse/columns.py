@@ -182,9 +182,7 @@ class _ColumnTracer:
             else:
                 self.ctes[alias.lower()] = col_map
 
-    def _build_from_scope(
-        self, owner: exp.Expr
-    ) -> list[tuple[str, tuple[str, object]]]:
+    def _build_from_scope(self, owner: exp.Expr) -> list[tuple[str, tuple[str, object]]]:
         """Return ordered ``[(alias_lower, source_desc), ...]`` for direct sources of ``owner``."""
         sources: list[tuple[str, tuple[str, object]]] = []
 
@@ -442,9 +440,7 @@ class _ColumnTracer:
                 return []
             explicit_cols: list[str] = []
             if isinstance(this, exp.Schema):
-                explicit_cols = [
-                    n for e in this.expressions if (n := _ident(e)) is not None
-                ]
+                explicit_cols = [n for e in this.expressions if (n := _ident(e)) is not None]
             elif not _is_temp(dst_parts):
                 explicit_cols = _lookup_catalog_cols(dst_parts, self.known_columns)
             src_query = tree.expression
