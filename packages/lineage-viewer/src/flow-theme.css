@@ -56,3 +56,8 @@
     animation: none !important;
   }
 }
+
+/* Edges are display-only: the visible stroke must not catch the pointer either (see flow.ts). */
+.react-flow__edge {
+  pointer-events: none;
+}

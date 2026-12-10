@@ -147,6 +147,9 @@ export function toFlowEdges(view: ViewModel, options: EdgeOptions = {}): Edge[] 
       type: 'default',
       animated: touches && !e.aggregated && FLOWING_KINDS.has(primary),
       focusable: false,
+      // Edges are display-only (no edge handlers). No hit area, so an edge never steals the pointer
+      // from a node: highlighted edges are raised above nodes, which would otherwise cause hover flicker.
+      interactionWidth: 0,
       zIndex: touches ? 5 : 1,
       ariaLabel: e.aggregated ? edgeLabel(e.kinds, e.count) : `${primary} edge`,
       style,
