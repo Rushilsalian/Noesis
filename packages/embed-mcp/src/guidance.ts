@@ -25,7 +25,7 @@ const FIXES: Record<EmbedErrorCode, string[]> = {
   dataset_not_embeddable: ['Set a tenant column on the dataset and enable embedding for it.'],
   publish_blocked: ['Every chart must use an embeddable dataset with a tenant column before publishing.'],
   datasource_inactive: ['Run the connection test on the datasource until it passes.'],
-  datasource_not_read_only: ['Connect with a database user that has read-only grants.'],
+  datasource_not_read_only: ['Connect with a database user that has read-only grants, or have a workspace admin accept write access on the datasource.'],
   datasource_unreachable: ['Allow Noesis to reach the database host (firewall/IP allow-list) and check host and port.'],
   datasource_auth_failed: ['Update the datasource credentials in the console.'],
   blocked_host: ['Private, loopback and link-local hosts are refused. Use a publicly reachable host.'],

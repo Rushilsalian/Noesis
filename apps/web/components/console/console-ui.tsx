@@ -73,6 +73,7 @@ export function Field({
 
 const BADGE_TONES = {
   ok: 'border-success/50 text-success',
+  warn: 'border-warning/50 text-warning',
   bad: 'border-danger/50 text-danger',
   neutral: 'text-muted-foreground',
 } as const;

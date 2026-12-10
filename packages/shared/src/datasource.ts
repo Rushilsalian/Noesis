@@ -119,6 +119,16 @@ export type DatasourceConfig = z.infer<typeof DatasourceConfig>;
 export const DatasourceSecret = z.strictObject({ password: z.string().min(1).max(16384) });
 export type DatasourceSecret = z.infer<typeof DatasourceSecret>;
 
+/**
+ * Types whose connectors run every query in a transaction that cannot persist writes
+ * (postgres/mysql: READ ONLY transaction; mssql: always rolled back). Only these may accept a
+ * write-capable login, and only with an explicit, audited owner acknowledgement.
+ */
+export const WRITE_ACCESS_ACCEPTABLE_TYPES = ['postgres', 'mysql', 'mssql'] as const satisfies readonly DatasourceType[];
+export function canAcceptWriteAccess(type: DatasourceType): boolean {
+  return (WRITE_ACCESS_ACCEPTABLE_TYPES as readonly DatasourceType[]).includes(type);
+}
+
 export const DatasourceStatus = z.enum(['pending', 'active', 'error']);
 export type DatasourceStatus = z.infer<typeof DatasourceStatus>;
 
@@ -130,9 +140,14 @@ export const CreateDatasourceRequest = z
     name: DatasourceName,
     config: DatasourceConfig,
     secret: DatasourceSecret.optional(),
+    /** Owner acknowledgement that the login may hold write permissions (see WRITE_ACCESS_ACCEPTABLE_TYPES). */
+    acceptWriteAccess: z.boolean().optional(),
   })
   .superRefine((v, ctx) => {
     const isDemo = v.config.type === 'demo';
+    if (v.acceptWriteAccess && !canAcceptWriteAccess(v.config.type)) {
+      ctx.addIssue({ code: 'custom', path: ['acceptWriteAccess'], message: 'This datasource type must use a read-only login' });
+    }
     if (isDemo && v.secret) {
       ctx.addIssue({ code: 'custom', path: ['secret'], message: 'The demo datasource has no secret' });
     }
@@ -142,11 +157,15 @@ export const CreateDatasourceRequest = z
   });
 export type CreateDatasourceRequest = z.infer<typeof CreateDatasourceRequest>;
 
-/** Omitted `secret` keeps the stored password. */
+/**
+ * Omitted `secret` keeps the stored password. Changing `config` or `secret` clears a previous
+ * write-access acknowledgement unless `acceptWriteAccess: true` is sent again.
+ */
 export const UpdateDatasourceRequest = z.strictObject({
   name: DatasourceName.optional(),
   config: DatasourceConfig.optional(),
   secret: DatasourceSecret.optional(),
+  acceptWriteAccess: z.boolean().optional(),
 });
 export type UpdateDatasourceRequest = z.infer<typeof UpdateDatasourceRequest>;
 
@@ -160,6 +179,8 @@ export const DatasourceSummary = z.strictObject({
   lastErrorCode: z.string().nullable(),
   hasSecret: z.boolean(),
   configVersion: z.number().int().min(1),
+  /** The owner accepted a login that may hold write permissions. */
+  writeAccessAccepted: z.boolean(),
 });
 export type DatasourceSummary = z.infer<typeof DatasourceSummary>;
 
@@ -174,6 +195,8 @@ export const TestDatasourceResponse = z.strictObject({
   latencyMs: z.number().int().min(0),
   serverVersion: z.string().max(200).nullable(),
   readOnly: z.strictObject({ ok: z.boolean(), findings: z.array(ReadOnlyFinding) }),
+  /** True when the login is not read-only but the owner accepted write access, so the datasource is still usable. */
+  writeAccessAccepted: z.boolean(),
 });
 export type TestDatasourceResponse = z.infer<typeof TestDatasourceResponse>;
 

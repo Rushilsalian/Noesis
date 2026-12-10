@@ -120,6 +120,42 @@ export function streamRequest(req: sql.Request, text: string, maxRows: number): 
   });
 }
 
+/**
+ * SQL Server has no session-level read-only mode, so every statement runs inside an explicit
+ * transaction that is ALWAYS rolled back: even when the login can write (an admin-accepted
+ * datasource), nothing a query does to data or schema is persisted. The rollback runs on success,
+ * error, cancel and deadline. If the transaction was already aborted by the server, the driver
+ * releases the connection and SQL Server rolls the work back itself.
+ */
+export interface RollbackOnlyTx {
+  begin(): Promise<unknown>;
+  rollback(): Promise<unknown>;
+  request(): sql.Request;
+}
+
+const realTx = (pool: sql.ConnectionPool): RollbackOnlyTx => {
+  const tx = new sql.Transaction(pool);
+  return { begin: () => tx.begin(), rollback: () => tx.rollback(), request: () => new sql.Request(tx) };
+};
+
+export async function inRolledBackTransaction<T>(
+  pool: sql.ConnectionPool,
+  run: (req: sql.Request) => Promise<T>,
+  makeTx: (pool: sql.ConnectionPool) => RollbackOnlyTx = realTx,
+): Promise<T> {
+  const tx = makeTx(pool);
+  try {
+    await tx.begin();
+  } catch (e) {
+    throw mapDriverError('mssql', e);
+  }
+  try {
+    return await run(tx.request());
+  } finally {
+    await tx.rollback().catch(() => undefined);
+  }
+}
+
 export function createMssqlConnector(t: MssqlTarget): PooledConnector {
   const pool = buildPool(t);
   let connecting: Promise<sql.ConnectionPool> | null = null;
@@ -134,18 +170,19 @@ export function createMssqlConnector(t: MssqlTarget): PooledConnector {
     dialect: 'mssql',
     async execute(q: CompiledQuery, o: ExecuteOptions): Promise<RawResult> {
       const p = await ensure();
-      const req = p.request();
-      q.parameters.forEach((v, i) => req.input(String(i + 1), v));
-      try {
-        return await withDeadline(
-          streamRequest(req, q.sql, o.maxRows),
-          o.timeoutMs + DEADLINE_SLACK_MS,
-          () => req.cancel(),
-          o.signal,
-        );
-      } catch (e) {
-        throw mapDriverError('mssql', e);
-      }
+      return inRolledBackTransaction(p, async (req) => {
+        q.parameters.forEach((v, i) => req.input(String(i + 1), v));
+        try {
+          return await withDeadline(
+            streamRequest(req, q.sql, o.maxRows),
+            o.timeoutMs + DEADLINE_SLACK_MS,
+            () => req.cancel(),
+            o.signal,
+          );
+        } catch (e) {
+          throw mapDriverError('mssql', e);
+        }
+      });
     },
     async close() {
       connecting = null;
@@ -169,22 +206,23 @@ export async function openMssqlSession(t: MssqlTarget): Promise<TestSession> {
       return cleanVersion(r[0]?.v);
     },
     async query(text, params) {
-      const req = pool.request();
-      req.arrayRowMode = true;
-      (params ?? []).forEach((v, i) => req.input(String(i + 1), v));
-      try {
-        const res = await withDeadline(req.query(text), 5_000, () => req.cancel());
-        const { columns, rows } = toColumnsAndRows(res.recordset);
-        return rows.map((row) => {
-          const o: Row = {};
-          columns.forEach((n, i) => {
-            o[n] = row[i];
+      return inRolledBackTransaction(pool, async (req) => {
+        req.arrayRowMode = true;
+        (params ?? []).forEach((v, i) => req.input(String(i + 1), v));
+        try {
+          const res = await withDeadline(req.query(text), 5_000, () => req.cancel());
+          const { columns, rows } = toColumnsAndRows(res.recordset);
+          return rows.map((row) => {
+            const o: Row = {};
+            columns.forEach((n, i) => {
+              o[n] = row[i];
+            });
+            return o;
           });
-          return o;
-        });
-      } catch (e) {
-        throw mapDriverError('mssql', e);
-      }
+        } catch (e) {
+          throw mapDriverError('mssql', e);
+        }
+      });
     },
     async ddlProbe(tableName): Promise<DdlProbeOutcome> {
       assertProbeName(tableName);

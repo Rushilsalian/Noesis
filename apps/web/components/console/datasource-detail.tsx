@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
-import type { SchemaResponse, TestDatasourceResponse } from '@noesis/shared';
+import { canAcceptWriteAccess, type SchemaResponse, type TestDatasourceResponse } from '@noesis/shared';
 import type { ClientError } from './api';
 import { Database, PlugZap } from 'lucide-react';
 import { Button, buttonVariants } from '@noesis/ui/components/button';
@@ -30,6 +30,21 @@ export function DatasourceDetail({
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<TestDatasourceResponse | null>(null);
   const [testError, setTestError] = useState<ClientError | null>(null);
+  const [ackBusy, setAckBusy] = useState(false);
+  const [ackError, setAckError] = useState<ClientError | null>(null);
+
+  /** Sets or clears the write-access acknowledgement, then re-tests (the change resets status to pending). */
+  async function setWriteAccess(accept: boolean) {
+    setAckBusy(true);
+    setAckError(null);
+    const r = await datasourcesApi.update(datasourceId, { acceptWriteAccess: accept });
+    setAckBusy(false);
+    if (!r.ok) {
+      setAckError(r.error);
+      return;
+    }
+    await runTest();
+  }
 
   async function runTest() {
     setTesting(true);
@@ -82,6 +97,34 @@ export function DatasourceDetail({
             {testing ? <LoadingState label="Testing connection" /> : null}
             {testError ? <ErrorState error={testError} onRetry={() => void runTest()} /> : null}
             {testResult ? <TestPanel result={testResult} /> : null}
+            {ackError ? <ErrorState error={ackError} onRetry={() => setAckError(null)} /> : null}
+            {editable && canAcceptWriteAccess(d.config.type) && !d.writeAccessAccepted && testResult && !testResult.readOnly.ok ? (
+              <div className="mb-4 flex flex-col gap-2 rounded-lg border border-warning/50 p-4" data-testid="accept-write-access">
+                <p className="font-medium">Use this login anyway?</p>
+                <p className="text-sm text-muted-foreground">
+                  Noesis will run every query in a transaction that is rolled back, so it never changes your data. The
+                  stored password still grants write access; a read-only login is safer. Requires the admin role.
+                </p>
+                <div>
+                  <Button type="button" variant="outline" data-testid="accept-write-access-button" disabled={ackBusy || testing} onClick={() => void setWriteAccess(true)}>
+                    {ackBusy ? 'Saving…' : 'Accept write access and re-test'}
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+            {d.writeAccessAccepted ? (
+              <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-warning/50 p-4" data-testid="write-access-accepted">
+                <Badge tone="warn">Write access accepted</Badge>
+                <span className="flex-1 text-sm text-muted-foreground">
+                  The login may write; Noesis rolls back every query.
+                </span>
+                {editable ? (
+                  <Button type="button" variant="outline" data-testid="revoke-write-access" disabled={ackBusy || testing} onClick={() => void setWriteAccess(false)}>
+                    Require read-only
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
             <h2 className="mb-3 mt-8 text-h3 text-foreground">Schema</h2>
             {d.status === 'active' ? (
               <SchemaBrowser slug={slug} datasourceId={d.id} isDemo={d.config.type === 'demo'} editable={editable} />
@@ -98,7 +141,7 @@ export function DatasourceDetail({
 }
 
 function TestPanel({ result }: { result: TestDatasourceResponse }): ReactNode {
-  const verdict = readOnlyVerdict(result.readOnly);
+  const verdict = readOnlyVerdict({ ...result.readOnly, writeAccessAccepted: result.writeAccessAccepted });
   return (
     <div
       role="status"
@@ -118,7 +161,7 @@ function TestPanel({ result }: { result: TestDatasourceResponse }): ReactNode {
         {verdict.title}
       </p>
       {result.readOnly.findings.length > 0 ? (
-        <ul className="list-disc pl-5 text-danger" data-testid="readonly-findings">
+        <ul className={`list-disc pl-5 ${result.writeAccessAccepted ? 'text-warning' : 'text-danger'}`} data-testid="readonly-findings">
           {result.readOnly.findings.map((f) => (
             <li key={f.code}>
               <code className="font-mono text-small">{f.code}</code>: {f.message}

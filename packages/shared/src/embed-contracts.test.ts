@@ -458,3 +458,38 @@ describe('requests and errors', () => {
     expect(EMBED_ERRORS.unknown_field.status).toBe(400);
   });
 });
+
+describe('datasource write-access acknowledgement', () => {
+  const ws = '00000000-0000-4000-8000-000000000001';
+  const mssql = { type: 'mssql', host: 'h', port: 1433, database: 'd', user: 'sa', trustServerCertificate: false };
+  it('is accepted for postgres, mysql and mssql', () => {
+    for (const config of [
+      mssql,
+      { type: 'postgres', host: 'h', port: 5432, database: 'd', user: 'u', ssl: { mode: 'require' } },
+      { type: 'mysql', host: 'h', port: 3306, database: 'd', user: 'u', ssl: { mode: 'require' } },
+    ]) {
+      const r = CreateDatasourceRequest.safeParse({
+        workspaceId: ws,
+        name: 'n',
+        config,
+        secret: { password: 'p' },
+        acceptWriteAccess: true,
+      });
+      expect(r.success).toBe(true);
+    }
+  });
+  it('is refused for warehouse and demo types', () => {
+    const r = CreateDatasourceRequest.safeParse({
+      workspaceId: ws,
+      name: 'n',
+      config: { type: 'bigquery', projectId: 'my-project-1', dataset: 'ds' },
+      secret: { password: '{}' },
+      acceptWriteAccess: true,
+    });
+    expect(r.success).toBe(false);
+    expect(
+      CreateDatasourceRequest.safeParse({ workspaceId: ws, name: 'n', config: { type: 'demo' }, acceptWriteAccess: true })
+        .success,
+    ).toBe(false);
+  });
+});
