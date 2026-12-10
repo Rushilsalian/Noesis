@@ -1,6 +1,6 @@
-# Founder on-camera reels, 11 to 14 Dec 2026
+# Founder on-camera reels, 11 to 20 Dec 2026
 
-A and B are the two co-founders. One speaker per beat; cut on every line. Screen shots use a demo or dev database you own.
+A and B are the two co-founders. One speaker per beat; cut on every line. Screen shots use a demo or dev database you own. Numbers in hooks (400 procs, 50 customers, 200 lines, 20 people) are illustrative examples, not customer stories.
 
 ## 2026-12-11 09:30 · Meet the founders
 - Product: studio · keyword: none · ~28s spoken · hook #24 The Reveal (81)
@@ -35,7 +35,7 @@ Follow along this week for the demos.
 ```
 
 ## 2026-12-11 13:30 · 400 procs, can't drop one table
-- Product: lineage · keyword: LINEAGE · ~30s spoken · hook #3 Nobody Tells You (81)
+- Product: lineage · keyword: LINEAGE · ~26s spoken · hook #3 Nobody Tells You (81)
 - Set-up: A on camera with the laptop visible. Screen-record the terminal and the map separately.
 
 | # | Who | Say | On screen | Shot |
@@ -68,7 +68,7 @@ Comment LINEAGE and we'll DM you the repo.
 ```
 
 ## 2026-12-11 21:30 · Who dropped that column?
-- Product: gitql · keyword: GITQL · ~30s spoken · hook #21 Mid-Sentence Start (63)
+- Product: gitql · keyword: GITQL · ~26s spoken · hook #21 Mid-Sentence Start (63)
 - Set-up: B on camera, A off camera asking the question. Screen-record the terminal.
 
 | # | Who | Say | On screen | Shot |
@@ -100,7 +100,7 @@ Comment GITQL and we'll DM you the beta waitlist.
 ```
 
 ## 2026-12-12 09:30 · Ten lakh, not one million
-- Product: embed · keyword: EMBED · ~24s spoken · hook #13 Before And After, On Screen (84)
+- Product: embed · keyword: EMBED · ~20s spoken · hook #13 Before And After, On Screen (84)
 - Set-up: A on camera holding a phone with a dashboard on it. Screen-record the Embed number format setting.
 
 | # | Who | Say | On screen | Shot |
@@ -128,7 +128,7 @@ Comment EMBED and we'll DM you the link.
 ```
 
 ## 2026-12-12 13:30 · "We already use Flyway."
-- Product: gitql · keyword: GITQL · ~30s spoken · hook #12 The Objection (83)
+- Product: gitql · keyword: GITQL · ~22s spoken · hook #12 The Objection (83)
 - Set-up: Two-person exchange. A plays the sceptic, B answers. Cut between you on every line.
 
 | # | Who | Say | On screen | Shot |
@@ -158,7 +158,7 @@ In beta on PostgreSQL, MySQL, SQL Server and Oracle. Comment GITQL and we'll DM 
 ```
 
 ## 2026-12-13 09:30 · Lineage now maps PostgreSQL
-- Product: lineage · keyword: LINEAGE · ~28s spoken · hook #3 Nobody Tells You (80)
+- Product: lineage · keyword: LINEAGE · ~24s spoken · hook #3 Nobody Tells You (80)
 - Set-up: B on camera. Screen-record one scan against a Postgres dev database you own (never a customer one).
 
 | # | Who | Say | On screen | Shot |
@@ -189,7 +189,7 @@ Free and open source. Comment LINEAGE and we'll DM you the repo.
 ```
 
 ## 2026-12-13 13:30 · The tenant ID belongs on the server
-- Product: embed · keyword: EMBED · ~28s spoken · hook #2 Negative Command (51)
+- Product: embed · keyword: EMBED · ~25s spoken · hook #2 Negative Command (51)
 - Set-up: A on camera, B at a whiteboard or holding a sheet of paper with 'tenant_id' on it.
 
 | # | Who | Say | On screen | Shot |
@@ -216,7 +216,7 @@ Comment EMBED and we'll DM you the link to start free.
 ```
 
 ## 2026-12-13 21:30 · Production stopped matching
-- Product: gitql · keyword: GITQL · ~26s spoken · hook #3 Nobody Tells You (87)
+- Product: gitql · keyword: GITQL · ~22s spoken · hook #3 Nobody Tells You (87)
 - Set-up: B on camera, late-evening lamp light. Screen-record gitql drift in a CI log or terminal.
 
 | # | Who | Say | On screen | Shot |
@@ -243,7 +243,7 @@ GitQL by Noesis is in beta on PostgreSQL, MySQL, SQL Server and Oracle. Comment 
 ```
 
 ## 2026-12-14 09:30 · Give your AI agent the map
-- Product: lineage · keyword: LINEAGE · ~28s spoken · hook #3 Nobody Tells You (52)
+- Product: lineage · keyword: LINEAGE · ~20s spoken · hook #3 Nobody Tells You (52)
 - Set-up: A on camera, laptop open with Claude Code. Screen-record an agent calling a lineage tool on a demo lineage.json.
 
 | # | Who | Say | On screen | Shot |
@@ -271,7 +271,7 @@ Comment LINEAGE and we'll DM you the repo.
 ```
 
 ## 2026-12-14 13:30 · Which one should you try first?
-- Product: studio · keyword: none · ~26s spoken · hook #16 The Verbatim Question (100)
+- Product: studio · keyword: none · ~18s spoken · hook #16 The Verbatim Question (100)
 - Set-up: Both on camera. A asks, B answers fast. Three quick cuts, one per product.
 
 | # | Who | Say | On screen | Shot |
@@ -296,4 +296,327 @@ Schema changes still going out as hand-written scripts? GitQL.
 Comment LINEAGE, EMBED or GITQL and we'll DM you the right link.
 
 #database #saas #devtools
+```
+
+## 2026-12-15 09:30 · Who gets the discount? The proc knows
+- Product: lineage · keyword: LINEAGE · ~20s spoken · hook #3 Nobody Tells You (81)
+- Set-up: A on camera, B off camera. Screen-record the procedure panel in the Lineage viewer on a demo database.
+
+| # | Who | Say | On screen | Shot |
+|---|---|---|---|---|
+| 1 | A | Who gets the discount? Only the proc knows. | Who gets the discount? | A to camera, holds up a printout |
+| 2 | B | So where is the rule? | Where's the rule? | B, off camera |
+| 3 | A | Buried in a WHERE, a JOIN and a HAVING. | WHERE · JOIN · HAVING | Screen: the proc's SQL, scrolling |
+| 4 | A | Lineage pulls those out for every procedure. | Rules, per procedure | Screen: click the proc in the map |
+| 5 | B | Filters, joins and aggregations, listed in plain view. | Filters · joins · aggregations | Screen: the business-rules panel |
+| 6 | A | It's not documentation. It's what you read when there isn't any. | When there are no docs | A to camera |
+| 7 | B | Comment LINEAGE. Find out who gets the discount. | Comment LINEAGE | B steps into frame |
+
+Caption:
+
+```
+Nobody wrote down who gets the discount. The stored procedure knows, and the rule is buried in a WHERE, a JOIN and a HAVING.
+
+Lineage by Noesis pulls the business rules out of every procedure it scans: the filters, the joins and the aggregations, next to the tables it reads and writes.
+
+It's not a replacement for documentation. It's what you read when there isn't any.
+
+SQL Server and PostgreSQL. Free and open source. Comment LINEAGE and we'll DM you the repo.
+
+#sqlserver #postgresql #datalineage
+```
+
+## 2026-12-15 13:30 · Formatting isn't a schema change
+- Product: gitql · keyword: GITQL · ~18s spoken · hook #13 Before And After, On Screen (55)
+- Set-up: B on camera at the laptop. Screen-record a line diff in Git, then gitql diff on the same change.
+
+| # | Who | Say | On screen | Shot |
+|---|---|---|---|---|
+| 1 | B | You reformatted 1 view. The diff lit up. | 1 view. 200 red lines. | B to camera, laptop turned to lens |
+| 2 | A | So did anything actually change? | Did anything change? | A, leaning in |
+| 3 | B | A text diff can't tell you. It compares lines. | Text diffs compare lines | Screen: noisy git diff |
+| 4 | B | gitql diff compares objects. Tables, columns, indexes, views. | GitQL compares objects | Screen: gitql diff |
+| 5 | B | Formatting doesn't show up. Real changes do. | Only real changes | Screen: the one real change |
+| 6 | A | Same view, one real change. | 1 real change | A to camera |
+| 7 | B | Comment GITQL, and reformat that view in peace. | Comment GITQL | B to camera |
+
+Caption:
+
+```
+You reformatted one view and the text diff lit up from top to bottom. Did anything actually change?
+
+A line diff can't tell you. GitQL by Noesis compares schema objects instead: tables, columns, indexes, views and procedures. Formatting changes don't show up as noise, so the one real change is the only thing left to review.
+
+The red-lines count on screen is an example, not a measured number.
+
+In beta on PostgreSQL, MySQL, SQL Server and Oracle. Comment GITQL and we'll DM you the beta waitlist.
+
+#postgresql #database #devops
+```
+
+## 2026-12-16 09:30 · Don't spend months on customer dashboards
+- Product: embed · keyword: EMBED · ~21s spoken · hook #1 Cost Confession (78)
+- Set-up: Both on camera. A plays the dev with a long to-do list on a sticky note, B answers. Screen-record the dashboard editor.
+
+| # | Who | Say | On screen | Shot |
+|---|---|---|---|---|
+| 1 | A | You don't have months to build customer dashboards. | No months to spare | A, holding a long sticky note |
+| 2 | B | And your customers still want them inside your app. | Inside your app | B to camera |
+| 3 | B | With Embed, you connect your database read-only. | 1 read-only connection | Screen: add a datasource |
+| 4 | B | Define a dataset with a tenant column. | Dataset + tenant column | Screen: dataset settings |
+| 5 | A | Then build the dashboard, or describe it and edit the draft. | Build it, or describe it | Screen: visual editor |
+| 6 | B | Drop in the React component or the web component. | React or web component | Screen: the SDK snippet |
+| 7 | A | Comment EMBED, and skip the months. | Comment EMBED | A crumples the sticky note |
+
+Caption:
+
+```
+Your customers want dashboards inside the software they pay for. You don't have months to build them.
+
+With Embed by Noesis you connect PostgreSQL, MySQL, SQL Server, BigQuery, Snowflake or ClickHouse with a read-only user, define datasets with a tenant column, and build dashboards in a visual editor, or describe one and edit the AI draft.
+
+Then drop in the React component or the web component. Each customer sees only their own data, enforced on every query.
+
+There's a free development workspace. Comment EMBED and we'll DM you the link.
+
+#saas #embeddedanalytics #buildinpublic
+```
+
+## 2026-12-16 13:30 · Where does this number come from?
+- Product: lineage · keyword: LINEAGE · ~18s spoken · hook #16 The Verbatim Question (84)
+- Set-up: A on camera pointing at a report on a second screen. Screen-record an upstream impact query.
+
+| # | Who | Say | On screen | Shot |
+|---|---|---|---|---|
+| 1 | A | Where does your revenue number come from? | Where does this come from? | A points at a report |
+| 2 | B | Most people only trace downstream. What breaks. | Downstream: what breaks | B to camera |
+| 3 | B | Lineage traces upstream too. Where the data comes from. | Upstream: where it's from | Screen: impact -d up |
+| 4 | A | Down to the column, through views and procs. | Column by column | Screen: impact -c ... -d both |
+| 5 | A | Every hop, with the object that writes it. | Every hop listed | Screen: the path in the map |
+| 6 | B | Comment LINEAGE, and know where your number comes from. | Comment LINEAGE | B to camera |
+
+Caption:
+
+```
+Someone asks where the revenue number on a report comes from, and nobody can answer.
+
+Lineage by Noesis traces both directions. Downstream shows what breaks if you change something. Upstream shows where the data comes from, column by column, through views and stored procedures.
+
+noesis-lineage impact -i sales.json Sales.SalesOrderHeader -c TotalDue -d both --max-depth 3
+
+Free and open source, for SQL Server and PostgreSQL. Comment LINEAGE and we'll DM you the repo.
+
+#sqlserver #postgresql #datalineage
+```
+
+## 2026-12-17 09:30 · The plan warns before it drops
+- Product: gitql · keyword: GITQL · ~20s spoken · hook #3 Nobody Tells You (58)
+- Set-up: B on camera, A off camera. Screen-record gitql plan output with a destructive-step warning, then gitql apply --dry-run.
+
+| # | Who | Say | On screen | Shot |
+|---|---|---|---|---|
+| 1 | B | 1 DROP COLUMN. Did anyone warn you? | 1 DROP COLUMN. Warned? | B to camera |
+| 2 | A | Usually it's line 40 of a script nobody read. | Line 40. Unread. | A, off camera |
+| 3 | B | gitql plan writes the migration in dependency order. | Dependency-ordered plan | Screen: gitql plan --out |
+| 4 | B | Destructive steps get a warning before they run. | Warning before it drops | Screen: the warning |
+| 5 | B | Then gitql apply --dry-run, before anything executes. | Dry run first | Screen: apply --dry-run |
+| 6 | A | So the drop happens on purpose, or not at all. | On purpose, or not at all | A steps in |
+| 7 | B | Comment GITQL before the next DROP COLUMN. | Comment GITQL | B to camera |
+
+Caption:
+
+```
+One DROP COLUMN, on line 40 of a migration script nobody read closely.
+
+gitql plan writes the migration for you in dependency order and flags destructive steps with a warning. Then gitql apply --dry-run shows what would run before anything executes. Nothing touches the database until you run gitql apply on a plan you reviewed.
+
+GitQL by Noesis is in beta on PostgreSQL, MySQL, SQL Server and Oracle. Comment GITQL and we'll DM you the beta waitlist.
+
+#postgresql #database #devops
+```
+
+## 2026-12-17 13:30 · Stop exporting the Monday dashboard
+- Product: embed · keyword: EMBED · ~14s spoken · hook #2 Negative Command (61)
+- Set-up: A on camera with a spreadsheet open, looking tired. Screen-record the schedule settings in Embed.
+
+| # | Who | Say | On screen | Shot |
+|---|---|---|---|---|
+| 1 | A | 20 people want this dashboard every Monday. | 20 people. Every Monday. | A, sighing at a spreadsheet |
+| 2 | B | So you export it, every single Monday. | Export. Again. | B to camera |
+| 3 | B | Embed sends dashboards by email on a schedule. | Scheduled email reports | Screen: schedule settings |
+| 4 | A | Up to 20 recipients, and every delivery is logged. | Up to 20 · every send logged | Screen: delivery log |
+| 5 | B | Comment EMBED, and stop exporting it every Monday. | Comment EMBED | A closes the laptop |
+
+Caption:
+
+```
+Twenty people want the same dashboard every Monday, so someone exports it every Monday.
+
+Embed by Noesis sends dashboards by email on a schedule, to up to 20 recipients, and logs every delivery.
+
+The same dashboards live inside your product for your customers, with the tenant filter enforced on our server.
+
+Comment EMBED and we'll DM you the link to start free.
+
+#saas #embeddedanalytics #buildinpublic
+```
+
+## 2026-12-18 09:30 · What broke, and who changed it?
+- Product: studio · keyword: none · ~18s spoken · hook #21 Mid-Sentence Start (81)
+- Set-up: Both on camera. A asks, B answers the first half, A the second. Screen-record lineage impact, then gitql log.
+
+| # | Who | Say | On screen | Shot |
+|---|---|---|---|---|
+| 1 | A | You changed 1 table. What broke? | What broke? What changed? | Both in frame |
+| 2 | B | What breaks is a dependency question. That's Lineage. | Depends on it? Lineage | Screen: impact -d down |
+| 3 | B | It shows every view and proc that reads that table. | Every reader, listed | Screen: the map |
+| 4 | A | What changed, and who, is a history question. That's GitQL. | Who changed it? GitQL | Screen: gitql log |
+| 5 | A | Every schema change is a commit, with blame. | Commits + blame | Screen: gitql blame |
+| 6 | B | Change the table anyway. Comment LINEAGE or GITQL. | Comment LINEAGE or GITQL | Both in frame |
+
+Caption:
+
+```
+You changed one table. Two questions follow: what broke, and what exactly changed?
+
+What breaks is a dependency question. Lineage by Noesis shows every view, function and procedure that reads or writes that table.
+
+What changed, and who changed it, is a history question. GitQL by Noesis keeps every schema change as a commit, so gitql log and gitql blame answer it.
+
+Lineage is free and open source. GitQL is in beta. Comment LINEAGE or GITQL and we'll DM you the link.
+
+#database #sqlserver #postgresql
+```
+
+## 2026-12-18 13:30 · One binary. No Oracle client.
+- Product: gitql · keyword: GITQL · ~14s spoken · hook #13 Before And After, On Screen (63)
+- Set-up: B on camera holding a laptop. Screen-record downloading and running the single gitql binary.
+
+| # | Who | Say | On screen | Shot |
+|---|---|---|---|---|
+| 1 | B | No Oracle client. No ODBC. 1 binary. | 1 binary. Nothing else. | B to camera |
+| 2 | A | So I don't install drivers first? | No drivers? | A, surprised |
+| 3 | B | GitQL is one static binary for Windows, macOS and Linux. | Windows · macOS · Linux | Screen: the download |
+| 4 | B | Same commands on Postgres, MySQL, SQL Server and Oracle. | 4 engines, same commands | Screen: gitql target add |
+| 5 | A | Comment GITQL. 1 binary, and you're in. | Comment GITQL | A to camera |
+
+Caption:
+
+```
+No Oracle Instant Client. No ODBC runtime. One binary.
+
+GitQL by Noesis ships as a single static binary for Windows, macOS and Linux, with the same commands on PostgreSQL, MySQL, SQL Server and Oracle.
+
+It's in beta, and free during the beta. Comment GITQL and we'll DM you the waitlist.
+
+#postgresql #database #devops
+```
+
+## 2026-12-19 09:30 · A dashboard tool shouldn't change 1 row
+- Product: embed · keyword: EMBED · ~14s spoken · hook #2 Negative Command (78)
+- Set-up: A on camera. Screen-record the datasource screen showing a read-only user, and the query timeout setting.
+
+| # | Who | Say | On screen | Shot |
+|---|---|---|---|---|
+| 1 | A | Your dashboard tool shouldn't change 1 row. | Shouldn't change 1 row | A to camera |
+| 2 | B | Embed connects with a read-only user by default. | Read-only user | Screen: datasource screen |
+| 3 | B | Queries have timeouts and row caps. | Timeouts + row caps | Screen: settings |
+| 4 | A | Even a write-capable login runs in a transaction that can't persist. | Writes never persist | A to camera |
+| 5 | B | Comment EMBED. Not 1 row changes. | Comment EMBED | B to camera |
+
+Caption:
+
+```
+A dashboard tool shouldn't be able to change a single row in your database.
+
+Embed by Noesis connects with a read-only user by default, with statement timeouts and row caps on every query. If an admin explicitly accepts a write-capable login, queries still run in a transaction that can't persist.
+
+Datasource credentials are encrypted and every workspace keeps an audit log.
+
+Comment EMBED and we'll DM you the link to start free.
+
+#saas #embeddedanalytics #buildinpublic
+```
+
+## 2026-12-19 13:30 · 3 things we will never ask for
+- Product: studio · keyword: none · ~22s spoken · hook #12 The Objection (78)
+- Set-up: Both on camera, side by side. Count on fingers. No screen recording needed.
+
+| # | Who | Say | On screen | Shot |
+|---|---|---|---|---|
+| 1 | A | 3 things we will never ask for. | 3 things we never ask for | Both in frame |
+| 2 | B | 1. sa on your SQL Server. | 1. sa | B, one finger |
+| 3 | B | Lineage needs VIEW DEFINITION. That's it. | VIEW DEFINITION only | B to camera |
+| 4 | A | 2. Your schema on our servers. | 2. Your schema | A, two fingers |
+| 5 | A | GitQL history lives in your own Git repo. | History stays in your Git | A to camera |
+| 6 | B | 3. A tenant ID from the browser. | 3. Tenant ID from the browser | B, three fingers |
+| 7 | B | Embed takes it only from a signed token. | Signed token only | B to camera |
+| 8 | A | Comment the tool you want. All 3 are linked. | Comment the name | Both in frame |
+
+Caption:
+
+```
+Three things we will never ask you for.
+
+1. sa on your SQL Server. A Lineage by Noesis scan needs VIEW DEFINITION and reads catalog views.
+2. Your schema on our servers. GitQL by Noesis keeps your schema history in your own Git repository.
+3. A tenant ID from the browser. Embed by Noesis takes the tenant only from a signed token your server mints.
+
+Comment LINEAGE, GITQL or EMBED and we'll DM you the link.
+
+#database #security #buildinpublic
+```
+
+## 2026-12-20 09:30 · Inherited a database? The first hour
+- Product: lineage · keyword: LINEAGE · ~18s spoken · hook #5 Time Collapse (81)
+- Set-up: B on camera with a coffee, Sunday-morning feel. Screen-record a scan, render and the map, on a demo database.
+
+| # | Who | Say | On screen | Shot |
+|---|---|---|---|---|
+| 1 | B | You inherited 1 database. Here's the first hour. | Inherited 1 database | B to camera, coffee |
+| 2 | B | Minute 1: scan it with a read-only login. | Min 1: read-only scan | Screen: uvx noesis-lineage scan |
+| 3 | A | Minute 5: render the map. One HTML file. | Min 5: render the map | Screen: render command |
+| 4 | A | Then find the objects everything depends on. | What everything depends on | Screen: map, biggest node |
+| 5 | B | Check what failed to parse. That's where to look first. | Read the failures first | Screen: parse status |
+| 6 | A | Comment LINEAGE. Make your first hour count. | Comment LINEAGE | A to camera |
+
+Caption:
+
+```
+You've just inherited a database nobody documented. Here's a first hour that tells you something.
+
+1. Scan it with a read-only login: uvx noesis-lineage scan --server sql01 --database Sales --user report_reader -o sales.json
+2. Render it: uvx noesis-lineage render -i sales.json -o sales.html. One offline HTML file.
+3. Find the objects everything else depends on.
+4. Check the parse status. What failed or parsed partly is where to look first.
+
+Lineage by Noesis is free and open source, for SQL Server and PostgreSQL. Nothing is uploaded. Comment LINEAGE and we'll DM you the repo.
+
+#sqlserver #postgresql #datalineage
+```
+
+## 2026-12-20 13:30 · Your agent can write the token route
+- Product: embed · keyword: EMBED · ~16s spoken · hook #2 Negative Command (84)
+- Set-up: A on camera at the laptop with Claude Code open. Screen-record the agent using the Embed skill on a demo app.
+
+| # | Who | Say | On screen | Shot |
+|---|---|---|---|---|
+| 1 | A | Stop hand-writing token routes. Your agent can. | Stop hand-writing token routes | A to camera |
+| 2 | B | Embed has a Claude skill and an MCP server. | Claude skill + MCP server | Screen: Claude Code |
+| 3 | A | It writes the token route and the client component. | Token route + component | Screen: the generated route |
+| 4 | B | It mints short-lived test tokens and runs the go-live checklist. | Test tokens + go-live checks | Screen: checklist output |
+| 5 | A | Comment EMBED. Let your agent write the token route. | Comment EMBED | A to camera |
+
+Caption:
+
+```
+Stop hand-writing the token route for your embedded dashboards. Your coding agent can do it.
+
+Embed by Noesis ships a Claude skill and an MCP server. Claude Code can write the server-side token route and the client component, mint short-lived test tokens and run the go-live checklist with you.
+
+The tenant still comes only from the signed token your server mints, and the filter is injected on our server.
+
+Comment EMBED and we'll DM you the link to start free.
+
+#saas #embeddedanalytics #buildinpublic
 ```

@@ -59,3 +59,4 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 2026-12-10  PIVOT  core-only (Lineage/Embed/GitQL); 10 founder on-camera scripts 12-11..12-14 in founder-reels/; bio kit + highlights updated; artifact v1796917260-4530
 2026-12-10  POSTZEN  reconnected; LINEAGE DM updated (PyPI, Postgres, usenoesis repo); GITQL qs73fk61gg64r7mqy0zz8dk1cx8kt40p + EMBED qs74jsyghw2byegcgec522ae5d8kv866 created; C7/R5 captions fixed; lab DMs -> /lab; C1 failed (account was disconnected at 14:00Z)
 2026-12-10  SCHEDULE  C1 m174wtx6v093qkmzy8rz35hb998kh1w2 rescheduled to 2026-12-11 18:30 IST (13:00Z), caption unchanged; rundown + story share moved
+2026-12-10  REEL  12 founder scripts drafted for 12-15..12-20 (founder-reels/SCRIPTS.md); top hooks 84: "Where does your revenue number come from?", "Stop hand-writing token routes. Your agent can."

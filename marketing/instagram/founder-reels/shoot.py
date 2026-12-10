@@ -242,3 +242,252 @@ Comment LINEAGE, EMBED or GITQL and we'll DM you the right link.
 
 #database #saas #devtools"""),
 ]
+
+# ================= Week 2: Tue 2026-12-15 to Sun 2026-12-20 (drafts)
+SHOOT += [
+    # ---------------- Tue 12-15
+    dict(id="t1", day="2026-12-15", time="09:30", prod="lineage", title="Who gets the discount? The proc knows",
+         length=20, keyword="LINEAGE", hook_formula="#3 Nobody Tells You", hook_score=81.4,
+         setup="A on camera, B off camera. Screen-record the procedure panel in the Lineage viewer on a demo database.",
+         beats=[
+             ("A", "Who gets the discount? Only the proc knows.", "Who gets the discount?", "A to camera, holds up a printout"),
+             ("B", "So where is the rule?", "Where's the rule?", "B, off camera"),
+             ("A", "Buried in a WHERE, a JOIN and a HAVING.", "WHERE · JOIN · HAVING", "Screen: the proc's SQL, scrolling"),
+             ("A", "Lineage pulls those out for every procedure.", "Rules, per procedure", "Screen: click the proc in the map"),
+             ("B", "Filters, joins and aggregations, listed in plain view.", "Filters · joins · aggregations", "Screen: the business-rules panel"),
+             ("A", "It's not documentation. It's what you read when there isn't any.", "When there are no docs", "A to camera"),
+             ("B", "Comment LINEAGE. Find out who gets the discount.", "Comment LINEAGE", "B steps into frame"),
+         ],
+         caption="""Nobody wrote down who gets the discount. The stored procedure knows, and the rule is buried in a WHERE, a JOIN and a HAVING.
+
+Lineage by Noesis pulls the business rules out of every procedure it scans: the filters, the joins and the aggregations, next to the tables it reads and writes.
+
+It's not a replacement for documentation. It's what you read when there isn't any.
+
+SQL Server and PostgreSQL. Free and open source. Comment LINEAGE and we'll DM you the repo.
+
+""" + TAGS_LINEAGE),
+    dict(id="t2", day="2026-12-15", time="13:30", prod="gitql", title="Formatting isn't a schema change",
+         length=18, keyword="GITQL", hook_formula="#13 Before And After, On Screen", hook_score=54.8,
+         setup="B on camera at the laptop. Screen-record a line diff in Git, then gitql diff on the same change.",
+         beats=[
+             ("B", "You reformatted 1 view. The diff lit up.", "1 view. 200 red lines.", "B to camera, laptop turned to lens"),
+             ("A", "So did anything actually change?", "Did anything change?", "A, leaning in"),
+             ("B", "A text diff can't tell you. It compares lines.", "Text diffs compare lines", "Screen: noisy git diff"),
+             ("B", "gitql diff compares objects. Tables, columns, indexes, views.", "GitQL compares objects", "Screen: gitql diff"),
+             ("B", "Formatting doesn't show up. Real changes do.", "Only real changes", "Screen: the one real change"),
+             ("A", "Same view, one real change.", "1 real change", "A to camera"),
+             ("B", "Comment GITQL, and reformat that view in peace.", "Comment GITQL", "B to camera"),
+         ],
+         caption="""You reformatted one view and the text diff lit up from top to bottom. Did anything actually change?
+
+A line diff can't tell you. GitQL by Noesis compares schema objects instead: tables, columns, indexes, views and procedures. Formatting changes don't show up as noise, so the one real change is the only thing left to review.
+
+The red-lines count on screen is an example, not a measured number.
+
+In beta on PostgreSQL, MySQL, SQL Server and Oracle. Comment GITQL and we'll DM you the beta waitlist.
+
+""" + TAGS_GITQL),
+    # ---------------- Wed 12-16 (C2 automatic 19:30)
+    dict(id="w1", day="2026-12-16", time="09:30", prod="embed", title="Don't spend months on customer dashboards",
+         length=21, keyword="EMBED", hook_formula="#1 Cost Confession", hook_score=77.8,
+         setup="Both on camera. A plays the dev with a long to-do list on a sticky note, B answers. Screen-record the dashboard editor.",
+         beats=[
+             ("A", "You don't have months to build customer dashboards.", "No months to spare", "A, holding a long sticky note"),
+             ("B", "And your customers still want them inside your app.", "Inside your app", "B to camera"),
+             ("B", "With Embed, you connect your database read-only.", "1 read-only connection", "Screen: add a datasource"),
+             ("B", "Define a dataset with a tenant column.", "Dataset + tenant column", "Screen: dataset settings"),
+             ("A", "Then build the dashboard, or describe it and edit the draft.", "Build it, or describe it", "Screen: visual editor"),
+             ("B", "Drop in the React component or the web component.", "React or web component", "Screen: the SDK snippet"),
+             ("A", "Comment EMBED, and skip the months.", "Comment EMBED", "A crumples the sticky note"),
+         ],
+         caption="""Your customers want dashboards inside the software they pay for. You don't have months to build them.
+
+With Embed by Noesis you connect PostgreSQL, MySQL, SQL Server, BigQuery, Snowflake or ClickHouse with a read-only user, define datasets with a tenant column, and build dashboards in a visual editor, or describe one and edit the AI draft.
+
+Then drop in the React component or the web component. Each customer sees only their own data, enforced on every query.
+
+There's a free development workspace. Comment EMBED and we'll DM you the link.
+
+""" + TAGS_EMBED),
+    dict(id="w2", day="2026-12-16", time="13:30", prod="lineage", title="Where does this number come from?",
+         length=18, keyword="LINEAGE", hook_formula="#16 The Verbatim Question", hook_score=84.4,
+         setup="A on camera pointing at a report on a second screen. Screen-record an upstream impact query.",
+         beats=[
+             ("A", "Where does your revenue number come from?", "Where does this come from?", "A points at a report"),
+             ("B", "Most people only trace downstream. What breaks.", "Downstream: what breaks", "B to camera"),
+             ("B", "Lineage traces upstream too. Where the data comes from.", "Upstream: where it's from", "Screen: impact -d up"),
+             ("A", "Down to the column, through views and procs.", "Column by column", "Screen: impact -c ... -d both"),
+             ("A", "Every hop, with the object that writes it.", "Every hop listed", "Screen: the path in the map"),
+             ("B", "Comment LINEAGE, and know where your number comes from.", "Comment LINEAGE", "B to camera"),
+         ],
+         caption="""Someone asks where the revenue number on a report comes from, and nobody can answer.
+
+Lineage by Noesis traces both directions. Downstream shows what breaks if you change something. Upstream shows where the data comes from, column by column, through views and stored procedures.
+
+noesis-lineage impact -i sales.json Sales.SalesOrderHeader -c TotalDue -d both --max-depth 3
+
+Free and open source, for SQL Server and PostgreSQL. Comment LINEAGE and we'll DM you the repo.
+
+""" + TAGS_LINEAGE),
+    # ---------------- Thu 12-17
+    dict(id="h1", day="2026-12-17", time="09:30", prod="gitql", title="The plan warns before it drops",
+         length=20, keyword="GITQL", hook_formula="#3 Nobody Tells You", hook_score=58.4,
+         setup="B on camera, A off camera. Screen-record gitql plan output with a destructive-step warning, then gitql apply --dry-run.",
+         beats=[
+             ("B", "1 DROP COLUMN. Did anyone warn you?", "1 DROP COLUMN. Warned?", "B to camera"),
+             ("A", "Usually it's line 40 of a script nobody read.", "Line 40. Unread.", "A, off camera"),
+             ("B", "gitql plan writes the migration in dependency order.", "Dependency-ordered plan", "Screen: gitql plan --out"),
+             ("B", "Destructive steps get a warning before they run.", "Warning before it drops", "Screen: the warning"),
+             ("B", "Then gitql apply --dry-run, before anything executes.", "Dry run first", "Screen: apply --dry-run"),
+             ("A", "So the drop happens on purpose, or not at all.", "On purpose, or not at all", "A steps in"),
+             ("B", "Comment GITQL before the next DROP COLUMN.", "Comment GITQL", "B to camera"),
+         ],
+         caption="""One DROP COLUMN, on line 40 of a migration script nobody read closely.
+
+gitql plan writes the migration for you in dependency order and flags destructive steps with a warning. Then gitql apply --dry-run shows what would run before anything executes. Nothing touches the database until you run gitql apply on a plan you reviewed.
+
+GitQL by Noesis is in beta on PostgreSQL, MySQL, SQL Server and Oracle. Comment GITQL and we'll DM you the beta waitlist.
+
+""" + TAGS_GITQL),
+    dict(id="h2", day="2026-12-17", time="13:30", prod="embed", title="Stop exporting the Monday dashboard",
+         length=14, keyword="EMBED", hook_formula="#2 Negative Command", hook_score=61.2,
+         setup="A on camera with a spreadsheet open, looking tired. Screen-record the schedule settings in Embed.",
+         beats=[
+             ("A", "20 people want this dashboard every Monday.", "20 people. Every Monday.", "A, sighing at a spreadsheet"),
+             ("B", "So you export it, every single Monday.", "Export. Again.", "B to camera"),
+             ("B", "Embed sends dashboards by email on a schedule.", "Scheduled email reports", "Screen: schedule settings"),
+             ("A", "Up to 20 recipients, and every delivery is logged.", "Up to 20 · every send logged", "Screen: delivery log"),
+             ("B", "Comment EMBED, and stop exporting it every Monday.", "Comment EMBED", "A closes the laptop"),
+         ],
+         caption="""Twenty people want the same dashboard every Monday, so someone exports it every Monday.
+
+Embed by Noesis sends dashboards by email on a schedule, to up to 20 recipients, and logs every delivery.
+
+The same dashboards live inside your product for your customers, with the tenant filter enforced on our server.
+
+Comment EMBED and we'll DM you the link to start free.
+
+""" + TAGS_EMBED),
+    # ---------------- Fri 12-18 (R4 automatic 19:30)
+    dict(id="r1", day="2026-12-18", time="09:30", prod="studio", title="What broke, and who changed it?",
+         length=18, keyword=None, hook_formula="#21 Mid-Sentence Start", hook_score=80.8,
+         setup="Both on camera. A asks, B answers the first half, A the second. Screen-record lineage impact, then gitql log.",
+         beats=[
+             ("A", "You changed 1 table. What broke?", "What broke? What changed?", "Both in frame"),
+             ("B", "What breaks is a dependency question. That's Lineage.", "Depends on it? Lineage", "Screen: impact -d down"),
+             ("B", "It shows every view and proc that reads that table.", "Every reader, listed", "Screen: the map"),
+             ("A", "What changed, and who, is a history question. That's GitQL.", "Who changed it? GitQL", "Screen: gitql log"),
+             ("A", "Every schema change is a commit, with blame.", "Commits + blame", "Screen: gitql blame"),
+             ("B", "Change the table anyway. Comment LINEAGE or GITQL.", "Comment LINEAGE or GITQL", "Both in frame"),
+         ],
+         caption="""You changed one table. Two questions follow: what broke, and what exactly changed?
+
+What breaks is a dependency question. Lineage by Noesis shows every view, function and procedure that reads or writes that table.
+
+What changed, and who changed it, is a history question. GitQL by Noesis keeps every schema change as a commit, so gitql log and gitql blame answer it.
+
+Lineage is free and open source. GitQL is in beta. Comment LINEAGE or GITQL and we'll DM you the link.
+
+#database #sqlserver #postgresql"""),
+    dict(id="r2", day="2026-12-18", time="13:30", prod="gitql", title="One binary. No Oracle client.",
+         length=14, keyword="GITQL", hook_formula="#13 Before And After, On Screen", hook_score=62.6,
+         setup="B on camera holding a laptop. Screen-record downloading and running the single gitql binary.",
+         beats=[
+             ("B", "No Oracle client. No ODBC. 1 binary.", "1 binary. Nothing else.", "B to camera"),
+             ("A", "So I don't install drivers first?", "No drivers?", "A, surprised"),
+             ("B", "GitQL is one static binary for Windows, macOS and Linux.", "Windows · macOS · Linux", "Screen: the download"),
+             ("B", "Same commands on Postgres, MySQL, SQL Server and Oracle.", "4 engines, same commands", "Screen: gitql target add"),
+             ("A", "Comment GITQL. 1 binary, and you're in.", "Comment GITQL", "A to camera"),
+         ],
+         caption="""No Oracle Instant Client. No ODBC runtime. One binary.
+
+GitQL by Noesis ships as a single static binary for Windows, macOS and Linux, with the same commands on PostgreSQL, MySQL, SQL Server and Oracle.
+
+It's in beta, and free during the beta. Comment GITQL and we'll DM you the waitlist.
+
+""" + TAGS_GITQL),
+    # ---------------- Sat 12-19
+    dict(id="a1", day="2026-12-19", time="09:30", prod="embed", title="A dashboard tool shouldn't change 1 row",
+         length=14, keyword="EMBED", hook_formula="#2 Negative Command", hook_score=77.8,
+         setup="A on camera. Screen-record the datasource screen showing a read-only user, and the query timeout setting.",
+         beats=[
+             ("A", "Your dashboard tool shouldn't change 1 row.", "Shouldn't change 1 row", "A to camera"),
+             ("B", "Embed connects with a read-only user by default.", "Read-only user", "Screen: datasource screen"),
+             ("B", "Queries have timeouts and row caps.", "Timeouts + row caps", "Screen: settings"),
+             ("A", "Even a write-capable login runs in a transaction that can't persist.", "Writes never persist", "A to camera"),
+             ("B", "Comment EMBED. Not 1 row changes.", "Comment EMBED", "B to camera"),
+         ],
+         caption="""A dashboard tool shouldn't be able to change a single row in your database.
+
+Embed by Noesis connects with a read-only user by default, with statement timeouts and row caps on every query. If an admin explicitly accepts a write-capable login, queries still run in a transaction that can't persist.
+
+Datasource credentials are encrypted and every workspace keeps an audit log.
+
+Comment EMBED and we'll DM you the link to start free.
+
+""" + TAGS_EMBED),
+    dict(id="a2", day="2026-12-19", time="13:30", prod="studio", title="3 things we will never ask for",
+         length=22, keyword=None, hook_formula="#12 The Objection", hook_score=77.8,
+         setup="Both on camera, side by side. Count on fingers. No screen recording needed.",
+         beats=[
+             ("A", "3 things we will never ask for.", "3 things we never ask for", "Both in frame"),
+             ("B", "1. sa on your SQL Server.", "1. sa", "B, one finger"),
+             ("B", "Lineage needs VIEW DEFINITION. That's it.", "VIEW DEFINITION only", "B to camera"),
+             ("A", "2. Your schema on our servers.", "2. Your schema", "A, two fingers"),
+             ("A", "GitQL history lives in your own Git repo.", "History stays in your Git", "A to camera"),
+             ("B", "3. A tenant ID from the browser.", "3. Tenant ID from the browser", "B, three fingers"),
+             ("B", "Embed takes it only from a signed token.", "Signed token only", "B to camera"),
+             ("A", "Comment the tool you want. All 3 are linked.", "Comment the name", "Both in frame"),
+         ],
+         caption="""Three things we will never ask you for.
+
+1. sa on your SQL Server. A Lineage by Noesis scan needs VIEW DEFINITION and reads catalog views.
+2. Your schema on our servers. GitQL by Noesis keeps your schema history in your own Git repository.
+3. A tenant ID from the browser. Embed by Noesis takes the tenant only from a signed token your server mints.
+
+Comment LINEAGE, GITQL or EMBED and we'll DM you the link.
+
+#database #security #buildinpublic"""),
+    # ---------------- Sun 12-20 (C3 automatic 18:30)
+    dict(id="n1", day="2026-12-20", time="09:30", prod="lineage", title="Inherited a database? The first hour",
+         length=18, keyword="LINEAGE", hook_formula="#5 Time Collapse", hook_score=80.8,
+         setup="B on camera with a coffee, Sunday-morning feel. Screen-record a scan, render and the map, on a demo database.",
+         beats=[
+             ("B", "You inherited 1 database. Here's the first hour.", "Inherited 1 database", "B to camera, coffee"),
+             ("B", "Minute 1: scan it with a read-only login.", "Min 1: read-only scan", "Screen: uvx noesis-lineage scan"),
+             ("A", "Minute 5: render the map. One HTML file.", "Min 5: render the map", "Screen: render command"),
+             ("A", "Then find the objects everything depends on.", "What everything depends on", "Screen: map, biggest node"),
+             ("B", "Check what failed to parse. That's where to look first.", "Read the failures first", "Screen: parse status"),
+             ("A", "Comment LINEAGE. Make your first hour count.", "Comment LINEAGE", "A to camera"),
+         ],
+         caption="""You've just inherited a database nobody documented. Here's a first hour that tells you something.
+
+1. Scan it with a read-only login: uvx noesis-lineage scan --server sql01 --database Sales --user report_reader -o sales.json
+2. Render it: uvx noesis-lineage render -i sales.json -o sales.html. One offline HTML file.
+3. Find the objects everything else depends on.
+4. Check the parse status. What failed or parsed partly is where to look first.
+
+Lineage by Noesis is free and open source, for SQL Server and PostgreSQL. Nothing is uploaded. Comment LINEAGE and we'll DM you the repo.
+
+""" + TAGS_LINEAGE),
+    dict(id="n2", day="2026-12-20", time="13:30", prod="embed", title="Your agent can write the token route",
+         length=16, keyword="EMBED", hook_formula="#2 Negative Command", hook_score=84.4,
+         setup="A on camera at the laptop with Claude Code open. Screen-record the agent using the Embed skill on a demo app.",
+         beats=[
+             ("A", "Stop hand-writing token routes. Your agent can.", "Stop hand-writing token routes", "A to camera"),
+             ("B", "Embed has a Claude skill and an MCP server.", "Claude skill + MCP server", "Screen: Claude Code"),
+             ("A", "It writes the token route and the client component.", "Token route + component", "Screen: the generated route"),
+             ("B", "It mints short-lived test tokens and runs the go-live checklist.", "Test tokens + go-live checks", "Screen: checklist output"),
+             ("A", "Comment EMBED. Let your agent write the token route.", "Comment EMBED", "A to camera"),
+         ],
+         caption="""Stop hand-writing the token route for your embedded dashboards. Your coding agent can do it.
+
+Embed by Noesis ships a Claude skill and an MCP server. Claude Code can write the server-side token route and the client component, mint short-lived test tokens and run the go-live checklist with you.
+
+The tenant still comes only from the signed token your server mints, and the filter is injected on our server.
+
+Comment EMBED and we'll DM you the link to start free.
+
+""" + TAGS_EMBED),
+]
