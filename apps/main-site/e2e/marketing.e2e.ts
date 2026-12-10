@@ -206,7 +206,8 @@ test('e2e flow: home -> product -> waitlist submission', async ({ page }) => {
 
 test('/contact shows exactly one contact method', async ({ page }) => {
   await page.goto('/contact');
-  const methods = page.locator('main a[href^="mailto:"], main a[href^="http"]');
+  // One contact method (form, else email, else GitHub issues). The Gravatar profile link is not a contact method.
+  const methods = page.locator('main a[href^="mailto:"], main a[href^="http"]:not([href*="gravatar.com"])');
   await expect(methods).toHaveCount(1);
 });
 
