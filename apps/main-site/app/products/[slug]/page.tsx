@@ -22,7 +22,7 @@ import {
 import { AtlasIllustration, EmbedIllustration, LineageIllustration } from '../../../components/illustrations';
 import { LabNotice } from '../../../components/lab';
 import { MdxBody } from '../../../components/mdx-content';
-import { gitqlQuickstartSnippet } from '../../../content/snippets';
+import { gitqlQuickstartSnippet, lineageGuide } from '../../../content/snippets';
 import { ProductCard } from '../../../components/product-card';
 import { breadcrumbJsonLd, pageMetadata, softwareApplicationJsonLd } from '../../../components/seo';
 import { WaitlistForm } from '../../../components/waitlist-form';
@@ -194,6 +194,25 @@ export default async function ProductDetailPage({
       <Section id="how-it-works" tone="muted" eyebrow="How it works" title="Three clear steps.">
         <Steps steps={product.steps} />
       </Section>
+
+      {product.slug === 'lineage' ? (
+        <Section
+          id="get-started"
+          eyebrow="Get started"
+          title="Every command you need."
+          lead="Copy, replace the server, database and login with yours, and run. Everything except share stays on your machine."
+        >
+          <ol className="flex flex-col gap-14">
+            {lineageGuide.map((step) => (
+              <li key={step.id} id={`get-started-${step.id}`} className="flex min-w-0 flex-col gap-3">
+                <h3 className="text-h3 font-semibold text-foreground">{step.title}</h3>
+                <p className="max-w-3xl text-pretty text-muted-foreground">{step.body}</p>
+                <CodeBlock label={step.label} code={step.code} />
+              </li>
+            ))}
+          </ol>
+        </Section>
+      ) : null}
 
       <Section id="features" eyebrow="Capabilities" title={`What ${product.name} does.`}>
         <FeatureGrid features={product.features} columns={product.features.length === 4 ? 4 : 3} />
