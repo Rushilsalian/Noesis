@@ -53,6 +53,7 @@ function row(over: Record<string, unknown> = {}) {
     secret_ciphertext: encryptSecret(PASSWORD, { datasourceId: DS, workspaceId: WS }, keyring),
     secret_key_version: 1,
     config_version: 3,
+    write_access_accepted: false,
     last_tested_at: null,
     last_error: null,
     ...over,
