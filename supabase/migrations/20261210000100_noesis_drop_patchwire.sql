@@ -32,7 +32,7 @@ begin
   loop
     -- pg_cron commands are plain text, so Postgres records no dependency on Patchwire objects. Unschedule only
     -- jobs named as Patchwire's; any other job that mentions Patchwire aborts the migration for a human to check.
-    if j.jobname is null or j.jobname not ilike any (array['noesis\_patchwire%', 'noesis-patchwire%', 'patchwire%']) then
+    if j.jobname is null or not (j.jobname ilike any (array['noesis\_patchwire%', 'noesis-patchwire%', 'patchwire%'])) then
       raise exception 'cron job % (%) references Patchwire but is not named as a Patchwire job; check it before dropping',
         j.jobid, coalesce(j.jobname, '<unnamed>');
     end if;
