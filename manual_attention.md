@@ -58,7 +58,11 @@ Checked with `curl` against production on 2026-12-10. **Confirmed** = reproduced
 
 **Done on Rushil-dev, 2026-12-10.** Repaired 20261207000001..06 to reverted, ran only `20261210000100` (in one transaction), then repaired it to applied. Removed 16 tables, 16 functions, cron job `noesis_patchwire_spec_watch_cron` and pgmq queue `noesis_patchwire_jobs`; nothing outside Patchwire referenced them. Regenerated types list the same `noesis_*` objects as `packages/db/src/types.ts`. Owner confirmed the Patchwire app is stopped and no backup was needed. Security review: PASS (should-fixes applied).
 
-- [ ] **Next `supabase db push` on Rushil-dev needs `--include-all`:** `20261207000100..400` (waitlist, custom auth, UPI payments, app_set_option) are still pending there and are now older than an applied migration. Review them before pushing. Rushil-dev is labelled *production* by the CLI, and it doesn't have the auth/billing schema yet: confirm which database the live apps use.
+- [ ] **Run `supabase db push --remote --include-all` on Rushil-dev** (blocked for the agent; run it yourself). Checked 2026-12-10:
+  - Dry run lists exactly `20261207000100_noesis_waitlist`, `..200_noesis_custom_auth`, `..300_noesis_upi_payments`, `..400_noesis_app_set_option`.
+  - Their objects already exist on Rushil-dev (`noesis_waitlist`, `noesis_auth_codes`, `noesis_sessions`, `noesis_payment_requests`, `noesis_admin_actions`, role `noesis_app`, the new policies): they were applied outside the CLI and never recorded.
+  - Every statement is re-runnable (`if not exists`, `on conflict do nothing`, `drop ... if exists` before re-adding constraints, `create or replace` for functions no later migration redefines), so the push restates the repo's definitions and records history. Alternative with no SQL re-run: `supabase migration repair --remote --status applied 20261207000100 20261207000200 20261207000300 20261207000400`.
+  - The CLI labels Rushil-dev *production*: confirm it's the database you mean.
 
 Migration: `supabase/migrations/20261210000100_noesis_drop_patchwire.sql`. It removes every `noesis_patchwire_*` table and function (16 + 16 in the last generated types) plus Patchwire cron jobs and pgmq queues. Those objects came from remote migrations `20261207000001..06` applied by a separate Patchwire app; they were never in this repo. **Irreversible.**
 
