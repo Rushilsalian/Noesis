@@ -41,7 +41,7 @@ export default function HomePage() {
       <DarkBand
         labelledBy="page-title"
         className="relative overflow-hidden bg-cover bg-center"
-        style={{ backgroundImage: "linear-gradient(to bottom, rgba(10, 12, 16, 0.72), rgba(10, 12, 16, 0.92)), url('/images/company-overview-bg.jpg')" }}
+        style={{ backgroundImage: "linear-gradient(to bottom, color-mix(in oklab, var(--background) 72%, transparent), color-mix(in oklab, var(--background) 92%, transparent)), url('/images/company-overview-bg.jpg')" }}
       >
         <Container className="pt-16 pb-16 sm:pt-24 sm:pb-24">
           <div className="mx-auto max-w-3xl text-center">

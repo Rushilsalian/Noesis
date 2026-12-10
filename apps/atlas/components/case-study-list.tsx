@@ -21,7 +21,7 @@ function LineageThumbnail() {
             <path d="M0 0.5 L7 4 L0 7.5 Z" style={{ fill: 'var(--chart-2)' }} />
           </marker>
           <marker id="cs-arrow-warn" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M0 0.5 L7 4 L0 7.5 Z" style={{ fill: 'var(--destructive, #ef4444)' }} />
+            <path d="M0 0.5 L7 4 L0 7.5 Z" style={{ fill: 'var(--destructive)' }} />
           </marker>
         </defs>
 
@@ -60,7 +60,7 @@ function LineageThumbnail() {
           fill="none"
           strokeWidth="1.5"
           strokeDasharray="4 3"
-          style={{ stroke: 'var(--destructive, #ef4444)' }}
+          style={{ stroke: 'var(--destructive)' }}
           markerEnd="url(#cs-arrow-warn)"
         />
 
@@ -72,18 +72,18 @@ function LineageThumbnail() {
           height="56"
           rx="6"
           className="fill-card"
-          style={{ stroke: 'var(--destructive, #ef4444)' }}
+          style={{ stroke: 'var(--destructive)' }}
           strokeWidth="1"
           strokeDasharray="3 2"
         />
-        <circle cx="251" cy="58" r="3.5" style={{ fill: 'var(--destructive, #ef4444)' }} />
+        <circle cx="251" cy="58" r="3.5" style={{ fill: 'var(--destructive)' }} />
         <text x="258" y="61" className="fill-foreground font-mono text-[8px] font-medium">
           RefDB.dbo
         </text>
         <text x="248" y="75" className="fill-muted-foreground font-mono text-[7.5px]">
           UAT: present
         </text>
-        <text x="248" y="87" style={{ fill: 'var(--destructive, #ef4444)' }} className="font-mono text-[7.5px] font-medium">
+        <text x="248" y="87" style={{ fill: 'var(--destructive)' }} className="font-mono text-[7.5px] font-medium">
           PROD: missing
         </text>
       </svg>

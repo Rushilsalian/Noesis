@@ -275,8 +275,7 @@ def build_graph(
                 if ce.expression:
                     existing["expression"] = ce.expression
     column_edges = [
-        col_edge_map[k]
-        for k in sorted(col_edge_map, key=lambda x: (x[2], x[3], x[0], x[1]))
+        col_edge_map[k] for k in sorted(col_edge_map, key=lambda x: (x[2], x[3], x[0], x[1]))
     ]
 
     rules: list[dict[str, Any]] = []
