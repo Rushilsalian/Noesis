@@ -25,18 +25,18 @@ calls whom, foreign keys, and the filter / join / aggregation rules inside each 
 
 ## Install
 
-`noesis-lineage` is not on PyPI yet. Install it from GitHub with [uv](https://docs.astral.sh/uv/):
+`noesis-lineage` is on [PyPI](https://pypi.org/project/noesis-lineage/). With [uv](https://docs.astral.sh/uv/):
 
 ```bash
 # run without installing
-uvx --from "git+https://github.com/Rushilsalian/Noesis#subdirectory=tools/lineage-cli" noesis-lineage --help
+uvx noesis-lineage --help
 
 # or install it, so `noesis-lineage` is on your PATH
-uv tool install "git+https://github.com/Rushilsalian/Noesis#subdirectory=tools/lineage-cli"
+uv tool install noesis-lineage       # or: pipx install noesis-lineage / pip install noesis-lineage
 ```
 
-The examples below use `uvx noesis-lineage`. Until the PyPI release, run `noesis-lineage` after
-`uv tool install`, or replace `uvx` with the full `uvx --from "git+…"` form above.
+The examples below use `uvx noesis-lineage`; after `uv tool install`, plain `noesis-lineage` works too.
+If `uvx` keeps an older cached version, add `--refresh` once.
 
 Requires Python 3.12+ and a Microsoft ODBC driver for SQL Server
 ([ODBC Driver 18](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server)
