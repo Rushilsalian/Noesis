@@ -10,6 +10,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 const FILENAME_RE = /^\d{14}_noesis_[a-z0-9_]+\.sql$/;
 const NAME_RE = /^noesis_[a-z0-9_]+$/;
@@ -640,10 +641,38 @@ export function collectFiles(paths) {
   return files;
 }
 
+// Reviewed exceptions for migrations that are ALREADY APPLIED and cannot be rewritten. Each entry
+// pins the file's exact content (sha256 of the LF-normalised text) and lists only the rule codes it
+// may break. Editing the file, or breaking any other rule, makes the findings errors again.
+// New migrations must pass the rules; do not add entries for unapplied files.
+export const REVIEWED_EXCEPTIONS = {
+  '20261206000700_noesis_reports_cron.sql': {
+    sha256: '83db6fa56d88f24eb8f13e6601e0cb25a88df95a9633d7697571a8b245c18e07',
+    rules: ['extension'],
+    reason: 'pg_cron (Supabase requires schema pg_catalog) and pg_net for the hourly reports cron; applied 2026-12-06',
+  },
+  '20261210000100_noesis_drop_patchwire.sql': {
+    sha256: '9f834eb85fc939c9c4a4d74ccbbc7de8515bb41a01fbdfcc407dfd60fe44db7f',
+    rules: ['drop-name', 'dynamic-sql'],
+    reason: 'one-off drop of noesis_patchwire_* objects listed from pg_catalog with format(%I); security-reviewed, applied 2026-12-10',
+  },
+};
+
+export const contentSha256 = (text) => createHash('sha256').update(text.replace(/\r\n/g, '\n')).digest('hex');
+
+export function applyExceptions(file, text, findings, exceptions = REVIEWED_EXCEPTIONS) {
+  const ex = exceptions[basename(file)];
+  if (!ex || contentSha256(text) !== ex.sha256) return findings;
+  return findings.filter((f) => !ex.rules.includes(f.rule));
+}
+
 export function checkPaths(paths) {
   const files = collectFiles(paths);
   const findings = [];
-  for (const f of files) findings.push(...checkSql(f, readFileSync(f, 'utf8')));
+  for (const f of files) {
+    const text = readFileSync(f, 'utf8');
+    findings.push(...applyExceptions(f, text, checkSql(f, text)));
+  }
   return { files, findings };
 }
 

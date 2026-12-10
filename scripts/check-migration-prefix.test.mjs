@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkSql, isWarning, tokenise } from './check-migration-prefix.mjs';
+import { applyExceptions, checkSql, contentSha256, isWarning, tokenise } from './check-migration-prefix.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
@@ -203,4 +203,22 @@ test('allowed demo role statements pass; a trailing disallowed role in the same 
   assert.deepEqual(inlineRules("alter role noesis_demo_reader set statement_timeout = '10s';"), []);
   assert.deepEqual(inlineRules("alter role noesis_demo_reader set statement_timeout = '10 min';"), ['forbidden']);
   assert.deepEqual(inlineRules('grant usage on schema public to noesis_demo_reader;'), []);
+});
+
+test('reviewed exceptions only apply to the pinned content and listed rules', () => {
+  const sql = 'create extension if not exists pg_cron with schema pg_catalog;\ncreate table public.evil (x int);';
+  const findings = checkSql('x/20990101000000_noesis_pinned.sql', sql);
+  const rules = (fs) => [...new Set(fs.map((f) => f.rule))].sort();
+  assert.ok(rules(findings).includes('extension'));
+  const ex = { '20990101000000_noesis_pinned.sql': { sha256: contentSha256(sql), rules: ['extension'], reason: 'test' } };
+  // Listed rule suppressed; unlisted rules on the same file still reported.
+  const kept = applyExceptions('x/20990101000000_noesis_pinned.sql', sql, findings, ex);
+  assert.ok(!rules(kept).includes('extension'));
+  assert.deepEqual(rules(kept), rules(findings).filter((r) => r !== 'extension'));
+  // CRLF checkout hashes the same.
+  assert.equal(applyExceptions('x/20990101000000_noesis_pinned.sql', sql.replace(/\n/g, '\r\n'), findings, ex).length, kept.length);
+  // Any edit voids the exception.
+  assert.deepEqual(applyExceptions('x/20990101000000_noesis_pinned.sql', sql + '\n-- edited', findings, ex), findings);
+  // Another file name gets nothing.
+  assert.deepEqual(applyExceptions('x/20990101000001_noesis_other.sql', sql, findings, ex), findings);
 });
