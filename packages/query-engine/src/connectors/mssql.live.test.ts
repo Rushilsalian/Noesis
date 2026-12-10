@@ -89,8 +89,11 @@ describe.skipIf(!enabled)('live MSSQL (local, read-only login)', () => {
         ).rejects.toBeTruthy();
       }
       const started = Date.now();
-      const after = await connector.execute({ sql: 'select 1 as x', parameters: [] }, { timeoutMs: 5000, maxRows: 1 });
-      expect(after.rows[0]?.[0]).toBe(1);
+      // Both pooled connections: each sees only the wrapper's own transaction (1), so none was left open.
+      const after = await Promise.all(
+        [0, 1].map(() => connector.execute({ sql: 'select @@TRANCOUNT as tc', parameters: [] }, { timeoutMs: 5000, maxRows: 1 })),
+      );
+      expect(after.map((r) => r.rows[0]?.[0])).toEqual([1, 1]);
       expect(Date.now() - started).toBeLessThan(3000);
     } finally {
       const closed = await Promise.race([
