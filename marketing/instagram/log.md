@@ -57,3 +57,4 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 | 2026-12-08 | R2–R8 | Voiceover (Kokoro af_heart) + original bed added; new media swapped into scheduled posts via updatePost; captions/times unchanged; all still scheduled |
 | 2026-12-08 | artifact | v1796713274-875f: 84 manual story frames (12-08 to 01-03) merged into the rundown with downloads, sticker text, share cards and Mark posted; old highlights Demo/Permissions/Limits/Install mapped to Lineage |
 2026-12-10  PIVOT  core-only (Lineage/Embed/GitQL); 10 founder on-camera scripts 12-11..12-14 in founder-reels/; bio kit + highlights updated; artifact v1796917260-4530
+2026-12-10  POSTZEN  reconnected; LINEAGE DM updated (PyPI, Postgres, usenoesis repo); GITQL qs73fk61gg64r7mqy0zz8dk1cx8kt40p + EMBED qs74jsyghw2byegcgec522ae5d8kv866 created; C7/R5 captions fixed; lab DMs -> /lab; C1 failed (account was disconnected at 14:00Z)
