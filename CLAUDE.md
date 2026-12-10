@@ -112,6 +112,7 @@ vercel --prod                 # production (only from main, after gates)
 - TypeScript: no `any`, no default exports except Next.js pages/layouts.
 - Python: type hints, `ruff`, `mypy --strict`.
 - Commits: Conventional Commits; one feature per branch.
+- UI: all sites (`apps/web`, `apps/atlas`, `apps/main-site`, `apps/playnoesis`) use the `impeccable` plugin skills for design, audit and polish work, on top of the shared tokens in `packages/ui`. UI changes must not alter behaviour, routes, APIs, DB or auth.
 
 ---
 
