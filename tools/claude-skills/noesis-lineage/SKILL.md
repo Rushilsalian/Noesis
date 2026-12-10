@@ -10,11 +10,11 @@ description: Map and query SQL Server or PostgreSQL lineage with Lineage by Noes
 ## Setup (once)
 
 ```bash
-uv tool install "git+https://github.com/Rushilsalian/Noesis#subdirectory=tools/lineage-cli"
-noesis-lineage --version
+noesis-lineage --version            # already installed? then skip the next line
+uv tool install noesis-lineage      # from PyPI; `pipx install noesis-lineage` also works
 ```
 
-The package is not on PyPI yet, so install from GitHub as above. SQL Server scans need *ODBC Driver 18 (or 17) for SQL Server*. PostgreSQL scans need nothing extra.
+To run it once without installing, use `uvx noesis-lineage <command>`. If an installed copy is older than the one on PyPI, `uv tool upgrade noesis-lineage` updates it. SQL Server scans need *ODBC Driver 18 (or 17) for SQL Server*. PostgreSQL scans need nothing extra.
 
 ## Workflow
 
