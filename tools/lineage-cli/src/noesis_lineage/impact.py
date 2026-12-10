@@ -66,9 +66,7 @@ def resolve_node_id(graph: dict[str, Any], target: str) -> str:
     if len(name_hits) == 1:
         return str(name_hits[0])
     if len(name_hits) > 1:
-        raise ValueError(
-            f"Ambiguous object '{target}'; matches {', '.join(sorted(name_hits)[:5])}"
-        )
+        raise ValueError(f"Ambiguous object '{target}'; matches {', '.join(sorted(name_hits)[:5])}")
     raise ValueError(f"Object '{target}' not found in lineage graph")
 
 
@@ -230,4 +228,3 @@ def impact_from_file(
         direction=direction,
         max_depth=max_depth,
     )
-

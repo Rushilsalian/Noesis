@@ -18,6 +18,7 @@ import type { LineageGraph } from '@noesis/shared';
 import { buttonVariants } from '@noesis/ui/components/button';
 import { DetailPanel } from './components/detail-panel';
 import { FilterPanel } from './components/filter-panel';
+import { CompactHoverLabel, hoverAnchor, type HoverTarget } from './components/hover-label';
 import { NodeActionsContext, nodeTypes, type NodeActions } from './components/nodes';
 import { SearchBox } from './components/search-box';
 import {
@@ -138,6 +139,30 @@ function Viewer({
   const shown = layoutState.ready;
 
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [hoverTarget, setHoverTarget] = useState<HoverTarget | null>(null);
+  /** Hover: highlight the node's edges and, when zoomed out, anchor a name label above it. */
+  const onNodeMouseEnter = useCallback<NodeMouseHandler<LineageFlowNode>>((e, node) => {
+    const objectId = isClusterId(node.id) ? null : node.id;
+    setHoveredId(objectId);
+    const el = e.target instanceof Element ? e.target.closest('.react-flow__node') : null;
+    const container = el?.closest('.react-flow');
+    if (objectId === null || node.type !== 'object' || !el || !container) {
+      setHoverTarget(null);
+      return;
+    }
+    const { label, schema, objectType, status } = node.data;
+    setHoverTarget({
+      label,
+      schema,
+      objectType,
+      status,
+      ...hoverAnchor(el.getBoundingClientRect(), container.getBoundingClientRect()),
+    });
+  }, []);
+  const onNodeMouseLeave = useCallback(() => {
+    setHoveredId(null);
+    setHoverTarget(null);
+  }, []);
   const baseNodes = useMemo(() => (shown ? toFlowNodes(shown.view, shown.layout) : []), [shown]);
   // Cross-schema edges are bundled; the individual ones appear for the selected/hovered node.
   const revealed = useMemo(() => {
@@ -407,8 +432,9 @@ function Viewer({
                 nodeTypes={nodeTypes}
                 onNodesChange={onNodesChange}
                 onNodeClick={onNodeClick}
-                onNodeMouseEnter={(_e, node) => setHoveredId(isClusterId(node.id) ? null : node.id)}
-                onNodeMouseLeave={() => setHoveredId(null)}
+                onNodeMouseEnter={onNodeMouseEnter}
+                onNodeMouseLeave={onNodeMouseLeave}
+                onMoveStart={() => setHoverTarget(null)}
                 onPaneClick={() => setSelectedId(null)}
                 nodesDraggable={false}
                 nodesConnectable={false}
@@ -420,6 +446,7 @@ function Viewer({
                 aria-label="Lineage graph"
               >
                 <Background gap={24} size={1.2} />
+                <CompactHoverLabel target={hoverTarget} />
                 <Controls showInteractive={false} />
                 {view.visibleObjectCount <= 500 ? (
                   <MiniMap<LineageFlowNode>

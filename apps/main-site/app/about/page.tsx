@@ -1,7 +1,7 @@
 import { STUDIO_DESCRIPTION, STUDIO_PRINCIPLES, STUDIO_TAGLINE } from '@noesis/shared';
 import { ButtonLink, CtaBand, PageHero, Section } from '../../components/blocks';
 import { pageMetadata } from '../../components/seo';
-import { getBrandRegistry } from '../../lib/registry';
+import { getCoreProducts, getLabProducts } from '../../lib/registry';
 
 export const dynamic = 'force-static';
 export const metadata = pageMetadata(
@@ -11,7 +11,8 @@ export const metadata = pageMetadata(
 );
 
 export default function AboutPage() {
-  const registry = getBrandRegistry();
+  const core = getCoreProducts();
+  const lab = getLabProducts();
 
   return (
     <>
@@ -29,17 +30,21 @@ export default function AboutPage() {
               grasping something complex directly and clearly.
             </p>
             <p>
-              Each product in the studio solves one specific problem well: mapping legacy SQL Server logic, embedding
-              tenant-isolated dashboards, exploring source-cited property markets, repairing third-party API breakages,
-              steering live AI agents as a team, or hosting small software without enterprise overhead.
+              Each product solves one specific problem well. Our core products work on the databases teams already run:
+              Lineage maps legacy SQL Server and PostgreSQL logic, GitQL puts schemas under Git-style version control,
+              and Embed shares tenant-isolated dashboards with your customers.
+            </p>
+            <p>
+              Everything else we are building lives in Noesis Lab, labelled as research and development until it is
+              ready.
             </p>
           </div>
           <div className="rounded-xl border border-border bg-card p-6 sm:p-7">
             <p className="font-mono text-caption uppercase tracking-wider text-primary">Endorsed brand model</p>
             <h3 className="mt-2 text-h3 font-semibold text-foreground">&lt;Product&gt; by Noesis</h3>
             <p className="mt-2 text-sm text-pretty text-muted-foreground">
-              Every product carries its own short name and is backed by Noesis across {registry.families.length} families:{' '}
-              {registry.families.map((f) => f.name).join(', ')}.
+              Every product carries its own short name and is backed by Noesis. Core products:{' '}
+              {core.map((p) => p.name).join(', ')}. In Noesis Lab: {lab.map((p) => p.name).join(', ')}.
             </p>
           </div>
         </div>
@@ -61,13 +66,13 @@ export default function AboutPage() {
 
       <CtaBand
         title="See what we are building."
-        lead="Explore our live products or join the early-access waitlist for upcoming studio releases."
+        lead="Explore the core products, or see what is in research and development in Noesis Lab."
       >
         <ButtonLink href="/products" arrow>
           Explore products
         </ButtonLink>
-        <ButtonLink href="/contact" variant="secondary">
-          Contact
+        <ButtonLink href="/lab" variant="secondary">
+          Noesis Lab
         </ButtonLink>
       </CtaBand>
     </>

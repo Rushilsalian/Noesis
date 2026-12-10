@@ -23,7 +23,10 @@ from noesis_lineage.validate import GraphValidationError
 
 app = typer.Typer(
     name="noesis-lineage",
-    help="Map SQL Server tables, views and stored procedures. Runs locally; uploads nothing.",
+    help=(
+        "Map SQL Server and PostgreSQL tables, views and stored procedures. "
+        "Runs locally; uploads nothing unless you run `share`."
+    ),
     no_args_is_help=True,
     add_completion=False,
 )
@@ -258,9 +261,7 @@ def impact(
     max_depth: Annotated[
         int, typer.Option("--max-depth", min=1, max=100, help="Maximum traversal depth.")
     ] = 20,
-    as_json: Annotated[
-        bool, typer.Option("--json", help="Print impact analysis as JSON.")
-    ] = False,
+    as_json: Annotated[bool, typer.Option("--json", help="Print impact analysis as JSON.")] = False,
 ) -> None:
     """Trace column-level or object-level blast radius offline over lineage.json."""
     import json
@@ -284,9 +285,7 @@ def impact(
         return
 
     target_desc = (
-        f"{result.start_node}.{result.start_column}"
-        if result.start_column
-        else result.start_node
+        f"{result.start_node}.{result.start_column}" if result.start_column else result.start_node
     )
     typer.echo(f"Impact ({result.direction}) from {target_desc}: {len(result.hops)} hop(s)")
     for hop in result.hops:

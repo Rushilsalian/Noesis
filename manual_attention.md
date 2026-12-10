@@ -9,12 +9,12 @@ Spec: `docs/specs/mcp-and-skills.md`. Code: `tools/lineage-mcp`, `packages/embed
 ### Before merging `uat_v1` to `main`
 - [ ] **Commit `tools/lineage-mcp/uv.lock`.** `uv` isn't installed on the dev machine, so no lockfile exists. Run `cd tools/lineage-mcp && uv lock`, commit, then in `.github/workflows/ci.yml` (job `lineage-mcp`) switch `uv sync` to `uv sync --frozen` and add `cache-dependency-glob: tools/lineage-mcp/uv.lock`.
 - [ ] **Watch the first CI run of the new jobs** (`lineage-mcp`, and the `noesis-embed` script tests in `checks`). They passed locally but have never run on GitHub Actions. The symlink sandbox test only runs there (it's skipped on Windows).
-- [ ] **Repo-wide lint fails on errors that are already on `main`** (not from this work; the files are identical to `origin/main`):
+- [x] **Repo-wide lint fails on errors that are already on `main`** (fixed on `feat/site-core-and-lab`, 2026-12-10: duplicate `style` removed; case-study list reads `?id=` with `useSyncExternalStore`; `pnpm lint` clean in main-site, atlas and web) (not from this work; the files are identical to `origin/main`):
   - `apps/main-site/components/blocks.tsx:95`: `react/jsx-no-duplicate-props`
   - `apps/{main-site,atlas,web}/components/case-study-list.tsx:102`: setState called synchronously in an effect (`react-hooks/set-state-in-effect`)
   `/gate` can't pass until these are fixed.
-- [ ] **Repo-wide typecheck and tests also fail on code that's already on `main`** (run 2026-12-10 on `chore/mcp-skills-hardening`; `apps/` is identical to `origin/main`):
-  - `pnpm typecheck`: 15/16 packages pass. `main-site` fails with `components/blocks.tsx(95,7): TS17001 JSX elements cannot have multiple attributes with the same name` (the same bug as the lint error above).
+- [x] **Repo-wide typecheck and tests also fail on code that's already on `main`** (fixed on `feat/site-core-and-lab`, 2026-12-10: header test now matches rules by path and covers the noindex rules; contact e2e counts contact methods, not the Gravatar profile; ELK layout and embed rate-limit PoC tests given timeouts for full-suite load; `pnpm install` links `embed-mcp`. Full unit suite 2,273 passed / 0 failed on three consecutive runs; main-site e2e 132/132) (run 2026-12-10 on `chore/mcp-skills-hardening`; `apps/` is identical to `origin/main`):
+  - `pnpm typecheck`: 15/16 packages pass. `main-site` fails with `components/blocks.tsx(95,7): TS17001 JSX elements cannot have multiple attributes with the same name` (the same bug as the lint error above). Fixed on `feat/site-core-and-lab`.
   - `pnpm test`: 133 files / 2,269 tests pass, 4 files / 20 tests skipped, **1 failed**: `apps/web/next-config.test.ts > next.config headers > applies baseline headers globally and forbids framing on /app only`. `apps/web/next.config.ts` was last changed in `b2ad3f4` (SEO work); the test expectations need updating, or the header change needs fixing.
   - All MCP/skill packages pass: `@noesis/embed-mcp` typecheck, lint and 19 tests.
 - [ ] **qa-engineer gate step not run.** The spec §6 test plan is covered by the tests written here: lineage-mcp 30 passed + 1 skipped, embed-mcp 19, skill scripts 4 + 3. Run `/gate` to have qa-engineer extend them if you want that step on record.
@@ -53,3 +53,30 @@ Checked with `curl` against production on 2026-12-10. **Confirmed** = reproduced
 | No `alt-svc` / HTTP/3 header | **Confirmed, no action** | Not sent by Vercel on this response. Not an SEO factor. |
 | Lighthouse 98–100, CWV (FCP 0.3 s, LCP 0.8 s, CLS 0.001) | Not checked | Needs a Lighthouse run. Consistent with the cached (`X-Vercel-Cache: HIT`) static page. |
 | Backlinks (1 referring domain), E-E-A-T signals, reading grade 14.9, link density 24%, 14 small mobile fonts, ~266 KiB image savings | Not checked | Needs the external tools or Search Console. Backlinks and trust signals (customer logos, dates, address) are content and marketing work. |
+
+## 2026-12-10: Drop Patchwire tables from the shared database
+
+**Done on Rushil-dev, 2026-12-10.** Repaired 20261207000001..06 to reverted, ran only `20261210000100` (in one transaction), then repaired it to applied. Removed 16 tables, 16 functions, cron job `noesis_patchwire_spec_watch_cron` and pgmq queue `noesis_patchwire_jobs`; nothing outside Patchwire referenced them. Regenerated types list the same `noesis_*` objects as `packages/db/src/types.ts`. Owner confirmed the Patchwire app is stopped and no backup was needed. Security review: PASS (should-fixes applied).
+
+- [x] **Run `supabase db push --remote --include-all` on Rushil-dev** (run by the owner 2026-12-10; all 4 applied, local and remote history now match). Checked 2026-12-10:
+  - Dry run lists exactly `20261207000100_noesis_waitlist`, `..200_noesis_custom_auth`, `..300_noesis_upi_payments`, `..400_noesis_app_set_option`.
+  - Their objects already exist on Rushil-dev (`noesis_waitlist`, `noesis_auth_codes`, `noesis_sessions`, `noesis_payment_requests`, `noesis_admin_actions`, role `noesis_app`, the new policies): they were applied outside the CLI and never recorded.
+  - Every statement is re-runnable (`if not exists`, `on conflict do nothing`, `drop ... if exists` before re-adding constraints, `create or replace` for functions no later migration redefines), so the push restates the repo's definitions and records history. Alternative with no SQL re-run: `supabase migration repair --remote --status applied 20261207000100 20261207000200 20261207000300 20261207000400`.
+  - The CLI labels Rushil-dev *production*: confirm it's the database you mean.
+
+Migration: `supabase/migrations/20261210000100_noesis_drop_patchwire.sql`. It removes every `noesis_patchwire_*` table and function (16 + 16 in the last generated types) plus Patchwire cron jobs and pgmq queues. Those objects came from remote migrations `20261207000001..06` applied by a separate Patchwire app; they were never in this repo. **Irreversible.**
+
+- [x] **Check nothing still uses them.** The local `D:\Rushil\patchwire` repo has no code, so the app that created these tables lives elsewhere. Stop it first, or it will error (or recreate the tables).
+- [x] **Back up any Patchwire data you want** (row counts couldn't be checked: local env files only hold placeholder Supabase URLs).
+- [x] **Security-reviewer pass** on the migration (mandatory for migrations per CLAUDE.md).
+- [x] **Run, in this order, on each database that has the tables** (dev `Rushil-dev`, and production if it has them):
+  ```bash
+  supabase migration repair --status reverted 20261207000001 20261207000002 20261207000003 20261207000004 20261207000005 20261207000006
+  supabase db push
+  ```
+  The migration rolls back on its own if anything outside Patchwire depends on these objects (no `CASCADE`), and fails if any `noesis_patchwire_*` object is left afterwards.
+- [x] **Regenerate types** after the push (`supabase gen types typescript ... > packages/db/src/types.ts`) and confirm the diff is empty: the Patchwire entries were already removed by hand.
+- [ ] Check Dashboard → Auth → Hooks and Database Webhooks: none may point at a `noesis_patchwire_*` function (Postgres doesn't track that link, so the drop wouldn't stop).
+- [ ] Not reachable from SQL, remove by hand if they exist: a `spec-watch` Edge Function, any `noesis-patchwire*` storage bucket, Vault secrets used by Patchwire, and any cron job that calls `spec-watch` via `net.http_post` without "patchwire" in its name or command.
+- Note: `20261207000200_noesis_custom_auth.sql` still mentions `noesis_patchwire_*` in an exclusion clause. It's an applied migration, so it stays as is; after the drop the clause matches nothing.
+

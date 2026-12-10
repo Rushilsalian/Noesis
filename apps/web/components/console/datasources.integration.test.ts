@@ -17,7 +17,7 @@ vi.mock('@noesis/auth', () => ({
 vi.mock('../../lib/server/datasources/deps', () => ({ createDatasourceDeps: () => h.deps }));
 
 import { GET as LIST, POST as CREATE } from '../../app/api/v1/datasources/route';
-import { DELETE, GET as GET_ONE } from '../../app/api/v1/datasources/[id]/route';
+import { DELETE, GET as GET_ONE, PATCH } from '../../app/api/v1/datasources/[id]/route';
 import { POST as TEST } from '../../app/api/v1/datasources/[id]/test/route';
 import { GET as SCHEMA } from '../../app/api/v1/datasources/[id]/schema/route';
 import { datasourcesApi } from './resources';
@@ -48,6 +48,7 @@ const row = (over: Record<string, unknown> = {}) => ({
   config_version: 3,
   last_tested_at: '2026-12-01T10:00:00+00:00',
   last_error: null,
+  write_access_accepted: false,
   ...over,
 });
 
@@ -108,6 +109,7 @@ beforeEach(() => {
     { method: 'POST', path: '/api/v1/datasources', handler: CREATE },
     { method: 'GET', path: '/api/v1/datasources/:id', handler: GET_ONE },
     { method: 'DELETE', path: '/api/v1/datasources/:id', handler: DELETE },
+    { method: 'PATCH', path: '/api/v1/datasources/:id', handler: PATCH },
     { method: 'POST', path: '/api/v1/datasources/:id/test', handler: TEST },
     { method: 'GET', path: '/api/v1/datasources/:id/schema', handler: SCHEMA },
   ]);
@@ -149,6 +151,51 @@ describe('console <-> datasources routes', () => {
       expect(r.data.ok).toBe(false);
       expect(r.data.readOnly.findings.length).toBeGreaterThan(0);
     }
+  });
+
+  it('a writable account with accepted write access is usable and flagged', async () => {
+    grants = ['GRANT SELECT, INSERT, UPDATE ON *.* TO `u`@`%`'];
+    dsRow = row({ write_access_accepted: true });
+    const r = await datasourcesApi.test(DS);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.data.ok).toBe(true);
+      expect(r.data.writeAccessAccepted).toBe(true);
+      expect(r.data.readOnly.ok).toBe(false);
+      expect(r.data.readOnly.findings.length).toBeGreaterThan(0);
+    }
+    const persisted = fake.calls.find((c) => c.table === 'noesis_datasources' && c.op === 'update');
+    expect(persisted?.values).toMatchObject({ status: 'active', last_error: null });
+  });
+
+  it('a read-only account reports writeAccessAccepted false even when accepted', async () => {
+    dsRow = row({ write_access_accepted: true });
+    const r = await datasourcesApi.test(DS);
+    expect(r).toMatchObject({ ok: true, data: { ok: true, writeAccessAccepted: false, readOnly: { ok: true } } });
+  });
+
+  it('accepting write access needs the admin role and resets the status for a re-test', async () => {
+    role = 'editor';
+    expect(await datasourcesApi.update(DS, { acceptWriteAccess: true })).toMatchObject({
+      ok: false,
+      error: { code: 'forbidden' },
+    });
+    expect(fake.calls.some((c) => c.table === 'noesis_datasources' && c.op === 'update')).toBe(false);
+    role = 'admin';
+    const r = await datasourcesApi.update(DS, { acceptWriteAccess: true });
+    expect(r).toMatchObject({ ok: true, data: { writeAccessAccepted: true, status: 'pending' } });
+  });
+
+  it('a config or password change clears accepted write access unless it is re-sent', async () => {
+    dsRow = row({ write_access_accepted: true });
+    const r = await datasourcesApi.update(DS, { secret: { password: 'new-pw' } });
+    expect(r).toMatchObject({ ok: true, data: { writeAccessAccepted: false, status: 'pending' } });
+  });
+
+  it('editors can require read-only again', async () => {
+    dsRow = row({ write_access_accepted: true });
+    const r = await datasourcesApi.update(DS, { acceptWriteAccess: false });
+    expect(r).toMatchObject({ ok: true, data: { writeAccessAccepted: false, status: 'pending' } });
   });
 
   it('schema parses as SchemaResponse', async () => {

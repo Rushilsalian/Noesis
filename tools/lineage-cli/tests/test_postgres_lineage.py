@@ -259,4 +259,3 @@ def test_postgres_catalog_reader_and_cli_scan(
     graph = json.loads(out_path.read_text(encoding="utf-8"))
     validate_graph(graph)
     assert "[public].[v_orders]" in {n["id"] for n in graph["nodes"]}
-

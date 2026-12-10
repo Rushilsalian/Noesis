@@ -91,7 +91,7 @@ JOIN pg_catalog.pg_namespace rn ON rn.oid = rc.relnamespace
 JOIN LATERAL unnest(con.conkey) WITH ORDINALITY AS k(attnum, ord) ON true
 JOIN pg_catalog.pg_attribute sa ON sa.attrelid = sc.oid AND sa.attnum = k.attnum
 WHERE con.contype = 'f'
-  AND { _SYS_FILTER.replace('n.nspname', 'sn.nspname') }
+  AND {_SYS_FILTER.replace("n.nspname", "sn.nspname")}
 ORDER BY con.conname, k.ord
 """
 
@@ -176,8 +176,8 @@ JOIN pg_catalog.pg_namespace rn ON rn.oid = rc.relnamespace
 WHERE d.classid = 'pg_rewrite'::regclass
   AND d.refclassid = 'pg_class'::regclass
   AND sc.oid <> rc.oid
-  AND { _SYS_FILTER.replace('n.nspname', 'sn.nspname') }
-  AND { _SYS_FILTER.replace('n.nspname', 'rn.nspname') }
+  AND {_SYS_FILTER.replace("n.nspname", "sn.nspname")}
+  AND {_SYS_FILTER.replace("n.nspname", "rn.nspname")}
 """
 
 DEPENDENCIES_BY_SCHEMA = f"""
@@ -196,5 +196,5 @@ WHERE d.classid = 'pg_rewrite'::regclass
   AND d.refclassid = 'pg_class'::regclass
   AND sc.oid <> rc.oid
   AND lower(sn.nspname) = ANY(%s)
-  AND { _SYS_FILTER.replace('n.nspname', 'rn.nspname') }
+  AND {_SYS_FILTER.replace("n.nspname", "rn.nspname")}
 """

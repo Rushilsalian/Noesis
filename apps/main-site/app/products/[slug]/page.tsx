@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { isWaitlistStatus, type ProductCta } from '@noesis/shared';
+import { isLabProduct, isWaitlistStatus, type ProductCta, type ProductStatus } from '@noesis/shared';
 import { getFamilyAccent } from '@noesis/ui/brand/family-accent';
 import { ProductLockup } from '@noesis/ui/brand/product-lockup';
 import { StatusBadge } from '@noesis/ui/brand/status-badge';
@@ -10,6 +10,7 @@ import {
   ArrowLink,
   Bullets,
   ButtonLink,
+  CodeBlock,
   Container,
   CtaBand,
   DarkBand,
@@ -19,7 +20,9 @@ import {
   Steps,
 } from '../../../components/blocks';
 import { AtlasIllustration, EmbedIllustration, LineageIllustration } from '../../../components/illustrations';
+import { LabNotice } from '../../../components/lab';
 import { MdxBody } from '../../../components/mdx-content';
+import { gitqlQuickstartSnippet, lineageGuide } from '../../../content/snippets';
 import { ProductCard } from '../../../components/product-card';
 import { breadcrumbJsonLd, pageMetadata, softwareApplicationJsonLd } from '../../../components/seo';
 import { WaitlistForm } from '../../../components/waitlist-form';
@@ -63,10 +66,34 @@ function renderCta(cta: ProductCta, variant: 'primary' | 'secondary' = 'primary'
   );
 }
 
+/** Waitlist copy per status: beta invites, early access, or R&D updates for Lab projects. */
+function waitlistCopy(name: string, status: ProductStatus): { eyebrow: string; title: string; lead: string } {
+  if (status === 'research') {
+    return {
+      eyebrow: 'Noesis Lab',
+      title: `Follow ${name} R&D.`,
+      lead: 'We will email you when it moves out of the Lab. Nothing else.',
+    };
+  }
+  if (status === 'beta') {
+    return {
+      eyebrow: 'Beta',
+      title: `Join the ${name} beta.`,
+      lead: 'We onboard beta users in small groups and help you get set up.',
+    };
+  }
+  return {
+    eyebrow: 'Early access',
+    title: `Join the ${name} waitlist.`,
+    lead: 'Free during early access while we onboard design partners.',
+  };
+}
+
 function productVisual(slug: string) {
   if (slug === 'lineage') return <LineageIllustration idPrefix="product-lineage" />;
   if (slug === 'embed') return <EmbedIllustration />;
   if (slug === 'atlas') return <AtlasIllustration />;
+  if (slug === 'gitql') return <CodeBlock label="Put a PostgreSQL schema under version control" code={gitqlQuickstartSnippet} />;
   return null;
 }
 
@@ -85,10 +112,14 @@ export default async function ProductDetailPage({
   const accent = getFamilyAccent(product.family);
   const visual = productVisual(product.slug);
   const acceptsWaitlist = isWaitlistStatus(product.status);
+  const inLab = isLabProduct(product);
+  const waitlist = waitlistCopy(product.name, product.status);
   const pageUrl = absoluteUrl(`/products/${product.slug}`);
   const breadcrumbs = breadcrumbJsonLd([
     { name: 'Home', url: absoluteUrl('/') },
-    { name: 'Products', url: absoluteUrl('/products') },
+    inLab
+      ? { name: 'Noesis Lab', url: absoluteUrl('/lab') }
+      : { name: 'Products', url: absoluteUrl('/products') },
     { name: product.name, url: pageUrl },
   ]);
 
@@ -146,6 +177,7 @@ export default async function ProductDetailPage({
                 </ButtonLink>
               ) : null}
             </div>
+            {product.lab ? <LabNotice name={product.name} lab={product.lab} className="mt-8" /> : null}
           </div>
           {visual ? <div className="min-w-0">{visual}</div> : null}
         </Container>
@@ -163,11 +195,35 @@ export default async function ProductDetailPage({
         <Steps steps={product.steps} />
       </Section>
 
+      {product.slug === 'lineage' ? (
+        <Section
+          id="get-started"
+          eyebrow="Get started"
+          title="Every command you need."
+          lead="Copy, replace the server, database and login with yours, and run. Everything except share stays on your machine."
+        >
+          <ol className="flex flex-col gap-14">
+            {lineageGuide.map((step) => (
+              <li key={step.id} id={`get-started-${step.id}`} className="flex min-w-0 flex-col gap-3">
+                <h3 className="text-h3 font-semibold text-foreground">{step.title}</h3>
+                <p className="max-w-3xl text-pretty text-muted-foreground">{step.body}</p>
+                <CodeBlock label={step.label} code={step.code} />
+              </li>
+            ))}
+          </ol>
+        </Section>
+      ) : null}
+
       <Section id="features" eyebrow="Capabilities" title={`What ${product.name} does.`}>
         <FeatureGrid features={product.features} columns={product.features.length === 4 ? 4 : 3} />
       </Section>
 
-      <Section id="audience-trust" tone="muted" eyebrow="Audience & trust" title="Who it is for, and how it earns trust.">
+      <Section
+        id="audience-trust"
+        tone="muted"
+        eyebrow="Audience & trust"
+        title={inLab ? 'Who it is for, and how it will earn trust.' : 'Who it is for, and how it earns trust.'}
+      >
         <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
           <div className="space-y-4">
             <Eyebrow>Built for</Eyebrow>
@@ -183,7 +239,7 @@ export default async function ProductDetailPage({
           </div>
           {product.trustPoints.length > 0 ? (
             <div className="space-y-4">
-              <Eyebrow>Trust guarantees</Eyebrow>
+              <Eyebrow>{inLab ? 'Design commitments' : 'Trust guarantees'}</Eyebrow>
               <Bullets items={product.trustPoints} />
             </div>
           ) : null}
@@ -224,12 +280,12 @@ export default async function ProductDetailPage({
         <Section
           id="waitlist"
           tone={related.length > 0 && !(product.faq && product.faq.length > 0) ? 'muted' : 'default'}
-          eyebrow="Early access"
-          title={`Join the ${product.name} waitlist.`}
-          lead="Free during early access while we onboard design partners."
+          eyebrow={waitlist.eyebrow}
+          title={waitlist.title}
+          lead={waitlist.lead}
         >
           <div className="max-w-2xl">
-            <WaitlistForm productSlug={product.slug} productName={product.name} />
+            <WaitlistForm productSlug={product.slug} productName={product.name} status={product.status} />
           </div>
         </Section>
       ) : (

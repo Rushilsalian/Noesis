@@ -5,14 +5,16 @@ import {
   EmbedDashboard,
   PLAN_DEFINITIONS,
   PRODUCT_PLAN_CATALOG,
+  PaidPlanSlug,
   UtrSchema,
   getPlanDefinition,
 } from './index';
 
 describe('billing contracts', () => {
-  it('defines all five INR plans and product catalog', () => {
+  it('defines all five plan values but sells only the Embed plans', () => {
     expect(Object.keys(PLAN_DEFINITIONS).sort()).toEqual(['all', 'atlas', 'free', 'growth', 'starter']);
-    expect(Object.keys(PRODUCT_PLAN_CATALOG).sort()).toEqual(['atlas', 'embed', 'suite']);
+    expect(Object.keys(PRODUCT_PLAN_CATALOG).sort()).toEqual(['embed']);
+    expect(PaidPlanSlug.options).toEqual(['starter', 'growth']);
     expect(getPlanDefinition('free').monthlyInr).toBe(0);
     expect(getPlanDefinition('starter').hideBranding).toBe(true);
     expect(getPlanDefinition('atlas').atlasCities).toBe(1);

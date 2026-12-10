@@ -72,4 +72,35 @@ describe.skipIf(!enabled)('live MSSQL (local, read-only login)', () => {
       await connector.close();
     }
   });
+
+  it('runs inside a rolled-back transaction and does not leak connections when queries are aborted', async () => {
+    expect(t).not.toBeNull();
+    if (!t) return;
+    const connector = createMssqlConnector(t);
+    try {
+      const inside = await connector.execute({ sql: 'select @@TRANCOUNT as tc', parameters: [] }, { timeoutMs: 5000, maxRows: 1 });
+      expect(inside.rows[0]?.[0]).toBe(1);
+      // The pool holds 2 connections; 3 aborted queries would exhaust a leaking pool.
+      for (let i = 0; i < 3; i++) {
+        const ac = new AbortController();
+        setTimeout(() => ac.abort(), 200);
+        await expect(
+          connector.execute({ sql: "WAITFOR DELAY '00:00:05'; select 1 as x", parameters: [] }, { timeoutMs: 5000, maxRows: 1, signal: ac.signal }),
+        ).rejects.toBeTruthy();
+      }
+      const started = Date.now();
+      // Both pooled connections: each sees only the wrapper's own transaction (1), so none was left open.
+      const after = await Promise.all(
+        [0, 1].map(() => connector.execute({ sql: 'select @@TRANCOUNT as tc', parameters: [] }, { timeoutMs: 5000, maxRows: 1 })),
+      );
+      expect(after.map((r) => r.rows[0]?.[0])).toEqual([1, 1]);
+      expect(Date.now() - started).toBeLessThan(3000);
+    } finally {
+      const closed = await Promise.race([
+        connector.close().then(() => 'closed'),
+        new Promise((r) => setTimeout(() => r('hung'), 5000)),
+      ]);
+      expect(closed).toBe('closed');
+    }
+  }, 30_000);
 });

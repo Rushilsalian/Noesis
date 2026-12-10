@@ -7,6 +7,7 @@ const DOT_CLASS: Readonly<Record<ProductStatus, string>> = {
   beta: 'bg-warning',
   'early-access': 'bg-highlight',
   exploring: 'bg-muted-foreground',
+  research: 'bg-family-developer-ai',
 };
 
 export interface StatusBadgeProps {

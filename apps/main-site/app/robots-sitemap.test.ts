@@ -25,6 +25,7 @@ describe('sitemap', () => {
     expect(urls).toEqual([
       'https://www.usenoesis.dev',
       'https://www.usenoesis.dev/products',
+      'https://www.usenoesis.dev/lab',
       'https://www.usenoesis.dev/pricing',
       'https://www.usenoesis.dev/about',
       'https://www.usenoesis.dev/open-source',
@@ -41,11 +42,12 @@ describe('sitemap', () => {
       'https://www.usenoesis.dev/families/cloud',
       'https://www.usenoesis.dev/products/lineage',
       'https://www.usenoesis.dev/products/embed',
+      'https://www.usenoesis.dev/products/gitql',
       'https://www.usenoesis.dev/products/atlas',
       'https://www.usenoesis.dev/products/terra',
+      'https://www.usenoesis.dev/products/nook',
       'https://www.usenoesis.dev/products/patchwire',
       'https://www.usenoesis.dev/products/tandem',
-      'https://www.usenoesis.dev/products/nook',
     ]);
   });
 });

@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Noesis: Growth, Mumbai Go-to-Market and Funding Research</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <!-- Highlight.js for syntax highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" media="(prefers-color-scheme: dark)">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/markdown.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/nginx.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/go.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/rust.min.js"></script>
+  <!-- Mermaid for diagrams -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <!-- KaTeX for math -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <style>
+    /* CSS Variables for theming */
+    :root {
+      --bg-primary: #fafafa;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f5f5f5;
+      --text-primary: #1a1a2e;
+      --text-secondary: #4a4a6a;
+      --text-muted: #8888a0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-light: #dbeafe;
+      --border: #e2e2eb;
+      --border-strong: #c9c9db;
+      --code-bg: #f8f8fc;
+      --code-border: #e8e8f0;
+      --sidebar-bg: #ffffff;
+      --sidebar-border: #e2e2eb;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-lg: 0 4px 12px rgba(0,0,0,0.1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", "Fira Code", "Fira Mono", Menlo, Consolas, monospace;
+      --max-width: 800px;
+      --sidebar-width: 280px;
+      --header-height: 60px;
+    }
+    
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #0d1117;
+        --bg-secondary: #161b22;
+        --bg-tertiary: #1c2128;
+        --text-primary: #e6edf3;
+        --text-secondary: #8b949e;
+        --text-muted: #6e7681;
+        --accent: #58a6ff;
+        --accent-hover: #79c0ff;
+        --accent-light: #1f3a5f;
+        --border: #30363d;
+        --border-strong: #484f58;
+        --code-bg: #161b22;
+        --code-border: #30363d;
+        --sidebar-bg: #161b22;
+        --sidebar-border: #30363d;
+        --shadow: 0 1px 3px rgba(0,0,0,0.3);
+        --shadow-lg: 0 4px 12px rgba(0,0,0,0.4);
+      }
+    }
+    
+    /* Base styles */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    html { scroll-behavior: smooth; }
+    
+    body {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--text-primary);
+      background: var(--bg-primary);
+      display: grid;
+      grid-template-columns: var(--sidebar-width) 1fr;
+      grid-template-rows: var(--header-height) 1fr;
+      grid-template-areas:
+        "header header"
+        "sidebar main";
+      height: 100vh;
+      overflow: hidden;
+    }
+    
+    /* Header */
+    header {
+      grid-area: header;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+    
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    
+    .logo {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    
+    .header-title {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    
+    .btn {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+    
+    .btn:hover {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: white;
+    }
+    
+    .theme-toggle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    
+    /* Sidebar */
+    aside {
+      grid-area: sidebar;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--sidebar-border);
+      overflow-y: auto;
+      padding: 24px 16px;
+      position: sticky;
+      top: var(--header-height);
+      height: calc(100vh - var(--header-height));
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .sidebar-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    
+    .toc-search {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+      font-family: inherit;
+    }
+    
+    .toc-search:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+    
+    .toc-list {
+      list-style: none;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    
+    .toc-item {
+      margin: 2px 0;
+    }
+    
+    .toc-link {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 4px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      transition: all 0.1s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .toc-link:hover {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+    
+    .toc-link.active {
+      background: var(--accent-light);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    
+    .toc-link.level-2 { padding-left: 8px; }
+    .toc-link.level-3 { padding-left: 20px; font-size: 0.8rem; }
+    .toc-link.level-4 { padding-left: 32px; font-size: 0.78rem; }
+    
+    .toc-section { margin-top: 8px; }
+    .toc-section:first-child { margin-top: 0; }
+    
+    /* Main content */
+    main {
+      grid-area: main;
+      overflow-y: auto;
+      padding: 40px 60px;
+      height: 100%;
+      min-height: 0; /* Critical for flex/grid child scrolling */
+    }
+    
+    .content-wrapper {
+      max-width: var(--max-width);
+      margin: 0 auto;
+    }
+    
+    /* Typography */
+    h1, h2, h3, h4, h5, h6 {
+      color: var(--text-primary);
+      font-weight: 700;
+      line-height: 1.3;
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+      scroll-margin-top: calc(var(--header-height) + 24px);
+    }
+    
+    h1 { font-size: 2.5rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; }
+    h2 { font-size: 1.8rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+    h3 { font-size: 1.4rem; }
+    h4 { font-size: 1.2rem; }
+    h5 { font-size: 1.1rem; }
+    h6 { font-size: 1rem; }
+    
+    p { margin-bottom: 1rem; color: var(--text-secondary); }
+    
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    
+    strong { color: var(--text-primary); font-weight: 600; }
+    em { font-style: italic; }
+    
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      padding: 0.2em 0.4em;
+      border-radius: 4px;
+      color: var(--accent);
+    }
+    
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      position: relative;
+    }
+    
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: var(--text-primary);
+      display: block;
+    }
+    
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    
+    pre:hover .copy-btn { opacity: 1; }
+    .copy-btn:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+    .copy-btn.copied { background: #22c55e; color: white; border-color: #22c55e; opacity: 1; }
+    
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.9rem; overflow-x: auto; display: block; }
+    th, td { padding: 10px 12px; border: 1px solid var(--border); text-align: left; }
+    th { background: var(--bg-tertiary); font-weight: 600; color: var(--text-primary); position: sticky; top: 0; }
+    tr:nth-child(even) { background: var(--bg-tertiary); }
+    tr:hover { background: var(--accent-light); }
+    td code { font-size: 0.85em; }
+    
+    /* Blockquotes */
+    blockquote {
+      border-left: 4px solid var(--accent);
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      background: var(--accent-light);
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+    
+    blockquote p:last-child { margin-bottom: 0; }
+    
+    /* Lists */
+    ul, ol { margin: 1rem 0; padding-left: 1.5rem; }
+    li { margin: 0.4rem 0; }
+    li > p { margin-bottom: 0.3rem; }
+    
+    /* Task lists */
+    .task-list-item { list-style: none; display: flex; align-items: flex-start; gap: 8px; }
+    .task-list-item input[type="checkbox"] { margin-top: 3px; accent-color: var(--accent); width: 16px; height: 16px; flex-shrink: 0; }
+    
+    /* Horizontal rule */
+    hr { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+    
+    /* Images */
+    img { max-width: 100%; height: auto; border-radius: 8px; margin: 1rem 0; }
+    
+    /* Footnotes */
+    .footnotes { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); font-size: 0.85rem; }
+    .footnote-ref { text-decoration: none; }
+    
+    /* Collapsible sections */
+    .section {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 1.5rem 0;
+      overflow: hidden;
+      background: var(--bg-secondary);
+    }
+    
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      background: var(--bg-tertiary);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    
+    .section-header h2, .section-header h3 { margin: 0; border: none; padding: 0; font-size: 1.2rem; }
+    .section-toggle { transition: transform 0.2s ease; color: var(--text-muted); }
+    .section.collapsed .section-toggle { transform: rotate(-90deg); }
+    .section-content { padding: 1.5rem; }
+    .section.collapsed .section-content { display: none; }
+    
+    /* Callouts / Admonitions */
+    .callout { padding: 1rem 1.5rem; border-radius: 8px; margin: 1.5rem 0; border-left: 4px solid; }
+    .callout-note { background: var(--accent-light); border-color: var(--accent); }
+    .callout-warning { background: #fef3c7; border-color: #f59e0b; }
+    .callout-danger { background: #fee2e2; border-color: #ef4444; }
+    .callout-success { background: #dcfce7; border-color: #22c55e; }
+    
+    /* Mermaid */
+    .mermaid { text-align: center; margin: 1.5rem 0; }
+    
+    /* Math */
+    .math-block { text-align: center; margin: 1.5rem 0; }
+    .math-inline { font-family: var(--font-mono); }
+    
+    /* Search highlights */
+    mark.search-highlight { background: #fde047; color: #1a1a2e; padding: 0 2px; border-radius: 2px; }
+    @media (prefers-color-scheme: dark) {
+      mark.search-highlight { background: #fde047; color: #0d1117; }
+    }
+    
+    /* Expand/Collapse all */
+    .toc-controls { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+    .toc-controls .btn { flex: 1; justify-content: center; font-size: 0.75rem; padding: 6px; }
+    
+    /* Print styles */
+    @media print {
+      header, aside, .toc-controls, .copy-btn, .section-toggle, .toc-search, .btn { display: none !important; }
+      body { display: block; background: white; color: black; }
+      main { padding: 0; max-width: none; }
+      .content-wrapper { max-width: none; }
+      .section { border: 1px solid #ccc; page-break-inside: avoid; }
+      .section.collapsed .section-content { display: block !important; }
+      .section-header { background: #f5f5f5; }
+      a { color: inherit; text-decoration: none; }
+      pre, code { background: #f5f5f5 !important; border-color: #ccc !important; color: black !important; }
+      table { border: 1px solid #ccc; }
+      th, td { border: 1px solid #ccc; }
+      th { background: #f5f5f5 !important; }
+    }
+    
+    /* Responsive */
+    @media (max-width: 1024px) {
+      body { grid-template-columns: 1fr; grid-template-areas: "header" "main"; }
+      aside {
+        position: fixed; left: 0; top: var(--header-height);
+        width: var(--sidebar-width); height: calc(100vh - var(--header-height));
+        transform: translateX(-100%); transition: transform 0.3s ease; z-index: 200;
+        box-shadow: var(--shadow-lg);
+      }
+      aside.open { transform: translateX(0); }
+      main { max-width: 100%; padding: 24px; }
+      .toc-toggle { display: flex; }
+    }
+    
+    @media (max-width: 640px) {
+      h1 { font-size: 2rem; }
+      h2 { font-size: 1.5rem; }
+      h3 { font-size: 1.25rem; }
+      main { padding: 16px; }
+      header { padding: 0 16px; }
+      .header-title { display: none; }
+    }
+    
+    .toc-toggle { display: none; background: none; border: none; color: var(--text-primary); font-size: 1.2rem; cursor: pointer; padding: 8px; }
+    
+    /* Backdrop for mobile sidebar */
+    .sidebar-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 199;
+      display: none; opacity: 0; transition: opacity 0.3s ease;
+    }
+    .sidebar-backdrop.visible { display: block; opacity: 1; }
+    
+    /* Key/Value in definition lists */
+    dl { margin: 1rem 0; }
+    dt { font-weight: 600; color: var(--text-primary); margin-top: 0.5rem; }
+    dd { margin-left: 1rem; color: var(--text-secondary); margin-bottom: 0.5rem; }
+    
+    /* Details/Summary */
+    details { margin: 1rem 0; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-secondary); }
+    summary { padding: 1rem 1.5rem; cursor: pointer; font-weight: 600; color: var(--text-primary); }
+    details[open] summary { border-bottom: 1px solid var(--border); }
+    details > *:not(summary) { padding: 1rem 1.5rem; }
+    
+    /* Inline highlights for search */
+    .highlighted { background: #fde047; padding: 0 2px; border-radius: 2px; }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  
+  <header>
+    <div class="header-left">
+      <button class="toc-toggle" id="tocToggle" aria-label="Toggle table of contents">☰</button>
+      <a href="#" class="logo">Noesis</a>
+      <span class="header-title">Growth, Mumbai GTM &amp; Funding Research</span>
+    </div>
+    <div class="header-right">
+      <button class="btn" id="expandAll" title="Expand all sections">Expand All</button>
+      <button class="btn" id="collapseAll" title="Collapse all sections">Collapse All</button>
+      <button class="btn theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle dark/light mode">
+        <svg id="sunIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="moonIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+  
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-title">Table of Contents</span>
+      <span id="tocCount" style="font-size:0.7rem;color:var(--text-muted);"></span>
+    </div>
+    <input type="search" class="toc-search" id="tocSearch" placeholder="Search sections..." aria-label="Search table of contents">
+    <nav class="toc-list" id="tocList" role="navigation" aria-label="Table of contents"></nav>
+    <div class="toc-controls">
+      <button class="btn" id="tocExpandAll">Expand All</button>
+      <button class="btn" id="tocCollapseAll">Collapse All</button>
+    </div>
+  </aside>
+  
+  <main>
+    <div class="content-wrapper" id="content">
+<h1 id="noesis-growth-mumbai-go-to-market-and-funding-research">Noesis: Growth, Mumbai Go-to-Market and Funding Research</h1>
+<p><strong>Written:</strong> 2026-12-10 · <strong>Branch at time of writing:</strong> <code>uat_v1</code> @ <code>12a2604</code>
+<strong>Purpose:</strong> A founder-level review, written while testing and fine-tuning is under way, covering three questions:</p>
+<ol>
+<li>What should we add to the product to support growth?</li>
+<li>How do we start in Mumbai and win developers and tech companies?</li>
+<li>How do we raise money, and from whom?</li>
+</ol>
+<p>The document also argues against itself. Two critics question what we have built and why:</p>
+<ul>
+<li><strong>Critic 1, "The MD":</strong> managing director or senior engineering manager at a mid-to-large tech company or BFSI firm in Mumbai. This person is the buyer we need. They care about risk, procurement and whether we will still exist in two years.</li>
+<li><strong>Critic 2, "The Partner":</strong> a Y Combinator group partner or seed investor (Peak XV Surge, Antler, 100X.VC). They care about focus, growth rate, market size and the founders.</li>
+</ul>
+<blockquote>
+  <p><strong>How to read the evidence.</strong> Facts about Noesis come from this repo (handoffs, specs, <code>packages/shared/src/billing.ts</code>, <code>manual_attention.md</code>, git history). Facts about the market come from web searches run on 2026-12-10; sources are listed in §12. Many market figures come from vendor blogs or trade press, so they are marked <em>reported</em> and should be checked before going into a pitch deck. Anything I could not verify is marked <strong>[verify]</strong>.</p>
+</blockquote>
+<hr />
+<h2 id="table-of-contents">Table of contents</h2>
+<ol start="0">
+<li><a href="#0-start-here-understand-what-we-built">Start here: understand what we built</a> (summary, flow, setup, run checks, questions)</li>
+<li><a href="#1-where-we-really-are">Where we really are (inventory, not marketing)</a></li>
+<li><a href="#2-critic-1-the-md">Critic 1: the MD interrogates us</a></li>
+<li><a href="#3-critic-2-the-partner">Critic 2: the Partner interrogates us</a></li>
+<li><a href="#4-case-studies">Case studies: founders and companies close to us</a></li>
+<li><a href="#5-the-founders-answer-focus">The founder's answer: what we focus on</a></li>
+<li><a href="#6-what-to-add-to-the-product">What to add to the product</a></li>
+<li><a href="#7-mumbai-go-to-market-playbook">Mumbai go-to-market playbook</a></li>
+<li><a href="#8-funding-strategy">Funding strategy</a></li>
+<li><a href="#9-recent-business-models-worth-borrowing">Recent business models worth borrowing</a></li>
+<li><a href="#10-metrics-milestones-and-kill-criteria">Metrics, milestones and kill criteria</a></li>
+<li><a href="#11-open-questions-for-the-founders">Open questions only the founders can answer</a></li>
+<li><a href="#12-sources">Sources</a></li>
+</ol>
+<hr />
+<h2 id="0-start-here-understand-what-we-built">0. Start here: understand what we built</h2>
+<p>Most of this codebase was written with Claude Code, so the founders know roughly a quarter of it first-hand. <strong>That is a business risk, not only a technical one.</strong> An investor or a bank's MD will ask "how does tenant isolation work?" or "what happens if your database password leaks?", and a founder who has to say "Claude wrote that part" loses the room. This section is the shortest path from 25% to "we can explain and run every part ourselves".</p>
+<p>Work through it in order: summary (0.1), flow (0.2), setup (0.3), run checks (0.4), then answer the questions (0.5) without looking. Any question you can't answer is the next thing to read.</p>
+<h3 id="01-summary-in-plain-language">0.1 Summary in plain language</h3>
+<p><strong>What Noesis is.</strong> One code repository (a "monorepo") with three websites, a Python command-line tool, a few shared libraries and one shared database. Seven products are listed on the website, but only three have working code.</p>
+<p><strong>The three working products:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>In one sentence</th>
+<th>Who runs the code</th>
+<th>Where the data lives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lineage</strong></td>
+<td>A command-line tool that reads a SQL Server or Postgres database's structure and draws a map of which tables, procedures and columns depend on which.</td>
+<td>The <strong>customer</strong>, on their own laptop (<code>noesis-lineage scan</code>).</td>
+<td>On the customer's laptop as <code>lineage.json</code>/<code>lineage.html</code>. It only reaches our servers if they run <code>share</code>.</td>
+</tr>
+<tr>
+<td><strong>Embed</strong></td>
+<td>A service that lets a SaaS company put dashboards inside its own app, where each of <em>their</em> customers sees only their own rows.</td>
+<td><strong>Us</strong>, as Next.js API routes on Vercel (<code>app.usenoesis.dev</code>).</td>
+<td>In the SaaS company's own database. We connect to it read-only, run limited queries and cache the results.</td>
+</tr>
+<tr>
+<td><strong>Atlas</strong></td>
+<td>A map website of Mumbai and Bengaluru micro-markets with OpenStreetMap development activity and the government house price index.</td>
+<td><strong>Us</strong>, on Vercel (<code>atlas.usenoesis.dev</code>).</td>
+<td>In our Supabase database, loaded from OSM and data.gov.in.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The shared pieces underneath:</strong></p>
+<ul>
+<li><strong>Sign-in (<code>packages/auth</code>):</strong> no passwords and no Supabase Auth. You enter your email, get a 6-digit code (sent by our SMTP mailer, <code>packages/mail</code>), and receive a session cookie that works on all three sites (<code>.usenoesis.dev</code>).</li>
+<li><strong>Database (Supabase Postgres):</strong> one database that is <strong>shared with other projects</strong>, so every object we create starts with <code>noesis_</code>. There are 29 migration files in <code>supabase/migrations/</code>. Row-level security (RLS) means that even if our code has a bug, Postgres itself refuses to show a user another workspace's rows.</li>
+<li><strong>Billing:</strong> no card payments. The customer scans a UPI QR code, pays, and submits the UTR number. An admin approves it by email link, and the plan switches on.</li>
+<li><strong>Hosting:</strong> Vercel for all three sites (no servers of our own, no Docker). Scheduled jobs are Vercel Cron.</li>
+<li><strong>AI features:</strong> AI dashboard creation (needs an AI provider key: OpenRouter, Ollama, OpenAI or Anthropic), plus two <strong>MCP servers</strong> (<code>tools/lineage-mcp</code>, <code>packages/embed-mcp</code>) and Claude skills that let AI agents use Lineage and Embed.</li>
+</ul>
+<p><strong>The three websites:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Live URL</th>
+<th>Local URL</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>apps/main-site</code></td>
+<td><a href="http://www.usenoesis.dev" rel="noopener noreferrer" target="_blank">www.usenoesis.dev</a></td>
+<td>localhost:3002</td>
+<td>Marketing site: product pages, pricing, case studies, waitlist</td>
+</tr>
+<tr>
+<td><code>apps/web</code></td>
+<td>app.usenoesis.dev</td>
+<td>localhost:3000</td>
+<td>The console: sign-in, workspaces, Embed builder, Lineage viewer, billing, admin, docs</td>
+</tr>
+<tr>
+<td><code>apps/atlas</code></td>
+<td>atlas.usenoesis.dev</td>
+<td>localhost:3001</td>
+<td>Atlas map</td>
+</tr>
+</tbody>
+</table>
+<h3 id="02-how-it-flows">0.2 How it flows</h3>
+<p><strong>Big picture: what talks to what</strong></p>
+<pre><code>                         ┌──────────────── Vercel ─────────────────┐
+ Browser ──HTTPS──────►  │ main-site      web (console+API)  atlas │
+   (cookie only, no      │     │               │              │    │
+    database keys)       │     └──── server-side code only ───┘    │
+                         └───────────────┬─────────────────────────┘
+                                         │ pg / Supabase service client
+                                         ▼
+                         Supabase Postgres + PostGIS + Storage (noesis_* only)
+                                         ▲
+ Customer's DB ◄── read-only, timeout, ──┘ (Embed query engine connects OUT to it)
+                   row cap, SSRF guard
+ Customer laptop: noesis-lineage CLI ──(only on `share`)──► app.usenoesis.dev
+ SMTP server ◄── sign-in codes, payment approvals, alerts, scheduled reports
+</code></pre>
+<p>The rule to remember: <strong>the browser never talks to the database.</strong> Every read or write goes through our server code, which checks the session first.</p>
+<p><strong>Flow 1: signing in</strong></p>
+<ol>
+<li>The user enters an email on <code>/sign-in</code>.</li>
+<li>The server creates a 6-digit code, stores only its hash in <code>noesis_auth_codes</code>, and emails the code.</li>
+<li>The user enters the code. The server checks the hash, creates a row in <code>noesis_sessions</code>, and sets an <code>HttpOnly</code> cookie on <code>.usenoesis.dev</code>.</li>
+<li>On every later request, the server reads the cookie, looks up the session, and runs user queries through <code>withUserRls(userId, …)</code>. That function switches to the restricted <code>noesis_app</code> database role and tells Postgres who the user is, so RLS policies apply.</li>
+</ol>
+<p><strong>Flow 2: Lineage</strong></p>
+<pre><code>customer runs: noesis-lineage scan  (SQL Server via ODBC, or --dialect postgres)
+  → reads catalog views (read-only)
+  → parses each procedure/view with sqlglot
+  → builds graph: nodes (table/view/proc/function) + edges (reads/writes/calls/fk) + column edges
+  → writes lineage.json
+noesis-lineage render  → lineage.html (works offline; its CSP blocks all network calls)
+noesis-lineage impact  → "if I change this column, what breaks?"
+noesis-lineage login + share  → uploads to bucket noesis-lineage + row in noesis_lineage_reports
+                                → viewable at app.usenoesis.dev/lineage/s/…
+</code></pre>
+<p><strong>Flow 3: Embed (the most security-sensitive part)</strong></p>
+<ol>
+<li><strong>Setup in the console:</strong> the SaaS company adds a datasource (database connection). The password is encrypted with <code>NOESIS_ENCRYPTION_KEY</code> before it's stored, and the connection test <strong>rejects users that can write</strong>. They then define a dataset (table, measures, dimensions and, required, a <strong>tenant column</strong> such as <code>customer_id</code>), build a dashboard and publish it.</li>
+<li><strong>At runtime:</strong> the SaaS company's <em>backend</em> calls <code>POST /api/v1/embed-tokens</code> with its secret API key and says "this viewer is tenant 42". We return a signed token valid for 15 minutes or less.</li>
+<li>Their <em>frontend</em> renders <code>&lt;NoesisDashboard token=…&gt;</code> (the <code>noesis-embed</code> npm package).</li>
+<li>The widget calls <code>/api/v1/embed/query</code>. Our server verifies the token, builds the SQL with Kysely (values always bound, never pasted into strings), <strong>adds <code>WHERE tenant_column = 42</code> from the token itself</strong>, checks the cache, runs the query with a timeout and a 5,000-row cap, and logs it with the tenant value hashed.</li>
+</ol>
+<p>The point to be able to explain to anyone: <em>the browser can never choose the tenant</em>. The tenant comes only from a token signed by our server, requested by the customer's server.</p>
+<p><strong>Flow 4: Atlas</strong></p>
+<ul>
+<li>A daily Vercel Cron (01:15 UTC) calls <code>/api/cron/atlas/osm</code>, which fetches recent OpenStreetMap changes for MMR and assigns them to micro-markets.</li>
+<li>Boundaries and the house price index are loaded by local scripts (<code>pnpm atlas:load-boundaries</code>, <code>pnpm atlas:load-hpi</code>).</li>
+<li><strong>Every source must be marked <code>approved</code> in <code>noesis_atlas_sources</code>, with its licence recorded.</strong> A database trigger blocks inserts from anything else. MahaRERA is marked <code>blocked</code>.</li>
+<li>Access needs a workspace on the <code>atlas</code> or <code>all</code> plan. Today that's granted by a command (<code>pnpm atlas:grant</code>); there's no UI for it.</li>
+</ul>
+<p><strong>Flow 5: billing</strong>
+User picks a plan → the server creates a <code>noesis_payment_requests</code> row and shows a UPI QR → the user pays and enters the UTR, optionally uploading a screenshot (stored in the <code>noesis-payment-proofs</code> bucket) → the admin gets an email with single-use Approve/Reject links → approval creates or extends <code>noesis_subscriptions</code> → daily cron handles expiry, a 3-day grace period, and renewal reminders.</p>
+<p><strong>Scheduled jobs (Vercel Cron)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Time (UTC)</th>
+<th>Route</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01:15</td>
+<td><code>/api/cron/atlas/osm</code></td>
+<td>Atlas OSM ingest</td>
+</tr>
+<tr>
+<td>03:00</td>
+<td><code>/api/cron/lineage-cleanup</code></td>
+<td>Removes expired lineage shares</td>
+</tr>
+<tr>
+<td>03:30</td>
+<td><code>/api/cron/embed-housekeeping</code></td>
+<td>Clears expired query cache, rolls up query logs</td>
+</tr>
+<tr>
+<td>04:00</td>
+<td><code>/api/cron/billing-housekeeping</code></td>
+<td>Expires unpaid requests, moves subscriptions to grace or expired, sends reminders</td>
+</tr>
+</tbody>
+</table>
+<p>Scheduled reports and Atlas alerts also run on cron and send email only when SMTP is configured.</p>
+<p><strong>Where to read more:</strong> <code>TechnicalArchitecture.md</code> §4 (Lineage), §5 (Embed), §6 (Atlas), §7 (all tables and who can read them).</p>
+<h3 id="03-setup-from-zero-windows">0.3 Setup from zero (Windows)</h3>
+<p>Rules first: <strong>no Docker</strong>, and <strong>no local Supabase</strong>. Everyone develops against the shared remote dev project.</p>
+<p><strong>1. Install tools</strong></p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Version</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js</td>
+<td>24 or later</td>
+<td><code>node -v</code></td>
+</tr>
+<tr>
+<td>pnpm</td>
+<td>10.x (repo pins 10.34.9)</td>
+<td><code>pnpm -v</code> (or <code>corepack enable</code>)</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>3.12</td>
+<td><code>python --version</code></td>
+</tr>
+<tr>
+<td>uv</td>
+<td>latest</td>
+<td><code>uv --version</code> (<strong>not installed on the dev machine yet</strong>, per <code>manual_attention.md</code>)</td>
+</tr>
+<tr>
+<td>Supabase CLI</td>
+<td>installed by <code>pnpm install</code> as a dev dependency</td>
+<td><code>pnpm exec supabase --version</code></td>
+</tr>
+<tr>
+<td>Vercel CLI</td>
+<td>latest</td>
+<td><code>vercel --version</code></td>
+</tr>
+<tr>
+<td>ODBC Driver 18 for SQL Server</td>
+<td>for Lineage scans against SQL Server</td>
+<td>Windows "ODBC Data Sources"</td>
+</tr>
+<tr>
+<td>Git, GitHub CLI</td>
+<td></td>
+<td><code>git --version</code>, <code>gh --version</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>2. Get the code and install packages</strong></p>
+<pre><code class="bash language-bash">git clone &lt;repo-url&gt; Noesis &amp;&amp; cd Noesis
+pnpm install
+</code></pre>
+<p><strong>3. Create the env files</strong> (never commit them; they're git-ignored)</p>
+<p>Copy each example and fill in values from the Vercel project settings or the team password manager:</p>
+<table>
+<thead>
+<tr>
+<th>Copy</th>
+<th>To</th>
+<th>Needed for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.env.example</code></td>
+<td><code>.env.local</code></td>
+<td>Tests, RLS tests, scripts, Playwright</td>
+</tr>
+<tr>
+<td><code>apps/web/.env.example</code></td>
+<td><code>apps/web/.env.local</code></td>
+<td>Console, Embed, Lineage viewer, billing</td>
+</tr>
+<tr>
+<td><code>apps/atlas/.env.example</code></td>
+<td><code>apps/atlas/.env.local</code></td>
+<td>Atlas</td>
+</tr>
+<tr>
+<td><code>apps/main-site/.env.example</code></td>
+<td><code>apps/main-site/.env.local</code></td>
+<td>Marketing site</td>
+</tr>
+</tbody>
+</table>
+<p>What the main groups of variables do:</p>
+<ul>
+<li><code>SUPABASE_URL</code>, <code>SUPABASE_SECRET_KEY</code>, <code>NOESIS_DATABASE_URL</code>: the database. <strong>The secret key bypasses RLS, so treat it like a root password.</strong></li>
+<li><code>NOESIS_AUTH_PEPPER</code>, <code>NOESIS_COOKIE_DOMAIN</code> (<code>localhost</code> locally): sign-in.</li>
+<li><code>NOESIS_SMTP_*</code>: sending sign-in codes. Without SMTP, nobody can sign in.</li>
+<li><code>NOESIS_ENCRYPTION_KEY</code>, <code>NOESIS_EMBED_SIGNING_KEY</code>, <code>NOESIS_TENANT_HASH_SECRET</code>: Embed security. <strong>Losing the encryption key means every stored customer database password becomes unreadable.</strong> Rotating needs the <code>_PREVIOUS</code> variables.</li>
+<li><code>NOESIS_UPI_VPA</code>, <code>NOESIS_UPI_PAYEE_NAME</code>, <code>NOESIS_ACTION_SIGNING_KEY</code>, <code>NOESIS_ADMIN_EMAIL</code>: billing and the approval emails.</li>
+<li><code>CRON_SECRET</code>, <code>REPORTS_CRON_SECRET</code>: protect cron routes from outsiders.</li>
+<li><code>OPENROUTER_API_KEY</code> / <code>OLLAMA_BASE_URL</code> / <code>OPENAI_API_KEY</code> / <code>ANTHROPIC_API_KEY</code> + <code>NOESIS_AI_PROVIDER</code>: optional AI dashboards.</li>
+<li><code>NOESIS_ALLOW_PRIVATE_DATASOURCES=1</code>: <strong>local only</strong>, lets Embed connect to a database on your own machine.</li>
+</ul>
+<p><strong>4. Run the apps</strong></p>
+<pre><code class="bash language-bash">pnpm dev                 # all three apps
+pnpm -F web dev          # console   → http://localhost:3000
+pnpm -F atlas dev        # atlas     → http://localhost:3001
+pnpm -F main-site dev    # marketing → http://localhost:3002
+</code></pre>
+<p>To make yourself a platform admin (needed to approve payments locally): <code>pnpm auth:bootstrap-admin</code> (read <code>scripts/set-platform-admin.mjs</code> first).</p>
+<p><strong>5. Run the Lineage CLI</strong></p>
+<pre><code class="bash language-bash">cd tools/lineage-cli
+uv sync
+uv run noesis-lineage --help
+uv run noesis-lineage scan --help     # connection options for SQL Server or --dialect postgres
+uv run noesis-lineage render --help
+</code></pre>
+<p><strong>6. Database work (only when changing schema)</strong></p>
+<pre><code class="bash language-bash">supabase link --project-ref &lt;dev-ref&gt;
+supabase migration new noesis_&lt;change&gt;     # write SQL; noesis_ prefix; enable RLS
+pnpm check:migrations                      # confirms the prefix rule
+supabase db push                           # only after review
+pnpm db:types                              # regenerate packages/db/src/types.ts
+</code></pre>
+<p>Never run <code>supabase start</code>, <code>supabase db reset</code> or <code>supabase db diff</code> locally. They need Docker.</p>
+<h3 id="04-run-checks">0.4 Run checks</h3>
+<p>Run these yourself, in this order, and write the results down. Doing this by hand once is the quickest way to learn what each part of the system is supposed to do.</p>
+<p><strong>A. Automated checks (repo root)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it proves</th>
+<th>Status known on 2026-12-10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pnpm lint</code></td>
+<td>Code-style and React rule violations</td>
+<td><strong>Fails</strong> on <code>main</code>: duplicate prop in <code>apps/main-site/components/blocks.tsx:95</code>, setState-in-effect in three <code>case-study-list.tsx</code> files</td>
+</tr>
+<tr>
+<td><code>pnpm typecheck</code></td>
+<td>TypeScript compiles in all 16 packages</td>
+<td><strong>15/16 pass</strong>; <code>main-site</code> fails on the same <code>blocks.tsx:95</code> bug</td>
+</tr>
+<tr>
+<td><code>pnpm test</code></td>
+<td>About 2,270 unit tests (Vitest)</td>
+<td><strong>1 failure</strong>: <code>apps/web/next-config.test.ts</code> (security headers test vs. a later SEO change)</td>
+</tr>
+<tr>
+<td><code>pnpm test:scripts</code></td>
+<td>Repo guard scripts work</td>
+<td>Not recorded</td>
+</tr>
+<tr>
+<td><code>pnpm check:migrations</code></td>
+<td>Every DB object is <code>noesis_</code>-prefixed</td>
+<td>Not recorded</td>
+</tr>
+<tr>
+<td><code>pnpm check:string-sql</code></td>
+<td>No SQL built by string concatenation</td>
+<td>Clean (Phase 6.3 handoff)</td>
+</tr>
+<tr>
+<td><code>pnpm check:no-hex</code></td>
+<td>No hard-coded colours outside the design tokens</td>
+<td>Not recorded</td>
+</tr>
+<tr>
+<td><code>pnpm build</code></td>
+<td>All apps build for production</td>
+<td>Passed locally (Phase 5.1 handoff)</td>
+</tr>
+<tr>
+<td><code>pnpm test:rls</code></td>
+<td><strong>Database security</strong>: RLS policies on the dev project really block cross-workspace reads</td>
+<td>51/52 at Phase 6.7 (one known skip/failure; find out which)</td>
+</tr>
+<tr>
+<td><code>pnpm test:e2e</code></td>
+<td>Console browser tests (Playwright)</td>
+<td>Passed locally at Phase 5</td>
+</tr>
+<tr>
+<td><code>pnpm test:e2e:site</code></td>
+<td>Marketing-site browser tests</td>
+<td>111 passed at Phase 5.1</td>
+</tr>
+<tr>
+<td><code>cd tools/lineage-cli &amp;&amp; uv run pytest &amp;&amp; uv run ruff check . &amp;&amp; uv run mypy --strict src</code></td>
+<td>Lineage CLI</td>
+<td>225 passed at Phase 6.5</td>
+</tr>
+<tr>
+<td><code>cd tools/lineage-mcp &amp;&amp; uv run pytest</code></td>
+<td>Lineage MCP server</td>
+<td>30 passed, 1 skipped</td>
+</tr>
+<tr>
+<td><code>pnpm -F @noesis/embed-mcp test</code></td>
+<td>Embed MCP server</td>
+<td>19 passed</td>
+</tr>
+</tbody>
+</table>
+<p>The one-line version is <code>pnpm lint &amp;&amp; pnpm typecheck &amp;&amp; pnpm test</code>, or <code>/gate</code> in Claude Code, which also runs the reviewer agents. <strong><code>/gate</code> can't pass until the three known failures above are fixed.</strong></p>
+<p><strong>B. Manual smoke test (about one hour, local)</strong></p>
+<p>Tick each one off. If a step fails, it's either a bug or a gap in your understanding, and both are worth knowing about.</p>
+<ol>
+<li class="task-list-item" style="list-style-type: none;"><input type="checkbox" disabled style="margin: 0px 0.35em 0.25em -1.6em; vertical-align: middle;"> Open localhost:3000, sign in with your email, receive the 6-digit code, land in the console.</li>
+<li class="task-list-item" style="list-style-type: none;"><input type="checkbox" disabled style="margin: 0px 0.35em 0.25em -1.6em; vertical-align: middle;"> Create a workspace. Invite the co-founder as a member. Confirm they can't see a second workspace they're not part of.</li>
+<li class="task-list-item" style="list-style-type: none;"><input type="checkbox" disabled style="margin: 0px 0.35em 0.25em -1.6em; vertical-align: middle;"> Add the <strong>demo datasource</strong>. Create a dataset with a tenant column. Build a two-chart dashboard and publish it.</li>
+<li class="task-list-item" style="list-style-type: none;"><input type="checkbox" disabled style="margin: 0px 0.35em 0.25em -1.6em; vertical-align: middle;"> Create an API key. Mint an embed token for tenant A (see <code>examples/nextjs-host</code> and <code>tools/claude-skills/noesis-embed/scripts/mint-token.mjs</code>). Render the dashboard in the example host app.</li>
+<li class="task-list-item" style="list-style-type: none;"><input type="checkbox" disabled style="margin: 0px 0.35em 0.25em -1.6em; vertical-align: middle;"> <strong>Tenant test:</strong> mint a token for tenant B and confirm the numbers change. Try to edit the token in the browser and confirm the server rejects it.</li>
+<li class="task-list-item" style="list-style-type: none;"><input type="checkbox" disabled style="margin: 0px 0.35em 0.25em -1.6em; vertical-align: middle;"> Try to add a datasource with a user that has <strong>write</strong> permission and confirm it's rejected.</li>
+<li class="task-list-item" style="list-style-type: none;"><input type="checkbox" disabled style="margin: 0px 0.35em 0.25em -1.6em; vertical-align: middle;"> Try AI dashboard creation (needs an AI key; without one you should get <code>503 ai_unconfigured</code>).</li>
+<li class="task-list-item" style="list-style-type: none;"><input type="checkbox" disabled style="margin: 0px 0.35em 0.25em -1.6em; vertical-align: middle;"> Start a Starter plan purchase. See the UPI QR, enter a fake UTR, get the admin email, approve it, and see the plan become active.</li>
+<li class="task-list-item" style="list-style-type: none;"><input type="checkbox" disabled style="margin: 0px 0.35em 0.25em -1.6em; vertical-align: middle;"> Lineage: scan a test SQL Server or Postgres database, run <code>render</code>, open the HTML with Wi-Fi off. Then <code>login</code> and <code>share</code>, and open the share link at <code>/lineage/s/…</code>.</li>
+<li class="task-list-item" style="list-style-type: none;"><input type="checkbox" disabled style="margin: 0px 0.35em 0.25em -1.6em; vertical-align: middle;"> Run <code>noesis-lineage impact</code> on one column and check the answer by reading the stored procedure yourself.</li>
+<li class="task-list-item" style="list-style-type: none;"><input type="checkbox" disabled style="margin: 0px 0.35em 0.25em -1.6em; vertical-align: middle;"> Atlas: grant your workspace the Atlas plan (<code>pnpm atlas:grant --workspace &lt;id&gt; --plan atlas --operator &lt;name&gt;</code>), open localhost:3001/map, compare two micro-markets, export a PNG, and check that the source and as-of date are on it.</li>
+<li class="task-list-item" style="list-style-type: none;"><input type="checkbox" disabled style="margin: 0px 0.35em 0.25em -1.6em; vertical-align: middle;"> Sign out on the console and confirm Atlas signs you out too (shared cookie).</li>
+</ol>
+<p><strong>C. Production checks (2 minutes, any time)</strong></p>
+<pre><code class="bash language-bash">curl -sI https://www.usenoesis.dev | head -5                 # 200, Content-Encoding when asked
+curl -s  https://www.usenoesis.dev | grep -o '&lt;link rel="canonical"[^&gt;]*&gt;'   # should be www (currently apex: bug)
+curl -sI https://www.usenoesis.dev/llms.txt | head -1        # should be 200 (currently 404: stale deploy)
+curl -sI https://app.usenoesis.dev/sign-in | head -1
+curl -sI https://atlas.usenoesis.dev | head -1
+</code></pre>
+<p><strong>D. Open items to close before merging <code>uat_v1</code> to <code>main</code></strong> (full list in <code>manual_attention.md</code>): commit <code>tools/lineage-mcp/uv.lock</code>, watch the first CI run of the new jobs, fix the lint/typecheck/test failures, re-run the security review of <code>lineage-mcp</code>, and write the <code>mcp-skills</code> handoff.</p>
+<h3 id="05-questions-to-test-our-understanding">0.5 Questions to test our understanding</h3>
+<p>Answer these <strong>without Claude and without looking</strong>, then check against the file named. Each founder should be able to answer every question in parts A–C. Part D is what customers and investors will ask.</p>
+<p><strong>A. Architecture (where to check: <code>TechnicalArchitecture.md</code>, <code>CLAUDE.md</code>)</strong></p>
+<ol>
+<li>Why is every database object prefixed <code>noesis_</code>, and what breaks if someone forgets?</li>
+<li>What is the <code>noesis_app</code> role, and what does <code>withUserRls</code> do in two sentences?</li>
+<li>When is the service-role key allowed, and why is it dangerous?</li>
+<li>Why is there no browser Supabase client? What would an attacker get if there were one?</li>
+<li>What runs on our servers, and what runs on the customer's machine?</li>
+<li>Why no Docker, and what does that mean for how we test database changes?</li>
+<li>What does each of the four cron jobs do, and what happens if one stops running for a week?</li>
+</ol>
+<p><strong>B. Security (where to check: <code>TechnicalArchitecture.md</code> §5 and §9, <code>packages/query-engine</code>)</strong></p>
+<ol start="8">
+<li>Walk through an embed query from token to SQL. Where exactly is the tenant filter added, and why can't the browser change it?</li>
+<li>What stops a customer from connecting Embed to a database user that can delete data?</li>
+<li>What is the SSRF guard, and what attack does it stop?</li>
+<li>How are customer database passwords stored? What happens if <code>NOESIS_ENCRYPTION_KEY</code> leaks, and what if it's lost?</li>
+<li>How long does an embed token live, and how do we rotate the signing key without breaking live dashboards?</li>
+<li>What does Lineage upload, and when? What does <code>--include-sql</code> change?</li>
+<li>Why do we hash tenant values in logs instead of storing them?</li>
+</ol>
+<p><strong>C. Operations (where to check: handoffs, <code>manual_attention.md</code>, Vercel dashboard)</strong></p>
+<ol start="15">
+<li>Which Vercel project serves which domain, and which env vars must match across all three?</li>
+<li>How do we approve a payment today, and who gets the email?</li>
+<li>How do we give a customer Atlas access? (There's no UI.)</li>
+<li>If sign-in emails stop arriving, what's the first thing to check?</li>
+<li>How do we roll back a bad production deploy? How do we roll back a bad migration? (These are different.)</li>
+<li>Where do we see errors in production? Is Sentry actually configured on all three projects?</li>
+<li>Who has the Supabase, Vercel, domain, PyPI, npm and SMTP accounts? If one founder disappeared tomorrow, could the other still deploy?</li>
+</ol>
+<p><strong>D. What customers and investors will ask</strong></p>
+<ol start="22">
+<li>"Can I run Lineage on a database with 5,000 procedures? How long does it take, and what fails?"</li>
+<li>"Which T-SQL features does Lineage not understand?" (Dynamic SQL is flagged <code>partial</code>; what else?)</li>
+<li>"Do you store any of our data?" Give one honest answer for Lineage, one for Embed, one for Atlas.</li>
+<li>"What happens to our dashboards if Noesis shuts down?"</li>
+<li>"How is Embed different from Metabase embedding?"</li>
+<li>"Where does Atlas data come from, and why should a lender trust it?"</li>
+<li>"What does it cost us to run one more customer?" (Vercel functions, Supabase, SMTP, AI tokens.)</li>
+</ol>
+<p><strong>E. Questions to ask Claude Code next</strong>, one at a time, to close gaps (ask it to point at files and line numbers, not just explain):</p>
+<ul>
+<li>"Show me the exact lines where the tenant filter is injected, and the test that proves it can't be bypassed."</li>
+<li>"List every place the service-role client is used and why each one needs it."</li>
+<li>"Which RLS test is failing or skipped, and why?"</li>
+<li>"What would break if <code>NOESIS_ENCRYPTION_KEY</code> were rotated today? Walk me through the rotation."</li>
+<li>"Draw the sign-in flow with the tables touched at each step."</li>
+<li>"Which features in the website copy have no code behind them?"</li>
+</ul>
+<p><strong>F. Suggested learning plan (one week, both founders)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Day</th>
+<th>Read</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>CLAUDE.md</code>, <code>purpose.md</code>, this §0</td>
+<td>Setup (§0.3), run <code>pnpm dev</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>TechnicalArchitecture.md</code> §4, <code>tools/lineage-cli/README.md</code></td>
+<td>Scan a real database; answer questions 13, 22, 23</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>TechnicalArchitecture.md</code> §5, <code>docs/specs/embed-core.md</code></td>
+<td>Smoke tests B3–B7; answer questions 8–12</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>TechnicalArchitecture.md</code> §6–7, <code>docs/specs/custom-auth-upi.md</code></td>
+<td>Smoke tests B8, B11, B12; answer questions 1–4, 16–17</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>docs/handoffs/INDEX.md</code> + latest handoffs, <code>manual_attention.md</code></td>
+<td>Run all checks in §0.4 A; fix or file the three known failures</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Vercel and Supabase dashboards</td>
+<td>Answer questions 15, 18–21; write a one-page runbook</td>
+</tr>
+<tr>
+<td>7</td>
+<td>—</td>
+<td>Each founder explains Embed's tenant isolation to the other on a whiteboard, with no notes</td>
+</tr>
+</tbody>
+</table>
+<p>When both founders can do day 7 comfortably, we've gone from 25% to the level an investor or an MD expects.</p>
+<hr />
+<h2 id="1-where-we-really-are">1. Where we really are</h2>
+<p>An honest inventory, taken from the repo rather than the website.</p>
+<h3 id="11-what-exists">1.1 What exists</h3>
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Status on website</th>
+<th>What the repo shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lineage</strong> (OSS CLI + viewer)</td>
+<td>Live</td>
+<td>SQL Server and PostgreSQL scanning, column-level lineage, impact analysis CLI, viewer, share links, and now an MCP server (<code>tools/lineage-mcp</code>) and a Claude skill. Python 225 tests pass. <strong>The PyPI release is still pending</strong>, and the <code>noesis-lineage</code> name has not been reserved yet (<code>manual_attention.md</code>).</td>
+</tr>
+<tr>
+<td><strong>Embed</strong> (multi-tenant dashboards)</td>
+<td>Live</td>
+<td>Console, query engine with tenant-filter injection, Postgres/MySQL/SQL Server plus BigQuery/Snowflake/ClickHouse connectors, AI dashboard creation, scheduled reports, <code>noesis-embed@0.1.0</code> on npm, and an MCP server (<code>packages/embed-mcp</code>, still <code>private</code>).</td>
+</tr>
+<tr>
+<td><strong>Atlas</strong> (real-estate maps)</td>
+<td>Live</td>
+<td>Mumbai Metropolitan Region (39 micro-markets) and Bengaluru (13). Data is OpenStreetMap features plus 10 quarters of the data.gov.in House Price Index. <strong>The MahaRERA project data was dropped</strong> after we failed to get permission. Watches and alerts exist.</td>
+</tr>
+<tr>
+<td><strong>Terra</strong></td>
+<td>Early access</td>
+<td>Spec only, plus the data layer inside Atlas.</td>
+</tr>
+<tr>
+<td><strong>Patchwire</strong></td>
+<td>Early access</td>
+<td>Product page and PRD only.</td>
+</tr>
+<tr>
+<td><strong>Tandem</strong></td>
+<td>Early access</td>
+<td>Product page and PRD only.</td>
+</tr>
+<tr>
+<td><strong>Nook</strong></td>
+<td>Early access</td>
+<td>Product page and PRD only.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="12-commercial-facts">1.2 Commercial facts</h3>
+<ul>
+<li><strong>Pricing (INR/month):</strong> Free, Embed Starter ₹2,999, Embed Growth ₹9,999, Atlas MMR ₹4,999, Noesis Suite ₹12,999.</li>
+<li><strong>Billing:</strong> manual UPI QR, then UTR/proof check by an admin (CLAUDE.md rule 7). No card payments and no USD checkout.</li>
+<li><strong>Customers:</strong> The Phase 3 handoff records "2 design partners embedded" as <strong>user-confirmed, with no partner data recorded</strong>. Paying customers: none recorded in the repo.</li>
+<li><strong>Team and pace:</strong> About 300 commits across all branches (207 on <code>uat_v1</code>) from 2026-12-01 to 2026-12-10, from two git identities plus Claude. Seven product pages went up in ten days.</li>
+<li><strong>Distribution so far:</strong> the marketing site (SEO health 62/100 per our own audit, <strong>one referring domain</strong>), an Instagram content plan, and an SEO/GEO master plan that ranks Patchwire and Tandem as the <em>first</em> SEO targets.</li>
+<li><strong>Known live defects:</strong> canonical URLs point to the apex domain, which redirects to www; <code>/llms.txt</code> returns 404 in production; repo-wide lint, typecheck and one test fail on <code>main</code> (<code>manual_attention.md</code>).</li>
+</ul>
+<h3 id="13-contradictions-inside-our-own-documents">1.3 Contradictions inside our own documents</h3>
+<p>A critic will find these within an hour, so we should find them first:</p>
+<ol>
+<li><strong>"Talked to 40+ SaaS founders"</strong> (<code>NOESIS_EMBED_CASE_STUDY.md</code>) against <code>Execution.md</code>, which plans to "interview 10 SaaS founders/CTOs", and handoffs that record no interview notes. If the 40 conversations happened, write them down. If they didn't, remove the claim before an investor reads it.</li>
+<li><strong><code>Execution.md</code> Phase 5 still says "billing (Razorpay)"</strong>, and the Phase 5 handoff mentions Razorpay env vars, but CLAUDE.md rule 7 bans Razorpay. The docs need to agree.</li>
+<li><strong><code>Overview.md</code> says Atlas shows "registered projects, launches, supply"</strong>, but the RERA data was removed. What we have is OSM land-use features and a city-level price index. That claim overstates the product.</li>
+<li><strong><code>purpose.md</code> lists three products. <code>Overview.md</code> lists seven.</strong> The purpose was written for a data-visualisation company; the overview describes a studio. Which one are we?</li>
+</ol>
+<hr />
+<h2 id="2-critic-1-the-md">2. Critic 1: the MD</h2>
+<p><em>Persona: a VP Engineering or MD at a Mumbai BFSI or IT-services firm (Lower Parel, BKC, Powai, Thane). They run SQL Server estates with thousands of stored procedures, a data team of 20, and a procurement department.</em></p>
+<h3 id="21-what-they-would-ask">2.1 What they would ask</h3>
+<p><strong>"Who are you, and will you exist in 2028?"</strong>
+Our site describes a seven-product studio. From the buyer's side, seven products from a three-person team means each product gets about 0.4 of a person. Any MD who has been burned by an abandoned vendor will ask this first. Large Indian buyers also ask for GST registration, a registered company, a bank account in the company's name and a signed MSA. <strong>[verify: do we have a Pvt Ltd and GST registration?]</strong></p>
+<p><strong>"Lineage is free and open source. What do I pay for?"</strong>
+Our honest answer today is "nothing, unless you want hosted share links." OSS adoption only becomes revenue when the paid layer covers what <em>enterprises</em> need and individuals don't: SSO, audit, scheduled re-scans, migration reports, support SLAs and on-prem installs. We have built none of these.</p>
+<p><strong>"Can it run inside our network?"</strong>
+Banks and insurers will not send metadata to a Vercel deployment. Lineage's local-first CLI is a real strength here, so we should lead with it. Embed is harder: the query engine runs on our Vercel functions and connects <em>to</em> the customer's database. For a BFSI buyer that means opening their database to the internet, and most will refuse. We need a story for this, such as a self-hosted query agent or a VPC deploy, or we accept that BFSI is not an Embed market.</p>
+<p><strong>"Manual UPI billing? For a company invoice?"</strong>
+Corporate procurement pays by NEFT/RTGS against a GST invoice on 30–60 day terms. UPI QR suits individuals and very small companies. It does not suit an MD's purchase order. It also blocks every non-Indian customer, which matters because Embed's natural market is global SaaS (see Chargebee, §4).</p>
+<p><strong>"Your security claims are good, but who checked them?"</strong>
+We have RLS tests, a security-reviewer agent and read-only connectors. The buyer will ask for a third-party pentest, ISO 27001 or SOC 2, a DPDP Act 2023 position and a data-processing agreement. A one-page "Trust" page that admits we have no certification yet but explains our controls is better than silence.</p>
+<p><strong>"Why would my team use your dashboards instead of Metabase, Superset or Power BI Embedded, which we already know?"</strong>
+Fair. Our difference is server-side tenant isolation from a signed token plus low price. That matters to a <em>SaaS company</em> embedding analytics for its customers. It matters less to an internal BI team. <strong>The MD is the right buyer for Lineage and the wrong buyer for Embed.</strong></p>
+<h3 id="22-what-the-md-would-actually-pay-for">2.2 What the MD would actually pay for</h3>
+<p>From the MD's point of view, the strongest thing we have is this:</p>
+<blockquote>
+  <p>"Point the CLI at a SQL Server with 4,000 stored procedures. In an hour you get a map of what reads and writes what, column-level impact for any change, and an export your auditors and your migration partner can use."</p>
+</blockquote>
+<p>That is a <strong>migration and modernisation</strong> product. Indian IT-services firms and banks are migrating SQL Server and Oracle estates to Postgres and the cloud right now, and the first months of every such project go into discovery, mostly done by hand in spreadsheets. A tool that cuts discovery from six weeks to one is worth lakhs per project, not ₹2,999 a month.</p>
+<h3 id="23-the-mds-verdict">2.3 The MD's verdict</h3>
+<blockquote>
+  <p>"Come back with one product, a GST invoice, an on-prem option, a pilot proposal with a fixed fee and a written report at the end, and a reference from someone I know. Then we'll talk."</p>
+</blockquote>
+<hr />
+<h2 id="3-critic-2-the-partner">3. Critic 2: the Partner</h2>
+<p><em>Persona: a YC group partner, or a seed investor at Peak XV Surge, Antler India or 100X.VC.</em></p>
+<h3 id="31-what-they-would-ask">3.1 What they would ask</h3>
+<p><strong>"What is the company?"</strong>
+In a YC interview you have ten minutes, and you lose the first two if you can't say what you do in one sentence. "A product studio building focused software across data, geo, developer tools, AI and cloud" is not one sentence; it's a portfolio. YC's published advice and partner commentary consistently favour teams focused on one product (§12). Investors also price focus as speed: a studio splits its effort, so each product moves slower than a focused competitor's.</p>
+<p><strong>"How many users, and how fast is that number growing?"</strong>
+Today the honest numbers are about zero paying customers, two unrecorded design partners, one referring domain, and no PyPI downloads because the package isn't published. The code is impressive: about 2,250 tests, MCP servers and six data connectors in ten days. <strong>That is exactly what worries an investor in 2026.</strong> When Claude can write that much code, code volume stops being a signal. Distribution, customer pull and founder insight are what's scarce, and they are what we have least evidence for.</p>
+<p><strong>"Why you?"</strong>
+Strong founder-market fit stories: "I spent four years at a bank mapping SQL Server stored procedures by hand", or "I ran analytics at a SaaS company and built tenant isolation twice." If one of us has that story, it belongs on the first slide. If neither does, pick the product where our experience is closest.</p>
+<p><strong>"How big is it?"</strong></p>
+<ul>
+<li>Lineage: reported market estimates put data-lineage tools at about $2.1B in 2026, growing about 22% a year, with every major catalog vendor shipping MCP integrations in 2026. The market is real but crowded (Atlan, Collibra, Alation, MANTA/IBM, Octopai, Select Star). Our wedge, <strong>legacy SQL Server stored procedures, local-first, agent-ready</strong>, is narrow, which is good for a start.</li>
+<li>Embed: mid-market tools are reported at $500–5,000 per month. Explo was acquired by Omni in October 2025. Embeddable, Luzmo, Metabase, Draxlr and others compete. It's a real market, and we are priced at about one-tenth of the competition.</li>
+<li>Atlas: Indian proptech funding collapsed early in 2026 (one month reported down 99% year on year), and incumbents (PropEquity, Liases Foras, Square Yards' data business, P.E. Analytics) already sell data to lenders. Without RERA project data, Atlas has no data advantage.</li>
+<li>Patchwire, Tandem, Nook: each competes in a hot 2026 category (agent infrastructure, AI code migration, small-app hosting) against funded teams, and we have no code.</li>
+</ul>
+<p><strong>"What do you know that others don't?"</strong>
+This is the hardest question and we need a real answer. A candidate: <em>"AI coding agents are being pointed at legacy enterprise databases, and they fail because they can't see what 4,000 stored procedures do. We give agents (and humans) a verified, local map of the database, through MCP. Every migration and every agent-written change starts with us."</em> That is a 2026-shaped insight, and our Lineage MCP work already points at it.</p>
+<p><strong>"Are you default alive?"</strong>
+Our infrastructure costs are tiny (Vercel, shared Supabase), which is an advantage. Our time is the cost. How many months can the founders work without salary? That number is the runway, and the plan should be written around it.</p>
+<h3 id="32-the-partners-verdict">3.2 The Partner's verdict</h3>
+<blockquote>
+  <p>"Strong builders, unclear company. Pick one product, get ten users who would be upset if it disappeared, show 15–20% weekly growth in some real metric for eight weeks, then apply. Right now you're applying with a portfolio of demos."</p>
+</blockquote>
+<hr />
+<h2 id="4-case-studies">4. Case studies</h2>
+<p>These are founders and companies whose path is close to ours. The lesson for Noesis is in <strong>bold</strong>.</p>
+<h3 id="41-indian-developer-first-companies">4.1 Indian developer-first companies</h3>
+<p><strong>Postman (Bengaluru, 2014).</strong> Abhinav Asthana built it as a tool for his own API work. It grew through a free tool developers loved, with almost no early marketing, and later raised large rounds (reported $150M in 2020). <strong>Lesson: a single free tool that a developer opens every day can become a platform. Lineage could be that tool, if it is published and easy to install.</strong></p>
+<p><strong>BrowserStack (Mumbai, 2011).</strong> Founded in Mumbai, it was bootstrapped for about seven years and took its first outside money, a reported $50M from Accel, in 2018. It sold a narrow, painful developer need (testing across real browsers) to a global market through self-serve card payments. <strong>Lesson: Mumbai founders can build a global developer company without early VC, but it needs one sharp product and global payments from day one.</strong></p>
+<p><strong>Chargebee (Chennai).</strong> Krish Subramanian has said half the revenue came from North America from the start, because the local market wasn't enough. <strong>Lesson: Embed's best buyers are global SaaS companies. INR-only UPI billing shuts them out.</strong></p>
+<p><strong>Zoho (Chennai, bootstrapped).</strong> Sridhar Vembu stresses reaching profitability early (Zoho did in its second year) and planning for fundraising being hard. Zoho is multi-product, but it became multi-product <em>after</em> being profitable with one. <strong>Lesson: the studio model is earned, not where you start.</strong></p>
+<p><strong>Atlan (data catalog, Indian founders).</strong> It came out of SocialCops, a data-services company, where the team built internal tools for their own data projects and then productised them. It now sells "active metadata" and MCP context to enterprises. <strong>Lesson: services-first is a legitimate way into data tooling. Paid lineage and migration-discovery projects can fund Lineage and show us what to build.</strong> [verify details]</p>
+<p><strong>SigNoz, Appsmith, ToolJet, Hasura (Indian open-source companies).</strong> Each picked one open-source wedge (observability, internal tools, GraphQL), built a GitHub and Discord community, and sold a cloud or enterprise edition. <strong>Lesson: the open-core playbook works from India, but each of them has one product, and their community work was a full-time job.</strong> [verify current status of each]</p>
+<h3 id="42-global-open-source-go-to-market">4.2 Global open-source go-to-market</h3>
+<p><strong>Supabase.</strong> It reached 100,000 GitHub stars in April 2026 and says it "never optimized for stars", treating them as a side effect of developers enjoying the product. Revenue estimates differ (Sacra: about $251M annualised in October 2026; another source: $70M ARR in early 2026). Average revenue per customer is reported as roughly flat near $700 a year, so growth comes from developer volume. <strong>Lesson: OSS companies win on volume and delight, so the free tier must be excellent and installing it must take one command.</strong></p>
+<p><strong>PostHog.</strong> Reported ARR of about $57M in early 2026, with famously transparent, developer-voice marketing (public handbook, pricing calculator, blunt blog posts). <strong>Lesson: a distinctive voice beats a polished brand. Our "provenance by default" and "human in control" principles could carry a voice like that.</strong></p>
+<p><strong>Tailwind Labs, the warning.</strong> In January 2026 Adam Wathan disclosed that revenue fell nearly 80% and the company laid off 75% of staff, reportedly because AI tools reduced the need for its paid products. <strong>Lesson: if AI agents can produce what our paid tier sells (for example, dashboard code), the paid tier dies. Sell what agents can't produce: verified data, trust, isolation, provenance.</strong></p>
+<p><strong>Explo acquired by Omni (October 2025).</strong> An embedded-analytics startup was absorbed by a larger BI company. <strong>Lesson: standalone embedded analytics is consolidating. Acquirers value customer bases, not features.</strong></p>
+<h3 id="43-what-the-2026-numbers-say">4.3 What the 2026 numbers say</h3>
+<ul>
+<li>YC Winter 2026: about 190 companies, about 65% AI-native, dominated by agent infrastructure and developer automation (reported). India-headquartered developer-tool companies were rare.</li>
+<li>Indian seed funding fell 37% year on year, to $698M in the first nine months of 2026 (Tracxn, reported), while <strong>enterprise infrastructure was the fastest-growing sector (+436%)</strong>. Investors favour proven bets and "stickiness": whether the product becomes part of a customer's daily workflow.</li>
+<li>Indian proptech: about $550M across 32 deals in 2025, then a sharp slowdown in early 2026 (reported).</li>
+</ul>
+<p><strong>Combined reading:</strong> money in 2026 goes to (a) AI and agent infrastructure, (b) enterprise infrastructure, and (c) teams with traction. Lineage with MCP sits in (a) and (b). Embed is (b) but crowded. Atlas is in a cold sector.</p>
+<hr />
+<h2 id="5-the-founders-answer-focus">5. The founder's answer: focus</h2>
+<p>Having heard both critics, this is the position I would take.</p>
+<h3 id="51-the-decision">5.1 The decision</h3>
+<p><strong>Make Noesis a one-product company for the next six months: Lineage, positioned as "the map of your legacy database, for humans and AI agents."</strong> Keep Embed as the second, revenue-supporting product. Freeze everything else in public.</p>
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Decision for Dec 2026 – Jun 2027</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lineage</strong></td>
+<td><strong>Primary.</strong> All growth effort goes here.</td>
+<td>Free and local-first, so it passes security review. Agent-era insight (MCP). Clear paid add-ons (migration reports, enterprise). Matches Mumbai's BFSI and IT-services base.</td>
+</tr>
+<tr>
+<td><strong>Embed</strong></td>
+<td><strong>Secondary.</strong> Sell to SaaS companies founder-to-founder; add global (USD) pricing; no new features unless a paying customer asks.</td>
+<td>Already built, already on npm. Small revenue helps the "default alive" story.</td>
+</tr>
+<tr>
+<td><strong>Atlas</strong></td>
+<td><strong>Maintain only.</strong> Keep it running, stop marketing it, try one B2B data deal (lender or developer) before investing more.</td>
+<td>No data advantage without RERA; cold sector.</td>
+</tr>
+<tr>
+<td><strong>Terra, Patchwire, Tandem, Nook</strong></td>
+<td><strong>Remove from the public site or mark as "Labs".</strong> Keep the PRDs.</td>
+<td>Spec-only products on a public site hurt credibility with both critics. Five "early access" labels read as unfinished.</td>
+</tr>
+</tbody>
+</table>
+<p>The studio brand stays: "Lineage by Noesis" still works. But the <strong>homepage leads with one product</strong>, and the SEO plan's order (Patchwire first) gets reversed.</p>
+<h3 id="52-why-not-lead-with-embed">5.2 Why not lead with Embed?</h3>
+<p>Embed is the more obvious business: recurring SaaS revenue. But:</p>
+<ul>
+<li>It is the most crowded category, with funded competitors charging 10–30× our price.</li>
+<li>Its buyers are mostly outside India (Chargebee's lesson), and we can't take their money yet.</li>
+<li>It needs trust we haven't earned, since it connects to customers' production databases.</li>
+</ul>
+<p>Lineage has the opposite profile: free to try, runs locally, nothing to trust, and the buyer is a developer who can install it in a minute. It is a better <strong>top of funnel</strong>. Lineage users at SaaS companies are also good Embed prospects later.</p>
+<h3 id="53-answering-the-critics-hardest-points">5.3 Answering the critics' hardest points</h3>
+<table>
+<thead>
+<tr>
+<th>Critic's point</th>
+<th>Our answer or action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Seven products, three people"</td>
+<td>Six-month single focus, Labs page for the rest.</td>
+</tr>
+<tr>
+<td>"Zero traction"</td>
+<td>90-day traction plan (§7), weekly public metrics.</td>
+</tr>
+<tr>
+<td>"UPI only"</td>
+<td>Add a GST invoice + NEFT path for companies, and decide on an international card processor (this needs a decision on CLAUDE.md rule 7; see §11).</td>
+</tr>
+<tr>
+<td>"Can it run inside our network?"</td>
+<td>Lineage already does. Make "nothing leaves your machine" the headline.</td>
+</tr>
+<tr>
+<td>"Who checked your security?"</td>
+<td>Trust page now; external pentest when the first enterprise pilot pays for it.</td>
+</tr>
+<tr>
+<td>"Why you?"</td>
+<td>Write down the founder story. If it's thin, run five paid migration-discovery engagements to earn it.</td>
+</tr>
+<tr>
+<td>"40+ founders interviewed"</td>
+<td>Prove it with notes, or delete the claim.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-what-to-add-to-the-product">6. What to add to the product</h2>
+<p>Prioritised by how directly each item creates users, revenue or trust. Effort estimates assume the current Claude-assisted pace.</p>
+<h3 id="61-lineage-primary">6.1 Lineage (primary)</h3>
+<p><strong>P0: ship what exists (this week)</strong></p>
+<ul>
+<li>Publish <code>noesis-lineage</code> to PyPI, and reserve <code>noesis-lineage-mcp</code> (this also closes the dependency-confusion risk noted in <code>manual_attention.md</code>).</li>
+<li>A one-line install that works everywhere: <code>uvx noesis-lineage scan</code>, plus a <code>pipx</code> fallback and a Windows-friendly path. Many Mumbai SQL Server teams work on locked-down Windows machines.</li>
+<li>A sample database (AdventureWorks or a synthetic bank schema) so people can try it without connecting their own database.</li>
+<li>A 90-second demo video and a hosted example report.</li>
+</ul>
+<p><strong>P1: growth features (weeks 2–6)</strong></p>
+<ul>
+<li><strong>Migration assessment report.</strong> One command produces a PDF/HTML report for a SQL Server → PostgreSQL (or cloud) migration: object counts, dependency clusters, T-SQL features that don't translate (cursors, <code>MERGE</code>, temp tables, dynamic SQL), a suggested migration order and a complexity score. This is the paid artefact the MD wants, and what migration partners will resell.</li>
+<li><strong>GitHub Action / CI check: "lineage diff on PR."</strong> When a PR changes a stored procedure or view, comment with the affected downstream objects and columns. This puts Lineage into the daily workflow (the "stickiness" investors look for) and spreads it to everyone who reviews the PR.</li>
+<li><strong>OpenLineage and dbt exports</strong>, so Lineage output feeds into the catalogs enterprises already run (DataHub, OpenMetadata, Atlan).</li>
+<li><strong>MCP server, publicly released</strong>, with a short guide: "Give Claude Code / Cursor / Codex the map of your database before it writes a migration." This is our agent-era wedge.</li>
+</ul>
+<p><strong>P2: enterprise edition (paid, months 2–6)</strong></p>
+<ul>
+<li>Scheduled re-scans with change history ("what changed in the database this week").</li>
+<li>SSO, audit log and role-based share links.</li>
+<li>An on-prem / air-gapped bundle of the viewer (a static build plus the CLI).</li>
+<li>More dialects in order of Mumbai demand: Oracle PL/SQL (banks and insurers), then MySQL, then Snowflake.</li>
+</ul>
+<h3 id="62-embed-secondary">6.2 Embed (secondary)</h3>
+<ul>
+<li><strong>USD pricing and international payments.</strong> Without them, the global SaaS market (where Embed's buyers are) can't pay us. Needs a decision under rule 7.</li>
+<li><strong>Reprice.</strong> ₹2,999/month (about $35) for embedded analytics is so low that buyers will wonder whether it's serious. Consider ₹9,999 / $149 as the entry paid tier, keep the free development tier, and keep "no per-viewer fees" as the differentiator.</li>
+<li><strong>A self-hosted query agent:</strong> a small process inside the customer's network that receives signed, pre-compiled queries. This answers the MD's "open my database to the internet?" objection and is the main enterprise unlock.</li>
+<li><strong>Vertical templates</strong> for Indian B2B SaaS segments that sell dashboards to their own customers: logistics, HRMS/payroll, edtech, D2C operations.</li>
+<li><strong>"Ask your data" inside the embed</strong>, built on the AI dashboard work (Phase 6.1), always constrained to the tenant's verified filter. This is the 2026 demo feature, and our tenant isolation makes it safer than most.</li>
+</ul>
+<h3 id="63-platform-and-trust-applies-to-all-products">6.3 Platform and trust (applies to all products)</h3>
+<ul>
+<li><strong>Fix the live defects first:</strong> canonical URLs, <code>/llms.txt</code>, the lint/typecheck/test failures on <code>main</code>. A developer audience checks these things.</li>
+<li>A <strong>Trust page</strong>: data flows, what's stored, RLS and read-only design, the DPDP Act position, sub-processors (Vercel, Supabase) and an honest certification status.</li>
+<li><strong>Product analytics</strong> (self-hosted or privacy-respecting) to measure activation: install → first scan → first share. We can't report growth we don't measure.</li>
+<li><strong>A public changelog and a public metrics page</strong> (PostHog and Supabase style). Shipping speed is our real strength, so make it visible.</li>
+<li><strong>A community space</strong> (Discord or GitHub Discussions) with a promised response time.</li>
+<li><strong>Company basics for enterprise buyers:</strong> GST invoices, a standard MSA and DPA, a security questionnaire answered in advance.</li>
+</ul>
+<hr />
+<h2 id="7-mumbai-go-to-market-playbook">7. Mumbai go-to-market playbook</h2>
+<h3 id="71-why-mumbai-suits-lineage">7.1 Why Mumbai suits Lineage</h3>
+<ul>
+<li><strong>Mumbai is India's BFSI capital.</strong> Banks, NBFCs, insurers, mutual funds, brokers and exchanges, and their vendors, run large legacy SQL Server and Oracle estates full of stored procedures. Regulators (RBI, SEBI, IRDAI) increasingly ask for data lineage in reporting and audit.</li>
+<li><strong>Large IT-services and GCC presence</strong> in Powai, Thane, Navi Mumbai and Goregaon, with migration and modernisation practices that need discovery tooling.</li>
+<li><strong>A growing SaaS and fintech scene</strong>: the buyers for Embed.</li>
+<li><strong>A strong student pipeline</strong> (IIT Bombay, VJTI, SPIT, DJ Sanghvi, Sardar Patel, NMIMS) for OSS contributors and early users.</li>
+<li><strong>An active developer meetup scene</strong> in 2026: Mumbai Technology Meetup (#mumtechup, over a decade old), Mumbai Meets AI (six editions by October 2026), MongoDB User Group Mumbai, GDG/DevFest Mumbai (5 December 2026), a Codex community meetup with about 211 attendees, and others (§12).</li>
+</ul>
+<h3 id="72-the-three-audiences-and-how-to-reach-each">7.2 The three audiences and how to reach each</h3>
+<table>
+<thead>
+<tr>
+<th>Audience</th>
+<th>Where they are</th>
+<th>What we give them</th>
+<th>What we ask</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Individual developers and DBAs</strong></td>
+<td>Meetups, LinkedIn, X, Reddit (r/SQLServer, r/dataengineering), Hacker News, college clubs</td>
+<td>Free CLI, sample DB, talks, "Legacy SQL" content</td>
+<td>Install, star, share a screenshot, file issues</td>
+</tr>
+<tr>
+<td><strong>Data/engineering leads at BFSI and IT services</strong></td>
+<td>LinkedIn, CXO breakfasts, industry associations, vendor events, warm intros</td>
+<td>A free <strong>"Lineage Clinic"</strong>: we map one database in an afternoon, on their laptop, nothing leaves the building</td>
+<td>A paid pilot (fixed fee) and a written reference</td>
+</tr>
+<tr>
+<td><strong>SaaS founders/CTOs</strong> (for Embed)</td>
+<td>Founder communities, SaaSBOOMi, Mumbai Meets AI, Product Hunt, X</td>
+<td>Founder-to-founder demo, migration help from Metabase iframes</td>
+<td>Design-partner agreement → paid plan</td>
+</tr>
+</tbody>
+</table>
+<h3 id="73-tactics-in-order-of-expected-return">7.3 Tactics, in order of expected return</h3>
+<ol>
+<li><strong>Founder-led outreach, 20 conversations a week.</strong> No agency, no ads. Each founder messages 10 people a week on LinkedIn: SQL Server DBAs, data engineering managers, BFSI tech leads, migration practice heads. The message offers the Lineage Clinic, not a sales demo. Track every conversation in a simple CRM sheet.</li>
+<li><strong>Run our own meetup: "Legacy SQL Night Mumbai"</strong> (monthly, 30–60 people). Format: one talk from us ("Mapping 4,000 stored procedures in an hour"), one from a practitioner (a bank DBA or migration lead), and open "bring your nastiest stored procedure" debugging. Host at a partner's office or a coworking space in BKC, Lower Parel or Powai. It costs pizza, and it makes us the people Mumbai associates with this problem.</li>
+<li><strong>Speak at existing meetups:</strong> Mumbai Technology Meetup (it runs a Sessionize call for speakers), Mumbai Meets AI (pitch the MCP angle: "giving agents a map of your database"), PyData/Python Mumbai (the CLI is Python), Postgres and MongoDB groups (migrations), DevFest/GDG Mumbai 2027.</li>
+<li><strong>Partner with migration practices.</strong> One partnership with a mid-size Mumbai IT-services firm that does SQL Server → cloud migrations can put Lineage into dozens of projects. Offer a partner licence for the migration assessment report, co-branded.</li>
+<li><strong>Colleges: an OSS contributor programme.</strong> Run "good first issue" sprints with IIT Bombay, VJTI and SPIT coding clubs: dialect parsers, test fixtures, docs translations. It feeds GitHub activity and gives us a hiring pipeline. Consider a small paid fellowship for top contributors.</li>
+<li><strong>Content that answers the exact search.</strong> Keep the SEO/GEO master plan, but <strong>re-order it so Lineage comes first</strong>. Write the pages a Mumbai DBA would search: "SQL Server stored procedure dependency map", "find which procedure writes to a table", "SQL Server to PostgreSQL migration assessment", "column-level lineage SQL Server free". Each page includes a runnable command.</li>
+<li><strong>Launch moments, spaced out:</strong> Show HN ("Lineage: local-first SQL Server lineage, now with an MCP server for AI agents"), Product Hunt, r/SQLServer, r/dataengineering, then the PyPI release announcement. Do them one at a time, two weeks apart, each with a fresh demo.</li>
+<li><strong>Instagram: lower priority.</strong> We have a working Instagram pipeline (<code>marketing/instagram/</code>), but DBAs and engineering managers buy on LinkedIn, GitHub and through word of mouth. Keep Instagram for brand and hiring, and move effort to <strong>LinkedIn</strong>: founder posts three times a week, short screen recordings of a real scan, and lessons from Lineage Clinics (anonymised).</li>
+</ol>
+<h3 id="74-the-first-90-days-january-–-march-2027">7.4 The first 90 days (January – March 2027)</h3>
+<table>
+<thead>
+<tr>
+<th>Weeks</th>
+<th>Goal</th>
+<th>Concrete outputs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–2</td>
+<td><strong>Make it installable and credible</strong></td>
+<td>PyPI release, sample DB, demo video, live-site fixes, Trust page, homepage refocused on Lineage, Labs page for the rest</td>
+</tr>
+<tr>
+<td>3–4</td>
+<td><strong>First 30 conversations</strong></td>
+<td>Outreach running; 5 Lineage Clinics booked; talk submitted to two meetups; Show HN</td>
+</tr>
+<tr>
+<td>5–8</td>
+<td><strong>First paid pilot</strong></td>
+<td>Migration assessment report shipped; first "Legacy SQL Night"; 2 fixed-fee pilots proposed; GitHub Action released</td>
+</tr>
+<tr>
+<td>9–12</td>
+<td><strong>Evidence for investors</strong></td>
+<td>10 active weekly teams, 1–2 paid pilots, 1 partner conversation with an IT-services firm, metrics page public, YC / accelerator applications submitted</td>
+</tr>
+</tbody>
+</table>
+<h3 id="75-budget">7.5 Budget</h3>
+<p>Most of this costs time, not money. A realistic cash budget for the quarter:</p>
+<ul>
+<li>Meetup venue, food and swag: about ₹15–25k per event.</li>
+<li>Domain, email, a basic CRM, a video tool: under ₹5k per month.</li>
+<li>Travel within Mumbai for clinics and meetings.</li>
+<li><strong>No paid ads</strong> until activation is measured and the funnel converts.</li>
+</ul>
+<hr />
+<h2 id="8-funding-strategy">8. Funding strategy</h2>
+<h3 id="81-do-we-need-to-raise-now">8.1 Do we need to raise now?</h3>
+<p>Not necessarily. Our infrastructure costs are close to zero, and the 2026 seed market favours "proven bets" (seed down 37% year on year, reported). <strong>Raising with traction is much easier than raising without it.</strong> So we stage it:</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>When</th>
+<th>Source</th>
+<th>What to show</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0. Non-dilutive and credits</strong></td>
+<td>Now</td>
+<td>DPIIT recognition; Startup India Seed Fund Scheme (up to ₹20L reported, via an incubator); Maharashtra State Innovation Society programmes; cloud credits (Vercel, Supabase, AWS/GCP startup programmes)</td>
+<td>Registered Pvt Ltd, a working product, a credible plan</td>
+</tr>
+<tr>
+<td><strong>1. Incubation (Mumbai)</strong></td>
+<td>Q1 2027</td>
+<td>SINE, IIT Bombay (up to three years' incubation, access to its seed funds, some for IIT Bombay-linked teams), other Mumbai incubators</td>
+<td>Product, team, early users</td>
+</tr>
+<tr>
+<td><strong>2. Angels / pre-seed</strong></td>
+<td>After the first paid pilots</td>
+<td>Mumbai Angels, Indian Angel Network, LetsVenture, 100X.VC (Mumbai-based), Titan Capital, Better Capital, operator angels from BFSI tech and SaaS</td>
+<td>10+ active teams, 1–2 paying customers, founder story</td>
+</tr>
+<tr>
+<td><strong>3. Accelerator</strong></td>
+<td>Apply in parallel; decide by results</td>
+<td>Y Combinator (2026 batches skewed heavily to AI agents and developer tools, which fits Lineage + MCP), Antler India, Entrepreneur First, Peak XV Surge</td>
+<td>Weekly growth rate, clear wedge, insight</td>
+</tr>
+<tr>
+<td><strong>4. Seed</strong></td>
+<td>Mid / late 2027</td>
+<td>Peak XV, Accel, Elevation, Blume, Lightspeed India, global developer-tool funds</td>
+<td>Revenue growth, retention, a repeatable motion</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-before-talking-to-any-investor">8.2 Before talking to any investor</h3>
+<ul>
+<li><strong>Entity and compliance:</strong> Pvt Ltd, DPIIT recognition, GST, founder agreement with vesting, IP assigned to the company. YC and Indian VCs often prefer a Delaware parent with an Indian subsidiary ("flip"); get advice before any money comes in, because flipping later costs more. <strong>[verify current YC structure requirements]</strong></li>
+<li><strong>A clean story in one sentence:</strong> "Noesis Lineage gives humans and AI agents a verified map of legacy SQL databases, so migrations and changes stop breaking production."</li>
+<li><strong>A data room:</strong> product demo, metrics dashboard (weekly active scans, clinic → pilot conversion, revenue), customer quotes, cap table.</li>
+<li><strong>Remove unsupported claims</strong> (the "40+ founders" line, Atlas "registered projects").</li>
+</ul>
+<h3 id="83-the-yc-application-specifically">8.3 The YC application, specifically</h3>
+<p>YC's well-known advice is to grow 5–7% a week, build something people want, and talk to users. For us:</p>
+<ul>
+<li><strong>Apply with one product.</strong> Mention the studio only as "we ship fast; here are six other things we built and parked."</li>
+<li><strong>Lead with the agent insight.</strong> Our edge is MCP + local-first + legacy dialects.</li>
+<li><strong>Show weekly numbers,</strong> even small ones: installs, weekly scanning teams, clinics, pilots.</li>
+<li><strong>Record the founder video</strong> answering "why you?" with specific experience.</li>
+<li><strong>Expect the question "why not just use Atlan / DataHub?"</strong> Answer: they're catalogs for modern stacks and need a platform team to install; we're a one-command tool for the legacy stored-procedure estates they parse poorly, and we run where data can't leave.</li>
+</ul>
+<h3 id="84-what-the-partner-would-fund">8.4 What the Partner would fund</h3>
+<p>Not "a studio with seven products." They would fund <strong>"the default way AI agents and migration teams understand legacy databases,"</strong> with evidence that developers adopt it without being pushed. Everything in §6 and §7 serves that one story.</p>
+<hr />
+<h2 id="9-recent-business-models-worth-borrowing">9. Recent business models worth borrowing</h2>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Who does it</th>
+<th>How it would work for Noesis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Open core</strong></td>
+<td>Supabase, PostHog, SigNoz</td>
+<td>Lineage CLI free (Apache-2.0); paid enterprise: scheduled scans, SSO, audit, on-prem viewer, support</td>
+</tr>
+<tr>
+<td><strong>Paid deliverable on top of free software</strong></td>
+<td>Migration consultancies, audit tools</td>
+<td>Fixed-fee "migration assessment report" per database, priced per object count; resold by IT-services partners</td>
+</tr>
+<tr>
+<td><strong>Services-to-product</strong></td>
+<td>Atlan (via SocialCops)</td>
+<td>Paid Lineage Clinics and discovery engagements fund development and show us what to productise</td>
+</tr>
+<tr>
+<td><strong>Usage-based with a generous free tier</strong></td>
+<td>Supabase, Vercel, Resend</td>
+<td>Embed: free development tier, pay per active tenant or query volume, no per-viewer fees</td>
+</tr>
+<tr>
+<td><strong>MCP / agent distribution</strong></td>
+<td>Catalog vendors in 2026 (Atlan, DataHub, Snowflake, Google Knowledge Catalog)</td>
+<td>Lineage MCP listed in MCP directories and Claude/Cursor skill marketplaces; agents become a distribution channel</td>
+</tr>
+<tr>
+<td><strong>Partner / channel licensing</strong></td>
+<td>Many Indian enterprise software firms</td>
+<td>IT-services firms license the assessment tool per project</td>
+</tr>
+<tr>
+<td><strong>Data-as-a-service to institutions</strong></td>
+<td>Square Yards' data intelligence platform</td>
+<td>Atlas only: sell micro-market datasets to a lender or developer, <em>if</em> a licensed data advantage appears</td>
+</tr>
+<tr>
+<td><strong>Public build in the open</strong></td>
+<td>PostHog handbook, Supabase launch weeks</td>
+<td>Public changelog, metrics page, "launch week" every quarter</td>
+</tr>
+</tbody>
+</table>
+<p><strong>One model to avoid:</strong> selling dashboard <em>code</em> or <em>templates</em> as the paid product. AI agents can now generate those (the Tailwind lesson). Charge for verified data, isolation, provenance and accountability.</p>
+<hr />
+<h2 id="10-metrics-milestones-and-kill-criteria">10. Metrics, milestones and kill criteria</h2>
+<h3 id="101-what-to-measure-weekly">10.1 What to measure weekly</h3>
+<table>
+<thead>
+<tr>
+<th>Funnel stage</th>
+<th>Metric</th>
+<th>Target by end of March 2027</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Awareness</td>
+<td>Unique visitors to Lineage pages; GitHub stars</td>
+<td>2,000 / month; 300 stars</td>
+</tr>
+<tr>
+<td>Activation</td>
+<td>Installs (PyPI downloads); <strong>first successful scan</strong> (opt-in, anonymous count only)</td>
+<td>1,000 downloads; 150 first scans</td>
+</tr>
+<tr>
+<td>Retention</td>
+<td><strong>Teams scanning in 3 of the last 4 weeks</strong></td>
+<td>10</td>
+</tr>
+<tr>
+<td>Revenue</td>
+<td>Paid pilots and Embed subscriptions</td>
+<td>2 pilots; 3 Embed paid accounts</td>
+</tr>
+<tr>
+<td>Community</td>
+<td>Meetup attendance; external contributors</td>
+<td>40 per event; 5 contributors</td>
+</tr>
+</tbody>
+</table>
+<p>Note: any usage telemetry must stay consistent with rule 10 ("Lineage CLI never uploads anything unless the user runs an explicit share command"). Telemetry must be <strong>opt-in</strong>, counts only, and documented. Otherwise use PyPI download stats and voluntary sign-ups.</p>
+<h3 id="102-kill-and-pivot-criteria-write-them-down-now-while-were-calm">10.2 Kill and pivot criteria (write them down now, while we're calm)</h3>
+<ul>
+<li>If, after 90 days of real outreach, <strong>fewer than 3 organisations</strong> have run Lineage more than once without us present, the problem isn't painful enough in this form. Revisit the wedge: is it migration assessment specifically, or agent context?</li>
+<li>If Embed gets <strong>no paying customer in 6 months</strong> after global pricing launches, stop developing it and keep it in maintenance.</li>
+<li>If Atlas can't secure <strong>one licensed data advantage or one B2B buyer</strong> by mid-2027, archive it.</li>
+</ul>
+<hr />
+<h2 id="11-open-questions-for-the-founders">11. Open questions for the founders</h2>
+<p>These are decisions for the founders, not things research can settle:</p>
+<ol>
+<li><strong>Founder-market fit:</strong> which of us has lived the legacy-database or embedded-analytics pain, and for how long?</li>
+<li><strong>Runway:</strong> how many months can the founders work without salary? That number sets the fundraising timeline.</li>
+<li><strong>Company structure:</strong> is a Pvt Ltd registered, with DPIIT recognition and GST? Do we plan to flip to a US parent before any institutional round?</li>
+<li><strong>Billing rule (CLAUDE.md rule 7):</strong> manual UPI blocks corporate invoices and all international customers. Do we (a) add a GST invoice + NEFT path within the current rule, and (b) amend the rule to allow an international card processor for USD plans? This is a policy change, so it needs an explicit founder decision.</li>
+<li><strong>The "40+ SaaS founders" claim:</strong> is there a record? If not, remove it.</li>
+<li><strong>The two Embed design partners:</strong> who are they, are they still active, and would they give a reference or a quote?</li>
+<li><strong>The public portfolio:</strong> are we willing to move Terra, Patchwire, Tandem and Nook to a "Labs" page for six months?</li>
+<li><strong>Atlas:</strong> is there any path to licensed project-level data (RERA permission, a data partnership), or do we accept it as a side project?</li>
+<li><strong>Fundraising appetite:</strong> do we want venture scale (YC, seed, growth expectations), or a BrowserStack/Zoho-style bootstrapped path? Both are valid. They lead to different plans from month three onward.</li>
+</ol>
+<hr />
+<h2 id="12-sources">12. Sources</h2>
+<p>Market and case-study figures are as reported by these sources, retrieved on 2026-12-10. Vendor blogs are biased toward their own products.</p>
+<p><strong>Y Combinator and startup advice</strong></p>
+<ul>
+<li><a href="https://www.ycombinator.com/companies/industry/developer-tools" rel="noopener noreferrer" target="_blank">YC: Developer Tools startups (2026)</a></li>
+<li><a href="https://www.ycombinator.com/companies/industry/ai/india" rel="noopener noreferrer" target="_blank">YC: AI startups in India</a></li>
+<li><a href="https://techbytes.app/posts/yc-w26-demo-day-190-startups-ai-developer-tools/" rel="noopener noreferrer" target="_blank">Tech Bytes: YC W26 Demo Day, 190 startups, AI and developer tools</a></li>
+<li><a href="https://techcrunch.com/2026/06/18/the-11-standout-startups-from-YCs-demo-day-according-to-VCs/" rel="noopener noreferrer" target="_blank">TechCrunch: standout startups from YC's Demo Day (June 2026)</a></li>
+<li><a href="https://americanbazaaronline.com/2026/03/31/yc-w26-demo-day-highlights-rising-influence-of-ia-entrepreneurs-477926/" rel="noopener noreferrer" target="_blank">American Bazaar: YC W26 Demo Day and Indian-American entrepreneurs</a></li>
+<li><a href="https://www.ycombinator.com/blog/ycs-essential-startup-advice/" rel="noopener noreferrer" target="_blank">YC's Essential Startup Advice</a></li>
+<li><a href="https://paulgraham.com/users.html" rel="noopener noreferrer" target="_blank">Paul Graham: What I've Learned from Users</a></li>
+<li><a href="https://news.ycombinator.com/item?id=9330124" rel="noopener noreferrer" target="_blank">Hacker News discussion on investor preference for single-product teams</a></li>
+<li><a href="https://eniac.vc/writings/when-startups-shouldnt-focus" rel="noopener noreferrer" target="_blank">ENIAC: When startups shouldn't focus</a></li>
+</ul>
+<p><strong>Indian founder journeys</strong></p>
+<ul>
+<li><a href="https://www.insightpartners.com/ideas/how-krish-subramanian-built-global-saas-unicorn-chargebee-out-of-india/" rel="noopener noreferrer" target="_blank">Insight Partners: How Krish Subramanian built Chargebee out of India</a></li>
+<li><a href="https://inc42.com/buzz/zohos-sridhar-vembu-on-the-big-moment-for-indian-saas-tapping-the-smb-potential-and-more" rel="noopener noreferrer" target="_blank">Inc42: Sridhar Vembu on Indian SaaS and the SMB opportunity</a></li>
+<li><a href="https://techcrunch.com/2021/08/20/indias-path-to-saas-leadership-is-clear-but-challenges-remain" rel="noopener noreferrer" target="_blank">TechCrunch: India's path to SaaS leadership (2021)</a></li>
+<li><a href="https://inc42.com/buzz/startups-gaining-traction-outside/" rel="noopener noreferrer" target="_blank">Inc42: Born-global Indian SaaS startups</a></li>
+<li><a href="https://www.theceo.in/startups/indias-fastest-growing-saas-companies-lessons-for-startups" rel="noopener noreferrer" target="_blank">The CEO: India's fastest-growing SaaS companies</a></li>
+<li><a href="https://orangeowl.marketing/unicorn-chronicles/indian-saas-unicorns" rel="noopener noreferrer" target="_blank">Orange Owl: Indian SaaS unicorns</a></li>
+</ul>
+<p><strong>Open-source go-to-market</strong></p>
+<ul>
+<li><a href="https://supabase.com/blog/100000-github-stars" rel="noopener noreferrer" target="_blank">Supabase: 100,000 GitHub stars</a></li>
+<li><a href="https://sacra.com/c/supabase/" rel="noopener noreferrer" target="_blank">Sacra: Supabase</a></li>
+<li><a href="https://openapps.pro/blog/from-1m-to-4m-developers-supabase-coss-growth-playbook" rel="noopener noreferrer" target="_blank">Open Apps: Supabase's COSS growth playbook</a></li>
+<li><a href="https://levelup.gitconnected.com/how-open-source-projects-make-millions-arr-ff86dc377e66" rel="noopener noreferrer" target="_blank">Level Up Coding: How open-source projects make millions (PostHog, Tailwind figures)</a></li>
+<li><a href="https://landbase.com/blog/fastest-growing-open-source-dev-tools" rel="noopener noreferrer" target="_blank">Landbase: Fastest-growing open-source dev tools (Feb 2026)</a></li>
+</ul>
+<p><strong>Embedded analytics market</strong></p>
+<ul>
+<li><a href="https://embeddable.com/blog/explo-alternatives" rel="noopener noreferrer" target="_blank">Embeddable: Explo alternatives (Omni acquisition of Explo)</a></li>
+<li><a href="https://www.luzmo.com/blog/metabase-alternatives" rel="noopener noreferrer" target="_blank">Luzmo: Metabase alternatives</a></li>
+<li><a href="https://www.luzmo.com/blog/embeddable-pricing" rel="noopener noreferrer" target="_blank">Luzmo: Embeddable pricing</a></li>
+<li><a href="https://holistics.io/blog/best-embedded-analytics-tools" rel="noopener noreferrer" target="_blank">Holistics: 16 best embedded analytics tools (2026)</a></li>
+<li><a href="https://www.draxlr.com/blogs/metabase-alternatives-for-embedded-analytics/" rel="noopener noreferrer" target="_blank">Draxlr: Metabase alternatives for embedded analytics (2026)</a></li>
+<li><a href="https://dev.to/maxbonnard/best-embedded-analytics-tools-for-saas-in-2026-5d0o" rel="noopener noreferrer" target="_blank">DEV Community: Best embedded analytics tools for SaaS in 2026</a></li>
+</ul>
+<p><strong>Data lineage and MCP</strong></p>
+<ul>
+<li><a href="https://atlan.com/data-lineage-tools" rel="noopener noreferrer" target="_blank">Atlan: Data lineage tools</a></li>
+<li><a href="https://atlan.com/know/mcp-connected-data-catalog/" rel="noopener noreferrer" target="_blank">Atlan: MCP-connected data catalog</a></li>
+<li><a href="https://docs.cloud.google.com/dataplex/docs/mcp-overview?hl=en" rel="noopener noreferrer" target="_blank">Google Cloud: Knowledge Catalog MCP overview</a></li>
+<li><a href="https://www.thebusinessresearchcompany.com/report/data-lineage-tools-market-report" rel="noopener noreferrer" target="_blank">The Business Research Company: Data lineage tools market report</a></li>
+<li><a href="https://www.marketresearch.com/Stratistics-Market-Research-Consulting-v4058/Data-Lineage-Software-Forecasts-Global-44477829" rel="noopener noreferrer" target="_blank">MarketResearch.com / Stratistics: Data lineage software forecasts</a></li>
+<li><a href="https://www.grandviewresearch.com/industry-analysis/data-lineage-security-market-report" rel="noopener noreferrer" target="_blank">Grand View Research: Data lineage security market</a></li>
+</ul>
+<p><strong>Indian funding</strong></p>
+<ul>
+<li><a href="https://analyticsindiamag.com/ai-news/indias-seed-funding-falls-37-to-698-mn-as-investors-favour-proven-bets-tracxn-report" rel="noopener noreferrer" target="_blank">Analytics India Magazine: India's seed funding falls 37% to $698M (Tracxn)</a></li>
+<li><a href="https://india.entrepreneur.com/?p=93994" rel="noopener noreferrer" target="_blank">Entrepreneur India: Peak XV backs five AI startups</a></li>
+<li><a href="https://qubit.capital/blog/india-seed-weekly-funding-roundup-mar-7-14-2026" rel="noopener noreferrer" target="_blank">Qubit Capital: India seed weekly roundup, March 2026</a></li>
+<li><a href="https://inc42.com/buzz/from-boldfit-to-origin-indian-startups-raised-about-236-mn-this-week/" rel="noopener noreferrer" target="_blank">Inc42: weekly funding roundup</a></li>
+<li><a href="https://theprint.in/ground-reports/meet-the-vcs-powering-indias-ai-boom-old-rules-arent-working-anymore/2847737" rel="noopener noreferrer" target="_blank">ThePrint: The VCs powering India's AI boom</a></li>
+<li><a href="https://www.startupindia.gov.in/content/dam/startupindia/homebanners/Startup-Schemes-Playbook-June-2026.pdf" rel="noopener noreferrer" target="_blank">Startup India Schemes Playbook, June 2026 (PDF)</a></li>
+<li><a href="https://myscheme.gov.in/schemes/sisfs-fs" rel="noopener noreferrer" target="_blank">myScheme: Startup India Seed Fund Scheme</a></li>
+<li><a href="https://www.startupgrantsindia.com/sine-iitb-ioe-seed-fund-june-2026" rel="noopener noreferrer" target="_blank">Startup Grants India: IITB-IoE Seed Fund at SINE</a></li>
+<li><a href="https://www.startupgrantsindia.com/sine-sidbi-seed-fund-june-2026" rel="noopener noreferrer" target="_blank">Startup Grants India: SIDBI Seed Fund at SINE</a></li>
+<li><a href="https://www.startupgrantsindia.com/exim-bank-sine-seed-fund" rel="noopener noreferrer" target="_blank">Startup Grants India: EXIM Bank–SINE Seed Fund</a></li>
+<li><a href="https://echai.ventures/explore/funding/sine-iit-bombay" rel="noopener noreferrer" target="_blank">eChai: SINE, IIT Bombay funding</a></li>
+</ul>
+<p><strong>Proptech (Atlas)</strong></p>
+<ul>
+<li><a href="https://entrackr.com/report/after-2024-revival-indian-proptech-raises-550-mn-in-2025-amid-full-stack-shift-and-ipo-wave-11069442" rel="noopener noreferrer" target="_blank">Entrackr: Indian proptech raises $550M in 2025</a></li>
+<li><a href="https://inc42.com/features/how-square-yards-is-turning-ai-data-intelligence-into-a-growth-engine/" rel="noopener noreferrer" target="_blank">Inc42: Square Yards' AI data intelligence</a></li>
+<li><a href="https://assets.kpmg.com/content/dam/kpmgsites/in/pdf/2026/05/reimagining-indias-real-estate-landscape.pdf" rel="noopener noreferrer" target="_blank">KPMG: Reimagining India's real estate landscape (May 2026, PDF)</a></li>
+<li><a href="https://www.cbinsights.com/company/propequity" rel="noopener noreferrer" target="_blank">CB Insights: PropEquity</a></li>
+<li><a href="https://www.newsbytesapp.com/news/business/pe-analytics-to-launch-ai-chatbot-for-real-estate-insights/tldr" rel="noopener noreferrer" target="_blank">NewsBytes: P.E. Analytics AI chatbot</a></li>
+</ul>
+<p><strong>Mumbai developer community</strong></p>
+<ul>
+<li><a href="https://dev.events/meetups/AS/IN/Mumbai" rel="noopener noreferrer" target="_blank">dev.events: Mumbai meetups</a></li>
+<li><a href="https://www.meetup.com/mumbai-technology-meetup/events/314975810/" rel="noopener noreferrer" target="_blank">Mumbai Technology Meetup</a></li>
+<li><a href="https://sessionize.com/mumtechup" rel="noopener noreferrer" target="_blank">Sessionize: #mumtechup call for speakers</a></li>
+<li><a href="https://www.meetup.com/mumbai-meets-ai/" rel="noopener noreferrer" target="_blank">Mumbai Meets AI (Meetup)</a></li>
+<li><a href="https://luma.com/t7ifye5x" rel="noopener noreferrer" target="_blank">Mumbai Meets AI 06 (Luma)</a></li>
+<li><a href="https://www.meetup.com/mongodb-usergroup-mumbai/events/314194305/" rel="noopener noreferrer" target="_blank">MongoDB User Group Mumbai</a></li>
+<li><a href="https://luma.com/exg4kejt" rel="noopener noreferrer" target="_blank">SudoMeet Codex community meetup (Luma)</a></li>
+</ul>
+<p><strong>Internal (this repo)</strong></p>
+<ul>
+<li><code>Overview.md</code>, <code>purpose.md</code>, <code>Execution.md</code>, <code>NOESIS_EMBED_CASE_STUDY.md</code></li>
+<li><code>docs/handoffs/INDEX.md</code> and phase handoffs (3, 4, 5, 6.x)</li>
+<li><code>manual_attention.md</code> (2026-12-10)</li>
+<li><code>docs/seo_strategy/SEO-GEO-AEO-MASTER-PLAN.md</code></li>
+<li><code>packages/shared/src/billing.ts</code> (plan prices)</li>
+</ul>
+    </div>
+  </main>
+  <script>
+    // Initialize all functionality
+    (function() {
+      'use strict';
+      
+      // ============================================
+      // THEME TOGGLE
+      // ============================================
+      const themeToggle = document.getElementById('themeToggle');
+      const sunIcon = document.getElementById('sunIcon');
+      const moonIcon = document.getElementById('moonIcon');
+      const htmlEl = document.documentElement;
+      
+      function updateThemeIcons(isDark) {
+        sunIcon.style.display = isDark ? 'block' : 'none';
+        moonIcon.style.display = isDark ? 'none' : 'block';
+      }
+      
+      // Check system preference
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      updateThemeIcons(prefersDark);
+      
+      // Listen for system changes
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+        if (!localStorage.getItem('theme')) {
+          updateThemeIcons(e.matches);
+        }
+      });
+      
+      themeToggle.addEventListener('click', () => {
+        const isDark = htmlEl.style.colorScheme === 'dark' || 
+          (!htmlEl.style.colorScheme && prefersDark);
+        const newTheme = isDark ? 'light' : 'dark';
+        htmlEl.style.colorScheme = newTheme;
+        localStorage.setItem('theme', newTheme);
+        updateThemeIcons(!isDark);
+      });
+      
+      // Apply saved theme
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme) {
+        htmlEl.style.colorScheme = savedTheme;
+        updateThemeIcons(savedTheme === 'dark');
+      }
+      
+      // ============================================
+      // TABLE OF CONTENTS GENERATION
+      // ============================================
+      const content = document.getElementById('content');
+      const tocList = document.getElementById('tocList');
+      const tocSearch = document.getElementById('tocSearch');
+      const tocCount = document.getElementById('tocCount');
+      
+      // Find all headings
+      const headings = content.querySelectorAll('h1, h2, h3, h4, h5, h6');
+      let headingCount = 0;
+      
+      headings.forEach((heading, index) => {
+        const level = parseInt(heading.tagName[1]);
+        if (level > 4) return; // Only show up to h4 in TOC
+        
+        // Create ID if not exists
+        if (!heading.id) {
+          heading.id = heading.textContent
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '') + '-' + index;
+        }
+        
+        const li = document.createElement('li');
+        li.className = 'toc-item';
+        
+        const a = document.createElement('a');
+        a.className = 'toc-link level-' + level;
+        a.href = '#' + heading.id;
+        a.textContent = heading.textContent;
+        a.dataset.headingId = heading.id;
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          const target = document.getElementById(heading.id);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            history.pushState(null, '', '#' + heading.id);
+            // Close mobile sidebar
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarBackdrop').classList.remove('visible');
+          }
+        });
+        
+        li.appendChild(a);
+        tocList.appendChild(li);
+        headingCount++;
+      });
+      
+      tocCount.textContent = headingCount + ' sections';
+      
+      // ============================================
+      // SCROLL SPY
+      // ============================================
+      const tocLinks = tocList.querySelectorAll('.toc-link');
+      const headingElements = Array.from(headings).filter(h => parseInt(h.tagName[1]) <= 4);
+      
+      let activeLink = null;
+      
+      function onScroll() {
+        const scrollPos = window.scrollY + 120; // Offset for header
+        
+        let current = null;
+        for (let i = headingElements.length - 1; i >= 0; i--) {
+          if (headingElements[i].offsetTop <= scrollPos) {
+            current = headingElements[i];
+            break;
+          }
+        }
+        
+        if (current !== activeLink) {
+          tocLinks.forEach(link => link.classList.remove('active'));
+          if (current) {
+            const link = tocList.querySelector('[data-heading-id="' + current.id + '"]');
+            if (link) {
+              link.classList.add('active');
+              link.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            activeLink = current;
+          }
+        }
+      }
+      
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll(); // Initial
+      
+      // ============================================
+      // SEARCH FILTER
+      // ============================================
+      let searchTimeout;
+      tocSearch.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+          const query = this.value.toLowerCase().trim();
+          tocLinks.forEach(link => {
+            const text = link.textContent.toLowerCase();
+            const li = link.parentElement;
+            if (!query || text.includes(query)) {
+              li.style.display = '';
+              if (query) {
+                // Highlight match
+                const escapedQuery = query.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
+                const regex = new RegExp('(' + escapedQuery + ')', 'gi');
+                link.innerHTML = link.textContent.replace(regex, '<mark class="search-highlight">$1</mark>');
+              } else {
+                link.innerHTML = link.textContent;
+              }
+            } else {
+              li.style.display = 'none';
+            }
+          });
+        }, 100);
+      });
+      
+      // ============================================
+      // COLLAPSIBLE SECTIONS
+      // ============================================
+      // Wrap top-level sections (h2) in collapsible divs
+      const h2s = content.querySelectorAll('h2');
+      h2s.forEach(h2 => {
+        const section = document.createElement('div');
+        section.className = 'section';
+        
+        const header = document.createElement('div');
+        header.className = 'section-header';
+        
+        const title = document.createElement('h2');
+        title.textContent = h2.textContent;
+        title.id = h2.id;
+        
+        const toggle = document.createElement('span');
+        toggle.className = 'section-toggle';
+        toggle.innerHTML = '▼';
+        
+        header.appendChild(title);
+        header.appendChild(toggle);
+        
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'section-content';
+        
+        // Move all siblings until next h2 into contentDiv
+        let node = h2.nextSibling;
+        h2.parentNode.insertBefore(section, h2);
+        section.appendChild(header);
+        section.appendChild(contentDiv);
+        h2.remove();
+        
+        while (node) {
+          const next = node.nextSibling;
+          if (node.nodeType === 1 && node.tagName === 'H2') break;
+          contentDiv.appendChild(node);
+          node = next;
+        }
+        
+        header.addEventListener('click', () => {
+          section.classList.toggle('collapsed');
+        });
+      });
+      
+      // Expand/Collapse all buttons
+      function toggleAllSections(collapse) {
+        document.querySelectorAll('.section').forEach(section => {
+          if (collapse) section.classList.add('collapsed');
+          else section.classList.remove('collapsed');
+        });
+      }
+      
+      document.getElementById('expandAll').addEventListener('click', () => toggleAllSections(false));
+      document.getElementById('collapseAll').addEventListener('click', () => toggleAllSections(true));
+      document.getElementById('tocExpandAll').addEventListener('click', () => toggleAllSections(false));
+      document.getElementById('tocCollapseAll').addEventListener('click', () => toggleAllSections(true));
+      
+      // ============================================
+      // MOBILE SIDEBAR TOGGLE
+      // ============================================
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      const tocToggle = document.getElementById('tocToggle');
+      
+      tocToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        backdrop.classList.toggle('visible');
+      });
+      
+      backdrop.addEventListener('click', () => {
+        sidebar.classList.remove('open');
+        backdrop.classList.remove('visible');
+      });
+      
+      // Close on link click (mobile)
+      tocLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          if (window.innerWidth <= 1024) {
+            sidebar.classList.remove('open');
+            backdrop.classList.remove('visible');
+          }
+        });
+      });
+      
+      // ============================================
+      // SYNTAX HIGHLIGHTING & COPY BUTTONS
+      // ============================================
+      // Add copy buttons to code blocks
+      document.querySelectorAll('pre').forEach(pre => {
+        const btn = document.createElement('button');
+        btn.className = 'copy-btn';
+        btn.textContent = 'Copy';
+        btn.addEventListener('click', async () => {
+          const code = pre.querySelector('code');
+          const text = code ? code.textContent : pre.textContent;
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => {
+              btn.textContent = 'Copy';
+              btn.classList.remove('copied');
+            }, 2000);
+          } catch (e) {
+            btn.textContent = 'Failed';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+          }
+        });
+        pre.appendChild(btn);
+      });
+      
+      // Highlight.js
+      document.querySelectorAll('pre code').forEach(block => {
+        hljs.highlightElement(block);
+      });
+      
+      // ============================================
+      // MERMAID INITIALIZATION
+      // ============================================
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'default',
+        themeVariables: {
+          primaryColor: getComputedStyle(htmlEl).getPropertyValue('--accent').trim(),
+          primaryTextColor: getComputedStyle(htmlEl).getPropertyValue('--text-primary').trim(),
+          primaryBorderColor: getComputedStyle(htmlEl).getPropertyValue('--border').trim(),
+          lineColor: getComputedStyle(htmlEl).getPropertyValue('--text-secondary').trim(),
+          background: getComputedStyle(htmlEl).getPropertyValue('--bg-secondary').trim(),
+        }
+      });
+      
+      // Render mermaid diagrams
+      document.querySelectorAll('.mermaid').forEach(el => {
+        try {
+          mermaid.render('mermaid-' + Math.random().toString(36).substr(2, 9), el.textContent)
+            .then(({ svg }) => {
+              el.innerHTML = svg;
+            })
+            .catch(err => {
+              el.innerHTML = '<pre style="color: red;">Mermaid error: ' + err.message + '</pre>';
+            });
+        } catch (e) {
+          el.innerHTML = '<pre style="color: red;">Mermaid error: ' + e.message + '</pre>';
+        }
+      });
+      
+      // Re-render mermaid on theme change
+      const observer = new MutationObserver(() => {
+        document.querySelectorAll('.mermaid svg').forEach(svg => svg.remove());
+        document.querySelectorAll('.mermaid').forEach(el => {
+          if (!el.querySelector('svg')) {
+            mermaid.render('mermaid-' + Math.random().toString(36).substr(2, 9), el.textContent)
+              .then(({ svg }) => { el.innerHTML = svg; });
+          }
+        });
+      });
+      observer.observe(htmlEl, { attributes: true, attributeFilter: ['style'] });
+      
+      // ============================================
+      // KATEX RENDERING
+      // ============================================
+      renderMathInElement(content, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false },
+          { left: '\\[', right: '\\]', display: true }
+        ],
+        throwOnError: false,
+        trust: true
+      });
+      
+      // ============================================
+      // CONTENT SEARCH/HIGHLIGHT
+      // ============================================
+      // Add global search (Ctrl+F enhancement)
+      let searchBox = null;
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'f' && !searchBox) {
+          e.preventDefault();
+          createSearchBox();
+        }
+        if (e.key === 'Escape' && searchBox) {
+          removeSearchBox();
+        }
+      });
+      
+      function createSearchBox() {
+        searchBox = document.createElement('div');
+        searchBox.style.cssText = 'position: fixed; top: 80px; right: 20px; z-index: 1000; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 12px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 8px; min-width: 300px;';
+        searchBox.innerHTML = '<div style="display:flex;gap:8px;align-items:center;"><input type="search" id="globalSearch" placeholder="Search document..." style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:4px;background:var(--bg-tertiary);color:var(--text-primary);font-size:0.9rem;"><span id="searchCount" style="font-size:0.8rem;color:var(--text-muted);"></span><button id="closeSearch" class="btn" style="padding:4px 8px;font-size:0.8rem;">Close</button></div><div style="display:flex;gap:4px;font-size:0.75rem;"><button id="prevMatch" class="btn" style="padding:2px 8px;">↑ Prev</button><button id="nextMatch" class="btn" style="padding:2px 8px;">Next ↓</button></div>';
+        document.body.appendChild(searchBox);
+        
+        const input = document.getElementById('globalSearch');
+        const countEl = document.getElementById('searchCount');
+        const prevBtn = document.getElementById('prevMatch');
+        const nextBtn = document.getElementById('nextMatch');
+        const closeBtn = document.getElementById('closeSearch');
+        
+        let matches = [];
+        let currentMatch = -1;
+        
+        function doSearch() {
+          const query = input.value.toLowerCase().trim();
+          if (!query) {
+            clearHighlights();
+            countEl.textContent = '';
+            return;
+          }
+          
+          // Remove old highlights
+          clearHighlights();
+          
+          // Find all text nodes
+          const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, null, false);
+          const textNodes = [];
+          let node;
+          while (node = walker.nextNode()) {
+            if (node.parentElement.closest('pre, code, script, style, .toc-link')) continue;
+            if (node.textContent.trim()) textNodes.push(node);
+          }
+          
+          matches = [];
+          textNodes.forEach(textNode => {
+            const text = textNode.textContent;
+            const escapedQuery = query.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
+            const regex = new RegExp(escapedQuery, 'gi');
+            let match;
+            while ((match = regex.exec(text)) !== null) {
+              matches.push({ node: textNode, index: match.index, length: match[0].length });
+            }
+          });
+          
+          // Apply highlights
+          matches.forEach((m, i) => {
+            const wrapper = document.createElement('mark');
+            wrapper.className = 'search-highlight' + (i === 0 ? ' highlighted' : '');
+            wrapper.dataset.searchIndex = i;
+            const range = document.createRange();
+            range.setStart(m.node, m.index);
+            range.setEnd(m.node, m.index + m.length);
+            try {
+              range.surroundContents(wrapper);
+            } catch (e) {
+              // Skip if can't surround (e.g., crosses element boundaries)
+            }
+          });
+          
+          countEl.textContent = matches.length + ' matches';
+          currentMatch = matches.length > 0 ? 0 : -1;
+          updateHighlight();
+        }
+        
+        function clearHighlights() {
+          document.querySelectorAll('mark.search-highlight').forEach(el => {
+            const parent = el.parentNode;
+            parent.replaceChild(document.createTextNode(el.textContent), el);
+            parent.normalize();
+          });
+        }
+        
+        function updateHighlight() {
+          document.querySelectorAll('mark.search-highlight').forEach(el => el.classList.remove('highlighted'));
+          if (currentMatch >= 0) {
+            const el = document.querySelector('mark.search-highlight[data-search-index="' + currentMatch + '"]');
+            if (el) {
+              el.classList.add('highlighted');
+              el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }
+        }
+        
+        let searchDebounce;
+        input.addEventListener('input', () => {
+          clearTimeout(searchDebounce);
+          searchDebounce = setTimeout(doSearch, 150);
+        });
+        
+        prevBtn.addEventListener('click', () => {
+          if (matches.length === 0) return;
+          currentMatch = (currentMatch - 1 + matches.length) % matches.length;
+          updateHighlight();
+        });
+        
+        nextBtn.addEventListener('click', () => {
+          if (matches.length === 0) return;
+          currentMatch = (currentMatch + 1) % matches.length;
+          updateHighlight();
+        });
+        
+        closeBtn.addEventListener('click', removeSearchBox);
+        input.focus();
+      }
+      
+      function removeSearchBox() {
+        if (searchBox) {
+          document.querySelectorAll('mark.search-highlight').forEach(el => {
+            const parent = el.parentNode;
+            parent.replaceChild(document.createTextNode(el.textContent), el);
+            parent.normalize();
+          });
+          searchBox.remove();
+          searchBox = null;
+        }
+      }
+      
+      // ============================================
+      // SMOOTH SCROLL FOR ANCHOR LINKS
+      // ============================================
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+          const targetId = this.getAttribute('href').slice(1);
+          const target = document.getElementById(targetId);
+          if (target) {
+            e.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            history.pushState(null, '', '#' + targetId);
+          }
+        });
+      });
+      
+      // ============================================
+      // RESPONSIVE TABLES
+      // ============================================
+      document.querySelectorAll('table').forEach(table => {
+        if (!table.parentElement.classList.contains('table-wrapper')) {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'table-wrapper';
+          wrapper.style.overflowX = 'auto';
+          table.parentNode.insertBefore(wrapper, table);
+          wrapper.appendChild(table);
+        }
+      });
+      
+      console.log('Research document initialized successfully');
+    })();
+  </script>
+</body>
+</html>

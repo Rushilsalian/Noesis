@@ -6,13 +6,24 @@ import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import { ProductIcon } from '@noesis/ui/brand/product-icon';
 import { StatusBadge } from '@noesis/ui/brand/status-badge';
 import { cn } from '@noesis/ui/lib/cn';
-import type { FamilyWithProducts } from '../lib/registry';
+import type { ProductEntry } from '../lib/registry';
 import { SignInLink } from './sign-in-link';
 
 const triggerClass =
   'inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground';
 
-export function ProductsMegaMenu({ groups }: { groups: readonly FamilyWithProducts[] }) {
+/** Core products and Noesis Lab products, as the header menus show them. */
+export interface NavProducts {
+  readonly core: readonly ProductEntry[];
+  readonly lab: readonly ProductEntry[];
+}
+
+const NAV_SECTIONS = [
+  { key: 'core', title: 'Products', href: '/products', linkLabel: 'All products →' },
+  { key: 'lab', title: 'Noesis Lab · in R&D', href: '/lab', linkLabel: 'About the Lab →' },
+] as const;
+
+export function ProductsMegaMenu({ products }: { products: NavProducts }) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -60,26 +71,26 @@ export function ProductsMegaMenu({ groups }: { groups: readonly FamilyWithProduc
         <div
           id={menuId}
           role="region"
-          aria-label="Products by family"
+          aria-label="Products and Noesis Lab"
           className="absolute left-0 top-full z-40 mt-2 w-[min(46rem,calc(100vw-2rem))] rounded-xl border border-border bg-popover p-5 text-popover-foreground shadow-lg"
         >
           <div className="grid gap-6 sm:grid-cols-2">
-            {groups.map(({ family, products }) => (
-              <div key={family.slug} className="flex flex-col gap-2">
+            {NAV_SECTIONS.map((section) => (
+              <div key={section.key} className="flex flex-col gap-2">
                 <Link
-                  href={`/families/${family.slug}`}
+                  href={section.href}
                   onClick={() => setOpen(false)}
                   className="group flex items-baseline justify-between gap-2 border-b border-border pb-1.5"
                 >
                   <span className="font-mono text-caption font-medium uppercase tracking-[0.12em] text-foreground group-hover:text-primary">
-                    {family.name}
+                    {section.title}
                   </span>
                   <span className="text-caption text-muted-foreground group-hover:text-foreground">
-                    Family →
+                    {section.linkLabel}
                   </span>
                 </Link>
                 <ul className="grid gap-1">
-                  {products.map((p) => (
+                  {products[section.key].map((p) => (
                     <li key={p.slug}>
                       <Link
                         href={`/products/${p.slug}`}
@@ -102,7 +113,7 @@ export function ProductsMegaMenu({ groups }: { groups: readonly FamilyWithProduc
             ))}
           </div>
           <div className="mt-5 flex items-center justify-between border-t border-border pt-3.5">
-            <p className="text-caption text-muted-foreground">Every product is endorsed by Noesis.</p>
+            <p className="text-caption text-muted-foreground">Lab projects are research and development, not for production use.</p>
             <Link
               href="/products"
               onClick={() => setOpen(false)}
@@ -119,11 +130,11 @@ export function ProductsMegaMenu({ groups }: { groups: readonly FamilyWithProduc
 }
 
 export function MobileNavMenu({
-  groups,
+  products,
   links,
   signInHref,
 }: {
-  groups: readonly FamilyWithProducts[];
+  products: NavProducts;
   links: readonly { href: string; label: string }[];
   signInHref: string;
 }) {
@@ -159,16 +170,16 @@ export function MobileNavMenu({
           aria-label="Mobile"
           className="absolute right-0 top-full z-40 mt-2 flex max-h-[80vh] w-72 flex-col gap-3 overflow-y-auto rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-lg"
         >
-          {groups.map(({ family, products }) => (
-            <div key={family.slug} className="grid gap-1">
+          {NAV_SECTIONS.map((section) => (
+            <div key={section.key} className="grid gap-1">
               <Link
-                href={`/families/${family.slug}`}
+                href={section.href}
                 onClick={() => setOpen(false)}
                 className="px-2 py-1 font-mono text-caption font-medium uppercase tracking-[0.12em] text-muted-foreground"
               >
-                {family.name}
+                {section.title}
               </Link>
-              {products.map((p) => (
+              {products[section.key].map((p) => (
                 <Link
                   key={p.slug}
                   href={`/products/${p.slug}`}

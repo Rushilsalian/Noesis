@@ -68,7 +68,8 @@ export function NotEnabledState(): ReactNode {
   return (
     <div className="mx-auto w-full max-w-xl p-4 sm:p-8">
       <UiEmptyState icon={Lock} title="Atlas is not enabled for your workspace">
-        Atlas is available on request. Ask the Noesis team to enable it, or pick another workspace above.
+        Atlas is a Noesis Lab research preview, available by invitation. Ask the Noesis team to enable it, or pick
+        another workspace above.
       </UiEmptyState>
     </div>
   );

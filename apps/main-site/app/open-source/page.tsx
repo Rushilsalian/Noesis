@@ -13,6 +13,7 @@ export const metadata = pageMetadata(
 
 const COMMITMENTS = [
   'Lineage CLI and local viewer are licensed under Apache-2.0 and never upload anything unless you run an explicit share command.',
+  'The Lineage MCP server is Apache-2.0 too. It runs locally over stdio and has no share tool, so an agent cannot upload your schema.',
   'The noesis-embed React and web component SDK is open source under Apache-2.0 so you can inspect every token and request.',
   'Future developer tools will ship open source wherever local execution and auditability help teams adopt them.',
 ] as const;

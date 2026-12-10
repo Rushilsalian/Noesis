@@ -101,11 +101,16 @@ export async function openMysqlSession(pool: mysql.Pool): Promise<TestSession> {
         await conn.execute('SET SESSION time_zone = ?', ['+00:00']);
         // SHOW statements are not supported by the prepared protocol; they take no parameters.
         const useQuery = /^\s*show\s/i.test(sql);
+        // Same guarantee as execute(): the statement cannot persist writes, even for an
+        // admin-accepted write-capable login.
+        await conn.query('START TRANSACTION READ ONLY');
         const [rows] = useQuery
           ? await conn.query(sql)
           : await conn.execute(sql, (params ?? []) as never);
+        await conn.query('ROLLBACK');
         return rows as unknown as Row[];
       } catch (e) {
+        await conn.query('ROLLBACK').catch(() => undefined);
         throw mapDriverError('mysql', e);
       }
     },

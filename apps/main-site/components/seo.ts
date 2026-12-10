@@ -32,12 +32,13 @@ export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const BRAND_ALTERNATE_NAMES = ['usenoesis', 'Use Noesis', 'usenoesis.dev', 'Noesis Studio'] as const;
 
 const DISAMBIGUATION =
-  'Software product studio at usenoesis.dev building Lineage, Embed, Atlas, Terra, Patchwire, Tandem and Nook. Not Noesis Technologies or Noesis Solutions.';
+  'Software product studio at usenoesis.dev building Lineage, GitQL and Embed, with Atlas, Terra, Nook, Patchwire and Tandem in Noesis Lab. Not Noesis Technologies or Noesis Solutions.';
 
 /** Per-product alternate names (package names and "Noesis <Product>" word order). */
 const PRODUCT_ALTERNATE_NAMES: Record<string, readonly string[]> = {
   lineage: ['Noesis Lineage', 'noesis-lineage', 'Lineage CLI'],
   embed: ['Noesis Embed', 'noesis-embed'],
+  gitql: ['Noesis GitQL', 'GitQL CLI'],
   atlas: ['Noesis Atlas'],
   terra: ['Noesis Terra'],
   patchwire: ['Noesis Patchwire', 'Patchwire'],

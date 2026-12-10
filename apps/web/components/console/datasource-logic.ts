@@ -1,5 +1,6 @@
 import {
   CreateDatasourceRequest,
+  canAcceptWriteAccess,
   type DatasourceConfig,
   type DatasourceType,
   type ReadOnlyFinding,
@@ -57,6 +58,8 @@ export interface DatasourceFormValues {
   sslMode: 'require' | 'verify-full';
   caPem: string;
   trustServerCertificate: boolean;
+  /** Admin/owner acknowledgement that the login may hold write permissions (postgres/mysql/mssql). */
+  acceptWriteAccess: boolean;
   projectId: string;
   dataset: string;
   location: string;
@@ -76,6 +79,7 @@ export const EMPTY_DATASOURCE_FORM: DatasourceFormValues = {
   sslMode: 'require',
   caPem: '',
   trustServerCertificate: false,
+  acceptWriteAccess: false,
   projectId: '',
   dataset: '',
   location: 'US',
@@ -107,6 +111,7 @@ const FIELD_FOR_PATH: Record<string, keyof DatasourceFormValues> = {
   mode: 'sslMode',
   caPem: 'caPem',
   trustServerCertificate: 'trustServerCertificate',
+  acceptWriteAccess: 'acceptWriteAccess',
   projectId: 'projectId',
   dataset: 'dataset',
   location: 'location',
@@ -163,6 +168,7 @@ export function buildCreateDatasourceRequest(
     name: v.name,
     config,
     secret: v.password === '' ? undefined : { password: v.password },
+    ...(v.acceptWriteAccess && canAcceptWriteAccess(v.type) ? { acceptWriteAccess: true } : {}),
   });
   if (parsed.success) return { ok: true, value: parsed.data };
   const errors: DatasourceFormErrors = {};
@@ -184,13 +190,20 @@ export function buildDemoDatasourceRequest(workspaceId: string, name = 'Demo dat
 }
 
 /** Human summary of the read-only verdict for display. */
-export function readOnlyVerdict(r: { ok: boolean; findings: ReadOnlyFinding[] }): {
-  tone: 'ok' | 'bad';
+export function readOnlyVerdict(r: { ok: boolean; findings: ReadOnlyFinding[]; writeAccessAccepted?: boolean }): {
+  tone: 'ok' | 'warn' | 'bad';
   title: string;
 } {
-  return r.ok
-    ? { tone: 'ok', title: 'Read-only verified' }
-    : { tone: 'bad', title: 'Not read-only: this datasource cannot be used until the user is restricted' };
+  if (r.ok) return { tone: 'ok', title: 'Read-only verified' };
+  return r.writeAccessAccepted
+    ? {
+        tone: 'warn',
+        title: 'Write access accepted: the login can write, but every Noesis query runs in a transaction that is rolled back',
+      }
+    : {
+        tone: 'bad',
+        title: 'Not read-only: restrict the login, or an admin can accept write access below',
+      };
 }
 
 export interface TableOption {

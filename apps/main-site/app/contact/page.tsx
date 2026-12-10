@@ -1,26 +1,27 @@
 import { ButtonLink, Container, PageHero } from '../../components/blocks';
 import { pageMetadata } from '../../components/seo';
-import { getBrandRegistry } from '../../lib/registry';
+import { getCoreProducts } from '../../lib/registry';
 import { siteConfig } from '../../lib/site-config';
 
 export const dynamic = 'force-static';
 export const metadata = pageMetadata(
   '/contact',
   'Contact',
-  'Get in touch with Noesis about any studio product, billing, or early access.',
+  'Get in touch with Noesis about Lineage, GitQL, Embed, billing, the GitQL beta, or Noesis Lab.',
 );
 
 export default function ContactPage() {
   const c = siteConfig.contact;
-  const registry = getBrandRegistry();
-  const productNames = registry.products.map((p) => p.name).join(', ');
+  const productNames = getCoreProducts()
+    .map((p) => p.name)
+    .join(', ');
 
   return (
     <>
       <PageHero
         eyebrow="Contact"
         title="Contact"
-        lead={`Questions about ${productNames}, workspace plans, or early access? Reach us here.`}
+        lead={`Questions about ${productNames}, workspace plans, the GitQL beta, or Noesis Lab? Reach us here.`}
       />
       <section aria-labelledby="reach-title" className="py-20 sm:py-28">
         <Container narrow>
@@ -40,8 +41,8 @@ export default function ContactPage() {
               </ButtonLink>
             </div>
             <p className="mt-6 border-t border-border pt-6 text-sm text-muted-foreground">
-              Nothing you do on this page is tracked or stored by Noesis. For early-access updates, join the waitlist
-              directly on each product page.
+              Nothing you do on this page is tracked or stored by Noesis. For the GitQL beta or Noesis Lab updates,
+              sign up directly on each product page.
             </p>
           </div>
         </Container>

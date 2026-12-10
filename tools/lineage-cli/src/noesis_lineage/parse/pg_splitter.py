@@ -139,10 +139,7 @@ def parse_pg_module(definition: str, schema: str, name: str) -> PgBody:
                     break
                 # Look ahead for LANGUAGE after AS '...'
             elif (
-                up == "BEGIN"
-                and i + 1 < n
-                and upper(tokens[i + 1]) == "ATOMIC"
-                and as_idx is None
+                up == "BEGIN" and i + 1 < n and upper(tokens[i + 1]) == "ATOMIC" and as_idx is None
             ):
                 begin_atomic_idx = i
                 language = "sql"

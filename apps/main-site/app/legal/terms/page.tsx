@@ -12,7 +12,7 @@ export default function TermsPage() {
   return (
     <LegalDoc
       title="Terms of Service"
-      lead="Governing terms for Embed by Noesis, Lineage by Noesis sharing, and Atlas by Noesis workspace subscriptions."
+      lead="Governing terms for Embed by Noesis workspace subscriptions, Lineage by Noesis sharing, and the Atlas by Noesis research preview."
     >
       <section className="space-y-2">
         <h2 className="text-h3 font-semibold">1. Scope &amp; open-source licenses</h2>

@@ -2,7 +2,9 @@
   "name": "noesis",
   "private": true,
   "packageManager": "pnpm@10.34.9",
-  "engines": { "node": ">=24.0.0" },
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
@@ -37,6 +39,34 @@
     "vitest": "4.1.12"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["supabase", "sharp", "unrs-resolver", "esbuild"]
+    "onlyBuiltDependencies": [
+      "supabase",
+      "sharp",
+      "unrs-resolver",
+      "esbuild"
+    ]
+  },
+  "version": "1.0.0",
+  "description": "**Clarity, built.** Noesis is a multi-product studio building focused software, in a single pnpm + Turborepo monorepo.",
+  "main": "build_html.js",
+  "directories": {
+    "doc": "docs",
+    "example": "examples",
+    "test": "tests"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Rushilsalian/Noesis.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Rushilsalian/Noesis/issues"
+  },
+  "homepage": "https://github.com/Rushilsalian/Noesis#readme",
+  "dependencies": {
+    "showdown": "^2.1.0"
   }
 }

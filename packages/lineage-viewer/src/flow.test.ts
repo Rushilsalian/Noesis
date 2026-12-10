@@ -17,7 +17,9 @@ function viewOf(graph: Parameters<typeof buildIndex>[0], options: Partial<ViewOp
   return { index, filtered, view: computeView(index, filtered, { ...opts, ...options }) };
 }
 
-describe('layout and toFlow', () => {
+// ELK layout is CPU-bound: ~0.4 s alone, several times slower when the whole monorepo suite runs in
+// parallel, which intermittently crossed vitest's 5 s default. Give this block headroom instead of flaking.
+describe('layout and toFlow', { timeout: 30_000 }, () => {
   it('lays out and transforms the golden graph, parents before children', async () => {
     const { index, view } = viewOf(goldenGraph);
     const layouter = new ViewLayouter(createInProcessEngine(new ELK()));

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { STUDIO_TAGLINE } from '@noesis/shared';
 import { NoesisWordmark } from '@noesis/ui/brand/noesis-mark';
-import { groupProductsByFamily } from '../lib/registry';
+import { getCoreProducts, getLabProducts } from '../lib/registry';
 import { GITHUB_URL, webAppLinks } from '../lib/site-config';
 import { SignInLink } from './sign-in-link';
 
@@ -10,6 +10,7 @@ const STUDIO_COLUMNS = [
     title: 'Studio',
     links: [
       { href: '/products', label: 'All products' },
+      { href: '/lab', label: 'Noesis Lab' },
       { href: '/pricing', label: 'Pricing' },
       { href: '/about', label: 'About' },
       { href: '/open-source', label: 'Open source' },
@@ -23,7 +24,6 @@ const STUDIO_COLUMNS = [
     links: [
       { href: webAppLinks.embedDocs, label: 'Embed docs' },
       { href: webAppLinks.lineageViewer, label: 'Lineage viewer' },
-      { href: webAppLinks.atlasDocs, label: 'Atlas docs' },
       { href: GITHUB_URL, label: 'GitHub', external: true },
     ],
   },
@@ -42,7 +42,10 @@ const linkClass =
   'inline-flex min-h-6 items-center rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground';
 
 export function SiteFooter() {
-  const groups = groupProductsByFamily();
+  const productColumns = [
+    { title: 'Products', href: '/products', products: getCoreProducts() },
+    { title: 'Noesis Lab', href: '/lab', products: getLabProducts() },
+  ];
 
   return (
     <footer className="border-t border-border bg-card">
@@ -54,18 +57,18 @@ export function SiteFooter() {
             </Link>
             <p className="mt-4 max-w-xs font-display text-h3 font-medium text-foreground">{STUDIO_TAGLINE}</p>
             <p className="mt-3 max-w-xs text-small text-muted-foreground">
-              Focused software that turns complexity into understanding across data, places, code and cloud.
+              Focused tools for the databases teams already run: Lineage, GitQL and Embed.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
-            {groups.map(({ family, products }) => (
-              <nav key={family.slug} aria-label={`Footer family: ${family.name}`}>
+          <div className="grid grid-cols-2 gap-8">
+            {productColumns.map(({ title, href, products }) => (
+              <nav key={href} aria-label={`Footer: ${title}`}>
                 <Link
-                  href={`/families/${family.slug}`}
+                  href={href}
                   className="font-mono text-caption font-medium uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
                 >
-                  {family.name}
+                  {title}
                 </Link>
                 <ul className="mt-4 grid gap-2">
                   {products.map((p) => (

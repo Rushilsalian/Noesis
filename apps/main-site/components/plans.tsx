@@ -12,8 +12,6 @@ const DISPLAY_PLANS: readonly {
   { slug: 'free', ctaLabel: 'Start free' },
   { slug: 'starter', ctaLabel: 'Pay with UPI', featured: true },
   { slug: 'growth', ctaLabel: 'Pay with UPI' },
-  { slug: 'atlas', ctaLabel: 'Pay with UPI' },
-  { slug: 'all', ctaLabel: 'Pay with UPI' },
 ];
 
 function formatInr(amount: number): string {
@@ -70,8 +68,8 @@ export function Plans() {
         })}
       </ul>
       <p className="mt-8 text-center text-sm text-muted-foreground">
-        Live product workspace plans are paid in INR via UPI QR with manual email verification. Early-access products
-        (Terra, Patchwire, Tandem, Nook) are free during early access.
+        Workspace plans are paid in INR via UPI QR with manual email verification. GitQL is free during the beta. Noesis
+        Lab projects are not sold while they are in R&amp;D.
       </p>
     </>
   );

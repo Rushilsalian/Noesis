@@ -364,6 +364,10 @@ describe('expired tokens', () => {
   });
 });
 
+// These PoCs send thousands of signed-token requests. ~1 s alone, but CPU-bound: with the whole monorepo suite
+// running in parallel they took over 60 s. Keep the hit counts (they are the attack) and allow headroom instead.
+const POC_TIMEOUT_MS = 240_000;
+
 describe('shared bucket isolation (reviewer PoC)', () => {
   it('3000 hits from a disallowed origin with ONE token do not 429 another tenant on the same key', async () => {
     authz = { status: 'ok' };
@@ -381,9 +385,9 @@ describe('shared bucket isolation (reviewer PoC)', () => {
     }
     const victim = await getDash(await token({ tenant_value: 'victim-tenant' }));
     expect(victim.status).toBe(200);
-  }, 60_000);
+  }, POC_TIMEOUT_MS);
 
-  it('a tenant over its own limit is denied without exhausting other tenants', { timeout: 60_000 }, async () => {
+  it('a tenant over its own limit is denied without exhausting other tenants', { timeout: POC_TIMEOUT_MS }, async () => {
     h.db = makeFakeDb(replies).db;
     setLimitStore(createMemoryStore(() => 2_000_000));
     let last = 200;

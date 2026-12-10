@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
       { source: '/lineage', destination: '/products/lineage', statusCode: 301 },
       { source: '/embed', destination: '/products/embed', statusCode: 301 },
       { source: '/atlas', destination: '/products/atlas', statusCode: 301 },
-      { source: '/gitql', destination: '/products', statusCode: 301 },
+      { source: '/gitql', destination: '/products/gitql', statusCode: 301 },
     ];
   },
   async headers() {
