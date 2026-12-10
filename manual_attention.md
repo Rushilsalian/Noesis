@@ -56,18 +56,22 @@ Checked with `curl` against production on 2026-12-10. **Confirmed** = reproduced
 
 ## 2026-12-10: Drop Patchwire tables from the shared database
 
+**Done on Rushil-dev, 2026-12-10.** Repaired 20261207000001..06 to reverted, ran only `20261210000100` (in one transaction), then repaired it to applied. Removed 16 tables, 16 functions, cron job `noesis_patchwire_spec_watch_cron` and pgmq queue `noesis_patchwire_jobs`; nothing outside Patchwire referenced them. Regenerated types list the same `noesis_*` objects as `packages/db/src/types.ts`. Owner confirmed the Patchwire app is stopped and no backup was needed. Security review: PASS (should-fixes applied).
+
+- [ ] **Next `supabase db push` on Rushil-dev needs `--include-all`:** `20261207000100..400` (waitlist, custom auth, UPI payments, app_set_option) are still pending there and are now older than an applied migration. Review them before pushing. Rushil-dev is labelled *production* by the CLI, and it doesn't have the auth/billing schema yet: confirm which database the live apps use.
+
 Migration: `supabase/migrations/20261210000100_noesis_drop_patchwire.sql`. It removes every `noesis_patchwire_*` table and function (16 + 16 in the last generated types) plus Patchwire cron jobs and pgmq queues. Those objects came from remote migrations `20261207000001..06` applied by a separate Patchwire app; they were never in this repo. **Irreversible.**
 
-- [ ] **Check nothing still uses them.** The local `D:\Rushil\patchwire` repo has no code, so the app that created these tables lives elsewhere. Stop it first, or it will error (or recreate the tables).
-- [ ] **Back up any Patchwire data you want** (row counts couldn't be checked: local env files only hold placeholder Supabase URLs).
-- [ ] **Security-reviewer pass** on the migration (mandatory for migrations per CLAUDE.md).
-- [ ] **Run, in this order, on each database that has the tables** (dev `Rushil-dev`, and production if it has them):
+- [x] **Check nothing still uses them.** The local `D:\Rushil\patchwire` repo has no code, so the app that created these tables lives elsewhere. Stop it first, or it will error (or recreate the tables).
+- [x] **Back up any Patchwire data you want** (row counts couldn't be checked: local env files only hold placeholder Supabase URLs).
+- [x] **Security-reviewer pass** on the migration (mandatory for migrations per CLAUDE.md).
+- [x] **Run, in this order, on each database that has the tables** (dev `Rushil-dev`, and production if it has them):
   ```bash
   supabase migration repair --status reverted 20261207000001 20261207000002 20261207000003 20261207000004 20261207000005 20261207000006
   supabase db push
   ```
   The migration rolls back on its own if anything outside Patchwire depends on these objects (no `CASCADE`), and fails if any `noesis_patchwire_*` object is left afterwards.
-- [ ] **Regenerate types** after the push (`supabase gen types typescript ... > packages/db/src/types.ts`) and confirm the diff is empty: the Patchwire entries were already removed by hand.
+- [x] **Regenerate types** after the push (`supabase gen types typescript ... > packages/db/src/types.ts`) and confirm the diff is empty: the Patchwire entries were already removed by hand.
 - [ ] Check Dashboard → Auth → Hooks and Database Webhooks: none may point at a `noesis_patchwire_*` function (Postgres doesn't track that link, so the drop wouldn't stop).
 - [ ] Not reachable from SQL, remove by hand if they exist: a `spec-watch` Edge Function, any `noesis-patchwire*` storage bucket, Vault secrets used by Patchwire, and any cron job that calls `spec-watch` via `net.http_post` without "patchwire" in its name or command.
 - Note: `20261207000200_noesis_custom_auth.sql` still mentions `noesis_patchwire_*` in an exclusion clause. It's an applied migration, so it stays as is; after the drop the clause matches nothing.
