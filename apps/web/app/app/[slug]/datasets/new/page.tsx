@@ -19,8 +19,13 @@ export default async function NewDatasetPage({
   if (!ws.editable) redirect(`/app/${ws.slug}/datasets`);
   const sp = await searchParams;
   const datasource = z.uuid().safeParse(first(sp.datasource));
+  // The pickers navigate to this same route with new search params; Next.js keeps the client
+  // component mounted, and DatasetEditor loads once on mount. Keying on the params remounts it
+  // so each step (datasource, then table) actually loads.
+  const stepKey = [datasource.success ? datasource.data : '', first(sp.schema) ?? '', first(sp.table) ?? ''].join('|');
   return (
     <DatasetEditor
+      key={stepKey}
       slug={ws.slug}
       workspaceId={ws.workspaceId}
       editable={ws.editable}
