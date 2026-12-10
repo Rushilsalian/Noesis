@@ -68,6 +68,7 @@ Migration: `supabase/migrations/20261210000100_noesis_drop_patchwire.sql`. It re
   ```
   The migration rolls back on its own if anything outside Patchwire depends on these objects (no `CASCADE`), and fails if any `noesis_patchwire_*` object is left afterwards.
 - [ ] **Regenerate types** after the push (`supabase gen types typescript ... > packages/db/src/types.ts`) and confirm the diff is empty: the Patchwire entries were already removed by hand.
-- [ ] Not reachable from SQL, remove by hand if they exist: a `spec-watch` Edge Function and any `noesis-patchwire*` storage bucket.
+- [ ] Check Dashboard → Auth → Hooks and Database Webhooks: none may point at a `noesis_patchwire_*` function (Postgres doesn't track that link, so the drop wouldn't stop).
+- [ ] Not reachable from SQL, remove by hand if they exist: a `spec-watch` Edge Function, any `noesis-patchwire*` storage bucket, Vault secrets used by Patchwire, and any cron job that calls `spec-watch` via `net.http_post` without "patchwire" in its name or command.
 - Note: `20261207000200_noesis_custom_auth.sql` still mentions `noesis_patchwire_*` in an exclusion clause. It's an applied migration, so it stays as is; after the drop the clause matches nothing.
 

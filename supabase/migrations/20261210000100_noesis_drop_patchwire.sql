@@ -30,6 +30,12 @@ begin
     where jobname ilike '%patchwire%'
        or command ilike '%noesis\_patchwire\_%'
   loop
+    -- pg_cron commands are plain text, so Postgres records no dependency on Patchwire objects. Unschedule only
+    -- jobs named as Patchwire's; any other job that mentions Patchwire aborts the migration for a human to check.
+    if j.jobname is null or j.jobname not ilike any (array['noesis\_patchwire%', 'noesis-patchwire%', 'patchwire%']) then
+      raise exception 'cron job % (%) references Patchwire but is not named as a Patchwire job; check it before dropping',
+        j.jobid, coalesce(j.jobname, '<unnamed>');
+    end if;
     perform cron.unschedule(j.jobid);
     raise notice 'unscheduled cron job % (%)', j.jobid, j.jobname;
   end loop;
@@ -47,7 +53,7 @@ begin
   for q in
     select queue_name
     from pgmq.list_queues()
-    where queue_name ilike '%patchwire%'
+    where queue_name ilike any (array['noesis\_patchwire%', 'noesis-patchwire%', 'patchwire%'])
   loop
     perform pgmq.drop_queue(q.queue_name);
     raise notice 'dropped pgmq queue %', q.queue_name;
@@ -55,7 +61,7 @@ begin
 end
 $$;
 
--- 3. Views, then tables. One statement each, so foreign keys between Patchwire tables resolve without CASCADE.
+-- 3. Materialized views, views, then tables. One statement each, so foreign keys between Patchwire tables resolve without CASCADE.
 --    Indexes, RLS policies, triggers and owned sequences on these tables are dropped with them.
 do $$
 declare
@@ -66,7 +72,18 @@ begin
   from pg_catalog.pg_class c
   join pg_catalog.pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public'
-    and c.relkind in ('v', 'm')
+    and c.relkind = 'm'
+    and c.relname like 'noesis\_patchwire\_%';
+  if v_list is not null then
+    execute 'drop materialized view if exists ' || v_list;
+  end if;
+
+  select string_agg(format('%I.%I', n.nspname, c.relname), ', ')
+    into v_list
+  from pg_catalog.pg_class c
+  join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public'
+    and c.relkind = 'v'
     and c.relname like 'noesis\_patchwire\_%';
   if v_list is not null then
     execute 'drop view if exists ' || v_list;
