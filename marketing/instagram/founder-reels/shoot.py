@@ -491,3 +491,8 @@ Comment EMBED and we'll DM you the link to start free.
 
 """ + TAGS_EMBED),
 ]
+
+from hinglish import HI  # noqa: E402
+
+for _r in SHOOT:
+    _r["beats"] = [(w, HI[_r["id"]][k], c, s, en) for k, (w, en, c, s) in enumerate(_r["beats"])]
