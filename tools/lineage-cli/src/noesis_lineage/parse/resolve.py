@@ -18,6 +18,7 @@ _TYPE_BY_CODE = {
     "FN": "function",
     "IF": "function",
     "TF": "function",
+    "SCRIPT": "script",  # a .sql file with statements (scan-files); never a database object code
 }
 MAX_SYNONYM_HOPS = 5
 
@@ -76,7 +77,10 @@ class Resolver:
         database_name: str,
         *,
         default_schema: str = "dbo",
+        infer_tables: bool = False,
     ) -> None:
+        self.infer_tables = infer_tables
+        self.inferred: dict[str, int | None] = {}  # id -> line (relative) of the first reference
         self._db = database_name.lower()
         self._default_schema = default_schema
         self._local: dict[tuple[str, str], NodeInfo] = {}
@@ -103,8 +107,13 @@ class Resolver:
     def is_system(self, parts: Sequence[str]) -> bool:
         return len(parts) >= 2 and parts[-2].lower() in SYSTEM_SCHEMAS
 
-    def resolve(self, parts: Sequence[str], *, _hops: int = 0) -> NodeInfo | None:
-        """Return the node a name refers to, or None when it is not in the catalog."""
+    def resolve(
+        self, parts: Sequence[str], *, infer: bool = False, _hops: int = 0
+    ) -> NodeInfo | None:
+        """Return the node a name refers to, or None when it is not in the catalog.
+
+        With ``infer`` (and a resolver built with ``infer_tables``) a name that is nowhere
+        defined becomes an inferred table node instead of None."""
         if not parts or _hops > MAX_SYNONYM_HOPS:
             return None
         if len(parts) > 4:
@@ -124,6 +133,8 @@ class Resolver:
         base = self._synonyms.get((schema.lower(), name.lower()))
         if base is not None:
             return self.resolve(split_object_name(base), _hops=_hops + 1)
+        if infer and self.infer_tables:
+            return self.synthesize_table(parts)
         return None
 
     def _external(self, parts: Sequence[str]) -> NodeInfo | None:
@@ -161,4 +172,6 @@ class Resolver:
         if info is None:
             info = NodeInfo(nid, "table", schema, name)
             self.extra_nodes[nid] = info
+            if self.infer_tables:
+                self.inferred.setdefault(nid, None)
         return info

@@ -3,9 +3,8 @@
 #
 # Copy this file to .github/workflows/lineage-diff.yml.
 #
-# NOTE: `scan-files` (build a lineage graph from the .sql files in a folder) arrives in
-# noesis-lineage 0.2.0 (milestone M4). Until it ships, point this workflow at graphs produced
-# another way, for example `noesis-lineage scan` against a CI database, or commit lineage.json.
+# Needs noesis-lineage 0.2.0 or newer (`scan-files`). Use `--dialect postgres` for PostgreSQL
+# files. Deleting a CREATE TABLE, or a column of one, that other code still reads fails the check.
 name: lineage-diff
 
 on:
@@ -29,15 +28,15 @@ jobs:
       - name: Scan the base branch (git worktree)
         run: |
           git worktree add ../base "origin/${{ github.base_ref }}"
-          uvx noesis-lineage scan-files ../base/db --dialect tsql -o base.json
+          uvx --from 'noesis-lineage>=0.2.0' noesis-lineage scan-files ../base/db --dialect tsql -o base.json
 
       - name: Scan the PR head
-        run: uvx noesis-lineage scan-files db --dialect tsql -o head.json
+        run: uvx --from 'noesis-lineage>=0.2.0' noesis-lineage scan-files db --dialect tsql -o head.json
 
       - name: Diff (fails when a removed object or column still has dependents)
         run: |
           set +e
-          uvx noesis-lineage diff base.json head.json --json \
+          uvx --from 'noesis-lineage>=0.2.0' noesis-lineage diff base.json head.json --json \
             --fail-on removed-dependents > diff.json
           status=$?
           {

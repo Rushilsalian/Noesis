@@ -9,11 +9,12 @@ from datetime import UTC, datetime
 from typing import Any
 
 from noesis_lineage import __version__
-from noesis_lineage.catalog.source import CatalogData, DependencyRow
+from noesis_lineage.catalog.source import CatalogData, DependencyRow, NodeNote
 from noesis_lineage.parse.module import (
     Issue,
     ModuleAnalysis,
     analyze_module,
+    analyze_script,
     apply_dependency_fallback,
 )
 from noesis_lineage.parse.resolve import (
@@ -25,6 +26,8 @@ from noesis_lineage.parse.resolve import (
 
 MODULE_TYPES = frozenset({"view", "procedure", "function"})
 SCHEMA_VERSION = 1
+# A parse issue with one of these codes means the module was only partly read.
+PARTIAL_CODES = frozenset({"truncated", "jinja_unrendered"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,6 +38,7 @@ class GraphOptions:
     row_counts: bool = False
     server_name: str | None = None
     dialect: str = "tsql"
+    default_schema: str | None = None  # default: dbo (tsql) or public (postgres)
 
 
 @dataclass(slots=True)
@@ -101,13 +105,17 @@ def build_graph(
     data: CatalogData, options: GraphOptions, *, now: datetime | None = None
 ) -> GraphResult:
     warnings: list[str] = []
-    default_schema = "public" if options.dialect == "postgres" else "dbo"
+    default_schema = options.default_schema or data.default_schema
+    if not default_schema:
+        default_schema = "public" if options.dialect == "postgres" else "dbo"
     resolver = Resolver(
         data.objects,
         data.synonyms,
         data.database_name,
         default_schema=default_schema,
+        infer_tables=data.input_kind is not None,
     )
+    notes = data.notes
     selected = {s.lower() for s in options.schemas}
 
     columns: dict[tuple[str, str], list[dict[str, Any]]] = {}
@@ -130,10 +138,19 @@ def build_graph(
     # Analyse modules first: resolution may add external / synthesised nodes.
     analyses: dict[str, ModuleAnalysis] = {}
     sql_by_id: dict[str, str] = {}
+    inferred_at: dict[str, tuple[str, int]] = {}
+
+    def track_inferred(note: NodeNote | None) -> None:
+        """Remember where each newly inferred table was first referenced."""
+        for nid, line in resolver.inferred.items():
+            if nid in inferred_at or note is None or note.file is None:
+                continue
+            inferred_at[nid] = (note.file, (note.line or 1) + max((line or 1) - 1, 0))
+
     for key in sorted(modules):
         row = modules[key]
         info = resolver.lookup(row.schema, row.name)
-        if info is None or info.type not in MODULE_TYPES:
+        if info is None or not (info.type in MODULE_TYPES or key in data.derived):
             continue
         if info.id in analyses:
             warnings.append(f"duplicate module id {info.id} skipped")
@@ -153,8 +170,20 @@ def build_graph(
         ]
         apply_dependency_fallback(analysis, dep_ids)
         analyses[info.id] = analysis
+        track_inferred(notes.get(key))
         if options.include_sql and row.definition is not None:
             sql_by_id[info.id] = row.definition
+    for script in sorted(data.scripts, key=lambda r: (r.schema.lower(), r.name.lower())):
+        skey = (script.schema.lower(), script.name.lower())
+        info = resolver.lookup(script.schema, script.name)
+        if info is None or info.type != "script" or info.id in analyses:
+            continue
+        analysis = analyze_script(
+            script, info.id, resolver, known_columns=known_columns, dialect=options.dialect
+        )
+        drop_invalid_ids(analysis)
+        analyses[info.id] = analysis
+        track_inferred(notes.get(skey))
 
     # Edges.
     edges: dict[str, dict[str, Any]] = {}
@@ -177,6 +206,11 @@ def build_graph(
             add_edge("calls", mid, t, "parsed")
         for t in a.references:
             add_edge("references", mid, t, "dependency")
+    for dep in data.dependency_reads:  # dbt depends_on: referenced -> referencing
+        ref_node = resolver.lookup(dep.referenced_schema or "", dep.referenced_name)
+        by_node = resolver.lookup(dep.referencing_schema, dep.referencing_name)
+        if ref_node is not None and by_node is not None and ref_node.id != by_node.id:
+            add_edge("reads", ref_node.id, by_node.id, "dependency")
     fk_edges: list[tuple[str, str, str, set[str]]] = []
     for fk in data.foreign_keys:
         child = resolver.lookup(fk.parent_schema, fk.parent_table)
@@ -205,6 +239,7 @@ def build_graph(
             add_edge(kind, src, dst, "catalog", cols)
 
     nodes: list[dict[str, Any]] = []
+    forced: set[str] = set()  # modules given a status without being parsed (dbt, no SQL)
     for nid in sorted(keep):
         info = candidates.get(nid)
         if info is None:
@@ -220,22 +255,42 @@ def build_graph(
             node["columns"] = columns[lk]
         if info.type == "table" and options.row_counts and lk in row_counts:
             node["rowCount"] = row_counts[lk]
+        note = notes.get(lk)
+        parsed = analyses.get(nid)
+        issues = [_issue_dict(i) for i in parsed.issues] if parsed is not None else []
+        if note is not None:
+            issues += [_issue_dict(Issue(c, m, ln)) for c, m, ln in note.issues]
         if info.type in MODULE_TYPES:
-            parsed = analyses.get(nid)
-            if parsed is None:
-                node["parseStatus"] = "partial"
-                node["parseIssues"] = [
+            if parsed is not None:
+                status = parsed.status
+            elif note is not None and note.status is not None:
+                status = note.status
+                forced.add(nid)
+            else:
+                status = "partial"
+                issues = [
                     {
                         "code": "unsupported_statement",
                         "message": "Not parsed: the object is outside the --schema filter",
                     }
                 ]
-            else:
-                node["parseStatus"] = parsed.status
-                if parsed.issues:
-                    node["parseIssues"] = [_issue_dict(i) for i in parsed.issues]
+            if status == "ok" and any(i["code"] in PARTIAL_CODES for i in issues):
+                status = "partial"
+            node["parseStatus"] = status
             if nid in sql_by_id:
                 node["sql"] = sql_by_id[nid]
+        if issues:
+            node["parseIssues"] = issues
+        if data.input_kind is not None:
+            origin = note.origin if note is not None else None
+            if nid in resolver.inferred:
+                origin = "inferred"
+            if origin is not None:
+                node["origin"] = origin
+            where = (note.file, note.line or 1) if note is not None and note.file else None
+            where = where or inferred_at.get(nid)
+            if where is not None:
+                node["source"] = {"file": where[0], "line": where[1]}
         nodes.append(node)
 
     present = {n["id"] for n in nodes}
@@ -305,7 +360,7 @@ def build_graph(
     for n in nodes:
         if n["type"] in plural:
             counts[plural[n["type"]]] += 1
-        if "parseStatus" in n and n["id"] in analyses:  # not-parsed modules are not counted
+        if "parseStatus" in n and (n["id"] in analyses or n["id"] in forced):
             summary[n["parseStatus"]] += 1
 
     stamp = (now or datetime.now(UTC)).astimezone(UTC).replace(microsecond=0)
@@ -319,6 +374,9 @@ def build_graph(
         if options.server_name:
             meta["serverName"] = options.server_name
         meta["databaseName"] = data.database_name
+    if data.input_kind is not None:
+        meta["dialect"] = options.dialect
+        meta["inputKind"] = data.input_kind
     meta["objectCounts"] = counts
     meta["parseSummary"] = summary
 

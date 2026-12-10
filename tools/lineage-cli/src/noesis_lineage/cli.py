@@ -17,7 +17,7 @@ from noesis_lineage import __version__
 from noesis_lineage.catalog.mssql import ConnectionSettings, MssqlCatalogSource
 from noesis_lineage.catalog.postgres import PgConnectionSettings, PostgresCatalogSource
 from noesis_lineage.catalog.source import CatalogError, CatalogSource
-from noesis_lineage.graph import GraphOptions
+from noesis_lineage.graph import GraphOptions, GraphResult
 from noesis_lineage.scan import ScanSettings, run_scan, write_graph
 from noesis_lineage.validate import GraphValidationError
 
@@ -222,6 +222,109 @@ def scan(
     if dump_catalog is not None:
         typer.echo(f"Wrote catalog snapshot to {dump_catalog} (contains module SQL).", err=True)
     typer.echo("Nothing was uploaded.", err=True)
+
+
+class FilesDialect(StrEnum):
+    tsql = "tsql"
+    postgres = "postgres"  # M5 adds mysql, oracle, snowflake and ansi
+
+
+def _scan_failed(exc: Exception) -> typer.Exit:
+    from noesis_lineage.catalog.source import CatalogError
+
+    if isinstance(exc, GraphValidationError):
+        typer.echo("error: the generated graph failed validation; nothing was written:", err=True)
+        for line in exc.errors[:10]:
+            typer.echo(f"  {line}", err=True)
+        return typer.Exit(2)
+    assert isinstance(exc, CatalogError)
+    typer.echo(f"error: {exc}", err=True)
+    return typer.Exit(1)
+
+
+def _report_offline_scan(result: GraphResult, output: Path) -> None:
+    write_graph(result, output)
+    summary = result.graph["meta"]["parseSummary"]
+    typer.echo(
+        f"Wrote {output}: {len(result.graph['nodes'])} nodes, {len(result.graph['edges'])} edges, "
+        f"{len(result.graph['rules'])} rules. Parse: {summary['ok']} ok, "
+        f"{summary['partial']} partial, {summary['failed']} failed.",
+        err=True,
+    )
+    for warning in result.warnings:
+        typer.echo(f"warning: {warning}", err=True)
+    typer.echo("Nothing was uploaded.", err=True)
+
+
+@app.command("scan-files")
+def scan_files_command(
+    folder: Annotated[Path, typer.Argument(help="Folder with .sql files (searched recursively).")],
+    dialect: Annotated[
+        FilesDialect, typer.Option("--dialect", help="SQL dialect of the files.")
+    ] = FilesDialect.tsql,
+    catalog: Annotated[
+        Path | None,
+        typer.Option("--catalog", help="Catalog snapshot JSON (v1 or v2) to load first."),
+    ] = None,
+    default_schema: Annotated[
+        str | None,
+        typer.Option("--default-schema", help="Schema for unqualified names (dbo or public)."),
+    ] = None,
+    include_sql: Annotated[
+        bool, typer.Option("--include-sql", help="Store each module's SQL text in the output.")
+    ] = False,
+    output: Annotated[Path, typer.Option("-o", "--output", help="Output file.")] = Path(
+        "lineage.json"
+    ),
+) -> None:
+    """Build lineage.json from the .sql files in a folder. No database connection needed."""
+    from noesis_lineage.catalog.source import CatalogError
+    from noesis_lineage.scanfiles import scan_files
+
+    try:
+        result = scan_files(
+            folder,
+            dialect=dialect.value,
+            default_schema=default_schema,
+            catalog=catalog,
+            include_sql=include_sql,
+        )
+    except (CatalogError, GraphValidationError) as exc:
+        raise _scan_failed(exc) from None
+    _report_offline_scan(result, output)
+
+
+@app.command("scan-dbt")
+def scan_dbt_command(
+    project: Annotated[Path, typer.Argument(help="dbt project folder.")],
+    manifest: Annotated[
+        Path | None,
+        typer.Option(
+            "--manifest",
+            help="manifest.json (default: <project>/target/manifest.json when it exists).",
+        ),
+    ] = None,
+    dialect: Annotated[
+        FilesDialect | None,
+        typer.Option("--dialect", help="Override the dialect taken from the manifest adapter."),
+    ] = None,
+    output: Annotated[Path, typer.Option("-o", "--output", help="Output file.")] = Path(
+        "lineage.json"
+    ),
+) -> None:
+    """Build lineage.json from a dbt project (manifest.json, or ref()/source() text)."""
+    from noesis_lineage.catalog.source import CatalogError
+    from noesis_lineage.scandbt import scan_dbt
+
+    try:
+        result = scan_dbt(
+            project,
+            manifest=manifest,
+            dialect=dialect.value if dialect is not None else None,
+        )
+    except (CatalogError, GraphValidationError) as exc:
+        raise _scan_failed(exc) from None
+    _report_offline_scan(result, output)
 
 
 @app.command()

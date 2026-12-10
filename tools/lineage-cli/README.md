@@ -111,7 +111,8 @@ uvx noesis-lineage unused -i lineage.json --exclude-schema audit
 carry it) or `parameters` differ. The JSON output (`diffVersion: 1`) has sorted arrays, so it is
 byte-stable. Findings:
 
-- `removed_with_dependents`: an object, or a column of a surviving object, that is gone from the
+- `removed_with_dependents`: an object (including a node whose `origin` went from defined to
+  `inferred`, i.e. its `CREATE` was deleted), or a column of a surviving object, that is gone from the
   second graph while a surviving node still depends on it (up to 50 dependents are listed).
   A node counts as a dependent when the second graph still references the removed thing, or the
   first did and the node's SQL is not known to have changed. Scan with `--include-sql` for
@@ -150,6 +151,76 @@ holds one glob per line (`*` and `?`, case-insensitive, `#` comments) matched ag
 
 Everything reported is **not referenced by database code; apps may still use it.** Check
 application code, jobs and reports before removing anything.
+
+## Scan SQL files and dbt projects (no database)
+
+`scan-files` and `scan-dbt` build the same `lineage.json` from files on disk. They need no
+connection and no credentials, load no database driver and make no network requests.
+
+```bash
+# A folder of .sql files (recursive). Add --catalog to start from a catalog snapshot.
+uvx noesis-lineage scan-files db --dialect tsql -o lineage.json
+uvx noesis-lineage scan-files db --dialect postgres --default-schema public --catalog catalog.json
+
+# A dbt project: reads target/manifest.json when it exists, else scans models/ for ref()/source().
+uvx noesis-lineage scan-dbt . --manifest target/manifest.json -o lineage.json
+```
+
+**scan-files.** `--dialect` is `tsql` or `postgres` today; MySQL, Oracle, Snowflake and ANSI
+arrive with milestone M5. `*.sql` files are read in sorted posix order and split into statements
+(and into `GO` batches for `tsql`). `.gitignore` files inside the folder are honoured, dot-folders
+and symlinks are skipped, and a file over 1 MB is cut at a line break and gets a `truncated`
+issue. UTF-8 and UTF-16 (with BOM) files are read.
+
+- `CREATE TABLE` gives a `table` with its columns (`origin: "ddl"`). Temp tables are skipped.
+- `CREATE` / `ALTER` / `CREATE OR ALTER` / `CREATE OR REPLACE` of a view, procedure or function
+  gives a module, parsed like a module from `scan`. When a name is defined twice the later
+  definition (in sorted file order) wins and the node gets a `redefined` issue.
+- A name that is read or written but defined nowhere becomes a `table` node with
+  `origin: "inferred"`.
+- Statements outside those definitions (`INSERT`, `UPDATE`, `SELECT`, `EXEC` ...) belong to the
+  file: it becomes a `script` node with id `[~files].[<lower-case posix path>]` and its own
+  `reads` and `writes` edges. A script has no `parseStatus`; problems appear as `parseIssues`.
+- Every node carries `source: {file, line}` (relative to the folder, never absolute). Inferred
+  tables point at their first reference.
+- `--catalog` takes a snapshot written by `scan --dump-catalog` (v1 or v2). Its objects load
+  first (`origin: "catalog"`, no `source`) and DDL in the files overrides them.
+- `--default-schema` names unqualified objects (default `dbo` or `public`).
+- `meta.inputKind` is `files` and `meta.dialect` is set.
+
+Not covered: `ALTER TABLE` (columns come from `CREATE TABLE` only), triggers (reported as
+`unsupported_statement`), foreign keys declared in DDL, and column types are written in sqlglot's
+normalised spelling (`INT` becomes `INTEGER`).
+
+For CI, scan the base and head checkouts with the same command and compare them with
+`diff --fail-on removed-dependents`; see [`examples/lineage-diff.yml`](examples/lineage-diff.yml).
+A table whose `CREATE TABLE` is deleted while code still reads it stays in the head graph as an
+`inferred` node; `diff` treats that as a removed definition (a `removed_with_dependents`
+finding, and `--fail-on removed` matches), without listing the node under `nodes.removed`.
+
+**scan-dbt.** With a manifest (`--manifest`, or `<project>/target/manifest.json` when present):
+
+- Models, seeds, snapshots and sources become nodes with `origin: "dbt"` and
+  `source.file` set to the original file. The id is `[schema].[alias or name]` of the relation.
+  Materializations `table`, `incremental` and `snapshot` give a `table`; `view` and `ephemeral`
+  give a `view`. Seeds and sources are tables. Disabled nodes, tests and analyses are ignored.
+- `depends_on.nodes` gives `reads` edges. Where the compiled SQL (`compiled_code`, or
+  `compiled_sql` in older manifests) is parsed, the same edge is reported with source `parsed`;
+  models without compiled SQL keep the `dependency` edges and, for views, are `partial` with a
+  `definition_unavailable` issue. Run `dbt compile` first for column lineage and rules.
+- Documented columns come from the manifest. The dialect follows `metadata.adapter_type`
+  (`postgres` and `redshift` give `postgres`; `sqlserver`, `fabric` and `synapse` give `tsql`).
+  Other adapters are read with the postgres grammar and a warning; `--dialect` overrides.
+
+Without a manifest the `models/` folder is scanned for `ref('x')`, `ref('pkg', 'x')` and
+`source('s', 't')` (Jinja is never executed). Every model becomes a `view` in schema `dbt`,
+marked `partial` with `jinja_unrendered` (a `table` cannot carry a `parseStatus`); seeds in
+`seeds/` are tables, sources are tables in schema `s`, and a `ref()` to a model that is not in the
+folder is an `inferred` table. There are no column edges or rules in this mode.
+
+The test fixture in `tests/fixtures/dbt` is hand-written and modelled on the
+[dbt-labs/jaffle_shop](https://github.com/dbt-labs/jaffle_shop) sample (Apache-2.0, copyright
+dbt Labs); no files were copied.
 
 ## Permissions
 

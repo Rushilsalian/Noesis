@@ -133,6 +133,19 @@ def _dependents(
     return {n for n in found if n in b_ids}
 
 
+def dropped_definitions(a: dict[str, Any], b: dict[str, Any]) -> list[str]:
+    """Nodes in both graphs that were defined in A and are only inferred (undefined) in B.
+
+    A file scan keeps a table that code still reads when its CREATE is deleted, as an
+    ``origin: "inferred"`` node. That is a removed definition, not a surviving object."""
+    b_origin = {n["id"]: n.get("origin") for n in b["nodes"]}
+    return sorted(
+        n["id"]
+        for n in a["nodes"]
+        if b_origin.get(n["id"]) == "inferred" and n.get("origin") != "inferred"
+    )
+
+
 def diff_graphs(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
     a_nodes = {n["id"]: n for n in a["nodes"]}
     b_nodes = {n["id"]: n for n in b["nodes"]}
@@ -168,6 +181,10 @@ def diff_graphs(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
     for nid in removed:
         if a_nodes[nid]["type"] == "external":
             continue
+        deps = _dependents(a, b, changed_sql, b_ids, nid, None)
+        if deps:
+            findings.append(_finding(CODE_REMOVED, nid, deps))
+    for nid in dropped_definitions(a, b):
         deps = _dependents(a, b, changed_sql, b_ids, nid, None)
         if deps:
             findings.append(_finding(CODE_REMOVED, nid, deps))
@@ -270,7 +287,7 @@ def matched_conditions(
         if "parseStatus" in c["fields"]
     )
     checks = {
-        "removed": summary["nodesRemoved"] > 0,
+        "removed": summary["nodesRemoved"] > 0 or bool(dropped_definitions(a, b)),
         "removed-dependents": CODE_REMOVED in codes,
         "parse-regressions": CODE_PARSE in codes or worse,
         "any": any(v for k, v in summary.items() if k != "findings"),

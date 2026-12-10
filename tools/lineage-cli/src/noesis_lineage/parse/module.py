@@ -7,10 +7,14 @@ from dataclasses import dataclass, field
 
 from sqlglot.tokenizer_core import Token, TokenType
 
-from noesis_lineage.catalog.source import ModuleRow
+from noesis_lineage.catalog.source import ModuleRow, ScriptRow
 from noesis_lineage.parse.columns import ColumnOrigin, extract_column_edges
-from noesis_lineage.parse.pg_splitter import parse_pg_module, split_pg_statements
-from noesis_lineage.parse.resolve import Resolver
+from noesis_lineage.parse.pg_splitter import (
+    parse_pg_module,
+    split_pg_statements,
+    unwrap_pg_segment,
+)
+from noesis_lineage.parse.resolve import NodeInfo, Resolver
 from noesis_lineage.parse.splitter import (
     DML_KINDS,
     Header,
@@ -278,7 +282,7 @@ class _Analyzer:
             return
         if self.resolver.is_system(parts):
             return
-        node = self.resolver.resolve(parts)
+        node = self._resolve(parts, line)
         if node is None:
             self._unresolved(parts, line)
             return
@@ -291,13 +295,20 @@ class _Analyzer:
     def _write_target(self, parts: Parts, line: int, *, create: bool) -> str | None:
         if self.resolver.is_system(parts):
             return None
-        node = self.resolver.resolve(parts)
+        node = self._resolve(parts, line)
         if node is None and create:
             node = self.resolver.synthesize_table(parts)
         if node is None:
             self._unresolved(parts, line)
             return None
         return node.id
+
+    def _resolve(self, parts: Parts, line: int) -> NodeInfo | None:
+        """Resolve a table name; file and dbt scans infer an undefined table."""
+        node = self.resolver.resolve(parts, infer=True)
+        if node is not None and self.resolver.inferred.get(node.id, 0) is None:
+            self.resolver.inferred[node.id] = line
+        return node
 
     def _unresolved(self, parts: Parts, line: int) -> None:
         name = ".".join(p for p in parts)
@@ -694,6 +705,47 @@ def analyze_module(
             status="failed",
             issues=[Issue("parse_error", f"Internal error while analysing ({type(exc).__name__})")],
         )
+
+
+def analyze_script(
+    row: ScriptRow,
+    node_id: str,
+    resolver: Resolver,
+    *,
+    known_columns: Mapping[tuple[str, str], Sequence[str]] | None = None,
+    dialect: str = "tsql",
+) -> ModuleAnalysis:
+    """Analyse the statements of a ``.sql`` file that holds DML but no module definition.
+
+    Statement lines are absolute file lines. A bad statement never aborts the file."""
+    run = _Analyzer(resolver, node_id, known_columns=known_columns, dialect=dialect)
+    out = run.out
+    idx = 0
+    for item in row.statements:
+        try:
+            if dialect == "postgres":
+                stmts, dynamic = unwrap_pg_segment(item.text, item.line)
+                if dynamic:
+                    run.issue(
+                        "dynamic_sql",
+                        "EXECUTE builds SQL at run time; the objects it touches are unknown",
+                        item.line,
+                    )
+                    run.parsed += 1
+                for stmt in stmts:
+                    run.handle(stmt, stmt.text, idx, stmt.line, 0)
+                    idx += 1
+            else:
+                for stmt in split_statements(tokenize(item.text), item.text):
+                    run.handle(stmt, item.text, idx, item.line + stmt.line - 1, 0)
+                    idx += 1
+        except Exception as exc:  # one bad statement must not abort the file
+            run.issue(
+                "parse_error", f"Could not analyse a statement ({type(exc).__name__})", item.line
+            )
+    if out.issues:
+        out.status = "partial" if run.parsed > 0 else "failed"
+    return out
 
 
 def apply_dependency_fallback(analysis: ModuleAnalysis, dependency_ids: Sequence[str]) -> None:

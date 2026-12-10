@@ -256,6 +256,19 @@ def parse_header(tokens: Sequence[Token]) -> Header:
     return Header(object_kind, name, body_start, encrypted, returns_table, returns_table_var)
 
 
+def module_type_code(header: Header) -> str:
+    """The ``sys.objects`` type code of a parsed module header."""
+    if header.object_kind == "VIEW":
+        return "V"
+    if header.object_kind == "PROCEDURE":
+        return "P"
+    if header.returns_table:
+        return "IF"
+    if header.returns_table_var:
+        return "TF"
+    return "FN"
+
+
 def extract_script_modules(script: str) -> list[ScriptModule]:
     """Turn the CREATE VIEW/PROC/FUNCTION batches of a script into module rows."""
     modules: list[ScriptModule] = []
@@ -269,16 +282,7 @@ def extract_script_modules(script: str) -> list[ScriptModule]:
         definition: str | None = batch.text[first.start :].rstrip()
         if header.encrypted:
             definition = None  # sys.sql_modules.definition is NULL for encrypted modules
-        if header.object_kind == "VIEW":
-            code = "V"
-        elif header.object_kind == "PROCEDURE":
-            code = "P"
-        elif header.returns_table:
-            code = "IF"
-        elif header.returns_table_var:
-            code = "TF"
-        else:
-            code = "FN"
+        code = module_type_code(header)
         schema = header.name[-2] if len(header.name) >= 2 else "dbo"
         modules.append(ScriptModule(schema or "dbo", header.name[-1], code, definition))
     return modules

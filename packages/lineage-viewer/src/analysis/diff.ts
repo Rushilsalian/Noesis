@@ -151,6 +151,14 @@ function setMinus<T>(a: ReadonlyMap<string, T>, b: ReadonlyMap<string, T>): T[] 
   return [...a].filter(([k]) => !b.has(k)).map(([, v]) => v);
 }
 
+/** Nodes defined in A that are only inferred (their definition was deleted) in B. */
+export function droppedDefinitions(a: LineageGraph, b: LineageGraph): string[] {
+  const bOrigin = new Map(b.nodes.map((n) => [n.id, n.origin]));
+  return sortedStrings(
+    a.nodes.filter((n) => bOrigin.get(n.id) === 'inferred' && n.origin !== 'inferred').map((n) => n.id),
+  );
+}
+
 /** Compares two validated graphs. Output is byte-identical to `noesis-lineage diff --json`. */
 export async function diffGraphs(a: LineageGraph, b: LineageGraph): Promise<LineageDiff> {
   const aNodes = new Map(a.nodes.map((n) => [n.id, n]));
@@ -193,6 +201,10 @@ export async function diffGraphs(a: LineageGraph, b: LineageGraph): Promise<Line
   // removed_with_dependents: removed objects, then removed columns of surviving nodes.
   for (const id of removed) {
     if ((aNodes.get(id) as LineageNode).type === 'external') continue;
+    const deps = dependentsOf(a, b, changedSql, bIds, id, null);
+    if (deps.size > 0) findings.push(finding(CODE_REMOVED, id, deps));
+  }
+  for (const id of droppedDefinitions(a, b)) {
     const deps = dependentsOf(a, b, changedSql, bIds, id, null);
     if (deps.size > 0) findings.push(finding(CODE_REMOVED, id, deps));
   }
@@ -289,7 +301,7 @@ export function matchedConditions(
     (c) => c.fields.includes('parseStatus') && rank(bStatus.get(c.id)) > rank(aStatus.get(c.id)),
   );
   const checks: Record<FailOnMode, boolean> = {
-    removed: summary.nodesRemoved > 0,
+    removed: summary.nodesRemoved > 0 || droppedDefinitions(a, b).length > 0,
     'removed-dependents': codes.has(CODE_REMOVED),
     'parse-regressions': codes.has(CODE_PARSE) || worse,
     any: Object.entries(summary).some(([k, v]) => k !== 'findings' && v > 0),

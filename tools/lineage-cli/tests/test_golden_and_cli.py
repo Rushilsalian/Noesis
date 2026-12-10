@@ -214,7 +214,14 @@ def test_scan_and_render_import_closure_has_no_network_modules() -> None:
 
 @pytest.mark.parametrize(
     "entry",
-    ["noesis_lineage.diff", "noesis_lineage.merge", "noesis_lineage.unused"],
+    [
+        "noesis_lineage.diff",
+        "noesis_lineage.merge",
+        "noesis_lineage.unused",
+        "noesis_lineage.scan",
+        "noesis_lineage.scanfiles",
+        "noesis_lineage.scandbt",
+    ],
 )
 def test_analysis_commands_import_closure_is_offline_and_driverless(entry: str) -> None:
     closure = _closure(entry)

@@ -170,6 +170,42 @@
           "exitCode": 0
         }
       ]
+    },
+    {
+      "name": "dropped_ddl_table",
+      "a": "dropped_ddl_table/a.json",
+      "b": "dropped_ddl_table/b.json",
+      "expected": "dropped_ddl_table/expected.json",
+      "runs": [
+        {
+          "failOn": [],
+          "exitCode": 0
+        },
+        {
+          "failOn": [
+            "removed"
+          ],
+          "exitCode": 1
+        },
+        {
+          "failOn": [
+            "removed-dependents"
+          ],
+          "exitCode": 1
+        },
+        {
+          "failOn": [
+            "any"
+          ],
+          "exitCode": 1
+        },
+        {
+          "failOn": [
+            "parse-regressions"
+          ],
+          "exitCode": 0
+        }
+      ]
     }
   ]
 }
