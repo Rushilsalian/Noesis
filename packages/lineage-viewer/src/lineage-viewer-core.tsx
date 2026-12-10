@@ -15,12 +15,14 @@ import {
 } from '@xyflow/react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { LineageGraph } from '@noesis/shared';
+import { findUnused, type DiffNodeStatus } from './analysis';
 import { buttonVariants } from '@noesis/ui/components/button';
 import { DetailPanel } from './components/detail-panel';
 import { FilterPanel } from './components/filter-panel';
 import { CompactHoverLabel, hoverAnchor, type HoverTarget } from './components/hover-label';
 import { NodeActionsContext, nodeTypes, type NodeActions } from './components/nodes';
 import { SearchBox } from './components/search-box';
+import { UnusedPanel, type UnusedState } from './components/unused-panel';
 import {
   DEFAULT_PROGRESSIVE_HOPS,
   MAX_HOPS,
@@ -47,6 +49,8 @@ export interface LineageViewerCoreProps {
   className?: string;
   /** File name (without extension) for PNG/SVG export. */
   exportName?: string;
+  /** When comparing two graphs: each node's status, drawn as a coloured frame. */
+  diffStatus?: ReadonlyMap<string, DiffNodeStatus>;
 }
 
 const DIRECTION_LABEL: Record<FocusDirection, string> = {
@@ -105,10 +109,12 @@ function Viewer({
   index,
   createEngine,
   exportName,
+  diffStatus,
 }: {
   index: GraphIndex;
   createEngine: () => LayoutEngine;
   exportName: string;
+  diffStatus: ReadonlyMap<string, DiffNodeStatus> | undefined;
 }) {
   const [filters, setFilters] = useState<Filters>(() => createDefaultFilters(index));
   const [toggles, setToggles] = useState<ReadonlyMap<string, boolean>>(() => new Map());
@@ -122,6 +128,7 @@ function Viewer({
     direction: ColumnImpactDirection;
   } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [unusedOpen, setUnusedOpen] = useState(false);
   const [exportState, setExportState] = useState<'idle' | 'working' | { error: string }>('idle');
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -165,7 +172,7 @@ function Viewer({
     setHoveredId(null);
     setHoverTarget(null);
   }, []);
-  const baseNodes = useMemo(() => (shown ? toFlowNodes(shown.view, shown.layout) : []), [shown]);
+  const baseNodes = useMemo(() => (shown ? toFlowNodes(shown.view, shown.layout, diffStatus) : []), [shown, diffStatus]);
   // Cross-schema edges are bundled; the individual ones appear for the selected/hovered node.
   const revealed = useMemo(() => {
     if (!shown) return [];
@@ -201,6 +208,16 @@ function Viewer({
       return connected.has(n.id) ? n : { ...n, className: 'opacity-40' };
     });
   }, [baseNodes, shown, selectedId, activeImpact]);
+
+  // Computed on demand: the analysis only runs once the panel is opened.
+  const unusedState = useMemo<UnusedState | null>(() => {
+    if (!unusedOpen) return null;
+    try {
+      return { status: 'ready', report: findUnused(index.graph) };
+    } catch (error) {
+      return { status: 'error', message: error instanceof Error ? error.message : 'Unknown error' };
+    }
+  }, [unusedOpen, index.graph]);
 
   const selectedNode = selectedId !== null ? (index.nodeById.get(selectedId) ?? null) : null;
 
@@ -367,6 +384,15 @@ function Viewer({
             expanded={expandedNow}
             onToggleCluster={toggleByView}
           />
+          <button
+            type="button"
+            className={buttonClass}
+            aria-pressed={unusedOpen}
+            aria-controls="unused-panel"
+            onClick={() => setUnusedOpen((open) => !open)}
+          >
+            Unused
+          </button>
           {view.mode !== 'focus' ? (
             <>
               <button type="button" className={buttonClass} onClick={() => setAllClusters(true)}>
@@ -426,6 +452,15 @@ function Viewer({
         ) : null}
 
         <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
+          {unusedState ? (
+            <UnusedPanel
+              index={index}
+              state={unusedState}
+              exportName={exportName}
+              onSelect={goTo}
+              onClose={() => setUnusedOpen(false)}
+            />
+          ) : null}
           <div role="region" aria-label="Diagram" className="relative min-h-72 flex-1">
             {shown && !isEmptyGraph && !noMatches ? (
               <ReactFlow<LineageFlowNode>
@@ -565,7 +600,7 @@ function Viewer({
   );
 }
 
-export function LineageViewerCore({ graph, createEngine, className, exportName }: LineageViewerCoreProps) {
+export function LineageViewerCore({ graph, createEngine, className, exportName, diffStatus }: LineageViewerCoreProps) {
   const index = useMemo(() => buildIndex(graph), [graph]);
   // Fallback only: hosts mark `lineage:open` before parsing (see markLineageOpen).
   useEffect(() => {
@@ -574,7 +609,13 @@ export function LineageViewerCore({ graph, createEngine, className, exportName }
   return (
     <div className={className ?? 'h-full w-full'}>
       <ReactFlowProvider>
-        <Viewer key={index.sha} index={index} createEngine={createEngine} exportName={exportName ?? 'lineage'} />
+        <Viewer
+          key={index.sha}
+          index={index}
+          createEngine={createEngine}
+          exportName={exportName ?? 'lineage'}
+          diffStatus={diffStatus}
+        />
       </ReactFlowProvider>
     </div>
   );

@@ -9,7 +9,7 @@ import { ProductLockup } from '@noesis/ui/brand/product-lockup';
 import { ThemeToggle } from '@noesis/ui/layout/theme-toggle';
 import { FileJson, Upload } from 'lucide-react';
 import { LineageViewer, markLineageOpen, parseLineageGraph } from '@noesis/lineage-viewer';
-import { LineageHeader } from './lineage-header';
+import { LineageHeader, LineageNav } from './lineage-header';
 
 /** Files larger than this are refused before reading (the schema caps nodes and edges anyway). */
 const MAX_FILE_BYTES = 200 * 1024 * 1024;
@@ -85,6 +85,7 @@ export function LineageFileViewer() {
     return (
       <div className="flex h-screen flex-col bg-background" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
         <LineageHeader
+          current="viewer"
           name={state.fileName}
           note="Opened locally; nothing was uploaded."
           actions={
@@ -111,6 +112,7 @@ export function LineageFileViewer() {
       <header className="flex items-center gap-3 border-b bg-card px-4 py-2">
         <ProductLockup slug="lineage" name="Lineage" family="data" size="sm" />
         <div className="ml-auto flex items-center gap-3">
+          <LineageNav current="viewer" />
           <a
             href={`${DEFAULT_STUDIO_URL}/products`}
             className="hidden text-caption text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"

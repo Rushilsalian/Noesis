@@ -1,6 +1,7 @@
 import { createContext, memo, useContext, type CSSProperties } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import type { LineageNodeType, ParseStatus } from '@noesis/shared';
+import type { DiffNodeStatus } from '../analysis/union';
 import { clusterLabel } from '../model';
 import type { ClusterFlowNode, GroupFlowNode, ObjectFlowNode } from '../flow';
 import {
@@ -42,6 +43,14 @@ const STATUS_STRIPE: Record<ParseStatus, string> = {
   failed: 'bg-danger',
 };
 
+/** Diff colouring: frame, compact fill and the text tag (the tag keeps colour from being the only cue). */
+export const DIFF_STYLE: Record<DiffNodeStatus, { frame: string; fill: string; tag: string }> = {
+  added: { frame: 'border-2 border-success', fill: 'bg-success', tag: 'text-success' },
+  removed: { frame: 'border-2 border-danger', fill: 'bg-danger', tag: 'text-danger' },
+  changed: { frame: 'border-2 border-warning', fill: 'bg-warning', tag: 'text-warning' },
+  unchanged: { frame: 'border border-input opacity-70', fill: '', tag: 'text-muted-foreground' },
+};
+
 const handleStyle = { opacity: 0, pointerEvents: 'none' as const };
 
 /** Selected: 2 px primary stroke and a 14% primary halo. */
@@ -60,13 +69,16 @@ function ObjectNodeView({ data, selected }: NodeProps<ObjectFlowNode>) {
     'relative h-14 w-52 overflow-hidden rounded-sm border bg-card text-left shadow-sm',
     // Scripts are files, not catalog objects: a dashed frame sets them apart from tables and routines.
     data.objectType === 'script' ? 'border-dashed' : '',
-    selected ? SELECTED_FRAME : 'border-input',
+    selected ? SELECTED_FRAME : data.diff !== undefined ? DIFF_STYLE[data.diff].frame : 'border-input',
+    data.diff === 'removed' ? 'border-dashed' : '',
   ].join(' ');
+  const compactFill =
+    data.diff !== undefined && data.diff !== 'unchanged' ? DIFF_STYLE[data.diff].fill : TYPE_DOT[data.objectType];
 
   if (isCompact(zoom)) {
     // Overview: a type-coloured block, no text. The wrapper's aria-label carries the name.
     return (
-      <div title={`${data.schema}.${data.label}`} className={`${frame} ${TYPE_DOT[data.objectType]}`}>
+      <div title={`${data.schema}.${data.label}`} className={`${frame} ${compactFill}`}>
         <Handle type="target" position={Position.Left} isConnectable={false} style={handleStyle} />
         {stripe !== '' ? <span className={`absolute inset-x-0 bottom-0 h-3 ${stripe}`} /> : null}
         <Handle type="source" position={Position.Right} isConnectable={false} style={handleStyle} />

@@ -8,3 +8,30 @@ export {
 } from './impact';
 export { markLineageOpen } from './perf';
 export { parseLineageGraph, SUPPORTED_SCHEMA_VERSION, type ParseOutcome } from './parse';
+export {
+  AnalysisInputError,
+  DIFF_NODE_STATUSES,
+  FAIL_ON_MODES,
+  UNUSED_CATEGORIES,
+  UNUSED_NOTICE,
+  buildDiffUnion,
+  changedFields,
+  compileGlob,
+  dialectWarning,
+  diffGraphs,
+  failOnExitCode,
+  findUnused,
+  matchedConditions,
+  mergeGraphs,
+  parseAlias,
+  parseIgnoreText,
+  toJson,
+  unusedToCsv,
+  type DiffNodeStatus,
+  type DiffUnion,
+  type FailOnMode,
+  type MergeInput,
+  type UnusedOptions,
+} from './analysis';
+export { DIFF_STYLE } from './components/nodes';
+export { downloadText } from './download';
