@@ -1,0 +1,59 @@
+# Instagram log · @noesis.18
+
+Newest last. Facts only: what was created, scheduled or published, with IDs.
+
+| Date (IST) | Action | Item | Detail |
+|---|---|---|---|
+| 2026-12-02 | published (native app, pre-plan) | intro post | https://www.instagram.com/p/DgcGi8loNDs/ |
+| 2026-12-03 | published (native app, pre-plan) | Lineage concept sketch | https://www.instagram.com/p/Dge1QvNRPCd/; caption needs correction (plan §1.3) |
+| 2026-12-05 | plan drafted | 30-day plan | plans/2026-12-07.md; research/swipe-20261205.md. Nothing created in PostZen |
+| 2026-12-05 | approved | R1, C1, R2 | user approval in session |
+| 2026-12-05 | README fixed | lineage-cli install | commit 96981aa (git install until PyPI) |
+| 2026-12-05 | PostZen draft | R1 reel (planned Tue 12-08 19:30 IST) | post m17bz9n4ds0rkkdxvxbvb7x3c18khkvm, status draft, not scheduled |
+| 2026-12-05 | PostZen draft | C1 carousel 9 slides (planned Thu 12-10 19:30 IST) | post m174wtx6v093qkmzy8rz35hb998kh1w2, status draft, not scheduled |
+| 2026-12-05 | PostZen draft | R2 reel (planned Sat 12-12 11:00 IST) | post m176gsb0bqrp6d03tewq0683kh8kgg00, status draft, not scheduled |
+| 2026-12-05 | scheduled | R1 reel | m17bz9n4ds0rkkdxvxbvb7x3c18khkvm → 2026-12-08T14:00Z (19:30 IST) |
+| 2026-12-05 | scheduled | C1 carousel | m174wtx6v093qkmzy8rz35hb998kh1w2 → 2026-12-10T14:00Z (19:30 IST) |
+| 2026-12-05 | scheduled | R2 reel | m176gsb0bqrp6d03tewq0683kh8kgg00 → 2026-12-12T13:00Z (18:30 IST) |
+| 2026-12-05 | automation created, PAUSED | LINEAGE keyword DM, account-wide | qs7a34s5gamj8tr3ft9f2a64658khjbh, isActive=false |
+| 2026-12-05 | automation ENABLED | LINEAGE keyword DM | qs7a34s5gamj8tr3ft9f2a64658khjbh, isActive=true (user yes) |
+| 2026-12-05 | reminders set | reel covers | trig_01SMo1pauqePWz87K3a3377W (Tue 12-08 19:45 IST), trig_01XAhiwjMXX3UGkLc4GnhmDz (Sat 12-12 18:45 IST) |
+| 2026-12-05 | draft | R3 reel (Mon 12-14 19:30 IST) | m179hjhcw28p9rktk8nr16g6858kgq3p |
+| 2026-12-05 | draft | C2 carousel (Wed 12-16 19:30 IST) | m176jrrzs5v94p2tz5nvea0wwx8kgaz0 |
+| 2026-12-05 | draft | R4 reel (Fri 12-18 19:30 IST) | m175y9334bj7930v64fhv89jg58kgfre |
+| 2026-12-05 | draft | C3 carousel (Sun 12-20 18:30 IST) | m17atpk3xxm18gzrzskwkeq7858kh5vn |
+| 2026-12-05 | scheduled | R3 reel | m179hjhcw28p9rktk8nr16g6858kgq3p → 2026-12-14T14:00Z (19:30 IST) |
+| 2026-12-05 | scheduled | C2 carousel | m176jrrzs5v94p2tz5nvea0wwx8kgaz0 → 2026-12-16T14:00Z (19:30 IST) |
+| 2026-12-05 | scheduled | R4 reel | m175y9334bj7930v64fhv89jg58kgfre → 2026-12-18T14:00Z (19:30 IST) |
+| 2026-12-05 | scheduled | C3 carousel | m17atpk3xxm18gzrzskwkeq7858kh5vn → 2026-12-20T13:00Z (18:30 IST) |
+| 2026-12-05 | reminders set | reel covers | trig_01XRnwEnfh5CDAburr6tqxFa (Mon 12-14 19:45 IST), trig_01NaTV7fj1Tt3PNKFgfYu3Tm (Fri 12-18 19:45 IST) |
+| 2026-12-05 | draft | R5 reel (Mon 12-21 19:30 IST) | m17312z4pfsk245hwcnegdma658kh56b |
+| 2026-12-05 | draft | C4 carousel (Wed 12-23 19:30 IST) | m1771hpjzh8qq9jet273cms7zh8kghae |
+| 2026-12-05 | draft | R6 reel (Sat 12-26 18:30 IST) | m17czm96a6kabbeztf9eg3yqds8kghpq |
+| 2026-12-05 | draft | C5 carousel (Sun 12-27 18:30 IST) | m176etk8q3dvvd3xywjzqmdhas8kg81y |
+| 2026-12-05 | scheduled | R5 reel | m17312z4pfsk245hwcnegdma658kh56b → 2026-12-21T14:00Z (19:30 IST) |
+| 2026-12-05 | scheduled | C4 carousel | m1771hpjzh8qq9jet273cms7zh8kghae → 2026-12-23T14:00Z (19:30 IST) |
+| 2026-12-05 | scheduled | R6 reel | m17czm96a6kabbeztf9eg3yqds8kghpq → 2026-12-26T13:00Z (18:30 IST) |
+| 2026-12-05 | scheduled | C5 carousel | m176etk8q3dvvd3xywjzqmdhas8kg81y → 2026-12-27T13:00Z (18:30 IST) |
+| 2026-12-05 | reminders set | reel covers | trig_01Eru2hgavWSgBkNJHgC28Nz (Mon 12-21 19:45 IST), trig_01DJnci29aj2V2Y2t9LyhyZN (Sat 12-26 18:45 IST) |
+| 2026-12-05 | draft | R7 reel (Tue 12-29 19:30 IST) | m179wp4pf84zcby139c03e6m3d8kh1pa |
+| 2026-12-05 | draft | C6 carousel (Wed 12-30 19:30 IST) | m17fegev8pzhpnn0vzeehqc3798khq4j |
+| 2026-12-05 | draft | R8 reel (Sat 01-02 18:30 IST) | m17cgfnxj2farbc9q5ab49676h8kha0v |
+| 2026-12-05 | draft | C7 carousel (Sun 01-03 18:30 IST) | m17cvryvvzyhm3cb6d3njdm6158kga7h |
+| 2026-12-05 | scheduled | R7 reel | m179wp4pf84zcby139c03e6m3d8kh1pa → 2026-12-29T14:00Z (19:30 IST) |
+| 2026-12-05 | scheduled | C6 carousel | m17fegev8pzhpnn0vzeehqc3798khq4j → 2026-12-30T14:00Z (19:30 IST) |
+| 2026-12-05 | scheduled | R8 reel | m17cgfnxj2farbc9q5ab49676h8kha0v → 2027-01-02T13:00Z (18:30 IST) |
+| 2026-12-05 | scheduled | C7 carousel | m17cvryvvzyhm3cb6d3njdm6158kga7h → 2027-01-03T13:00Z (18:30 IST) |
+| 2026-12-05 | reminders set | reel covers | trig_01WHLRCiu2TSQNSfeuuNFFah (Tue 12-29 19:45 IST), trig_017TexAFhSsG89nSGtBNguTA (Sat 01-02 18:45 IST) |
+| 2026-12-05 | reminders set | weekly reviews | trig_01Bw1AAmBgA31c9kZMjKskrR (Sun 12-13 20:30 IST), trig_01ByGpHVnkPE6wbdeurLLd5A (Sun 12-20 20:30), trig_01M4sBQFsXY9hhxnDGgau9xw (Sun 12-27 20:30), trig_01JDV11wW46eUt1ZJDccT5qo (Mon 01-04 19:30, 30-day) |
+| 2026-12-05 | stories wk1 | scheduled 5/11: mon-1 12-07 07:00Z, mon-2 07:01Z, tue-1 12-08 07:00Z, wed-1 12-09 07:00Z, wed-3 12-09 15:00Z |
+| 2026-12-05 | stories wk1 | BLOCKED 6/11 (PostZen free plan 20/20, code freePostLimitExceeded): thu-1 m171mms660p0wavpebnb4ws5v58kh527, fri-1 m17eg81jc0b77h5c97d9db18ex8kg3gm, fri-3 m170bsjd562jzf1tfn3a7qcz0n8kgtc0, sat-1 m17cfz86jgqq98t91h1zbcr1c58khf8v, sun-1 m173r4nxwd4hf2fm7wrt3g8bzn8kg727, sun-3 m17brq8rbg7s9v5ywetgv7q1gd8khy79 (still drafts) |
+| 2026-12-07 | R1 | moved to Mon 12-07 14:00Z (19:30 IST) on user yes; cover reminder trig_01SMo1pauqePWz87K3a3377W moved to 14:15Z; story drafts tue-1/wed-1/wed-3 unscheduled (stories manual only) |
+| 2026-12-08 | studio | merged main (product studio); published Noesis Reel Rundown artifact with 18 manual reels + profile kit |
+| 2026-12-08 | automation | Created keyword DMs PATCHWIRE (qs790hgy1czpt3xm2nhzz0q4x18kqjva), TANDEM (qs7ec4qa0ns5j4kxa6ahpcp2298kqr4v), NOOK (qs79yz0rzvntnxa6gahbdnp7xx8kqzr4), TERRA (qs767vak3ay1bv3jjbrpqecra58kp570) → /products/<slug> waitlist; LINEAGE DM renamed to "Lineage by Noesis" |
+| 2026-12-08 | captions | 14 scheduled PostZen captions: "Noesis Lineage" → "Lineage by Noesis"; times and status unchanged. Media still shows old name |
+| 2026-12-08 | artifact | Reel Rundown v1796695764-0487: keyword-DM CTAs in t3 w2 h2 f1 u2 u3 m1 m2; how-to step updated |
+| 2026-12-08 | artifact | Reel Rundown v1796696548-6486: all 18 reels rebuilt with Kokoro (Apache-2.0, af_heart) voiceover + original numpy-synth music, -14 LUFS; voice-only downloads; keyword end cards |
+| 2026-12-08 | R2–R8 | Voiceover (Kokoro af_heart) + original bed added; new media swapped into scheduled posts via updatePost; captions/times unchanged; all still scheduled |
+| 2026-12-08 | artifact | v1796713274-875f: 84 manual story frames (12-08 to 01-03) merged into the rundown with downloads, sticker text, share cards and Mark posted; old highlights Demo/Permissions/Limits/Install mapped to Lineage |
+2026-12-10  PIVOT  core-only (Lineage/Embed/GitQL); 10 founder on-camera scripts 12-11..12-14 in founder-reels/; bio kit + highlights updated; artifact v1796917260-4530
