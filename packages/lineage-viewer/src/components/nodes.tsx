@@ -27,6 +27,7 @@ export const TYPE_DOT: Record<LineageNodeType, string> = {
   procedure: 'bg-chart-2',
   function: 'bg-chart-5',
   external: 'bg-muted-foreground',
+  script: 'bg-chart-4',
 };
 
 export const STATUS_BADGE: Record<ParseStatus, string> = {

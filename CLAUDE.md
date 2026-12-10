@@ -3,8 +3,8 @@
 **Noesis** (*Clarity, built.*) builds focused tools for the databases teams already run.
 
 **Core products** (marketed to customers; the main site leads with these):
-- **Lineage by Noesis** (Live): open-source SQL Server/PostgreSQL lineage CLI + viewer, MCP server and Claude skill. In this repo.
-- **Embed by Noesis** (Live): multi-tenant embedded dashboards for SaaS, MCP server and Claude skill. In this repo. The only product with paid plans.
+- **Lineage by Noesis** (Live): open-source SQL Server/PostgreSQL lineage CLI, MCP server, VS Code extension and Claude skill (free, Apache-2.0), plus the Lineage app at lineage.usenoesis.dev (`apps/lineage`: viewer, compare, hosted scans), which is paid with a limited free tier. In this repo.
+- **Embed by Noesis** (Live): multi-tenant embedded dashboards for SaaS, MCP server and Claude skill. In this repo. Embed and the Lineage app are the only products with paid plans.
 - **GitQL by Noesis** (Beta): Git-style version control for database schemas (PostgreSQL, MySQL, SQL Server, Oracle). Separate Go repo (`../gitQL`); free during the beta.
 
 **Noesis Lab** (research and development, status `research` in the site registry; shown on `/lab`, never as core, even when deployed):
@@ -20,12 +20,12 @@ Read before non-trivial work: `TechnicalArchitecture.md`, `Execution.md`, `docs/
 ## Non-negotiable rules
 
 1. **No Docker.** Do not add Dockerfiles, compose files or commands that need Docker (this includes `supabase start`, `supabase db reset` and `supabase db diff` locally). Use the remote Supabase dev project.
-2. **Hosting is Vercel.** Server code runs as Next.js route handlers in the Node.js runtime. Scheduled work uses Vercel Cron. No long-running servers.
+2. **Hosting is Vercel.** Server code runs as Next.js route handlers in the Node.js runtime. Scheduled work uses Vercel Cron. No long-running servers. One approved exception: the stateless, HMAC-authenticated Python function `apps/lineage/api/lineage_parse.py`, which only parses a catalog snapshot (no database access, no credentials). Any other non-Node function needs a founder decision.
 3. **Shared Supabase database.** Every database object Noesis creates is prefixed `noesis_` (tables, enums, functions, triggers, indexes, policies). Storage buckets use `noesis-`. Never create, alter, drop or query non-prefixed objects.
 4. **Schema changes only through migrations** in `supabase/migrations/`, with RLS enabled on every new table.
 5. **No Supabase Auth or browser Supabase client.** Authentication uses `@noesis/auth` (email-code sign-in, `noesis_users`, `noesis_sessions`, `NOESIS_COOKIE_DOMAIN`). Never import `createBrowserClient`, `@supabase/ssr`, or `supabase.auth` anywhere.
 6. **Server-only data access + `noesis_app` role.** All data access runs server-side (Server Components, Route Handlers, Server Actions) through `@noesis/auth` sessions and `withUserRls` (`set local role noesis_app; select set_config('noesis.user_id', $1, true)`). Service-role client (`@noesis/db/service`) is strictly server-only for auth internals, cron, storage, and explicit platform-admin actions.
-7. **Payments only through `noesis_payment_requests`.** Workspace billing uses manual UPI QR + UTR/proof verification (`noesis_payment_requests`, `noesis_subscriptions`, `noesis_admin_actions`, `noesis-payment-proofs`). No Razorpay code or keys. Only plans in `PRODUCT_PLAN_CATALOG` (Embed) can be bought; `atlas` and `all` (Suite) remain plan values for granted or legacy workspaces but are not sold.
+7. **Payments only through `noesis_payment_requests`.** Workspace billing uses manual UPI QR + UTR/proof verification (`noesis_payment_requests`, `noesis_subscriptions`, `noesis_admin_actions`, `noesis-payment-proofs`). No Razorpay code or keys. Only plans in `PRODUCT_PLAN_CATALOG` (Embed and Lineage app plans) can be bought; the Lineage CLI, MCP server and extension stay free; `atlas` and `all` (Suite) remain plan values for granted or legacy workspaces but are not sold.
 8. **Tenant isolation (Embed):** the tenant filter comes only from a verified embed token, is injected server-side, and every embeddable dataset must have a `tenant_column`.
 9. **Customer database access never persists writes**, with statement timeouts and row caps. Datasources need a read-only login by default; a write-capable login (postgres, mysql, mssql only) is usable only after an admin/owner explicitly accepts it (`write_access_accepted`, audited), and every query still runs in a transaction that cannot persist (postgres/mysql `READ ONLY`, mssql always rolled back). Values are always bound parameters; never build SQL by string concatenation.
 10. **Lineage CLI never uploads anything** unless the user runs an explicit share command.
@@ -45,18 +45,19 @@ If a task seems to need breaking a rule, stop and ask.
 | Server | Next.js route handlers (Node.js runtime), Zod, Kysely, `pg`, `mysql2`, `mssql` |
 | Data | Supabase Postgres (+ PostGIS), Supabase Storage (server-only) |
 | Auth & Mail | `@noesis/auth` (6-digit email codes + `noesis_sessions`), `@noesis/mail` (nodemailer SMTP) |
-| Lineage CLI | Python 3.12, uv, sqlglot, pyodbc, typer |
+| Lineage CLI | Python 3.12, uv, sqlglot, typer; drivers as extras (pyodbc, pg8000, PyMySQL, python-oracledb, snowflake-connector-python) |
 | Monorepo | pnpm workspaces + Turborepo |
 | Tests | Vitest, Playwright, pytest |
-| Deploy | Vercel (projects: `noesis-web` → `app.usenoesis.dev`, `noesis-atlas` → `atlas.usenoesis.dev`, `noesis-site` → `usenoesis.dev`) |
+| Deploy | Vercel (projects: `noesis-web` → `app.usenoesis.dev`, `noesis-atlas` → `atlas.usenoesis.dev`, `noesis-lineage` → `lineage.usenoesis.dev`, `noesis-site` → `usenoesis.dev`) |
 
 ---
 
 ## Repository layout
 
 ```
-apps/web              console (Embed), /lineage viewer
+apps/web              console (Embed); /lineage redirects to apps/lineage
 apps/atlas            Atlas by Noesis
+apps/lineage          Lineage app at lineage.usenoesis.dev (viewer, compare, hosted scans, billing)
 apps/main-site        marketing site (MDX registry: core products + Noesis Lab, waitlist API)
 packages/charts       ECharts React components
 packages/embed-sdk    noesis-embed (React + web component)
@@ -106,6 +107,7 @@ vercel --prod                 # production (only from main, after gates)
 # Marketing: https://www.usenoesis.dev (noesis-site project; apex usenoesis.dev redirects here)
 # Console:   https://app.usenoesis.dev (noesis-web project)
 # Atlas:     https://atlas.usenoesis.dev (noesis-atlas project)
+# Lineage:   https://lineage.usenoesis.dev (noesis-lineage project)
 ```
 
 ---
