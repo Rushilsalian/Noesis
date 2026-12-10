@@ -27,9 +27,10 @@ export function SalesDashboard() {
 }`;
 
 export const gitqlQuickstartSnippet = `gitql init
-gitql target add dev "postgres://app@localhost:5432/app"
+gitql target add dev --engine postgres --dsn "postgres://app@localhost:5432/app"
 gitql target use dev
-gitql commit -m "baseline"          # snapshots the live schema
-gitql diff --live                   # semantic diff: live database vs HEAD
-gitql plan --to main                # migration SQL and risk report; nothing runs
-gitql apply --to main --dry-run`;
+gitql snapshot                         # read the live schema into canonical files
+gitql commit -m "baseline"
+gitql diff --live --target dev         # object-level diff: live database vs HEAD
+gitql plan --out migration_plan.sql    # dependency-ordered SQL with risk warnings
+gitql apply --dry-run                  # show what would run; nothing executes`;

@@ -7,7 +7,7 @@ export const BrandSlugSchema = z
 
 export type BrandSlug = z.infer<typeof BrandSlugSchema>;
 
-export const ProductStatusSchema = z.enum(['live', 'beta', 'early-access', 'exploring']);
+export const ProductStatusSchema = z.enum(['live', 'beta', 'early-access', 'exploring', 'research']);
 export type ProductStatus = z.infer<typeof ProductStatusSchema>;
 
 export const PRODUCT_STATUS_META: Readonly<
@@ -17,7 +17,18 @@ export const PRODUCT_STATUS_META: Readonly<
   beta: { label: 'Beta', description: 'Usable, may change' },
   'early-access': { label: 'Early access', description: 'Being built with design partners' },
   exploring: { label: 'Exploring', description: 'Idea stage, gauging interest' },
+  research: { label: 'In R&D', description: 'Noesis Lab: research and development, not for production use' },
 };
+
+/**
+ * R&D stage for a Noesis Lab product, taken from the product's own repository status.
+ * Required when `status` is `research`, and only allowed then.
+ */
+export const ProductLabSchema = z.strictObject({
+  stage: z.string().min(1),
+  summary: z.string().min(1),
+});
+export type ProductLab = z.infer<typeof ProductLabSchema>;
 
 export const FamilyFrontmatterSchema = z.strictObject({
   slug: BrandSlugSchema,
@@ -82,6 +93,7 @@ export const ProductFrontmatterSchema = z.strictObject({
   order: z.number().int().min(0),
   accentFrom: BrandSlugSchema,
   faq: z.array(ProductFaqSchema).optional(),
+  lab: ProductLabSchema.optional(),
 });
 export type ProductFrontmatter = z.infer<typeof ProductFrontmatterSchema>;
 
@@ -138,7 +150,7 @@ export const STUDIO_PRINCIPLES = [
   },
   {
     title: 'Small and honest pricing',
-    body: 'Transparent INR and USD tiers without per-viewer traps.',
+    body: 'Transparent INR tiers without per-viewer traps, and free open-source tools.',
   },
   {
     title: 'Built in the open',
@@ -148,11 +160,16 @@ export const STUDIO_PRINCIPLES = [
 
 export const STUDIO_TAGLINE = 'Clarity, built.';
 export const STUDIO_DESCRIPTION =
-  'Noesis is a product studio building focused software that turns complexity into understanding across data, places, code and cloud.';
+  'Noesis builds focused tools for the databases teams already run: map legacy SQL with Lineage, version-control schemas with GitQL, and ship customer-facing dashboards with Embed.';
 
-/** Returns true when a product accepts waitlist signups. */
+/** Returns true when a product accepts waitlist signups (beta invites, early access, and Lab R&D updates). */
 export function isWaitlistStatus(status: ProductStatus): boolean {
-  return status === 'early-access' || status === 'exploring';
+  return status === 'beta' || status === 'early-access' || status === 'exploring' || status === 'research';
+}
+
+/** Returns true for Noesis Lab products: in research and development, kept apart from the core products. */
+export function isLabProduct(product: Pick<ProductFrontmatter, 'status'>): boolean {
+  return product.status === 'research';
 }
 
 /**
@@ -182,6 +199,12 @@ export function validateBrandRegistry<
     productSlugs.add(p.slug);
     if (!familySlugs.has(p.family)) {
       throw new Error(`Product "${p.slug}" references unknown family "${p.family}"`);
+    }
+    if (p.status === 'research' && !p.lab) {
+      throw new Error(`Product "${p.slug}" is in R&D (status "research") and must declare its lab stage`);
+    }
+    if (p.lab && p.status !== 'research') {
+      throw new Error(`Product "${p.slug}" declares a lab stage but its status is "${p.status}", not "research"`);
     }
     if (p.accentFrom !== p.family) {
       throw new Error(

@@ -29,6 +29,18 @@ function glyphFor(slug: string): ReactNode {
           <path d="M13 15l2-2 2 2 2-3" />
         </>
       );
+    case 'gitql':
+      return (
+        <>
+          <ellipse cx="9" cy="5" rx="6" ry="2.5" />
+          <path d="M3 5v10c0 1.38 2.69 2.5 6 2.5" />
+          <path d="M3 10c0 1.38 2.69 2.5 6 2.5" />
+          <path d="M15 5v4" />
+          <circle cx="18" cy="11.5" r="2" />
+          <circle cx="18" cy="19.5" r="2" />
+          <path d="M18 13.5v4" />
+        </>
+      );
     case 'atlas':
       return (
         <>

@@ -17,9 +17,9 @@ describe('brand content compliance', () => {
     ...strings(snippets),
   ];
 
-  it('contains all 7 products and 4 families', () => {
+  it('contains all 8 products and 4 families', () => {
     expect(registry.families).toHaveLength(4);
-    expect(registry.products).toHaveLength(7);
+    expect(registry.products).toHaveLength(8);
   });
 
   it.each([

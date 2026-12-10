@@ -1,10 +1,17 @@
 # CLAUDE.md — Noesis
 
-**Noesis** (*Clarity, built.*) is a multi-product studio building focused software across four families:
-- **Data:** **Lineage by Noesis** (Live, open-source SQL Server/Postgres CLI + viewer) and **Embed by Noesis** (Live, multi-tenant embedded dashboards for SaaS).
-- **Geo:** **Atlas by Noesis** (Live, real-estate market maps and trends) and **Terra by Noesis** (Early access, versioned location data and site scoring powering Atlas).
-- **Developer & AI:** **Patchwire by Noesis** (Early access, verified PRs for third-party API changes) and **Tandem by Noesis** (Early access, shared live AI agent sessions).
-- **Cloud:** **Nook by Noesis** (Early access, hosting for 1–10 user apps).
+**Noesis** (*Clarity, built.*) builds focused tools for the databases teams already run.
+
+**Core products** (marketed to customers; the main site leads with these):
+- **Lineage by Noesis** (Live): open-source SQL Server/PostgreSQL lineage CLI + viewer, MCP server and Claude skill. In this repo.
+- **Embed by Noesis** (Live): multi-tenant embedded dashboards for SaaS, MCP server and Claude skill. In this repo. The only product with paid plans.
+- **GitQL by Noesis** (Beta): Git-style version control for database schemas (PostgreSQL, MySQL, SQL Server, Oracle). Separate Go repo (`../gitQL`); free during the beta.
+
+**Noesis Lab** (research and development, status `research` in the site registry; shown on `/lab`, never as core, even when deployed):
+- **Atlas by Noesis** (Research preview): real-estate market maps, deployed at atlas.usenoesis.dev. Not sold; access is invite-only via `pnpm atlas:grant`.
+- **Nook by Noesis** (Prototype, `../nook`), **Terra**, **Patchwire** and **Tandem** (Design stage: PRD and plan only, `../terra`, `../patchwire`, `../tandem`).
+
+When a product's repo status changes, update its `lab` stage in `apps/main-site/content/products/<slug>.mdx`. A product leaves the Lab only by an explicit founder decision.
 
 Read before non-trivial work: `TechnicalArchitecture.md`, `Execution.md`, `docs/handoffs/INDEX.md` + latest handoff, and the relevant `docs/specs/` file.
 
@@ -18,7 +25,7 @@ Read before non-trivial work: `TechnicalArchitecture.md`, `Execution.md`, `docs/
 4. **Schema changes only through migrations** in `supabase/migrations/`, with RLS enabled on every new table.
 5. **No Supabase Auth or browser Supabase client.** Authentication uses `@noesis/auth` (email-code sign-in, `noesis_users`, `noesis_sessions`, `NOESIS_COOKIE_DOMAIN`). Never import `createBrowserClient`, `@supabase/ssr`, or `supabase.auth` anywhere.
 6. **Server-only data access + `noesis_app` role.** All data access runs server-side (Server Components, Route Handlers, Server Actions) through `@noesis/auth` sessions and `withUserRls` (`set local role noesis_app; select set_config('noesis.user_id', $1, true)`). Service-role client (`@noesis/db/service`) is strictly server-only for auth internals, cron, storage, and explicit platform-admin actions.
-7. **Payments only through `noesis_payment_requests`.** Workspace billing uses manual UPI QR + UTR/proof verification (`noesis_payment_requests`, `noesis_subscriptions`, `noesis_admin_actions`, `noesis-payment-proofs`). No Razorpay code or keys.
+7. **Payments only through `noesis_payment_requests`.** Workspace billing uses manual UPI QR + UTR/proof verification (`noesis_payment_requests`, `noesis_subscriptions`, `noesis_admin_actions`, `noesis-payment-proofs`). No Razorpay code or keys. Only plans in `PRODUCT_PLAN_CATALOG` (Embed) can be bought; `atlas` and `all` (Suite) remain plan values for granted or legacy workspaces but are not sold.
 8. **Tenant isolation (Embed):** the tenant filter comes only from a verified embed token, is injected server-side, and every embeddable dataset must have a `tenant_column`.
 9. **Customer database access is read-only**, with statement timeouts and row caps. Values are always bound parameters; never build SQL by string concatenation.
 10. **Lineage CLI never uploads anything** unless the user runs an explicit share command.
@@ -50,7 +57,7 @@ If a task seems to need breaking a rule, stop and ask.
 ```
 apps/web              console (Embed), /lineage viewer
 apps/atlas            Atlas by Noesis
-apps/main-site        studio marketing site (MDX registry + waitlist API)
+apps/main-site        marketing site (MDX registry: core products + Noesis Lab, waitlist API)
 packages/charts       ECharts React components
 packages/embed-sdk    noesis-embed (React + web component)
 packages/embed-mcp    @noesis/embed-mcp (stdio MCP server for Embed)

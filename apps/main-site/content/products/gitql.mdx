@@ -1,0 +1,61 @@
+---
+slug: gitql
+name: GitQL
+family: data
+status: beta
+oneLiner: Git-style version control for your database schema.
+headline: Branch, diff and merge your database like code.
+problem: Schema changes still travel as hand-written migration scripts and quick edits in SSMS or pgAdmin. Nobody can say exactly what changed, who changed it, or whether production still matches what was reviewed.
+steps:
+  - title: Snapshot the schema
+    body: Run gitql init, add a database target and commit. GitQL reads the live catalog and stores every table, view and procedure as canonical SQL and YAML in your Git repository.
+  - title: Branch, diff and merge
+    body: Work on branches as you would with code. Diffs are per object, not per line, and merges resolve three ways with clear conflicts.
+  - title: Plan, apply and watch for drift
+    body: Generate a dependency-ordered migration plan with risk warnings, apply it after review, and get told when a live database drifts from what you committed.
+features:
+  - icon: database
+    title: Four engines, one workflow
+    body: PostgreSQL, MySQL, SQL Server and Oracle, with the same commands on each.
+  - icon: git-merge
+    title: Branches, commits and merges
+    body: Familiar init, status, diff, commit, branch, merge, log, blame and revert, applied to schema objects.
+  - icon: git-compare
+    title: Semantic diffs
+    body: Compares tables, columns, indexes, views and procedures as objects, so formatting changes don't show up as noise.
+  - icon: clipboard-check
+    title: Reviewable migration plans
+    body: Dependency-ordered SQL with warnings before destructive steps, written to a file and dry-run before anything executes.
+  - icon: bell
+    title: Drift detection in CI
+    body: gitql drift compares a live database with the committed schema and can fail the pipeline when they differ.
+  - icon: hard-drive
+    title: One binary, no client installs
+    body: A single static binary for Windows, macOS and Linux. No Oracle Instant Client or ODBC runtime to install.
+audience: Application developers, DBAs and platform teams who change schemas across PostgreSQL, MySQL, SQL Server or Oracle.
+trustPoints:
+  - Nothing runs against your database until you run gitql apply on a plan you have reviewed
+  - Least-privilege setup scripts you can read before granting access (gitql setup --script-only)
+  - Your schema history lives in your own Git repository, not on Noesis servers
+cta:
+  label: Join the GitQL beta
+  waitlist: true
+related:
+  - lineage
+  - embed
+order: 3
+accentFrom: data
+faq:
+  - q: How is GitQL different from Flyway or Liquibase?
+    a: Flyway and Liquibase run an ordered list of migration scripts that you write. GitQL tracks the schema itself. It snapshots objects, diffs and merges them like code, and then generates the migration plan for you.
+  - q: Does GitQL change my database?
+    a: Snapshot, diff, plan and drift only read catalog metadata. Only gitql apply runs a plan, after you review it, and it records what it applied.
+  - q: What is in the beta?
+    a: The Git-first CLI workflow on all four engines. Hub mode, which captures DDL changes made directly on the server, is still in development.
+  - q: Can I use it alongside Lineage?
+    a: Yes. Lineage shows how objects depend on each other. GitQL tracks how those objects change over time.
+---
+
+GitQL by Noesis brings branches, commits, diffs and merges to relational databases. The Git-first CLI is complete across PostgreSQL, MySQL, SQL Server and Oracle, and we are onboarding beta users in small groups.
+
+Next is **Hub mode**: a restricted hub database on your server that captures DDL changes as they happen, including changes made outside the CLI, and stores them as tamper-evident Git history. It is in development and will reach beta users first.

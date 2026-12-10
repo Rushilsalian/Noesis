@@ -8,7 +8,7 @@ headline: Give every customer their own analytics, without building it.
 problem: Customers expect dashboards inside the software they pay for. Building them takes months, and embedded-analytics tools are usually priced for large companies.
 steps:
   - title: Connect read-only
-    body: Connect PostgreSQL, MySQL or SQL Server with a read-only database user.
+    body: Connect PostgreSQL, MySQL, SQL Server, BigQuery, Snowflake or ClickHouse with a read-only user.
   - title: Model datasets and dashboards
     body: Define datasets with a tenant column and build dashboards in a visual editor.
   - title: Drop in the SDK
@@ -16,7 +16,7 @@ steps:
 features:
   - icon: layout-dashboard
     title: Visual dashboard builder
-    body: Arrange charts, filters and metrics visually from your defined datasets.
+    body: Arrange charts, filters and metrics visually from your defined datasets, or describe a dashboard and edit the AI-generated draft.
   - icon: shield-check
     title: Server-side tenant isolation
     body: Your server mints a short-lived signed token, and the tenant filter is injected server-side on every query.
@@ -29,6 +29,12 @@ features:
   - icon: database
     title: Caching, row limits and audit logs
     body: Read-only execution with query timeouts, result caching and workspace audit logs.
+  - icon: mail
+    title: Scheduled email reports
+    body: Send dashboards to up to 20 recipients on a schedule, with every delivery logged.
+  - icon: terminal
+    title: Claude skill and MCP server
+    body: Let coding agents write the token route and client component, mint short-lived test tokens and run the go-live checklist.
   - icon: palette
     title: Your branding on paid plans
     body: Ship dashboards styled to match your product with white-label delivery on paid plans.
@@ -48,6 +54,7 @@ githubUrl: https://github.com/usenoesis/Noesis
 openSource: true
 related:
   - lineage
+  - gitql
 order: 2
 accentFrom: data
 ---

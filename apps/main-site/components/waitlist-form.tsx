@@ -2,12 +2,51 @@
 
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { CheckCircle2 } from 'lucide-react';
-import { WaitlistResponseSchema } from '@noesis/shared';
+import { WaitlistResponseSchema, type ProductStatus } from '@noesis/shared';
 
 export interface WaitlistFormProps {
   productSlug: string;
   productName: string;
+  /** Product status; picks the wording for beta invites, early access, or Lab R&D updates. */
+  status?: ProductStatus;
   source?: string;
+}
+
+interface WaitlistWording {
+  /** What the person signs up for, as in "Email me about <product> <topic>". */
+  readonly topic: string;
+  readonly listName: string;
+  readonly followUp: string;
+  readonly button: string;
+  readonly footnote: string;
+}
+
+function wordingFor(status: ProductStatus | undefined, productName: string): WaitlistWording {
+  if (status === 'research') {
+    return {
+      topic: 'R&D updates',
+      listName: `${productName} R&D updates list`,
+      followUp: `will email you when ${productName} by Noesis moves out of Noesis Lab`,
+      button: `Follow ${productName}`,
+      footnote: 'One email when it leaves the Lab. Nothing else.',
+    };
+  }
+  if (status === 'beta') {
+    return {
+      topic: 'beta access',
+      listName: `${productName} beta list`,
+      followUp: `will reach out when we onboard the next group of ${productName} by Noesis beta users`,
+      button: `Join ${productName} beta`,
+      footnote: 'Free during the beta.',
+    };
+  }
+  return {
+    topic: 'early access',
+    listName: `${productName} early-access waitlist`,
+    followUp: `will reach out when we onboard the next batch of design partners for ${productName} by Noesis`,
+    button: `Join ${productName} waitlist`,
+    footnote: 'Free during early access.',
+  };
 }
 
 interface FieldErrors {
@@ -16,7 +55,8 @@ interface FieldErrors {
   form?: string | undefined;
 }
 
-export function WaitlistForm({ productSlug, productName, source = 'product-page' }: WaitlistFormProps) {
+export function WaitlistForm({ productSlug, productName, status, source = 'product-page' }: WaitlistFormProps) {
+  const wording = wordingFor(status, productName);
   const emailId = useId();
   const nameId = useId();
   const companyId = useId();
@@ -42,7 +82,7 @@ export function WaitlistForm({ productSlug, productName, source = 'product-page'
       next.email = 'Enter a valid work or personal email address.';
     }
     if (!consent) {
-      next.consent = 'Please confirm that we may contact you about early access.';
+      next.consent = `Please confirm that we may contact you about ${wording.topic}.`;
     }
     return next;
   }
@@ -108,12 +148,12 @@ export function WaitlistForm({ productSlug, productName, source = 'product-page'
           <div>
             <h3 className="text-h3 font-semibold text-foreground">
               {done.alreadyJoined
-                ? `You are already on the ${productName} waitlist.`
-                : `You are on the ${productName} early-access waitlist.`}
+                ? `You are already on the ${wording.listName}.`
+                : `You are on the ${wording.listName}.`}
             </h3>
             <p className="mt-2 text-sm text-pretty text-muted-foreground">
-              We recorded <span className="font-mono text-foreground">{email.trim().toLowerCase()}</span> and will reach
-              out when we onboard the next batch of design partners for {productName} by Noesis.
+              We recorded <span className="font-mono text-foreground">{email.trim().toLowerCase()}</span> and{' '}
+              {wording.followUp}.
             </p>
           </div>
         </div>
@@ -263,8 +303,8 @@ export function WaitlistForm({ productSlug, productName, source = 'product-page'
         />
         <div>
           <label htmlFor={consentId} className="text-sm text-pretty text-muted-foreground">
-            Email me about <strong className="font-medium text-foreground">{productName} by Noesis</strong> early
-            access. We only use this address for onboarding updates.
+            Email me about <strong className="font-medium text-foreground">{productName} by Noesis</strong>{' '}
+            {wording.topic}. We only use this address for these updates.
           </label>
           {errors.consent ? (
             <p id={`${consentId}-error`} className="mt-1 text-caption text-danger">
@@ -281,9 +321,9 @@ export function WaitlistForm({ productSlug, productName, source = 'product-page'
           aria-busy={submitting}
           className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-60"
         >
-          {submitting ? 'Joining waitlist…' : `Join ${productName} waitlist`}
+          {submitting ? 'Joining…' : wording.button}
         </button>
-        <p className="text-caption text-muted-foreground">Free during early access.</p>
+        <p className="text-caption text-muted-foreground">{wording.footnote}</p>
       </div>
     </form>
   );

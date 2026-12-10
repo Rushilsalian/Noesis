@@ -4,6 +4,7 @@ import matter from 'gray-matter';
 import {
   ChangelogFrontmatterSchema,
   FamilyFrontmatterSchema,
+  isLabProduct,
   ProductFrontmatterSchema,
   validateBrandRegistry,
   type ChangelogFrontmatter,
@@ -123,6 +124,16 @@ export function groupProductsByFamily(registry: BrandRegistry = getBrandRegistry
   }));
 }
 
+/** Core products: the ones Noesis markets to customers (live or beta), in registry order. */
+export function getCoreProducts(registry: BrandRegistry = getBrandRegistry()): ProductEntry[] {
+  return registry.products.filter((p) => !isLabProduct(p));
+}
+
+/** Noesis Lab products: research and development, shown apart from the core products even when deployed. */
+export function getLabProducts(registry: BrandRegistry = getBrandRegistry()): ProductEntry[] {
+  return registry.products.filter((p) => isLabProduct(p));
+}
+
 export function getProductBySlug(
   slug: string,
   registry: BrandRegistry = getBrandRegistry(),
@@ -149,6 +160,7 @@ export function getRelatedProducts(
 export const STATIC_MARKETING_PATHS = [
   '/',
   '/products',
+  '/lab',
   '/pricing',
   '/about',
   '/open-source',

@@ -3,6 +3,7 @@ import {
   FamilyFrontmatterSchema,
   ProductFrontmatterSchema,
   WaitlistRequestSchema,
+  isLabProduct,
   isWaitlistStatus,
   validateBrandRegistry,
   type ProductFrontmatter,
@@ -70,6 +71,18 @@ describe('brand schemas & registry validation', () => {
     ).toThrow(/unknown related product/i);
   });
 
+  it('requires a lab stage for research products and allows it only for them', () => {
+    const lab = { stage: 'Design', summary: 'Spec and build plan written.' };
+    expect(() =>
+      validateBrandRegistry([validFamily], [{ ...validProduct, status: 'research' }]),
+    ).toThrow(/lab stage/i);
+    expect(() => validateBrandRegistry([validFamily], [{ ...validProduct, lab }])).toThrow(/lab stage/i);
+    const ok = validateBrandRegistry([validFamily], [{ ...validProduct, status: 'research', lab }]);
+    expect(ok.products[0]?.lab?.stage).toBe('Design');
+    expect(isLabProduct({ status: 'research' })).toBe(true);
+    expect(isLabProduct({ status: 'beta' })).toBe(false);
+  });
+
   it('sorts families and products by order', () => {
     const f1 = { ...validFamily, slug: 'geo', name: 'Geo', order: 2 };
     const f2 = { ...validFamily, slug: 'data', name: 'Data', order: 1 };
@@ -83,8 +96,9 @@ describe('brand schemas & registry validation', () => {
   it('validates waitlist requests and status eligibility', () => {
     expect(isWaitlistStatus('early-access')).toBe(true);
     expect(isWaitlistStatus('exploring')).toBe(true);
+    expect(isWaitlistStatus('beta')).toBe(true);
+    expect(isWaitlistStatus('research')).toBe(true);
     expect(isWaitlistStatus('live')).toBe(false);
-    expect(isWaitlistStatus('beta')).toBe(false);
 
     const ok = WaitlistRequestSchema.safeParse({
       productSlug: 'terra',

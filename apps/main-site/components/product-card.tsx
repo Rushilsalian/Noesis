@@ -27,6 +27,11 @@ export function ProductCard({ product }: { product: ProductFrontmatter }) {
         <span className="text-caption text-muted-foreground">by Noesis</span>
       </div>
       <p className="text-sm text-pretty text-muted-foreground">{product.oneLiner}</p>
+      {product.lab ? (
+        <p className="font-mono text-caption text-muted-foreground">
+          <span className="font-medium text-foreground">R&amp;D stage:</span> {product.lab.stage}
+        </p>
+      ) : null}
       {product.relationshipNote ? (
         <p className={cn('font-mono text-caption font-medium', accent.textClass)}>{product.relationshipNote}</p>
       ) : null}

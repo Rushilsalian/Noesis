@@ -16,12 +16,13 @@ import {
   Section,
 } from '../components/blocks';
 import { EmbedIllustration } from '../components/illustrations';
+import { LAB_DESCRIPTION, LabList } from '../components/lab';
 import { Plans } from '../components/plans';
 import { ProductCard } from '../components/product-card';
 import { pageMetadata } from '../components/seo';
 import { HeroVisual, ProcedureCard } from '../components/visuals/hero-visual';
-import { embedReactSnippet } from '../content/snippets';
-import { getBrandRegistry, getProductBySlug, groupProductsByFamily } from '../lib/registry';
+import { embedReactSnippet, gitqlQuickstartSnippet } from '../content/snippets';
+import { getBrandRegistry, getCoreProducts, getLabProducts, getProductBySlug } from '../lib/registry';
 import { webAppLinks } from '../lib/site-config';
 
 export const dynamic = 'force-static';
@@ -29,9 +30,11 @@ export const metadata = pageMetadata('/', null, STUDIO_DESCRIPTION);
 
 export default function HomePage() {
   const registry = getBrandRegistry();
-  const groups = groupProductsByFamily(registry);
+  const core = getCoreProducts(registry);
+  const lab = getLabProducts(registry);
   const featuredEmbed = getProductBySlug('embed', registry);
   const featuredLineage = getProductBySlug('lineage', registry);
+  const featuredGitql = getProductBySlug('gitql', registry);
 
   return (
     <>
@@ -43,7 +46,7 @@ export default function HomePage() {
         <Container className="pt-16 pb-16 sm:pt-24 sm:pb-24">
           <div className="mx-auto max-w-3xl text-center">
             <Eyebrow className="inline-flex rounded-full border border-border bg-card/60 px-3 py-1 font-sans">
-              Noesis · Product Studio
+              Noesis · Database tools
             </Eyebrow>
             <h1
               id="page-title"
@@ -59,21 +62,21 @@ export default function HomePage() {
             </p>
             <div className="mt-9 flex flex-wrap justify-center gap-3">
               <ButtonLink href="/products" arrow>
-                Explore all {registry.products.length} products
+                Explore products
               </ButtonLink>
               <ButtonLink href={webAppLinks.console} variant="secondary">
                 Open console
               </ButtonLink>
             </div>
             <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-small text-muted-foreground">
-              {groups.map(({ family }) => (
-                <li key={family.slug} className="inline-flex items-center gap-2">
+              {core.map((p) => (
+                <li key={p.slug} className="inline-flex items-center gap-2">
                   <span
                     aria-hidden="true"
-                    className={cn('size-1.5 rounded-full', getFamilyAccent(family.slug).bgClass)}
+                    className={cn('size-1.5 rounded-full', getFamilyAccent(p.family).bgClass)}
                   />
-                  <Link href={`/families/${family.slug}`} className="hover:text-foreground">
-                    {family.name}
+                  <Link href={`/products/${p.slug}`} className="hover:text-foreground">
+                    {p.name}
                   </Link>
                 </li>
               ))}
@@ -87,36 +90,17 @@ export default function HomePage() {
 
       <Section
         id="products"
-        eyebrow="Products by family"
-        title="Focused tools, one studio standard."
-        lead="Every Noesis product has its own short name and turns something complex into work that is clear, traceable and trustworthy."
+        eyebrow="Core products"
+        title="Map it, version it, share it."
+        lead="Three focused tools for the SQL databases teams already run. Each one is read-only or local-first by default and clear about what it touches."
       >
-        <div className="space-y-14">
-          {groups.map(({ family, products }) => {
-            const accent = getFamilyAccent(family.slug);
-            return (
-              <div key={family.slug} className="space-y-5">
-                <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-border pb-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2.5">
-                      <span aria-hidden="true" className={cn('size-2.5 rounded-full', accent.bgClass)} />
-                      <h3 className="font-display text-h2 font-medium text-foreground">{family.name}</h3>
-                    </div>
-                    <p className="text-sm text-muted-foreground">{family.promise}</p>
-                  </div>
-                  <ArrowLink href={`/families/${family.slug}`}>Explore {family.name}</ArrowLink>
-                </div>
-                <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {products.map((p) => (
-                    <li key={p.slug} className="flex">
-                      <ProductCard product={p} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {core.map((p) => (
+            <li key={p.slug} className="flex">
+              <ProductCard product={p} />
+            </li>
+          ))}
+        </ul>
       </Section>
 
       {featuredEmbed ? (
@@ -170,12 +154,48 @@ export default function HomePage() {
         </Section>
       ) : null}
 
+      {featuredGitql ? (
+        <Section
+          id="gitql-spotlight"
+          tone="muted"
+          eyebrow="Now in beta"
+          title={featuredGitql.headline}
+          lead={featuredGitql.problem}
+        >
+          <div className="grid items-start gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center gap-3">
+                <ProductLockup slug={featuredGitql.slug} name={featuredGitql.name} family={featuredGitql.family} />
+                <StatusBadge status={featuredGitql.status} />
+              </div>
+              <Bullets items={featuredGitql.trustPoints} />
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <ArrowLink href={`/products/${featuredGitql.slug}`}>Explore {featuredGitql.name}</ArrowLink>
+                <ArrowLink href={`/products/${featuredGitql.slug}#waitlist`}>Join the beta</ArrowLink>
+              </div>
+            </div>
+            <div className="min-w-0">
+              <CodeBlock label="Put a PostgreSQL schema under version control" code={gitqlQuickstartSnippet} />
+            </div>
+          </div>
+        </Section>
+      ) : null}
+
+      {lab.length > 0 ? (
+        <Section id="lab" eyebrow="Noesis Lab · in R&D" title="What we are researching next." lead={LAB_DESCRIPTION}>
+          <LabList products={lab} />
+          <div className="mt-6">
+            <ArrowLink href="/lab">About Noesis Lab</ArrowLink>
+          </div>
+        </Section>
+      ) : null}
+
       <Section
         id="principles"
         tone="muted"
         eyebrow="Shared principles"
         title="How every Noesis product is built."
-        lead="Five non-negotiable rules shared across Data, Geo, Developer & AI, and Cloud."
+        lead="Five non-negotiable rules shared by every Noesis product, including the ones still in the Lab."
       >
         <ol className="grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2 lg:grid-cols-5">
           {STUDIO_PRINCIPLES.map((p, i) => (
@@ -194,21 +214,21 @@ export default function HomePage() {
         id="plans"
         eyebrow="Pricing"
         title="Small and honest pricing."
-        lead="Live products use transparent monthly INR plans. Early-access products are free while we build with design partners."
+        lead="Lineage is free and open source. Embed uses transparent monthly INR plans. GitQL is free during the beta."
         center
       >
         <Plans />
       </Section>
 
       <CtaBand
-        title="Join early access or start using live tools."
-        lead="Explore our live products in the console, or join the early-access waitlist on Terra, Patchwire, Tandem or Nook."
+        title="Start with a core product."
+        lead="Open the console for Embed and the Lineage viewer, or join the GitQL beta."
       >
         <ButtonLink href="/products" arrow>
-          Browse all products
+          Explore products
         </ButtonLink>
-        <ButtonLink href="/changelog" variant="secondary">
-          Read changelog
+        <ButtonLink href="/products/gitql#waitlist" variant="secondary">
+          Join the GitQL beta
         </ButtonLink>
       </CtaBand>
     </>

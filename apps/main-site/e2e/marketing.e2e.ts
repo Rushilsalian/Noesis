@@ -3,8 +3,10 @@ import { expect, test, type Page } from '@playwright/test';
 const ROUTES = [
   '/',
   '/products',
+  '/lab',
   '/products/lineage',
   '/products/embed',
+  '/products/gitql',
   '/products/atlas',
   '/products/terra',
   '/products/patchwire',
@@ -17,6 +19,7 @@ const ROUTES = [
   '/pricing',
   '/about',
   '/open-source',
+  '/case-study',
   '/changelog',
   '/contact',
   '/legal/terms',
@@ -29,7 +32,7 @@ const OLD_REDIRECTS = [
   ['/lineage', '/products/lineage'],
   ['/embed', '/products/embed'],
   ['/atlas', '/products/atlas'],
-  ['/gitql', '/products'],
+  ['/gitql', '/products/gitql'],
 ] as const;
 
 function trackConsoleErrors(page: Page): string[] {
@@ -151,26 +154,38 @@ test('keyboard mega-menu opens and closes with Escape', async ({ page }) => {
   await trigger.focus();
   await page.keyboard.press('Enter');
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-  const region = page.getByRole('region', { name: 'Products by family' });
+  const region = page.getByRole('region', { name: 'Products and Noesis Lab' });
   await expect(region).toBeVisible();
+  await expect(region.getByRole('link', { name: /GitQL/ })).toBeVisible();
   await expect(region.getByRole('link', { name: /Patchwire/ })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await expect(trigger).toBeFocused();
 });
 
-test('/products filter toggles by family and status', async ({ page }) => {
+test('/products shows the three core products, with Lab projects apart', async ({ page }) => {
   await page.goto('/products');
-  await page.getByRole('button', { name: 'Geo', exact: true }).click();
-  await expect(page.getByRole('link', { name: /Explore Atlas/i })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Explore Terra/i })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Explore Nook/i })).toHaveCount(0);
+  const core = page.locator('section#core');
+  for (const name of ['Lineage', 'Embed', 'GitQL']) {
+    await expect(core.getByRole('link', { name: new RegExp(`Explore ${name}`) })).toBeVisible();
+  }
+  await expect(core.getByRole('link', { name: /Atlas|Terra|Nook|Patchwire|Tandem/ })).toHaveCount(0);
+  const lab = page.locator('section#lab');
+  for (const name of ['Atlas', 'Terra', 'Nook', 'Patchwire', 'Tandem']) {
+    await expect(lab.getByRole('link', { name: new RegExp(name) })).toBeVisible();
+  }
+});
+
+test('Lab product pages say they are in R&D', async ({ page }) => {
+  await page.goto('/products/atlas');
+  await expect(page.getByRole('complementary', { name: /Atlas is in Noesis Lab/ })).toContainText('Research preview');
+  await expect(page.getByText('Not for production use.')).toBeVisible();
 });
 
 test('e2e flow: home -> product -> waitlist submission', async ({ page }) => {
   await page.route('**/api/waitlist', async (route) => {
     const body = route.request().postDataJSON() as Record<string, unknown>;
-    expect(body.productSlug).toBe('terra');
+    expect(body.productSlug).toBe('gitql');
     expect(body.email).toBe('partner@example.com');
     expect(body.consent).toBe(true);
     await route.fulfill({
@@ -181,12 +196,12 @@ test('e2e flow: home -> product -> waitlist submission', async ({ page }) => {
   });
 
   await page.goto('/');
-  await page.getByRole('link', { name: /Explore Terra/i }).first().click();
-  await expect(page).toHaveURL(/\/products\/terra$/);
+  await page.getByRole('link', { name: /Explore GitQL/i }).first().click();
+  await expect(page).toHaveURL(/\/products\/gitql$/);
   await page.getByLabel(/Work or personal email/i).fill('partner@example.com');
   await page.getByLabel(/Email me about/i).check();
-  await page.getByRole('button', { name: /Join Terra waitlist/i }).click();
-  await expect(page.getByText(/You are on the Terra early-access waitlist/i)).toBeVisible();
+  await page.getByRole('button', { name: /Join GitQL beta/i }).click();
+  await expect(page.getByText(/You are on the GitQL beta list/i)).toBeVisible();
 });
 
 test('/contact shows exactly one contact method', async ({ page }) => {

@@ -63,7 +63,7 @@ export async function handleWaitlistPost(
   const isEligible = deps.isProductEligible ?? defaultIsProductEligible;
   if (!isEligible(data.productSlug)) {
     return NextResponse.json(
-      { error: 'Waitlist is only open for early-access or exploring products.' },
+      { error: 'Waitlist is only open for beta, early-access and Noesis Lab products.' },
       { status: 400 },
     );
   }

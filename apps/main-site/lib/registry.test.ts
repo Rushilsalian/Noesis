@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   DEFAULT_CONTENT_DIR,
   getAllMarketingPaths,
+  getCoreProducts,
+  getLabProducts,
   groupProductsByFamily,
   loadBrandRegistry,
 } from './registry';
@@ -26,25 +28,33 @@ afterEach(() => {
 });
 
 describe('product registry', () => {
-  it('loads all 4 families and 7 products from content/', () => {
+  it('loads all 4 families and 8 products from content/', () => {
     const registry = loadBrandRegistry();
     expect(registry.families.map((f) => f.slug)).toEqual(['data', 'geo', 'developer-ai', 'cloud']);
     expect(registry.products.map((p) => p.slug)).toEqual([
       'lineage',
       'embed',
+      'gitql',
       'atlas',
       'terra',
+      'nook',
       'patchwire',
       'tandem',
-      'nook',
     ]);
     expect(registry.products.find((p) => p.slug === 'lineage')?.status).toBe('live');
     expect(registry.products.find((p) => p.slug === 'embed')?.status).toBe('live');
-    expect(registry.products.find((p) => p.slug === 'atlas')?.status).toBe('live');
-    expect(registry.products.find((p) => p.slug === 'terra')?.status).toBe('early-access');
-    expect(registry.products.find((p) => p.slug === 'patchwire')?.status).toBe('early-access');
-    expect(registry.products.find((p) => p.slug === 'tandem')?.status).toBe('early-access');
-    expect(registry.products.find((p) => p.slug === 'nook')?.status).toBe('early-access');
+    expect(registry.products.find((p) => p.slug === 'gitql')?.status).toBe('beta');
+    for (const slug of ['atlas', 'terra', 'nook', 'patchwire', 'tandem']) {
+      const product = registry.products.find((p) => p.slug === slug);
+      expect(product?.status).toBe('research');
+      expect(product?.lab?.stage).toBeTruthy();
+    }
+  });
+
+  it('splits core products from Noesis Lab products', () => {
+    const registry = loadBrandRegistry();
+    expect(getCoreProducts(registry).map((p) => p.slug)).toEqual(['lineage', 'embed', 'gitql']);
+    expect(getLabProducts(registry).map((p) => p.slug)).toEqual(['atlas', 'terra', 'nook', 'patchwire', 'tandem']);
   });
 
   it('fails if a product references an unknown family', () => {
