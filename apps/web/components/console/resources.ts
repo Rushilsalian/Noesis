@@ -47,6 +47,8 @@ export const datasourcesApi = {
     call(`/api/v1/datasources/${id}`, { schema: DatasourceSummary, key: 'datasource' }),
   create: (body: unknown): Promise<ApiResult<DatasourceSummary>> =>
     call('/api/v1/datasources', { method: 'POST', body, schema: DatasourceSummary, key: 'datasource' }),
+  update: (id: string, body: unknown): Promise<ApiResult<DatasourceSummary>> =>
+    call(`/api/v1/datasources/${id}`, { method: 'PATCH', body, schema: DatasourceSummary, key: 'datasource' }),
   remove: (id: string): Promise<ApiResult<undefined>> => call(`/api/v1/datasources/${id}`, { method: 'DELETE' }),
   test: (id: string): Promise<ApiResult<TestDatasourceResponse>> =>
     call(`/api/v1/datasources/${id}/test`, { method: 'POST', body: {}, schema: TestDatasourceResponse }),

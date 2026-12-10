@@ -1114,6 +1114,7 @@ export type Database = {
           type: Database["public"]["Enums"]["noesis_datasource_type"]
           updated_at: string
           workspace_id: string
+          write_access_accepted: boolean
         }
         ComputedFields: never
         Insert: {
@@ -1130,6 +1131,7 @@ export type Database = {
           type: Database["public"]["Enums"]["noesis_datasource_type"]
           updated_at?: string
           workspace_id: string
+          write_access_accepted?: boolean
         }
         Update: {
           config?: NonNullable<Json>
@@ -1145,6 +1147,7 @@ export type Database = {
           type?: Database["public"]["Enums"]["noesis_datasource_type"]
           updated_at?: string
           workspace_id?: string
+          write_access_accepted?: boolean
         }
         Relationships: [
           {

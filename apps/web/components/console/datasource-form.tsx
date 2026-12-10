@@ -6,6 +6,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { describeError } from './api';
 import { Alert, AlertDescription } from '@noesis/ui/components/alert';
 import { Button, buttonVariants } from '@noesis/ui/components/button';
+import { canAcceptWriteAccess } from '@noesis/shared';
 import { Field, PageHeader, Crumbs, checkClass, selectClass } from './console-ui';
 import {
   EMPTY_DATASOURCE_FORM,
@@ -75,7 +76,7 @@ export function DatasourceForm({ slug, workspaceId }: { slug: string; workspaceI
       <PageHeader
         breadcrumb={<Crumbs items={[{ label: 'Datasources', href: `/app/${slug}/datasources` }, { label: 'New datasource' }]} />}
         title="New datasource"
-        description="Use a database user with read-only permissions. Noesis checks this and refuses writable users."
+        description="Use a database user with read-only permissions. Noesis checks this and refuses writable users unless an admin accepts write access."
       />
       <div className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border bg-card p-4">
         <div className="min-w-0 flex-1">
@@ -295,6 +296,23 @@ export function DatasourceForm({ slug, workspaceId }: { slug: string; workspaceI
             </div>
           </>
         )}
+        {canAcceptWriteAccess(v.type) ? (
+          <div className="flex flex-col gap-1 rounded-lg border border-warning/50 p-3" data-testid="accept-write-access">
+            <label className="flex min-h-6 items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                className={checkClass}
+                checked={v.acceptWriteAccess}
+                onChange={(e) => set('acceptWriteAccess', e.target.checked)}
+              />
+              Accept a login with write permissions (admins only)
+            </label>
+            <p className="text-sm text-muted-foreground">
+              Noesis runs every query in a transaction that is rolled back, so it never changes your data. The stored
+              password still grants write access, so a read-only login is safer.
+            </p>
+          </div>
+        ) : null}
         {isMssql ? (
           <label className="flex min-h-6 items-center gap-2 text-sm">
             <input

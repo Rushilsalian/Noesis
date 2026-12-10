@@ -11,6 +11,7 @@ import {
   EMBED_ERRORS,
   SchemaResponse,
   TestDatasourceResponse,
+  canAcceptWriteAccess,
   type ApiErrorCode,
   type CreateDatasourceRequest,
   type UpdateDatasourceRequest,
@@ -157,6 +158,12 @@ export async function createDatasource(deps: DatasourceDeps, ctx: Ctx, req: Crea
 
   const bad = await checkConfig(deps, req.config);
   if (bad) return bad;
+  // Accepting a write-capable login is an admin decision (editors cannot widen the blast radius).
+  const acceptWriteAccess = req.acceptWriteAccess === true;
+  if (acceptWriteAccess) {
+    const admin = await requireRole(deps.db, ctx.userId, req.workspaceId, 'admin');
+    if (!admin.ok) return admin.result;
+  }
 
   const id = deps.newId();
   let ciphertext: string;
@@ -187,6 +194,7 @@ export async function createDatasource(deps: DatasourceDeps, ctx: Ctx, req: Crea
       secret_ciphertext: ciphertext,
       secret_key_version: keyVersion,
       config_version: 1,
+      write_access_accepted: acceptWriteAccess,
     })
     .select(DATASOURCE_COLUMNS)
     .single();
@@ -194,7 +202,10 @@ export async function createDatasource(deps: DatasourceDeps, ctx: Ctx, req: Crea
     deps.log({ requestId: ctx.requestId, route: ctx.route, userId: ctx.userId, event: 'insert_failed' });
     return INTERNAL;
   }
-  await audit(deps, ctx, req.workspaceId, 'datasource.create', id, { type: req.config.type });
+  await audit(deps, ctx, req.workspaceId, 'datasource.create', id, {
+    type: req.config.type,
+    writeAccessAccepted: acceptWriteAccess,
+  });
   return ok({ datasource: rowToSummary(ins.data) }, 201);
 }
 
@@ -231,10 +242,21 @@ export async function updateDatasource(deps: DatasourceDeps, ctx: Ctx, id: strin
     const bad = await checkConfig(deps, req.config);
     if (bad) return bad;
   }
+  if (req.acceptWriteAccess === true) {
+    if (!canAcceptWriteAccess(row.type)) {
+      return fail('validation_failed', [
+        { path: 'acceptWriteAccess', message: 'This datasource type must use a read-only login.' },
+      ]);
+    }
+    const admin = await requireRole(deps.db, ctx.userId, row.workspace_id, 'admin');
+    if (!admin.ok) return admin.result;
+  }
+  const ackChanged = req.acceptWriteAccess !== undefined && req.acceptWriteAccess !== row.write_access_accepted;
 
   const patch: TablesUpdate<'noesis_datasources'> = {};
   if (req.name !== undefined) patch.name = req.name;
-  const bump = req.config !== undefined || req.secret !== undefined;
+  // A changed acknowledgement forces a re-test, like a changed config or secret.
+  const bump = req.config !== undefined || req.secret !== undefined || ackChanged;
   if (req.config) patch.config = req.config as unknown as NonNullable<Json>;
   if (req.secret) {
     try {
@@ -255,6 +277,8 @@ export async function updateDatasource(deps: DatasourceDeps, ctx: Ctx, id: strin
     patch.status = 'pending';
     patch.last_error = null;
     patch.last_tested_at = null;
+    // New credentials or target: the previous acknowledgement does not carry over unless re-sent.
+    patch.write_access_accepted = req.acceptWriteAccess === true;
   }
   if (Object.keys(patch).length === 0) return ok({ datasource: rowToSummary(row) });
 
@@ -273,6 +297,7 @@ export async function updateDatasource(deps: DatasourceDeps, ctx: Ctx, id: strin
   await audit(deps, ctx, row.workspace_id, 'datasource.update', row.id, {
     configChanged: req.config !== undefined,
     secretChanged: req.secret !== undefined,
+    writeAccessAccepted: upd.data.write_access_accepted,
   });
   return ok({ datasource: rowToSummary(upd.data) });
 }
@@ -330,15 +355,21 @@ export async function testDatasource(deps: DatasourceDeps, ctx: Ctx, id: string)
     const serverVersion = await session.serverVersion();
     const findings = await checkReadOnly(session);
     const readOnlyOk = findings.length === 0;
+    // A write-capable login is usable only with an admin acknowledgement, and only for dialects
+    // whose connectors run every query in a transaction that cannot persist writes.
+    const writeAccessAccepted = !readOnlyOk && row.write_access_accepted && canAcceptWriteAccess(row.type);
+    const usable = readOnlyOk || writeAccessAccepted;
     // A (re)configured datasource may point at another database: published embeddable datasets
     // must still match their declared tenant column type, else it stays inactive (fail closed).
-    const tenantTypeBad = readOnlyOk && (await datasourceHasTenantTypeProblem(deps.db, loadedDs));
-    const passed = readOnlyOk && !tenantTypeBad;
-    const lastError = !readOnlyOk ? 'datasource_not_read_only' : tenantTypeBad ? 'dataset_tenant_type_mismatch' : null;
+    const tenantTypeBad = usable && (await datasourceHasTenantTypeProblem(deps.db, loadedDs));
+    const passed = usable && !tenantTypeBad;
+    const lastError = !usable ? 'datasource_not_read_only' : tenantTypeBad ? 'dataset_tenant_type_mismatch' : null;
     await persistTest(deps, row, passed ? 'active' : 'error', lastError);
     await audit(deps, ctx, row.workspace_id, 'datasource.test', row.id, {
       ok: passed,
       code: lastError,
+      writeAccessAccepted,
+      findings: findings.map((f) => f.code).join(',') || null,
     });
     return ok(
       TestDatasourceResponse.parse({
@@ -346,6 +377,7 @@ export async function testDatasource(deps: DatasourceDeps, ctx: Ctx, id: string)
         latencyMs: Date.now() - started,
         serverVersion,
         readOnly: { ok: readOnlyOk, findings },
+        writeAccessAccepted,
       }),
     );
   } catch (e) {

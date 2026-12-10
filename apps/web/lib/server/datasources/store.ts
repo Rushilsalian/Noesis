@@ -16,13 +16,14 @@ export type DatasourceRow = Pick<
   | 'config_version'
   | 'last_tested_at'
   | 'last_error'
+  | 'write_access_accepted'
 >;
 
 /** 'disabled' is never set by the app; to callers it is an unusable (error) datasource. */
 const publicStatus = (s: DatasourceRow['status']): 'pending' | 'active' | 'error' => (s === 'disabled' ? 'error' : s);
 
 export const DATASOURCE_COLUMNS =
-  'id, workspace_id, name, type, status, config, secret_ciphertext, secret_key_version, config_version, last_tested_at, last_error';
+  'id, workspace_id, name, type, status, config, secret_ciphertext, secret_key_version, config_version, last_tested_at, last_error, write_access_accepted';
 
 /** Maps a row to the public summary. Never includes the ciphertext. */
 export function rowToSummary(row: DatasourceRow): DatasourceSummary {
@@ -36,6 +37,7 @@ export function rowToSummary(row: DatasourceRow): DatasourceSummary {
     lastErrorCode: row.last_error,
     hasSecret: row.secret_ciphertext !== null,
     configVersion: row.config_version,
+    writeAccessAccepted: row.write_access_accepted,
   });
 }
 
