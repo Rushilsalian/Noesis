@@ -95,7 +95,7 @@ uvx noesis-lineage scan --dialect postgres --server db.internal --database app -
 uvx noesis-lineage render -i sales.json -o sales.html
 
 # Then open sales.html in your browser, or drag sales.json onto
-# https://app.usenoesis.dev/lineage (the file stays in your browser)`,
+# https://lineage.usenoesis.dev (the file stays in your browser)`,
   },
   {
     id: 'impact',

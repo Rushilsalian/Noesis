@@ -75,7 +75,9 @@ uvx noesis-lineage share -i lineage.json --title "Sales DB" --visibility unliste
 ```
 
 You can also drop `lineage.json` onto the hosted viewer at
-<https://app.usenoesis.dev/lineage>; the file is read in your browser and never uploaded.
+<https://lineage.usenoesis.dev>; the file is read in your browser and never uploaded.
+
+Note: `render` in CLI 0.1.x may reject graphs made by 0.2.0 that use new fields. Upgrade the CLI to render them.
 
 Useful `scan` options: `--dialect tsql|postgres`, `--auth sql|windows|entra` (SQL Server),
 `--port` and `--sslmode` (PostgreSQL), `--schema NAME` (repeatable; parse only these schemas), `--row-counts`,

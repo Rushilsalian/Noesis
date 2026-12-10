@@ -1,0 +1,25 @@
+{
+  "name": "@noesis/lineage-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./auth": "./src/auth.ts",
+    "./route-helpers": "./src/route-helpers.ts",
+    "./rate-limit": "./src/rate-limit.ts",
+    "./generators": "./src/generators.ts",
+    "./test-fakes": "./src/test-fakes.ts",
+    "./cleanup": "./src/cleanup.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@noesis/auth": "workspace:*",
+    "@noesis/db": "workspace:*",
+    "@noesis/shared": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

@@ -120,6 +120,7 @@ export function getAllowedReturnOrigins(
     env.NEXT_PUBLIC_SITE_URL,
     env.NEXT_PUBLIC_WEB_APP_URL,
     env.NEXT_PUBLIC_ATLAS_APP_URL,
+    env.NEXT_PUBLIC_LINEAGE_APP_URL,
     env.NEXT_PUBLIC_APP_URL,
   ];
   const out: string[] = [];

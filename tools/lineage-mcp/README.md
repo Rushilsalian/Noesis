@@ -1,6 +1,6 @@
 # noesis-lineage-mcp
 
-An MCP server for [Lineage by Noesis](../lineage-cli). Agents can summarise a `lineage.json`, find objects, trace column- or object-level impact, and render the offline viewer.
+An MCP server for [Lineage by Noesis](../lineage-cli). Agents can summarise a `lineage.json`, find objects, trace column- or object-level impact, and render the offline viewer. The hosted viewer is <https://lineage.usenoesis.dev>. Note: `lineage_render` backed by CLI 0.1.x may reject graphs made by 0.2.0 that use new fields.
 
 It runs locally over stdio and **uploads nothing**. There is no `share` tool. Database passwords are read from the server's environment, never from tool arguments.
 

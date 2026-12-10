@@ -35,7 +35,7 @@ To run it once without installing, use `uvx noesis-lineage <command>`. If an ins
    noesis-lineage impact sales.orders --column OrderDate --direction down --json   # what breaks
    noesis-lineage impact dbo.report_v --direction up --json                         # where it comes from
    ```
-7. **Show it.** `noesis-lineage render -i lineage.json -o lineage.html` writes a self-contained viewer that makes no network requests.
+7. **Show it.** `noesis-lineage render -i lineage.json -o lineage.html` writes a self-contained viewer that makes no network requests. The hosted viewer is https://lineage.usenoesis.dev (the file is read in the browser, not uploaded). `render` in CLI 0.1.x may reject graphs made by 0.2.0 that use new fields; upgrade the CLI if so.
 
 The scripts need only Python 3.12+ (stdlib). Paths to `scripts/` are relative to this skill's folder.
 

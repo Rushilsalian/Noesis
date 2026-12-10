@@ -27,7 +27,7 @@ export const TYPE_DOT: Record<LineageNodeType, string> = {
   procedure: 'bg-chart-2',
   function: 'bg-chart-5',
   external: 'bg-muted-foreground',
-  script: 'bg-chart-4',
+  script: 'bg-chart-6',
 };
 
 export const STATUS_BADGE: Record<ParseStatus, string> = {
@@ -58,6 +58,8 @@ function ObjectNodeView({ data, selected }: NodeProps<ObjectFlowNode>) {
   const stripe = data.status !== null ? STATUS_STRIPE[data.status] : '';
   const frame = [
     'relative h-14 w-52 overflow-hidden rounded-sm border bg-card text-left shadow-sm',
+    // Scripts are files, not catalog objects: a dashed frame sets them apart from tables and routines.
+    data.objectType === 'script' ? 'border-dashed' : '',
     selected ? SELECTED_FRAME : 'border-input',
   ].join(' ');
 

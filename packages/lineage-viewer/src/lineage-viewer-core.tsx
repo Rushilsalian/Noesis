@@ -63,6 +63,7 @@ const MINIMAP_TYPE_COLOR: Record<string, string> = {
   view: 'var(--chart-3)',
   procedure: 'var(--chart-2)',
   function: 'var(--chart-5)',
+  script: 'var(--chart-6)',
 };
 
 function minimapColor(node: LineageFlowNode): string {
@@ -75,6 +76,7 @@ const LEGEND_TYPES = [
   ['view', 'bg-chart-3'],
   ['procedure', 'bg-chart-2'],
   ['function', 'bg-chart-5'],
+  ['script', 'bg-chart-6'],
 ] as const;
 
 function StatePanel({

@@ -16,7 +16,7 @@
     "@noesis/auth": "workspace:*",
     "@noesis/charts": "workspace:*",
     "@noesis/db": "workspace:*",
-    "@noesis/lineage-viewer": "workspace:*",
+    "@noesis/lineage-server": "workspace:*",
     "@noesis/mail": "workspace:*",
     "@noesis/query-engine": "workspace:*",
     "@noesis/shared": "workspace:*",

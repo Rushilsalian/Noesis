@@ -113,6 +113,73 @@ importers:
         specifier: 4.23.15
         version: 4.23.15
 
+  apps/lineage:
+    dependencies:
+      '@noesis/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
+      '@noesis/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@noesis/lineage-server':
+        specifier: workspace:*
+        version: link:../../packages/lineage-server
+      '@noesis/lineage-viewer':
+        specifier: workspace:*
+        version: link:../../packages/lineage-viewer
+      '@noesis/mail':
+        specifier: workspace:*
+        version: link:../../packages/mail
+      '@noesis/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      '@noesis/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@sentry/nextjs':
+        specifier: ^11.23.0
+        version: 11.23.0(next@16.4.6(@babel/core@7.29.16)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@24.19.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9))(react@19.2.9)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+      lucide-react:
+        specifier: 1.87.0
+        version: 1.87.0(@types/react@19.2.18)(react@19.2.9)
+      next:
+        specifier: 16.4.6
+        version: 16.4.6(@babel/core@7.29.16)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@24.19.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      nodemailer:
+        specifier: ^10.6.3
+        version: 10.6.3
+      react:
+        specifier: 19.2.9
+        version: 19.2.9
+      react-dom:
+        specifier: 19.2.9
+        version: 19.2.9(react@19.2.9)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@playwright/test':
+        specifier: 1.65.1
+        version: 1.65.1
+      '@supabase/supabase-js':
+        specifier: 2.120.0
+        version: 2.120.0(@opentelemetry/api@1.10.0)
+      '@tailwindcss/postcss':
+        specifier: 4.3.5
+        version: 4.3.5
+      '@types/nodemailer':
+        specifier: ^8.0.2
+        version: 8.0.2
+      '@types/react':
+        specifier: 19.2.18
+        version: 19.2.18
+      '@types/react-dom':
+        specifier: 19.2.7
+        version: 19.2.7(@types/react@19.2.18)
+      tailwindcss:
+        specifier: 4.3.5
+        version: 4.3.5
+
   apps/main-site:
     dependencies:
       '@noesis/auth':
@@ -182,9 +249,9 @@ importers:
       '@noesis/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@noesis/lineage-viewer':
+      '@noesis/lineage-server':
         specifier: workspace:*
-        version: link:../../packages/lineage-viewer
+        version: link:../../packages/lineage-server
       '@noesis/mail':
         specifier: workspace:*
         version: link:../../packages/mail
@@ -411,6 +478,21 @@ importers:
       tsup:
         specifier: 9.0.0
         version: 9.0.0(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(typescript@5.9.3)
+
+  packages/lineage-server:
+    dependencies:
+      '@noesis/auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@noesis/db':
+        specifier: workspace:*
+        version: link:../db
+      '@noesis/shared':
+        specifier: workspace:*
+        version: link:../shared
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/lineage-viewer:
     dependencies:
