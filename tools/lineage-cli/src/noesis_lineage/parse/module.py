@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
@@ -13,6 +14,12 @@ from noesis_lineage.parse.pg_splitter import (
     parse_pg_module,
     split_pg_statements,
     unwrap_pg_segment,
+)
+from noesis_lineage.parse.proc_splitter import (
+    PROC_DIALECTS,
+    SQL_LANGUAGES,
+    parse_proc_header,
+    split_body,
 )
 from noesis_lineage.parse.resolve import NodeInfo, Resolver
 from noesis_lineage.parse.splitter import (
@@ -35,6 +42,7 @@ from noesis_lineage.parse.statements import (
     StatementParseError,
     extract,
     parse_statement,
+    sqlglot_dialect,
 )
 
 MAX_DEFINITION_CHARS = 1_000_000
@@ -126,7 +134,10 @@ class _Analyzer:
         self.target_self = target_self
         self.target_columns = target_columns
         self.known_columns = known_columns
-        self.dialect = dialect
+        self.flavour = dialect  # our name (ansi, mysql, ...); `dialect` is sqlglot's
+        self.dialect = sqlglot_dialect(dialect)
+        self.package: tuple[str, str] | None = None  # (schema, package) of an Oracle subprogram
+        self.local_routines: set[str] = set()  # PL/SQL subprograms declared inside the module
 
     # -- issues -------------------------------------------------------------------------
     def issue(self, code: str, message: str, line: int | None, *, once: str | None = None) -> None:
@@ -147,6 +158,11 @@ class _Analyzer:
             self._dml(stmt.text, line, idx, kind, toks)
         elif kind == "EXEC":
             self._exec(toks, 1, source, idx, line, depth)
+        elif kind == "CALL":
+            self._call(toks, line)
+        elif kind == "DYNAMIC":
+            self.parsed += 1
+            self.issue("dynamic_sql", stmt.text, line)
         elif kind == "DECLARE":
             self._declare(toks, source, idx, line)
         elif kind == "CREATE":
@@ -183,7 +199,7 @@ class _Analyzer:
             self._write_fallback(kind, toks, line)
             return
         info = extract(tree, dialect=self.dialect)
-        if self.dialect == "postgres":
+        if self.dialect == "postgres" or self.flavour in PROC_DIALECTS:
             # In PL/pgSQL, `SELECT col INTO local_var FROM tbl` writes to a variable, not a table.
             info.into_targets = {p for p in info.into_targets if len(p) > 1}
             info.writes = {
@@ -194,6 +210,30 @@ class _Analyzer:
         self._apply(info, line, idx)
         self._collect_column_edges(tree)
         self.parsed += 1
+
+    def _call(self, toks: Sequence[Token], line: int) -> None:
+        """``CALL name(...)`` and bare PL/SQL calls: a ``calls`` edge, or unresolved."""
+        parts, _ = read_name(toks, 0)
+        if not parts:
+            self.issue("unsupported_statement", "CALL target is not understood", line)
+            return
+        self.parsed += 1
+        node = None
+        if self.package is not None and len(parts) == 1:
+            node = self.resolver.lookup(self.package[0], f"{self.package[1]}.{parts[0]}")
+        if node is None:
+            node = self.resolver.resolve(parts)
+        if node is not None:
+            self.out.calls.add(node.id)
+            return
+        first = parts[0].lower()
+        if len(parts) == 1 and first in self.local_routines:
+            return
+        if first.startswith(("dbms_", "utl_", "apex_", "system$", "sys")) or parts[-1].lower() in {
+            "raise_application_error"
+        }:
+            return  # built-in package or system procedure
+        self._unresolved(parts, line)
 
     def _resolve_col_node(self, parts: Parts | None) -> str | None:
         if parts is None:
@@ -617,9 +657,13 @@ def _analyze(
             if dialect == "postgres"
             else "Module is WITH ENCRYPTION; its definition is not readable, so nothing was parsed"
         )
-        run.issue("encrypted", msg, None)
+        if dialect in PROC_DIALECTS:
+            msg = "Module definition is not available (NULL or no privilege); nothing was parsed"
+        run.issue("definition_unavailable" if dialect in PROC_DIALECTS else "encrypted", msg, None)
         out.status = "failed"
         return out
+    if dialect in PROC_DIALECTS:
+        return _analyze_proc(run, row, known_columns, dialect)
     if dialect == "postgres":
         definition = row.definition
         truncated = len(definition) > MAX_DEFINITION_CHARS
@@ -688,6 +732,78 @@ def _analyze(
     return out
 
 
+def _analyze_proc(
+    run: _Analyzer,
+    row: ModuleRow,
+    known_columns: Mapping[tuple[str, str], Sequence[str]] | None,
+    dialect: str,
+) -> ModuleAnalysis:
+    """MySQL, Oracle, Snowflake and ANSI modules: header, language check, unwrapped body."""
+    out = run.out
+    definition = row.definition or ""
+    truncated = len(definition) > MAX_DEFINITION_CHARS
+    if truncated:
+        definition = definition[:MAX_DEFINITION_CHARS]
+        run.issue(
+            "truncated",
+            f"Definition exceeds {MAX_DEFINITION_CHARS} characters; only the start was parsed",
+            None,
+        )
+    try:
+        header = parse_proc_header(definition, dialect)
+    except SplitError as exc:
+        run.issue("parse_error", f"Could not read the {dialect} module header ({exc})", None)
+        out.status = "failed"
+        return out
+    run.target_self = header.kind == "VIEW" or header.returns_table
+    if known_columns is not None and run.target_self:
+        mod_key = (row.schema.lower(), row.name.lower())
+        if mod_key in known_columns:
+            run.target_columns = known_columns[mod_key]
+    if dialect == "oracle":
+        if "." in row.name:
+            run.package = (row.schema, row.name.split(".")[0])
+        run.local_routines = {
+            m.lower().strip('"')
+            for m in re.findall(r"\b(?:PROCEDURE|FUNCTION)\s+(\"?\w+\"?)", header.body, re.I)
+        }
+    if header.language not in SQL_LANGUAGES:
+        run.issue(
+            "unsupported_language",
+            f"Body language '{header.language}' is not SQL; the body was not parsed",
+            None,
+        )
+        out.status = "failed"
+        return out
+    try:
+        if header.kind == "VIEW":
+            body = re.sub(
+                r"\s+WITH\s+(?:READ\s+ONLY|CHECK\s+OPTION)(?:\s+CONSTRAINT\s+\S+)?\s*;?\s*\Z",
+                "",
+                header.body.strip().rstrip(";"),
+                flags=re.IGNORECASE,
+            )
+            stmts = split_body("SELECT 1; " + body, dialect, line_base=header.line_base)[1:]
+        else:
+            body = header.body
+            if dialect == "snowflake" and header.kind == "FUNCTION":
+                lead = body.lstrip()[:12].upper()
+                if not lead.startswith(("SELECT", "WITH", "BEGIN", "DECLARE", "(")):
+                    body = "SELECT " + body
+            stmts = split_body(
+                body, dialect, line_base=header.line_base, decl_first=header.decl_first
+            )
+    except SplitError as exc:
+        run.issue("parse_error", f"Could not split the {dialect} module body ({exc})", None)
+        out.status = "failed"
+        return out
+    for idx, stmt in enumerate(stmts):
+        run.handle(stmt, stmt.text, idx, stmt.line, 0)
+    if out.issues:
+        out.status = "partial" if run.parsed > 0 or truncated else "failed"
+    return out
+
+
 def analyze_module(
     row: ModuleRow,
     module_id: str,
@@ -733,6 +849,10 @@ def analyze_script(
                     )
                     run.parsed += 1
                 for stmt in stmts:
+                    run.handle(stmt, stmt.text, idx, stmt.line, 0)
+                    idx += 1
+            elif dialect in PROC_DIALECTS:
+                for stmt in split_body(item.text, dialect, line_base=item.line - 1):
                     run.handle(stmt, stmt.text, idx, stmt.line, 0)
                     idx += 1
             else:

@@ -32,8 +32,11 @@ SNAPSHOT_FILE_NAME = "catalog.json"
 
 
 def snapshot_to_dict(data: CatalogData) -> dict[str, Any]:
+    versioned: dict[str, Any] = {"formatVersion": SNAPSHOT_FORMAT}
+    if data.dialect is not None:  # v2 records the dialect (MySQL, Oracle and Snowflake scans)
+        versioned = {"formatVersion": 2, "dialect": data.dialect}
     return {
-        "formatVersion": SNAPSHOT_FORMAT,
+        **versioned,
         "serverVersion": data.server_version,
         "databaseName": data.database_name,
         "objects": [

@@ -8,7 +8,20 @@ from typing import Protocol
 
 
 class CatalogError(Exception):
-    """A catalog could not be read or is malformed."""
+    """A catalog could not be read or is malformed.
+
+    ``code`` is a short machine-readable reason when one applies (``driver_missing``)."""
+
+    def __init__(self, message: str = "", *, code: str | None = None) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+class DriverMissingError(CatalogError):
+    """The optional database driver for a dialect is not installed (``scan`` exits 2)."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message, code="driver_missing")
 
 
 class TooManyObjectsError(CatalogError):

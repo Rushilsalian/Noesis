@@ -229,8 +229,14 @@ def test_analysis_commands_import_closure_is_offline_and_driverless(entry: str) 
     drivers = (
         "pyodbc",
         "pg8000",
+        "pymysql",
+        "oracledb",
+        "snowflake",
         "noesis_lineage.catalog.mssql",
         "noesis_lineage.catalog.postgres",
+        "noesis_lineage.catalog.mysql",
+        "noesis_lineage.catalog.oracle",
+        "noesis_lineage.catalog.snowflake",
     )
     bad = {
         mod: sorted(

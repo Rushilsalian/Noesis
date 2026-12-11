@@ -28,8 +28,17 @@ from noesis_lineage.catalog.source import (
 )
 from noesis_lineage.fswalk import MAX_FILE_BYTES, read_source_text, walk_files
 from noesis_lineage.graph import GraphOptions, GraphResult
+from noesis_lineage.parse.mysql_splitter import split_mysql_script
 from noesis_lineage.parse.pg_splitter import parse_pg_module, split_pg_script, tokenize_pg
-from noesis_lineage.parse.resolve import node_id
+from noesis_lineage.parse.plsql_splitter import split_package_body, split_plsql_script
+from noesis_lineage.parse.proc_splitter import (
+    PROC_DIALECTS,
+    parse_proc_header,
+    split_script_blocks,
+    tokenize_proc,
+)
+from noesis_lineage.parse.proc_splitter import _kw as proc_kw
+from noesis_lineage.parse.resolve import DEFAULT_SCHEMAS, node_id
 from noesis_lineage.parse.splitter import (
     DML_KINDS,
     SplitError,
@@ -42,12 +51,17 @@ from noesis_lineage.parse.splitter import (
     tokenize,
     upper,
 )
-from noesis_lineage.parse.statements import StatementParseError, parse_statement, table_parts
+from noesis_lineage.parse.statements import (
+    StatementParseError,
+    parse_statement,
+    sqlglot_dialect,
+    table_parts,
+)
 from noesis_lineage.scan import build_graph
 from noesis_lineage.validate import validate_graph
 
 FILES_SCHEMA = "~files"
-SUPPORTED_DIALECTS = ("tsql", "postgres")  # M5 adds mysql, oracle, snowflake and ansi
+SUPPORTED_DIALECTS = ("tsql", "postgres", "mysql", "oracle", "snowflake", "ansi")
 MAX_CATALOG_OBJECTS = 100_000
 _MODULE_WORDS = {"VIEW": "V", "PROC": "P", "PROCEDURE": "P", "FUNCTION": "FN"}
 _PG_TEMP = frozenset({"TEMP", "TEMPORARY"})
@@ -61,6 +75,12 @@ _PG_PREFIX = _PG_TEMP | {
     "UNLOGGED",
 }
 _SCRIPT_WORTHY = DML_KINDS | {"EXEC", "CALL"}
+_PROC_WORTHY = _SCRIPT_WORTHY | {"BEGIN", "DECLARE", "REPLACE", "EXECUTE"}
+_PROC_CREATE_OBJECTS = frozenset(
+    {"TABLE", "VIEW", "PROCEDURE", "FUNCTION", "PACKAGE", "TRIGGER", "TYPE", "SEQUENCE", "INDEX"}
+)
+_PROC_TEMP = frozenset({"TEMP", "TEMPORARY", "GLOBAL", "LOCAL", "VOLATILE"})
+_PROC_CODES = {"VIEW": "V", "PROCEDURE": "P", "FUNCTION": "FN"}
 
 Issue = tuple[str, str, int | None]
 
@@ -127,7 +147,11 @@ def _column_rows(
             ):
                 nullable = False
         columns.append(
-            (member.name, kind.sql(dialect=dialect) if kind is not None else "", nullable)
+            (
+                member.name,
+                kind.sql(dialect=sqlglot_dialect(dialect)) if kind is not None else "",
+                nullable,
+            )
         )
     return parts, columns, tree.args.get("expression") is not None
 
@@ -141,6 +165,7 @@ def _table_def(
     line: int,
     *,
     temp: bool = False,
+    name_at: int = 2,
 ) -> tuple[_Def | None, bool]:
     """The table a ``CREATE TABLE`` statement defines (None for temp tables and table
     variables) and whether the statement also reads other tables (``AS SELECT``)."""
@@ -149,7 +174,7 @@ def _table_def(
         parts, cols, ctas = _column_rows(parse_statement(text, dialect=dialect), dialect)
         issue: Issue | None = None
     except StatementParseError as exc:
-        i = 2
+        i = name_at
         while i + 2 < len(tokens) and upper(tokens[i]) in {"IF", "NOT", "EXISTS"}:
             i += 1
         parts, _ = read_name(tokens, i)
@@ -261,6 +286,96 @@ def _discover_pg(text: str, file: str, default_schema: str, out: _FileScan) -> N
         out.worthy = out.worthy or ctas or words[0] in _SCRIPT_WORTHY
 
 
+def _split_proc_script(text: str, dialect: str) -> list[tuple[int, str]]:
+    if dialect == "mysql":
+        return split_mysql_script(text)
+    if dialect == "oracle":
+        return split_plsql_script(text)
+    return split_script_blocks(text, dialect)
+
+
+def _discover_proc(text: str, file: str, default_schema: str, out: _FileScan, dialect: str) -> None:
+    """MySQL, Oracle, Snowflake and ANSI files: tables, views, routines and package bodies."""
+    try:
+        segments = _split_proc_script(text, dialect)
+    except SplitError as exc:
+        out.issues.append(("parse_error", f"Could not tokenise the file ({exc})", 1))
+        return
+    for line, seg in segments:
+        try:
+            tokens = tokenize_proc(seg, dialect)
+        except SplitError as exc:
+            out.issues.append(("parse_error", f"Could not tokenise a statement ({exc})", line))
+            continue
+        if not tokens:
+            continue
+        line = line + tokens[0].line - 1
+        first = proc_kw(tokens[0])
+        ctas = False
+        if first == "CREATE":
+            words = [proc_kw(t) for t in tokens[:16]]
+            at = next((i for i, w in enumerate(words) if w in _PROC_CREATE_OBJECTS), None)
+            obj = words[at] if at is not None else ""
+            temp = any(w in _PROC_TEMP for w in words[: at or 0])
+            if obj in _PROC_CODES and not temp and at is not None:
+                try:
+                    header = parse_proc_header(seg, dialect)
+                except SplitError as exc:
+                    out.issues.append(
+                        ("parse_error", f"Could not read the {obj} header ({exc})", line)
+                    )
+                    continue
+                schema, name = _name_schema(header.name, default_schema)
+                out.defs.append(_Def(schema, name, _PROC_CODES[obj], file, line, definition=seg))
+                continue
+            if obj == "PACKAGE" and dialect == "oracle":
+                if at is not None and words[at + 1 : at + 2] == ["BODY"]:
+                    _discover_package(seg, file, default_schema, out, line)
+                continue  # a package specification defines no analysable object
+            if obj == "TABLE" and at is not None:
+                table, ctas = _table_def(
+                    seg,
+                    tokens,
+                    dialect,
+                    default_schema,
+                    file,
+                    line,
+                    temp=temp,
+                    name_at=(at or 0) + 1,
+                )
+                if table is not None:
+                    out.defs.append(table)
+                if not ctas:
+                    continue
+            elif obj == "TRIGGER":
+                out.issues.append(("unsupported_statement", "Triggers are not analysed", line))
+                continue
+        out.statements.append(ScriptStatement(seg, line))
+        out.worthy = out.worthy or ctas or first in _PROC_WORTHY
+
+
+def _discover_package(seg: str, file: str, default_schema: str, out: _FileScan, line: int) -> None:
+    try:
+        pkg, subs = split_package_body(seg)
+    except SplitError as exc:
+        out.issues.append(("parse_error", f"Could not read the package body ({exc})", line))
+        return
+    schema, pkg_name = _name_schema(pkg, default_schema)
+    merged: dict[str, _Def] = {}
+    for sub in subs:
+        full = f"{pkg_name}.{sub.name}"
+        text = sub.text
+        earlier = merged.get(full.lower())
+        if earlier is not None:
+            earlier.definition = f"{earlier.definition}\n{text}"
+            continue
+        sub_line = line + sub.line - 1
+        merged[full.lower()] = _Def(
+            schema, full, sub.kind, file, sub_line, definition=f"CREATE OR REPLACE {text}"
+        )
+    out.defs.extend(merged.values())
+
+
 # -- assembling the catalog -------------------------------------------------------------------
 def _load_overlay(catalog: Path | None, dialect: str, warnings: list[str]) -> CatalogData:
     if catalog is None:
@@ -294,7 +409,7 @@ def collect_files(
     if not root.is_dir():
         raise CatalogError(f"{root.name or root} is not a folder")
     warnings: list[str] = []
-    schema_default = default_schema or ("public" if dialect == "postgres" else "dbo")
+    schema_default = default_schema or DEFAULT_SCHEMAS[dialect]
     data = _load_overlay(catalog, dialect, warnings)
     walk = walk_files(root, (".sql",))
     warnings += walk.warnings
@@ -314,6 +429,8 @@ def collect_files(
             )
         if dialect == "postgres":
             _discover_pg(text, rel, schema_default, scan)
+        elif dialect in PROC_DIALECTS:
+            _discover_proc(text, rel, schema_default, scan, dialect)
         else:
             _discover_tsql(text, rel, schema_default, scan)
         for d in scan.defs:

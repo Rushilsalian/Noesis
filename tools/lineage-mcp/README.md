@@ -35,6 +35,8 @@ Render and scan refuse to overwrite a file that is not already a lineage file (s
 
 ## Install
 
+The server depends on `noesis-lineage[mssql]`, so `lineage_scan` works for SQL Server (it still needs the Microsoft ODBC driver) and PostgreSQL. Scanning MySQL, Oracle or Snowflake is a CLI job: `uvx --from 'noesis-lineage[mysql]' noesis-lineage scan --dialect mysql …` (extras `oracle` and `snowflake` likewise).
+
 Claude Code:
 
 ```bash

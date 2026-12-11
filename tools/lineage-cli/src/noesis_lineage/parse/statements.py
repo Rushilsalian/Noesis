@@ -40,9 +40,14 @@ class StatementInfo:
     rules: list[RuleDraft] = field(default_factory=list)
 
 
+def sqlglot_dialect(dialect: str) -> str:
+    """sqlglot's name for ours: ``ansi`` is sqlglot's default dialect."""
+    return "" if dialect == "ansi" else dialect
+
+
 def parse_statement(text: str, *, dialect: str = "tsql") -> exp.Expr:
     try:
-        tree = sqlglot.parse_one(text, dialect=dialect)
+        tree = sqlglot.parse_one(text, dialect=sqlglot_dialect(dialect))
     except (SqlglotError, RecursionError) as exc:
         raise StatementParseError(type(exc).__name__) from None
     if tree is None or isinstance(tree, exp.Command):

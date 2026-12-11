@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from noesis_lineage.catalog import queries
+from noesis_lineage.catalog.drivers import load_driver
 from noesis_lineage.catalog.source import (
     CatalogData,
     CatalogError,
@@ -106,7 +107,7 @@ class MssqlCatalogSource:
         connect = self._connect
         driver = DRIVER_PREFERENCE[0]
         if connect is None:
-            import pyodbc  # imported lazily so the module imports without a driver
+            pyodbc = load_driver("tsql")  # optional extra, imported lazily (decision D6)
 
             connect = pyodbc.connect
             driver = choose_driver(pyodbc.drivers())

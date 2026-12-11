@@ -8,7 +8,7 @@ headline: Map your legacy database in one command.
 problem: Years of business logic live in stored procedures nobody fully understands, so every change is risky and new developers take months to ramp up.
 steps:
   - title: Scan locally
-    body: Run uvx noesis-lineage scan (or pip install noesis-lineage) against SQL Server or PostgreSQL. Nothing leaves your machine.
+    body: Run uvx --from 'noesis-lineage[mssql]' noesis-lineage scan (or pip install 'noesis-lineage[mssql]') against SQL Server, or uvx noesis-lineage scan --dialect postgres for PostgreSQL. Nothing leaves your machine.
   - title: Explore the map
     body: Open the interactive map of tables, views and procedures in your browser.
   - title: Inspect and share

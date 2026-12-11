@@ -21,6 +21,14 @@ _TYPE_BY_CODE = {
     "SCRIPT": "script",  # a .sql file with statements (scan-files); never a database object code
 }
 MAX_SYNONYM_HOPS = 5
+DEFAULT_SCHEMAS = {
+    "tsql": "dbo",
+    "postgres": "public",
+    "mysql": "default",
+    "oracle": "default",
+    "snowflake": "public",
+    "ansi": "public",
+}
 
 
 def is_valid_node_id(value: str) -> bool:
@@ -83,6 +91,7 @@ class Resolver:
         self.inferred: dict[str, int | None] = {}  # id -> line (relative) of the first reference
         self._db = database_name.lower()
         self._default_schema = default_schema
+        self._global_default = default_schema
         self._local: dict[tuple[str, str], NodeInfo] = {}
         self._synonyms: dict[tuple[str, str], str] = {}
         for o in objects:
@@ -97,6 +106,12 @@ class Resolver:
         for s in synonyms:
             self._synonyms[(s.schema.lower(), s.name.lower())] = s.base_object_name
         self.extra_nodes: dict[str, NodeInfo] = {}  # external and synthesised nodes
+        # Oracle package procedures are named `pkg.proc`; `pkg.proc(...)` calls must find them
+        self._dotted = any("." in info.name for info in self._local.values())
+
+    def set_default_schema(self, schema: str | None) -> None:
+        """Schema for unqualified names; None restores the scan-wide default."""
+        self._default_schema = schema or self._global_default
 
     def local_nodes(self) -> list[NodeInfo]:
         return list(self._local.values())
@@ -118,6 +133,14 @@ class Resolver:
             return None
         if len(parts) > 4:
             return None
+        if self._dotted and len(parts) in {2, 3} and self.lookup(parts[-2], parts[-1]) is None:
+            pkg = (
+                self.lookup(parts[0], f"{parts[1]}.{parts[2]}")
+                if len(parts) == 3
+                else self.lookup(self._default_schema, f"{parts[0]}.{parts[1]}")
+            )
+            if pkg is not None:
+                return pkg
         if len(parts) == 4 or (len(parts) == 3 and parts[0].lower() != self._db):
             return self._external(parts)
         if len(parts) == 3:

@@ -1,12 +1,12 @@
 # noesis-lineage
 
-Map the tables, views, stored procedures and functions of a SQL Server or PostgreSQL database into
-a lineage graph, then explore it in a single offline HTML file.
+Map the tables, views, stored procedures and functions of a SQL Server, PostgreSQL, MySQL (and
+MariaDB), Oracle or Snowflake database into a lineage graph, then explore it in a single offline HTML file.
 
 ![Exploring a lineage graph in the Noesis viewer](https://raw.githubusercontent.com/usenoesis/Noesis/main/tools/lineage-cli/docs/viewer.gif)
 
 `noesis-lineage scan` reads the catalog views of your database (read-only), parses each module
-with a SQL parser (T-SQL or PostgreSQL), and writes `lineage.json`: which procedures read or write
+with a SQL parser (T-SQL, PostgreSQL, MySQL, PL/SQL or Snowflake), and writes `lineage.json`: which procedures read or write
 which tables, who calls whom, foreign keys, column-to-column lineage, and the filter / join /
 aggregation rules inside each module. `noesis-lineage render` turns that file into a
 self-contained `lineage.html`, and `noesis-lineage impact` traces what a change would break.
@@ -14,7 +14,8 @@ self-contained `lineage.html`, and `noesis-lineage impact` traces what a change 
 ## Privacy
 
 - **`scan` and `render` never touch the network.** The only connection `scan` opens is the one
-  to your database (through the ODBC driver for SQL Server, or `pg8000` for PostgreSQL). `render` writes a file whose content security
+  to your database (through the ODBC driver for SQL Server, `pg8000` for PostgreSQL, or the
+  optional PyMySQL, python-oracledb and Snowflake drivers). `render` writes a file whose content security
   policy forbids every network request.
 - `impact` reads only the local `lineage.json`.
 - **`share` is the only command that uploads anything**, and only when you run it. It shows
@@ -40,25 +41,43 @@ uv tool install noesis-lineage       # or: pipx install noesis-lineage / pip ins
 The examples below use `uvx noesis-lineage`; after `uv tool install`, plain `noesis-lineage` works too.
 If `uvx` keeps an older cached version, add `--refresh` once.
 
-Requires Python 3.12+. SQL Server scans also need a Microsoft ODBC driver for SQL Server
-([ODBC Driver 18](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server)
-or 17). PostgreSQL scans need nothing extra.
+Requires Python 3.12+. Database drivers are optional extras, so the base install stays small:
+
+| Database | Install | Also needs |
+|---|---|---|
+| SQL Server | `uvx --from 'noesis-lineage[mssql]' noesis-lineage scan …` | Microsoft [ODBC Driver 18](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server) (or 17) |
+| PostgreSQL | `uvx noesis-lineage scan --dialect postgres …` | nothing (pg8000 is in the base install) |
+| MySQL / MariaDB | `uvx --from 'noesis-lineage[mysql]' noesis-lineage scan --dialect mysql …` | nothing (PyMySQL) |
+| Oracle | `uvx --from 'noesis-lineage[oracle]' noesis-lineage scan --dialect oracle …` | nothing (python-oracledb, thin mode: no Oracle Client) |
+| Snowflake | `uvx --from 'noesis-lineage[snowflake]' noesis-lineage scan --dialect snowflake …` | nothing |
+
+With `uv tool install` or `pip install` use `noesis-lineage[mssql]` and so on. Without the extra,
+`scan` exits with code 2 and prints the exact command to run. Offline commands (`render`, `impact`,
+`diff`, `merge`, `unused`, `scan-files`, `scan-dbt`) need no driver.
 
 ## Quick start
 
 ```bash
 # SQL authentication (the password is prompted, or read from NOESIS_MSSQL_PASSWORD)
-uvx noesis-lineage scan --server myserver --database Sales --user report_reader -o lineage.json
+uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server myserver --database Sales --user report_reader -o lineage.json
 
 # Windows authentication
-uvx noesis-lineage scan --server myserver --database Sales --auth windows -o lineage.json
+uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server myserver --database Sales --auth windows -o lineage.json
 
 # Local development server with a self-signed certificate
-uvx noesis-lineage scan --server localhost --database Sales --user me --trust-server-certificate
+uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server localhost --database Sales --user me --trust-server-certificate
 
 # PostgreSQL (the password is prompted, or read from NOESIS_PG_PASSWORD)
 uvx noesis-lineage scan --dialect postgres --server db.example.com --database sales --user reader \
   --sslmode require -o lineage.json
+
+# MySQL / MariaDB, Oracle (--database is the service name), Snowflake
+uvx --from 'noesis-lineage[mysql]' noesis-lineage scan --dialect mysql --server db.example.com \
+  --database shop --user reader -o lineage.json
+uvx --from 'noesis-lineage[oracle]' noesis-lineage scan --dialect oracle --server db.example.com \
+  --database ORCLPDB1 --user reader -o lineage.json
+uvx --from 'noesis-lineage[snowflake]' noesis-lineage scan --dialect snowflake --account myorg-acct \
+  --database ANALYTICS --warehouse WH --role LINEAGE_READER --user me -o lineage.json
 
 # Build the offline viewer and open lineage.html in a browser
 uvx noesis-lineage render -i lineage.json -o lineage.html
@@ -79,14 +98,50 @@ You can also drop `lineage.json` onto the hosted viewer at
 
 Note: `render` in CLI 0.1.x may reject graphs made by 0.2.0 that use new fields. Upgrade the CLI to render them.
 
-Useful `scan` options: `--dialect tsql|postgres`, `--auth sql|windows|entra` (SQL Server),
-`--port` and `--sslmode` (PostgreSQL), `--schema NAME` (repeatable; parse only these schemas), `--row-counts`,
+Useful `scan` options: `--dialect tsql|postgres|mysql|oracle|snowflake`, `--auth sql|windows|entra` (SQL Server),
+`--port` and `--sslmode` (PostgreSQL, MySQL, Oracle), `--account`, `--warehouse` and `--role` (Snowflake), `--schema NAME` (repeatable; parse only these schemas), `--row-counts`,
 `--include-sql`, `--include-names`, `--timeout SECONDS`, `--max-objects N`, and
 `--dump-catalog DIR` (also write the raw catalog snapshot, which contains module SQL, for offline
 debugging). Run `noesis-lineage scan --help` for the full list.
 
 Useful `impact` options: `-c/--column`, `-d/--direction down|up|both`, `--max-depth N` (default
 20) and `--json`. Without `--column` it traces at object level.
+
+## Database permissions
+
+Every scan is read-only and runs only fixed catalog queries; schema filters are bound parameters,
+each statement has a timeout (`--timeout`) and the object count is capped (`--max-objects`).
+Passwords come from the environment or a hidden prompt, never from the command line. Users come
+from `--user` or `NOESIS_<DIALECT>_USER`.
+
+| Database | Password variable | Session settings | Grant the login |
+|---|---|---|---|
+| SQL Server | `NOESIS_MSSQL_PASSWORD` | `ApplicationIntent=ReadOnly`, `LOCK_TIMEOUT` | `VIEW DEFINITION` |
+| PostgreSQL | `NOESIS_PG_PASSWORD` | `READ ONLY`, `statement_timeout` | `CONNECT`, `USAGE` on schemas |
+| MySQL / MariaDB | `NOESIS_MYSQL_PASSWORD` | `SET SESSION TRANSACTION READ ONLY`, `max_execution_time` (`max_statement_time` on MariaDB) | `SELECT` on the schemas, `SHOW VIEW`, and `SHOW_ROUTINE` (routine bodies are NULL without it and are reported as `definition_unavailable`) |
+| Oracle | `NOESIS_ORACLE_PASSWORD` | `SET TRANSACTION READ ONLY`, `call_timeout` | `CREATE SESSION` and `SELECT_CATALOG_ROLE` or `SELECT ANY DICTIONARY`; `ALL_SOURCE` only shows code the user may execute |
+| Snowflake | `NOESIS_SNOWFLAKE_PASSWORD` | `STATEMENT_TIMEOUT_IN_SECONDS` only | a role with just `USAGE` on the warehouse, database and schemas and `SELECT`/`REFERENCES`; Snowflake cannot make a session read-only, so the scan prints a warning and the role is the guard |
+
+Notes per database:
+
+- **TLS** is on and verified by default for MySQL and Oracle (`tcps`). `--sslmode disable` turns it
+  off; `--trust-server-certificate` accepts a self-signed certificate. Snowflake always uses HTTPS.
+- **MySQL / MariaDB**: reads `information_schema` (`TABLES`, `COLUMNS`, `VIEWS`, `ROUTINES`,
+  `KEY_COLUMN_USAGE`) for every non-system schema; `--schema` limits which modules are parsed.
+  There is no dependency catalog, so only parsing finds edges.
+- **Oracle**: `--server` is the host, `--port` defaults to 1521 and `--database` is the service
+  name. Reads `ALL_OBJECTS`, `ALL_SOURCE`, `ALL_VIEWS`, `ALL_TAB_COLUMNS`, `ALL_DEPENDENCIES`,
+  `ALL_CONSTRAINTS` and `ALL_SYNONYMS`. Package procedures and functions are separate nodes named
+  `schema.pkg.proc`; overloads share a node.
+- **Snowflake**: `--account` (or `NOESIS_SNOWFLAKE_ACCOUNT`; `--server` is accepted as a synonym),
+  `--warehouse`, `--role` and the database. Only SQL and Snowflake Scripting bodies are parsed;
+  JavaScript, Python, Java and Scala bodies are reported as `unsupported_language`. Overloads
+  share a node and only the first is parsed.
+- `scan-files --dialect` also takes `mysql` (honours `DELIMITER`), `oracle` (`/` terminators,
+  package bodies), `snowflake` (`$$` bodies) and `ansi` (sqlglot's default dialect). `scan-dbt`
+  maps the `mysql`, `mariadb`, `oracle` and `snowflake` adapters.
+- Dynamic SQL (`PREPARE`, `EXECUTE IMMEDIATE` with a built string) marks the module `partial` with
+  a `dynamic_sql` issue; a literal string is parsed.
 
 ## Compare, merge and find unused objects
 

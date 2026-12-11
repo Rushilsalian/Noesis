@@ -26,6 +26,7 @@ from noesis_lineage.catalog.source import (
 )
 from noesis_lineage.fswalk import read_source_text, walk_files
 from noesis_lineage.graph import GraphOptions, GraphResult
+from noesis_lineage.parse.resolve import DEFAULT_SCHEMAS
 from noesis_lineage.scan import build_graph
 from noesis_lineage.validate import validate_graph
 
@@ -36,6 +37,10 @@ ADAPTER_DIALECTS = {
     "sqlserver": "tsql",
     "fabric": "tsql",
     "synapse": "tsql",
+    "mysql": "mysql",
+    "mariadb": "mysql",
+    "oracle": "oracle",
+    "snowflake": "snowflake",
 }
 # table, incremental and snapshot (and any custom materialization) give a table node
 _VIEW_MATERIALIZATIONS = frozenset({"view", "ephemeral"})  # a missing value is a view too
@@ -89,7 +94,7 @@ def _manifest_data(
         chosen = "postgres"
         warnings.append(
             f"dbt adapter '{adapter or 'unknown'}' has no parser yet; compiled SQL is read with "
-            "the postgres grammar (use --dialect to choose; M5 adds more dialects)"
+            "the postgres grammar (use --dialect to choose)"
         )
     data = CatalogData(server_version="dbt", database_name="")
     # (schema, name) per unique_id, for depends_on
@@ -273,8 +278,8 @@ def scan_dbt(
 ) -> GraphResult:
     if not project.is_dir():
         raise CatalogError(f"{project.name or project} is not a folder")
-    if dialect is not None and dialect not in {"tsql", "postgres"}:
-        raise CatalogError("scan-dbt supports --dialect tsql or postgres")
+    if dialect is not None and (dialect == "ansi" or dialect not in DEFAULT_SCHEMAS):
+        raise CatalogError("scan-dbt supports --dialect tsql, postgres, mysql, oracle or snowflake")
     if manifest is None:
         default = project / "target" / "manifest.json"
         manifest = default if default.is_file() else None
@@ -289,7 +294,7 @@ def scan_dbt(
             "no manifest.json: models are marked partial (Jinja is never executed); run "
             "`dbt compile` for column lineage"
         )
-    data.default_schema = "public" if chosen == "postgres" else "dbo"
+    data.default_schema = DEFAULT_SCHEMAS.get(chosen, "dbo")
     result = build_graph(data, dialect=chosen, options=GraphOptions(), now=now)
     result.warnings[:0] = warnings
     validate_graph(result.graph)

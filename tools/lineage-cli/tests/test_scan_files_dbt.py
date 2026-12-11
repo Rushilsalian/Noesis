@@ -383,8 +383,8 @@ def test_files_cli_writes_validated_json_with_lf(tmp_path: Path) -> None:
     validate_graph(json.loads(raw))
     result = runner.invoke(app, ["scan-files", str(tmp_path / "nope"), "-o", str(out)])
     assert result.exit_code == 1
-    result = runner.invoke(app, ["scan-files", str(root), "--dialect", "mysql", "-o", str(out)])
-    assert result.exit_code == 2  # M5 adds the other dialects
+    result = runner.invoke(app, ["scan-files", str(root), "--dialect", "db2", "-o", str(out)])
+    assert result.exit_code == 2
 
 
 def test_include_sql_stores_module_text(tmp_path: Path) -> None:
@@ -578,11 +578,11 @@ def test_dbt_manifest_is_picked_up_from_target_and_dialect_follows_adapter(tmp_p
 
 def test_dbt_unmapped_adapter_warns(tmp_path: Path) -> None:
     manifest = json.loads((DBT / "manifest.json").read_text(encoding="utf-8"))
-    manifest["metadata"]["adapter_type"] = "snowflake"
+    manifest["metadata"]["adapter_type"] = "bigquery"
     path = tmp_path / "m.json"
     path.write_text(json.dumps(manifest), encoding="utf-8")
     result = scan_dbt(DBT / "jaffle", manifest=path, now=NOW)
-    assert any("snowflake" in w for w in result.warnings)
+    assert any("bigquery" in w for w in result.warnings)
     assert result.graph["meta"]["dialect"] == "postgres"
 
 
@@ -677,7 +677,7 @@ def test_dbt_output_is_deterministic_and_validates_through_the_cli(tmp_path: Pat
 # -- import guard ---------------------------------------------------------------------------
 GUARD = (
     "bad=[m for m in sys.modules if m.split('.')[0] in "
-    "('httpx','pyodbc','pg8000','requests','urllib3','aiohttp') "
+    "('httpx','pyodbc','pg8000','pymysql','oracledb','snowflake','requests','urllib3','aiohttp') "
     "or m.startswith(('noesis_lineage.share','noesis_lineage.catalog.mssql',"
     "'noesis_lineage.catalog.postgres','urllib.request','http.client'))];"
     "print(bad)"

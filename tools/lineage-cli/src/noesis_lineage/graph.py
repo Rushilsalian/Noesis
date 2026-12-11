@@ -19,6 +19,7 @@ from noesis_lineage.parse.module import (
 )
 from noesis_lineage.parse.resolve import (
     DEFAULT_DB,
+    DEFAULT_SCHEMAS,
     NodeInfo,
     Resolver,
     is_valid_node_id,
@@ -27,6 +28,8 @@ from noesis_lineage.parse.resolve import (
 MODULE_TYPES = frozenset({"view", "procedure", "function"})
 SCHEMA_VERSION = 1
 # A parse issue with one of these codes means the module was only partly read.
+PER_MODULE_SCHEMA = frozenset({"mysql", "oracle", "snowflake"})
+NEW_DIALECTS = PER_MODULE_SCHEMA | {"ansi"}
 PARTIAL_CODES = frozenset({"truncated", "jinja_unrendered"})
 
 
@@ -107,7 +110,7 @@ def build_graph(
     warnings: list[str] = []
     default_schema = options.default_schema or data.default_schema
     if not default_schema:
-        default_schema = "public" if options.dialect == "postgres" else "dbo"
+        default_schema = DEFAULT_SCHEMAS.get(options.dialect, "dbo")
     resolver = Resolver(
         data.objects,
         data.synonyms,
@@ -155,6 +158,8 @@ def build_graph(
         if info.id in analyses:
             warnings.append(f"duplicate module id {info.id} skipped")
             continue
+        if data.input_kind is None and options.dialect in PER_MODULE_SCHEMA:
+            resolver.set_default_schema(row.schema)  # unqualified names live in the module's schema
         analysis = analyze_module(
             row,
             info.id,
@@ -173,6 +178,7 @@ def build_graph(
         track_inferred(notes.get(key))
         if options.include_sql and row.definition is not None:
             sql_by_id[info.id] = row.definition
+    resolver.set_default_schema(None)
     for script in sorted(data.scripts, key=lambda r: (r.schema.lower(), r.name.lower())):
         skey = (script.schema.lower(), script.name.lower())
         info = resolver.lookup(script.schema, script.name)
@@ -377,6 +383,8 @@ def build_graph(
     if data.input_kind is not None:
         meta["dialect"] = options.dialect
         meta["inputKind"] = data.input_kind
+    elif options.dialect in NEW_DIALECTS:
+        meta["dialect"] = options.dialect
     meta["objectCounts"] = counts
     meta["parseSummary"] = summary
 

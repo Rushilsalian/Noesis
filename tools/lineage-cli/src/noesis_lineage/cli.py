@@ -15,8 +15,11 @@ import typer
 
 from noesis_lineage import __version__
 from noesis_lineage.catalog.mssql import ConnectionSettings, MssqlCatalogSource
+from noesis_lineage.catalog.mysql import MysqlCatalogSource, MysqlConnectionSettings
+from noesis_lineage.catalog.oracle import OracleCatalogSource, OracleConnectionSettings
 from noesis_lineage.catalog.postgres import PgConnectionSettings, PostgresCatalogSource
-from noesis_lineage.catalog.source import CatalogError, CatalogSource
+from noesis_lineage.catalog.snowflake import SnowflakeCatalogSource, SnowflakeConnectionSettings
+from noesis_lineage.catalog.source import CatalogError, CatalogSource, DriverMissingError
 from noesis_lineage.graph import GraphOptions, GraphResult
 from noesis_lineage.scan import ScanSettings, run_scan, write_graph
 from noesis_lineage.validate import GraphValidationError
@@ -24,7 +27,8 @@ from noesis_lineage.validate import GraphValidationError
 app = typer.Typer(
     name="noesis-lineage",
     help=(
-        "Map SQL Server and PostgreSQL tables, views and stored procedures. "
+        "Map SQL Server, PostgreSQL, MySQL, Oracle and Snowflake tables, views and stored "
+        "procedures. "
         "Runs locally; uploads nothing unless you run `share`."
     ),
     no_args_is_help=True,
@@ -47,6 +51,9 @@ class AuthMode(StrEnum):
 class DialectMode(StrEnum):
     tsql = "tsql"
     postgres = "postgres"
+    mysql = "mysql"  # also MariaDB
+    oracle = "oracle"
+    snowflake = "snowflake"
 
 
 class FailOn(StrEnum):
@@ -88,26 +95,119 @@ def make_pg_source(settings: PgConnectionSettings) -> CatalogSource:
     return PostgresCatalogSource(settings)
 
 
+def make_mysql_source(settings: MysqlConnectionSettings) -> CatalogSource:
+    """Factory seam: tests replace this with a snapshot source."""
+    return MysqlCatalogSource(settings)
+
+
+def make_oracle_source(settings: OracleConnectionSettings) -> CatalogSource:
+    """Factory seam: tests replace this with a snapshot source."""
+    return OracleCatalogSource(settings)
+
+
+def make_snowflake_source(settings: SnowflakeConnectionSettings) -> CatalogSource:
+    """Factory seam: tests replace this with a snapshot source."""
+    return SnowflakeCatalogSource(settings)
+
+
+def _fail(message: str) -> typer.Exit:
+    typer.echo(f"error: {message}", err=True)
+    return typer.Exit(2)
+
+
+def _credentials(prefix: str, user: str | None) -> tuple[str, str]:
+    """User from --user or NOESIS_<prefix>_USER; password from env or a hidden prompt."""
+    login = user or os.environ.get(f"NOESIS_{prefix}_USER")
+    if not login:
+        raise _fail(f"--user (or NOESIS_{prefix}_USER) is required")
+    password = os.environ.get(f"NOESIS_{prefix}_PASSWORD")
+    if password is None:
+        password = typer.prompt("Password", hide_input=True)
+    return login, password
+
+
+def _snowflake_source(
+    server: str | None,
+    database: str,
+    user: str | None,
+    account: str | None,
+    warehouse: str | None,
+    role: str | None,
+    timeout: int,
+) -> CatalogSource:
+    acct = account or os.environ.get("NOESIS_SNOWFLAKE_ACCOUNT") or server
+    if not acct:
+        raise _fail("--account (or NOESIS_SNOWFLAKE_ACCOUNT) is required for --dialect snowflake")
+    wh = warehouse or os.environ.get("NOESIS_SNOWFLAKE_WAREHOUSE")
+    rl = role or os.environ.get("NOESIS_SNOWFLAKE_ROLE")
+    if not wh or not rl:
+        raise _fail(
+            "--warehouse and --role (or NOESIS_SNOWFLAKE_WAREHOUSE and NOESIS_SNOWFLAKE_ROLE) "
+            "are required for --dialect snowflake"
+        )
+    login, password = _credentials("SNOWFLAKE", user)
+    return make_snowflake_source(
+        SnowflakeConnectionSettings(
+            account=acct,
+            database=database,
+            user=login,
+            password=password,
+            warehouse=wh,
+            role=rl,
+            timeout=timeout,
+        )
+    )
+
+
 @app.command()
 def scan(
-    server: Annotated[str, typer.Option("--server", help="Database host/server[,port].")],
-    database: Annotated[str, typer.Option("--database", help="Database to scan.")],
+    database: Annotated[
+        str, typer.Option("--database", help="Database to scan (Oracle: the service name).")
+    ],
+    server: Annotated[
+        str | None,
+        typer.Option(
+            "--server", help="Database host/server[,port]. Snowflake: the account (see --account)."
+        ),
+    ] = None,
     dialect: Annotated[
         DialectMode,
-        typer.Option("--dialect", help="SQL dialect: tsql or postgres."),
+        typer.Option("--dialect", help="tsql, postgres, mysql (and MariaDB), oracle or snowflake."),
     ] = DialectMode.tsql,
     port: Annotated[
-        int,
-        typer.Option("--port", help="PostgreSQL port (when --dialect postgres)."),
-    ] = 5432,
+        int | None,
+        typer.Option("--port", help="Port for postgres (5432), mysql (3306) or oracle (1521)."),
+    ] = None,
     sslmode: Annotated[
         str,
-        typer.Option("--sslmode", help="PostgreSQL SSL mode: disable, prefer, or require."),
+        typer.Option(
+            "--sslmode",
+            help="PostgreSQL: disable, prefer or require. MySQL and Oracle: `disable` turns TLS "
+            "off (it is on, and verified, otherwise).",
+        ),
     ] = "prefer",
+    account: Annotated[
+        str | None,
+        typer.Option(
+            "--account", help="Snowflake account identifier (or NOESIS_SNOWFLAKE_ACCOUNT)."
+        ),
+    ] = None,
+    warehouse: Annotated[
+        str | None,
+        typer.Option("--warehouse", help="Snowflake warehouse (or NOESIS_SNOWFLAKE_WAREHOUSE)."),
+    ] = None,
+    role: Annotated[
+        str | None,
+        typer.Option(
+            "--role", help="Snowflake role with only USAGE/SELECT (or NOESIS_SNOWFLAKE_ROLE)."
+        ),
+    ] = None,
     auth: Annotated[AuthMode, typer.Option("--auth", help="sql, windows or entra.")] = AuthMode.sql,
     user: Annotated[
         str | None,
-        typer.Option("--user", envvar="NOESIS_MSSQL_USER", help="Login user."),
+        typer.Option(
+            "--user", help="Login user (or NOESIS_<MSSQL|PG|MYSQL|ORACLE|SNOWFLAKE>_USER)."
+        ),
     ] = None,
     schema: Annotated[
         list[str] | None, typer.Option("--schema", help="Only parse this schema (repeatable).")
@@ -138,8 +238,42 @@ def scan(
         "lineage.json"
     ),
 ) -> None:
-    """Scan a SQL Server or PostgreSQL database (read-only) and write lineage.json."""
-    if dialect is DialectMode.postgres:
+    """Scan a SQL Server, PostgreSQL, MySQL, Oracle or Snowflake database (read-only)."""
+    if server is None and dialect is not DialectMode.snowflake:
+        raise _fail("--server is required")
+    host = server or ""
+    source: CatalogSource
+    if dialect is DialectMode.snowflake:
+        source = _snowflake_source(server, database, user, account, warehouse, role, timeout)
+    elif dialect is DialectMode.mysql:
+        login, secret = _credentials("MYSQL", user)
+        source = make_mysql_source(
+            MysqlConnectionSettings(
+                host=host,
+                port=port or 3306,
+                database=database,
+                user=login,
+                password=secret,
+                timeout=timeout,
+                tls=sslmode != "disable",
+                trust_server_certificate=trust_server_certificate,
+            )
+        )
+    elif dialect is DialectMode.oracle:
+        login, secret = _credentials("ORACLE", user)
+        source = make_oracle_source(
+            OracleConnectionSettings(
+                host=host,
+                port=port or 1521,
+                service=database,
+                user=login,
+                password=secret,
+                timeout=timeout,
+                tls=sslmode != "disable",
+                trust_server_certificate=trust_server_certificate,
+            )
+        )
+    elif dialect is DialectMode.postgres:
         pg_user = user or os.environ.get("NOESIS_PG_USER")
         if not pg_user:
             typer.echo(
@@ -150,10 +284,10 @@ def scan(
         pg_password = os.environ.get("NOESIS_PG_PASSWORD")
         if pg_password is None:
             pg_password = typer.prompt("Password", hide_input=True)
-        source: CatalogSource = make_pg_source(
+        source = make_pg_source(
             PgConnectionSettings(
-                host=server,
-                port=port,
+                host=host,
+                port=port or 5432,
                 database=database,
                 user=pg_user,
                 password=pg_password,
@@ -163,6 +297,7 @@ def scan(
         )
     else:
         password: str | None = None
+        user = user or os.environ.get("NOESIS_MSSQL_USER")
         if auth is AuthMode.sql:
             if not user:
                 typer.echo(
@@ -174,7 +309,7 @@ def scan(
             if password is None:
                 password = typer.prompt("Password", hide_input=True)
         settings = ConnectionSettings(
-            server=server,
+            server=host,
             database=database,
             auth=auth.value,
             user=user,
@@ -189,7 +324,7 @@ def scan(
             include_sql=include_sql,
             include_names=include_names,
             row_counts=row_counts,
-            server_name=server,
+            server_name=server or account,
             dialect=dialect.value,
         ),
         max_objects=max_objects,
@@ -197,6 +332,9 @@ def scan(
     )
     try:
         result = run_scan(source, scan_settings)
+    except DriverMissingError as exc:  # code `driver_missing`: install the extra
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from None
     except CatalogError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(1) from None
@@ -226,7 +364,19 @@ def scan(
 
 class FilesDialect(StrEnum):
     tsql = "tsql"
-    postgres = "postgres"  # M5 adds mysql, oracle, snowflake and ansi
+    postgres = "postgres"
+    mysql = "mysql"
+    oracle = "oracle"
+    snowflake = "snowflake"
+    ansi = "ansi"  # sqlglot's default dialect
+
+
+class DbtDialect(StrEnum):
+    tsql = "tsql"
+    postgres = "postgres"
+    mysql = "mysql"
+    oracle = "oracle"
+    snowflake = "snowflake"
 
 
 def _scan_failed(exc: Exception) -> typer.Exit:
@@ -305,7 +455,7 @@ def scan_dbt_command(
         ),
     ] = None,
     dialect: Annotated[
-        FilesDialect | None,
+        DbtDialect | None,
         typer.Option("--dialect", help="Override the dialect taken from the manifest adapter."),
     ] = None,
     output: Annotated[Path, typer.Option("-o", "--output", help="Output file.")] = Path(

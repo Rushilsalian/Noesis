@@ -1,0 +1,481 @@
+{
+  "formatVersion": 2,
+  "dialect": "snowflake",
+  "serverVersion": "8.40.1",
+  "databaseName": "ANALYTICS",
+  "objects": [
+    {
+      "schema": "SALES",
+      "name": "CUSTOMERS",
+      "type": "U"
+    },
+    {
+      "schema": "SALES",
+      "name": "ORDERS",
+      "type": "U"
+    },
+    {
+      "schema": "SALES",
+      "name": "ORDER_ITEMS",
+      "type": "U"
+    },
+    {
+      "schema": "SALES",
+      "name": "PRODUCTS",
+      "type": "U"
+    },
+    {
+      "schema": "SALES",
+      "name": "CATEGORIES",
+      "type": "U"
+    },
+    {
+      "schema": "SALES",
+      "name": "AUDIT_LOG",
+      "type": "U"
+    },
+    {
+      "schema": "SALES",
+      "name": "DAILY_SALES",
+      "type": "U"
+    },
+    {
+      "schema": "SALES",
+      "name": "ARCHIVED_ORDERS",
+      "type": "U"
+    },
+    {
+      "schema": "SALES",
+      "name": "V_CUSTOMER_ORDERS",
+      "type": "V"
+    },
+    {
+      "schema": "SALES",
+      "name": "V_ORDER_TOTALS",
+      "type": "V"
+    },
+    {
+      "schema": "SALES",
+      "name": "V_ACTIVE_CUSTOMERS",
+      "type": "V"
+    },
+    {
+      "schema": "SALES",
+      "name": "V_PRODUCT_SALES",
+      "type": "V"
+    },
+    {
+      "schema": "SALES",
+      "name": "V_VIP_ORDERS",
+      "type": "V"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_REFRESH_DAILY_SALES",
+      "type": "P"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_ARCHIVE_OLD_ORDERS",
+      "type": "P"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_LOG_ACTION",
+      "type": "P"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_CLOSE_ORDER",
+      "type": "P"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_VIP_REPORT",
+      "type": "P"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_LOOP_CUSTOMERS",
+      "type": "P"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_DYNAMIC_PURGE",
+      "type": "P"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_NIGHTLY",
+      "type": "P"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_JS_CLEANUP",
+      "type": "P"
+    },
+    {
+      "schema": "SALES",
+      "name": "FN_ORDER_TOTAL",
+      "type": "FN"
+    },
+    {
+      "schema": "SALES",
+      "name": "FN_TIER_DISCOUNT",
+      "type": "FN"
+    },
+    {
+      "schema": "SALES",
+      "name": "FN_VIP_IDS",
+      "type": "FN"
+    }
+  ],
+  "columns": [
+    {
+      "schema": "SALES",
+      "table": "CUSTOMERS",
+      "name": "ID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "SALES",
+      "table": "CUSTOMERS",
+      "name": "NAME",
+      "dataType": "varchar(100)",
+      "nullable": false
+    },
+    {
+      "schema": "SALES",
+      "table": "CUSTOMERS",
+      "name": "EMAIL",
+      "dataType": "varchar(200)",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "CUSTOMERS",
+      "name": "TIER",
+      "dataType": "varchar(10)",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "CUSTOMERS",
+      "name": "CREATED_AT",
+      "dataType": "datetime",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "ORDERS",
+      "name": "ID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "SALES",
+      "table": "ORDERS",
+      "name": "CUSTOMER_ID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "SALES",
+      "table": "ORDERS",
+      "name": "STATUS",
+      "dataType": "varchar(20)",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "ORDERS",
+      "name": "TOTAL",
+      "dataType": "decimal(12,2)",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "ORDERS",
+      "name": "CREATED_AT",
+      "dataType": "datetime",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "ORDER_ITEMS",
+      "name": "ID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "SALES",
+      "table": "ORDER_ITEMS",
+      "name": "ORDER_ID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "SALES",
+      "table": "ORDER_ITEMS",
+      "name": "PRODUCT_ID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "SALES",
+      "table": "ORDER_ITEMS",
+      "name": "QTY",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "ORDER_ITEMS",
+      "name": "PRICE",
+      "dataType": "decimal(12,2)",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "PRODUCTS",
+      "name": "ID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "SALES",
+      "table": "PRODUCTS",
+      "name": "SKU",
+      "dataType": "varchar(40)",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "PRODUCTS",
+      "name": "NAME",
+      "dataType": "varchar(100)",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "PRODUCTS",
+      "name": "PRICE",
+      "dataType": "decimal(12,2)",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "PRODUCTS",
+      "name": "CATEGORY_ID",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "CATEGORIES",
+      "name": "ID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "SALES",
+      "table": "CATEGORIES",
+      "name": "NAME",
+      "dataType": "varchar(60)",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "AUDIT_LOG",
+      "name": "ID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "SALES",
+      "table": "AUDIT_LOG",
+      "name": "ACTION",
+      "dataType": "varchar(60)",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "AUDIT_LOG",
+      "name": "CREATED_AT",
+      "dataType": "datetime",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "DAILY_SALES",
+      "name": "DAY",
+      "dataType": "date",
+      "nullable": false
+    },
+    {
+      "schema": "SALES",
+      "table": "DAILY_SALES",
+      "name": "ORDERS",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "DAILY_SALES",
+      "name": "TOTAL",
+      "dataType": "decimal(14,2)",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "ARCHIVED_ORDERS",
+      "name": "ID",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "SALES",
+      "table": "ARCHIVED_ORDERS",
+      "name": "CUSTOMER_ID",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "ARCHIVED_ORDERS",
+      "name": "TOTAL",
+      "dataType": "decimal(12,2)",
+      "nullable": true
+    },
+    {
+      "schema": "SALES",
+      "table": "ARCHIVED_ORDERS",
+      "name": "ARCHIVED_AT",
+      "dataType": "datetime",
+      "nullable": true
+    }
+  ],
+  "modules": [
+    {
+      "schema": "SALES",
+      "name": "V_CUSTOMER_ORDERS",
+      "definition": "create or replace view \"SALES\".\"V_CUSTOMER_ORDERS\" as SELECT c.id AS customer_id, c.name, COUNT(o.id) AS orders FROM sales.customers c LEFT JOIN sales.orders o ON o.customer_id = c.id GROUP BY c.id, c.name"
+    },
+    {
+      "schema": "SALES",
+      "name": "V_ORDER_TOTALS",
+      "definition": "create or replace view \"SALES\".\"V_ORDER_TOTALS\" as SELECT o.id AS order_id, SUM(i.qty * i.price) AS total FROM sales.orders o JOIN sales.order_items i ON i.order_id = o.id GROUP BY o.id"
+    },
+    {
+      "schema": "SALES",
+      "name": "V_ACTIVE_CUSTOMERS",
+      "definition": "create or replace view \"SALES\".\"V_ACTIVE_CUSTOMERS\" as SELECT c.id, c.name FROM sales.customers c WHERE c.id IN (SELECT customer_id FROM sales.orders WHERE status = 'open')"
+    },
+    {
+      "schema": "SALES",
+      "name": "V_PRODUCT_SALES",
+      "definition": "create or replace view \"SALES\".\"V_PRODUCT_SALES\" as SELECT p.sku, p.name, SUM(i.qty) AS units FROM sales.products p JOIN sales.order_items i ON i.product_id = p.id GROUP BY p.sku, p.name"
+    },
+    {
+      "schema": "SALES",
+      "name": "V_VIP_ORDERS",
+      "definition": "create or replace view \"SALES\".\"V_VIP_ORDERS\" as WITH vip AS (SELECT id FROM sales.customers WHERE tier = 'vip') SELECT o.id, o.total FROM sales.orders o JOIN vip ON vip.id = o.customer_id"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_REFRESH_DAILY_SALES",
+      "definition": "CREATE PROCEDURE \"SALES\".\"SP_REFRESH_DAILY_SALES\"() RETURNS VARCHAR LANGUAGE SQL AS $$BEGIN\n  DELETE FROM sales.daily_sales WHERE day = CURRENT_DATE();\n  INSERT INTO sales.daily_sales (day, orders, total)\n    SELECT CURRENT_DATE(), COUNT(*), SUM(total) FROM sales.orders WHERE created_at::DATE = CURRENT_DATE();\n  RETURN 'ok';\nEND;$$"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_ARCHIVE_OLD_ORDERS",
+      "definition": "CREATE PROCEDURE \"SALES\".\"SP_ARCHIVE_OLD_ORDERS\"(DAYS NUMBER) RETURNS NUMBER LANGUAGE SQL AS $$DECLARE\n  cutoff TIMESTAMP := DATEADD(day, -:days, CURRENT_TIMESTAMP());\n  moved NUMBER DEFAULT 0;\nBEGIN\n  INSERT INTO sales.archived_orders (id, customer_id, total, archived_at)\n    SELECT id, customer_id, total, CURRENT_TIMESTAMP() FROM sales.orders WHERE created_at < :cutoff;\n  DELETE FROM sales.orders WHERE created_at < :cutoff;\n  CALL sales.sp_log_action('archive');\n  RETURN moved;\nEND;$$"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_LOG_ACTION",
+      "definition": "CREATE PROCEDURE \"SALES\".\"SP_LOG_ACTION\"(ACTION VARCHAR) RETURNS VARCHAR LANGUAGE SQL AS $$BEGIN\n  INSERT INTO sales.audit_log (action, created_at) VALUES (:action, CURRENT_TIMESTAMP());\n  RETURN 'logged';\nEND;$$"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_CLOSE_ORDER",
+      "definition": "CREATE PROCEDURE \"SALES\".\"SP_CLOSE_ORDER\"(ID NUMBER) RETURNS VARCHAR LANGUAGE SQL AS $$BEGIN\n  IF (EXISTS (SELECT 1 FROM sales.orders WHERE id = :id AND status = 'open')) THEN\n    UPDATE sales.orders SET status = 'closed' WHERE id = :id;\n    CALL sales.sp_log_action('close');\n  ELSE\n    RETURN 'not open';\n  END IF;\n  RETURN 'closed';\nEND;$$"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_VIP_REPORT",
+      "definition": "CREATE PROCEDURE \"SALES\".\"SP_VIP_REPORT\"() RETURNS TABLE (ID NUMBER, TOTAL NUMBER) LANGUAGE SQL AS $$DECLARE\n  res RESULTSET DEFAULT (SELECT o.id, o.total FROM sales.orders o JOIN sales.customers c ON c.id = o.customer_id WHERE c.tier = 'vip');\nBEGIN\n  RETURN TABLE(res);\nEND;$$"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_LOOP_CUSTOMERS",
+      "definition": "CREATE PROCEDURE \"SALES\".\"SP_LOOP_CUSTOMERS\"() RETURNS VARCHAR LANGUAGE SQL AS $$DECLARE\n  c1 CURSOR FOR SELECT id FROM sales.customers WHERE tier = 'vip';\nBEGIN\n  FOR rec IN c1 DO\n    INSERT INTO sales.audit_log (action, created_at) VALUES ('vip ' || rec.id, CURRENT_TIMESTAMP());\n  END FOR;\n  RETURN 'done';\nEND;$$"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_DYNAMIC_PURGE",
+      "definition": "CREATE PROCEDURE \"SALES\".\"SP_DYNAMIC_PURGE\"(TBL VARCHAR) RETURNS VARCHAR LANGUAGE SQL AS $$BEGIN\n  EXECUTE IMMEDIATE 'DELETE FROM ' || :tbl || ' WHERE created_at < DATEADD(day, -365, CURRENT_TIMESTAMP())';\n  RETURN 'purged';\nEND;$$"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_NIGHTLY",
+      "definition": "CREATE PROCEDURE \"SALES\".\"SP_NIGHTLY\"() RETURNS VARCHAR LANGUAGE SQL AS $$BEGIN\n  CALL sales.sp_refresh_daily_sales();\n  CALL sales.sp_archive_old_orders(30);\n  EXECUTE IMMEDIATE 'TRUNCATE TABLE sales.audit_log';\n  RETURN 'ok';\nEND;$$"
+    },
+    {
+      "schema": "SALES",
+      "name": "SP_JS_CLEANUP",
+      "definition": "CREATE PROCEDURE \"SALES\".\"SP_JS_CLEANUP\"() RETURNS VARCHAR LANGUAGE JAVASCRIPT AS $$var rs = snowflake.execute({sqlText: 'DELETE FROM sales.audit_log'}); return 'ok';$$"
+    },
+    {
+      "schema": "SALES",
+      "name": "FN_ORDER_TOTAL",
+      "definition": "CREATE FUNCTION \"SALES\".\"FN_ORDER_TOTAL\"(ID NUMBER) RETURNS NUMBER LANGUAGE SQL AS $$(SELECT COALESCE(SUM(qty * price), 0) FROM sales.order_items WHERE order_id = id)$$"
+    },
+    {
+      "schema": "SALES",
+      "name": "FN_TIER_DISCOUNT",
+      "definition": "CREATE FUNCTION \"SALES\".\"FN_TIER_DISCOUNT\"(TIER VARCHAR) RETURNS NUMBER LANGUAGE SQL AS $$CASE WHEN tier = 'vip' THEN 0.2 ELSE 0 END$$"
+    },
+    {
+      "schema": "SALES",
+      "name": "FN_VIP_IDS",
+      "definition": "CREATE FUNCTION \"SALES\".\"FN_VIP_IDS\"() RETURNS TABLE (ID NUMBER) LANGUAGE SQL AS $$SELECT id FROM sales.customers WHERE tier = 'vip'$$"
+    }
+  ],
+  "dependencies": [],
+  "foreignKeys": [
+    {
+      "name": "FK_ORDERS_CUSTOMER",
+      "parentSchema": "SALES",
+      "parentTable": "ORDERS",
+      "refSchema": "SALES",
+      "refTable": "CUSTOMERS",
+      "columns": [
+        "CUSTOMER_ID"
+      ]
+    },
+    {
+      "name": "FK_ITEMS_ORDER",
+      "parentSchema": "SALES",
+      "parentTable": "ORDER_ITEMS",
+      "refSchema": "SALES",
+      "refTable": "ORDERS",
+      "columns": [
+        "ORDER_ID"
+      ]
+    },
+    {
+      "name": "FK_ITEMS_PRODUCT",
+      "parentSchema": "SALES",
+      "parentTable": "ORDER_ITEMS",
+      "refSchema": "SALES",
+      "refTable": "PRODUCTS",
+      "columns": [
+        "PRODUCT_ID"
+      ]
+    }
+  ],
+  "synonyms": [],
+  "rowCounts": []
+}
