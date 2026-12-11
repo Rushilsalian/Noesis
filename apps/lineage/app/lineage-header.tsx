@@ -16,6 +16,12 @@ export function LineageNav({ current }: { current?: 'viewer' | 'compare' }) {
       <Link href="/compare" className={link} {...(current === 'compare' ? { 'aria-current': 'page' as const } : {})}>
         Compare
       </Link>
+      <Link href="/pricing" className={link}>
+        Pricing
+      </Link>
+      <Link href="/w" className={link}>
+        Workspaces
+      </Link>
     </nav>
   );
 }

@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['pg', 'mysql2', 'mssql', 'tedious', 'nodemailer'],
   transpilePackages: [
     '@noesis/auth',
+    '@noesis/billing',
     '@noesis/db',
     '@noesis/mail',
     '@noesis/shared',

@@ -30,17 +30,22 @@ export const PaymentRequestStatus = z.enum([
 ]);
 export type PaymentRequestStatus = z.infer<typeof PaymentRequestStatus>;
 
-export interface PlanDefinition {
-  readonly slug: PlanSlug;
+/** What every sellable plan, for any product, must carry. Payment rows store only `plan`, so names and slugs stay unique across the catalog. */
+export interface SellablePlan {
+  readonly slug: string;
   readonly productSlug: string;
   readonly name: string;
   readonly monthlyInr: number;
+  readonly tagline: string;
+  readonly features: readonly string[];
+}
+
+export interface PlanDefinition extends SellablePlan {
+  readonly slug: PlanSlug;
   readonly maxDashboards: number;
   readonly maxMav: number;
   readonly atlasCities: number;
   readonly hideBranding: boolean;
-  readonly tagline: string;
-  readonly features: readonly string[];
 }
 
 export const PLAN_DEFINITIONS: Readonly<Record<PlanSlug, PlanDefinition>> = {
@@ -53,9 +58,9 @@ export const PLAN_DEFINITIONS: Readonly<Record<PlanSlug, PlanDefinition>> = {
     maxMav: 50,
     atlasCities: 0,
     hideBranding: false,
-    tagline: 'Lineage CLI/viewer (open source) and Embed development sandbox.',
+    tagline: 'Embed development sandbox. The Lineage CLI is free and open source.',
     features: [
-      'Lineage by Noesis CLI and viewer, free and open source (Apache-2.0)',
+      'The Lineage by Noesis CLI is free and open source (Apache-2.0); hosted Lineage plans are separate',
       'Up to 2 published dashboards and 50 monthly active viewers',
       'Embed SDK under Apache-2.0 with Powered by Noesis badge',
     ],
@@ -132,7 +137,121 @@ export const PLAN_DEFINITIONS: Readonly<Record<PlanSlug, PlanDefinition>> = {
 export interface ProductPlanConfigEntry {
   readonly productSlug: string;
   readonly productName: string;
-  readonly plans: readonly PlanDefinition[];
+  readonly plans: readonly SellablePlan[];
+}
+
+// ---------------------------------------------------------------------------
+// Lineage by Noesis plans (docs/specs/lineage-platform.md section 6).
+// Stored as `noesis_subscriptions(workspace_id, 'lineage')`; they never touch `noesis_workspaces.plan`.
+// ---------------------------------------------------------------------------
+
+export const LineagePlanSlug = z.enum(['lineage_free', 'lineage_pro', 'lineage_team']);
+export type LineagePlanSlug = z.infer<typeof LineagePlanSlug>;
+
+export const LineagePlanLimits = z.strictObject({
+  /** Hosted scans per UTC calendar month. */
+  hostedScansPerMonth: z.number().int().min(0),
+  /** Non-demo datasources in the workspace. */
+  datasources: z.number().int().min(0),
+  /** Stored scans (hosted plus imported). */
+  storedScans: z.number().int().min(0),
+  retentionDays: z.number().int().min(1),
+  /** Workspace-scoped private reports that members can view. */
+  privateReports: z.number().int().min(0),
+  /** Hosted scan object cap. */
+  maxObjectsPerScan: z.number().int().min(0),
+  /** Members allowed to use the gated features. */
+  members: z.number().int().min(1),
+  storedCompare: z.boolean(),
+});
+export type LineagePlanLimits = z.infer<typeof LineagePlanLimits>;
+
+export interface LineagePlanDefinition extends SellablePlan {
+  readonly slug: LineagePlanSlug;
+  readonly productSlug: 'lineage';
+  readonly limits: LineagePlanLimits;
+}
+
+/**
+ * PROPOSED prices (INR per month): the founder confirms them before M8 ships. Limits are the section 6 table.
+ * The CLI, MCP server and VS Code extension are free and open source regardless of plan.
+ */
+export const LINEAGE_PLAN_DEFINITIONS: Readonly<Record<LineagePlanSlug, LineagePlanDefinition>> = {
+  lineage_free: {
+    slug: 'lineage_free',
+    productSlug: 'lineage',
+    name: 'Lineage Free',
+    monthlyInr: 0,
+    tagline: 'Try hosted scans on one datasource. Local files and the CLI are always free.',
+    features: [
+      '3 hosted scans a month and 5 stored scans, kept 14 days',
+      '1 datasource and 1 member using hosted features',
+      'Scans up to 2,000 objects',
+    ],
+    limits: {
+      hostedScansPerMonth: 3,
+      datasources: 1,
+      storedScans: 5,
+      retentionDays: 14,
+      privateReports: 0,
+      maxObjectsPerScan: 2000,
+      members: 1,
+      storedCompare: false,
+    },
+  },
+  lineage_pro: {
+    slug: 'lineage_pro',
+    productSlug: 'lineage',
+    name: 'Lineage Pro',
+    monthlyInr: 1499,
+    tagline: 'Scheduled-style hosted scans and history for a small data team.',
+    features: [
+      '50 hosted scans a month and 100 stored scans, kept 180 days',
+      '5 datasources and 3 members',
+      'Compare stored scans and 25 private workspace reports',
+      'Scans up to 20,000 objects',
+    ],
+    limits: {
+      hostedScansPerMonth: 50,
+      datasources: 5,
+      storedScans: 100,
+      retentionDays: 180,
+      privateReports: 25,
+      maxObjectsPerScan: 20000,
+      members: 3,
+      storedCompare: true,
+    },
+  },
+  lineage_team: {
+    slug: 'lineage_team',
+    productSlug: 'lineage',
+    name: 'Lineage Team',
+    monthlyInr: 4999,
+    tagline: 'Shared lineage history across a larger team and many databases.',
+    features: [
+      '200 hosted scans a month and 500 stored scans, kept 365 days',
+      '20 datasources and 15 members',
+      'Compare stored scans and 200 private workspace reports',
+      'Scans up to 20,000 objects',
+    ],
+    limits: {
+      hostedScansPerMonth: 200,
+      datasources: 20,
+      storedScans: 500,
+      retentionDays: 365,
+      privateReports: 200,
+      maxObjectsPerScan: 20000,
+      members: 15,
+      storedCompare: true,
+    },
+  },
+};
+
+export function getLineagePlanDefinition(plan: string | null | undefined): LineagePlanDefinition {
+  if (plan && plan in LINEAGE_PLAN_DEFINITIONS) {
+    return LINEAGE_PLAN_DEFINITIONS[plan as LineagePlanSlug];
+  }
+  return LINEAGE_PLAN_DEFINITIONS.lineage_free;
 }
 
 /**
@@ -144,6 +263,16 @@ export const PRODUCT_PLAN_CATALOG: Readonly<Record<string, ProductPlanConfigEntr
     productSlug: 'embed',
     productName: 'Embed by Noesis',
     plans: [PLAN_DEFINITIONS.free, PLAN_DEFINITIONS.starter, PLAN_DEFINITIONS.growth],
+  },
+  // The free plan is listed for display but cannot be bought (its amount is 0).
+  lineage: {
+    productSlug: 'lineage',
+    productName: 'Lineage by Noesis',
+    plans: [
+      LINEAGE_PLAN_DEFINITIONS.lineage_free,
+      LINEAGE_PLAN_DEFINITIONS.lineage_pro,
+      LINEAGE_PLAN_DEFINITIONS.lineage_team,
+    ],
   },
 };
 
@@ -179,6 +308,40 @@ export const BillingSubscriptionSchema = z.strictObject({
   cancelledAt: z.iso.datetime({ offset: true }).nullable(),
 });
 export type BillingSubscription = z.infer<typeof BillingSubscriptionSchema>;
+
+export const LineageSubscriptionState = z.enum(['free', 'active', 'grace', 'expired']);
+export type LineageSubscriptionState = z.infer<typeof LineageSubscriptionState>;
+
+/**
+ * Workspace Lineage plan, limits and usage. `plan` is the effective plan (free when there is no active or
+ * grace subscription); `status` is `expired` when the latest paid subscription lapsed. Display only: the
+ * server enforces limits.
+ */
+export const LineageBillingSummary = z.strictObject({
+  plan: LineagePlanSlug,
+  status: LineageSubscriptionState,
+  currentPeriodEnd: z.iso.datetime({ offset: true }).nullable(),
+  limits: LineagePlanLimits,
+  usage: z.strictObject({
+    hostedScansThisMonth: z.number().int().min(0),
+    datasources: z.number().int().min(0),
+    storedScans: z.number().int().min(0),
+    privateReports: z.number().int().min(0),
+    members: z.number().int().min(0),
+  }),
+  /** Start of the next UTC month, when `hostedScansThisMonth` resets. */
+  hostedScansResetAt: z.iso.datetime({ offset: true }),
+});
+export type LineageBillingSummary = z.infer<typeof LineageBillingSummary>;
+
+/** Extra fields on a `plan_limit_exceeded` (403) response body, next to the standard error envelope. */
+export const PlanLimitInfo = z.strictObject({
+  limit: z.number().int().min(0),
+  used: z.number().int().min(0),
+  plan: LineagePlanSlug,
+  resetAt: z.iso.datetime({ offset: true }).optional(),
+});
+export type PlanLimitInfo = z.infer<typeof PlanLimitInfo>;
 
 export const UtrSchema = z
   .string()

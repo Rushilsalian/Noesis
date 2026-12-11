@@ -42,6 +42,7 @@ export default defineConfig([
     files: [
       'packages/auth/src/**/*.ts',
       'packages/mail/src/**/*.ts',
+      'packages/billing/src/**/*.ts',
       'packages/lineage-server/src/**/*.ts',
       'apps/lineage/app/api/**/*.ts',
       'apps/lineage/lib/server/**/*.ts',

@@ -1,0 +1,30 @@
+{
+  "name": "@noesis/billing",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./upi-payments": "./src/upi-payments.ts",
+    "./plans-config": "./src/plans-config.ts",
+    "./result": "./src/result.ts",
+    "./handlers": "./src/handlers.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@noesis/auth": "workspace:*",
+    "@noesis/db": "workspace:*",
+    "@noesis/lineage-server": "workspace:*",
+    "@noesis/mail": "workspace:*",
+    "@noesis/shared": "workspace:*",
+    "@noesis/ui": "workspace:*",
+    "qrcode": "^1.5.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6"
+  }
+}

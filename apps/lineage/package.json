@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@noesis/auth": "workspace:*",
+    "@noesis/billing": "workspace:*",
     "@noesis/db": "workspace:*",
     "@noesis/lineage-server": "workspace:*",
     "@noesis/lineage-viewer": "workspace:*",

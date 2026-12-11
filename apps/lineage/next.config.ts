@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['pg', 'nodemailer'],
   transpilePackages: [
     '@noesis/auth',
+    '@noesis/billing',
     '@noesis/db',
     '@noesis/lineage-server',
     '@noesis/lineage-viewer',

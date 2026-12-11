@@ -3,4 +3,4 @@ export const LINEAGE_ORIGIN = 'https://lineage.usenoesis.dev';
 export const STUDIO_ORIGIN = 'https://www.usenoesis.dev';
 
 /** Indexable public routes of this app. Shared reports, CLI pages and workspace pages are excluded. */
-export const PUBLIC_PATHS = ['/', '/docs'] as const;
+export const PUBLIC_PATHS = ['/', '/docs', '/pricing'] as const;
