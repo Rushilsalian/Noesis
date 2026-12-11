@@ -101,7 +101,7 @@ export function createPinnedFetch(
               delete out['content-encoding'];
               delete out['content-length'];
             }
-            resolve(new Response(noBody ? null : payload, { status, headers: out }));
+            resolve(new Response(noBody ? null : new Uint8Array(payload), { status, headers: out }));
           });
           res.on('error', () => reject(new DatasourceError('datasource_unreachable')));
         },
