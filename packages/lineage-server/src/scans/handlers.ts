@@ -9,9 +9,9 @@ import {
 import { z } from 'zod';
 import { resolveCaller } from '../auth';
 import { PlanLimitError, planLimitResponse } from '../entitlements';
-import { isJsonContentType, jsonError, newRequestId } from '../http';
+import { jsonError, newRequestId } from '../http';
 import { respond, type Result } from '../result';
-import { badParam, guarded, readJson } from '../route-helpers';
+import { badParam, guarded, readJson, readOptionalJson } from '../route-helpers';
 import { UuidParam } from '../schemas';
 import { createDefaultScanPorts, type ScanPorts } from './ports';
 import {
@@ -157,33 +157,9 @@ export function createScanHandlers(ports: ScanPorts = createDefaultScanPorts()) 
           if (caller instanceof Response) return caller;
           const id = UuidParam.safeParse((await ctx.params).id);
           if (!id.success) return badParam(requestId, 'scan id');
-          let schemas: string[] | undefined;
-          const text = await request.text();
-          if (text.trim() !== '') {
-            if (!isJsonContentType(request)) {
-              return jsonError(
-                415,
-                'unsupported_media_type',
-                'Content-Type must be application/json.',
-                requestId,
-              );
-            }
-            let raw: unknown;
-            try {
-              raw = JSON.parse(text);
-            } catch {
-              return jsonError(
-                400,
-                'validation_failed',
-                'Request body must be valid JSON.',
-                requestId,
-              );
-            }
-            const body = ScanCatalogRequest.safeParse(raw);
-            if (!body.success)
-              return jsonError(400, 'validation_failed', 'Invalid request.', requestId);
-            schemas = body.data.schemas;
-          }
+          const body = await readOptionalJson(request, ScanCatalogRequest, requestId);
+          if (!body.ok) return body.response;
+          const schemas = body.data?.schemas;
           return run(requestId, () => runCatalogStep(ports, caller.userId, id.data, schemas));
         });
       },

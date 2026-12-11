@@ -2,8 +2,9 @@ import type { CatalogSnapshotV2 } from '@noesis/shared';
 import type { DatasourceErrorCode } from '../connectors/errors';
 
 /** Spec section 5.3 caps. The row cap replaces the connectors' 5,000-row cap on this path only. */
+/** Leaves room for connect, parse and persist inside the route's maxDuration of 60 s. */
 export const CATALOG_STATEMENT_TIMEOUT_MS = 15_000;
-export const CATALOG_TOTAL_BUDGET_MS = 45_000;
+export const CATALOG_TOTAL_BUDGET_MS = 35_000;
 export const CATALOG_MAX_MODULES = 5_000;
 export const CATALOG_MAX_BYTES = 20 * 1024 * 1024;
 /** Catalog queries return one row per column/dependency, so this is far above the 5,000-row query cap. */

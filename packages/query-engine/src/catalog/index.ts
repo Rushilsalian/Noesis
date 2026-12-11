@@ -33,14 +33,14 @@ export function isHostedCatalogDialect(v: string): v is HostedCatalogDialect {
 /**
  * Wraps a connector as a catalog runner. Each statement goes through `connector.execute`, so it runs in the
  * connector's non-persisting read-only transaction (rule 9), with at most 15 s of statement time and never past
- * the 45 s total budget. The catalog row cap replaces the connectors' 5,000-row query cap for this path only.
+ * the 35 s total budget (counted from `startedAt` when given, so connector setup is included). The catalog row cap replaces the connectors' 5,000-row query cap for this path only.
  */
 export function createCatalogRunner(
   connector: Connector,
-  opts: { now?: () => number; totalBudgetMs?: number; statementTimeoutMs?: number; rowCap?: number } = {},
+  opts: { now?: () => number; startedAt?: number; totalBudgetMs?: number; statementTimeoutMs?: number; rowCap?: number } = {},
 ): CatalogRunner {
   const now = opts.now ?? Date.now;
-  const started = now();
+  const started = opts.startedAt ?? now();
   const total = opts.totalBudgetMs ?? CATALOG_TOTAL_BUDGET_MS;
   const perStatement = opts.statementTimeoutMs ?? CATALOG_STATEMENT_TIMEOUT_MS;
   const rowCap = opts.rowCap ?? CATALOG_ROW_CAP;

@@ -44,9 +44,10 @@ MAX_REQUEST_BYTES = 64 * 1024
 MAX_CATALOG_BYTES = 25 * 1024 * 1024
 MAX_RESULT_BYTES = 20 * 1024 * 1024  # REPORT_MAX_BYTES in packages/shared
 MAX_MODULES_LIMIT = 5000
-# Below the Node caller's 55 s timeout, so this function always gives up first and never
-# uploads a result for a scan Node has already failed (security re-review Low 1).
-TOTAL_BUDGET_SECONDS = 50.0
+# Well below the Node caller's 55 s timeout (which must still download and validate the result
+# within its own 60 s maxDuration), so this function always gives up first and never uploads a
+# result for a scan Node has already failed (security re-review Low 1, code review 5).
+TOTAL_BUDGET_SECONDS = 40.0
 SOCKET_TIMEOUT_SECONDS = 15.0
 DOWNLOAD_PREFIX = "/storage/v1/object/sign/"
 UPLOAD_PREFIX = "/storage/v1/object/upload/sign/"

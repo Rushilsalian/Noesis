@@ -17,8 +17,8 @@ SELECT schema_name, obj_name, type_code FROM (
   FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE c.relkind IN ('r', 'p', 'v', 'm') AND ${sys('n.nspname')}${scoped('n.nspname', scopedBy)}
   UNION ALL
-  SELECT n.nspname, p.proname,
-    CASE WHEN p.prokind = 'p' THEN 'P' WHEN p.proretset THEN 'IF' ELSE 'FN' END
+  SELECT n.nspname AS schema_name, p.proname AS obj_name,
+    CASE WHEN p.prokind = 'p' THEN 'P' WHEN p.proretset THEN 'IF' ELSE 'FN' END AS type_code
   FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
   JOIN pg_catalog.pg_language l ON l.oid = p.prolang
   WHERE p.prokind IN ('f', 'p') AND l.lanname IN ('sql', 'plpgsql') AND ${sys('n.nspname')}${scoped('n.nspname', scopedBy)}
@@ -27,7 +27,8 @@ SELECT schema_name, obj_name, type_code FROM (
 
 export function pgColumns(scopedBy: boolean): string {
   return `
-SELECT n.nspname, c.relname, a.attname, pg_catalog.format_type(a.atttypid, a.atttypmod), NOT a.attnotnull
+SELECT n.nspname AS schema_name, c.relname AS table_name, a.attname AS column_name,
+  pg_catalog.format_type(a.atttypid, a.atttypmod) AS data_type, NOT a.attnotnull AS is_nullable
 FROM pg_catalog.pg_attribute a
 JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
 JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
@@ -38,7 +39,7 @@ ORDER BY n.nspname, c.relname, a.attnum`;
 
 export function pgRowCounts(scopedBy: boolean): string {
   return `
-SELECT n.nspname, c.relname, GREATEST(c.reltuples::bigint, 0)
+SELECT n.nspname AS schema_name, c.relname AS table_name, GREATEST(c.reltuples::bigint, 0) AS row_count
 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
 WHERE c.relkind IN ('r', 'p') AND ${sys('n.nspname')}${scoped('n.nspname', scopedBy)}
 ORDER BY n.nspname, c.relname`;
@@ -46,7 +47,8 @@ ORDER BY n.nspname, c.relname`;
 
 export function pgForeignKeys(scopedBy: boolean): string {
   return `
-SELECT con.conname, sn.nspname, sc.relname, rn.nspname, rc.relname, sa.attname
+SELECT con.conname AS fk_name, sn.nspname AS parent_schema, sc.relname AS parent_table,
+  rn.nspname AS ref_schema, rc.relname AS ref_table, sa.attname AS column_name
 FROM pg_catalog.pg_constraint con
 JOIN pg_catalog.pg_class sc ON sc.oid = con.conrelid
 JOIN pg_catalog.pg_namespace sn ON sn.oid = sc.relnamespace
@@ -69,7 +71,7 @@ SELECT schema_name, obj_name, definition FROM (
   FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE c.relkind IN ('v', 'm') AND ${sys('n.nspname')}${scoped('n.nspname', scopedBy)}
   UNION ALL
-  SELECT n.nspname, p.proname, pg_catalog.pg_get_functiondef(p.oid)
+  SELECT n.nspname AS schema_name, p.proname AS obj_name, pg_catalog.pg_get_functiondef(p.oid) AS definition
   FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
   JOIN pg_catalog.pg_language l ON l.oid = p.prolang
   WHERE p.prokind IN ('f', 'p') AND l.lanname IN ('sql', 'plpgsql') AND ${sys('n.nspname')}${scoped('n.nspname', scopedBy)}
@@ -78,7 +80,8 @@ SELECT schema_name, obj_name, definition FROM (
 
 export function pgDependencies(scopedBy: boolean): string {
   return `
-SELECT DISTINCT sn.nspname, sc.relname, rn.nspname, rc.relname
+SELECT DISTINCT sn.nspname AS referencing_schema, sc.relname AS referencing_name,
+  rn.nspname AS referenced_schema, rc.relname AS referenced_name
 FROM pg_catalog.pg_depend d
 JOIN pg_catalog.pg_rewrite rw ON rw.oid = d.objid
 JOIN pg_catalog.pg_class sc ON sc.oid = rw.ev_class

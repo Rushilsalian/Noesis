@@ -1,6 +1,8 @@
 import {
   CatalogReadError,
+  createCatalogRunner,
   isHostedCatalogDialect,
+  type CatalogErrorCode,
   type HostedCatalogDialect,
 } from '@noesis/query-engine/catalog';
 import { rowToLoaded } from '@noesis/query-engine/datasources';
@@ -43,6 +45,8 @@ export const STALE_MINUTES = 15;
 const UPLOAD_TTL_MS = 2 * 60 * 60 * 1000;
 /** A parse call holds the claim this long; a later call may take it over (the function itself times out at 55 s). */
 export const PARSE_CLAIM_SECONDS = 90;
+/** The catalog read holds the `reading` claim this long (route maxDuration is 60 s); a later call may take it over. */
+export const READ_CLAIM_SECONDS = 90;
 /** Pending (`uploading`) imports per workspace. */
 export const MAX_PENDING_IMPORTS = 3;
 const IMPORT_RATE = { bucket: 'lineage_import', limit: 20, windowSeconds: 3600 };
@@ -361,51 +365,52 @@ async function assertFreeUserCap(
 // Catalog step
 // ---------------------------------------------------------------------------------------------------------
 
-function catalogFailure(e: CatalogReadError): {
+interface CatalogFailure {
   status: number;
-  code: ApiErrorCode;
+  apiCode: ApiErrorCode;
+  /** Stored in `error_code`; the UI only understands these (see `apps/lineage/lib/client/scan-driver.ts`). */
+  storedCode: string;
   message: string;
-  stored: string;
-} {
-  switch (e.code) {
-    case 'catalog_too_large':
-      return {
-        status: 413,
-        code: 'catalog_too_large',
-        message: 'This database is too large for a hosted scan. Use the free CLI instead.',
-        stored: 'catalog_too_large',
-      };
-    case 'catalog_timeout':
-    case 'query_timeout':
-      return {
-        status: 504,
-        code: 'query_timeout',
-        message: 'Reading the catalog took too long.',
-        stored: 'query_timeout',
-      };
-    case 'datasource_auth_failed':
-      return {
-        status: 502,
-        code: 'datasource_auth_failed',
-        message: 'The datasource rejected the credentials.',
-        stored: 'datasource_auth_failed',
-      };
-    case 'datasource_unreachable':
-    case 'blocked_host':
-      return {
-        status: 502,
-        code: 'datasource_unreachable',
-        message: 'Could not connect to the datasource.',
-        stored: 'datasource_unreachable',
-      };
-    default:
-      return {
-        status: 502,
-        code: 'query_failed',
-        message: 'The catalog could not be read.',
-        stored: 'internal',
-      };
-  }
+}
+
+const READ_FAILED = 'The catalog could not be read.';
+const UNREACHABLE: CatalogFailure = {
+  status: 502,
+  apiCode: 'datasource_unreachable',
+  storedCode: 'datasource_unreachable',
+  message: 'Could not connect to the datasource.',
+};
+const TIMED_OUT: CatalogFailure = {
+  status: 504,
+  apiCode: 'query_timeout',
+  storedCode: 'query_timeout',
+  message: 'Reading the catalog took too long.',
+};
+
+/** Exhaustive over `CatalogErrorCode`: adding a code to the query engine fails the type check here. */
+const CATALOG_FAILURES = {
+  catalog_too_large: {
+    status: 413,
+    apiCode: 'catalog_too_large',
+    storedCode: 'catalog_too_large',
+    message: 'This database is too large for a hosted scan. Use the free CLI instead.',
+  },
+  catalog_timeout: TIMED_OUT,
+  query_timeout: TIMED_OUT,
+  datasource_auth_failed: {
+    status: 502,
+    apiCode: 'datasource_auth_failed',
+    storedCode: 'datasource_auth_failed',
+    message: 'The datasource rejected the credentials.',
+  },
+  datasource_unreachable: UNREACHABLE,
+  blocked_host: UNREACHABLE,
+  query_failed: { status: 502, apiCode: 'query_failed', storedCode: 'internal', message: READ_FAILED },
+  internal: { status: 502, apiCode: 'query_failed', storedCode: 'internal', message: READ_FAILED },
+} as const satisfies Record<CatalogErrorCode, CatalogFailure>;
+
+function catalogFailure(e: CatalogReadError): CatalogFailure {
+  return CATALOG_FAILURES[e.code];
 }
 
 type Claim = { row: ScanRow; maxObjects: number };
@@ -417,6 +422,8 @@ export async function runCatalogStep(
   scanId: string,
   schemas: readonly string[] | undefined,
 ): Promise<Result<ScanStepResponse>> {
+  // The catalog budget counts from here, so claim, datasource load and connect time are included.
+  const startedAt = Date.now();
   const claimed = await inTx<Claim | ScanStepResponse>(ports, userId, async (tx) => {
     const row = await loadScan(tx, scanId, ports.now());
     if (!row) return notFound();
@@ -428,14 +435,23 @@ export async function runCatalogStep(
     if (row.status === 'ready' || row.status === 'failed') {
       return okResult(ScanStepResponse.parse({ scan: rowToScanSummary(row), next: null }));
     }
-    if (row.status === 'reading')
-      return failResult(409, 'scan_in_progress', 'This scan is already being read.');
     const ent = await getLineageEntitlement(tx, row.workspace_id, ports.now());
-    const upd = await tx.query<ScanRow>(
-      `update public.noesis_lineage_scans set status = 'reading'
-        where id = $1 and workspace_id = $2 and status = 'queued' returning ${SCAN_COLUMNS}`,
-      [row.id, row.workspace_id],
-    );
+    // `queued` is claimed outright. A `reading` scan is only taken over when its last write is older than
+    // READ_CLAIM_SECONDS (the invocation that held it was killed at maxDuration); `updated_at` is set by the
+    // table trigger. One conditional UPDATE, so exactly one caller wins.
+    const upd =
+      row.status === 'reading'
+        ? await tx.query<ScanRow>(
+            `update public.noesis_lineage_scans set status = 'reading'
+              where id = $1 and workspace_id = $2 and status = 'reading'
+                and updated_at < now() - make_interval(secs => $3) returning ${SCAN_COLUMNS}`,
+            [row.id, row.workspace_id, READ_CLAIM_SECONDS],
+          )
+        : await tx.query<ScanRow>(
+            `update public.noesis_lineage_scans set status = 'reading'
+              where id = $1 and workspace_id = $2 and status = 'queued' returning ${SCAN_COLUMNS}`,
+            [row.id, row.workspace_id],
+          );
     const next = upd.rows[0];
     if (!next) return failResult(409, 'scan_in_progress', 'This scan is already being read.');
     return okResult<Claim>({ row: next, maxObjects: ent.limits.maxObjectsPerScan });
@@ -488,6 +504,7 @@ export async function runCatalogStep(
     const read = await ports.readCatalog(connector, dialect, {
       schemas: schemas ?? [],
       maxObjects,
+      runner: createCatalogRunner(connector, { startedAt }),
     });
     json = read.json;
     objectCount = read.objectCount;
@@ -497,17 +514,17 @@ export async function runCatalogStep(
         ? catalogFailure(e)
         : {
             status: 500,
-            code: 'internal' as const,
+            apiCode: 'internal' as const,
             message: 'Something went wrong.',
-            stored: 'internal',
+            storedCode: 'internal',
           };
     ports.log({
       requestId: row.id,
       route: 'POST /scans/:id/catalog',
       userId,
-      event: `catalog_${f.stored}`,
+      event: `catalog_${f.storedCode}`,
     });
-    return fail(f.status, f.code, f.message, f.stored);
+    return fail(f.status, f.apiCode, f.message, f.storedCode);
   }
 
   const path = catalogPath;

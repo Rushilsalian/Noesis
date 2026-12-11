@@ -246,7 +246,7 @@ describe('catalog runner', () => {
     await expect(runner.run('select 1')).rejects.toMatchObject({ code: 'catalog_too_large' });
   });
 
-  it('stops at the 45 s total budget and shrinks the last statement timeout', async () => {
+  it('stops at the 35 s total budget and shrinks the last statement timeout', async () => {
     let t = 0;
     const seen: number[] = [];
     const runner = createCatalogRunner(
@@ -259,9 +259,29 @@ describe('catalog runner', () => {
     );
     await runner.run('a');
     await runner.run('b');
+    expect(seen).toEqual([15_000, 15_000]);
+    t = 30_000;
     await runner.run('c');
-    expect(seen).toEqual([15_000, 15_000, 5_000]);
+    expect(seen[2]).toBe(5_000);
     await expect(runner.run('d')).rejects.toMatchObject({ code: 'catalog_timeout' });
+  });
+
+  it('counts the budget from startedAt, so time spent before the runner existed is included', async () => {
+    const seen: number[] = [];
+    const runner = createCatalogRunner(
+      fakeConnector(async (_q, o) => {
+        seen.push(o.timeoutMs);
+        return { columns: [], rows: [], truncated: false };
+      }),
+      { now: () => 30_000, startedAt: 0 },
+    );
+    await runner.run('a');
+    expect(seen).toEqual([5_000]);
+    const late = createCatalogRunner(fakeConnector(async () => ({ columns: [], rows: [], truncated: false })), {
+      now: () => 35_000,
+      startedAt: 0,
+    });
+    await expect(late.run('a')).rejects.toMatchObject({ code: 'catalog_timeout' });
   });
 
   it('maps connector errors to coded errors without driver text', async () => {

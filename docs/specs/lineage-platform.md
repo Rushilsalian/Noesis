@@ -225,7 +225,7 @@ The device-start response returns the lineage host as `verificationUri`.
    - Audit `lineage.scan.create` with `consent_version`.
 2. **Browser → `POST /scans/:id/catalog`** (`maxDuration` 60)
    - Status `reading`. `getConnector` decrypts inside the connector.
-   - `packages/query-engine/src/catalog/<dialect>.ts` runs fixed queries mirroring Python's, with bound filters, a 15 s timeout per statement and a 45 s total budget.
+   - `packages/query-engine/src/catalog/<dialect>.ts` runs fixed queries mirroring Python's, with bound filters, a 15 s timeout per statement and a 35 s total budget counted from the start of the catalog request (the route's `maxDuration` is 60 s). A scan stuck in `reading` for more than 90 s (last write) may be taken over by the next catalog call.
    - Caps: the plan's `maxObjectsPerScan`, the hard cap of 5,000 modules and a 20 MiB snapshot. Over a cap → `catalog_too_large` with "use the CLI".
    - Connectors' 5,000-row cap is replaced by a catalog-specific cap on this path only.
    - The snapshot is Zod-validated and uploaded with the service client to `noesis-lineage/catalogs/<ws>/<id>.json`. Status `parsing`.
@@ -399,9 +399,10 @@ The founder adds a DNS record only if the domain's DNS is not managed in Vercel.
 
 ## 9. Edge cases, failure modes, security
 - **Isolation:**
-  - Scans, datasources and subscriptions are always loaded by `(id, workspace_id)` under `withUserRls`.
+  - Scans and subscriptions are always loaded by `(id, workspace_id)` under `withUserRls`.
+  - Datasources are loaded with the service client by `(id, workspace_id)`, only after the role check and the RLS-scoped scan load have passed in the same request. `noesis_datasources` has no `noesis_app` grant (same as the console), so it cannot be read under `withUserRls`.
   - Non-members get 404, never 403.
-  - The service client is used only for Storage, cron and the existing admin billing actions.
+  - Otherwise the service client is used only for Storage, cron and the existing admin billing actions.
 - **Billing:**
   - The amount is computed server-side from the catalog only. A client-sent plan or price is ignored.
   - Limits are checked under an advisory lock, so concurrent creates cannot both pass.

@@ -15,11 +15,11 @@ const inList = (col: string, count: number): string =>
   count > 0 ? ` AND ${col} IN (${placeholders(count, (i) => `@${i}`)})` : '';
 
 export const mssqlObjects = (n: number): string =>
-  `${LOCK}SELECT s.name, o.name, o.type FROM sys.objects AS o JOIN sys.schemas AS s ON s.schema_id = o.schema_id ` +
+  `${LOCK}SELECT s.name AS schema_name, o.name AS obj_name, o.type AS type_code FROM sys.objects AS o JOIN sys.schemas AS s ON s.schema_id = o.schema_id ` +
   `WHERE o.is_ms_shipped = 0 AND o.type IN ('U', 'V', 'P', 'FN', 'IF', 'TF', 'SN')${inList('s.name', n)} ORDER BY s.name, o.name`;
 
 export const mssqlColumns = (n: number): string =>
-  `${LOCK}SELECT s.name, o.name, c.name, COALESCE(bt.name, ut.name), c.max_length, c.precision, c.scale, c.is_nullable ` +
+  `${LOCK}SELECT s.name AS schema_name, o.name AS obj_name, c.name AS column_name, COALESCE(bt.name, ut.name) AS type_name, c.max_length AS max_length, c.precision AS num_precision, c.scale AS num_scale, c.is_nullable AS is_nullable ` +
   'FROM sys.columns AS c JOIN sys.objects AS o ON o.object_id = c.object_id ' +
   'JOIN sys.schemas AS s ON s.schema_id = o.schema_id ' +
   'JOIN sys.types AS ut ON ut.user_type_id = c.user_type_id ' +
@@ -27,11 +27,11 @@ export const mssqlColumns = (n: number): string =>
   `WHERE o.is_ms_shipped = 0 AND o.type IN ('U', 'V')${inList('s.name', n)} ORDER BY s.name, o.name, c.column_id`;
 
 export const mssqlSynonyms = (n: number): string =>
-  `${LOCK}SELECT s.name, y.name, y.base_object_name FROM sys.synonyms AS y JOIN sys.schemas AS s ON s.schema_id = y.schema_id ` +
+  `${LOCK}SELECT s.name AS schema_name, y.name AS synonym_name, y.base_object_name AS base_object_name FROM sys.synonyms AS y JOIN sys.schemas AS s ON s.schema_id = y.schema_id ` +
   `WHERE 1 = 1${inList('s.name', n)} ORDER BY s.name, y.name`;
 
 export const mssqlForeignKeys = (n: number): string =>
-  `${LOCK}SELECT fk.name, ps.name, po.name, rs.name, ro.name, pc.name FROM sys.foreign_keys AS fk ` +
+  `${LOCK}SELECT fk.name AS fk_name, ps.name AS parent_schema, po.name AS parent_table, rs.name AS ref_schema, ro.name AS ref_table, pc.name AS column_name FROM sys.foreign_keys AS fk ` +
   'JOIN sys.foreign_key_columns AS fkc ON fkc.constraint_object_id = fk.object_id ' +
   'JOIN sys.objects AS po ON po.object_id = fk.parent_object_id JOIN sys.schemas AS ps ON ps.schema_id = po.schema_id ' +
   'JOIN sys.objects AS ro ON ro.object_id = fk.referenced_object_id JOIN sys.schemas AS rs ON rs.schema_id = ro.schema_id ' +
@@ -39,17 +39,17 @@ export const mssqlForeignKeys = (n: number): string =>
   `WHERE 1 = 1${inList('ps.name', n)} ORDER BY fk.name, fkc.constraint_column_id`;
 
 export const mssqlRowCounts = (n: number): string =>
-  `${LOCK}SELECT s.name, o.name, SUM(ps.row_count) FROM sys.dm_db_partition_stats AS ps ` +
+  `${LOCK}SELECT s.name AS schema_name, o.name AS obj_name, SUM(ps.row_count) AS row_count FROM sys.dm_db_partition_stats AS ps ` +
   'JOIN sys.objects AS o ON o.object_id = ps.object_id JOIN sys.schemas AS s ON s.schema_id = o.schema_id ' +
   `WHERE ps.index_id IN (0, 1) AND o.type = 'U' AND o.is_ms_shipped = 0${inList('s.name', n)} GROUP BY s.name, o.name ORDER BY s.name, o.name`;
 
 export const mssqlModules = (n: number): string =>
-  `${LOCK}SELECT s.name, o.name, m.definition FROM sys.sql_modules AS m ` +
+  `${LOCK}SELECT s.name AS schema_name, o.name AS obj_name, m.definition AS definition FROM sys.sql_modules AS m ` +
   'JOIN sys.objects AS o ON o.object_id = m.object_id JOIN sys.schemas AS s ON s.schema_id = o.schema_id ' +
   `WHERE o.is_ms_shipped = 0 AND o.type IN ('V', 'P', 'FN', 'IF', 'TF')${inList('s.name', n)} ORDER BY s.name, o.name`;
 
 export const mssqlDependencies = (n: number): string =>
-  `${LOCK}SELECT rs.name, ro.name, d.referenced_server_name, d.referenced_database_name, d.referenced_schema_name, d.referenced_entity_name ` +
+  `${LOCK}SELECT rs.name AS referencing_schema, ro.name AS referencing_name, d.referenced_server_name AS referenced_server, d.referenced_database_name AS referenced_database, d.referenced_schema_name AS referenced_schema, d.referenced_entity_name AS referenced_name ` +
   'FROM sys.sql_expression_dependencies AS d JOIN sys.objects AS ro ON ro.object_id = d.referencing_id ' +
   'JOIN sys.schemas AS rs ON rs.schema_id = ro.schema_id ' +
   `WHERE d.referencing_class = 1 AND ro.is_ms_shipped = 0 AND d.referenced_entity_name IS NOT NULL${inList('rs.name', n)} ` +

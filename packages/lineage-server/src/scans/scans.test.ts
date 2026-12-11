@@ -286,6 +286,7 @@ describe('POST /scans/:id/catalog', () => {
     expect(hx.readCatalog).toHaveBeenCalledWith(expect.anything(), 'postgres', {
       schemas: [],
       maxObjects: 2000,
+      runner: expect.anything(),
     });
   });
 
@@ -294,6 +295,7 @@ describe('POST /scans/:id/catalog', () => {
     expect(hx.readCatalog).toHaveBeenCalledWith(expect.anything(), 'postgres', {
       schemas: ['sales'],
       maxObjects: 2000,
+      runner: expect.anything(),
     });
   });
 
@@ -360,6 +362,53 @@ describe('POST /scans/:id/catalog', () => {
     expect((await handlers.catalog.POST(req(`${BASE}/${SCAN}/catalog`, 'POST'), ID)).status).toBe(
       409,
     );
+    expect(hx.readCatalog).not.toHaveBeenCalled();
+  });
+
+  it('does not take over a fresh reading scan (last write 60 s ago)', async () => {
+    hx.world.scans.set(SCAN, scanRow({ status: 'reading' }));
+    hx.world.readingAt.set(SCAN, new Date(hx.world.now.getTime() - 60_000));
+    const res = await handlers.catalog.POST(req(`${BASE}/${SCAN}/catalog`, 'POST'), ID);
+    expect(res.status).toBe(409);
+    expect(hx.readCatalog).not.toHaveBeenCalled();
+    expect(hx.world.scans.get(SCAN)?.status).toBe('reading');
+  });
+
+  it('takes over a reading scan stuck for more than 90 s and finishes the step', async () => {
+    hx.world.scans.set(SCAN, scanRow({ status: 'reading' }));
+    hx.world.readingAt.set(SCAN, new Date(hx.world.now.getTime() - 91_000));
+    const res = await handlers.catalog.POST(req(`${BASE}/${SCAN}/catalog`, 'POST'), ID);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ next: 'parse', scan: { status: 'parsing' } });
+    expect(hx.readCatalog).toHaveBeenCalledTimes(1);
+    // the takeover is one conditional UPDATE on status and age
+    expect(
+      hx.world.sql.some((q) => /status = 'reading'\s+and updated_at < now\(\)/.test(q)),
+    ).toBe(true);
+  });
+
+  it('a second caller cannot take over a scan the first just took over', async () => {
+    hx.world.scans.set(SCAN, scanRow({ status: 'reading' }));
+    hx.world.readingAt.set(SCAN, new Date(hx.world.now.getTime() - 91_000));
+    hx.readCatalog.mockImplementationOnce(async () => {
+      const second = await handlers.catalog.POST(req(`${BASE}/${SCAN}/catalog`, 'POST'), ID);
+      expect(second.status).toBe(409);
+      return { json: '{}', objectCount: 7 } as never;
+    });
+    const res = await handlers.catalog.POST(req(`${BASE}/${SCAN}/catalog`, 'POST'), ID);
+    expect(res.status).toBe(200);
+  });
+
+  it('passes a runner whose budget counts from before the connector is built', async () => {
+    await handlers.catalog.POST(req(`${BASE}/${SCAN}/catalog`, 'POST'), ID);
+    const opts = hx.readCatalog.mock.calls[0]?.[2] as { runner?: { run: unknown } };
+    expect(typeof opts.runner?.run).toBe('function');
+  });
+
+  it('rejects an oversized body with 413 and an empty body is allowed', async () => {
+    const big = req(`${BASE}/${SCAN}/catalog`, 'POST', { schemas: ['x'.repeat(300_000)] });
+    expect((await handlers.catalog.POST(big, ID)).status).toBe(413);
+    expect(hx.readCatalog).not.toHaveBeenCalled();
   });
 
   it('rejects an invalid body', async () => {

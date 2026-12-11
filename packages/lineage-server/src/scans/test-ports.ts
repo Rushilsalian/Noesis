@@ -50,6 +50,8 @@ export interface World {
   /** scan id -> when the parse claim was taken */
   /** Like Postgres: `now()` has microseconds (`micros`), which a JS Date read back cannot carry. */
   parseClaims: Map<string, { at: Date; micros: number }>;
+  /** scan id -> `updated_at` of the last `reading` write (absent = just now) */
+  readingAt: Map<string, Date>;
   /** rate-limit buckets that answer `false` */
   limited: Set<string>;
   /** options passed to every `signedUploadUrl` call */
@@ -122,6 +124,7 @@ export function makeWorld(over: Partial<World> = {}): World {
     audits: [],
     now: new Date('2026-12-11T10:00:00Z'),
     parseClaims: new Map(),
+    readingAt: new Map(),
     limited: new Set(),
     uploadOpts: [],
     ...over,
@@ -293,7 +296,21 @@ export function makeTx(w: World, userId: string): Tx {
         return rows([]);
       }
       if (text.includes("set status = 'reading'")) {
-        return rows(mine && mine.status === 'queued' ? [apply(mine, { status: 'reading' })] : []);
+        if (text.includes('updated_at <')) {
+          // Takeover of a stuck `reading` scan: only when its last write is older than $3 seconds.
+          const at = w.readingAt.get(id) ?? w.now;
+          const stale = at.getTime() < w.now.getTime() - Number(values[2]) * 1000;
+          if (mine && mine.status === 'reading' && stale) {
+            w.readingAt.set(id, w.now);
+            return rows([apply(mine, { status: 'reading' })]);
+          }
+          return rows([]);
+        }
+        if (mine && mine.status === 'queued') {
+          w.readingAt.set(id, w.now);
+          return rows([apply(mine, { status: 'reading' })]);
+        }
+        return rows([]);
       }
       if (text.includes("set status = 'parsing'")) {
         return rows(

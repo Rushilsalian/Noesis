@@ -1,5 +1,6 @@
 import type { CompiledQuery, ExecuteOptions, RawResult } from '../types';
 import { DatasourceError, withDeadline } from './errors';
+import { RowBudget } from './limits';
 import { assertProbeName, type DdlProbeOutcome, type PooledConnector, type Row, type TestSession } from './session';
 
 export interface SnowflakeTarget {
@@ -59,20 +60,53 @@ async function execSnowflakeStatement(
   if (!res.ok) {
     return { status: res.status };
   }
-  const json = (await res.json()) as {
-    resultSetMetaData?: { rowType?: { name?: string }[] };
-    data?: unknown[][];
-  };
+  const json = (await res.json()) as SnowflakeStatementBody;
   const columns = (json.resultSetMetaData?.rowType ?? []).map((r, i) => r.name ?? `col_${i}`);
-  const rows = json.data ?? [];
+  const budget = new RowBudget(maxRows);
+  let more = pushRows(budget, json.data);
+  // Large results come back in partitions; partition 0 is inline and the rest are fetched in order, through the
+  // same (pinned-host) fetch, until the row or byte budget is hit. The caller's deadline aborts `signal`.
+  const partitions = json.resultSetMetaData?.partitionInfo?.length ?? 1;
+  if (more && partitions > 1) {
+    const handle = json.statementHandle;
+    if (typeof handle !== 'string' || handle === '') throw new DatasourceError('query_failed');
+    for (let n = 1; n < partitions && more; n += 1) {
+      const part = await fetchImpl(
+        `https://${target.host}/api/v2/statements/${encodeURIComponent(handle)}?partition=${n}`,
+        {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${target.token}`,
+            Accept: 'application/json',
+            'X-Snowflake-Authorization-Token-Type': 'PROGRAMMATIC_ACCESS_TOKEN',
+          },
+          ...(signal ? { signal } : {}),
+        },
+      );
+      if (part.status === 401 || part.status === 403) throw new DatasourceError('datasource_auth_failed');
+      if (!part.ok) throw new DatasourceError('query_failed');
+      const body = (await part.json()) as SnowflakeStatementBody;
+      more = pushRows(budget, body.data);
+    }
+  }
   return {
     status: res.status,
-    result: {
-      columns,
-      rows: rows.slice(0, maxRows),
-      truncated: rows.length > maxRows,
-    },
+    result: { columns, rows: budget.rows, truncated: budget.truncated },
   };
+}
+
+interface SnowflakeStatementBody {
+  statementHandle?: string;
+  resultSetMetaData?: { rowType?: { name?: string }[]; partitionInfo?: unknown[] };
+  data?: unknown[][];
+}
+
+/** Returns false once the budget is exhausted (the caller stops reading further partitions). */
+function pushRows(budget: RowBudget, data: unknown[][] | undefined): boolean {
+  for (const row of data ?? []) {
+    if (!budget.push(row)) return false;
+  }
+  return true;
 }
 
 export function createSnowflakeConnector(target: SnowflakeTarget, fetchImpl: typeof fetch = fetch): PooledConnector {
