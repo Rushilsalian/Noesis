@@ -1,7 +1,13 @@
 import type { CompiledQuery, ExecuteOptions, RawResult } from '../types';
 import { DatasourceError, withDeadline } from './errors';
 import { RowBudget } from './limits';
-import { assertProbeName, type DdlProbeOutcome, type PooledConnector, type Row, type TestSession } from './session';
+import {
+  assertProbeName,
+  type DdlProbeOutcome,
+  type PooledConnector,
+  type Row,
+  type TestSession,
+} from './session';
 
 export interface SnowflakeTarget {
   host: string;
@@ -13,7 +19,9 @@ export interface SnowflakeTarget {
   token: string;
 }
 
-function toSnowflakeBindings(parameters: readonly unknown[]): Record<string, { type: string; value: string }> {
+function toSnowflakeBindings(
+  parameters: readonly unknown[],
+): Record<string, { type: string; value: string }> {
   const out: Record<string, { type: string; value: string }> = {};
   parameters.forEach((v, i) => {
     const key = String(i + 1);
@@ -27,6 +35,13 @@ function toSnowflakeBindings(parameters: readonly unknown[]): Record<string, { t
   });
   return out;
 }
+
+/**
+ * Overall deadline for each connection-test call (statements themselves time out after 5 s on Snowflake), so a
+ * server that trickles bytes cannot hold the test open until the function is killed. An abort fails closed: the
+ * read-only check then reports `check_failed`, never read-only.
+ */
+const SESSION_CALL_MS = 10_000;
 
 async function execSnowflakeStatement(
   target: SnowflakeTarget,
@@ -75,24 +90,29 @@ async function execSnowflakeStatement(
   const partitions = Array.isArray(info) ? info.length : 1;
   if (more && partitions > 1) {
     const handle = json.statementHandle;
-    if (typeof handle !== 'string' || !HANDLE_RE.test(handle)) throw new DatasourceError('query_failed');
+    if (typeof handle !== 'string' || !HANDLE_RE.test(handle))
+      throw new DatasourceError('query_failed');
     for (let n = 1; n < partitions && more; n += 1) {
       if (signal?.aborted) throw new DatasourceError('query_timeout');
       if (n >= MAX_PARTITIONS) {
         budget.truncated = true;
         break;
       }
-      const part = await fetchImpl(`https://${target.host}/api/v2/statements/${handle}?partition=${n}`, {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${target.token}`,
-          Accept: 'application/json',
-          'X-Snowflake-Authorization-Token-Type': 'PROGRAMMATIC_ACCESS_TOKEN',
+      const part = await fetchImpl(
+        `https://${target.host}/api/v2/statements/${handle}?partition=${n}`,
+        {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${target.token}`,
+            Accept: 'application/json',
+            'X-Snowflake-Authorization-Token-Type': 'PROGRAMMATIC_ACCESS_TOKEN',
+          },
+          redirect: 'error',
+          ...(signal ? { signal } : {}),
         },
-        redirect: 'error',
-        ...(signal ? { signal } : {}),
-      });
-      if (part.status === 401 || part.status === 403) throw new DatasourceError('datasource_auth_failed');
+      );
+      if (part.status === 401 || part.status === 403)
+        throw new DatasourceError('datasource_auth_failed');
       if (part.status !== 200) throw new DatasourceError('query_failed');
       const body = (await part.json()) as SnowflakeStatementBody;
       more = pushRows(budget, body.data);
@@ -123,7 +143,10 @@ function pushRows(budget: RowBudget, data: unknown[][] | undefined): boolean {
   return true;
 }
 
-export function createSnowflakeConnector(target: SnowflakeTarget, fetchImpl: typeof fetch = fetch): PooledConnector {
+export function createSnowflakeConnector(
+  target: SnowflakeTarget,
+  fetchImpl: typeof fetch = fetch,
+): PooledConnector {
   return {
     dialect: 'snowflake',
     execute(q: CompiledQuery, opts: ExecuteOptions): Promise<RawResult> {
@@ -139,7 +162,8 @@ export function createSnowflakeConnector(target: SnowflakeTarget, fetchImpl: typ
             fetchImpl,
             signal,
           );
-          if (res.status === 401 || res.status === 403) throw new DatasourceError('datasource_auth_failed');
+          if (res.status === 401 || res.status === 403)
+            throw new DatasourceError('datasource_auth_failed');
           if (!res.result) throw new DatasourceError('query_failed');
           return res.result;
         })(),
@@ -165,21 +189,38 @@ export async function openSnowflakeSession(
         1,
         5,
         fetchImpl,
+        AbortSignal.timeout(SESSION_CALL_MS),
       );
       if (r.status === 401 || r.status === 403) throw new DatasourceError('datasource_auth_failed');
       const val = r.result?.rows[0]?.[0];
       return val == null ? null : `Snowflake ${String(val)}`;
     },
     async query(sqlText: string): Promise<Row[]> {
-      const r = await execSnowflakeStatement(target, { sql: sqlText, parameters: [] }, 100, 5, fetchImpl);
+      const r = await execSnowflakeStatement(
+        target,
+        { sql: sqlText, parameters: [] },
+        100,
+        5,
+        fetchImpl,
+        AbortSignal.timeout(SESSION_CALL_MS),
+      );
       if (!r.result) throw new DatasourceError('query_failed');
-      return r.result.rows.map((vals) => Object.fromEntries(r.result!.columns.map((c, idx) => [c, vals[idx] ?? null])));
+      return r.result.rows.map((vals) =>
+        Object.fromEntries(r.result!.columns.map((c, idx) => [c, vals[idx] ?? null])),
+      );
     },
     async ddlProbe(tableName: string): Promise<DdlProbeOutcome> {
       assertProbeName(tableName);
       // no-string-sql: allow -- Name validated by assertProbeName (/^noesis_ro_probe_[0-9a-f]{8}$/).
       const probeSql = `CREATE TABLE "${tableName}" (x INT)`;
-      const r = await execSnowflakeStatement(target, { sql: probeSql, parameters: [] }, 1, 5, fetchImpl);
+      const r = await execSnowflakeStatement(
+        target,
+        { sql: probeSql, parameters: [] },
+        1,
+        5,
+        fetchImpl,
+        AbortSignal.timeout(SESSION_CALL_MS),
+      );
       if (r.status === 403 || r.status === 422 || r.status === 401) {
         return { kind: 'denied', code: '42501' };
       }

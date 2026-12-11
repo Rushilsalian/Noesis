@@ -57,6 +57,10 @@ export function createPinnedFetch(
           headers,
           // SNI must be a hostname: Node rejects (and deprecates) an IP literal here.
           servername: isIP(host) ? undefined : host,
+          // Covers the connect phase explicitly (not just the global agent's default) and, with agent: false, never
+          // reuses a pooled socket that was opened to an earlier pinned address for the same host.
+          timeout: IDLE_TIMEOUT_MS,
+          agent: false,
           // Node 20+ connects with autoSelectFamily and asks for `{ all: true }`, which expects an array; answering
           // with a single address then fails every connection (ERR_INVALID_IP_ADDRESS). Answer both shapes.
           lookup: pinnedLookup(pin),
