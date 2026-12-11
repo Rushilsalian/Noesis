@@ -58,14 +58,14 @@ We started with the hard part: **the backend that makes multi-tenant queries saf
 
 **Key decisions:**
 
-| Decision | Why It Matters |
-|----------|----------------|
-| Kysely as compiler-only, not executor | We own timeouts, caps, and connection pooling. Drivers execute `{sql, parameters}` we give them. |
-| Tenant filter injected server-side, first `WHERE` clause | The query spec **never** contains a tenant field. Embed tokens are the only source. |
-| `noesis_demo_reader` role with `CONNECTION LIMIT 3` | Demo data on shared Supabase — zero customer config to try it. |
-| AES-256-GCM encrypted datasource secrets, AAD-bound to row | Ciphertext can't be moved between rows. Rotation via key versioning. |
-| SSRF guard: DNS resolve → pin IP → TLS with `servername` | Defeats DNS rebinding. Private hosts blocked on Vercel. |
-| Binary collation fix for string tenants | MySQL `ci`/MSSQL `CI_AS` make `'acme' = 'ACME '` true. We emit `col = ? AND CAST(col AS BINARY) = CAST(? AS BINARY)`. |
+| Decision                                                     | Why It Matters                                                                                                                |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Kysely as compiler-only, not executor                        | We own timeouts, caps, and connection pooling. Drivers execute `{sql, parameters}` we give them.                            |
+| Tenant filter injected server-side, first `WHERE` clause   | The query spec **never** contains a tenant field. Embed tokens are the only source.                                     |
+| `noesis_demo_reader` role with `CONNECTION LIMIT 3`      | Demo data on shared Supabase — zero customer config to try it.                                                               |
+| AES-256-GCM encrypted datasource secrets, AAD-bound to row   | Ciphertext can't be moved between rows. Rotation via key versioning.                                                          |
+| SSRF guard: DNS resolve → pin IP → TLS with `servername` | Defeats DNS rebinding. Private hosts blocked on Vercel.                                                                       |
+| Binary collation fix for string tenants                      | MySQL `ci`/MSSQL `CI_AS` make `'acme' = 'ACME '` true. We emit `col = ? AND CAST(col AS BINARY) = CAST(? AS BINARY)`. |
 
 **The demo datasource** is the secret weapon: a pre-loaded Supabase project with 3 synthetic tenants (`acme`, `globex`, `initech`), 60K orders, 1.5K customers. You click "Add demo data" and you're building dashboards in 30 seconds. No credentials, no network setup.
 
@@ -120,6 +120,7 @@ import { NoesisDashboard } from 'noesis-embed/react';
 ```
 
 **Bundle size gate (CI-enforced):**
+
 - `index.js` (web component): **72.7 KB gzipped** — limit 150 KB
 - `react.js` (React entry): **12.7 KB gzipped** — limit 40 KB
 - ECharts lazy chunk: ~200 KB (loads on demand)
@@ -130,14 +131,14 @@ import { NoesisDashboard } from 'noesis-embed/react';
 
 ### 1. Tenant Isolation That Can't Be Bypassed
 
-| Layer | Mechanism |
-|-------|-----------|
-| **Token** | HS256 JWT, 15 min max, `aud` = dashboard ID, `tenant_value` claim |
-| **Mint** | Server-to-server only. Rejects requests with `Origin` header. API key never touches browser. |
-| **Verify** | `jose` JWT verify → `noesis_embed_authorize()` RPC → rate limits (jti 300/min, tenant 1200/min, key soft 30K/min) |
-| **Query** | `createEmbedScope(tenant_value)` builds `tenant_column = $1` as **first** WHERE predicate. Dataset must have `embeddable=true` + `tenant_column` + `tenant_column_type`. |
-| **Collation** | Exact-byte match on all 3 dialects. MySQL: `col = ? AND CAST(col AS BINARY) = CAST(? AS BINARY)`. Postgres: `col = $1 AND col::text COLLATE "C" = $1`. |
-| **Type coercion** | Dataset save validates `tenant_column_type` against introspected column type. Integer columns reject `'12abc'`. |
+| Layer                   | Mechanism                                                                                                                                                                                |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Token**         | HS256 JWT, 15 min max, `aud` = dashboard ID, `tenant_value` claim                                                                                                                    |
+| **Mint**          | Server-to-server only. Rejects requests with `Origin` header. API key never touches browser.                                                                                           |
+| **Verify**        | `jose` JWT verify → `noesis_embed_authorize()` RPC → rate limits (jti 300/min, tenant 1200/min, key soft 30K/min)                                                                  |
+| **Query**         | `createEmbedScope(tenant_value)` builds `tenant_column = $1` as **first** WHERE predicate. Dataset must have `embeddable=true` + `tenant_column` + `tenant_column_type`. |
+| **Collation**     | Exact-byte match on all 3 dialects. MySQL: `col = ? AND CAST(col AS BINARY) = CAST(? AS BINARY)`. Postgres: `col = $1 AND col::text COLLATE "C" = $1`.                               |
+| **Type coercion** | Dataset save validates `tenant_column_type` against introspected column type. Integer columns reject `'12abc'`.                                                                      |
 
 **Result:** Cross-tenant leaks are impossible by design. The security e2e suite proves it: Acme's token never returns Globex's totals.
 
@@ -157,12 +158,12 @@ const spec = {
 };
 ```
 
-| Feature | Postgres | MySQL | SQL Server |
-|---------|----------|-------|------------|
-| Date grain | `date_trunc('month', col)` | `DATE_FORMAT(col, '%Y-%m')` | `DATEFROMPARTS(YEAR(col), MONTH(col), 1)` |
-| `contains` (case-insensitive) | `col ILIKE ? ESCAPE '\'` | `LOWER(col) LIKE LOWER(?) ESCAPE '\'` | `LOWER(col) LIKE LOWER(?) ESCAPE '\'` |
-| Row cap | `LIMIT 5001` | `LIMIT 5001` | `TOP 5001` |
-| Read-only txn | `BEGIN READ ONLY` | `START TRANSACTION READ ONLY` | Relies on verified read-only user |
+| Feature                         | Postgres                     | MySQL                                   | SQL Server                                  |
+| ------------------------------- | ---------------------------- | --------------------------------------- | ------------------------------------------- |
+| Date grain                      | `date_trunc('month', col)` | `DATE_FORMAT(col, '%Y-%m')`           | `DATEFROMPARTS(YEAR(col), MONTH(col), 1)` |
+| `contains` (case-insensitive) | `col ILIKE ? ESCAPE '\'`   | `LOWER(col) LIKE LOWER(?) ESCAPE '\'` | `LOWER(col) LIKE LOWER(?) ESCAPE '\'`     |
+| Row cap                         | `LIMIT 5001`               | `LIMIT 5001`                          | `TOP 5001`                                |
+| Read-only txn                   | `BEGIN READ ONLY`          | `START TRANSACTION READ ONLY`         | Relies on verified read-only user           |
 
 **No string-built SQL.** The compiler uses `sql.id(column)` for every identifier. A grep check (`check-no-string-sql.mjs`) fails CI if `sql.raw`, `sql.lit`, or template literals with `${` appear in the query engine.
 
@@ -179,6 +180,7 @@ The console is a visual editor:
 7. **Publish** — freezes `published_spec` (embed reads only this)
 
 **Publish blocking reasons** (all server-side):
+
 - No charts
 - Any chart fails to compile
 - Any dataset not `embeddable`
@@ -260,6 +262,7 @@ examples/nextjs-host/
 **Deployed at:** https://nextjs-host.usenoesis.dev (custom domain on Vercel, syd1 region)
 
 **What it proves:**
+
 - Same dashboard, two tenants, different data (Acme: ₹30.5Cr / 20K orders vs Globex: ₹21.6Cr / 18K orders)
 - Token minted server-side during SSR → browser saves one round trip
 - `getToken` callback auto-refreshes before expiry
@@ -271,11 +274,11 @@ examples/nextjs-host/
 
 ## Performance: Real Numbers from India → Sydney
 
-| Metric | Cache Miss | Cache Hit |
-|--------|------------|-----------|
-| **Server `durationMs` p95** | 207 ms | 234 ms |
-| **Client `/query/chart` p95** | 1,193 ms | 963 ms |
-| **First chart on screen p95** | 2,349 ms | **1,567 ms** |
+| Metric                                | Cache Miss | Cache Hit          |
+| ------------------------------------- | ---------- | ------------------ |
+| **Server `durationMs` p95**   | 207 ms     | 234 ms             |
+| **Client `/query/chart` p95** | 1,193 ms   | 963 ms             |
+| **First chart on screen p95**   | 2,349 ms   | **1,567 ms** |
 
 **First-chart hit p95 (1.57s) is marginally over our 1.5s target** — measured from India (~420ms RTT to syd1). The waterfall: page load → SDK startup → dashboard GET (prefetch) → KPI paints from cache. Intermittent tails are likely cold starts. We accepted this (Phase 3 gate) and will optimize the waterfall in Phase 4.
 
@@ -285,17 +288,17 @@ examples/nextjs-host/
 
 ## Security: The Things We Obsessed Over
 
-| Threat | Mitigation |
-|--------|------------|
-| Cross-tenant data leak | Server-side tenant injection, binary collation, type coercion checks, embed-only datasets require tenant column |
-| SQL injection | Field allow-list map, `sql.id()` for all identifiers, bound parameters, strict Zod validation, `check-no-string-sql` |
-| SSRF / DNS rebinding | Resolve all IPs, reject private/link-local/metadata, pin resolved IP, TLS `servername=host` |
-| Writable datasource user | Read-only verification on every config change (catalog + DDL probe) |
-| Token/key leakage | API key hashed (SHA256), never logged. JWT signed with `jose`, `alg: HS256` enforced. Keys revocable. |
-| Origin spoofing | Exact-match allow-list (20/workspace). Browser sends `Origin`; non-browser can forge it → token is the credential. |
-| Rate limit DoS | Per-jti (300/min), per-tenant (1200/min), per-key soft (30K/min). Narrow→wide, stop-on-deny. Fail closed (429). |
-| XSS in tooltips | ECharts formatters HTML-escape. Shadow DOM doesn't isolate scripts. |
-| CSS injection | Theme values validated (color regex, fontFamily regex, radius 0–24). Applied via `style.setProperty`, never string-built. |
+| Threat                   | Mitigation                                                                                                                   |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Cross-tenant data leak   | Server-side tenant injection, binary collation, type coercion checks, embed-only datasets require tenant column              |
+| SQL injection            | Field allow-list map, `sql.id()` for all identifiers, bound parameters, strict Zod validation, `check-no-string-sql`     |
+| SSRF / DNS rebinding     | Resolve all IPs, reject private/link-local/metadata, pin resolved IP, TLS `servername=host`                                |
+| Writable datasource user | Read-only verification on every config change (catalog + DDL probe)                                                          |
+| Token/key leakage        | API key hashed (SHA256), never logged. JWT signed with `jose`, `alg: HS256` enforced. Keys revocable.                    |
+| Origin spoofing          | Exact-match allow-list (20/workspace). Browser sends `Origin`; non-browser can forge it → token is the credential.        |
+| Rate limit DoS           | Per-jti (300/min), per-tenant (1200/min), per-key soft (30K/min). Narrow→wide, stop-on-deny. Fail closed (429).             |
+| XSS in tooltips          | ECharts formatters HTML-escape. Shadow DOM doesn't isolate scripts.                                                          |
+| CSS injection            | Theme values validated (color regex, fontFamily regex, radius 0–24). Applied via `style.setProperty`, never string-built. |
 
 **Security reviewer sign-off:** Required for all migrations, query engine, auth, embed tokens, datasources. Phase 3 migrations: FAIL → PASS round 2 → PASS round 3.
 
@@ -303,15 +306,15 @@ examples/nextjs-host/
 
 ## What We Deferred (And Why)
 
-| Feature | Phase | Reason |
-|---------|-------|--------|
-| Custom-SQL datasets | 3.x | `node-sql-parser` dialect coverage + security review needed |
-| Iframe embed mode | Later | No demand yet; `frame-ancestors 'none'` for now |
-| Wildcard origins | Later | Exact origins only — defense in depth |
-| Per-key dashboard scoping | Later | One key mints for any dashboard in workspace |
-| Row-level rules beyond tenant | Later | Fixed filters + tenant column covers 90% of cases |
-| SSO pass-through | Later | Host manages auth; we only need `userId` (opaque) in token |
-| Usage/billing UI | Later | Manual UPI QR + UTR proof for now (`noesis_payment_requests`) |
+| Feature                       | Phase | Reason                                                          |
+| ----------------------------- | ----- | --------------------------------------------------------------- |
+| Custom-SQL datasets           | 3.x   | `node-sql-parser` dialect coverage + security review needed   |
+| Iframe embed mode             | Later | No demand yet; `frame-ancestors 'none'` for now               |
+| Wildcard origins              | Later | Exact origins only — defense in depth                          |
+| Per-key dashboard scoping     | Later | One key mints for any dashboard in workspace                    |
+| Row-level rules beyond tenant | Later | Fixed filters + tenant column covers 90% of cases               |
+| SSO pass-through              | Later | Host manages auth; we only need `userId` (opaque) in token    |
+| Usage/billing UI              | Later | Manual UPI QR + UTR proof for now (`noesis_payment_requests`) |
 
 ---
 
@@ -353,13 +356,13 @@ exports: { ".", "./react", "./theme-defaults", "./package.json" }
 
 **noesis-embed solves embedded analytics for B2B SaaS by:**
 
-✅ **Handling multi-tenancy correctly** — token-based, server-enforced, binary-collation-safe  
-✅ **Supporting your database** — Postgres/MySQL/SQL Server with read-only users  
-✅ **Giving you a visual builder** — no SQL, no YAML, drag-drop dashboards  
-✅ **Shipping a tiny SDK** — 73 KB (web component) / 13 KB (React) gzipped  
-✅ **Looking like your product** — Shadow DOM, CSS variable theming, INR formats  
-✅ **Running on Vercel** — no Docker, no long-running servers, fluid compute  
-✅ **Being auditable** — query logs, cache stats, rate limits, all per-tenant  
+✅ **Handling multi-tenancy correctly** — token-based, server-enforced, binary-collation-safe
+✅ **Supporting your database** — Postgres/MySQL/SQL Server with read-only users
+✅ **Giving you a visual builder** — no SQL, no YAML, drag-drop dashboards
+✅ **Shipping a tiny SDK** — 73 KB (web component) / 13 KB (React) gzipped
+✅ **Looking like your product** — Shadow DOM, CSS variable theming, INR formats
+✅ **Running on Vercel** — no Docker, no long-running servers, fluid compute
+✅ **Being auditable** — query logs, cache stats, rate limits, all per-tenant
 
 **Try it:** `npm install noesis-embed` → [Quickstart](https://app.usenoesis.dev/docs/embed/quickstart) → [Live Demo](https://nextjs-host.usenoesis.dev) → [Example Host Code](https://github.com/usenoesis/Noesis/tree/main/examples/nextjs-host)
 
