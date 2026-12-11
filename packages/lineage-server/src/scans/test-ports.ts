@@ -48,7 +48,8 @@ export interface World {
   audits: { action: string; metadata: Record<string, unknown> }[];
   now: Date;
   /** scan id -> when the parse claim was taken */
-  parseClaims: Map<string, Date>;
+  /** Like Postgres: `now()` has microseconds (`micros`), which a JS Date read back cannot carry. */
+  parseClaims: Map<string, { at: Date; micros: number }>;
   /** rate-limit buckets that answer `false` */
   limited: Set<string>;
   /** options passed to every `signedUploadUrl` call */
@@ -135,7 +136,10 @@ function usage(w: World, ws: string, monthStart: Date) {
     (s) =>
       s.origin === 'hosted' &&
       new Date(s.created_at) >= monthStart &&
-      !(s.status === 'failed' && (s.error_code === 'parse_failed' || s.error_code === 'parse_timeout')),
+      !(
+        s.status === 'failed' &&
+        (s.error_code === 'parse_failed' || s.error_code === 'parse_timeout')
+      ),
   ).length;
   return {
     hosted_scans_month: hosted,
@@ -154,7 +158,10 @@ function apply(row: ScanRow, patch: Partial<ScanRow>): ScanRow {
 /** A transaction that answers the statements in `service.ts` against `World`. Throws on anything unknown. */
 export function makeTx(w: World, userId: string): Tx {
   return {
-    async query<R = Record<string, unknown>>(text: string, values: unknown[] = []): Promise<{ rows: R[] }> {
+    async query<R = Record<string, unknown>>(
+      text: string,
+      values: unknown[] = [],
+    ): Promise<{ rows: R[] }> {
       w.sql.push(text.replace(/\s+/g, ' ').trim());
       const rows = (r: unknown[]): { rows: R[] } => ({ rows: r as R[] });
       const visible = (s: ScanRow | undefined): ScanRow | undefined =>
@@ -163,7 +170,12 @@ export function makeTx(w: World, userId: string): Tx {
       if (text.includes('pg_advisory_xact_lock')) return rows([]);
       if (text.includes('select 1 from public.noesis_lineage_scans')) {
         const ws = String(values[0]);
-        return rows([...w.scans.values()].filter((s) => s.workspace_id === ws && ACTIVE.has(s.status)).slice(0, 1).map(() => ({ '?column?': 1 })));
+        return rows(
+          [...w.scans.values()]
+            .filter((s) => s.workspace_id === ws && ACTIVE.has(s.status))
+            .slice(0, 1)
+            .map(() => ({ '?column?': 1 })),
+        );
       }
       if (text.includes('from public.noesis_subscriptions')) {
         return rows(
@@ -179,7 +191,8 @@ export function makeTx(w: World, userId: string): Tx {
       if (text.includes('noesis_lineage_usage')) {
         return rows([usage(w, String(values[0]), new Date(String(values[1])))]);
       }
-      if (text.includes('noesis_lineage_user_free_hosted_scans')) return rows([{ n: w.userFreeScans }]);
+      if (text.includes('noesis_lineage_user_free_hosted_scans'))
+        return rows([{ n: w.userFreeScans }]);
       if (text.includes('from public.noesis_workspace_members')) {
         const role = w.members[String(values[1])]?.[String(values[0])];
         return rows(role ? [{ role }] : []);
@@ -188,21 +201,37 @@ export function makeTx(w: World, userId: string): Tx {
         const ws = String(values[0]);
         const cutoff = w.now.getTime() - Number(values[1]) * 60_000;
         const hit = [...w.scans.values()].filter(
-          (s) => s.workspace_id === ws && ACTIVE.has(s.status) && (w.stale.get(s.id)?.getTime() ?? Infinity) < cutoff,
+          (s) =>
+            s.workspace_id === ws &&
+            ACTIVE.has(s.status) &&
+            (w.stale.get(s.id)?.getTime() ?? Infinity) < cutoff,
         );
         for (const s of hit) apply(s, { status: 'failed', error_code: 'stale_timeout' });
         return rows(hit.map((s) => ({ catalog_path: s.catalog_path })));
       }
-      if (text.includes("from public.noesis_lineage_scans where workspace_id = $1 and origin = 'upload'") || (text.includes('count(*)') && text.includes("status = 'uploading'"))) {
+      if (
+        text.includes(
+          "from public.noesis_lineage_scans where workspace_id = $1 and origin = 'upload'",
+        ) ||
+        (text.includes('count(*)') && text.includes("status = 'uploading'"))
+      ) {
         const ws = String(values[0]);
-        return rows([{ n: [...w.scans.values()].filter((s) => s.workspace_id === ws && s.origin === 'upload' && s.status === 'uploading').length }]);
+        return rows([
+          {
+            n: [...w.scans.values()].filter(
+              (s) => s.workspace_id === ws && s.origin === 'upload' && s.status === 'uploading',
+            ).length,
+          },
+        ]);
       }
 
       if (/^\s*insert into public\.noesis_lineage_scans/.test(text)) {
-        const [id = "", ws = "", createdBy = ""] = values as string[];
+        const [id = '', ws = '', createdBy = ''] = values as string[];
         const origin = text.includes("'hosted'") ? 'hosted' : 'upload';
         if (origin === 'hosted') {
-          const active = [...w.scans.values()].some((s) => s.workspace_id === ws && ACTIVE.has(s.status));
+          const active = [...w.scans.values()].some(
+            (s) => s.workspace_id === ws && ACTIVE.has(s.status),
+          );
           if (active) throw Object.assign(new Error('duplicate key'), { code: '23505' });
         }
         const row =
@@ -237,7 +266,9 @@ export function makeTx(w: World, userId: string): Tx {
         return rows([row]);
       }
 
-      if (/from public\.noesis_lineage_scans\s+where id = \$1$/.test(text.replace(/\s+/g, ' ').trim())) {
+      if (
+        /from public\.noesis_lineage_scans\s+where id = \$1$/.test(text.replace(/\s+/g, ' ').trim())
+      ) {
         const s = visible(w.scans.get(String(values[0])));
         return rows(s ? [s] : []);
       }
@@ -252,10 +283,11 @@ export function makeTx(w: World, userId: string): Tx {
       const mine = cur && cur.workspace_id === ws ? visible(cur) : undefined;
 
       if (text.includes('set parse_started_at')) {
-        const at = w.parseClaims.get(id);
+        const at = w.parseClaims.get(id)?.at;
         const free = !at || at.getTime() < w.now.getTime() - Number(values[2]) * 1000;
         if (mine && mine.status === 'parsing' && free) {
-          w.parseClaims.set(id, w.now);
+          const truncated = text.includes("date_trunc('milliseconds', now())");
+          w.parseClaims.set(id, { at: w.now, micros: truncated ? 0 : 456 });
           return rows([{ ...mine, parse_started_at: w.now }]);
         }
         return rows([]);
@@ -265,16 +297,23 @@ export function makeTx(w: World, userId: string): Tx {
       }
       if (text.includes("set status = 'parsing'")) {
         return rows(
-          mine && mine.status === 'reading' ? [apply(mine, { status: 'parsing', object_count: Number(values[2]) })] : [],
+          mine && mine.status === 'reading'
+            ? [apply(mine, { status: 'parsing', object_count: Number(values[2]) })]
+            : [],
         );
       }
       if (text.includes("set status = 'failed', error_code = $3")) {
-        if (mine && ACTIVE.has(mine.status)) apply(mine, { status: 'failed', error_code: String(values[2]) });
+        if (mine && ACTIVE.has(mine.status))
+          apply(mine, { status: 'failed', error_code: String(values[2]) });
         return rows([]);
       }
       if (text.includes("set status = 'ready', size_bytes")) {
         const claim = w.parseClaims.get(id);
-        const owned = claim !== undefined && new Date(String(values[8])).getTime() === claim.getTime();
+        // A JS Date parameter has no microseconds, so it only equals a claim stored without them.
+        const owned =
+          claim !== undefined &&
+          claim.micros === 0 &&
+          new Date(String(values[8])).getTime() === claim.at.getTime();
         return rows(
           mine && mine.status === 'parsing' && owned
             ? [
@@ -298,10 +337,12 @@ export function makeTx(w: World, userId: string): Tx {
         );
       }
       if (text.includes("set status = 'failed', error_code = 'invalid_graph'")) {
-        if (mine && mine.status === 'uploading') apply(mine, { status: 'failed', error_code: 'invalid_graph' });
+        if (mine && mine.status === 'uploading')
+          apply(mine, { status: 'failed', error_code: 'invalid_graph' });
         return rows([]);
       }
-      if (text.includes('set label')) return rows(mine ? [apply(mine, { label: String(values[2]) })] : []);
+      if (text.includes('set label'))
+        return rows(mine ? [apply(mine, { label: String(values[2]) })] : []);
       if (/^\s*delete from public\.noesis_lineage_scans/.test(text)) {
         if (mine) w.scans.delete(id);
         return rows([]);
@@ -351,7 +392,10 @@ export interface Harness {
   getConnector: ReturnType<typeof vi.fn>;
 }
 
-export function makeHarness(world: World = makeWorld(), env: Record<string, string | undefined> = {}): Harness {
+export function makeHarness(
+  world: World = makeWorld(),
+  env: Record<string, string | undefined> = {},
+): Harness {
   const storage = makeStorage(world);
   const fetchMock = vi.fn();
   const readCatalog = vi.fn(async () => ({
@@ -366,7 +410,10 @@ export function makeHarness(world: World = makeWorld(), env: Record<string, stri
   const ports: ScanPorts = {
     withRls: async (userId, fn) => fn(makeTx(world, userId)),
     storage,
-    loadDatasource: async (ws, id) => (world.datasource && world.datasource.workspace_id === ws && world.datasource.id === id ? world.datasource : null),
+    loadDatasource: async (ws, id) =>
+      world.datasource && world.datasource.workspace_id === ws && world.datasource.id === id
+        ? world.datasource
+        : null,
     getConnector: getConnector as never,
     readCatalog: readCatalog as never,
     rateLimit: async (bucket) => !world.limited.has(bucket),

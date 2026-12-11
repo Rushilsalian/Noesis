@@ -6,10 +6,14 @@ import { STALE_MINUTES } from './service';
 
 const HOUR = 60 * 60 * 1000;
 const BATCH = 200;
+/** id lookups use `in.(...)` in the query string; 100 UUIDs keep it well under 8 KB. */
+const LOOKUP_CHUNK = 100;
+const SCAN_FILE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.json$/;
 const FOLDERS = 100;
 const FILES = 500;
 /** An import row nobody uploaded to (`uploading` for 3 hours). */
 const PENDING_UPLOAD_MS = 3 * HOUR;
+const FAILED_RESULT_LOOKBACK_MS = 72 * HOUR;
 const CATALOG_MAX_AGE_MS = HOUR;
 const ORPHAN_MAX_AGE_MS = 3 * HOUR;
 /** A failed scan's result object is dead weight once the (50 s) parse budget is long over. */
@@ -24,6 +28,8 @@ export interface CronQuery extends Result {
   delete(): CronQuery;
   eq(column: string, value: unknown): CronQuery;
   lt(column: string, value: string): CronQuery;
+  gt(column: string, value: string): CronQuery;
+  order(column: string, options: { ascending: boolean }): CronQuery;
   not(column: string, op: 'is', value: null): CronQuery;
   in(column: string, values: string[]): CronQuery;
   limit(n: number): CronQuery;
@@ -57,14 +63,19 @@ async function deleteRows(deps: ScansCronDeps, rows: PathRow[]): Promise<number>
   const paths = rows.flatMap((r) => [r.storage_path, ...(r.catalog_path ? [r.catalog_path] : [])]);
   // Objects first: a row is only deleted once its objects are gone.
   if (!(await deps.storage.remove(paths))) return 0;
-  const { error } = await deps.db
-    .from(TABLE)
-    .delete()
-    .in(
-      'id',
-      rows.map((r) => r.id),
-    );
-  return error ? 0 : rows.length;
+  let deleted = 0;
+  for (let i = 0; i < rows.length; i += LOOKUP_CHUNK) {
+    const chunk = rows.slice(i, i + LOOKUP_CHUNK);
+    const { error } = await deps.db
+      .from(TABLE)
+      .delete()
+      .in(
+        'id',
+        chunk.map((r) => r.id),
+      );
+    if (!error) deleted += chunk.length;
+  }
+  return deleted;
 }
 
 /** Every object under `<root>/<folder>/` (all folders, all pages). Folders are collected first: removals shift offsets. */
@@ -85,7 +96,9 @@ async function listAllObjects(
     for (let io = 0; deps.now() < deadline; io += FILES) {
       const files = await deps.storage.list(`${root}/${folder}`, FILES, io);
       if (!files || files.length === 0) break;
-      out.push(...files.map((f) => ({ path: `${root}/${folder}/${f.name}`, createdAt: f.createdAt })));
+      out.push(
+        ...files.map((f) => ({ path: `${root}/${folder}/${f.name}`, createdAt: f.createdAt })),
+      );
       if (files.length < FILES) break;
     }
   }
@@ -123,12 +136,15 @@ async function sweepCatalogs(deps: ScansCronDeps, deadline: number): Promise<num
 /** Result objects with no scan row (a parse that finished after its scan was deleted, an abandoned upload). */
 async function sweepOrphanResults(deps: ScansCronDeps, deadline: number): Promise<number> {
   const cutoff = deps.now() - ORPHAN_MAX_AGE_MS;
-  const old = (await listAllObjects(deps, 'scans', deadline)).filter((f) => olderThan(f.createdAt, cutoff));
+  // Only `<uuid>.json` names: one malformed name would fail the uuid cast for its whole batch forever.
+  const old = (await listAllObjects(deps, 'scans', deadline)).filter(
+    (f) => olderThan(f.createdAt, cutoff) && SCAN_FILE.test(f.path.split('/').pop() ?? ''),
+  );
   const orphans: string[] = [];
-  for (let i = 0; i < old.length; i += BATCH) {
-    const batch = old.slice(i, i + BATCH);
+  for (let i = 0; i < old.length; i += LOOKUP_CHUNK) {
+    const batch = old.slice(i, i + LOOKUP_CHUNK);
     const ids = batch.map((f) => (f.path.split('/').pop() ?? '').replace(/\.json$/, ''));
-    const found = await deps.db.from(TABLE).select('id').in('id', ids).limit(BATCH);
+    const found = await deps.db.from(TABLE).select('id').in('id', ids).limit(LOOKUP_CHUNK);
     // If the lookup fails, delete nothing from this batch.
     if (found.error || !Array.isArray(found.data)) continue;
     const have = new Set((found.data as { id: string }[]).map((r) => r.id));
@@ -141,15 +157,25 @@ async function sweepOrphanResults(deps: ScansCronDeps, deadline: number): Promis
 
 export async function runScansCron(deps: ScansCronDeps): Promise<ScansCronCounts> {
   const deadline = deps.now() + WALL_CLOCK_MS;
-  const counts: ScansCronCounts = { failedStale: 0, catalogsRemoved: 0, expiredScans: 0, pendingUploads: 0, failedResults: 0, orphanResults: 0 };
+  const counts: ScansCronCounts = {
+    failedStale: 0,
+    catalogsRemoved: 0,
+    expiredScans: 0,
+    pendingUploads: 0,
+    failedResults: 0,
+    orphanResults: 0,
+  };
 
   // The function fails the stale scans, nulls their `catalog_path` and returns the old paths (nulls possible).
   const stale = await deps.db.rpc('noesis_lineage_fail_stale_scans', { p_minutes: STALE_MINUTES });
   if (!stale.error && Array.isArray(stale.data)) {
     const rows = stale.data as { catalog_path: string | null }[];
     counts.failedStale = rows.length;
-    const paths = rows.flatMap((r) => (typeof r.catalog_path === 'string' && r.catalog_path ? [r.catalog_path] : []));
-    for (let i = 0; i < paths.length; i += FILES) await deps.storage.remove(paths.slice(i, i + FILES));
+    const paths = rows.flatMap((r) =>
+      typeof r.catalog_path === 'string' && r.catalog_path ? [r.catalog_path] : [],
+    );
+    for (let i = 0; i < paths.length; i += FILES)
+      await deps.storage.remove(paths.slice(i, i + FILES));
   }
 
   counts.catalogsRemoved = await sweepCatalogs(deps, deadline);
@@ -180,6 +206,10 @@ export async function runScansCron(deps: ScansCronDeps): Promise<ScansCronCounts
     .select('id, storage_path, catalog_path')
     .eq('status', 'failed')
     .lt('finished_at', new Date(deps.now() - FAILED_RESULT_MAX_AGE_MS).toISOString())
+    // Failed rows stay until they expire: look back 3 days (the cron runs daily) so old, already
+    // cleaned rows do not crowd out newer ones.
+    .gt('finished_at', new Date(deps.now() - FAILED_RESULT_LOOKBACK_MS).toISOString())
+    .order('finished_at', { ascending: false })
     .limit(BATCH);
   if (!failed.error && Array.isArray(failed.data) && failed.data.length > 0) {
     counts.failedResults = await removeInBatches(
@@ -199,7 +229,8 @@ export function createScansCronHandlers(deps?: Partial<ScansCronDeps>) {
   return {
     async GET(request: Request): Promise<Response> {
       const requestId = newRequestId();
-      if (!isCronAuthorized(request)) return jsonError(401, 'unauthenticated', 'Unauthorized.', requestId);
+      if (!isCronAuthorized(request))
+        return jsonError(401, 'unauthenticated', 'Unauthorized.', requestId);
       try {
         const counts = await runScansCron({
           db: deps?.db ?? (createServiceSupabase() as unknown as CronDb),

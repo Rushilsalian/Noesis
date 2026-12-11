@@ -1,4 +1,8 @@
-import { CatalogReadError, isHostedCatalogDialect, type HostedCatalogDialect } from '@noesis/query-engine/catalog';
+import {
+  CatalogReadError,
+  isHostedCatalogDialect,
+  type HostedCatalogDialect,
+} from '@noesis/query-engine/catalog';
 import { rowToLoaded } from '@noesis/query-engine/datasources';
 import {
   GetScanResponse,
@@ -21,7 +25,12 @@ import {
   type PatchScanRequest,
 } from '@noesis/shared';
 import { sha256Hex } from '../generators';
-import { assertLineageLimit, getLineageEntitlement, PlanLimitError, type LineageEntitlement } from '../entitlements';
+import {
+  assertLineageLimit,
+  getLineageEntitlement,
+  PlanLimitError,
+  type LineageEntitlement,
+} from '../entitlements';
 import { failResult, okResult, type Result } from '../result';
 import { signParseRequest } from './parse-signature';
 import type { ScanPorts, Tx } from './ports';
@@ -89,8 +98,10 @@ export function rowToScanSummary(r: ScanRow): ScanSummary {
   });
 }
 
-export const scanStoragePath = (workspaceId: string, id: string): string => `scans/${workspaceId}/${id}.json`;
-export const catalogStoragePath = (workspaceId: string, id: string): string => `catalogs/${workspaceId}/${id}.json`;
+export const scanStoragePath = (workspaceId: string, id: string): string =>
+  `scans/${workspaceId}/${id}.json`;
+export const catalogStoragePath = (workspaceId: string, id: string): string =>
+  `catalogs/${workspaceId}/${id}.json`;
 
 const notFound = () => failResult(404, 'not_found', 'Scan not found.');
 const internal = () => failResult(500, 'internal', 'Something went wrong.');
@@ -107,20 +118,29 @@ const abort = (status: number, code: ApiErrorCode, message: string): never => {
 };
 
 /** Non-members get 404 (no existence leak); members below `min` get 403. */
-export async function requireRole(tx: Tx, userId: string, workspaceId: string, min: MemberRole): Promise<MemberRole> {
+export async function requireRole(
+  tx: Tx,
+  userId: string,
+  workspaceId: string,
+  min: MemberRole,
+): Promise<MemberRole> {
   const res = await tx.query<{ role: MemberRole }>(
     'select role from public.noesis_workspace_members where workspace_id = $1 and user_id = $2',
     [workspaceId, userId],
   );
   const role = res.rows[0]?.role;
   if (!role || !(role in RANK)) return abort(404, 'not_found', 'Scan not found.');
-  if (RANK[role] > RANK[min]) return abort(403, 'forbidden', 'You do not have permission to do this.');
+  if (RANK[role] > RANK[min])
+    return abort(403, 'forbidden', 'You do not have permission to do this.');
   return role;
 }
 
 /** Loads a scan by id under RLS (non-members see nothing); later writes use (id, workspace_id) from the row. */
 async function loadScan(tx: Tx, id: string, now: Date): Promise<ScanRow | null> {
-  const res = await tx.query<ScanRow>(`select ${SCAN_COLUMNS} from public.noesis_lineage_scans where id = $1`, [id]);
+  const res = await tx.query<ScanRow>(
+    `select ${SCAN_COLUMNS} from public.noesis_lineage_scans where id = $1`,
+    [id],
+  );
   const row = res.rows[0];
   if (!row) return null;
   // Expired scans are gone to callers even before the cron deletes them.
@@ -189,7 +209,11 @@ function isUniqueViolation(e: unknown): boolean {
 }
 
 /** Runs a transaction body, turning `ScanAbort` into its typed result. */
-async function inTx<T>(ports: ScanPorts, userId: string, fn: (tx: Tx) => Promise<Result<T>>): Promise<Result<T>> {
+async function inTx<T>(
+  ports: ScanPorts,
+  userId: string,
+  fn: (tx: Tx) => Promise<Result<T>>,
+): Promise<Result<T>> {
   try {
     return await ports.withRls(userId, fn);
   } catch (e) {
@@ -206,7 +230,11 @@ async function inTx<T>(ports: ScanPorts, userId: string, fn: (tx: Tx) => Promise
  * Order (spec 5.3): session and Origin are checked by the handler; then role, plan limits, the per-user free
  * cap (security finding L2), the datasource, and the insert. Throws `PlanLimitError` for the handler to map.
  */
-export async function createScan(ports: ScanPorts, userId: string, req: CreateScanRequest): Promise<Result<ScanSummary>> {
+export async function createScan(
+  ports: ScanPorts,
+  userId: string,
+  req: CreateScanRequest,
+): Promise<Result<ScanSummary>> {
   const consentVersion = SCAN_CONSENT_VERSION;
   const id = ports.newId();
   const stalePaths: string[] = [];
@@ -222,9 +250,18 @@ export async function createScan(ports: ScanPorts, userId: string, req: CreateSc
     if (ds === 'error') return internal();
     if (!ds) return failResult(404, 'not_found', 'Datasource not found.');
     const dialect = dialectForType(ds.type);
-    if (!dialect) return failResult(422, 'datasource_type_unsupported', 'This datasource type cannot be scanned.');
+    if (!dialect)
+      return failResult(
+        422,
+        'datasource_type_unsupported',
+        'This datasource type cannot be scanned.',
+      );
     if (ds.status !== 'active') {
-      return failResult(409, 'datasource_inactive', 'The datasource has not passed its connection test.');
+      return failResult(
+        409,
+        'datasource_inactive',
+        'The datasource has not passed its connection test.',
+      );
     }
 
     // A double-click that hits the one-active rule must not use up a daily slot (the unique index still decides races).
@@ -232,14 +269,24 @@ export async function createScan(ports: ScanPorts, userId: string, req: CreateSc
       `select 1 from public.noesis_lineage_scans where workspace_id = $1 and status in ${ACTIVE} limit 1`,
       [req.workspaceId],
     );
-    if (active.rows.length > 0) return failResult(409, 'scan_in_progress', 'A scan is already running for this workspace.');
+    if (active.rows.length > 0)
+      return failResult(409, 'scan_in_progress', 'A scan is already running for this workspace.');
 
     // Counts attempts, failures included, so a failing datasource cannot be used to burn compute.
-    if (!(await ports.rateLimit(SCAN_DAILY_RATE.bucket, userId, SCAN_DAILY_RATE.limit, SCAN_DAILY_RATE.windowSeconds))) {
+    if (
+      !(await ports.rateLimit(
+        SCAN_DAILY_RATE.bucket,
+        userId,
+        SCAN_DAILY_RATE.limit,
+        SCAN_DAILY_RATE.windowSeconds,
+      ))
+    ) {
       return failResult(429, 'rate_limited', 'Too many scans today. Try again tomorrow.');
     }
 
-    const expiresAt = new Date(ports.now().getTime() + ent.limits.retentionDays * 86_400_000).toISOString();
+    const expiresAt = new Date(
+      ports.now().getTime() + ent.limits.retentionDays * 86_400_000,
+    ).toISOString();
     try {
       const ins = await tx.query<ScanRow>(
         `insert into public.noesis_lineage_scans
@@ -283,14 +330,22 @@ export async function createScan(ports: ScanPorts, userId: string, req: CreateSc
 }
 
 /** Free workspaces: one user cannot multiply the free quota across workspaces. */
-async function assertFreeUserCap(tx: Tx, userId: string, ent: LineageEntitlement, now: Date): Promise<void> {
+async function assertFreeUserCap(
+  tx: Tx,
+  userId: string,
+  ent: LineageEntitlement,
+  now: Date,
+): Promise<void> {
   if (ent.plan !== 'lineage_free') return;
   // Serialises one user's concurrent creates across workspaces, so the count below cannot be raced.
-  await tx.query("select pg_advisory_xact_lock(hashtext('noesis_lineage_user:' || $1::text))", [userId]);
-  const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
-  const res = await tx.query<{ n: number | string }>('select public.noesis_lineage_user_free_hosted_scans($1) as n', [
-    monthStart,
+  await tx.query("select pg_advisory_xact_lock(hashtext('noesis_lineage_user:' || $1::text))", [
+    userId,
   ]);
+  const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+  const res = await tx.query<{ n: number | string }>(
+    'select public.noesis_lineage_user_free_hosted_scans($1) as n',
+    [monthStart],
+  );
   const used = Math.max(0, Number(res.rows[0]?.n ?? 0) || 0);
   if (used + 1 > ent.limits.hostedScansPerMonth) {
     throw new PlanLimitError({
@@ -306,7 +361,12 @@ async function assertFreeUserCap(tx: Tx, userId: string, ent: LineageEntitlement
 // Catalog step
 // ---------------------------------------------------------------------------------------------------------
 
-function catalogFailure(e: CatalogReadError): { status: number; code: ApiErrorCode; message: string; stored: string } {
+function catalogFailure(e: CatalogReadError): {
+  status: number;
+  code: ApiErrorCode;
+  message: string;
+  stored: string;
+} {
   switch (e.code) {
     case 'catalog_too_large':
       return {
@@ -317,7 +377,12 @@ function catalogFailure(e: CatalogReadError): { status: number; code: ApiErrorCo
       };
     case 'catalog_timeout':
     case 'query_timeout':
-      return { status: 504, code: 'query_timeout', message: 'Reading the catalog took too long.', stored: 'query_timeout' };
+      return {
+        status: 504,
+        code: 'query_timeout',
+        message: 'Reading the catalog took too long.',
+        stored: 'query_timeout',
+      };
     case 'datasource_auth_failed':
       return {
         status: 502,
@@ -334,7 +399,12 @@ function catalogFailure(e: CatalogReadError): { status: number; code: ApiErrorCo
         stored: 'datasource_unreachable',
       };
     default:
-      return { status: 502, code: 'query_failed', message: 'The catalog could not be read.', stored: 'internal' };
+      return {
+        status: 502,
+        code: 'query_failed',
+        message: 'The catalog could not be read.',
+        stored: 'internal',
+      };
   }
 }
 
@@ -351,12 +421,15 @@ export async function runCatalogStep(
     const row = await loadScan(tx, scanId, ports.now());
     if (!row) return notFound();
     await requireRole(tx, userId, row.workspace_id, 'editor');
-    if (row.origin !== 'hosted') return failResult(409, 'validation_failed', 'This scan was not made by a hosted scan.');
-    if (row.status === 'parsing') return okResult(ScanStepResponse.parse({ scan: rowToScanSummary(row), next: 'parse' }));
+    if (row.origin !== 'hosted')
+      return failResult(409, 'validation_failed', 'This scan was not made by a hosted scan.');
+    if (row.status === 'parsing')
+      return okResult(ScanStepResponse.parse({ scan: rowToScanSummary(row), next: 'parse' }));
     if (row.status === 'ready' || row.status === 'failed') {
       return okResult(ScanStepResponse.parse({ scan: rowToScanSummary(row), next: null }));
     }
-    if (row.status === 'reading') return failResult(409, 'scan_in_progress', 'This scan is already being read.');
+    if (row.status === 'reading')
+      return failResult(409, 'scan_in_progress', 'This scan is already being read.');
     const ent = await getLineageEntitlement(tx, row.workspace_id, ports.now());
     const upd = await tx.query<ScanRow>(
       `update public.noesis_lineage_scans set status = 'reading'
@@ -372,43 +445,74 @@ export async function runCatalogStep(
   const { row, maxObjects } = claimed.body;
 
   const catalogPath = catalogStoragePath(row.workspace_id, row.id);
-  const fail = async (status: number, code: ApiErrorCode, message: string, stored: string): Promise<Result<never>> => {
+  const fail = async (
+    status: number,
+    code: ApiErrorCode,
+    message: string,
+    stored: string,
+  ): Promise<Result<never>> => {
     await markFailed(ports, userId, row, stored);
     await removeCatalogs(ports, [catalogPath]);
     return failResult(status, code, message);
   };
 
-  if (!row.datasource_id) return fail(409, 'datasource_inactive', 'The datasource was deleted.', 'datasource_deleted');
+  if (!row.datasource_id)
+    return fail(409, 'datasource_inactive', 'The datasource was deleted.', 'datasource_deleted');
   const dsRow = await ports.loadDatasource(row.workspace_id, row.datasource_id);
   if (dsRow === 'error') return fail(500, 'internal', 'Something went wrong.', 'internal');
-  if (!dsRow) return fail(409, 'datasource_inactive', 'The datasource was deleted.', 'datasource_deleted');
+  if (!dsRow)
+    return fail(409, 'datasource_inactive', 'The datasource was deleted.', 'datasource_deleted');
   const ds = rowToLoaded(dsRow);
   const dialect = ds ? dialectForType(ds.type) : null;
   if (!ds || !dialect) {
-    return fail(422, 'datasource_type_unsupported', 'This datasource type cannot be scanned.', 'internal');
+    return fail(
+      422,
+      'datasource_type_unsupported',
+      'This datasource type cannot be scanned.',
+      'internal',
+    );
   }
   if (ds.status !== 'active') {
-    return fail(409, 'datasource_inactive', 'The datasource has not passed its connection test.', 'datasource_inactive');
+    return fail(
+      409,
+      'datasource_inactive',
+      'The datasource has not passed its connection test.',
+      'datasource_inactive',
+    );
   }
 
   let json: string;
   let objectCount: number;
   try {
     const connector = await ports.getConnector(ds);
-    const read = await ports.readCatalog(connector, dialect, { schemas: schemas ?? [], maxObjects });
+    const read = await ports.readCatalog(connector, dialect, {
+      schemas: schemas ?? [],
+      maxObjects,
+    });
     json = read.json;
     objectCount = read.objectCount;
   } catch (e) {
     const f =
       e instanceof CatalogReadError
         ? catalogFailure(e)
-        : { status: 500, code: 'internal' as const, message: 'Something went wrong.', stored: 'internal' };
-    ports.log({ requestId: row.id, route: 'POST /scans/:id/catalog', userId, event: `catalog_${f.stored}` });
+        : {
+            status: 500,
+            code: 'internal' as const,
+            message: 'Something went wrong.',
+            stored: 'internal',
+          };
+    ports.log({
+      requestId: row.id,
+      route: 'POST /scans/:id/catalog',
+      userId,
+      event: `catalog_${f.stored}`,
+    });
     return fail(f.status, f.code, f.message, f.stored);
   }
 
   const path = catalogPath;
-  if (!(await ports.storage.upload(path, json))) return fail(500, 'internal', 'Something went wrong.', 'internal');
+  if (!(await ports.storage.upload(path, json)))
+    return fail(500, 'internal', 'Something went wrong.', 'internal');
 
   const advanced = await ports.withRls(userId, (tx) =>
     tx.query<ScanRow>(
@@ -448,22 +552,32 @@ export function parseEndpoint(env: Record<string, string | undefined>): string |
   }
 }
 
-export async function runParseStep(ports: ScanPorts, userId: string, scanId: string): Promise<Result<ScanStepResponse>> {
+export async function runParseStep(
+  ports: ScanPorts,
+  userId: string,
+  scanId: string,
+): Promise<Result<ScanStepResponse>> {
   const claimed = await inTx<ScanRow | ScanStepResponse>(ports, userId, async (tx) => {
     const row = await loadScan(tx, scanId, ports.now());
     if (!row) return notFound();
     await requireRole(tx, userId, row.workspace_id, 'editor');
-    if (row.origin !== 'hosted') return failResult(409, 'validation_failed', 'This scan was not made by a hosted scan.');
-    if (row.status === 'ready') return okResult(ScanStepResponse.parse({ scan: rowToScanSummary(row), next: null }));
+    if (row.origin !== 'hosted')
+      return failResult(409, 'validation_failed', 'This scan was not made by a hosted scan.');
+    if (row.status === 'ready')
+      return okResult(ScanStepResponse.parse({ scan: rowToScanSummary(row), next: null }));
     if (row.status === 'failed') {
       return row.error_code === 'parse_timeout'
         ? failResult(504, 'parse_timeout', 'The scan took too long to parse.')
         : failResult(502, 'parse_failed', 'The scan failed.');
     }
-    if (row.status !== 'parsing') return failResult(409, 'scan_in_progress', 'The catalog has not been read yet.');
+    if (row.status !== 'parsing')
+      return failResult(409, 'scan_in_progress', 'The catalog has not been read yet.');
     // Atomic claim: only one call runs the Python function per scan (a second would overwrite the result object).
     const claim = await tx.query<ScanRow>(
-      `update public.noesis_lineage_scans set parse_started_at = now()
+      `update public.noesis_lineage_scans
+          -- Truncated to ms: node-postgres reads timestamptz into a JS Date (ms), and the final update
+          -- compares this value back with parse_started_at = $9 (third security review, High).
+          set parse_started_at = date_trunc('milliseconds', now())
         where id = $1 and workspace_id = $2 and status = 'parsing'
           and (parse_started_at is null or parse_started_at < now() - make_interval(secs => $3))
         returning ${SCAN_COLUMNS}, parse_started_at`,
@@ -473,7 +587,8 @@ export async function runParseStep(ports: ScanPorts, userId: string, scanId: str
     if (mine) return okResult(mine);
     // Lost the race (or the scan just finished): answer with the current state, never touch the result object.
     const now = await loadScan(tx, scanId, ports.now());
-    if (now?.status === 'ready') return okResult(ScanStepResponse.parse({ scan: rowToScanSummary(now), next: null }));
+    if (now?.status === 'ready')
+      return okResult(ScanStepResponse.parse({ scan: rowToScanSummary(now), next: null }));
     if (now?.status === 'failed') return failResult(502, 'parse_failed', 'The scan failed.');
     return failResult(409, 'scan_in_progress', 'This scan is already being parsed.');
   });
@@ -481,7 +596,12 @@ export async function runParseStep(ports: ScanPorts, userId: string, scanId: str
   if (!('workspace_id' in claimed.body)) return okResult(claimed.body);
   const row = claimed.body;
 
-  const fail = async (status: number, code: ApiErrorCode, message: string, stored: string): Promise<Result<never>> => {
+  const fail = async (
+    status: number,
+    code: ApiErrorCode,
+    message: string,
+    stored: string,
+  ): Promise<Result<never>> => {
     await markFailed(ports, userId, row, stored);
     if (row.catalog_path) await ports.storage.remove([row.catalog_path]);
     return failResult(status, code, message);
@@ -543,7 +663,12 @@ export async function runParseStep(ports: ScanPorts, userId: string, scanId: str
   }
   // 400/401/413/500 bodies are `{error}`, not a ParseJobResponse: check the status first.
   if (response.status !== 200) {
-    ports.log({ requestId: row.id, route: 'POST /scans/:id/parse', userId, event: `parse_http_${response.status}` });
+    ports.log({
+      requestId: row.id,
+      route: 'POST /scans/:id/parse',
+      userId,
+      event: `parse_http_${response.status}`,
+    });
     return failParse(response.status === 504 ? 'parse_timeout' : 'parse_failed');
   }
   let parsed: ReturnType<typeof ParseJobResponse.safeParse>;
@@ -566,8 +691,17 @@ export async function runParseStep(ports: ScanPorts, userId: string, scanId: str
     await ports.storage.remove([row.storage_path]);
     return failParse('parse_failed');
   };
-  if (bytes.byteLength > REPORT_MAX_BYTES || bytes.byteLength !== job.sizeBytes || sha256Hex(bytes) !== job.sha256) {
-    ports.log({ requestId: row.id, route: 'POST /scans/:id/parse', userId, event: 'parse_sha_mismatch' });
+  if (
+    bytes.byteLength > REPORT_MAX_BYTES ||
+    bytes.byteLength !== job.sizeBytes ||
+    sha256Hex(bytes) !== job.sha256
+  ) {
+    ports.log({
+      requestId: row.id,
+      route: 'POST /scans/:id/parse',
+      userId,
+      event: 'parse_sha_mismatch',
+    });
     return discardResult();
   }
   let graphRaw: unknown;
@@ -627,7 +761,11 @@ async function withDownload(ports: ScanPorts, row: ScanRow): Promise<GetScanResp
   });
 }
 
-export async function getScan(ports: ScanPorts, userId: string, id: string): Promise<Result<GetScanResponse>> {
+export async function getScan(
+  ports: ScanPorts,
+  userId: string,
+  id: string,
+): Promise<Result<GetScanResponse>> {
   const row = await inTx<ScanRow>(ports, userId, async (tx) => {
     const found = await loadScan(tx, id, ports.now());
     return found ? okResult(found) : notFound();
@@ -638,7 +776,11 @@ export async function getScan(ports: ScanPorts, userId: string, id: string): Pro
   return okResult(res);
 }
 
-export async function listScans(ports: ScanPorts, userId: string, workspaceId: string): Promise<Result<ListScansResponse>> {
+export async function listScans(
+  ports: ScanPorts,
+  userId: string,
+  workspaceId: string,
+): Promise<Result<ListScansResponse>> {
   const stalePaths: string[] = [];
   const listed = await inTx(ports, userId, async (tx) => {
     const role = await requireRole(tx, userId, workspaceId, 'viewer');
@@ -676,7 +818,11 @@ export async function patchScan(
 }
 
 /** Removes the Storage objects first, then the row. */
-export async function deleteScan(ports: ScanPorts, userId: string, id: string): Promise<Result<{ deleted: true }>> {
+export async function deleteScan(
+  ports: ScanPorts,
+  userId: string,
+  id: string,
+): Promise<Result<{ deleted: true }>> {
   const found = await inTx<ScanRow>(ports, userId, async (tx) => {
     const row = await loadScan(tx, id, ports.now());
     if (!row) return notFound();
@@ -688,7 +834,10 @@ export async function deleteScan(ports: ScanPorts, userId: string, id: string): 
   const paths = [row.storage_path, ...(row.catalog_path ? [row.catalog_path] : [])];
   if (!(await ports.storage.remove(paths))) return internal();
   await ports.withRls(userId, (tx) =>
-    tx.query('delete from public.noesis_lineage_scans where id = $1 and workspace_id = $2', [row.id, row.workspace_id]),
+    tx.query('delete from public.noesis_lineage_scans where id = $1 and workspace_id = $2', [
+      row.id,
+      row.workspace_id,
+    ]),
   );
   await ports.audit({
     workspaceId: row.workspace_id,
@@ -725,12 +874,25 @@ export async function importScan(
       [req.workspaceId],
     );
     if (Number(pending.rows[0]?.n ?? 0) >= MAX_PENDING_IMPORTS) {
-      return failResult(429, 'rate_limited', 'Too many uploads are waiting. Finish or delete them first.');
+      return failResult(
+        429,
+        'rate_limited',
+        'Too many uploads are waiting. Finish or delete them first.',
+      );
     }
-    if (!(await ports.rateLimit(IMPORT_RATE.bucket, userId, IMPORT_RATE.limit, IMPORT_RATE.windowSeconds))) {
+    if (
+      !(await ports.rateLimit(
+        IMPORT_RATE.bucket,
+        userId,
+        IMPORT_RATE.limit,
+        IMPORT_RATE.windowSeconds,
+      ))
+    ) {
       return failResult(429, 'rate_limited', 'Too many imports. Try again later.');
     }
-    const expiresAt = new Date(ports.now().getTime() + ent.limits.retentionDays * 86_400_000).toISOString();
+    const expiresAt = new Date(
+      ports.now().getTime() + ent.limits.retentionDays * 86_400_000,
+    ).toISOString();
     const ins = await tx.query<ScanRow>(
       `insert into public.noesis_lineage_scans
          (id, workspace_id, created_by, origin, label, status, storage_path, size_bytes, sha256, schema_version,
@@ -759,7 +921,10 @@ export async function importScan(
   const signed = await ports.storage.signedUploadUrl(row.storage_path, { upsert: false });
   if (!signed) {
     await ports.withRls(userId, (tx) =>
-      tx.query('delete from public.noesis_lineage_scans where id = $1 and workspace_id = $2', [row.id, row.workspace_id]),
+      tx.query('delete from public.noesis_lineage_scans where id = $1 and workspace_id = $2', [
+        row.id,
+        row.workspace_id,
+      ]),
     );
     return internal();
   }
@@ -782,7 +947,11 @@ export async function importScan(
 }
 
 /** Verifies the uploaded object (size, sha256, graph schema); on failure deletes the object and records `invalid_graph`. */
-export async function completeImport(ports: ScanPorts, userId: string, id: string): Promise<Result<ScanSummary>> {
+export async function completeImport(
+  ports: ScanPorts,
+  userId: string,
+  id: string,
+): Promise<Result<ScanSummary>> {
   const found = await inTx<ScanRow>(ports, userId, async (tx) => {
     const row = await loadScan(tx, id, ports.now());
     if (!row) return notFound();
@@ -791,12 +960,18 @@ export async function completeImport(ports: ScanPorts, userId: string, id: strin
   });
   if (!found.ok) return found;
   const row = found.body;
-  if (row.origin !== 'upload') return failResult(409, 'validation_failed', 'This scan was not imported.');
+  if (row.origin !== 'upload')
+    return failResult(409, 'validation_failed', 'This scan was not imported.');
   if (row.status === 'ready') return okResult(rowToScanSummary(row));
   if (row.status === 'failed') return failResult(400, 'invalid_graph', 'The upload was rejected.');
-  if (row.status !== 'uploading') return failResult(409, 'validation_failed', 'This scan is not waiting for an upload.');
+  if (row.status !== 'uploading')
+    return failResult(409, 'validation_failed', 'This scan is not waiting for an upload.');
 
-  const reject = async (status: number, code: ApiErrorCode, message: string): Promise<Result<never>> => {
+  const reject = async (
+    status: number,
+    code: ApiErrorCode,
+    message: string,
+  ): Promise<Result<never>> => {
     await ports.storage.remove([row.storage_path]);
     await ports.withRls(userId, (tx) =>
       tx.query(
@@ -809,10 +984,14 @@ export async function completeImport(ports: ScanPorts, userId: string, id: strin
   };
 
   const bytes = await ports.storage.download(row.storage_path);
-  if (!bytes) return failResult(400, 'validation_failed', 'Upload not found. Upload the file first.');
-  if (bytes.byteLength > REPORT_MAX_BYTES) return reject(413, 'payload_too_large', 'Uploaded file is too large.');
-  if (bytes.byteLength !== Number(row.size_bytes)) return reject(400, 'invalid_graph', 'Uploaded file size does not match.');
-  if (sha256Hex(bytes) !== row.sha256) return reject(400, 'invalid_graph', 'Uploaded file checksum does not match.');
+  if (!bytes)
+    return failResult(400, 'validation_failed', 'Upload not found. Upload the file first.');
+  if (bytes.byteLength > REPORT_MAX_BYTES)
+    return reject(413, 'payload_too_large', 'Uploaded file is too large.');
+  if (bytes.byteLength !== Number(row.size_bytes))
+    return reject(400, 'invalid_graph', 'Uploaded file size does not match.');
+  if (sha256Hex(bytes) !== row.sha256)
+    return reject(400, 'invalid_graph', 'Uploaded file checksum does not match.');
   let raw: unknown;
   try {
     raw = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
@@ -820,7 +999,8 @@ export async function completeImport(ports: ScanPorts, userId: string, id: strin
     return reject(400, 'invalid_graph', 'Uploaded file is not valid JSON.');
   }
   const graph = LineageGraph.safeParse(raw);
-  if (!graph.success) return reject(400, 'invalid_graph', 'Uploaded file is not a valid lineage graph.');
+  if (!graph.success)
+    return reject(400, 'invalid_graph', 'Uploaded file is not a valid lineage graph.');
 
   const done = await inTx<ScanRow>(ports, userId, async (tx) => {
     // No limit re-check: the slot was reserved (and counted) when the pending row was inserted.
@@ -849,14 +1029,18 @@ export async function compareScans(
     await assertLineageLimit(tx, req.workspaceId, 'storedCompare', 1, ports.now());
     const a = await loadScan(tx, req.a, ports.now());
     const b = await loadScan(tx, req.b, ports.now());
-    if (!a || !b || a.workspace_id !== req.workspaceId || b.workspace_id !== req.workspaceId) return notFound();
+    if (!a || !b || a.workspace_id !== req.workspaceId || b.workspace_id !== req.workspaceId)
+      return notFound();
     if (a.status !== 'ready' || b.status !== 'ready') {
       return failResult(409, 'validation_failed', 'Both scans must be ready.');
     }
     return okResult<[ScanRow, ScanRow]>([a, b]);
   });
   if (!rows.ok) return rows;
-  const [a, b] = await Promise.all([withDownload(ports, rows.body[0]), withDownload(ports, rows.body[1])]);
+  const [a, b] = await Promise.all([
+    withDownload(ports, rows.body[0]),
+    withDownload(ports, rows.body[1]),
+  ]);
   if (!a.downloadUrl || !b.downloadUrl) return internal();
   return okResult({ a, b });
 }

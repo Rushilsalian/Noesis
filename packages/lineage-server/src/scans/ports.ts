@@ -17,12 +17,19 @@ export interface ScanStorage {
   upload(path: string, body: string): Promise<boolean>;
   signedDownloadUrl(path: string, seconds: number): Promise<string | null>;
   /** `upsert: false` makes the URL one-shot (imports); the parse function's own URL overwrites. */
-  signedUploadUrl(path: string, opts: { upsert: boolean }): Promise<{ url: string; token: string } | null>;
+  signedUploadUrl(
+    path: string,
+    opts: { upsert: boolean },
+  ): Promise<{ url: string; token: string } | null>;
   /** Null when the object is missing; throws never. */
   download(path: string): Promise<Uint8Array | null>;
   remove(paths: string[]): Promise<boolean>;
   /** Objects directly under `prefix` (folders have no `created_at`). */
-  list(prefix: string, limit: number, offset: number): Promise<{ name: string; createdAt: string | null }[] | null>;
+  list(
+    prefix: string,
+    limit: number,
+    offset: number,
+  ): Promise<{ name: string; createdAt: string | null }[] | null>;
 }
 
 export interface AuditEntry {
@@ -42,7 +49,12 @@ export interface ScanPorts {
   readCatalog: typeof readCatalog;
   audit: (e: AuditEntry) => Promise<void>;
   /** Durable fixed-window per-user limiter (`noesis_rate_limit_hit`). Fails closed: false when unsure. */
-  rateLimit: (bucket: string, userId: string, limit: number, windowSeconds: number) => Promise<boolean>;
+  rateLimit: (
+    bucket: string,
+    userId: string,
+    limit: number,
+    windowSeconds: number,
+  ) => Promise<boolean>;
   fetch: typeof fetch;
   env: Record<string, string | undefined>;
   now: () => Date;
@@ -54,10 +66,14 @@ export function createServiceStorage(): ScanStorage {
   const bucket = () => createServiceSupabase().storage.from(SCAN_BUCKET);
   return {
     async upload(path, body) {
-      const { error } = await bucket().upload(path, new Blob([body], { type: 'application/json' }), {
-        contentType: 'application/json',
-        upsert: true,
-      });
+      const { error } = await bucket().upload(
+        path,
+        new Blob([body], { type: 'application/json' }),
+        {
+          contentType: 'application/json',
+          upsert: true,
+        },
+      );
       return !error;
     },
     async signedDownloadUrl(path, seconds) {
@@ -81,7 +97,10 @@ export function createServiceStorage(): ScanStorage {
     async list(prefix, limit, offset) {
       const { data, error } = await bucket().list(prefix, { limit, offset });
       if (error || !data) return null;
-      return data.map((d) => ({ name: d.name, createdAt: (d as { created_at?: string | null }).created_at ?? null }));
+      return data.map((d) => ({
+        name: d.name,
+        createdAt: (d as { created_at?: string | null }).created_at ?? null,
+      }));
     },
   };
 }
@@ -112,10 +131,21 @@ export function createDefaultScanPorts(): ScanPorts {
           target_id: e.targetId,
           metadata: e.metadata,
         });
-        if (error) logEvent({ requestId: e.targetId, route: 'scans', userId: e.actorId, event: 'audit_failed' });
+        if (error)
+          logEvent({
+            requestId: e.targetId,
+            route: 'scans',
+            userId: e.actorId,
+            event: 'audit_failed',
+          });
       } catch {
         // an audit failure never fails the request
-        logEvent({ requestId: e.targetId, route: 'scans', userId: e.actorId, event: 'audit_failed' });
+        logEvent({
+          requestId: e.targetId,
+          route: 'scans',
+          userId: e.actorId,
+          event: 'audit_failed',
+        });
       }
     },
     async rateLimit(bucket, userId, limit, windowSeconds) {

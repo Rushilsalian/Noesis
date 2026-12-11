@@ -14,12 +14,21 @@ function fakeDb(tables: Record<string, unknown[]>) {
     rpc: async (fn) => {
       log.push({ table: fn, op: 'rpc', filters: [] });
       return {
-        data: [{ catalog_path: 'catalogs/w/s1.json' }, { catalog_path: null }, { catalog_path: 'catalogs/w/s2.json' }],
+        data: [
+          { catalog_path: 'catalogs/w/s1.json' },
+          { catalog_path: null },
+          { catalog_path: 'catalogs/w/s2.json' },
+        ],
         error: null,
       };
     },
     from(table: string): CronQuery {
-      const call = { table, op: 'select', filters: [] as [string, unknown][], values: undefined as unknown };
+      const call = {
+        table,
+        op: 'select',
+        filters: [] as [string, unknown][],
+        values: undefined as unknown,
+      };
       const q: CronQuery = {
         select: () => q,
         update: (v) => {
@@ -33,6 +42,8 @@ function fakeDb(tables: Record<string, unknown[]>) {
         },
         eq: (c, v) => (call.filters.push([`eq:${c}`, v]), q),
         lt: (c, v) => (call.filters.push([`lt:${c}`, v]), q),
+        gt: (c, v) => (call.filters.push([`gt:${c}`, v]), q),
+        order: () => q,
         not: (c) => (call.filters.push([`not:${c}`, null]), q),
         in: (c, v) => (call.filters.push([`in:${c}`, v]), q),
         limit: () => q,
@@ -90,20 +101,32 @@ describe('lineage scans cron', () => {
       ],
     });
     const counts = await runScansCron({ db, storage, now: () => NOW });
-    expect(counts).toEqual({ failedStale: 3, catalogsRemoved: 1, expiredScans: 1, pendingUploads: 1, failedResults: 0, orphanResults: 0 });
+    expect(counts).toEqual({
+      failedStale: 3,
+      catalogsRemoved: 1,
+      expiredScans: 1,
+      pendingUploads: 1,
+      failedResults: 0,
+      orphanResults: 0,
+    });
     expect(removed).toContainEqual(['catalogs/w/s1.json', 'catalogs/w/s2.json']);
     expect(removed).toContainEqual(['catalogs/w/old.json']);
     expect(removed.flat()).not.toContain('catalogs/w/fresh.json');
     expect(removed).toContainEqual(['scans/w/e1.json']);
     expect(log[0]).toMatchObject({ table: 'noesis_lineage_fail_stale_scans' });
     // rows are deleted only after their objects
-    expect(log.some((c) => c.op === 'delete' && JSON.stringify(c.filters).includes('e1'))).toBe(true);
+    expect(log.some((c) => c.op === 'delete' && JSON.stringify(c.filters).includes('e1'))).toBe(
+      true,
+    );
   });
 
   it('pages through every catalog folder and file, not just the first page', async () => {
     const { db } = fakeDb({ expired: [], pending: [] });
     const folders = Array.from({ length: 250 }, (_, i) => ({ name: `w${i}`, createdAt: null }));
-    const lastFiles = Array.from({ length: 700 }, (_, i) => ({ name: `f${i}.json`, createdAt: '2026-12-11T01:00:00Z' }));
+    const lastFiles = Array.from({ length: 700 }, (_, i) => ({
+      name: `f${i}.json`,
+      createdAt: '2026-12-11T01:00:00Z',
+    }));
     const { storage, removed } = fakeStorage({ catalogs: folders, 'catalogs/w249': lastFiles });
     const counts = await runScansCron({ db, storage, now: () => NOW });
     expect(counts.catalogsRemoved).toBe(700);
@@ -122,25 +145,44 @@ describe('lineage scans cron', () => {
     expect(removed).toContainEqual(['scans/w/f1.json']);
     const q = log.find((c) => c.filters.some(([k]) => k === 'lt:finished_at'));
     expect(q?.filters).toContainEqual(['eq:status', 'failed']);
-    expect(q?.filters).toContainEqual(['lt:finished_at', new Date(NOW - 10 * 60_000).toISOString()]);
+    expect(q?.filters).toContainEqual([
+      'lt:finished_at',
+      new Date(NOW - 10 * 60_000).toISOString(),
+    ]);
+    expect(q?.filters).toContainEqual([
+      'gt:finished_at',
+      new Date(NOW - 72 * 60 * 60_000).toISOString(),
+    ]);
     expect(log.some((c) => c.op === 'delete')).toBe(false);
   });
 
-  it('sweeps result objects with no row, older than 3 h, and keeps ones with a row or newer', async () => {
-    const { db } = fakeDb({ expired: [], pending: [], existing: [{ id: 'has-row' }] });
+  it('sweeps result objects with no row, older than 3 h, and keeps ones with a row, newer or misnamed', async () => {
+    const ORPHAN = '11111111-1111-4111-8111-111111111111';
+    const HAS_ROW = '22222222-2222-4222-8222-222222222222';
+    const NEW = '33333333-3333-4333-8333-333333333333';
+    const { db, log } = fakeDb({ expired: [], pending: [], existing: [{ id: HAS_ROW }] });
     const { storage, removed } = fakeStorage({
       scans: [{ name: 'w', createdAt: null }],
       'scans/w': [
-        { name: 'orphan.json', createdAt: '2026-12-11T00:00:00Z' },
-        { name: 'has-row.json', createdAt: '2026-12-11T00:00:00Z' },
-        { name: 'new.json', createdAt: '2026-12-11T03:00:00Z' },
+        { name: `${ORPHAN}.json`, createdAt: '2026-12-11T00:00:00Z' },
+        { name: `${HAS_ROW}.json`, createdAt: '2026-12-11T00:00:00Z' },
+        { name: `${NEW}.json`, createdAt: '2026-12-11T03:00:00Z' },
+        // Not a scan id: never looked up (it would fail the uuid cast for the whole batch) and never removed.
+        { name: 'not-a-scan.json', createdAt: '2026-12-11T00:00:00Z' },
       ],
     });
     const counts = await runScansCron({ db, storage, now: () => NOW });
     expect(counts.orphanResults).toBe(1);
-    expect(removed.flat()).toContain('scans/w/orphan.json');
-    expect(removed.flat()).not.toContain('scans/w/has-row.json');
-    expect(removed.flat()).not.toContain('scans/w/new.json');
+    expect(removed.flat()).toContain(`scans/w/${ORPHAN}.json`);
+    expect(removed.flat()).not.toContain(`scans/w/${HAS_ROW}.json`);
+    expect(removed.flat()).not.toContain(`scans/w/${NEW}.json`);
+    expect(removed.flat()).not.toContain('scans/w/not-a-scan.json');
+    const lookups = log.filter((c) => c.op === 'select' && c.filters.some(([k]) => k === 'in:id'));
+    expect(
+      lookups.flatMap((c) =>
+        c.filters.filter(([k]) => k === 'in:id').flatMap(([, v]) => v as string[]),
+      ),
+    ).not.toContain('not-a-scan');
   });
 
   it('does not delete rows when storage removal fails', async () => {
@@ -162,11 +204,17 @@ describe('lineage scans cron', () => {
     const handler = createScansCronHandlers({ db, storage, now: () => NOW });
     const url = 'https://lineage.example.com/api/cron/lineage-scans';
     expect((await handler.GET(new Request(url))).status).toBe(401);
-    expect((await handler.GET(new Request(url, { headers: { authorization: 'Bearer wrong' } }))).status).toBe(401);
-    const ok = await handler.GET(new Request(url, { headers: { authorization: 'Bearer cron-secret' } }));
+    expect(
+      (await handler.GET(new Request(url, { headers: { authorization: 'Bearer wrong' } }))).status,
+    ).toBe(401);
+    const ok = await handler.GET(
+      new Request(url, { headers: { authorization: 'Bearer cron-secret' } }),
+    );
     expect(ok.status).toBe(200);
     vi.stubEnv('CRON_SECRET', '');
-    expect((await handler.GET(new Request(url, { headers: { authorization: 'Bearer ' } }))).status).toBe(401);
+    expect(
+      (await handler.GET(new Request(url, { headers: { authorization: 'Bearer ' } }))).status,
+    ).toBe(401);
     vi.unstubAllEnvs();
   });
 });

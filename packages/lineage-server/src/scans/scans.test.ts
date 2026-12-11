@@ -35,7 +35,12 @@ import {
 const BASE = 'https://lineage.example.com/api/v1/lineage/scans';
 const ID = { params: Promise.resolve({ id: SCAN }) };
 
-function req(url: string, method: string, body?: unknown, headers: Record<string, string> = {}): Request {
+function req(
+  url: string,
+  method: string,
+  body?: unknown,
+  headers: Record<string, string> = {},
+): Request {
   return new Request(url, {
     method,
     headers: { 'content-type': 'application/json', ...headers },
@@ -74,13 +79,19 @@ describe('POST /scans: order, auth and consent', () => {
   });
 
   it('403 on a cross-origin request, before auth and the database', async () => {
-    const res = await handlers.collection.POST(req(BASE, 'POST', createBody(), { origin: 'https://evil.example.com' }));
+    const res = await handlers.collection.POST(
+      req(BASE, 'POST', createBody(), { origin: 'https://evil.example.com' }),
+    );
     expect(res.status).toBe(403);
     expect(hx.world.sql).toHaveLength(0);
   });
 
   it('400 consent_required when the notice was not accepted, before plan limits or any query', async () => {
-    for (const consent of [undefined, { hostedNotice: false, version: 1 }, { hostedNotice: true, version: 99 }]) {
+    for (const consent of [
+      undefined,
+      { hostedNotice: false, version: 1 },
+      { hostedNotice: true, version: 99 },
+    ]) {
       const res = await handlers.collection.POST(req(BASE, 'POST', createBody({ consent })));
       expect(res.status).toBe(400);
       expect((await res.json()).error.code).toBe('consent_required');
@@ -112,12 +123,19 @@ describe('POST /scans: order, auth and consent', () => {
     const res = await handlers.collection.POST(req(BASE, 'POST', createBody()));
     expect(res.status).toBe(201);
     const body = await res.json();
-    expect(body).toMatchObject({ status: 'queued', origin: 'hosted', dialect: 'postgres', workspaceId: WS });
+    expect(body).toMatchObject({
+      status: 'queued',
+      origin: 'hosted',
+      dialect: 'postgres',
+      workspaceId: WS,
+    });
     const row = [...hx.world.scans.values()][0];
     expect(row?.catalog_path).toBe(`catalogs/${WS}/${row?.id}.json`);
     expect(row?.storage_path).toBe(`scans/${WS}/${row?.id}.json`);
     // lineage_free retention is 14 days
-    expect(new Date(String(row?.expires_at)).getTime() - hx.world.now.getTime()).toBe(14 * 86_400_000);
+    expect(new Date(String(row?.expires_at)).getTime() - hx.world.now.getTime()).toBe(
+      14 * 86_400_000,
+    );
     expect(hx.world.audits).toEqual([
       { action: 'lineage.scan.create', metadata: { consent_version: 1, dialect: 'postgres' } },
     ]);
@@ -135,7 +153,10 @@ describe('POST /scans: limits', () => {
     const w = makeWorld();
     for (let i = 0; i < 3; i++) {
       const id = `00000000-0000-4000-8000-00000000009${i}`;
-      w.scans.set(id, scanRow({ id, status: 'ready', created_at: new Date('2026-12-02T00:00:00Z') }));
+      w.scans.set(
+        id,
+        scanRow({ id, status: 'ready', created_at: new Date('2026-12-02T00:00:00Z') }),
+      );
     }
     setup(w);
     const res = await handlers.collection.POST(req(BASE, 'POST', createBody()));
@@ -152,7 +173,15 @@ describe('POST /scans: limits', () => {
     const w = makeWorld();
     for (let i = 0; i < 3; i++) {
       const id = `00000000-0000-4000-8000-00000000009${i}`;
-      w.scans.set(id, scanRow({ id, status: 'failed', error_code: 'internal', created_at: new Date('2026-11-28T00:00:00Z') }));
+      w.scans.set(
+        id,
+        scanRow({
+          id,
+          status: 'failed',
+          error_code: 'internal',
+          created_at: new Date('2026-11-28T00:00:00Z'),
+        }),
+      );
     }
     setup(w);
     expect((await handlers.collection.POST(req(BASE, 'POST', createBody()))).status).toBe(201);
@@ -172,12 +201,18 @@ describe('POST /scans: limits', () => {
     setup(makeWorld({ userFreeScans: 3 }));
     const res = await handlers.collection.POST(req(BASE, 'POST', createBody()));
     expect(res.status).toBe(403);
-    expect(await res.json()).toMatchObject({ error: { code: 'plan_limit_exceeded' }, limit: 3, used: 3 });
+    expect(await res.json()).toMatchObject({
+      error: { code: 'plan_limit_exceeded' },
+      limit: 3,
+      used: 3,
+    });
     expect(hx.world.scans.size).toBe(0);
   });
 
   it('the per-user cap does not apply to paid workspaces', async () => {
-    setup(makeWorld({ userFreeScans: 99, subscriptions: [{ plan: 'lineage_pro', status: 'active' }] }));
+    setup(
+      makeWorld({ userFreeScans: 99, subscriptions: [{ plan: 'lineage_pro', status: 'active' }] }),
+    );
     expect((await handlers.collection.POST(req(BASE, 'POST', createBody()))).status).toBe(201);
   });
 
@@ -185,7 +220,15 @@ describe('POST /scans: limits', () => {
     const w = makeWorld();
     for (let i = 0; i < 5; i++) {
       const id = `00000000-0000-4000-8000-00000000008${i}`;
-      w.scans.set(id, scanRow({ id, status: 'ready', origin: 'upload', created_at: new Date('2026-10-01T00:00:00Z') }));
+      w.scans.set(
+        id,
+        scanRow({
+          id,
+          status: 'ready',
+          origin: 'upload',
+          created_at: new Date('2026-10-01T00:00:00Z'),
+        }),
+      );
     }
     setup(w);
     const res = await handlers.collection.POST(req(BASE, 'POST', createBody()));
@@ -216,7 +259,9 @@ describe('POST /scans: limits', () => {
   it('takes the entitlement lock before the insert', async () => {
     await handlers.collection.POST(req(BASE, 'POST', createBody()));
     const lock = hx.world.sql.findIndex((s) => s.includes('pg_advisory_xact_lock'));
-    const insert = hx.world.sql.findIndex((s) => s.startsWith('insert into public.noesis_lineage_scans'));
+    const insert = hx.world.sql.findIndex((s) =>
+      s.startsWith('insert into public.noesis_lineage_scans'),
+    );
     expect(lock).toBeGreaterThanOrEqual(0);
     expect(lock).toBeLessThan(insert);
   });
@@ -232,15 +277,24 @@ describe('POST /scans/:id/catalog', () => {
   it('reads the catalog, uploads it and moves to parsing', async () => {
     const res = await handlers.catalog.POST(req(`${BASE}/${SCAN}/catalog`, 'POST'), ID);
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ next: 'parse', scan: { status: 'parsing', objectCount: 7 } });
+    expect(await res.json()).toMatchObject({
+      next: 'parse',
+      scan: { status: 'parsing', objectCount: 7 },
+    });
     expect(hx.world.files.has(`catalogs/${WS}/${SCAN}.json`)).toBe(true);
     // the plan's maxObjectsPerScan (free: 2000) is what the reader is capped to
-    expect(hx.readCatalog).toHaveBeenCalledWith(expect.anything(), 'postgres', { schemas: [], maxObjects: 2000 });
+    expect(hx.readCatalog).toHaveBeenCalledWith(expect.anything(), 'postgres', {
+      schemas: [],
+      maxObjects: 2000,
+    });
   });
 
   it('passes the schema filter through', async () => {
     await handlers.catalog.POST(req(`${BASE}/${SCAN}/catalog`, 'POST', { schemas: ['sales'] }), ID);
-    expect(hx.readCatalog).toHaveBeenCalledWith(expect.anything(), 'postgres', { schemas: ['sales'], maxObjects: 2000 });
+    expect(hx.readCatalog).toHaveBeenCalledWith(expect.anything(), 'postgres', {
+      schemas: ['sales'],
+      maxObjects: 2000,
+    });
   });
 
   it('404 for a non-member and nothing is read', async () => {
@@ -253,7 +307,9 @@ describe('POST /scans/:id/catalog', () => {
   it('403 for a viewer', async () => {
     h.userId = OTHER_USER;
     hx.world.members[OTHER_USER] = { [WS]: 'viewer' };
-    expect((await handlers.catalog.POST(req(`${BASE}/${SCAN}/catalog`, 'POST'), ID)).status).toBe(403);
+    expect((await handlers.catalog.POST(req(`${BASE}/${SCAN}/catalog`, 'POST'), ID)).status).toBe(
+      403,
+    );
   });
 
   it('over a cap: 413 catalog_too_large with a use-the-CLI message, scan failed, nothing uploaded', async () => {
@@ -263,7 +319,10 @@ describe('POST /scans/:id/catalog', () => {
     const body = await res.json();
     expect(body.error.code).toBe('catalog_too_large');
     expect(body.error.message).toMatch(/CLI/);
-    expect(hx.world.scans.get(SCAN)).toMatchObject({ status: 'failed', error_code: 'catalog_too_large' });
+    expect(hx.world.scans.get(SCAN)).toMatchObject({
+      status: 'failed',
+      error_code: 'catalog_too_large',
+    });
     expect(hx.world.files.size).toBe(0);
   });
 
@@ -286,7 +345,10 @@ describe('POST /scans/:id/catalog', () => {
     hx.world.datasource = null;
     const res = await handlers.catalog.POST(req(`${BASE}/${SCAN}/catalog`, 'POST'), ID);
     expect(res.status).toBe(409);
-    expect(hx.world.scans.get(SCAN)).toMatchObject({ status: 'failed', error_code: 'datasource_deleted' });
+    expect(hx.world.scans.get(SCAN)).toMatchObject({
+      status: 'failed',
+      error_code: 'datasource_deleted',
+    });
   });
 
   it('is idempotent once parsing, and refuses a concurrent second read', async () => {
@@ -295,11 +357,16 @@ describe('POST /scans/:id/catalog', () => {
     expect(await again.json()).toMatchObject({ next: 'parse' });
     expect(hx.readCatalog).not.toHaveBeenCalled();
     hx.world.scans.set(SCAN, scanRow({ status: 'reading' }));
-    expect((await handlers.catalog.POST(req(`${BASE}/${SCAN}/catalog`, 'POST'), ID)).status).toBe(409);
+    expect((await handlers.catalog.POST(req(`${BASE}/${SCAN}/catalog`, 'POST'), ID)).status).toBe(
+      409,
+    );
   });
 
   it('rejects an invalid body', async () => {
-    const res = await handlers.catalog.POST(req(`${BASE}/${SCAN}/catalog`, 'POST', { schemas: 'x' }), ID);
+    const res = await handlers.catalog.POST(
+      req(`${BASE}/${SCAN}/catalog`, 'POST', { schemas: 'x' }),
+      ID,
+    );
     expect(res.status).toBe(400);
   });
 });
@@ -335,12 +402,17 @@ describe('POST /scans/:id/parse', () => {
   it('signs and sends the job, verifies the result, deletes the catalog, and sets ready', async () => {
     const res = await handlers.parse.POST(req(`${BASE}/${SCAN}/parse`, 'POST'), ID);
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ next: null, scan: { status: 'ready', objectCount: 1 } });
+    expect(await res.json()).toMatchObject({
+      next: null,
+      scan: { status: 'ready', objectCount: 1 },
+    });
 
     const [url, init] = hx.fetch.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('http://localhost:3003/api/lineage_parse');
     const headers = init.headers as Record<string, string>;
-    expect(headers['x-noesis-signature']).toBe(signParseRequest('secret', headers['x-noesis-timestamp'] ?? '', String(init.body)));
+    expect(headers['x-noesis-signature']).toBe(
+      signParseRequest('secret', headers['x-noesis-timestamp'] ?? '', String(init.body)),
+    );
     const job = JSON.parse(String(init.body));
     expect(job).toMatchObject({ jobId: SCAN, dialect: 'postgres', maxModules: MAX_MODULES });
     expect(job.catalogUrl).toContain(`catalogs/${WS}/${SCAN}.json`);
@@ -364,7 +436,10 @@ describe('POST /scans/:id/parse', () => {
   });
 
   it('targets https://VERCEL_URL on Vercel and sends the protection-bypass header', async () => {
-    setup(hx.world, { VERCEL_URL: 'noesis-lineage-abc.vercel.app', VERCEL_AUTOMATION_BYPASS_SECRET: 'bypass' });
+    setup(hx.world, {
+      VERCEL_URL: 'noesis-lineage-abc.vercel.app',
+      VERCEL_AUTOMATION_BYPASS_SECRET: 'bypass',
+    });
     hx.fetch.mockImplementation(async () => {
       hx.world.files.set(`scans/${WS}/${SCAN}.json`, graphBytes);
       return okResponse();
@@ -383,7 +458,10 @@ describe('POST /scans/:id/parse', () => {
     const res = await handlers.parse.POST(req(`${BASE}/${SCAN}/parse`, 'POST'), ID);
     expect(res.status).toBe(502);
     expect(hx.world.files.has(`scans/${WS}/${SCAN}.json`)).toBe(false);
-    expect(hx.world.scans.get(SCAN)).toMatchObject({ status: 'failed', error_code: 'parse_failed' });
+    expect(hx.world.scans.get(SCAN)).toMatchObject({
+      status: 'failed',
+      error_code: 'parse_failed',
+    });
   });
 
   it('size mismatch deletes the result too', async () => {
@@ -410,12 +488,17 @@ describe('POST /scans/:id/parse', () => {
     hx.fetch.mockRejectedValue(Object.assign(new Error('t'), { name: 'TimeoutError' }));
     const res = await handlers.parse.POST(req(`${BASE}/${SCAN}/parse`, 'POST'), ID);
     expect(res.status).toBe(504);
-    expect(hx.world.scans.get(SCAN)).toMatchObject({ status: 'failed', error_code: 'parse_timeout' });
+    expect(hx.world.scans.get(SCAN)).toMatchObject({
+      status: 'failed',
+      error_code: 'parse_timeout',
+    });
     expect(hx.world.files.has(`catalogs/${WS}/${SCAN}.json`)).toBe(false);
   });
 
   it('checks the HTTP status before parsing the body ({error} replies are not a ParseJobResponse)', async () => {
-    hx.fetch.mockResolvedValue(new Response(JSON.stringify({ error: 'bad_signature' }), { status: 401 }));
+    hx.fetch.mockResolvedValue(
+      new Response(JSON.stringify({ error: 'bad_signature' }), { status: 401 }),
+    );
     const res = await handlers.parse.POST(req(`${BASE}/${SCAN}/parse`, 'POST'), ID);
     expect(res.status).toBe(502);
     expect(hx.world.scans.get(SCAN)?.error_code).toBe('parse_failed');
@@ -423,7 +506,12 @@ describe('POST /scans/:id/parse', () => {
 
   it('a function-reported parse_timeout is kept', async () => {
     hx.fetch.mockResolvedValue(
-      okResponse({ ok: false, sha256: undefined, sizeBytes: undefined, errorCode: 'parse_timeout' }),
+      okResponse({
+        ok: false,
+        sha256: undefined,
+        sizeBytes: undefined,
+        errorCode: 'parse_timeout',
+      }),
     );
     expect((await handlers.parse.POST(req(`${BASE}/${SCAN}/parse`, 'POST'), ID)).status).toBe(504);
   });
@@ -529,16 +617,18 @@ describe('security review fixes', () => {
     });
 
     it('a claim older than 90 seconds can be taken over', async () => {
-      hx.world.parseClaims.set(SCAN, new Date(hx.world.now.getTime() - 91_000));
+      hx.world.parseClaims.set(SCAN, { at: new Date(hx.world.now.getTime() - 91_000), micros: 0 });
       hx.fetch.mockImplementation(async () => {
         hx.world.files.set(resultPath, graphBytes);
         return okJob();
       });
-      expect((await handlers.parse.POST(req(`${BASE}/${SCAN}/parse`, 'POST'), ID)).status).toBe(200);
+      expect((await handlers.parse.POST(req(`${BASE}/${SCAN}/parse`, 'POST'), ID)).status).toBe(
+        200,
+      );
     });
 
     it('a fresh claim by another call is a 409 and the result object is untouched', async () => {
-      hx.world.parseClaims.set(SCAN, new Date(hx.world.now.getTime() - 5_000));
+      hx.world.parseClaims.set(SCAN, { at: new Date(hx.world.now.getTime() - 5_000), micros: 0 });
       hx.world.files.set(resultPath, graphBytes);
       const res = await handlers.parse.POST(req(`${BASE}/${SCAN}/parse`, 'POST'), ID);
       expect(res.status).toBe(409);
@@ -552,14 +642,16 @@ describe('security review fixes', () => {
         hx.world.scans.set(SCAN, scanRow({ status: 'failed', error_code: 'stale_timeout' }));
         return okJob();
       });
-      expect((await handlers.parse.POST(req(`${BASE}/${SCAN}/parse`, 'POST'), ID)).status).toBe(409);
+      expect((await handlers.parse.POST(req(`${BASE}/${SCAN}/parse`, 'POST'), ID)).status).toBe(
+        409,
+      );
       expect(hx.storage.removed).not.toContain(resultPath);
     });
 
-    it('the final ready update is bound to this call\'s claim', async () => {
+    it("the final ready update is bound to this call's claim", async () => {
       hx.fetch.mockImplementation(async () => {
         hx.world.files.set(resultPath, graphBytes);
-        hx.world.parseClaims.set(SCAN, new Date(hx.world.now.getTime() + 1)); // another call took over
+        hx.world.parseClaims.set(SCAN, { at: new Date(hx.world.now.getTime() + 1), micros: 0 }); // another call took over
         return okJob();
       });
       const res = await handlers.parse.POST(req(`${BASE}/${SCAN}/parse`, 'POST'), ID);
@@ -591,10 +683,20 @@ describe('security review fixes', () => {
       const w = makeWorld();
       for (let i = 0; i < 4; i++) {
         const id = `00000000-0000-4000-8000-00000000007${i}`;
-        w.scans.set(id, scanRow({ id, status: 'ready', origin: 'upload', created_at: new Date('2026-10-01T00:00:00Z') }));
+        w.scans.set(
+          id,
+          scanRow({
+            id,
+            status: 'ready',
+            origin: 'upload',
+            created_at: new Date('2026-10-01T00:00:00Z'),
+          }),
+        );
       }
       setup(w);
-      expect((await handlers.import.POST(req(`${BASE}/import`, 'POST', importBody()))).status).toBe(201);
+      expect((await handlers.import.POST(req(`${BASE}/import`, 'POST', importBody()))).status).toBe(
+        201,
+      );
       const second = await handlers.import.POST(req(`${BASE}/import`, 'POST', importBody()));
       expect(second.status).toBe(403);
       expect((await second.json()).error.code).toBe('plan_limit_exceeded');
@@ -604,7 +706,10 @@ describe('security review fixes', () => {
       const w = makeWorld({ subscriptions: [{ plan: 'lineage_pro', status: 'active' }] });
       for (let i = 0; i < 3; i++) {
         const id = `00000000-0000-4000-8000-00000000006${i}`;
-        w.scans.set(id, scanRow({ id, status: 'uploading', origin: 'upload', datasource_id: null }));
+        w.scans.set(
+          id,
+          scanRow({ id, status: 'uploading', origin: 'upload', datasource_id: null }),
+        );
       }
       setup(w);
       const res = await handlers.import.POST(req(`${BASE}/import`, 'POST', importBody()));
@@ -625,15 +730,20 @@ describe('security review fixes', () => {
     it('takes the per-user advisory lock before counting the free-tier usage', async () => {
       setup();
       await handlers.collection.POST(req(BASE, 'POST', createBody()));
-      const lock = hx.world.sql.findIndex((s) => s.includes("noesis_lineage_user:"));
-      const count = hx.world.sql.findIndex((s) => s.includes('noesis_lineage_user_free_hosted_scans'));
+      const lock = hx.world.sql.findIndex((s) => s.includes('noesis_lineage_user:'));
+      const count = hx.world.sql.findIndex((s) =>
+        s.includes('noesis_lineage_user_free_hosted_scans'),
+      );
       expect(lock).toBeGreaterThanOrEqual(0);
       expect(lock).toBeLessThan(count);
     });
 
     it('a scan_in_progress conflict does not use a daily slot', async () => {
       const w = makeWorld({ limited: new Set(['lineage_scan_day']) });
-      w.scans.set(SCAN, scanRow({ status: 'parsing', created_at: new Date('2026-10-01T00:00:00Z') }));
+      w.scans.set(
+        SCAN,
+        scanRow({ status: 'parsing', created_at: new Date('2026-10-01T00:00:00Z') }),
+      );
       setup(w);
       const res = await handlers.collection.POST(req(BASE, 'POST', createBody()));
       expect(res.status).toBe(409);
@@ -718,23 +828,33 @@ describe('GET / PATCH / DELETE /scans/:id', () => {
   it('non-members get 404 on every verb', async () => {
     h.userId = OTHER_USER;
     expect((await handlers.item.GET(req(`${BASE}/${SCAN}`, 'GET'), ID)).status).toBe(404);
-    expect((await handlers.item.PATCH(req(`${BASE}/${SCAN}`, 'PATCH', { label: 'x' }), ID)).status).toBe(404);
+    expect(
+      (await handlers.item.PATCH(req(`${BASE}/${SCAN}`, 'PATCH', { label: 'x' }), ID)).status,
+    ).toBe(404);
     expect((await handlers.item.DELETE(req(`${BASE}/${SCAN}`, 'DELETE'), ID)).status).toBe(404);
     expect(hx.world.scans.has(SCAN)).toBe(true);
     expect(hx.storage.removed).toEqual([]);
   });
 
   it('an expired scan is gone', async () => {
-    hx.world.scans.set(SCAN, scanRow({ status: 'ready', expires_at: new Date('2026-12-01T00:00:00Z') }));
+    hx.world.scans.set(
+      SCAN,
+      scanRow({ status: 'ready', expires_at: new Date('2026-12-01T00:00:00Z') }),
+    );
     expect((await handlers.item.GET(req(`${BASE}/${SCAN}`, 'GET'), ID)).status).toBe(404);
   });
 
   it('PATCH renames, a viewer cannot', async () => {
-    const res = await handlers.item.PATCH(req(`${BASE}/${SCAN}`, 'PATCH', { label: 'Renamed' }), ID);
+    const res = await handlers.item.PATCH(
+      req(`${BASE}/${SCAN}`, 'PATCH', { label: 'Renamed' }),
+      ID,
+    );
     expect((await res.json()).label).toBe('Renamed');
     h.userId = OTHER_USER;
     hx.world.members[OTHER_USER] = { [WS]: 'viewer' };
-    expect((await handlers.item.PATCH(req(`${BASE}/${SCAN}`, 'PATCH', { label: 'x' }), ID)).status).toBe(403);
+    expect(
+      (await handlers.item.PATCH(req(`${BASE}/${SCAN}`, 'PATCH', { label: 'x' }), ID)).status,
+    ).toBe(403);
   });
 
   it('DELETE removes the storage objects, then the row', async () => {
@@ -745,7 +865,9 @@ describe('GET / PATCH / DELETE /scans/:id', () => {
   });
 
   it('400 for a malformed id', async () => {
-    const res = await handlers.item.GET(req(`${BASE}/nope`, 'GET'), { params: Promise.resolve({ id: 'nope' }) });
+    const res = await handlers.item.GET(req(`${BASE}/nope`, 'GET'), {
+      params: Promise.resolve({ id: 'nope' }),
+    });
     expect(res.status).toBe(400);
   });
 });
@@ -780,7 +902,15 @@ describe('import and stored compare', () => {
     const w = makeWorld();
     for (let i = 0; i < 4; i++) {
       const id = `00000000-0000-4000-8000-00000000005${i}`;
-      w.scans.set(id, scanRow({ id, status: 'ready', origin: 'upload', created_at: new Date('2026-10-01T00:00:00Z') }));
+      w.scans.set(
+        id,
+        scanRow({
+          id,
+          status: 'ready',
+          origin: 'upload',
+          created_at: new Date('2026-10-01T00:00:00Z'),
+        }),
+      );
     }
     setup(w);
     const imp = await handlers.import.POST(req(`${BASE}/import`, 'POST', importBody()));
@@ -791,14 +921,22 @@ describe('import and stored compare', () => {
       params: Promise.resolve({ id: scan.id }),
     });
     expect(done.status).toBe(200);
-    expect((await done.json()).scan?.status ?? (w.scans.get(scan.id)?.status)).toBe('ready');
+    expect((await done.json()).scan?.status ?? w.scans.get(scan.id)?.status).toBe('ready');
   });
 
   it('import is blocked at the stored-scan limit', async () => {
     const w = makeWorld();
     for (let i = 0; i < 5; i++) {
       const id = `00000000-0000-4000-8000-00000000008${i}`;
-      w.scans.set(id, scanRow({ id, status: 'ready', origin: 'upload', created_at: new Date('2026-10-01T00:00:00Z') }));
+      w.scans.set(
+        id,
+        scanRow({
+          id,
+          status: 'ready',
+          origin: 'upload',
+          created_at: new Date('2026-10-01T00:00:00Z'),
+        }),
+      );
     }
     setup(w);
     const res = await handlers.import.POST(req(`${BASE}/import`, 'POST', importBody()));
@@ -808,23 +946,33 @@ describe('import and stored compare', () => {
 
   it('import requires editor and 404s non-members', async () => {
     h.userId = OTHER_USER;
-    expect((await handlers.import.POST(req(`${BASE}/import`, 'POST', importBody()))).status).toBe(404);
+    expect((await handlers.import.POST(req(`${BASE}/import`, 'POST', importBody()))).status).toBe(
+      404,
+    );
   });
 
   it('complete verifies size, sha and graph, then goes ready', async () => {
-    const created = await (await handlers.import.POST(req(`${BASE}/import`, 'POST', importBody()))).json();
+    const created = await (
+      await handlers.import.POST(req(`${BASE}/import`, 'POST', importBody()))
+    ).json();
     const id = created.scan.id as string;
     hx.world.files.set(`scans/${WS}/${id}.json`, graphBytes);
-    const res = await handlers.complete.POST(req(`${BASE}/${id}/complete`, 'POST'), { params: Promise.resolve({ id }) });
+    const res = await handlers.complete.POST(req(`${BASE}/${id}/complete`, 'POST'), {
+      params: Promise.resolve({ id }),
+    });
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ status: 'ready', objectCount: 1 });
   });
 
   it('complete deletes a tampered upload', async () => {
-    const created = await (await handlers.import.POST(req(`${BASE}/import`, 'POST', importBody()))).json();
+    const created = await (
+      await handlers.import.POST(req(`${BASE}/import`, 'POST', importBody()))
+    ).json();
     const id = created.scan.id as string;
     hx.world.files.set(`scans/${WS}/${id}.json`, new Uint8Array([...graphBytes, 32]));
-    const res = await handlers.complete.POST(req(`${BASE}/${id}/complete`, 'POST'), { params: Promise.resolve({ id }) });
+    const res = await handlers.complete.POST(req(`${BASE}/${id}/complete`, 'POST'), {
+      params: Promise.resolve({ id }),
+    });
     expect(res.status).toBe(400);
     expect(hx.world.files.has(`scans/${WS}/${id}.json`)).toBe(false);
     expect(hx.world.scans.get(id)).toMatchObject({ status: 'failed', error_code: 'invalid_graph' });
@@ -837,12 +985,16 @@ describe('import and stored compare', () => {
     w.scans.set(A, scanRow({ id: A, status: 'ready' }));
     w.scans.set(B, scanRow({ id: B, status: 'ready' }));
     setup(w);
-    const free = await handlers.compare.POST(req(`${BASE}/compare`, 'POST', { workspaceId: WS, a: A, b: B }));
+    const free = await handlers.compare.POST(
+      req(`${BASE}/compare`, 'POST', { workspaceId: WS, a: A, b: B }),
+    );
     expect(free.status).toBe(403);
     expect((await free.json()).error.code).toBe('plan_limit_exceeded');
 
     w.subscriptions.push({ plan: 'lineage_pro', status: 'active' });
-    const pro = await handlers.compare.POST(req(`${BASE}/compare`, 'POST', { workspaceId: WS, a: A, b: B }));
+    const pro = await handlers.compare.POST(
+      req(`${BASE}/compare`, 'POST', { workspaceId: WS, a: A, b: B }),
+    );
     expect(pro.status).toBe(200);
     const body = await pro.json();
     expect(body.a.downloadUrl).toContain(A);
@@ -859,21 +1011,30 @@ describe('import and stored compare', () => {
     w.scans.set(A, scanRow({ id: A, status: 'ready' }));
     w.scans.set(B, scanRow({ id: B, workspace_id: OTHER_WS, status: 'ready' }));
     setup(w);
-    expect((await handlers.compare.POST(req(`${BASE}/compare`, 'POST', { workspaceId: WS, a: A, b: B }))).status).toBe(404);
+    expect(
+      (await handlers.compare.POST(req(`${BASE}/compare`, 'POST', { workspaceId: WS, a: A, b: B })))
+        .status,
+    ).toBe(404);
   });
 });
 
 describe('parse signing and endpoint', () => {
   it('matches the app copy used by the Python function tests', () => {
-    expect(signParseRequest('s', '1700000000', '{"a":1}')).toBe(appSign('s', '1700000000', '{"a":1}'));
+    expect(signParseRequest('s', '1700000000', '{"a":1}')).toBe(
+      appSign('s', '1700000000', '{"a":1}'),
+    );
   });
 
   it('builds the function URL', () => {
-    expect(parseEndpoint({ VERCEL_URL: 'x.vercel.app' })).toBe('https://x.vercel.app/api/lineage_parse');
-    expect(parseEndpoint({ NOESIS_LINEAGE_PARSE_URL: 'http://localhost:3003/' })).toBe('http://localhost:3003/api/lineage_parse');
-    expect(parseEndpoint({ NOESIS_LINEAGE_PARSE_URL: 'http://localhost:3003/api/lineage_parse' })).toBe(
+    expect(parseEndpoint({ VERCEL_URL: 'x.vercel.app' })).toBe(
+      'https://x.vercel.app/api/lineage_parse',
+    );
+    expect(parseEndpoint({ NOESIS_LINEAGE_PARSE_URL: 'http://localhost:3003/' })).toBe(
       'http://localhost:3003/api/lineage_parse',
     );
+    expect(
+      parseEndpoint({ NOESIS_LINEAGE_PARSE_URL: 'http://localhost:3003/api/lineage_parse' }),
+    ).toBe('http://localhost:3003/api/lineage_parse');
     expect(parseEndpoint({})).toBeNull();
     expect(parseEndpoint({ NOESIS_LINEAGE_PARSE_URL: 'not a url' })).toBeNull();
   });
