@@ -171,6 +171,16 @@ export function makeTx(w: World, userId: string): Tx {
         s && w.members[userId]?.[s.workspace_id] ? s : undefined;
 
       if (text.includes('pg_advisory_xact_lock')) return rows([]);
+      if (text.includes("created_at > now() - interval '1 day'")) {
+        const since = w.now.getTime() - 86_400_000;
+        const n = [...w.scans.values()].filter(
+          (sc) =>
+            sc.created_by === String(values[0]) &&
+            sc.origin === 'hosted' &&
+            new Date(sc.created_at as unknown as string).getTime() > since,
+        ).length;
+        return rows([{ n }]);
+      }
       if (text.includes('select 1 from public.noesis_lineage_scans')) {
         const ws = String(values[0]);
         return rows(
@@ -433,7 +443,9 @@ export function makeHarness(
         : null,
     getConnector: getConnector as never,
     readCatalog: readCatalog as never,
-    rateLimit: async (bucket) => !world.limited.has(bucket),
+    // Like noesis_rate_limit_hit: a window outside 1-3600 s raises, and the real port then fails closed.
+    rateLimit: async (bucket, _userId, _limit, windowSeconds) =>
+      windowSeconds >= 1 && windowSeconds <= 3600 && !world.limited.has(bucket),
     audit: async (e) => {
       world.audits.push({ action: e.action, metadata: e.metadata });
     },

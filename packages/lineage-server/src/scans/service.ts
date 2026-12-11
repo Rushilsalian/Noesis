@@ -50,7 +50,13 @@ export const READ_CLAIM_SECONDS = 90;
 /** Pending (`uploading`) imports per workspace. */
 export const MAX_PENDING_IMPORTS = 3;
 const IMPORT_RATE = { bucket: 'lineage_import', limit: 20, windowSeconds: 3600 };
-const SCAN_DAILY_RATE = { bucket: 'lineage_scan_day', limit: 20, windowSeconds: 86_400 };
+/**
+ * noesis_rate_limit_hit only accepts windows of 1-3600 s (it raises otherwise, which fails closed), so the
+ * per-day cap is a count of the user's hosted scans over the last 24 h, and an hourly limiter bounds bursts and
+ * stops deleting scans from being used to get round the count.
+ */
+const SCAN_HOURLY_RATE = { bucket: 'lineage_scan_hour', limit: 6, windowSeconds: 3600 };
+const SCANS_PER_DAY = 20;
 const PARSE_PATH = '/api/lineage_parse';
 
 const RANK: Record<MemberRole, number> = { owner: 0, admin: 1, editor: 2, viewer: 3 };
@@ -277,15 +283,23 @@ export async function createScan(
       return failResult(409, 'scan_in_progress', 'A scan is already running for this workspace.');
 
     // Counts attempts, failures included, so a failing datasource cannot be used to burn compute.
+    const today = await tx.query<{ n: number }>(
+      `select count(*)::int as n from public.noesis_lineage_scans
+        where created_by = $1 and origin = 'hosted' and created_at > now() - interval '1 day'`,
+      [userId],
+    );
+    if ((today.rows[0]?.n ?? 0) >= SCANS_PER_DAY) {
+      return failResult(429, 'rate_limited', 'Too many scans today. Try again tomorrow.');
+    }
     if (
       !(await ports.rateLimit(
-        SCAN_DAILY_RATE.bucket,
+        SCAN_HOURLY_RATE.bucket,
         userId,
-        SCAN_DAILY_RATE.limit,
-        SCAN_DAILY_RATE.windowSeconds,
+        SCAN_HOURLY_RATE.limit,
+        SCAN_HOURLY_RATE.windowSeconds,
       ))
     ) {
-      return failResult(429, 'rate_limited', 'Too many scans today. Try again tomorrow.');
+      return failResult(429, 'rate_limited', 'Too many scans this hour. Try again later.');
     }
 
     const expiresAt = new Date(
@@ -405,7 +419,12 @@ const CATALOG_FAILURES = {
   },
   datasource_unreachable: UNREACHABLE,
   blocked_host: UNREACHABLE,
-  query_failed: { status: 502, apiCode: 'query_failed', storedCode: 'internal', message: READ_FAILED },
+  query_failed: {
+    status: 502,
+    apiCode: 'query_failed',
+    storedCode: 'internal',
+    message: READ_FAILED,
+  },
   internal: { status: 502, apiCode: 'query_failed', storedCode: 'internal', message: READ_FAILED },
 } as const satisfies Record<CatalogErrorCode, CatalogFailure>;
 

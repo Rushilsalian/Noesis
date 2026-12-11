@@ -382,9 +382,9 @@ describe('POST /scans/:id/catalog', () => {
     expect(await res.json()).toMatchObject({ next: 'parse', scan: { status: 'parsing' } });
     expect(hx.readCatalog).toHaveBeenCalledTimes(1);
     // the takeover is one conditional UPDATE on status and age
-    expect(
-      hx.world.sql.some((q) => /status = 'reading'\s+and updated_at < now\(\)/.test(q)),
-    ).toBe(true);
+    expect(hx.world.sql.some((q) => /status = 'reading'\s+and updated_at < now\(\)/.test(q))).toBe(
+      true,
+    );
   });
 
   it('a second caller cannot take over a scan the first just took over', async () => {
@@ -813,8 +813,8 @@ describe('security review fixes', () => {
       expect(lock).toBeLessThan(count);
     });
 
-    it('a scan_in_progress conflict does not use a daily slot', async () => {
-      const w = makeWorld({ limited: new Set(['lineage_scan_day']) });
+    it('a scan_in_progress conflict does not use an hourly slot', async () => {
+      const w = makeWorld({ limited: new Set(['lineage_scan_hour']) });
       w.scans.set(
         SCAN,
         scanRow({ status: 'parsing', created_at: new Date('2026-10-01T00:00:00Z') }),
@@ -824,12 +824,33 @@ describe('security review fixes', () => {
       expect(res.status).toBe(409);
     });
 
-    it('the daily per-user cap answers 429 rate_limited and inserts nothing', async () => {
-      setup(makeWorld({ limited: new Set(['lineage_scan_day']) }));
+    it('the hourly per-user limiter answers 429 rate_limited and inserts nothing', async () => {
+      setup(makeWorld({ limited: new Set(['lineage_scan_hour']) }));
       const res = await handlers.collection.POST(req(BASE, 'POST', createBody()));
       expect(res.status).toBe(429);
       expect((await res.json()).error.code).toBe('rate_limited');
       expect(hx.world.scans.size).toBe(0);
+    });
+
+    it('the first scan of the day is allowed (limiter windows stay within 1-3600 s)', async () => {
+      setup();
+      const res = await handlers.collection.POST(req(BASE, 'POST', createBody()));
+      expect(res.status).toBe(201);
+    });
+
+    it('20 hosted scans in the last 24 h answer 429 rate_limited', async () => {
+      const w = makeWorld({ subscriptions: [{ plan: 'lineage_pro', status: 'active' }] });
+      for (let i = 0; i < 20; i += 1) {
+        const id = `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
+        w.scans.set(
+          id,
+          scanRow({ id, status: 'failed', created_at: new Date(w.now.getTime() - 60 * 60_000) }),
+        );
+      }
+      setup(w);
+      const res = await handlers.collection.POST(req(BASE, 'POST', createBody()));
+      expect(res.status).toBe(429);
+      expect((await res.json()).error.message).toContain('today');
     });
   });
 
