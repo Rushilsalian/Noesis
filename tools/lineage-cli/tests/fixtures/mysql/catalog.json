@@ -400,12 +400,12 @@
     {
       "schema": "shop",
       "name": "sp_log_action",
-      "definition": "CREATE PROCEDURE `shop`.`sp_log_action`()\nBEGIN\n  INSERT INTO shop.audit_log (action, created_at) VALUES (p_action, NOW());\nEND"
+      "definition": "CREATE PROCEDURE `shop`.`sp_log_action`(IN `p_action` varchar(50))\nBEGIN\n  INSERT INTO shop.audit_log (action, created_at) VALUES (p_action, NOW());\nEND"
     },
     {
       "schema": "shop",
       "name": "sp_close_order",
-      "definition": "CREATE PROCEDURE `shop`.`sp_close_order`()\nBEGIN\n  IF EXISTS (SELECT 1 FROM shop.orders WHERE id = p_id AND status = 'open') THEN\n    UPDATE shop.orders SET status = 'closed' WHERE id = p_id;\n    CALL shop.sp_log_action('close');\n  ELSE\n    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'not open';\n  END IF;\nEND"
+      "definition": "CREATE PROCEDURE `shop`.`sp_close_order`(IN `p_id` int)\nBEGIN\n  IF EXISTS (SELECT 1 FROM shop.orders WHERE id = p_id AND status = 'open') THEN\n    UPDATE shop.orders SET status = 'closed' WHERE id = p_id;\n    CALL shop.sp_log_action('close');\n  ELSE\n    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'not open';\n  END IF;\nEND"
     },
     {
       "schema": "shop",
@@ -420,7 +420,7 @@
     {
       "schema": "shop",
       "name": "sp_dynamic_report",
-      "definition": "CREATE PROCEDURE `shop`.`sp_dynamic_report`()\nBEGIN\n  SET @sql = CONCAT('SELECT * FROM shop.', p_table);\n  PREPARE stmt FROM @sql;\n  EXECUTE stmt;\n  DEALLOCATE PREPARE stmt;\nEND"
+      "definition": "CREATE PROCEDURE `shop`.`sp_dynamic_report`(IN `p_table` varchar(64))\nBEGIN\n  SET @sql = CONCAT('SELECT * FROM shop.', p_table);\n  PREPARE stmt FROM @sql;\n  EXECUTE stmt;\n  DEALLOCATE PREPARE stmt;\nEND"
     },
     {
       "schema": "shop",
@@ -430,17 +430,17 @@
     {
       "schema": "shop",
       "name": "fn_order_total",
-      "definition": "CREATE FUNCTION `shop`.`fn_order_total`() RETURNS decimal(14,2)\nRETURN (SELECT COALESCE(SUM(qty * price), 0) FROM shop.order_items WHERE order_id = p_id)"
+      "definition": "CREATE FUNCTION `shop`.`fn_order_total`(IN `p_id` int) RETURNS decimal(14,2)\nRETURN (SELECT COALESCE(SUM(qty * price), 0) FROM shop.order_items WHERE order_id = p_id)"
     },
     {
       "schema": "shop",
       "name": "fn_tier_discount",
-      "definition": "CREATE FUNCTION `shop`.`fn_tier_discount`() RETURNS decimal(5,2)\nBEGIN\n  DECLARE d DECIMAL(5,2);\n  SELECT CASE tier WHEN 'vip' THEN 0.2 ELSE 0 END INTO d FROM shop.customers WHERE id = p_customer;\n  RETURN d;\nEND"
+      "definition": "CREATE FUNCTION `shop`.`fn_tier_discount`(IN `p_customer` int) RETURNS decimal(5,2)\nBEGIN\n  DECLARE d DECIMAL(5,2);\n  SELECT CASE tier WHEN 'vip' THEN 0.2 ELSE 0 END INTO d FROM shop.customers WHERE id = p_customer;\n  RETURN d;\nEND"
     },
     {
       "schema": "shop",
       "name": "fn_is_active",
-      "definition": "CREATE FUNCTION `shop`.`fn_is_active`() RETURNS tinyint(1)\nRETURN EXISTS (SELECT 1 FROM shop.orders WHERE customer_id = p_customer AND status = 'open')"
+      "definition": "CREATE FUNCTION `shop`.`fn_is_active`(IN `p_customer` int) RETURNS tinyint(1)\nRETURN EXISTS (SELECT 1 FROM shop.orders WHERE customer_id = p_customer AND status = 'open')"
     }
   ],
   "dependencies": [],

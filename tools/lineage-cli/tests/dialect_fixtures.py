@@ -183,9 +183,23 @@ END""",
     data.foreign_keys = _fks(s)
     for v, body in views.items():
         data.modules.append(ModuleRow(s, v, f"CREATE VIEW {q(s)}.{q(v)} AS {body}"))
+    params = {
+        "sp_log_action": [("IN", "p_action", "varchar(50)")],
+        "sp_close_order": [("IN", "p_id", "int")],
+        "sp_dynamic_report": [("IN", "p_table", "varchar(64)")],
+        "fn_order_total": [("IN", "p_id", "int")],
+        "fn_tier_discount": [("IN", "p_customer", "int")],
+        "fn_is_active": [("IN", "p_customer", "int")],
+    }
     for r, (kind, ret, body) in routines.items():
         data.modules.append(
-            ModuleRow(s, r, mysql.routine_definition(s, r, kind, ret, body) if body else None)
+            ModuleRow(
+                s,
+                r,
+                mysql.routine_definition(s, r, kind, ret, body, params.get(r, ()))
+                if body
+                else None,
+            )
         )
     return data
 

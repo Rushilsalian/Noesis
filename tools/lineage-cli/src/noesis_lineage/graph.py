@@ -10,6 +10,7 @@ from typing import Any
 
 from noesis_lineage import __version__
 from noesis_lineage.catalog.source import CatalogData, DependencyRow, NodeNote
+from noesis_lineage.parse.flow import link_calls
 from noesis_lineage.parse.module import (
     Issue,
     ModuleAnalysis,
@@ -91,7 +92,9 @@ def drop_invalid_ids(analysis: ModuleAnalysis) -> None:
         dropped += len(bad)
     kept_col_edges = []
     for ce in analysis.column_edges:
-        if is_valid_node_id(ce.from_node) and is_valid_node_id(ce.to_node):
+        if (ce.pending is not None or is_valid_node_id(ce.from_node)) and is_valid_node_id(
+            ce.to_node
+        ):
             kept_col_edges.append(ce)
         else:
             dropped += 1
@@ -191,6 +194,8 @@ def build_graph(
         analyses[info.id] = analysis
         track_inferred(notes.get(skey))
 
+    link_calls(analyses)
+
     # Edges.
     edges: dict[str, dict[str, Any]] = {}
     edge_cols: dict[str, set[str]] = {}
@@ -285,6 +290,12 @@ def build_graph(
             node["parseStatus"] = status
             if nid in sql_by_id:
                 node["sql"] = sql_by_id[nid]
+            if parsed is not None and parsed.parameters and info.type != "view":
+                node["parameters"] = [
+                    {"name": p.name, **({"dataType": p.data_type} if p.data_type else {})}
+                    | {"mode": p.mode}
+                    for p in parsed.parameters
+                ]
         if issues:
             node["parseIssues"] = issues
         if data.input_kind is not None:
@@ -311,14 +322,22 @@ def build_graph(
         edge_list.append(e)
 
     kind_rank = {"direct": 1, "transform": 2, "aggregate": 3}
-    col_edge_map: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    col_edge_map: dict[tuple[Any, ...], dict[str, Any]] = {}
     for mid in sorted(analyses):
         if mid not in present:
             continue
         for ce in analyses[mid].column_edges:
             if ce.from_node not in present or ce.to_node not in present:
                 continue
-            ce_key = (ce.from_node, ce.from_col.lower(), ce.to_node, ce.to_col.lower())
+            ce_key = (
+                ce.from_node,
+                ce.from_col.lower(),
+                ce.to_node,
+                ce.to_col.lower(),
+                ce.from_role,
+                ce.to_role,
+                ce.via,
+            )
             existing = col_edge_map.get(ce_key)
             if existing is None:
                 entry: dict[str, Any] = {
@@ -330,13 +349,19 @@ def build_graph(
                 }
                 if ce.expression:
                     entry["expression"] = ce.expression
+                if ce.from_role != "column":
+                    entry["fromRole"] = ce.from_role
+                if ce.to_role != "column":
+                    entry["toRole"] = ce.to_role
+                if ce.via:
+                    entry["via"] = list(ce.via)
                 col_edge_map[ce_key] = entry
             elif kind_rank.get(ce.kind, 1) > kind_rank.get(existing["kind"], 1):
                 existing["kind"] = ce.kind
                 if ce.expression:
                     existing["expression"] = ce.expression
     column_edges = [
-        col_edge_map[k] for k in sorted(col_edge_map, key=lambda x: (x[2], x[3], x[0], x[1]))
+        col_edge_map[k] for k in sorted(col_edge_map, key=lambda x: (x[2], x[3], x[0], x[1], x[4:]))
     ]
 
     rules: list[dict[str, Any]] = []

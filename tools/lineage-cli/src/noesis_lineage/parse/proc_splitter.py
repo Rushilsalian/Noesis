@@ -453,7 +453,8 @@ def _unwrap(
     if word == "LET" or any(t.token_type is TokenType.COLON_EQ for t in rest[:4]):
         return [*out, *_assignment(rest, src, dialect, line_base)]
     if word in BENIGN:
-        return [*out, *_subqueries(rest, src, line_base)]
+        extra = [_stmt("ASSIGN", rest, src, line_base)] if word == "SET" else []
+        return [*out, *extra, *_subqueries(rest, src, line_base)]
     if dialect == "oracle" and _looks_like_call(rest):
         return [*out, _stmt("CALL", rest, src, line_base)]
     return [*out, _stmt(word or rest[0].text.upper(), rest, src, line_base)]
@@ -496,13 +497,17 @@ def _assignment(rest: Sequence[Token], src: str, dialect: str, line_base: int) -
     rhs = rest[eq + 1 :] if eq is not None else []
     if not rhs:
         return []
+    assign = _stmt("ASSIGN", rest, src, line_base)
     subs = _subqueries(rhs, src, line_base)
     if subs:
-        return subs
+        return [assign, *subs]
     if dialect == "oracle" and any(t.token_type is TokenType.L_PAREN for t in rhs):
         # a function call on the right (`v := pkg.fn(x)`): read it as a SELECT of the call
-        return [Stmt("SELECT", [], "SELECT " + _span(src, rhs), max(1, rhs[0].line + line_base))]
-    return []
+        return [
+            assign,
+            Stmt("SELECT", [], "SELECT " + _span(src, rhs), max(1, rhs[0].line + line_base)),
+        ]
+    return [assign]
 
 
 def _subqueries(toks: Sequence[Token], src: str, line_base: int) -> list[Stmt]:
@@ -540,7 +545,11 @@ def _declaration(toks: Sequence[Token], src: str, line_base: int) -> list[Stmt]:
             )
         if marker is not None:
             return _select_from(toks[marker + 1 :], src, line_base)
-    return _subqueries(toks, src, line_base)
+    has_default = any(
+        t.token_type is TokenType.COLON_EQ or _kw(t) == "DEFAULT" for t in toks[1:]
+    ) and _kw(toks[0]) not in {"CONTINUE", "EXIT", "UNDO", "HANDLER", "CONDITION"}
+    head = [_stmt("ASSIGN", toks, src, line_base)] if toks and has_default else []
+    return [*head, *_subqueries(toks, src, line_base)]
 
 
 # -- script splitting (Snowflake and ANSI; MySQL and PL/SQL have their own splitters) ----------

@@ -76,7 +76,14 @@
       "type": "procedure",
       "schema": "dbo",
       "name": "uspLogError",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "@ErrorLogID",
+          "dataType": "[int]",
+          "mode": "inout"
+        }
+      ]
     },
     {
       "id": "[dbo].[uspprinterror]",
@@ -244,14 +251,33 @@
       "type": "function",
       "schema": "legacy",
       "name": "fn_ord_net",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "@OrdID",
+          "dataType": "int",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[legacy].[fn_sp_ord_tvf]",
       "type": "function",
       "schema": "legacy",
       "name": "fn_sp_ord_tvf",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "@SpID",
+          "dataType": "int",
+          "mode": "in"
+        },
+        {
+          "name": "@From",
+          "dataType": "datetime",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[legacy].[sp_x_nightly_batch]",
@@ -432,6 +458,23 @@
       "schema": "legacy",
       "name": "usp_dyn_ord_srch",
       "parseStatus": "partial",
+      "parameters": [
+        {
+          "name": "@LastNm",
+          "dataType": "nvarchar(50)",
+          "mode": "in"
+        },
+        {
+          "name": "@MinTotal",
+          "dataType": "money",
+          "mode": "in"
+        },
+        {
+          "name": "@Status",
+          "dataType": "tinyint",
+          "mode": "in"
+        }
+      ],
       "parseIssues": [
         {
           "code": "dynamic_sql",
@@ -446,6 +489,18 @@
       "schema": "legacy",
       "name": "usp_dyn_rpt_by_tbl",
       "parseStatus": "partial",
+      "parameters": [
+        {
+          "name": "@TblNm",
+          "dataType": "sysname",
+          "mode": "in"
+        },
+        {
+          "name": "@TopN",
+          "dataType": "int",
+          "mode": "in"
+        }
+      ],
       "parseIssues": [
         {
           "code": "dynamic_sql",
@@ -476,7 +531,14 @@
       "type": "procedure",
       "schema": "legacy",
       "name": "usp_ld_stg_ord",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "@SinceDt",
+          "dataType": "datetime",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[legacy].[usp_mrg_cust_agg]",
@@ -504,7 +566,19 @@
       "type": "procedure",
       "schema": "legacy",
       "name": "usp_RptCustRev_v2_FINAL",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "@FromDt",
+          "dataType": "datetime",
+          "mode": "in"
+        },
+        {
+          "name": "@ToDt",
+          "dataType": "datetime",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[legacy].[usp_sel_into_snap]",
@@ -518,7 +592,14 @@
       "type": "procedure",
       "schema": "legacy",
       "name": "usp_sp_comm_calc",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "@From",
+          "dataType": "datetime",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[legacy].[usp_tmp_tbl_rpt]",
@@ -2139,6 +2220,37 @@
       "toNode": "[legacy].[stg_ord_x]",
       "toColumn": "StatCd",
       "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[salesorderheader]",
+      "fromColumn": "CustomerID",
+      "toNode": "[legacy].[tbl_cust_agg]",
+      "toColumn": "CustID",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[salesorderheader]",
+      "fromColumn": "OrderDate",
+      "toNode": "[legacy].[tbl_cust_agg]",
+      "toColumn": "LastOrdDt",
+      "kind": "aggregate",
+      "expression": "MAX(h.OrderDate)"
+    },
+    {
+      "fromNode": "[sales].[salesorderheader]",
+      "fromColumn": "TotalDue",
+      "toNode": "[legacy].[tbl_cust_agg]",
+      "toColumn": "Tier",
+      "kind": "aggregate",
+      "expression": "CASE WHEN src.amt > 100000 THEN 'A' WHEN src.amt > 10000 THEN 'B' ELSE 'C' END"
+    },
+    {
+      "fromNode": "[sales].[salesorderheader]",
+      "fromColumn": "TotalDue",
+      "toNode": "[legacy].[tbl_cust_agg]",
+      "toColumn": "TotAmt",
+      "kind": "aggregate",
+      "expression": "SUM(h.TotalDue)"
     },
     {
       "fromNode": "[production].[product]",

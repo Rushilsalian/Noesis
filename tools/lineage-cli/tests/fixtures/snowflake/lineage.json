@@ -149,14 +149,28 @@
       "type": "function",
       "schema": "SALES",
       "name": "FN_ORDER_TOTAL",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "ID",
+          "dataType": "NUMBER",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[sales].[fn_tier_discount]",
       "type": "function",
       "schema": "SALES",
       "name": "FN_TIER_DISCOUNT",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "TIER",
+          "dataType": "VARCHAR",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[sales].[fn_vip_ids]",
@@ -269,14 +283,28 @@
       "type": "procedure",
       "schema": "SALES",
       "name": "SP_ARCHIVE_OLD_ORDERS",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "DAYS",
+          "dataType": "NUMBER",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[sales].[sp_close_order]",
       "type": "procedure",
       "schema": "SALES",
       "name": "SP_CLOSE_ORDER",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "ID",
+          "dataType": "NUMBER",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[sales].[sp_dynamic_purge]",
@@ -284,6 +312,13 @@
       "schema": "SALES",
       "name": "SP_DYNAMIC_PURGE",
       "parseStatus": "partial",
+      "parameters": [
+        {
+          "name": "TBL",
+          "dataType": "VARCHAR",
+          "mode": "in"
+        }
+      ],
       "parseIssues": [
         {
           "code": "dynamic_sql",
@@ -310,7 +345,14 @@
       "type": "procedure",
       "schema": "SALES",
       "name": "SP_LOG_ACTION",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "ACTION",
+          "dataType": "VARCHAR",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[sales].[sp_loop_customers]",
@@ -715,6 +757,14 @@
       "toNode": "[sales].[archived_orders]",
       "toColumn": "total",
       "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[sp_log_action]",
+      "fromColumn": "ACTION",
+      "toNode": "[sales].[audit_log]",
+      "toColumn": "action",
+      "kind": "direct",
+      "fromRole": "parameter"
     },
     {
       "fromNode": "[sales].[orders]",

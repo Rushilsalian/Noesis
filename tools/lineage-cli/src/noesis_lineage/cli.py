@@ -552,7 +552,8 @@ def impact(
         src = f"{hop.from_node}.{hop.from_column}" if hop.from_column else hop.from_node
         dst = f"{hop.to_node}.{hop.to_column}" if hop.to_column else hop.to_node
         expr = f" [{hop.expression}]" if hop.expression else ""
-        typer.echo(f"  [{hop.depth}] ({hop.kind}) {src} -> {dst}{expr}")
+        via = f" via {' > '.join(hop.via)}" if hop.via else ""
+        typer.echo(f"  [{hop.depth}] ({hop.kind}) {src} -> {dst}{expr}{via}")
 
 
 @app.command()

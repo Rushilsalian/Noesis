@@ -24,7 +24,14 @@
       "type": "procedure",
       "schema": "SALES",
       "name": "ARCHIVE_OLD_ORDERS",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_days",
+          "dataType": "NUMBER",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[sales].[archived_orders]",
@@ -100,7 +107,14 @@
       "type": "procedure",
       "schema": "SALES",
       "name": "CLOSE_ORDER",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_id",
+          "dataType": "NUMBER",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[sales].[customers]",
@@ -164,6 +178,13 @@
       "schema": "SALES",
       "name": "DYNAMIC_PURGE",
       "parseStatus": "partial",
+      "parameters": [
+        {
+          "name": "p_table",
+          "dataType": "VARCHAR2",
+          "mode": "in"
+        }
+      ],
       "parseIssues": [
         {
           "code": "dynamic_sql",
@@ -217,35 +238,75 @@
       "type": "procedure",
       "schema": "SALES",
       "name": "ORDER_PKG.CANCEL_ORDER",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_id",
+          "dataType": "NUMBER",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[sales].[order_pkg.log_action]",
       "type": "procedure",
       "schema": "SALES",
       "name": "ORDER_PKG.LOG_ACTION",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_action",
+          "dataType": "VARCHAR2",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[sales].[order_pkg.open_orders]",
       "type": "function",
       "schema": "SALES",
       "name": "ORDER_PKG.OPEN_ORDERS",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_customer",
+          "dataType": "NUMBER",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[sales].[order_pkg.place_order]",
       "type": "procedure",
       "schema": "SALES",
       "name": "ORDER_PKG.PLACE_ORDER",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_customer",
+          "dataType": "NUMBER",
+          "mode": "in"
+        },
+        {
+          "name": "p_total",
+          "dataType": "NUMBER",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[sales].[order_total]",
       "type": "function",
       "schema": "SALES",
       "name": "ORDER_TOTAL",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_id",
+          "dataType": "NUMBER",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[sales].[orders]",
@@ -325,7 +386,14 @@
       "type": "function",
       "schema": "SALES",
       "name": "TIER_DISCOUNT",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_customer",
+          "dataType": "NUMBER",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[sales].[v_active_customers]",
@@ -463,6 +531,11 @@
       "from": "[sales].[customers]",
       "to": "[sales].[tier_discount]",
       "kind": "reads",
+      "columns": [
+        "id",
+        "p_customer",
+        "tier"
+      ],
       "source": "parsed"
     },
     {
@@ -503,6 +576,12 @@
       "from": "[sales].[order_items]",
       "to": "[sales].[order_total]",
       "kind": "reads",
+      "columns": [
+        "order_id",
+        "p_id",
+        "price",
+        "qty"
+      ],
       "source": "parsed"
     },
     {
@@ -559,6 +638,11 @@
       "from": "[sales].[orders]",
       "to": "[sales].[close_order]",
       "kind": "reads",
+      "columns": [
+        "id",
+        "p_id",
+        "status"
+      ],
       "source": "parsed"
     },
     {
@@ -566,6 +650,11 @@
       "from": "[sales].[orders]",
       "to": "[sales].[order_pkg.open_orders]",
       "kind": "reads",
+      "columns": [
+        "customer_id",
+        "p_customer",
+        "status"
+      ],
       "source": "parsed"
     },
     {
@@ -734,12 +823,36 @@
   ],
   "columnEdges": [
     {
+      "fromNode": "[sales].[order_pkg.log_action]",
+      "fromColumn": "p_action",
+      "toNode": "[sales].[audit_log]",
+      "toColumn": "action",
+      "kind": "direct",
+      "fromRole": "parameter"
+    },
+    {
       "fromNode": "[sales].[orders]",
       "fromColumn": "total",
       "toNode": "[sales].[daily_sales]",
       "toColumn": "total",
       "kind": "aggregate",
       "expression": "SUM(total)"
+    },
+    {
+      "fromNode": "[sales].[order_pkg.place_order]",
+      "fromColumn": "p_customer",
+      "toNode": "[sales].[orders]",
+      "toColumn": "customer_id",
+      "kind": "direct",
+      "fromRole": "parameter"
+    },
+    {
+      "fromNode": "[sales].[order_pkg.place_order]",
+      "fromColumn": "p_total",
+      "toNode": "[sales].[orders]",
+      "toColumn": "total",
+      "kind": "direct",
+      "fromRole": "parameter"
     },
     {
       "fromNode": "[sales].[customers]",

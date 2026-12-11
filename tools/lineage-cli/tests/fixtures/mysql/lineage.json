@@ -149,21 +149,42 @@
       "type": "function",
       "schema": "shop",
       "name": "fn_is_active",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_customer",
+          "dataType": "int",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[shop].[fn_order_total]",
       "type": "function",
       "schema": "shop",
       "name": "fn_order_total",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_id",
+          "dataType": "int",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[shop].[fn_tier_discount]",
       "type": "function",
       "schema": "shop",
       "name": "fn_tier_discount",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_customer",
+          "dataType": "int",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[shop].[order_items]",
@@ -276,7 +297,14 @@
       "type": "procedure",
       "schema": "shop",
       "name": "sp_close_order",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_id",
+          "dataType": "int",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[shop].[sp_dynamic_report]",
@@ -284,6 +312,13 @@
       "schema": "shop",
       "name": "sp_dynamic_report",
       "parseStatus": "partial",
+      "parameters": [
+        {
+          "name": "p_table",
+          "dataType": "varchar(64)",
+          "mode": "in"
+        }
+      ],
       "parseIssues": [
         {
           "code": "dynamic_sql",
@@ -310,7 +345,14 @@
       "type": "procedure",
       "schema": "shop",
       "name": "sp_log_action",
-      "parseStatus": "ok"
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_action",
+          "dataType": "varchar(50)",
+          "mode": "in"
+        }
+      ]
     },
     {
       "id": "[shop].[sp_nightly]",
@@ -451,6 +493,11 @@
       "from": "[shop].[customers]",
       "to": "[shop].[fn_tier_discount]",
       "kind": "reads",
+      "columns": [
+        "id",
+        "p_customer",
+        "tier"
+      ],
       "source": "parsed"
     },
     {
@@ -756,6 +803,14 @@
       "toNode": "[shop].[archived_orders]",
       "toColumn": "total",
       "kind": "direct"
+    },
+    {
+      "fromNode": "[shop].[sp_log_action]",
+      "fromColumn": "p_action",
+      "toNode": "[shop].[audit_log]",
+      "toColumn": "action",
+      "kind": "direct",
+      "fromRole": "parameter"
     },
     {
       "fromNode": "[shop].[orders]",

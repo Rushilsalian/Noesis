@@ -242,6 +242,9 @@ def _unwrap_plpgsql_segment(text: str, line: int) -> tuple[list[Stmt], bool]:
     if upper(tokens[i]) == "DECLARE":
         begin_pos = next((j for j in range(i + 1, n) if upper(tokens[j]) == "BEGIN"), None)
         if begin_pos is None:
+            decl = tokens[i + 1 :]
+            if any(t.token_type is TokenType.COLON_EQ for t in decl):
+                return [Stmt("ASSIGN", decl, text[decl[0].start :].strip(), line)], False
             return [], False
         i = begin_pos + 1
         while i < n and upper(tokens[i]) in {"BEGIN", "THEN", "LOOP"}:
@@ -281,19 +284,27 @@ def _unwrap_plpgsql_segment(text: str, line: int) -> tuple[list[Stmt], bool]:
         if rest:
             sel = f"SELECT {rest}"
             sel_toks = tokenize_pg(sel)
-            return [Stmt("SELECT", sel_toks, sel, line)], False
+            return [
+                Stmt("PERFORM", tokens[i + 1 :], rest, line),
+                Stmt("SELECT", sel_toks, sel, line),
+            ], False
         return [], False
+
+    if up == "CALL" and i + 1 < n:
+        rest = text[tokens[i].end + 1 :].strip()
+        return [Stmt("CALL", tokenize_pg(rest), rest, line)], False
 
     # Assignment `v_var := (SELECT ...)` or `SELECT ... INTO v_var`
     if i + 1 < n and tokens[i + 1].token_type is TokenType.COLON_EQ:
+        assign = Stmt("ASSIGN", tokens[i:], text[tokens[i].start :].strip(), line)
         expr_start = tokens[i + 2].start if i + 2 < n else None
         if expr_start is not None:
             rhs = text[expr_start:].strip()
             if "(" in rhs:
                 sel = f"SELECT {rhs}"
                 sel_toks = tokenize_pg(sel)
-                return [Stmt("SELECT", sel_toks, sel, line)], False
-        return [], False
+                return [assign, Stmt("SELECT", sel_toks, sel, line)], False
+        return [assign], False
 
     # IF cond THEN stmt ... strip header up to THEN
     if up in {"IF", "ELSIF"}:
@@ -347,6 +358,8 @@ def _unwrap_plpgsql_segment(text: str, line: int) -> tuple[list[Stmt], bool]:
 
     slice_toks = tokens[i:]
     slice_text = text[tokens[i].start :].strip()
+    if any(t.token_type is TokenType.COLON_EQ for t in slice_toks):  # `v numeric := expr`
+        return [Stmt("ASSIGN", slice_toks, slice_text, line)], False
     return [Stmt(up, slice_toks, slice_text, line)], False
 
 

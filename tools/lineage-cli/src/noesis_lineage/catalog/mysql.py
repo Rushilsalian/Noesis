@@ -65,11 +65,20 @@ def _quote(name: str) -> str:
     return "`" + name.replace("`", "``") + "`"
 
 
-def routine_definition(schema: str, name: str, kind: str, returns: str | None, body: str) -> str:
-    """The ``CREATE`` text the parser reads. ``information_schema`` holds only the body."""
+def routine_definition(
+    schema: str,
+    name: str,
+    kind: str,
+    returns: str | None,
+    body: str,
+    params: Sequence[tuple[str, str, str]] = (),
+) -> str:
+    """The ``CREATE`` text the parser reads. ``information_schema`` holds only the body;
+    ``params`` are ``(mode, name, type)`` rows of ``information_schema.PARAMETERS``."""
     head = f"CREATE {'PROCEDURE' if kind.upper() == 'PROCEDURE' else 'FUNCTION'} "
     ret = f" RETURNS {returns}" if kind.upper() != "PROCEDURE" and returns else ""
-    return f"{head}{_quote(schema)}.{_quote(name)}(){ret}\n{body}"
+    sig = ", ".join(f"{mode or 'IN'} {_quote(pname)} {ptype}" for mode, pname, ptype in params)
+    return f"{head}{_quote(schema)}.{_quote(name)}({sig}){ret}\n{body}"
 
 
 class MysqlCatalogSource:
@@ -158,10 +167,22 @@ class MysqlCatalogSource:
                     else f"CREATE VIEW {_quote(_s(r[0]))}.{_quote(_s(r[1]))} AS {body}"
                 )
                 data.modules.append(ModuleRow(_s(r[0]), _s(r[1]), definition))
+            routine_params: dict[tuple[str, str], list[tuple[str, str, str]]] = {}
+            for r in fetch(q.PARAMETERS):
+                routine_params.setdefault((_s(r[0]), _s(r[1])), []).append(
+                    (_s(r[2]).upper(), _s(r[3]), _s(r[4]))
+                )
             for r in fetch(q.routines(len(wanted)), wanted):
                 body = _text(r[4])  # NULL: no privilege, or an external routine
                 definition = (
-                    routine_definition(_s(r[0]), _s(r[1]), _s(r[2]), _text(r[3]), body)
+                    routine_definition(
+                        _s(r[0]),
+                        _s(r[1]),
+                        _s(r[2]),
+                        _text(r[3]),
+                        body,
+                        routine_params.get((_s(r[0]), _s(r[1])), ()),
+                    )
                     if body
                     else None
                 )
