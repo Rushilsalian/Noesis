@@ -540,8 +540,12 @@ export async function runCatalogStep(
   );
   const parsing = advanced.rows[0];
   if (!parsing) {
-    // The scan was failed or deleted meanwhile (stale, datasource deleted): never leave the catalog behind.
-    await ports.storage.remove([path]);
+    // Lost the reading -> parsing race. If another call already advanced the scan (a takeover wrote the same
+    // catalog object), the catalog is theirs: only remove it when the scan is gone or no longer active.
+    const current = await ports.withRls(userId, (tx) => loadScan(tx, row.id, ports.now()));
+    if (!current || (current.status !== 'parsing' && current.status !== 'ready')) {
+      await ports.storage.remove([path]);
+    }
     return failResult(409, 'scan_in_progress', 'The scan is no longer active.');
   }
   ports.log({ requestId: row.id, route: 'POST /scans/:id/catalog', userId, event: 'catalog_ok' });

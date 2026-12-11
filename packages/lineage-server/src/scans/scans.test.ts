@@ -399,6 +399,32 @@ describe('POST /scans/:id/catalog', () => {
     expect(res.status).toBe(200);
   });
 
+  it('the loser of the reading -> parsing race leaves the catalog alone when the scan is already parsing', async () => {
+    hx.world.scans.set(SCAN, scanRow({ status: 'reading' }));
+    hx.world.readingAt.set(SCAN, new Date(hx.world.now.getTime() - 91_000));
+    hx.readCatalog.mockImplementationOnce(async () => {
+      // Another call took over and advanced the scan while this one was still reading.
+      hx.world.scans.set(SCAN, scanRow({ status: 'parsing' }));
+      return { json: '{}', objectCount: 7 } as never;
+    });
+    const res = await handlers.catalog.POST(req(`${BASE}/${SCAN}/catalog`, 'POST'), ID);
+    expect(res.status).toBe(409);
+    expect(hx.storage.removed).not.toContain(`catalogs/${WS}/${SCAN}.json`);
+    expect(hx.world.files.has(`catalogs/${WS}/${SCAN}.json`)).toBe(true);
+  });
+
+  it('removes the catalog when the scan vanished meanwhile', async () => {
+    hx.world.scans.set(SCAN, scanRow({ status: 'reading' }));
+    hx.world.readingAt.set(SCAN, new Date(hx.world.now.getTime() - 91_000));
+    hx.readCatalog.mockImplementationOnce(async () => {
+      hx.world.scans.delete(SCAN);
+      return { json: '{}', objectCount: 7 } as never;
+    });
+    const res = await handlers.catalog.POST(req(`${BASE}/${SCAN}/catalog`, 'POST'), ID);
+    expect(res.status).toBe(409);
+    expect(hx.world.files.has(`catalogs/${WS}/${SCAN}.json`)).toBe(false);
+  });
+
   it('passes a runner whose budget counts from before the connector is built', async () => {
     await handlers.catalog.POST(req(`${BASE}/${SCAN}/catalog`, 'POST'), ID);
     const opts = hx.readCatalog.mock.calls[0]?.[2] as { runner?: { run: unknown } };

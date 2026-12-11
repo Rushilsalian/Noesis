@@ -117,7 +117,7 @@ describe('postgres/demo connector transaction discipline', () => {
 
 describe('reviewer exploit: hostile server ignoring LIMIT', () => {
   it('only issues bounded FETCH statements and rejects a server that over-delivers', async () => {
-    let delivered = 0;
+    const objectQueries: string[] = [];
     const huge = {
       rows: new Proxy([], {
         get: (t, p) => (p === 'length' ? 1_000_000 : p === 'slice' ? () => [] : (t as never)[p as never]),
@@ -126,19 +126,26 @@ describe('reviewer exploit: hostile server ignoring LIMIT', () => {
     };
     const client = {
       query: async (q: unknown) => {
-        if (typeof q === 'object') {
-          delivered = 1_000_000;
-          return huge;
+        if (typeof q === 'object' && q !== null) {
+          const text = (q as { text: string }).text;
+          objectQueries.push(text);
+          if (text.startsWith('FETCH')) return huge;
         }
         return { rows: [], fields: [] };
       },
       release() {},
     };
+    const maxRows = 10;
     const c = createPgConnector({ connect: async () => client, end: async () => {} } as unknown as PgPoolLike);
-    await expect(c.execute({ sql: 'select 1', parameters: [] }, { timeoutMs: 1000, maxRows: 10 })).rejects.toMatchObject({
+    await expect(c.execute({ sql: 'select 1', parameters: [] }, { timeoutMs: 1000, maxRows })).rejects.toMatchObject({
       code: 'query_failed',
     });
-    expect(delivered).toBeGreaterThan(0);
+    expect(objectQueries.length).toBeGreaterThan(0);
+    for (const text of objectQueries) {
+      const m = /^FETCH FORWARD (\d+) FROM noesis_cur$/.exec(text);
+      expect(m).not.toBeNull();
+      expect(Number(m?.[1])).toBeLessThanOrEqual(maxRows + 1);
+    }
   });
 });
 

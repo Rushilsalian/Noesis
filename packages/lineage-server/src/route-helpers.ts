@@ -7,7 +7,10 @@ export const MAX_JSON_BODY_BYTES = 256 * 1024;
 /** Reads the body as text, stopping (and cancelling the stream) once it passes `MAX_JSON_BODY_BYTES`. */
 async function readCappedText(request: Request): Promise<string | null> {
   const declared = Number(request.headers.get('content-length'));
-  if (Number.isFinite(declared) && declared > MAX_JSON_BODY_BYTES) return null;
+  if (Number.isFinite(declared) && declared > MAX_JSON_BODY_BYTES) {
+    await request.body?.cancel().catch(() => undefined);
+    return null;
+  }
   if (!request.body) return '';
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
