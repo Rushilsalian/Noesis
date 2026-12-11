@@ -29,6 +29,22 @@ MAX_HOPS = 500
 MAX_EDGES_PER_SIDE = 200
 MAX_FIND = 100
 MAX_TEXT = 500
+MAX_LIST = 200
+MAX_UNUSED = 500
+MAX_MERGE_INPUTS = 20
+MAX_SQL_FILES = 5000
+FAIL_ON = frozenset({"removed", "removed-dependents", "parse-regressions", "any"})
+UNUSED_CATEGORIES = frozenset(
+    {
+        "table_unread",
+        "table_write_only",
+        "view_unread",
+        "procedure_uncalled",
+        "function_uncalled",
+        "broken_reference",
+    }
+)
+FILE_DIALECTS = frozenset({"tsql", "postgres", "mysql", "oracle", "snowflake", "ansi"})
 NODE_TYPES = frozenset({"table", "view", "procedure", "function", "external"})
 VIEWER_MARKER = 'id="noesis-lineage-data"'
 
@@ -229,6 +245,169 @@ def render(sandbox: Sandbox, path: str, output: str) -> dict[str, Any]:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(html.encode("utf-8"))
     return {"output": str(out), "note": "Self-contained and offline; open it in a browser."}
+
+
+def _cap_lists(value: Any, limit: int = MAX_LIST) -> tuple[Any, bool]:
+    """Cap every list in a result at ``limit`` items; report whether anything was cut."""
+    if isinstance(value, list):
+        cut = len(value) > limit
+        items = []
+        for v in value[:limit]:
+            capped, c = _cap_lists(v, limit)
+            items.append(capped)
+            cut = cut or c
+        return items, cut
+    if isinstance(value, dict):
+        out: dict[str, Any] = {}
+        cut = False
+        for k, v in value.items():
+            out[k], c = _cap_lists(v, limit)
+            cut = cut or c
+        return out, cut
+    return value, False
+
+
+def diff(
+    sandbox: Sandbox, path_a: str, path_b: str, fail_on: list[str] | None = None
+) -> dict[str, Any]:
+    """Compare two lineage graphs. Read only; ``failed`` mirrors the CLI's exit code 1."""
+    from noesis_lineage.diff import dialect_warning, diff_graphs, matched_conditions
+
+    modes = list(fail_on or [])
+    bad = sorted(set(modes) - FAIL_ON)
+    if bad:
+        raise ToolError(f"fail_on must be any of {', '.join(sorted(FAIL_ON))}")
+    graph_a = load_graph(sandbox, path_a)
+    graph_b = load_graph(sandbox, path_b)
+    result = diff_graphs(graph_a, graph_b)
+    matched = matched_conditions(result, graph_a, graph_b, modes)
+    capped, truncated = _cap_lists(result)
+    capped["truncated"] = truncated
+    capped["warning"] = dialect_warning(graph_a, graph_b)
+    capped["failOnMatched"] = matched
+    capped["failed"] = bool(matched)
+    return _clip_dict(capped)
+
+
+def merge(sandbox: Sandbox, inputs: list[dict[str, str]], output: str) -> dict[str, Any]:
+    """Merge graphs into one written to ``output`` (a lineage file or a new .json file)."""
+    from noesis_lineage.analysis import AnalysisInputError, to_json
+    from noesis_lineage.merge import merge_graphs
+
+    if not inputs:
+        raise ToolError("inputs needs at least one {path, alias} entry")
+    if len(inputs) > MAX_MERGE_INPUTS:
+        raise ToolError(f"at most {MAX_MERGE_INPUTS} inputs can be merged")
+    pairs: list[tuple[dict[str, Any], str]] = []
+    for item in inputs:
+        if not isinstance(item, dict) or set(item) != {"path", "alias"}:
+            raise ToolError("each input must be an object with exactly 'path' and 'alias'")
+        pairs.append((load_graph(sandbox, str(item["path"])), str(item["alias"])))
+    out = sandbox.resolve(output)
+    if out.suffix.lower() != ".json":
+        raise ToolError("output must end in .json")
+    _writable(out, kind="json")
+    for item in inputs:  # never write over one of the inputs' own source of truth silently
+        if sandbox.resolve(str(item["path"])) == out:
+            raise ToolError("output must differ from every input")
+    try:
+        merged = merge_graphs(pairs)
+    except AnalysisInputError as exc:
+        raise ToolError(str(exc)[:MAX_TEXT]) from None
+    except GraphValidationError as exc:
+        raise ToolError(
+            f"the merged graph failed validation: {'; '.join(exc.errors[:5])}"
+        ) from None
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(to_json(merged).encode("utf-8"))
+    nodes: list[dict[str, Any]] = merged["nodes"]
+    return _clip_dict(
+        {
+            "output": str(out),
+            "inputs": len(pairs),
+            "nodes": len(nodes),
+            "unresolvedExternal": sum(1 for n in nodes if n["type"] == "external"),
+            "edges": len(merged["edges"]),
+            "sources": merged["meta"].get("sources", [])[:MAX_MERGE_INPUTS],
+            "uploaded": False,
+        }
+    )
+
+
+def unused(
+    sandbox: Sandbox,
+    path: str,
+    categories: list[str] | None = None,
+    limit: int = 100,
+) -> dict[str, Any]:
+    """Objects nothing in the database references, plus broken references. Read only."""
+    from noesis_lineage.unused import find_unused
+
+    wanted = set(categories or [])
+    if wanted - UNUSED_CATEGORIES:
+        raise ToolError(f"categories must be any of {', '.join(sorted(UNUSED_CATEGORIES))}")
+    limit = max(1, min(limit, MAX_UNUSED))
+    report = find_unused(load_graph(sandbox, path))
+    items: list[dict[str, Any]] = [
+        i for i in report["items"] if not wanted or i["category"] in wanted
+    ]
+    return _clip_dict(
+        {
+            "summary": report["summary"],
+            "items": items[:limit],
+            "matched": len(items),
+            "truncated": len(items) > limit,
+        }
+    )
+
+
+def scan_files(
+    sandbox: Sandbox,
+    dir: str,
+    dialect: str,
+    output: str = "lineage.json",
+    include_sql: bool = False,
+) -> dict[str, Any]:
+    """Build lineage.json from the .sql files under a folder. No database, no network."""
+    from noesis_lineage.catalog.source import CatalogError
+    from noesis_lineage.scan import write_graph
+    from noesis_lineage.scanfiles import scan_files as run_scan_files
+
+    if dialect not in FILE_DIALECTS:
+        raise ToolError(f"dialect must be one of {', '.join(sorted(FILE_DIALECTS))}")
+    root = sandbox.root if dir.strip() in (".", "./") else sandbox.resolve(dir)
+    if not root.is_dir():
+        raise ToolError(f"{dir} is not a folder")
+    count = 0
+    for _, dirnames, filenames in os.walk(root, followlinks=False):
+        dirnames[:] = [d for d in dirnames if not d.startswith(".")]
+        count += sum(1 for f in filenames if f.lower().endswith(".sql"))
+        if count > MAX_SQL_FILES:
+            raise ToolError(f"more than {MAX_SQL_FILES} .sql files; scan a smaller folder")
+    if count == 0:
+        raise ToolError(f"no .sql files found under {dir}")
+    out = sandbox.resolve(output)
+    if out.suffix.lower() != ".json":
+        raise ToolError("output must end in .json")
+    _writable(out, kind="json")
+    try:
+        result = run_scan_files(root, dialect=dialect, include_sql=include_sql)
+    except (CatalogError, GraphValidationError) as exc:
+        detail = "; ".join(exc.errors[:5]) if isinstance(exc, GraphValidationError) else str(exc)
+        raise ToolError(f"scan failed: {detail}"[:MAX_TEXT]) from None
+    out.parent.mkdir(parents=True, exist_ok=True)
+    write_graph(result, out)
+    return _clip_dict(
+        {
+            "output": str(out),
+            "files": count,
+            "nodes": len(result.graph["nodes"]),
+            "edges": len(result.graph["edges"]),
+            "parseSummary": result.graph["meta"]["parseSummary"],
+            "warnings": result.warnings[:20],
+            "uploaded": False,
+        }
+    )
 
 
 def _env(name: str) -> str | None:

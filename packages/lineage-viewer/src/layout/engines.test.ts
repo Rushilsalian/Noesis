@@ -19,7 +19,7 @@ class FakeWorker {
     this.terminated = true;
   }
   reply(id: number): void {
-    const data: WorkerResponse = { id, ok: true, result: { positions: {}, width: 1, height: 1 } };
+    const data: WorkerResponse = { kind: 'layout', id, ok: true, result: { positions: {}, width: 1, height: 1 } };
     this.onmessage?.({ data } as MessageEvent<WorkerResponse>);
   }
 }

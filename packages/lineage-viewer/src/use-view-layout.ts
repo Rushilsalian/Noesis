@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ViewModel } from './clustering';
 import { LayoutCancelled, ViewLayouter, type ViewLayout } from './layout/view-layout';
+import type { LayoutCache } from './layout-cache';
 import type { LayoutEngine } from './layout/types';
 
 export type LayoutState =
@@ -24,14 +25,17 @@ export function useViewLayout(
   sha: string,
   createEngine: () => LayoutEngine,
   attempt: number,
+  persist?: () => Promise<LayoutCache>,
 ): LayoutState {
   const layouterRef = useRef<ViewLayouter | null>(null);
   const [settled, setSettled] = useState<Settled | null>(null);
   const [lastGood, setLastGood] = useState<{ view: ViewModel; layout: ViewLayout } | null>(null);
   const createEngineRef = useRef(createEngine);
+  const persistRef = useRef(persist);
   useEffect(() => {
     createEngineRef.current = createEngine;
-  }, [createEngine]);
+    persistRef.current = persist;
+  }, [createEngine, persist]);
 
   useEffect(
     () => () => {
@@ -45,7 +49,7 @@ export function useViewLayout(
     let cancelled = false;
     void (async () => {
       try {
-        layouterRef.current ??= new ViewLayouter(createEngineRef.current());
+        layouterRef.current ??= new ViewLayouter(createEngineRef.current(), persistRef.current);
         const layout = await layouterRef.current.layout(view, sha, () => cancelled);
         if (cancelled) return;
         const ready = { view, layout };

@@ -66,8 +66,8 @@ describe('postgres cursor protocol (S3)', () => {
     let destroyed = false;
     const client: PgClientLike = {
       query: async (qq) => {
-        if (typeof qq === 'string' && qq.startsWith('FETCH')) {
-          return { rows: Array.from({ length: 5000 }, (_, i) => ({ a: i })), fields: [{ name: 'a' }] };
+        if ((typeof qq === 'string' ? qq : qq.text).startsWith('FETCH')) {
+          return { rows: Array.from({ length: 5000 }, (_, i) => [i]), fields: [{ name: 'a' }] };
         }
         return { rows: [], fields: [] };
       },

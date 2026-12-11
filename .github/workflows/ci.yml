@@ -55,7 +55,7 @@ jobs:
       - name: Lineage schema drift check
         run: |
           pnpm -F @noesis/shared gen:lineage-schema
-          git diff --exit-code -- packages/shared/schema/lineage-graph.v1.schema.json tools/lineage-cli/src/noesis_lineage/schema/lineage-graph.v1.schema.json
+          git diff --exit-code -- packages/shared/schema tools/lineage-cli/src/noesis_lineage/schema
 
       - name: Lineage viewer drift check
         run: |

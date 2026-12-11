@@ -36,7 +36,7 @@ Build order: **Lineage → Embed → Atlas**. Lineage is the fastest to ship and
 
 | Constraint | Consequence |
 |---|---|
-| **Vercel only, no Docker** | All server code runs as Vercel Functions (Node.js runtime) via Next.js route handlers. Scheduled work uses Vercel Cron Jobs. No long-lived processes. |
+| **Vercel only, no Docker** | All server code runs as Vercel Functions (Node.js runtime) via Next.js route handlers. Scheduled work uses Vercel Cron Jobs. No long-lived processes. **One approved exception (founder, 2026-12-10):** the Python 3.12 function `apps/lineage/api/lineage_parse.py` parses a catalog snapshot for hosted Lineage scans. It is stateless, HMAC-authenticated, reads and writes only signed Storage URLs, and never touches a customer database or credentials (spec `docs/specs/lineage-platform.md` §5.3). |
 | **Shared Supabase project** | Every Noesis object is prefixed `noesis_` (tables, types, functions, triggers, policies, indexes). Storage buckets use `noesis-` prefix. Noesis migrations never touch non-prefixed objects. |
 | **Shared `auth.users`** | Users of other projects exist in the same auth table. Access to Noesis is granted only through `noesis_workspace_members`. |
 | **Serverless limits** | Function timeouts and memory vary by Vercel plan: design every request to finish well under the limit, cache aggressively, and split long jobs into small batches. |
@@ -49,8 +49,10 @@ Build order: **Lineage → Embed → Atlas**. Lineage is the fastest to ship and
 ```
 noesis/
 ├── apps/
-│   ├── web/                 Next.js (App Router): marketing, console (Embed), /lineage viewer
-│   └── atlas/               Next.js: Atlas by Noesis
+│   ├── web/                 Next.js (App Router): console (Embed), admin
+│   ├── atlas/               Next.js: Atlas by Noesis
+│   ├── lineage/             Next.js: Lineage app (lineage.usenoesis.dev) + one Python parse function
+│   └── main-site/           Next.js: marketing site
 ├── packages/
 │   ├── charts/              React chart components on Apache ECharts
 │   ├── embed-sdk/           npm package: <NoesisDashboard/> + <noesis-dashboard> web component
@@ -58,7 +60,9 @@ noesis/
 │   ├── db/                  Supabase clients (browser/server/service), generated types
 │   └── shared/              Zod schemas: dataset, query spec, embed token, lineage graph
 ├── tools/
-│   └── lineage-cli/         Python 3.12, uv, sqlglot, pyodbc → published to PyPI
+│   ├── lineage-cli/         Python 3.12, uv, sqlglot; drivers as extras → PyPI noesis-lineage
+│   ├── lineage-mcp/         stdio MCP server → PyPI noesis-lineage-mcp
+│   └── vscode-lineage/      VS Code extension (offline impact for the open file)
 ├── supabase/
 │   └── migrations/          SQL migrations (noesis_ prefix only)
 ├── docs/ prompts/ .claude/
@@ -66,7 +70,7 @@ noesis/
 └── turbo.json, pnpm-workspace.yaml
 ```
 
-Vercel: one Vercel project per app (`noesis-web`, `noesis-atlas`), each with its root directory set to the app folder. Preview deployment per pull request.
+Vercel: one Vercel project per app (`noesis-web`, `noesis-atlas`, `noesis-lineage`, `noesis-site`), each with its root directory set to the app folder. Preview deployment per pull request.
 
 ---
 
@@ -82,10 +86,15 @@ uvx noesis-lineage scan --server ... --database ...
    └─ write lineage.json  (+ optional self-contained lineage.html)
         │
         ▼
-apps/web /lineage  → open lineage.json locally in the browser (no upload)
+apps/lineage (lineage.usenoesis.dev)
+                   → open lineage.json locally in the browser (no upload, free)
                    → optional "Share": upload to Supabase Storage bucket `noesis-lineage`
                      + row in noesis_lineage_reports (private | unlisted | public)
 ```
+
+**Hosted scans (opt-in, plan-limited; spec `lineage-platform.md`).** The user saves a datasource (encrypted like Embed's) and accepts a versioned notice. Node route handlers read the catalog with the query-engine connectors (read-only, timeouts, caps) and store a catalog snapshot in Storage. The Python parse function turns the snapshot into `lineage.json`. The catalog is deleted within an hour; the graph is kept for the plan's retention.
+
+**Pricing.** The CLI, MCP server and VS Code extension are free (Apache-2.0). The Lineage app is paid with a free tier: plans live in `PRODUCT_PLAN_CATALOG.lineage`, are bought through `noesis_payment_requests`, and are enforced server-side by one entitlement function.
 
 ### 4.2 Graph format (`packages/shared/lineage.ts`, versioned)
 - `nodes[]`: `id`, `type` (`table|view|procedure|function`), `schema`, `name`, `columns?`, `rowCount?`, `parseStatus` (`ok|partial|failed`), plus the v1 fields added in Phase 1 (see `packages/shared/src/lineage.ts` and `packages/shared/schema/lineage-graph.v1.schema.json`, the source of truth)
@@ -100,7 +109,7 @@ apps/web /lineage  → open lineage.json locally in the browser (no upload)
 
 ### 4.4 Viewer
 - Graph rendering: React Flow (or Cytoscape.js) with ELK auto-layout; ECharts for side panels.
-- Large graphs (> 2,000 nodes): cluster by schema, progressive expansion, web-worker layout.
+- Large graphs (> 2,000 nodes): cluster by schema, progressive expansion, web-worker layout. Phase 7 adds a WebGL overview (sigma.js + graphology) for up to 20,000 nodes, with React Flow kept for neighbourhoods.
 - Viewer works entirely client-side for local files.
 
 ---

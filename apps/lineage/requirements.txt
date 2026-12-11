@@ -1,0 +1,39 @@
+# Installs the Lineage CLI core for api/lineage_parse.py.
+# Transitive pins: regenerate with
+# Hashes are omitted on purpose: pip's hash mode rejects the local path requirement below
+# ("Can't verify hashes for these file:// requirements because they point to directories").
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+asn1crypto==1.5.1
+attrs==26.1.0
+certifi==2026.11.20
+colorama==0.4.6 ; sys_platform == 'win32'
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
+idna==3.20
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+markdown-it-py==4.3.0
+mdurl==0.1.2
+pg8000==1.31.8
+platformdirs==4.14.9
+pydantic==2.14.4
+pydantic-core==2.50.5
+pygments==2.21.0
+python-dateutil==4.0.0
+referencing==0.37.0
+rich==15.0.0
+rpds-py==2026.9.1
+scramp==1.5.0
+shellingham==1.5.4
+sqlglot==30.36.0
+typer==0.29.3
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+tzdata==2026.6
+
+# Relative path resolved from apps/lineage/.vercel/python during Vercel's build, so it looks one
+# level too deep from here. Do not "fix" it.
+noesis-lineage @ ../../../../tools/lineage-cli

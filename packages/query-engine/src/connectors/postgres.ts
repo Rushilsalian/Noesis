@@ -200,13 +200,14 @@ export function createPgConnector(pool: PgPoolLike, opt: PgConnectorOptions = {}
             for (;;) {
               const n = Math.min(FETCH_BATCH_ROWS, o.maxRows + 1 - budget.rows.length);
               // no-string-sql: allow -- n is a bounded integer from Math.min; CURSOR is a constant
-              const r = await client.query(`FETCH FORWARD ${n} FROM ${CURSOR}`);
+              // rowMode 'array' keeps columns that share a name (a.id, b.id) distinct and in order.
+              const r = await client.query({ text: `FETCH FORWARD ${n} FROM ${CURSOR}`, rowMode: 'array' });
               // A server that ignores FETCH FORWARD n is a protocol violation: never buffer it.
               if (r.rows.length > n) throw new DatasourceError('query_failed');
               if (names.length === 0) names = r.fields.map((f) => f.name);
               let more = true;
-              for (const row of r.rows as Record<string, unknown>[]) {
-                if (!budget.push(names.map((k) => row[k]))) {
+              for (const row of r.rows as unknown[][]) {
+                if (!budget.push(row)) {
                   more = false;
                   break;
                 }

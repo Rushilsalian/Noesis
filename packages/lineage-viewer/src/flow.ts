@@ -1,6 +1,7 @@
 import { MarkerType, type Edge, type Node } from '@xyflow/react';
 import type { LineageEdgeKind, LineageNodeType, ParseStatus } from '@noesis/shared';
 import type { ViewEdge, ViewModel } from './clustering';
+import type { DiffNodeStatus } from './analysis/union';
 import { OBJECT_SIZE, type ViewLayout } from './layout/view-layout';
 
 export type ObjectNodeData = {
@@ -9,6 +10,8 @@ export type ObjectNodeData = {
   objectType: LineageNodeType;
   status: ParseStatus | null;
   issueCount: number;
+  /** Set only when comparing two graphs. */
+  diff?: DiffNodeStatus;
 };
 
 export type ClusterNodeData = {
@@ -51,7 +54,11 @@ export function isBundleEdgeId(id: string): boolean {
 }
 
 /** Pure transform: view model + layout -> React Flow nodes. Parents come before children. */
-export function toFlowNodes(view: ViewModel, layout: ViewLayout): LineageFlowNode[] {
+export function toFlowNodes(
+  view: ViewModel,
+  layout: ViewLayout,
+  diffStatus?: ReadonlyMap<string, DiffNodeStatus>,
+): LineageFlowNode[] {
   const nodes: LineageFlowNode[] = [];
 
   for (const cluster of view.clusters) {
@@ -80,6 +87,7 @@ export function toFlowNodes(view: ViewModel, layout: ViewLayout): LineageFlowNod
 
   for (const obj of view.objects) {
     const position = layout.objects[obj.id] ?? { x: 0, y: 0 };
+    const diff = diffStatus?.get(obj.id);
     nodes.push({
       id: obj.id,
       type: 'object',
@@ -89,13 +97,14 @@ export function toFlowNodes(view: ViewModel, layout: ViewLayout): LineageFlowNod
       height: OBJECT_SIZE.height,
       draggable: false,
       zIndex: 2,
-      ariaLabel: `${obj.node.type} ${obj.node.schema}.${obj.node.name}${statusSuffix(obj.node.parseStatus)}`,
+      ariaLabel: `${obj.node.type} ${obj.node.schema}.${obj.node.name}${statusSuffix(obj.node.parseStatus)}${diff !== undefined ? `, ${diff}` : ''}`,
       data: {
         label: obj.node.name,
         schema: obj.node.schema,
         objectType: obj.node.type,
         status: obj.node.parseStatus ?? null,
         issueCount: obj.node.parseIssues?.length ?? 0,
+        ...(diff !== undefined ? { diff } : {}),
       },
     });
   }

@@ -27,12 +27,16 @@ from noesis_lineage.catalog.source import (
 from noesis_lineage.parse.splitter import extract_script_modules
 
 SNAPSHOT_FORMAT = 1
+READABLE_FORMATS = frozenset({1, 2})  # v2 only adds `dialect`
 SNAPSHOT_FILE_NAME = "catalog.json"
 
 
 def snapshot_to_dict(data: CatalogData) -> dict[str, Any]:
+    versioned: dict[str, Any] = {"formatVersion": SNAPSHOT_FORMAT}
+    if data.dialect is not None:  # v2 records the dialect (MySQL, Oracle and Snowflake scans)
+        versioned = {"formatVersion": 2, "dialect": data.dialect}
     return {
-        "formatVersion": SNAPSHOT_FORMAT,
+        **versioned,
         "serverVersion": data.server_version,
         "databaseName": data.database_name,
         "objects": [
@@ -145,9 +149,10 @@ class SnapshotCatalogSource:
         data = CatalogData(server_version="", database_name="")
         for i, path in enumerate(self._snapshots):
             raw = json.loads(path.read_text(encoding="utf-8"))
-            if raw.get("formatVersion", SNAPSHOT_FORMAT) != SNAPSHOT_FORMAT:
+            if raw.get("formatVersion", SNAPSHOT_FORMAT) not in READABLE_FORMATS:
                 raise CatalogError(f"Unsupported snapshot format in {path.name}")
             if i == 0:
+                data.dialect = raw.get("dialect")
                 data.server_version = str(raw.get("serverVersion", ""))
                 data.database_name = str(raw.get("databaseName", ""))
             _merge_dict(data, raw)

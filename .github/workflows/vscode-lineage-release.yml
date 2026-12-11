@@ -1,0 +1,138 @@
+# Release for the Lineage by Noesis VS Code extension (tools/vscode-lineage).
+#
+# Release: bump "version" in tools/vscode-lineage/package.json, then
+#   git tag vscode-lineage-v<version> && git push origin vscode-lineage-v<version>
+#
+# Publishing needs the GitHub environment "vscode-marketplace" (required reviewers) with the secret VSCE_PAT.
+# Open VSX is optional: add OVSX_PAT to the same environment and that job runs; without it the job is skipped.
+name: vscode-lineage-release
+
+on:
+  push:
+    tags: ['vscode-lineage-v*']
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check tag against the package version
+        id: check
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(node -p "require('./tools/vscode-lineage/package.json').version")"
+          tag_version="${TAG#vscode-lineage-v}"
+          if [ -z "$version" ] || [ "$version" != "$tag_version" ]; then
+            echo "Tag version '$tag_version' does not match package version '$version'" >&2
+            exit 1
+          fi
+          if printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Marketplace versions must be major.minor.patch; got '$version'" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Typecheck, lint and test
+        run: |
+          pnpm -F noesis-lineage typecheck
+          pnpm -F noesis-lineage lint
+          pnpm -F noesis-lineage exec vitest run
+      - name: Package
+        working-directory: tools/vscode-lineage
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: pnpm exec vsce package --no-dependencies --out "noesis-lineage-${VERSION}.vsix"
+      - name: Check the package contents
+        working-directory: tools/vscode-lineage
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, zipfile
+          with zipfile.ZipFile(f"noesis-lineage-{os.environ['VERSION']}.vsix") as z:
+              names = set(z.namelist())
+              for need in ("extension/dist/extension.js", "extension/media/viewer.html", "extension/media/viewer.sha256", "extension/LICENSE.txt", "extension/package.json"):
+                  assert need in names, need + " missing"
+              assert not any(n.endswith(".map") or n.startswith("extension/src/") or "node_modules" in n for n in names), "unexpected files in the package"
+              want = z.read("extension/media/viewer.sha256").decode().split()[0]
+              got = hashlib.sha256(z.read("extension/media/viewer.html")).hexdigest()
+              assert got == want, "viewer.html does not match viewer.sha256"
+          print("vsix contents ok")
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vsix
+          path: tools/vscode-lineage/*.vsix
+          if-no-files-found: error
+
+  publish-marketplace:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: vscode-marketplace
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vsix
+          path: vsix/
+      - name: Publish to the Visual Studio Marketplace
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: pnpm -F noesis-lineage exec vsce publish --packagePath "$GITHUB_WORKSPACE/vsix/noesis-lineage-${VERSION}.vsix"
+
+  publish-openvsx:
+    # Optional: skipped unless OVSX_PAT exists in the environment.
+    needs: [build, publish-marketplace]
+    runs-on: ubuntu-latest
+    environment: vscode-marketplace
+    permissions:
+      contents: read
+    env:
+      OVSX_PAT: ${{ secrets.OVSX_PAT }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vsix
+          path: vsix/
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Publish to Open VSX
+        if: env.OVSX_PAT != ''
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: npx --yes ovsx@1.5.0 publish "vsix/noesis-lineage-${VERSION}.vsix" -p "$OVSX_PAT"
+      - name: Skipped
+        if: env.OVSX_PAT == ''
+        run: echo "OVSX_PAT is not set; skipping Open VSX."

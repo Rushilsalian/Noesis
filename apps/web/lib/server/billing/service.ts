@@ -105,6 +105,8 @@ export async function getBillingSummary(
         'id, workspace_id, product_slug, plan, target_plan, status, source, current_period_start, current_period_end, current_start, current_end, cancelled_at',
       )
       .eq('workspace_id', workspaceId)
+      // Filter Lineage rows in the query, before the limit, so they can never crowd out Embed rows.
+      .neq('product_slug', 'lineage')
       .order('updated_at', { ascending: false })
       .limit(10),
     listWorkspacePaymentRequests(db, workspaceId),
@@ -112,7 +114,8 @@ export async function getBillingSummary(
 
   const planParsed = PlanSlug.safeParse(def.slug);
   const plan = planParsed.success ? planParsed.data : 'free';
-  const subscriptions = (subsRes.data ?? []).map(toSubscriptionDto);
+  // The console shows Embed, Atlas and Suite billing only; Lineage billing lives in the Lineage app.
+  const subscriptions = (subsRes.data ?? []).filter((r) => r.product_slug !== 'lineage').map(toSubscriptionDto);
   const activeSub =
     subscriptions.find((s) => s.status === 'active' || s.status === 'grace') ?? subscriptions[0] ?? null;
 
@@ -145,7 +148,7 @@ export async function getBillingSummary(
     upiConfigured: isUpiConfigured(env),
     mailConfigured: isNoesisMailConfigured(env),
     testPlanEnabled: isTestPlanEnabled(env),
-    paymentRequests,
+    paymentRequests: paymentRequests.filter((r) => r.productSlug !== 'lineage'),
   });
 }
 

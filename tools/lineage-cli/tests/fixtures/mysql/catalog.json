@@ -1,0 +1,481 @@
+{
+  "formatVersion": 2,
+  "dialect": "mysql",
+  "serverVersion": "8.0.36",
+  "databaseName": "shop",
+  "objects": [
+    {
+      "schema": "shop",
+      "name": "customers",
+      "type": "U"
+    },
+    {
+      "schema": "shop",
+      "name": "orders",
+      "type": "U"
+    },
+    {
+      "schema": "shop",
+      "name": "order_items",
+      "type": "U"
+    },
+    {
+      "schema": "shop",
+      "name": "products",
+      "type": "U"
+    },
+    {
+      "schema": "shop",
+      "name": "categories",
+      "type": "U"
+    },
+    {
+      "schema": "shop",
+      "name": "audit_log",
+      "type": "U"
+    },
+    {
+      "schema": "shop",
+      "name": "daily_sales",
+      "type": "U"
+    },
+    {
+      "schema": "shop",
+      "name": "archived_orders",
+      "type": "U"
+    },
+    {
+      "schema": "shop",
+      "name": "v_customer_orders",
+      "type": "V"
+    },
+    {
+      "schema": "shop",
+      "name": "v_order_totals",
+      "type": "V"
+    },
+    {
+      "schema": "shop",
+      "name": "v_active_customers",
+      "type": "V"
+    },
+    {
+      "schema": "shop",
+      "name": "v_product_sales",
+      "type": "V"
+    },
+    {
+      "schema": "shop",
+      "name": "v_vip_orders",
+      "type": "V"
+    },
+    {
+      "schema": "shop",
+      "name": "v_category_sales",
+      "type": "V"
+    },
+    {
+      "schema": "shop",
+      "name": "sp_refresh_daily_sales",
+      "type": "P"
+    },
+    {
+      "schema": "shop",
+      "name": "sp_archive_old_orders",
+      "type": "P"
+    },
+    {
+      "schema": "shop",
+      "name": "sp_log_action",
+      "type": "P"
+    },
+    {
+      "schema": "shop",
+      "name": "sp_close_order",
+      "type": "P"
+    },
+    {
+      "schema": "shop",
+      "name": "sp_restock",
+      "type": "P"
+    },
+    {
+      "schema": "shop",
+      "name": "sp_nightly",
+      "type": "P"
+    },
+    {
+      "schema": "shop",
+      "name": "sp_dynamic_report",
+      "type": "P"
+    },
+    {
+      "schema": "shop",
+      "name": "sp_encrypted_admin",
+      "type": "P"
+    },
+    {
+      "schema": "shop",
+      "name": "fn_order_total",
+      "type": "FN"
+    },
+    {
+      "schema": "shop",
+      "name": "fn_tier_discount",
+      "type": "FN"
+    },
+    {
+      "schema": "shop",
+      "name": "fn_is_active",
+      "type": "FN"
+    }
+  ],
+  "columns": [
+    {
+      "schema": "shop",
+      "table": "customers",
+      "name": "id",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "shop",
+      "table": "customers",
+      "name": "name",
+      "dataType": "varchar(100)",
+      "nullable": false
+    },
+    {
+      "schema": "shop",
+      "table": "customers",
+      "name": "email",
+      "dataType": "varchar(200)",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "customers",
+      "name": "tier",
+      "dataType": "varchar(10)",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "customers",
+      "name": "created_at",
+      "dataType": "datetime",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "orders",
+      "name": "id",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "shop",
+      "table": "orders",
+      "name": "customer_id",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "shop",
+      "table": "orders",
+      "name": "status",
+      "dataType": "varchar(20)",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "orders",
+      "name": "total",
+      "dataType": "decimal(12,2)",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "orders",
+      "name": "created_at",
+      "dataType": "datetime",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "order_items",
+      "name": "id",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "shop",
+      "table": "order_items",
+      "name": "order_id",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "shop",
+      "table": "order_items",
+      "name": "product_id",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "shop",
+      "table": "order_items",
+      "name": "qty",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "order_items",
+      "name": "price",
+      "dataType": "decimal(12,2)",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "products",
+      "name": "id",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "shop",
+      "table": "products",
+      "name": "sku",
+      "dataType": "varchar(40)",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "products",
+      "name": "name",
+      "dataType": "varchar(100)",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "products",
+      "name": "price",
+      "dataType": "decimal(12,2)",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "products",
+      "name": "category_id",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "categories",
+      "name": "id",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "shop",
+      "table": "categories",
+      "name": "name",
+      "dataType": "varchar(60)",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "audit_log",
+      "name": "id",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "shop",
+      "table": "audit_log",
+      "name": "action",
+      "dataType": "varchar(60)",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "audit_log",
+      "name": "created_at",
+      "dataType": "datetime",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "daily_sales",
+      "name": "day",
+      "dataType": "date",
+      "nullable": false
+    },
+    {
+      "schema": "shop",
+      "table": "daily_sales",
+      "name": "orders",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "daily_sales",
+      "name": "total",
+      "dataType": "decimal(14,2)",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "archived_orders",
+      "name": "id",
+      "dataType": "int",
+      "nullable": false
+    },
+    {
+      "schema": "shop",
+      "table": "archived_orders",
+      "name": "customer_id",
+      "dataType": "int",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "archived_orders",
+      "name": "total",
+      "dataType": "decimal(12,2)",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "archived_orders",
+      "name": "archived_at",
+      "dataType": "datetime",
+      "nullable": true
+    }
+  ],
+  "modules": [
+    {
+      "schema": "shop",
+      "name": "v_customer_orders",
+      "definition": "CREATE VIEW `shop`.`v_customer_orders` AS select `c`.`id` AS `customer_id`,`c`.`name` AS `name`,count(`o`.`id`) AS `orders` from `shop`.`customers` `c` left join `shop`.`orders` `o` on((`o`.`customer_id` = `c`.`id`)) group by `c`.`id`,`c`.`name`"
+    },
+    {
+      "schema": "shop",
+      "name": "v_order_totals",
+      "definition": "CREATE VIEW `shop`.`v_order_totals` AS select `o`.`id` AS `order_id`,sum((`i`.`qty` * `i`.`price`)) AS `total` from `shop`.`orders` `o` join `shop`.`order_items` `i` on((`i`.`order_id` = `o`.`id`)) group by `o`.`id`"
+    },
+    {
+      "schema": "shop",
+      "name": "v_active_customers",
+      "definition": "CREATE VIEW `shop`.`v_active_customers` AS select `c`.`id` AS `id`,`c`.`name` AS `name` from `shop`.`customers` `c` where `c`.`id` in (select `shop`.`orders`.`customer_id` from `shop`.`orders` where (`shop`.`orders`.`status` = 'open'))"
+    },
+    {
+      "schema": "shop",
+      "name": "v_product_sales",
+      "definition": "CREATE VIEW `shop`.`v_product_sales` AS select `p`.`sku` AS `sku`,`p`.`name` AS `name`,sum(`i`.`qty`) AS `units` from `shop`.`products` `p` join `shop`.`order_items` `i` on((`i`.`product_id` = `p`.`id`)) group by `p`.`sku`,`p`.`name`"
+    },
+    {
+      "schema": "shop",
+      "name": "v_vip_orders",
+      "definition": "CREATE VIEW `shop`.`v_vip_orders` AS select `o`.`id` AS `id`,`o`.`total` AS `total` from `shop`.`orders` `o` join `shop`.`customers` `c` on((`c`.`id` = `o`.`customer_id`)) where (`c`.`tier` = 'vip')"
+    },
+    {
+      "schema": "shop",
+      "name": "v_category_sales",
+      "definition": "CREATE VIEW `shop`.`v_category_sales` AS select `k`.`name` AS `category`,sum((`i`.`qty` * `i`.`price`)) AS `revenue` from `shop`.`categories` `k` join `shop`.`products` `p` on((`p`.`category_id` = `k`.`id`)) join `shop`.`order_items` `i` on((`i`.`product_id` = `p`.`id`)) group by `k`.`name`"
+    },
+    {
+      "schema": "shop",
+      "name": "sp_refresh_daily_sales",
+      "definition": "CREATE PROCEDURE `shop`.`sp_refresh_daily_sales`()\nBEGIN\n  DELETE FROM shop.daily_sales WHERE day = CURDATE();\n  INSERT INTO shop.daily_sales (day, orders, total)\n  SELECT CURDATE(), COUNT(*), SUM(total) FROM shop.orders WHERE DATE(created_at) = CURDATE();\nEND"
+    },
+    {
+      "schema": "shop",
+      "name": "sp_archive_old_orders",
+      "definition": "CREATE PROCEDURE `shop`.`sp_archive_old_orders`()\nBEGIN\n  DECLARE cutoff DATETIME;\n  SET cutoff = DATE_SUB(NOW(), INTERVAL 1 YEAR);\n  INSERT INTO shop.archived_orders (id, customer_id, total, archived_at)\n  SELECT id, customer_id, total, NOW() FROM shop.orders WHERE created_at < cutoff;\n  DELETE FROM shop.orders WHERE created_at < cutoff;\n  CALL shop.sp_log_action('archive');\nEND"
+    },
+    {
+      "schema": "shop",
+      "name": "sp_log_action",
+      "definition": "CREATE PROCEDURE `shop`.`sp_log_action`(IN `p_action` varchar(50))\nBEGIN\n  INSERT INTO shop.audit_log (action, created_at) VALUES (p_action, NOW());\nEND"
+    },
+    {
+      "schema": "shop",
+      "name": "sp_close_order",
+      "definition": "CREATE PROCEDURE `shop`.`sp_close_order`(IN `p_id` int)\nBEGIN\n  IF EXISTS (SELECT 1 FROM shop.orders WHERE id = p_id AND status = 'open') THEN\n    UPDATE shop.orders SET status = 'closed' WHERE id = p_id;\n    CALL shop.sp_log_action('close');\n  ELSE\n    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'not open';\n  END IF;\nEND"
+    },
+    {
+      "schema": "shop",
+      "name": "sp_restock",
+      "definition": "CREATE PROCEDURE `shop`.`sp_restock`()\nBEGIN\n  DECLARE done INT DEFAULT 0;\n  DECLARE cur CURSOR FOR SELECT id FROM shop.products WHERE price > 0;\n  DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;\n  OPEN cur;\n  read_loop: LOOP\n    FETCH cur INTO v_id;\n    IF done = 1 THEN LEAVE read_loop; END IF;\n    INSERT INTO shop.audit_log (action, created_at) VALUES (CONCAT('restock ', v_id), NOW());\n  END LOOP;\n  CLOSE cur;\nEND"
+    },
+    {
+      "schema": "shop",
+      "name": "sp_nightly",
+      "definition": "CREATE PROCEDURE `shop`.`sp_nightly`()\nBEGIN\n  CALL shop.sp_refresh_daily_sales();\n  CALL shop.sp_archive_old_orders();\n  WHILE (SELECT COUNT(*) FROM shop.orders WHERE status = 'stuck') > 0 DO\n    UPDATE shop.orders SET status = 'open' WHERE status = 'stuck' LIMIT 100;\n  END WHILE;\nEND"
+    },
+    {
+      "schema": "shop",
+      "name": "sp_dynamic_report",
+      "definition": "CREATE PROCEDURE `shop`.`sp_dynamic_report`(IN `p_table` varchar(64))\nBEGIN\n  SET @sql = CONCAT('SELECT * FROM shop.', p_table);\n  PREPARE stmt FROM @sql;\n  EXECUTE stmt;\n  DEALLOCATE PREPARE stmt;\nEND"
+    },
+    {
+      "schema": "shop",
+      "name": "sp_encrypted_admin",
+      "definition": null
+    },
+    {
+      "schema": "shop",
+      "name": "fn_order_total",
+      "definition": "CREATE FUNCTION `shop`.`fn_order_total`(IN `p_id` int) RETURNS decimal(14,2)\nRETURN (SELECT COALESCE(SUM(qty * price), 0) FROM shop.order_items WHERE order_id = p_id)"
+    },
+    {
+      "schema": "shop",
+      "name": "fn_tier_discount",
+      "definition": "CREATE FUNCTION `shop`.`fn_tier_discount`(IN `p_customer` int) RETURNS decimal(5,2)\nBEGIN\n  DECLARE d DECIMAL(5,2);\n  SELECT CASE tier WHEN 'vip' THEN 0.2 ELSE 0 END INTO d FROM shop.customers WHERE id = p_customer;\n  RETURN d;\nEND"
+    },
+    {
+      "schema": "shop",
+      "name": "fn_is_active",
+      "definition": "CREATE FUNCTION `shop`.`fn_is_active`(IN `p_customer` int) RETURNS tinyint(1)\nRETURN EXISTS (SELECT 1 FROM shop.orders WHERE customer_id = p_customer AND status = 'open')"
+    }
+  ],
+  "dependencies": [],
+  "foreignKeys": [
+    {
+      "name": "fk_orders_customer",
+      "parentSchema": "shop",
+      "parentTable": "orders",
+      "refSchema": "shop",
+      "refTable": "customers",
+      "columns": [
+        "customer_id"
+      ]
+    },
+    {
+      "name": "fk_items_order",
+      "parentSchema": "shop",
+      "parentTable": "order_items",
+      "refSchema": "shop",
+      "refTable": "orders",
+      "columns": [
+        "order_id"
+      ]
+    },
+    {
+      "name": "fk_items_product",
+      "parentSchema": "shop",
+      "parentTable": "order_items",
+      "refSchema": "shop",
+      "refTable": "products",
+      "columns": [
+        "product_id"
+      ]
+    }
+  ],
+  "synonyms": [],
+  "rowCounts": []
+}

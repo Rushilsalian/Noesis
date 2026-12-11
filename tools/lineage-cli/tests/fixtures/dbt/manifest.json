@@ -1,0 +1,230 @@
+{
+  "metadata": {
+    "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v12.json",
+    "adapter_type": "postgres",
+    "project_name": "jaffle"
+  },
+  "nodes": {
+    "seed.jaffle.raw_customers": {
+      "resource_type": "seed",
+      "name": "raw_customers",
+      "alias": "raw_customers",
+      "schema": "analytics",
+      "database": "jaffle",
+      "package_name": "jaffle",
+      "config": {
+        "materialized": "seed"
+      },
+      "depends_on": {
+        "nodes": []
+      },
+      "columns": {
+        "id": {
+          "name": "id",
+          "data_type": null
+        },
+        "first_name": {
+          "name": "first_name",
+          "data_type": null
+        },
+        "last_name": {
+          "name": "last_name",
+          "data_type": null
+        }
+      },
+      "original_file_path": "seeds/raw_customers.csv"
+    },
+    "seed.jaffle.raw_orders": {
+      "resource_type": "seed",
+      "name": "raw_orders",
+      "alias": "raw_orders",
+      "schema": "analytics",
+      "database": "jaffle",
+      "package_name": "jaffle",
+      "config": {
+        "materialized": "seed"
+      },
+      "depends_on": {
+        "nodes": []
+      },
+      "columns": {
+        "id": {
+          "name": "id",
+          "data_type": null
+        },
+        "user_id": {
+          "name": "user_id",
+          "data_type": null
+        },
+        "order_date": {
+          "name": "order_date",
+          "data_type": null
+        },
+        "status": {
+          "name": "status",
+          "data_type": null
+        }
+      },
+      "original_file_path": "seeds/raw_orders.csv"
+    },
+    "model.jaffle.stg_customers": {
+      "resource_type": "model",
+      "name": "stg_customers",
+      "alias": "stg_customers",
+      "schema": "analytics",
+      "database": "jaffle",
+      "package_name": "jaffle",
+      "config": {
+        "materialized": "view"
+      },
+      "depends_on": {
+        "nodes": [
+          "seed.jaffle.raw_customers"
+        ]
+      },
+      "columns": {
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": null
+        }
+      },
+      "original_file_path": "models/staging/stg_customers.sql",
+      "compiled_code": "select\n    id as customer_id,\n    first_name,\n    last_name\nfrom \"jaffle\".\"analytics\".\"raw_customers\""
+    },
+    "model.jaffle.stg_orders": {
+      "resource_type": "model",
+      "name": "stg_orders",
+      "alias": "stg_orders",
+      "schema": "analytics",
+      "database": "jaffle",
+      "package_name": "jaffle",
+      "config": {
+        "materialized": "view"
+      },
+      "depends_on": {
+        "nodes": [
+          "seed.jaffle.raw_orders"
+        ]
+      },
+      "columns": {
+        "order_id": {
+          "name": "order_id",
+          "data_type": null
+        }
+      },
+      "original_file_path": "models/staging/stg_orders.sql",
+      "compiled_code": "select\n    id as order_id,\n    user_id as customer_id,\n    order_date,\n    status\nfrom \"jaffle\".\"analytics\".\"raw_orders\""
+    },
+    "model.jaffle.customers": {
+      "resource_type": "model",
+      "name": "customers",
+      "alias": "customers",
+      "schema": "analytics",
+      "database": "jaffle",
+      "package_name": "jaffle",
+      "config": {
+        "materialized": "table"
+      },
+      "depends_on": {
+        "nodes": [
+          "model.jaffle.stg_customers",
+          "model.jaffle.stg_orders"
+        ]
+      },
+      "columns": {
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": null
+        },
+        "first_name": {
+          "name": "first_name",
+          "data_type": null
+        },
+        "first_order": {
+          "name": "first_order",
+          "data_type": null
+        },
+        "number_of_orders": {
+          "name": "number_of_orders",
+          "data_type": null
+        }
+      },
+      "original_file_path": "models/marts/customers.sql",
+      "compiled_code": "with customers as (\n    select * from \"jaffle\".\"analytics\".\"stg_customers\"\n),\n\norders as (\n    select * from \"jaffle\".\"analytics\".\"stg_orders\"\n),\n\ncustomer_orders as (\n    select\n        customer_id,\n        min(order_date) as first_order,\n        count(order_id) as number_of_orders\n    from orders\n    group by customer_id\n)\n\nselect\n    customers.customer_id,\n    customers.first_name,\n    customer_orders.first_order,\n    customer_orders.number_of_orders\nfrom customers\nleft join customer_orders on customers.customer_id = customer_orders.customer_id\n"
+    },
+    "model.jaffle.orders": {
+      "resource_type": "model",
+      "name": "orders",
+      "alias": "orders",
+      "schema": "analytics",
+      "database": "jaffle",
+      "package_name": "jaffle",
+      "config": {
+        "materialized": "incremental"
+      },
+      "depends_on": {
+        "nodes": [
+          "model.jaffle.stg_orders",
+          "source.jaffle.stripe.payment"
+        ]
+      },
+      "columns": {
+        "order_id": {
+          "name": "order_id",
+          "data_type": null
+        }
+      },
+      "original_file_path": "models/marts/orders.sql",
+      "compiled_code": "select\n    o.order_id,\n    o.customer_id,\n    sum(p.amount) as amount\nfrom \"jaffle\".\"analytics\".\"stg_orders\" as o\nleft join \"jaffle\".\"stripe\".\"payment\" as p on p.order_id = o.order_id\ngroup by o.order_id, o.customer_id"
+    },
+    "model.jaffle.legacy_report": {
+      "resource_type": "model",
+      "name": "legacy_report",
+      "alias": "legacy_report",
+      "schema": "analytics",
+      "database": "jaffle",
+      "package_name": "jaffle",
+      "config": {
+        "materialized": "view"
+      },
+      "depends_on": {
+        "nodes": [
+          "model.jaffle.customers"
+        ]
+      },
+      "columns": {},
+      "original_file_path": "models/marts/legacy_report.sql"
+    },
+    "test.jaffle.unique_customers_customer_id": {
+      "resource_type": "test",
+      "name": "unique_customers_customer_id",
+      "schema": "analytics_dbt_test__audit",
+      "depends_on": {
+        "nodes": [
+          "model.jaffle.customers"
+        ]
+      }
+    }
+  },
+  "sources": {
+    "source.jaffle.stripe.payment": {
+      "resource_type": "source",
+      "source_name": "stripe",
+      "name": "payment",
+      "identifier": "payment",
+      "schema": "stripe",
+      "database": "jaffle",
+      "original_file_path": "models/staging/sources.yml",
+      "columns": {
+        "order_id": {
+          "name": "order_id",
+          "data_type": null
+        },
+        "amount": {
+          "name": "amount",
+          "data_type": null
+        }
+      }
+    }
+  }
+}

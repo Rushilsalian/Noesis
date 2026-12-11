@@ -108,7 +108,7 @@
       "@id": "https://www.usenoesis.dev/products/lineage#software",
       "name": "Lineage by Noesis",
       "description": "See how your SQL Server tables and stored procedures connect.",
-      "url": "https://app.usenoesis.dev/lineage",
+      "url": "https://lineage.usenoesis.dev",
       "applicationCategory": "BusinessApplication",
       "publisher": {
         "@id": "https://www.usenoesis.dev/#organization"

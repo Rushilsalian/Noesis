@@ -1,0 +1,9 @@
+**
+!dist/extension.js
+!media/viewer.html
+!media/viewer.sha256
+!resources/**
+!README.md
+!LICENSE
+!CHANGELOG.md
+!package.json

@@ -1,0 +1,169 @@
+{
+  "name": "noesis-lineage",
+  "displayName": "Lineage by Noesis",
+  "description": "See what breaks if you change the SQL object you have open: upstream and downstream impact from a local lineage.json. Offline, no telemetry.",
+  "version": "0.1.0",
+  "publisher": "noesis",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "./dist/extension.js",
+  "icon": "resources/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Rushilsalian/Noesis.git",
+    "directory": "tools/vscode-lineage"
+  },
+  "homepage": "https://lineage.usenoesis.dev",
+  "categories": ["Visualization", "Other"],
+  "keywords": ["sql", "lineage", "impact analysis", "sql server", "postgresql", "t-sql", "dependencies"],
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "extensionKind": ["workspace"],
+  "activationEvents": [
+    "onLanguage:sql",
+    "workspaceContains:**/lineage.json"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In an untrusted workspace the extension only reads lineage.json. Running the Noesis Lineage CLI (refresh and scan on save) is disabled until you trust the workspace.",
+      "restrictedConfigurations": [
+        "noesisLineage.cli.command",
+        "noesisLineage.scan.rescanOnSave"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "Running the CLI needs a local folder; reading lineage.json and the impact views work in virtual workspaces."
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "noesisLineage",
+          "title": "Lineage",
+          "icon": "resources/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "noesisLineage": [
+        {
+          "id": "noesisLineage.impact",
+          "name": "Impact"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "noesisLineage.impact",
+        "contents": "Reading lineage.json...",
+        "when": "noesisLineage.state == loading"
+      },
+      {
+        "view": "noesisLineage.impact",
+        "contents": "No lineage.json found in this workspace.\n[Choose lineage.json](command:noesisLineage.selectGraph)\n[Build it with the CLI](command:noesisLineage.refresh)\nThe CLI scans your .sql files locally and writes lineage.json. Nothing is uploaded.",
+        "when": "noesisLineage.state == noGraph"
+      },
+      {
+        "view": "noesisLineage.impact",
+        "contents": "lineage.json could not be read. See the Noesis Lineage output for the reason.\n[Show output](command:noesisLineage.showOutput)\n[Rebuild with the CLI](command:noesisLineage.refresh)",
+        "when": "noesisLineage.state == error"
+      },
+      {
+        "view": "noesisLineage.impact",
+        "contents": "Open a .sql file whose object appears in lineage.json to see its impact.\n[Open in viewer](command:noesisLineage.openViewer)",
+        "when": "noesisLineage.state == noMatch"
+      }
+    ],
+    "commands": [
+      { "command": "noesisLineage.refresh", "title": "Rebuild lineage.json with the CLI", "category": "Noesis Lineage", "icon": "$(refresh)" },
+      { "command": "noesisLineage.reload", "title": "Reload lineage.json", "category": "Noesis Lineage" },
+      { "command": "noesisLineage.selectGraph", "title": "Choose lineage.json", "category": "Noesis Lineage" },
+      { "command": "noesisLineage.showImpact", "title": "Show impact of this object", "category": "Noesis Lineage", "icon": "$(type-hierarchy)" },
+      { "command": "noesisLineage.pickColumn", "title": "Pick a column for column impact", "category": "Noesis Lineage", "icon": "$(symbol-field)" },
+      { "command": "noesisLineage.openViewer", "title": "Open in viewer", "category": "Noesis Lineage", "icon": "$(graph)" },
+      { "command": "noesisLineage.openNode", "title": "Open source file", "category": "Noesis Lineage" },
+      { "command": "noesisLineage.showOutput", "title": "Show output", "category": "Noesis Lineage" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "noesisLineage.pickColumn", "when": "view == noesisLineage.impact && noesisLineage.state == ready", "group": "navigation@1" },
+        { "command": "noesisLineage.openViewer", "when": "view == noesisLineage.impact && noesisLineage.state != noGraph", "group": "navigation@2" },
+        { "command": "noesisLineage.refresh", "when": "view == noesisLineage.impact", "group": "navigation@3" }
+      ],
+      "commandPalette": [
+        { "command": "noesisLineage.openNode", "when": "false" },
+        { "command": "noesisLineage.pickColumn", "when": "noesisLineage.state == ready" },
+        { "command": "noesisLineage.openViewer", "when": "noesisLineage.state == ready || noesisLineage.state == noMatch" }
+      ]
+    },
+    "configuration": {
+      "title": "Noesis Lineage",
+      "properties": {
+        "noesisLineage.graphPath": {
+          "type": "string",
+          "default": "lineage.json",
+          "description": "Path to lineage.json, relative to the workspace folder or absolute. If the file is missing the workspace is searched for a lineage.json."
+        },
+        "noesisLineage.cli.command": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["uvx", "noesis-lineage"],
+          "scope": "machine",
+          "markdownDescription": "Command that starts the free `noesis-lineage` CLI, as a program followed by its arguments. It runs only when you run **Rebuild lineage.json with the CLI** (or when scan on save is on). It never uses a shell. Use `[\"noesis-lineage\"]` if you installed the CLI yourself."
+        },
+        "noesisLineage.scan.sourceFolder": {
+          "type": "string",
+          "default": ".",
+          "description": "Folder with your .sql files, relative to the workspace folder. Passed to `noesis-lineage scan-files`."
+        },
+        "noesisLineage.scan.dialect": {
+          "type": "string",
+          "enum": ["tsql", "postgres", "mysql", "oracle", "snowflake", "ansi"],
+          "default": "tsql",
+          "description": "SQL dialect of the files in the source folder."
+        },
+        "noesisLineage.scan.rescanOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Rebuild lineage.json with the CLI whenever a .sql file is saved. Off by default. Needs a trusted workspace."
+        },
+        "noesisLineage.impact.maxDepth": {
+          "type": "number",
+          "default": 8,
+          "minimum": 1,
+          "maximum": 32,
+          "description": "How many hops the impact counts and the tree follow."
+        },
+        "noesisLineage.codeLens.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the readers, writers and impact summary above each CREATE or ALTER statement."
+        },
+        "noesisLineage.statusBar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the impact of the object at the cursor in the status bar."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "vscode:prepublish": "node scripts/build.mjs --production",
+    "package": "vsce package --no-dependencies",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@noesis/shared": "workspace:*",
+    "@types/node": "24.19.4",
+    "@types/vscode": "1.100.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2"
+  }
+}

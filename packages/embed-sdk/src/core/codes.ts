@@ -46,7 +46,13 @@ type NotEmbedReachable =
   | 'ai_unconfigured'
   | 'ai_generation_failed'
   | 'email_unconfigured'
-  | 'duplicate_utr';
+  | 'duplicate_utr'
+  | 'consent_required'
+  | 'scan_in_progress'
+  | 'catalog_too_large'
+  | 'datasource_type_unsupported'
+  | 'parse_failed'
+  | 'parse_timeout';
 
 type Listed = (typeof EMBED_ERROR_CODES)[number];
 

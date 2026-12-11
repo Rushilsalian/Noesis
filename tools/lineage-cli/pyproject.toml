@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "noesis-lineage"
 dynamic = ["version"]
-description = "Map SQL Server and PostgreSQL tables, views and stored procedures into a lineage graph. Runs locally and uploads nothing unless you run `share`."
+description = "Map SQL Server, PostgreSQL, MySQL, Oracle and Snowflake tables, views and stored procedures into a lineage graph. Runs locally and uploads nothing unless you run `share`."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Noesis" }]
-keywords = ["sql-server", "postgresql", "lineage", "data-lineage", "tsql"]
+keywords = ["sql-server", "postgresql", "mysql", "oracle", "snowflake", "lineage", "data-lineage", "tsql"]
 classifiers = [
   "Programming Language :: Python :: 3.12",
   "Operating System :: OS Independent",
@@ -20,12 +20,18 @@ classifiers = [
 dependencies = [
   "typer>=0.12",
   "sqlglot>=30.36,<31",
-  "pyodbc>=5",
   "jsonschema>=4.21",
   "httpx>=0.29.0",
   "platformdirs>=4.14.9",
   "pg8000>=1.31",
 ]
+
+[project.optional-dependencies]
+# Database drivers are optional so that `uvx noesis-lineage` stays light (decision D6).
+mssql = ["pyodbc>=5"]
+mysql = ["PyMySQL>=1.1"]  # also covers MariaDB
+oracle = ["oracledb>=2.0"]  # thin mode only; no Oracle Client needed
+snowflake = ["snowflake-connector-python>=3.6"]
 
 [project.urls]
 Homepage = "https://github.com/usenoesis/Noesis/tree/main/tools/lineage-cli"
@@ -75,14 +81,17 @@ files = ["src"]
 warn_unused_ignores = true
 
 [[tool.mypy.overrides]]
-module = ["pyodbc", "sqlglot.*"]
+module = ["pyodbc", "pymysql", "oracledb", "snowflake.*", "sqlglot.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra -m 'not live_mssql'"
+addopts = "-ra -m 'not live_mssql and not live_mysql and not live_oracle and not live_snowflake'"
 markers = [
   "live_mssql: needs a real SQL Server (NOESIS_MSSQL_SERVER/USER/PASSWORD); skipped by default",
+  "live_mysql: needs a real MySQL/MariaDB (NOESIS_MYSQL_SERVER/USER/PASSWORD); skipped by default",
+  "live_oracle: needs a real Oracle database (NOESIS_ORACLE_SERVER/USER/PASSWORD); skipped by default",
+  "live_snowflake: needs a real Snowflake account (NOESIS_SNOWFLAKE_ACCOUNT/USER/PASSWORD); skipped by default",
 ]
 
 [tool.ruff.lint.per-file-ignores]

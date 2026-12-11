@@ -1,0 +1,78 @@
+"""Fixed, constant Snowflake catalog queries (``INFORMATION_SCHEMA`` of the connected database).
+
+Identifiers cannot be bound, so nothing is interpolated into a query: the database comes from
+the connection and every ``INFORMATION_SCHEMA`` view is read unqualified. Schema filters are
+bound ``%s`` parameters.
+"""
+
+from __future__ import annotations
+
+VERSION = "SELECT CURRENT_VERSION()"
+DB_NAME = "SELECT CURRENT_DATABASE()"
+FOREIGN_KEYS = "SHOW IMPORTED KEYS IN DATABASE"  # metadata only; columns are positional
+
+
+def set_timeout(seconds: int) -> str:
+    return f"ALTER SESSION SET STATEMENT_TIMEOUT_IN_SECONDS = {max(1, int(seconds))}"
+
+
+OBJECTS = (
+    "SELECT TABLE_SCHEMA, TABLE_NAME, "
+    "CASE WHEN TABLE_TYPE IN ('VIEW', 'MATERIALIZED VIEW') THEN 'V' ELSE 'U' END "
+    "FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA <> 'INFORMATION_SCHEMA' "
+    "UNION ALL "
+    "SELECT FUNCTION_SCHEMA, FUNCTION_NAME, 'FN' FROM INFORMATION_SCHEMA.FUNCTIONS "
+    "WHERE FUNCTION_SCHEMA <> 'INFORMATION_SCHEMA' "
+    "UNION ALL "
+    "SELECT PROCEDURE_SCHEMA, PROCEDURE_NAME, 'P' FROM INFORMATION_SCHEMA.PROCEDURES "
+    "WHERE PROCEDURE_SCHEMA <> 'INFORMATION_SCHEMA' "
+    "ORDER BY 1, 2"
+)
+
+COLUMNS = (
+    "SELECT TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, "
+    "NUMERIC_PRECISION, NUMERIC_SCALE, IS_NULLABLE "
+    "FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA <> 'INFORMATION_SCHEMA' "
+    "ORDER BY TABLE_SCHEMA, TABLE_NAME, ORDINAL_POSITION"
+)
+
+ROW_COUNTS = (
+    "SELECT TABLE_SCHEMA, TABLE_NAME, COALESCE(ROW_COUNT, 0) FROM INFORMATION_SCHEMA.TABLES "
+    "WHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_SCHEMA <> 'INFORMATION_SCHEMA' "
+    "ORDER BY TABLE_SCHEMA, TABLE_NAME"
+)
+
+
+def _in_clause(column: str, count: int) -> str:
+    if count <= 0:
+        return ""
+    return f" AND {column} IN ({', '.join(['%s'] * count)})"
+
+
+def views(schema_count: int) -> str:
+    return (
+        "SELECT TABLE_SCHEMA, TABLE_NAME, VIEW_DEFINITION FROM INFORMATION_SCHEMA.VIEWS "
+        "WHERE TABLE_SCHEMA <> 'INFORMATION_SCHEMA'"
+        + _in_clause("TABLE_SCHEMA", schema_count)
+        + " ORDER BY TABLE_SCHEMA, TABLE_NAME"
+    )
+
+
+def functions(schema_count: int) -> str:
+    return (
+        "SELECT FUNCTION_SCHEMA, FUNCTION_NAME, ARGUMENT_SIGNATURE, DATA_TYPE, "
+        "FUNCTION_LANGUAGE, FUNCTION_DEFINITION FROM INFORMATION_SCHEMA.FUNCTIONS "
+        "WHERE FUNCTION_SCHEMA <> 'INFORMATION_SCHEMA'"
+        + _in_clause("FUNCTION_SCHEMA", schema_count)
+        + " ORDER BY FUNCTION_SCHEMA, FUNCTION_NAME, ARGUMENT_SIGNATURE"
+    )
+
+
+def procedures(schema_count: int) -> str:
+    return (
+        "SELECT PROCEDURE_SCHEMA, PROCEDURE_NAME, ARGUMENT_SIGNATURE, DATA_TYPE, "
+        "PROCEDURE_LANGUAGE, PROCEDURE_DEFINITION FROM INFORMATION_SCHEMA.PROCEDURES "
+        "WHERE PROCEDURE_SCHEMA <> 'INFORMATION_SCHEMA'"
+        + _in_clause("PROCEDURE_SCHEMA", schema_count)
+        + " ORDER BY PROCEDURE_SCHEMA, PROCEDURE_NAME, ARGUMENT_SIGNATURE"
+    )

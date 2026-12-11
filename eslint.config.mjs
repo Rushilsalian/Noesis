@@ -5,7 +5,7 @@ import nextTs from 'eslint-config-next/typescript';
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores(['**/.next/**', '**/node_modules/**', '**/.turbo/**', '**/next-env.d.ts', 'scripts/**']),
+  globalIgnores(['**/.next/**', '**/node_modules/**', '**/.turbo/**', '**/dist/**', '**/next-env.d.ts', 'scripts/**']),
   { settings: { react: { version: '19' } } },
   {
     rules: {
@@ -26,7 +26,7 @@ export default defineConfig([
   },
   {
     // No Next pages directory in packages/tests; silence the lint noise.
-    files: ['packages/**', 'tests/**'],
+    files: ['packages/**', 'tests/**', 'tools/**'],
     rules: { '@next/next/no-html-link-for-pages': 'off' },
   },
   {
@@ -42,6 +42,10 @@ export default defineConfig([
     files: [
       'packages/auth/src/**/*.ts',
       'packages/mail/src/**/*.ts',
+      'packages/billing/src/**/*.ts',
+      'packages/lineage-server/src/**/*.ts',
+      'apps/lineage/app/api/**/*.ts',
+      'apps/lineage/lib/server/**/*.ts',
       'apps/web/app/api/**/*.ts',
       'apps/web/lib/server/**/*.ts',
       'apps/atlas/app/api/**/*.ts',
