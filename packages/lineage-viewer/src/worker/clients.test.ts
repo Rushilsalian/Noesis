@@ -75,6 +75,23 @@ describe('parseGraphInWorker', () => {
   });
 });
 
+describe('main-thread fallback', () => {
+  it('reports real UTF-8 bytes, not UTF-16 units', async () => {
+    const graphText = JSON.stringify(makeGraph({ tables: 2, procs: 1, schemas: 1 }));
+    const nonAscii = graphText.replace(/"name":"([^"]+)"/, '"name":"$1_héllo_₹_日本"');
+    expect(nonAscii).not.toBe(graphText);
+    const result = await parseGraphInWorker(nonAscii);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.bytes).toBe(new TextEncoder().encode(nonAscii).length);
+      expect(result.bytes).toBeGreaterThan(nonAscii.length);
+    }
+    const blob = new Blob([nonAscii]);
+    const fromBlob = await parseGraphInWorker(blob);
+    if (fromBlob.ok) expect(fromBlob.bytes).toBe(blob.size);
+  });
+});
+
 describe('createForceRunner', () => {
   const input = { nodeCount: 12, edges: Uint32Array.from([0, 1, 1, 2, 2, 3]), seed: seedPositions(12), iterations: 5 };
 
@@ -105,6 +122,24 @@ describe('createForceRunner', () => {
     runner.cancel();
     await expect(stale).rejects.toBeInstanceOf(ForceCancelled);
     first.mockRestore();
+    expect(created[0]?.terminated).toBe(true);
+    await expect(runner.run(input)).resolves.toHaveLength(24);
+    expect(created).toHaveLength(2);
+    runner.dispose();
+  });
+
+  it('replaces a worker that errored so the next run settles', async () => {
+    const created: InProcessWorker[] = [];
+    const runner = createForceRunner(() => {
+      const w = new InProcessWorker();
+      created.push(w);
+      return asWorker(w);
+    });
+    const spy = vi.spyOn(InProcessWorker.prototype, 'postMessage').mockImplementationOnce(() => undefined);
+    const failed = runner.run(input);
+    created[0]?.onerror?.({ message: 'boom' } as ErrorEvent);
+    await expect(failed).rejects.toThrow('boom');
+    spy.mockRestore();
     expect(created[0]?.terminated).toBe(true);
     await expect(runner.run(input)).resolves.toHaveLength(24);
     expect(created).toHaveLength(2);

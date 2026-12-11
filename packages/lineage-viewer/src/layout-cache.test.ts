@@ -133,6 +133,34 @@ describe('openLayoutCache', () => {
     expect([...db.rows.keys()].sort()).toEqual(['k2', 'k3', 'k4']);
   });
 
+  it('evicts least recently used: a hit refreshes the row and copies it into memory', async () => {
+    const db = fakeIndexedDb();
+    const writer = await openLayoutCache(db.factory, 3);
+    for (let i = 0; i < 3; i++) {
+      await writer.put(`k${i}`, i);
+      await new Promise((r) => setTimeout(r, 2));
+    }
+    const cache = await openLayoutCache(db.factory, 3);
+    const before = db.rows.get('k0')?.at ?? 0;
+    expect(await cache.get('k0')).toBe(0); // IDB hit
+    expect(db.rows.get('k0')?.at).toBeGreaterThan(before);
+    db.rows.delete('k0');
+    expect(await cache.get('k0')).toBe(0); // now served from memory
+    await new Promise((r) => setTimeout(r, 2));
+    await cache.put('k3', 3);
+    expect([...db.rows.keys()].sort()).toEqual(['k0', 'k2', 'k3']);
+  });
+
+  it('memory cache evicts least recently used', async () => {
+    const cache = createMemoryCache(2);
+    await cache.put('a', 1);
+    await cache.put('b', 2);
+    await cache.get('a');
+    await cache.put('c', 3);
+    expect(await cache.get('b')).toBeUndefined();
+    expect(await cache.get('a')).toBe(1);
+  });
+
   it('treats a read that never answers as a miss instead of hanging', async () => {
     const db = fakeIndexedDb({ hangReads: true });
     const cache = await openLayoutCache(db.factory);

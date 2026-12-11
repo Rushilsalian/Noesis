@@ -28,7 +28,13 @@ export function createMemoryCache(max: number = 256): LayoutCache {
   return {
     persistent: false,
     get(key) {
-      return Promise.resolve(map.get(key));
+      const value = map.get(key);
+      if (value !== undefined) {
+        // LRU: a hit moves the entry to the newest position.
+        map.delete(key);
+        map.set(key, value);
+      }
+      return Promise.resolve(value);
     },
     put(key, value) {
       map.delete(key);
@@ -110,17 +116,36 @@ export async function openLayoutCache(
       /* already closed */
     }
   };
+  /** Refreshes a row's `at` so eviction is least-recently-used. Best effort: failures are ignored. */
+  const touch = (key: string, value: unknown): void => {
+    if (broken) return;
+    try {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.onerror = () => undefined;
+      tx.onabort = () => undefined;
+      tx.objectStore(STORE).put({ key, at: Date.now(), value } satisfies Row);
+    } catch {
+      /* not worth breaking the cache over */
+    }
+  };
   return {
     get persistent() {
       return !broken;
     },
     async get(key) {
       const fromMemory = await memory.get(key);
-      if (fromMemory !== undefined || broken) return fromMemory;
+      if (fromMemory !== undefined) {
+        touch(key, fromMemory);
+        return fromMemory;
+      }
+      if (broken) return undefined;
       try {
         const read = request(db.transaction(STORE, 'readonly').objectStore(STORE).get(key)) as Promise<Row | undefined>;
         const row = await Promise.race([read, new Promise<undefined>((resolve) => setTimeout(resolve, READ_TIMEOUT_MS))]);
-        return row?.value;
+        if (row === undefined) return undefined;
+        await memory.put(key, row.value);
+        touch(key, row.value);
+        return row.value;
       } catch {
         fail();
         return undefined;

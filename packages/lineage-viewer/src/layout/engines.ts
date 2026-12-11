@@ -33,6 +33,14 @@ export function createWorkerEngine(createWorker: () => Worker): LayoutEngine {
     };
     w.onerror = (event) => {
       if (w !== worker) return;
+      // The broken worker would swallow the next request: replace it.
+      w.terminate();
+      try {
+        worker = createWorker();
+        attach(worker);
+      } catch {
+        /* surfaces on the next layout call */
+      }
       failAll(event.message ? `Layout worker failed: ${event.message}` : 'Layout worker failed');
     };
   };

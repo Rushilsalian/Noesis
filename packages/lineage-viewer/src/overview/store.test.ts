@@ -112,6 +112,19 @@ describe('OverviewStore', () => {
     expect(onIdle).toHaveBeenCalled();
   });
 
+  it('stays ready when one cluster fails to refine and keeps its seed positions', async () => {
+    const onIdle = vi.fn();
+    let calls = 0;
+    const runForce = vi.fn((input: ForceLayoutInput) => (++calls === 1 ? Promise.reject(new Error('worker died')) : force(input)));
+    const store = new OverviewStore({ graph, sha: 's', cache: createMemoryCache(), runBoxes: boxes, runForce, onIdle });
+    await store.start();
+    expect(store.status).toBe('ready');
+    expect(store.errorMessage).toBe('');
+    expect(runForce).toHaveBeenCalledTimes(4);
+    expect(store.refined).toBe(3);
+    expect(onIdle).toHaveBeenCalledTimes(1);
+  });
+
   it('holds refinement while paused and continues after resume', async () => {
     const store = new OverviewStore({ graph, sha: 's', cache: createMemoryCache(), runBoxes: boxes, runForce: force });
     store.pause();

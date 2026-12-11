@@ -20,7 +20,7 @@ async function parseOnMainThread(source: string | Blob): Promise<ParseResult> {
   const text = typeof source === 'string' ? source : await source.text();
   const outcome = parseLineageGraph(text.replace(/^﻿/, ''));
   return outcome.ok
-    ? { ok: true, graph: outcome.graph, sha256: null, bytes: text.length }
+    ? { ok: true, graph: outcome.graph, sha256: null, bytes: typeof source === 'string' ? new TextEncoder().encode(text).length : source.size }
     : { ok: false, errors: outcome.errors };
 }
 
@@ -106,6 +106,13 @@ export function createForceRunner(createWorker: () => Worker): ForceRunner {
     };
     w.onerror = (event) => {
       if (w !== worker) return;
+      // A worker that errored is unusable: drop it so the next run starts a fresh one.
+      worker = null;
+      try {
+        w.terminate();
+      } catch {
+        /* already gone */
+      }
       for (const p of pending.values()) p.reject(new Error(event.message || 'Force layout worker failed'));
       pending.clear();
     };

@@ -169,20 +169,26 @@ export class OverviewStore {
       if (this.disposed) return;
       const iterations = iterationsFor(cluster.count);
       const key = layoutCacheKey(sha, 'ov-force', cluster.key, String(cluster.count), String(iterations));
-      const cached = await cache.get(key);
       let positions: Float32Array;
-      if (cached instanceof Float32Array && cached.length === cluster.count * 2) {
-        positions = cached;
-        this.cacheHits++;
-      } else {
-        positions = await runForce({
-          nodeCount: cluster.count,
-          edges: pairs[index] ?? new Uint32Array(0),
-          seed: seedPositions(cluster.count),
-          iterations,
-        });
+      try {
+        const cached = await cache.get(key);
+        if (cached instanceof Float32Array && cached.length === cluster.count * 2) {
+          positions = cached;
+          this.cacheHits++;
+        } else {
+          positions = await runForce({
+            nodeCount: cluster.count,
+            edges: pairs[index] ?? new Uint32Array(0),
+            seed: seedPositions(cluster.count),
+            iterations,
+          });
+          if (this.disposed) return;
+          await cache.put(key, positions);
+        }
+      } catch {
+        // The overview is already drawn from seed positions: keep this cluster's and carry on.
         if (this.disposed) return;
-        await cache.put(key, positions);
+        continue;
       }
       this.applyLocal(cluster.members, positions);
       this.refined++;
