@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "items": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "enum": [
+              "table_unread",
+              "table_write_only",
+              "view_unread",
+              "procedure_uncalled",
+              "function_uncalled",
+              "broken_reference"
+            ],
+            "type": "string"
+          },
+          "confidence": {
+            "enum": [
+              "high",
+              "low"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+            "type": "string"
+          },
+          "missing": {
+            "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "confidence",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "reportVersion": {
+      "const": 1,
+      "type": "number"
+    },
+    "summary": {
+      "additionalProperties": false,
+      "properties": {
+        "byCategory": {
+          "additionalProperties": false,
+          "properties": {
+            "broken_reference": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "function_uncalled": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "procedure_uncalled": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "table_unread": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "table_write_only": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "view_unread": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "table_unread",
+            "table_write_only",
+            "view_unread",
+            "procedure_uncalled",
+            "function_uncalled",
+            "broken_reference"
+          ],
+          "type": "object"
+        },
+        "high": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "low": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total",
+        "byCategory",
+        "high",
+        "low"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "reportVersion",
+    "items",
+    "summary"
+  ],
+  "type": "object"
+}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from typing import Protocol
 
 from sqlglot import exp
 
@@ -19,14 +20,88 @@ KIND_RANK: dict[str, int] = {
 }
 
 
+MAX_VIA = 16
+
+
+@dataclass(frozen=True, slots=True)
+class Src:
+    """A resolved edge endpoint (node id based) used by call linking."""
+
+    node: str
+    column: str
+    role: str  # column | parameter
+    kind: str
+    via: tuple[str, ...] = ()
+    expression: str | None = None
+    pending: PendingOut | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class CallArg:
+    name: str | None  # named argument (``@p = x``, ``p => x``)
+    position: int
+    sources: tuple[Src, ...]
+    out_var: str | None = None  # variable key receiving an OUTPUT value
+
+
+@dataclass(frozen=True, slots=True)
+class CallSite:
+    callee: str  # node id
+    args: tuple[CallArg, ...]
+    line: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PendingOut:
+    """The value an OUT/INOUT parameter of ``site.args[index]``'s callee hands back."""
+
+    site: CallSite
+    index: int
+
+
 @dataclass(frozen=True, slots=True)
 class ColumnOrigin:
-    """One upstream column reference inside a statement or CTE."""
+    """One upstream column reference inside a statement or CTE.
+
+    ``param`` marks a parameter of the current module (``column`` is its name, ``parts`` is
+    empty). ``pending`` is an OUT value of a call that is linked after all modules are read."""
 
     parts: Parts
     column: str
     kind: str  # direct | transform | aggregate
     expression: str | None = None
+    param: bool = False
+    via: tuple[str, ...] = ()
+    pending: PendingOut | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ParamOut:
+    name: str  # as written, including ``@`` in T-SQL
+    data_type: str | None
+    mode: str  # in | out | inout
+
+
+@dataclass(frozen=True, slots=True)
+class ColumnEdgeOut:
+    from_node: str
+    from_col: str
+    to_node: str
+    to_col: str
+    kind: str
+    expression: str | None = None
+    from_role: str = "column"
+    to_role: str = "column"
+    via: tuple[str, ...] = ()
+    pending: PendingOut | None = None
+
+
+class VarScope(Protocol):
+    """Variable bindings of the module being analysed (implemented by ``flow.FlowState``)."""
+
+    def has(self, name: str) -> bool: ...
+
+    def read(self, name: str) -> list[ColumnOrigin]: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,6 +114,38 @@ class ColumnEdgeDraft:
     to_col: str
     kind: str  # direct | transform | aggregate
     expression: str | None = None
+    from_param: bool = False
+    via: tuple[str, ...] = ()
+    pending: PendingOut | None = None
+
+
+def _edge(orig: ColumnOrigin, to_parts: Parts | None, to_col: str) -> ColumnEdgeDraft:
+    internal = orig.param or orig.pending is not None
+    return ColumnEdgeDraft(
+        from_parts=None if internal else orig.parts,
+        from_col=orig.column,
+        to_parts=to_parts,
+        to_col=to_col,
+        kind=orig.kind,
+        expression=orig.expression,
+        from_param=orig.param,
+        via=orig.via,
+        pending=orig.pending,
+    )
+
+
+def var_key(node: exp.Expr) -> str | None:
+    """Lower-case variable key of a parameter-like node (``@v``, ``:v``), else None."""
+    if isinstance(node, exp.Parameter):
+        inner = node.this
+        if isinstance(inner, exp.Var) and inner.name and not inner.name.startswith("@"):
+            return "@" + inner.name.lower()
+        return None
+    if isinstance(node, exp.Placeholder):
+        name = node.this
+        if isinstance(name, str) and name and not name.isdigit() and name != "?":
+            return name.lower()
+    return None
 
 
 def _clip_expr(sql: str | None) -> str | None:
@@ -138,7 +245,10 @@ class _ColumnTracer:
         dialect: str,
         known_columns: Mapping[tuple[str, str], Sequence[str]] | None,
         temp_scopes: dict[str, dict[str, list[ColumnOrigin]]],
+        scope: VarScope | None = None,
     ) -> None:
+        self.scope = scope
+        self.all_nested = False
         self.dialect = dialect
         self.known_columns = known_columns
         self.temp_scopes = temp_scopes
@@ -231,16 +341,19 @@ class _ColumnTracer:
         scope_map: dict[str, tuple[str, object]],
         ordered_sources: list[tuple[str, tuple[str, object]]],
     ) -> list[ColumnOrigin]:
-        kind = _classify_expr(expr)
         inner = expr.this if isinstance(expr, exp.Alias) else expr
+        kind = "direct" if self._is_var(inner) else _classify_expr(expr)
         expr_sql = None if kind == "direct" else _clip_expr(inner.sql(dialect=self.dialect))
         cols = _outer_columns(inner)
 
         # Also harvest correlated references from nested scalar subqueries if any.
         nested_origins: list[ColumnOrigin] = []
         for sub in inner.find_all(exp.Select):
-            sub_cols = self.trace_query_columns(sub)
-            for sub_origins in sub_cols.values():
+            if self.all_nested:  # flow tracing also keeps unnamed projections (MAX(a))
+                sub_groups = [os for _, os in self.trace_select_items(sub)]
+            else:
+                sub_groups = list(self.trace_query_columns(sub).values())
+            for sub_origins in sub_groups:
                 for orig in sub_origins:
                     nested_origins.append(
                         ColumnOrigin(
@@ -248,16 +361,28 @@ class _ColumnTracer:
                             column=orig.column,
                             kind=_merge_kind(kind, orig.kind),
                             expression=expr_sql or orig.expression,
+                            param=orig.param,
+                            via=orig.via,
+                            pending=orig.pending,
                         )
                     )
-
         origins: list[ColumnOrigin] = []
+        for vkey in self._outer_var_keys(inner):
+            origins.extend(self._var_origins(vkey, kind, expr_sql))
         sole = ordered_sources[0][1] if len(ordered_sources) == 1 else None
         for col in cols:
             cname = col.name
             if not cname:
                 continue
             qual = _ident(col.args.get("table"))
+            if (
+                qual is None
+                and self.scope is not None
+                and self.scope.has(cname.lower())
+                and not self._source_has_column(cname, ordered_sources)
+            ):
+                origins.extend(self._var_origins(cname.lower(), kind, expr_sql))
+                continue
             target_desc = scope_map.get(qual.lower()) if qual else sole
             if target_desc is None and qual is None:
                 # Try matching column across derived/catalog sources when unqualified
@@ -299,6 +424,81 @@ class _ColumnTracer:
                 )
         origins.extend(nested_origins)
         return origins
+
+    def _source_has_column(
+        self, cname: str, ordered_sources: list[tuple[str, tuple[str, object]]]
+    ) -> bool:
+        low = cname.lower()
+        for _, (src_type, payload) in ordered_sources:
+            if src_type == "derived":
+                if low in payload:  # type: ignore[operator]
+                    return True
+            elif any(c.lower() == low for c in _lookup_catalog_cols(payload, self.known_columns)):  # type: ignore[arg-type]
+                return True
+        return False
+
+    def _is_var(self, node: exp.Expr) -> bool:
+        if var_key(node) is not None:
+            return True
+        return (
+            self.scope is not None
+            and isinstance(node, exp.Column)
+            and not node.args.get("table")
+            and bool(node.name)
+            and self.scope.has(node.name.lower())
+        )
+
+    @staticmethod
+    def _outer_var_keys(expr: exp.Expr) -> list[str]:
+        """Keys of ``@v`` / ``:v`` references in ``expr`` (not inside nested selects)."""
+        out: list[str] = []
+        stack: list[exp.Expr] = [expr]
+        while stack:
+            cur = stack.pop()
+            key = var_key(cur)
+            if key is not None:
+                if key not in out:
+                    out.append(key)
+                continue
+            if isinstance(cur, (exp.Select, exp.Union, exp.Subquery)) and cur is not expr:
+                continue
+            stack.extend(reversed(list(cur.iter_expressions())))
+        return out
+
+    def _var_origins(self, key: str, kind: str, expr_sql: str | None) -> list[ColumnOrigin]:
+        if self.scope is None:
+            return []
+        return [
+            ColumnOrigin(
+                parts=o.parts,
+                column=o.column,
+                kind=_merge_kind(kind, o.kind),
+                expression=expr_sql if kind != "direct" else o.expression,
+                param=o.param,
+                via=o.via,
+                pending=o.pending,
+            )
+            for o in self.scope.read(key)
+        ]
+
+    def trace_expression(self, expr: exp.Expr) -> list[ColumnOrigin]:
+        """Origins of one scalar expression that has no FROM clause of its own."""
+        return self._resolve_col_expr(expr, {}, [])
+
+    def trace_assignments(self, query: exp.Expr) -> list[tuple[str, list[ColumnOrigin]]]:
+        """``SELECT @v = expr, ... FROM ...`` -> ``[(var key, origins), ...]``."""
+        self._collect_ctes(query)
+        if not isinstance(query, exp.Select):
+            return []
+        ordered = self._build_from_scope(query)
+        scope_map = dict(ordered)
+        out: list[tuple[str, list[ColumnOrigin]]] = []
+        for item in query.expressions:
+            if isinstance(item, exp.EQ):
+                key = var_key(item.this) if isinstance(item.this, exp.Parameter) else None
+                if key is not None and isinstance(item.expression, exp.Expr):
+                    out.append((key, self._resolve_col_expr(item.expression, scope_map, ordered)))
+        return out
 
     def _expand_star(
         self,
@@ -396,16 +596,7 @@ class _ColumnTracer:
                     if not dst_col:
                         continue
                     for orig in origs:
-                        edges.append(
-                            ColumnEdgeDraft(
-                                from_parts=orig.parts,
-                                from_col=orig.column,
-                                to_parts=dst_parts,
-                                to_col=dst_col,
-                                kind=orig.kind,
-                                expression=orig.expression,
-                            )
-                        )
+                        edges.append(_edge(orig, dst_parts, dst_col))
                 return edges
 
             if target_self:
@@ -418,16 +609,7 @@ class _ColumnTracer:
                     if not dst_col:
                         continue
                     for orig in origs:
-                        edges.append(
-                            ColumnEdgeDraft(
-                                from_parts=orig.parts,
-                                from_col=orig.column,
-                                to_parts=None,
-                                to_col=dst_col,
-                                kind=orig.kind,
-                                expression=orig.expression,
-                            )
-                        )
+                        edges.append(_edge(orig, None, dst_col))
             return edges
 
         if isinstance(tree, exp.Insert):
@@ -444,9 +626,12 @@ class _ColumnTracer:
             elif not _is_temp(dst_parts):
                 explicit_cols = _lookup_catalog_cols(dst_parts, self.known_columns)
             src_query = tree.expression
-            if not isinstance(src_query, (exp.Select, exp.Union)):
+            if isinstance(src_query, exp.Values):
+                items = self._values_items(src_query)
+            elif isinstance(src_query, (exp.Select, exp.Union)):
+                items = self.trace_select_items(src_query)
+            else:
                 return []
-            items = self.trace_select_items(src_query)
             if _is_temp(dst_parts):
                 tscope = self.temp_scopes.setdefault(dst_parts[0].lower(), {})
                 for idx, (col_name, origs) in enumerate(items):
@@ -459,16 +644,7 @@ class _ColumnTracer:
                 if not dst_col:
                     continue
                 for orig in origs:
-                    edges.append(
-                        ColumnEdgeDraft(
-                            from_parts=orig.parts,
-                            from_col=orig.column,
-                            to_parts=dst_parts,
-                            to_col=dst_col,
-                            kind=orig.kind,
-                            expression=orig.expression,
-                        )
-                    )
+                    edges.append(_edge(orig, dst_parts, dst_col))
             return edges
 
         if isinstance(tree, exp.Update):
@@ -496,19 +672,57 @@ class _ColumnTracer:
                     continue
                 origs = self._resolve_col_expr(assign.expression, scope_map, ordered)
                 for orig in origs:
-                    edges.append(
-                        ColumnEdgeDraft(
-                            from_parts=orig.parts,
-                            from_col=orig.column,
-                            to_parts=dst_parts,
-                            to_col=dst_col,
-                            kind=orig.kind,
-                            expression=orig.expression,
-                        )
-                    )
+                    edges.append(_edge(orig, dst_parts, dst_col))
             return edges
 
+        if isinstance(tree, exp.Merge):
+            return self._merge_edges(tree)
+
         return []
+
+    def _values_items(self, values: exp.Values) -> list[tuple[str | None, list[ColumnOrigin]]]:
+        """Per-position origins of ``VALUES (...)`` rows (only variables carry origins)."""
+        merged: list[list[ColumnOrigin]] = []
+        for row in values.expressions:
+            cells = row.expressions if isinstance(row, exp.Tuple) else [row]
+            for idx, cell in enumerate(cells):
+                while len(merged) <= idx:
+                    merged.append([])
+                if isinstance(cell, exp.Expr):
+                    merged[idx].extend(self.trace_expression(cell))
+        return [(None, origs) for origs in merged]
+
+    def _merge_edges(self, tree: exp.Merge) -> list[ColumnEdgeDraft]:
+        target = tree.this
+        if not isinstance(target, exp.Table):
+            return []
+        dst_parts = table_parts(target)
+        if dst_parts is None or _is_temp(dst_parts):
+            return []
+        ordered = self._build_from_scope(tree)
+        scope_map = dict(ordered)
+        edges: list[ColumnEdgeDraft] = []
+        whens = tree.args.get("whens")
+        for when in whens.expressions if isinstance(whens, exp.Whens) else []:
+            then = when.args.get("then")
+            if isinstance(then, exp.Update):
+                for assign in then.expressions:
+                    if not isinstance(assign, exp.EQ) or not isinstance(assign.this, exp.Column):
+                        continue
+                    if not assign.this.name or not isinstance(assign.expression, exp.Expr):
+                        continue
+                    for orig in self._resolve_col_expr(assign.expression, scope_map, ordered):
+                        edges.append(_edge(orig, dst_parts, assign.this.name))
+            elif isinstance(then, exp.Insert):
+                cols = then.this
+                vals = then.expression
+                if isinstance(cols, exp.Tuple) and isinstance(vals, exp.Tuple):
+                    for col, val in zip(cols.expressions, vals.expressions, strict=False):
+                        name = col.name if isinstance(col, exp.Column) else None
+                        if name and isinstance(val, exp.Expr):
+                            for orig in self._resolve_col_expr(val, scope_map, ordered):
+                                edges.append(_edge(orig, dst_parts, name))
+        return edges
 
 
 def extract_column_edges(
@@ -519,15 +733,55 @@ def extract_column_edges(
     target_columns: Sequence[str] | None = None,
     known_columns: Mapping[tuple[str, str], Sequence[str]] | None = None,
     temp_scopes: dict[str, dict[str, list[ColumnOrigin]]] | None = None,
+    scope: VarScope | None = None,
 ) -> list[ColumnEdgeDraft]:
     """Extract column-level flows from one parsed SQL statement."""
     tracer = _ColumnTracer(
         dialect=dialect,
         known_columns=known_columns,
         temp_scopes=temp_scopes if temp_scopes is not None else {},
+        scope=scope,
     )
     return tracer.extract_statement(
         tree,
         target_self=target_self,
         target_columns=target_columns,
     )
+
+
+def trace_assignments(
+    tree: exp.Expr,
+    *,
+    dialect: str = "tsql",
+    known_columns: Mapping[tuple[str, str], Sequence[str]] | None = None,
+    temp_scopes: dict[str, dict[str, list[ColumnOrigin]]] | None = None,
+    scope: VarScope | None = None,
+) -> list[tuple[str, list[ColumnOrigin]]]:
+    """``SELECT @v = expr ... FROM`` assignments of a parsed T-SQL select."""
+    tracer = _ColumnTracer(
+        dialect=dialect,
+        known_columns=known_columns,
+        temp_scopes=temp_scopes if temp_scopes is not None else {},
+        scope=scope,
+    )
+    tracer.all_nested = True
+    return tracer.trace_assignments(tree)
+
+
+def trace_select(
+    tree: exp.Expr,
+    *,
+    dialect: str = "tsql",
+    known_columns: Mapping[tuple[str, str], Sequence[str]] | None = None,
+    temp_scopes: dict[str, dict[str, list[ColumnOrigin]]] | None = None,
+    scope: VarScope | None = None,
+) -> list[tuple[str | None, list[ColumnOrigin]]]:
+    """Positional ``(name, origins)`` items of a parsed select (INTO / expression tracing)."""
+    tracer = _ColumnTracer(
+        dialect=dialect,
+        known_columns=known_columns,
+        temp_scopes=temp_scopes if temp_scopes is not None else {},
+        scope=scope,
+    )
+    tracer.all_nested = True
+    return tracer.trace_select_items(tree)

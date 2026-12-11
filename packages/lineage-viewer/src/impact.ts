@@ -11,6 +11,10 @@ export interface ColumnImpactHop {
   kind: ColumnEdgeKind;
   expression?: string;
   direction: 'down' | 'up';
+  /** `<nodeId>:<@var>` hops the value passed through, in order (variables and call parameters). */
+  via?: readonly string[];
+  fromRole?: 'column' | 'parameter';
+  toRole?: 'column' | 'parameter';
 }
 
 export interface ColumnImpactResult {
@@ -50,8 +54,11 @@ export function listImpactColumns(graph: LineageGraph, nodeId: string): string[]
   return [...seen.values()];
 }
 
-function edgeKey(nodeId: string, col: string): string {
-  return `${nodeId}::${col.toLowerCase()}`;
+type Role = 'column' | 'parameter';
+
+/** A parameter and a column may share a name, so the role is part of the endpoint key. */
+function edgeKey(nodeId: string, col: string, role: Role = 'column'): string {
+  return `${nodeId}::${role}::${col.toLowerCase()}`;
 }
 
 /**
@@ -75,8 +82,8 @@ export function traceColumnImpact(
   const upAdj = new Map<string, ColumnLineageEdge[]>();
 
   for (const ce of columnEdges) {
-    const fk = edgeKey(ce.fromNode, ce.fromColumn);
-    const dk = edgeKey(ce.toNode, ce.toColumn);
+    const fk = edgeKey(ce.fromNode, ce.fromColumn, ce.fromRole ?? 'column');
+    const dk = edgeKey(ce.toNode, ce.toColumn, ce.toRole ?? 'column');
     const dList = downAdj.get(fk);
     if (dList) dList.push(ce);
     else downAdj.set(fk, [ce]);
@@ -90,19 +97,28 @@ export function traceColumnImpact(
 
   for (const dir of directions) {
     const adj = dir === 'down' ? downAdj : upAdj;
-    const visited = new Set<string>([edgeKey(options.nodeId, options.column)]);
-    const queue: Array<{ nodeId: string; col: string; depth: number }> = [
-      { nodeId: options.nodeId, col: options.column, depth: 0 },
-    ];
+    // The start column may be a parameter (`@id`) as well as a column.
+    const roles: Role[] = (['column', 'parameter'] as const).filter((r) =>
+      adj.has(edgeKey(options.nodeId, options.column, r)),
+    );
+    const startRoles: Role[] = roles.length > 0 ? roles : ['column'];
+    const visited = new Set<string>(
+      startRoles.map((r) => edgeKey(options.nodeId, options.column, r)),
+    );
+    const queue: Array<{ nodeId: string; col: string; role: Role; depth: number }> = startRoles.map(
+      (role) => ({ nodeId: options.nodeId, col: options.column, role, depth: 0 }),
+    );
 
     while (queue.length > 0) {
       const cur = queue.shift()!;
       if (cur.depth >= maxDepth) continue;
-      const list = adj.get(edgeKey(cur.nodeId, cur.col)) ?? [];
+      const list = adj.get(edgeKey(cur.nodeId, cur.col, cur.role)) ?? [];
       for (const ce of list) {
         const nextNode = dir === 'down' ? ce.toNode : ce.fromNode;
         const nextCol = dir === 'down' ? ce.toColumn : ce.fromColumn;
         const srcCol = dir === 'down' ? ce.fromColumn : ce.toColumn;
+        const nextRole: Role = (dir === 'down' ? ce.toRole : ce.fromRole) ?? 'column';
+        const srcRole: Role = (dir === 'down' ? ce.fromRole : ce.toRole) ?? 'column';
         hops.push({
           depth: cur.depth + 1,
           fromNode: cur.nodeId,
@@ -112,11 +128,14 @@ export function traceColumnImpact(
           kind: ce.kind,
           ...(ce.expression ? { expression: ce.expression } : {}),
           direction: dir,
+          ...(ce.via && ce.via.length > 0 ? { via: ce.via } : {}),
+          ...(srcRole === 'parameter' ? { fromRole: srcRole } : {}),
+          ...(nextRole === 'parameter' ? { toRole: nextRole } : {}),
         });
-        const vk = edgeKey(nextNode, nextCol);
+        const vk = edgeKey(nextNode, nextCol, nextRole);
         if (!visited.has(vk)) {
           visited.add(vk);
-          queue.push({ nodeId: nextNode, col: nextCol, depth: cur.depth + 1 });
+          queue.push({ nodeId: nextNode, col: nextCol, role: nextRole, depth: cur.depth + 1 });
         }
       }
     }
@@ -165,4 +184,3 @@ export function traceColumnImpact(
     },
   };
 }
-

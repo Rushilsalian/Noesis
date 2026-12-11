@@ -8,7 +8,20 @@ from typing import Protocol
 
 
 class CatalogError(Exception):
-    """A catalog could not be read or is malformed."""
+    """A catalog could not be read or is malformed.
+
+    ``code`` is a short machine-readable reason when one applies (``driver_missing``)."""
+
+    def __init__(self, message: str = "", *, code: str | None = None) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+class DriverMissingError(CatalogError):
+    """The optional database driver for a dialect is not installed (``scan`` exits 2)."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message, code="driver_missing")
 
 
 class TooManyObjectsError(CatalogError):
@@ -72,6 +85,32 @@ class RowCountRow:
     rows: int
 
 
+@dataclass(frozen=True, slots=True)
+class ScriptStatement:
+    text: str
+    line: int  # 1-based line of the statement in its file
+
+
+@dataclass(frozen=True, slots=True)
+class ScriptRow:
+    """A ``.sql`` file with DML but no module definition; becomes a ``script`` node."""
+
+    schema: str
+    name: str
+    statements: tuple[ScriptStatement, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class NodeNote:
+    """Extras for one object that a database catalog cannot provide (files, dbt)."""
+
+    origin: str | None = None  # catalog | ddl | inferred | dbt
+    file: str | None = None  # posix path relative to the scanned folder, never absolute
+    line: int | None = None
+    status: str | None = None  # parse status for a module that is not parsed at all
+    issues: tuple[tuple[str, str, int | None], ...] = ()  # (code, message, line)
+
+
 @dataclass(slots=True)
 class CatalogData:
     server_version: str
@@ -83,6 +122,14 @@ class CatalogData:
     foreign_keys: list[ForeignKeyRow] = field(default_factory=list)
     synonyms: list[SynonymRow] = field(default_factory=list)
     row_counts: list[RowCountRow] = field(default_factory=list)
+    # -- file and dbt inputs (all empty for a database scan) --------------------------------
+    input_kind: str | None = None  # 'files' | 'dbt'; None for a live or snapshot catalog scan
+    dialect: str | None = None  # dialect recorded in a v2 snapshot
+    default_schema: str | None = None
+    scripts: list[ScriptRow] = field(default_factory=list)
+    notes: dict[tuple[str, str], NodeNote] = field(default_factory=dict)  # (schema, name) lower
+    derived: set[tuple[str, str]] = field(default_factory=set)  # tables whose module row is parsed
+    dependency_reads: list[DependencyRow] = field(default_factory=list)  # referenced -> referencing
 
 
 class CatalogSource(Protocol):

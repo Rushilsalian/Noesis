@@ -1,0 +1,429 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "a": {
+      "additionalProperties": false,
+      "properties": {
+        "databaseHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "scannedAt": {
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+          "type": "string"
+        },
+        "toolVersion": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "databaseHash",
+        "scannedAt",
+        "toolVersion"
+      ],
+      "type": "object"
+    },
+    "b": {
+      "additionalProperties": false,
+      "properties": {
+        "databaseHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "scannedAt": {
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+          "type": "string"
+        },
+        "toolVersion": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "databaseHash",
+        "scannedAt",
+        "toolVersion"
+      ],
+      "type": "object"
+    },
+    "columnEdges": {
+      "additionalProperties": false,
+      "properties": {
+        "added": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "fromColumn": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "fromNode": {
+                "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+                "type": "string"
+              },
+              "toColumn": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "toNode": {
+                "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "fromNode",
+              "fromColumn",
+              "toNode",
+              "toColumn"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "removed": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "fromColumn": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "fromNode": {
+                "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+                "type": "string"
+              },
+              "toColumn": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "toNode": {
+                "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "fromNode",
+              "fromColumn",
+              "toNode",
+              "toColumn"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "added",
+        "removed"
+      ],
+      "type": "object"
+    },
+    "diffVersion": {
+      "const": 1,
+      "type": "number"
+    },
+    "edges": {
+      "additionalProperties": false,
+      "properties": {
+        "added": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "changed": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "fields": {
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "fields"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "removed": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "added",
+        "removed",
+        "changed"
+      ],
+      "type": "object"
+    },
+    "findings": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "removed_with_dependents",
+              "new_parse_failure",
+              "new_unresolved_reference"
+            ],
+            "type": "string"
+          },
+          "column": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "dependents": {
+            "items": {
+              "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "id",
+          "dependents"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "nodes": {
+      "additionalProperties": false,
+      "properties": {
+        "added": {
+          "items": {
+            "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "changed": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "fields": {
+                "items": {
+                  "enum": [
+                    "type",
+                    "parseStatus",
+                    "columns",
+                    "sql",
+                    "parameters"
+                  ],
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "id": {
+                "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "fields"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "removed": {
+          "items": {
+            "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "added",
+        "removed",
+        "changed"
+      ],
+      "type": "object"
+    },
+    "rules": {
+      "additionalProperties": false,
+      "properties": {
+        "added": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "filter",
+                  "join",
+                  "aggregation"
+                ],
+                "type": "string"
+              },
+              "nodeId": {
+                "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+                "type": "string"
+              },
+              "sqlHash": {
+                "pattern": "^[0-9a-f]{16}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "nodeId",
+              "kind",
+              "sqlHash"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "removed": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "filter",
+                  "join",
+                  "aggregation"
+                ],
+                "type": "string"
+              },
+              "nodeId": {
+                "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
+                "type": "string"
+              },
+              "sqlHash": {
+                "pattern": "^[0-9a-f]{16}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "nodeId",
+              "kind",
+              "sqlHash"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "added",
+        "removed"
+      ],
+      "type": "object"
+    },
+    "summary": {
+      "additionalProperties": false,
+      "properties": {
+        "columnEdgesAdded": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "columnEdgesRemoved": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "edgesAdded": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "edgesChanged": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "edgesRemoved": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "findings": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "nodesAdded": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "nodesChanged": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "nodesRemoved": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rulesAdded": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rulesRemoved": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "nodesAdded",
+        "nodesRemoved",
+        "nodesChanged",
+        "edgesAdded",
+        "edgesRemoved",
+        "edgesChanged",
+        "columnEdgesAdded",
+        "columnEdgesRemoved",
+        "rulesAdded",
+        "rulesRemoved",
+        "findings"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "diffVersion",
+    "a",
+    "b",
+    "summary",
+    "nodes",
+    "edges",
+    "columnEdges",
+    "rules",
+    "findings"
+  ],
+  "type": "object"
+}

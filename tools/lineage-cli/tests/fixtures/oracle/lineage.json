@@ -1,0 +1,1313 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "toolVersion": "0.2.0",
+    "scannedAt": "2026-12-01T12:00:00+00:00",
+    "serverVersionHash": "f8d051c07cb19a3b5174e29ac19f79f92dc3636503b3ae5234c73af0f7822fa7",
+    "databaseHash": "6953bb9c2dbde33d1fbb641c959fdb440bc7837293403d897da6a376de2b8491",
+    "dialect": "oracle",
+    "objectCounts": {
+      "tables": 8,
+      "views": 6,
+      "procedures": 8,
+      "functions": 3
+    },
+    "parseSummary": {
+      "ok": 16,
+      "partial": 1,
+      "failed": 0
+    }
+  },
+  "nodes": [
+    {
+      "id": "[sales].[archive_old_orders]",
+      "type": "procedure",
+      "schema": "SALES",
+      "name": "ARCHIVE_OLD_ORDERS",
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_days",
+          "dataType": "NUMBER",
+          "mode": "in"
+        }
+      ]
+    },
+    {
+      "id": "[sales].[archived_orders]",
+      "type": "table",
+      "schema": "SALES",
+      "name": "ARCHIVED_ORDERS",
+      "columns": [
+        {
+          "name": "ID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "CUSTOMER_ID",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "TOTAL",
+          "dataType": "decimal(12,2)",
+          "nullable": true
+        },
+        {
+          "name": "ARCHIVED_AT",
+          "dataType": "datetime",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "[sales].[audit_log]",
+      "type": "table",
+      "schema": "SALES",
+      "name": "AUDIT_LOG",
+      "columns": [
+        {
+          "name": "ID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "ACTION",
+          "dataType": "varchar(60)",
+          "nullable": true
+        },
+        {
+          "name": "CREATED_AT",
+          "dataType": "datetime",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "[sales].[categories]",
+      "type": "table",
+      "schema": "SALES",
+      "name": "CATEGORIES",
+      "columns": [
+        {
+          "name": "ID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "NAME",
+          "dataType": "varchar(60)",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "[sales].[close_order]",
+      "type": "procedure",
+      "schema": "SALES",
+      "name": "CLOSE_ORDER",
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_id",
+          "dataType": "NUMBER",
+          "mode": "in"
+        }
+      ]
+    },
+    {
+      "id": "[sales].[customers]",
+      "type": "table",
+      "schema": "SALES",
+      "name": "CUSTOMERS",
+      "columns": [
+        {
+          "name": "ID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "NAME",
+          "dataType": "varchar(100)",
+          "nullable": false
+        },
+        {
+          "name": "EMAIL",
+          "dataType": "varchar(200)",
+          "nullable": true
+        },
+        {
+          "name": "TIER",
+          "dataType": "varchar(10)",
+          "nullable": true
+        },
+        {
+          "name": "CREATED_AT",
+          "dataType": "datetime",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "[sales].[daily_sales]",
+      "type": "table",
+      "schema": "SALES",
+      "name": "DAILY_SALES",
+      "columns": [
+        {
+          "name": "DAY",
+          "dataType": "date",
+          "nullable": false
+        },
+        {
+          "name": "ORDERS",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "TOTAL",
+          "dataType": "decimal(14,2)",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "[sales].[dynamic_purge]",
+      "type": "procedure",
+      "schema": "SALES",
+      "name": "DYNAMIC_PURGE",
+      "parseStatus": "partial",
+      "parameters": [
+        {
+          "name": "p_table",
+          "dataType": "VARCHAR2",
+          "mode": "in"
+        }
+      ],
+      "parseIssues": [
+        {
+          "code": "dynamic_sql",
+          "message": "Dynamic SQL is built at run time; the objects it touches are unknown",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "[sales].[nightly_batch]",
+      "type": "procedure",
+      "schema": "SALES",
+      "name": "NIGHTLY_BATCH",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[sales].[order_items]",
+      "type": "table",
+      "schema": "SALES",
+      "name": "ORDER_ITEMS",
+      "columns": [
+        {
+          "name": "ID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "ORDER_ID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "PRODUCT_ID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "QTY",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "PRICE",
+          "dataType": "decimal(12,2)",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "[sales].[order_pkg.cancel_order]",
+      "type": "procedure",
+      "schema": "SALES",
+      "name": "ORDER_PKG.CANCEL_ORDER",
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_id",
+          "dataType": "NUMBER",
+          "mode": "in"
+        }
+      ]
+    },
+    {
+      "id": "[sales].[order_pkg.log_action]",
+      "type": "procedure",
+      "schema": "SALES",
+      "name": "ORDER_PKG.LOG_ACTION",
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_action",
+          "dataType": "VARCHAR2",
+          "mode": "in"
+        }
+      ]
+    },
+    {
+      "id": "[sales].[order_pkg.open_orders]",
+      "type": "function",
+      "schema": "SALES",
+      "name": "ORDER_PKG.OPEN_ORDERS",
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_customer",
+          "dataType": "NUMBER",
+          "mode": "in"
+        }
+      ]
+    },
+    {
+      "id": "[sales].[order_pkg.place_order]",
+      "type": "procedure",
+      "schema": "SALES",
+      "name": "ORDER_PKG.PLACE_ORDER",
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_customer",
+          "dataType": "NUMBER",
+          "mode": "in"
+        },
+        {
+          "name": "p_total",
+          "dataType": "NUMBER",
+          "mode": "in"
+        }
+      ]
+    },
+    {
+      "id": "[sales].[order_total]",
+      "type": "function",
+      "schema": "SALES",
+      "name": "ORDER_TOTAL",
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_id",
+          "dataType": "NUMBER",
+          "mode": "in"
+        }
+      ]
+    },
+    {
+      "id": "[sales].[orders]",
+      "type": "table",
+      "schema": "SALES",
+      "name": "ORDERS",
+      "columns": [
+        {
+          "name": "ID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "CUSTOMER_ID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "STATUS",
+          "dataType": "varchar(20)",
+          "nullable": true
+        },
+        {
+          "name": "TOTAL",
+          "dataType": "decimal(12,2)",
+          "nullable": true
+        },
+        {
+          "name": "CREATED_AT",
+          "dataType": "datetime",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "[sales].[products]",
+      "type": "table",
+      "schema": "SALES",
+      "name": "PRODUCTS",
+      "columns": [
+        {
+          "name": "ID",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "SKU",
+          "dataType": "varchar(40)",
+          "nullable": true
+        },
+        {
+          "name": "NAME",
+          "dataType": "varchar(100)",
+          "nullable": true
+        },
+        {
+          "name": "PRICE",
+          "dataType": "decimal(12,2)",
+          "nullable": true
+        },
+        {
+          "name": "CATEGORY_ID",
+          "dataType": "int",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "[sales].[refresh_daily_sales]",
+      "type": "procedure",
+      "schema": "SALES",
+      "name": "REFRESH_DAILY_SALES",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[sales].[tier_discount]",
+      "type": "function",
+      "schema": "SALES",
+      "name": "TIER_DISCOUNT",
+      "parseStatus": "ok",
+      "parameters": [
+        {
+          "name": "p_customer",
+          "dataType": "NUMBER",
+          "mode": "in"
+        }
+      ]
+    },
+    {
+      "id": "[sales].[v_active_customers]",
+      "type": "view",
+      "schema": "SALES",
+      "name": "V_ACTIVE_CUSTOMERS",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[sales].[v_category_sales]",
+      "type": "view",
+      "schema": "SALES",
+      "name": "V_CATEGORY_SALES",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[sales].[v_customer_orders]",
+      "type": "view",
+      "schema": "SALES",
+      "name": "V_CUSTOMER_ORDERS",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[sales].[v_order_totals]",
+      "type": "view",
+      "schema": "SALES",
+      "name": "V_ORDER_TOTALS",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[sales].[v_product_sales]",
+      "type": "view",
+      "schema": "SALES",
+      "name": "V_PRODUCT_SALES",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[sales].[v_vip_orders]",
+      "type": "view",
+      "schema": "SALES",
+      "name": "V_VIP_ORDERS",
+      "parseStatus": "ok"
+    }
+  ],
+  "edges": [
+    {
+      "id": "calls:[sales].[archive_old_orders]->[sales].[order_pkg.log_action]",
+      "from": "[sales].[archive_old_orders]",
+      "to": "[sales].[order_pkg.log_action]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "calls:[sales].[close_order]->[sales].[order_pkg.log_action]",
+      "from": "[sales].[close_order]",
+      "to": "[sales].[order_pkg.log_action]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "calls:[sales].[nightly_batch]->[sales].[archive_old_orders]",
+      "from": "[sales].[nightly_batch]",
+      "to": "[sales].[archive_old_orders]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "calls:[sales].[nightly_batch]->[sales].[refresh_daily_sales]",
+      "from": "[sales].[nightly_batch]",
+      "to": "[sales].[refresh_daily_sales]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "calls:[sales].[order_pkg.place_order]->[sales].[order_pkg.log_action]",
+      "from": "[sales].[order_pkg.place_order]",
+      "to": "[sales].[order_pkg.log_action]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "fk:[sales].[order_items]->[sales].[orders]",
+      "from": "[sales].[order_items]",
+      "to": "[sales].[orders]",
+      "kind": "fk",
+      "columns": [
+        "ORDER_ID"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[sales].[order_items]->[sales].[products]",
+      "from": "[sales].[order_items]",
+      "to": "[sales].[products]",
+      "kind": "fk",
+      "columns": [
+        "PRODUCT_ID"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[sales].[orders]->[sales].[customers]",
+      "from": "[sales].[orders]",
+      "to": "[sales].[customers]",
+      "kind": "fk",
+      "columns": [
+        "CUSTOMER_ID"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "reads:[sales].[categories]->[sales].[v_category_sales]",
+      "from": "[sales].[categories]",
+      "to": "[sales].[v_category_sales]",
+      "kind": "reads",
+      "columns": [
+        "id",
+        "name"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[customers]->[sales].[nightly_batch]",
+      "from": "[sales].[customers]",
+      "to": "[sales].[nightly_batch]",
+      "kind": "reads",
+      "columns": [
+        "id",
+        "tier"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[customers]->[sales].[tier_discount]",
+      "from": "[sales].[customers]",
+      "to": "[sales].[tier_discount]",
+      "kind": "reads",
+      "columns": [
+        "id",
+        "p_customer",
+        "tier"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[customers]->[sales].[v_active_customers]",
+      "from": "[sales].[customers]",
+      "to": "[sales].[v_active_customers]",
+      "kind": "reads",
+      "columns": [
+        "id",
+        "name"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[customers]->[sales].[v_customer_orders]",
+      "from": "[sales].[customers]",
+      "to": "[sales].[v_customer_orders]",
+      "kind": "reads",
+      "columns": [
+        "id",
+        "name"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[customers]->[sales].[v_vip_orders]",
+      "from": "[sales].[customers]",
+      "to": "[sales].[v_vip_orders]",
+      "kind": "reads",
+      "columns": [
+        "id",
+        "tier"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[order_items]->[sales].[order_total]",
+      "from": "[sales].[order_items]",
+      "to": "[sales].[order_total]",
+      "kind": "reads",
+      "columns": [
+        "order_id",
+        "p_id",
+        "price",
+        "qty"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[order_items]->[sales].[v_category_sales]",
+      "from": "[sales].[order_items]",
+      "to": "[sales].[v_category_sales]",
+      "kind": "reads",
+      "columns": [
+        "price",
+        "product_id",
+        "qty"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[order_items]->[sales].[v_order_totals]",
+      "from": "[sales].[order_items]",
+      "to": "[sales].[v_order_totals]",
+      "kind": "reads",
+      "columns": [
+        "order_id",
+        "price",
+        "qty"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[order_items]->[sales].[v_product_sales]",
+      "from": "[sales].[order_items]",
+      "to": "[sales].[v_product_sales]",
+      "kind": "reads",
+      "columns": [
+        "product_id",
+        "qty"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[orders]->[sales].[archive_old_orders]",
+      "from": "[sales].[orders]",
+      "to": "[sales].[archive_old_orders]",
+      "kind": "reads",
+      "columns": [
+        "created_at",
+        "customer_id",
+        "id",
+        "total",
+        "v_cutoff"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[orders]->[sales].[close_order]",
+      "from": "[sales].[orders]",
+      "to": "[sales].[close_order]",
+      "kind": "reads",
+      "columns": [
+        "id",
+        "p_id",
+        "status"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[orders]->[sales].[order_pkg.open_orders]",
+      "from": "[sales].[orders]",
+      "to": "[sales].[order_pkg.open_orders]",
+      "kind": "reads",
+      "columns": [
+        "customer_id",
+        "p_customer",
+        "status"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[orders]->[sales].[refresh_daily_sales]",
+      "from": "[sales].[orders]",
+      "to": "[sales].[refresh_daily_sales]",
+      "kind": "reads",
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[orders]->[sales].[v_active_customers]",
+      "from": "[sales].[orders]",
+      "to": "[sales].[v_active_customers]",
+      "kind": "reads",
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[orders]->[sales].[v_customer_orders]",
+      "from": "[sales].[orders]",
+      "to": "[sales].[v_customer_orders]",
+      "kind": "reads",
+      "columns": [
+        "customer_id",
+        "id"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[orders]->[sales].[v_order_totals]",
+      "from": "[sales].[orders]",
+      "to": "[sales].[v_order_totals]",
+      "kind": "reads",
+      "columns": [
+        "id"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[orders]->[sales].[v_vip_orders]",
+      "from": "[sales].[orders]",
+      "to": "[sales].[v_vip_orders]",
+      "kind": "reads",
+      "columns": [
+        "customer_id",
+        "id",
+        "total"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[products]->[sales].[v_category_sales]",
+      "from": "[sales].[products]",
+      "to": "[sales].[v_category_sales]",
+      "kind": "reads",
+      "columns": [
+        "category_id",
+        "id"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[products]->[sales].[v_product_sales]",
+      "from": "[sales].[products]",
+      "to": "[sales].[v_product_sales]",
+      "kind": "reads",
+      "columns": [
+        "id",
+        "name",
+        "sku"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[sales].[archive_old_orders]->[sales].[archived_orders]",
+      "from": "[sales].[archive_old_orders]",
+      "to": "[sales].[archived_orders]",
+      "kind": "writes",
+      "columns": [
+        "archived_at",
+        "customer_id",
+        "id",
+        "total"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[sales].[archive_old_orders]->[sales].[orders]",
+      "from": "[sales].[archive_old_orders]",
+      "to": "[sales].[orders]",
+      "kind": "writes",
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[sales].[close_order]->[sales].[orders]",
+      "from": "[sales].[close_order]",
+      "to": "[sales].[orders]",
+      "kind": "writes",
+      "columns": [
+        "status"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[sales].[dynamic_purge]->[sales].[audit_log]",
+      "from": "[sales].[dynamic_purge]",
+      "to": "[sales].[audit_log]",
+      "kind": "writes",
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[sales].[nightly_batch]->[sales].[customers]",
+      "from": "[sales].[nightly_batch]",
+      "to": "[sales].[customers]",
+      "kind": "writes",
+      "columns": [
+        "tier"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[sales].[order_pkg.cancel_order]->[sales].[orders]",
+      "from": "[sales].[order_pkg.cancel_order]",
+      "to": "[sales].[orders]",
+      "kind": "writes",
+      "columns": [
+        "status"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[sales].[order_pkg.log_action]->[sales].[audit_log]",
+      "from": "[sales].[order_pkg.log_action]",
+      "to": "[sales].[audit_log]",
+      "kind": "writes",
+      "columns": [
+        "action",
+        "created_at"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[sales].[order_pkg.place_order]->[sales].[orders]",
+      "from": "[sales].[order_pkg.place_order]",
+      "to": "[sales].[orders]",
+      "kind": "writes",
+      "columns": [
+        "created_at",
+        "customer_id",
+        "status",
+        "total"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[sales].[refresh_daily_sales]->[sales].[daily_sales]",
+      "from": "[sales].[refresh_daily_sales]",
+      "to": "[sales].[daily_sales]",
+      "kind": "writes",
+      "columns": [
+        "day",
+        "orders",
+        "total"
+      ],
+      "source": "parsed"
+    }
+  ],
+  "columnEdges": [
+    {
+      "fromNode": "[sales].[order_pkg.log_action]",
+      "fromColumn": "p_action",
+      "toNode": "[sales].[audit_log]",
+      "toColumn": "action",
+      "kind": "direct",
+      "fromRole": "parameter"
+    },
+    {
+      "fromNode": "[sales].[orders]",
+      "fromColumn": "total",
+      "toNode": "[sales].[daily_sales]",
+      "toColumn": "total",
+      "kind": "aggregate",
+      "expression": "SUM(total)"
+    },
+    {
+      "fromNode": "[sales].[order_pkg.place_order]",
+      "fromColumn": "p_customer",
+      "toNode": "[sales].[orders]",
+      "toColumn": "customer_id",
+      "kind": "direct",
+      "fromRole": "parameter"
+    },
+    {
+      "fromNode": "[sales].[order_pkg.place_order]",
+      "fromColumn": "p_total",
+      "toNode": "[sales].[orders]",
+      "toColumn": "total",
+      "kind": "direct",
+      "fromRole": "parameter"
+    },
+    {
+      "fromNode": "[sales].[customers]",
+      "fromColumn": "id",
+      "toNode": "[sales].[v_active_customers]",
+      "toColumn": "id",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[customers]",
+      "fromColumn": "name",
+      "toNode": "[sales].[v_active_customers]",
+      "toColumn": "name",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[categories]",
+      "fromColumn": "name",
+      "toNode": "[sales].[v_category_sales]",
+      "toColumn": "category",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[order_items]",
+      "fromColumn": "price",
+      "toNode": "[sales].[v_category_sales]",
+      "toColumn": "revenue",
+      "kind": "aggregate",
+      "expression": "SUM(i.qty * i.price)"
+    },
+    {
+      "fromNode": "[sales].[order_items]",
+      "fromColumn": "qty",
+      "toNode": "[sales].[v_category_sales]",
+      "toColumn": "revenue",
+      "kind": "aggregate",
+      "expression": "SUM(i.qty * i.price)"
+    },
+    {
+      "fromNode": "[sales].[customers]",
+      "fromColumn": "id",
+      "toNode": "[sales].[v_customer_orders]",
+      "toColumn": "customer_id",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[customers]",
+      "fromColumn": "name",
+      "toNode": "[sales].[v_customer_orders]",
+      "toColumn": "name",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[orders]",
+      "fromColumn": "id",
+      "toNode": "[sales].[v_customer_orders]",
+      "toColumn": "orders",
+      "kind": "aggregate",
+      "expression": "COUNT(o.id)"
+    },
+    {
+      "fromNode": "[sales].[orders]",
+      "fromColumn": "id",
+      "toNode": "[sales].[v_order_totals]",
+      "toColumn": "order_id",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[order_items]",
+      "fromColumn": "price",
+      "toNode": "[sales].[v_order_totals]",
+      "toColumn": "total",
+      "kind": "aggregate",
+      "expression": "SUM(i.qty * i.price)"
+    },
+    {
+      "fromNode": "[sales].[order_items]",
+      "fromColumn": "qty",
+      "toNode": "[sales].[v_order_totals]",
+      "toColumn": "total",
+      "kind": "aggregate",
+      "expression": "SUM(i.qty * i.price)"
+    },
+    {
+      "fromNode": "[sales].[products]",
+      "fromColumn": "name",
+      "toNode": "[sales].[v_product_sales]",
+      "toColumn": "name",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[products]",
+      "fromColumn": "sku",
+      "toNode": "[sales].[v_product_sales]",
+      "toColumn": "sku",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[order_items]",
+      "fromColumn": "qty",
+      "toNode": "[sales].[v_product_sales]",
+      "toColumn": "units",
+      "kind": "aggregate",
+      "expression": "SUM(i.qty)"
+    },
+    {
+      "fromNode": "[sales].[orders]",
+      "fromColumn": "id",
+      "toNode": "[sales].[v_vip_orders]",
+      "toColumn": "id",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[orders]",
+      "fromColumn": "total",
+      "toNode": "[sales].[v_vip_orders]",
+      "toColumn": "total",
+      "kind": "direct"
+    }
+  ],
+  "rules": [
+    {
+      "nodeId": "[sales].[archive_old_orders]",
+      "kind": "filter",
+      "sql": "created_at < v_cutoff",
+      "tables": [
+        "[sales].[orders]"
+      ],
+      "columns": [
+        "created_at",
+        "v_cutoff"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[archive_old_orders]",
+      "kind": "filter",
+      "sql": "created_at < v_cutoff",
+      "tables": [
+        "[sales].[orders]"
+      ],
+      "columns": [
+        "created_at",
+        "v_cutoff"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[sales].[close_order]",
+      "kind": "filter",
+      "sql": "id = p_id",
+      "tables": [
+        "[sales].[orders]"
+      ],
+      "columns": [
+        "id",
+        "p_id"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[close_order]",
+      "kind": "filter",
+      "sql": "id = p_id",
+      "tables": [
+        "[sales].[orders]"
+      ],
+      "columns": [
+        "id",
+        "p_id"
+      ],
+      "statementIndex": 1
+    },
+    {
+      "nodeId": "[sales].[nightly_batch]",
+      "kind": "filter",
+      "sql": "tier = 'vip'",
+      "tables": [
+        "[sales].[customers]"
+      ],
+      "columns": [
+        "tier"
+      ],
+      "statementIndex": 2
+    },
+    {
+      "nodeId": "[sales].[nightly_batch]",
+      "kind": "filter",
+      "sql": "id = r.id",
+      "tables": [
+        "[sales].[customers]"
+      ],
+      "columns": [
+        "id"
+      ],
+      "statementIndex": 3
+    },
+    {
+      "nodeId": "[sales].[order_pkg.cancel_order]",
+      "kind": "filter",
+      "sql": "id = p_id",
+      "tables": [
+        "[sales].[orders]"
+      ],
+      "columns": [
+        "id",
+        "p_id"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[order_pkg.open_orders]",
+      "kind": "filter",
+      "sql": "customer_id = p_customer AND status = 'open'",
+      "tables": [
+        "[sales].[orders]"
+      ],
+      "columns": [
+        "customer_id",
+        "p_customer",
+        "status"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[order_total]",
+      "kind": "filter",
+      "sql": "order_id = p_id",
+      "tables": [
+        "[sales].[order_items]"
+      ],
+      "columns": [
+        "order_id",
+        "p_id"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[refresh_daily_sales]",
+      "kind": "filter",
+      "sql": "day = TRUNC(SYSDATE, 'DD')",
+      "tables": [
+        "[sales].[daily_sales]"
+      ],
+      "columns": [
+        "day"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[refresh_daily_sales]",
+      "kind": "filter",
+      "sql": "TRUNC(created_at) = TRUNC(SYSDATE, 'DD')",
+      "tables": [
+        "[sales].[orders]"
+      ],
+      "columns": [
+        "created_at"
+      ],
+      "statementIndex": 1
+    },
+    {
+      "nodeId": "[sales].[tier_discount]",
+      "kind": "filter",
+      "sql": "id = p_customer",
+      "tables": [
+        "[sales].[customers]"
+      ],
+      "columns": [
+        "id",
+        "p_customer"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[v_active_customers]",
+      "kind": "filter",
+      "sql": "c.id IN (SELECT customer_id FROM orders WHERE status = 'open')",
+      "tables": [
+        "[sales].[customers]"
+      ],
+      "columns": [
+        "customer_id",
+        "id",
+        "status"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[v_active_customers]",
+      "kind": "filter",
+      "sql": "status = 'open'",
+      "tables": [
+        "[sales].[customers]",
+        "[sales].[orders]"
+      ],
+      "columns": [
+        "status"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[v_category_sales]",
+      "kind": "join",
+      "sql": "p.category_id = k.id",
+      "tables": [
+        "[sales].[products]",
+        "[sales].[categories]"
+      ],
+      "columns": [
+        "category_id",
+        "id"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[v_category_sales]",
+      "kind": "join",
+      "sql": "i.product_id = p.id",
+      "tables": [
+        "[sales].[order_items]",
+        "[sales].[products]"
+      ],
+      "columns": [
+        "id",
+        "product_id"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[v_category_sales]",
+      "kind": "aggregation",
+      "sql": "GROUP BY k.name",
+      "tables": [
+        "[sales].[categories]",
+        "[sales].[order_items]"
+      ],
+      "columns": [
+        "name",
+        "price",
+        "qty"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[v_customer_orders]",
+      "kind": "join",
+      "sql": "o.customer_id = c.id",
+      "tables": [
+        "[sales].[orders]",
+        "[sales].[customers]"
+      ],
+      "columns": [
+        "customer_id",
+        "id"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[v_customer_orders]",
+      "kind": "aggregation",
+      "sql": "GROUP BY c.id, c.name",
+      "tables": [
+        "[sales].[customers]",
+        "[sales].[orders]"
+      ],
+      "columns": [
+        "id",
+        "name"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[v_order_totals]",
+      "kind": "join",
+      "sql": "i.order_id = o.id",
+      "tables": [
+        "[sales].[order_items]",
+        "[sales].[orders]"
+      ],
+      "columns": [
+        "id",
+        "order_id"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[v_order_totals]",
+      "kind": "aggregation",
+      "sql": "GROUP BY o.id",
+      "tables": [
+        "[sales].[orders]",
+        "[sales].[order_items]"
+      ],
+      "columns": [
+        "id",
+        "price",
+        "qty"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[v_product_sales]",
+      "kind": "join",
+      "sql": "i.product_id = p.id",
+      "tables": [
+        "[sales].[order_items]",
+        "[sales].[products]"
+      ],
+      "columns": [
+        "id",
+        "product_id"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[v_product_sales]",
+      "kind": "aggregation",
+      "sql": "GROUP BY p.sku, p.name",
+      "tables": [
+        "[sales].[products]",
+        "[sales].[order_items]"
+      ],
+      "columns": [
+        "name",
+        "qty",
+        "sku"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[v_vip_orders]",
+      "kind": "filter",
+      "sql": "c.tier = 'vip'",
+      "tables": [
+        "[sales].[customers]"
+      ],
+      "columns": [
+        "tier"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[sales].[v_vip_orders]",
+      "kind": "join",
+      "sql": "c.id = o.customer_id",
+      "tables": [
+        "[sales].[customers]",
+        "[sales].[orders]"
+      ],
+      "columns": [
+        "customer_id",
+        "id"
+      ],
+      "statementIndex": 0
+    }
+  ]
+}

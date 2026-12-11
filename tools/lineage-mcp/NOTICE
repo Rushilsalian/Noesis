@@ -1,0 +1,7 @@
+Lineage by Noesis
+Copyright 2026 Noesis
+
+This product includes software developed by Noesis (https://usenoesis.dev).
+
+Test fixtures under tests/fixtures/catalog/ are derived from Microsoft's MIT-licensed
+AdventureWorks sample database; see tests/fixtures/catalog/README.md.

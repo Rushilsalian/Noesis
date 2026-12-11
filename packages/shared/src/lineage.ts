@@ -12,7 +12,7 @@ export const NODE_ID_REGEX = /^(\[([^\]]|\]\])+\]\.){1,3}\[([^\]]|\]\])+\]$/;
 export const NodeId = z.string().regex(NODE_ID_REGEX, { message: 'Invalid lineage node id' });
 export type NodeId = z.infer<typeof NodeId>;
 
-export const LineageNodeType = z.enum(['table', 'view', 'procedure', 'function', 'external']);
+export const LineageNodeType = z.enum(['table', 'view', 'procedure', 'function', 'external', 'script']);
 export type LineageNodeType = z.infer<typeof LineageNodeType>;
 
 export const ParseStatus = z.enum(['ok', 'partial', 'failed']);
@@ -27,6 +27,12 @@ export const ParseIssueCode = z.enum([
   'dependency_fallback',
   'temp_table_unresolved',
   'truncated',
+  'jinja_unrendered',
+  'redefined',
+  'definition_unavailable',
+  'unsupported_language',
+  'variable_unresolved',
+  'driver_missing',
 ]);
 export type ParseIssueCode = z.infer<typeof ParseIssueCode>;
 
@@ -46,6 +52,27 @@ export type LineageColumn = z.infer<typeof LineageColumn>;
 
 const MODULE_TYPES: ReadonlySet<string> = new Set(['view', 'procedure', 'function']);
 
+export const LineageNodeOrigin = z.enum(['catalog', 'ddl', 'inferred', 'dbt']);
+export type LineageNodeOrigin = z.infer<typeof LineageNodeOrigin>;
+
+export const LineageNodeSource = z.strictObject({
+  file: z.string().max(1024),
+  line: z.number().int().min(1),
+});
+export type LineageNodeSource = z.infer<typeof LineageNodeSource>;
+
+export const LINEAGE_MAX_PARAMETERS = 2100;
+
+export const LineageParameterMode = z.enum(['in', 'out', 'inout']);
+export type LineageParameterMode = z.infer<typeof LineageParameterMode>;
+
+export const LineageParameter = z.strictObject({
+  name: z.string().min(1).max(256),
+  dataType: z.string().optional(),
+  mode: LineageParameterMode,
+});
+export type LineageParameter = z.infer<typeof LineageParameter>;
+
 export const LineageNode = z
   .strictObject({
     id: NodeId,
@@ -57,6 +84,11 @@ export const LineageNode = z
     parseStatus: ParseStatus.optional(),
     parseIssues: z.array(ParseIssue).optional(),
     sql: z.string().optional(),
+    database: z.string().optional(),
+    server: z.string().optional(),
+    origin: LineageNodeOrigin.optional(),
+    source: LineageNodeSource.optional(),
+    parameters: z.array(LineageParameter).max(LINEAGE_MAX_PARAMETERS).optional(),
   })
   .superRefine((node, ctx) => {
     const isModule = MODULE_TYPES.has(node.type);
@@ -97,6 +129,11 @@ export type LineageEdge = z.infer<typeof LineageEdge>;
 export const ColumnEdgeKind = z.enum(['direct', 'transform', 'aggregate']);
 export type ColumnEdgeKind = z.infer<typeof ColumnEdgeKind>;
 
+export const ColumnEndpointRole = z.enum(['column', 'parameter']);
+export type ColumnEndpointRole = z.infer<typeof ColumnEndpointRole>;
+
+export const LINEAGE_MAX_VIA = 16;
+
 export const ColumnLineageEdge = z.strictObject({
   fromNode: NodeId,
   fromColumn: z.string().min(1).max(256),
@@ -104,6 +141,10 @@ export const ColumnLineageEdge = z.strictObject({
   toColumn: z.string().min(1).max(256),
   kind: ColumnEdgeKind,
   expression: z.string().max(500).optional(),
+  fromRole: ColumnEndpointRole.optional(),
+  toRole: ColumnEndpointRole.optional(),
+  /** Ordered `<nodeId>:<@var>` hops. */
+  via: z.array(z.string().min(1).max(512)).max(LINEAGE_MAX_VIA).optional(),
 });
 export type ColumnLineageEdge = z.infer<typeof ColumnLineageEdge>;
 
@@ -121,6 +162,24 @@ export const LineageRule = z.strictObject({
 export type LineageRule = z.infer<typeof LineageRule>;
 
 const Sha256Hex = z.string().regex(/^[0-9a-f]{64}$/, { message: 'Expected lower-case sha256 hex' });
+
+export const LineageDialect = z.enum(['tsql', 'postgres', 'mysql', 'oracle', 'snowflake', 'ansi']);
+export type LineageDialect = z.infer<typeof LineageDialect>;
+
+export const LineageInputKind = z.enum(['catalog', 'files', 'dbt', 'merge', 'hosted']);
+export type LineageInputKind = z.infer<typeof LineageInputKind>;
+
+export const LINEAGE_MAX_SOURCES = 64;
+
+export const LineageMetaSource = z.strictObject({
+  alias: z.string().min(1).max(120),
+  dialect: LineageDialect,
+  databaseHash: Sha256Hex,
+  toolVersion: z.string(),
+  scannedAt: z.iso.datetime({ offset: true }),
+  objectCount: z.number().int().min(0),
+});
+export type LineageMetaSource = z.infer<typeof LineageMetaSource>;
 
 export const LineageMeta = z.strictObject({
   toolVersion: z.string(),
@@ -140,6 +199,9 @@ export const LineageMeta = z.strictObject({
     partial: z.number().int().min(0),
     failed: z.number().int().min(0),
   }),
+  dialect: LineageDialect.optional(),
+  inputKind: LineageInputKind.optional(),
+  sources: z.array(LineageMetaSource).max(LINEAGE_MAX_SOURCES).optional(),
 });
 export type LineageMeta = z.infer<typeof LineageMeta>;
 

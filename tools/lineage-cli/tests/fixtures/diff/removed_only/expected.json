@@ -1,0 +1,47 @@
+{
+  "diffVersion": 1,
+  "a": {
+    "databaseHash": "8950abfda7b727630760dd35bcf5c3daa7631aff223a90f7728c0d2521dde10c",
+    "scannedAt": "2026-12-01T12:00:00+00:00",
+    "toolVersion": "0.2.0"
+  },
+  "b": {
+    "databaseHash": "8950abfda7b727630760dd35bcf5c3daa7631aff223a90f7728c0d2521dde10c",
+    "scannedAt": "2026-12-01T12:00:00+00:00",
+    "toolVersion": "0.2.0"
+  },
+  "summary": {
+    "nodesAdded": 0,
+    "nodesRemoved": 1,
+    "nodesChanged": 0,
+    "edgesAdded": 0,
+    "edgesRemoved": 0,
+    "edgesChanged": 0,
+    "columnEdgesAdded": 0,
+    "columnEdgesRemoved": 0,
+    "rulesAdded": 0,
+    "rulesRemoved": 0,
+    "findings": 0
+  },
+  "nodes": {
+    "added": [],
+    "removed": [
+      "[dbo].[t1]"
+    ],
+    "changed": []
+  },
+  "edges": {
+    "added": [],
+    "removed": [],
+    "changed": []
+  },
+  "columnEdges": {
+    "added": [],
+    "removed": []
+  },
+  "rules": {
+    "added": [],
+    "removed": []
+  },
+  "findings": []
+}

@@ -1,33 +1,10 @@
 import { rateLimitHit } from '../rate-limit';
 import { rateLimited, type EResult } from '../embed/result';
 
-/**
- * Reusable per-user + per-workspace rate limit for routes that open connections to customer
- * databases or run expensive work (connection test, schema browser, tenant picker, preview).
- *
- * Durable fixed-window counters in Postgres (`noesis_rate_limit_hit`), shared by every instance.
- * If the limiter cannot be consulted the request is denied (fail closed), never allowed.
- */
-export interface RateLimitSpec {
-  /** Stable bucket name, e.g. 'datasource.test'. */
-  bucket: string;
-  perUser: number;
-  perWorkspace: number;
-  windowMs: number;
-}
+import { DATASOURCE_SCHEMA_LIMIT, DATASOURCE_TEST_LIMIT, type RateLimitSpec } from '@noesis/query-engine/datasources';
 
-export const DATASOURCE_TEST_LIMIT: RateLimitSpec = {
-  bucket: 'datasource.test',
-  perUser: 10,
-  perWorkspace: 30,
-  windowMs: 60_000,
-};
-export const DATASOURCE_SCHEMA_LIMIT: RateLimitSpec = {
-  bucket: 'datasource.schema',
-  perUser: 30,
-  perWorkspace: 90,
-  windowMs: 60_000,
-};
+export { DATASOURCE_SCHEMA_LIMIT, DATASOURCE_TEST_LIMIT };
+export type { RateLimitSpec };
 
 /** Console preview queries: interactive, one per edit. */
 export const QUERY_PREVIEW_LIMIT: RateLimitSpec = {

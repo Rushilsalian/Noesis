@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "toolVersion": "0.2.0",
+    "scannedAt": "2026-12-01T12:00:00+00:00",
+    "serverVersionHash": "b3eacd33433b31b5252351032c9b3e7a2e7aa7738d5decdf0dd6c62680853c06",
+    "databaseHash": "e04eb29020eaa961e99d3162635e9fe9585c5a1121bd88784c1378aa8837195c",
+    "objectCounts": {
+      "tables": 1,
+      "views": 0,
+      "procedures": 1,
+      "functions": 0
+    },
+    "parseSummary": {
+      "ok": 1,
+      "partial": 0,
+      "failed": 0
+    },
+    "dialect": "tsql"
+  },
+  "nodes": [
+    {
+      "id": "[crmdb].[dbo].[customers]",
+      "type": "external",
+      "schema": "dbo",
+      "name": "customers"
+    },
+    {
+      "id": "[crmdb].[dbo].[nothing]",
+      "type": "external",
+      "schema": "dbo",
+      "name": "nothing"
+    },
+    {
+      "id": "[dbo].[orders]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "orders",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "customer_id",
+          "dataType": "int",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[dbo].[usp_sync]",
+      "type": "procedure",
+      "schema": "dbo",
+      "name": "usp_sync",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[otherdb].[dbo].[ghost]",
+      "type": "external",
+      "schema": "dbo",
+      "name": "ghost"
+    },
+    {
+      "id": "[srv2].[crm].[dbo].[accounts]",
+      "type": "external",
+      "schema": "dbo",
+      "name": "accounts"
+    }
+  ],
+  "edges": [
+    {
+      "id": "reads:[crmdb].[dbo].[customers]->[dbo].[usp_sync]",
+      "from": "[crmdb].[dbo].[customers]",
+      "to": "[dbo].[usp_sync]",
+      "kind": "reads",
+      "columns": [
+        "id"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[crmdb].[dbo].[nothing]->[dbo].[usp_sync]",
+      "from": "[crmdb].[dbo].[nothing]",
+      "to": "[dbo].[usp_sync]",
+      "kind": "reads",
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[otherdb].[dbo].[ghost]->[dbo].[usp_sync]",
+      "from": "[otherdb].[dbo].[ghost]",
+      "to": "[dbo].[usp_sync]",
+      "kind": "reads",
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[srv2].[crm].[dbo].[accounts]->[dbo].[usp_sync]",
+      "from": "[srv2].[crm].[dbo].[accounts]",
+      "to": "[dbo].[usp_sync]",
+      "kind": "reads",
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[dbo].[usp_sync]->[dbo].[orders]",
+      "from": "[dbo].[usp_sync]",
+      "to": "[dbo].[orders]",
+      "kind": "writes",
+      "columns": [
+        "customer_id"
+      ],
+      "source": "parsed"
+    }
+  ],
+  "columnEdges": [
+    {
+      "fromNode": "[crmdb].[dbo].[customers]",
+      "fromColumn": "id",
+      "toNode": "[dbo].[orders]",
+      "toColumn": "customer_id",
+      "kind": "direct"
+    }
+  ],
+  "rules": [
+    {
+      "nodeId": "[dbo].[usp_sync]",
+      "kind": "join",
+      "sql": "c.id = a.customer_id",
+      "tables": [
+        "[crmdb].[dbo].[customers]",
+        "[srv2].[crm].[dbo].[accounts]"
+      ],
+      "columns": [],
+      "statementIndex": 0
+    }
+  ]
+}

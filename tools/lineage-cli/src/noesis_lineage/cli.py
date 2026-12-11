@@ -15,16 +15,20 @@ import typer
 
 from noesis_lineage import __version__
 from noesis_lineage.catalog.mssql import ConnectionSettings, MssqlCatalogSource
+from noesis_lineage.catalog.mysql import MysqlCatalogSource, MysqlConnectionSettings
+from noesis_lineage.catalog.oracle import OracleCatalogSource, OracleConnectionSettings
 from noesis_lineage.catalog.postgres import PgConnectionSettings, PostgresCatalogSource
-from noesis_lineage.catalog.source import CatalogError, CatalogSource
-from noesis_lineage.graph import GraphOptions
+from noesis_lineage.catalog.snowflake import SnowflakeCatalogSource, SnowflakeConnectionSettings
+from noesis_lineage.catalog.source import CatalogError, CatalogSource, DriverMissingError
+from noesis_lineage.graph import GraphOptions, GraphResult
 from noesis_lineage.scan import ScanSettings, run_scan, write_graph
 from noesis_lineage.validate import GraphValidationError
 
 app = typer.Typer(
     name="noesis-lineage",
     help=(
-        "Map SQL Server and PostgreSQL tables, views and stored procedures. "
+        "Map SQL Server, PostgreSQL, MySQL, Oracle and Snowflake tables, views and stored "
+        "procedures. "
         "Runs locally; uploads nothing unless you run `share`."
     ),
     no_args_is_help=True,
@@ -47,6 +51,16 @@ class AuthMode(StrEnum):
 class DialectMode(StrEnum):
     tsql = "tsql"
     postgres = "postgres"
+    mysql = "mysql"  # also MariaDB
+    oracle = "oracle"
+    snowflake = "snowflake"
+
+
+class FailOn(StrEnum):
+    removed = "removed"
+    removed_dependents = "removed-dependents"
+    parse_regressions = "parse-regressions"
+    any = "any"
 
 
 class ImpactDirection(StrEnum):
@@ -81,26 +95,119 @@ def make_pg_source(settings: PgConnectionSettings) -> CatalogSource:
     return PostgresCatalogSource(settings)
 
 
+def make_mysql_source(settings: MysqlConnectionSettings) -> CatalogSource:
+    """Factory seam: tests replace this with a snapshot source."""
+    return MysqlCatalogSource(settings)
+
+
+def make_oracle_source(settings: OracleConnectionSettings) -> CatalogSource:
+    """Factory seam: tests replace this with a snapshot source."""
+    return OracleCatalogSource(settings)
+
+
+def make_snowflake_source(settings: SnowflakeConnectionSettings) -> CatalogSource:
+    """Factory seam: tests replace this with a snapshot source."""
+    return SnowflakeCatalogSource(settings)
+
+
+def _fail(message: str) -> typer.Exit:
+    typer.echo(f"error: {message}", err=True)
+    return typer.Exit(2)
+
+
+def _credentials(prefix: str, user: str | None) -> tuple[str, str]:
+    """User from --user or NOESIS_<prefix>_USER; password from env or a hidden prompt."""
+    login = user or os.environ.get(f"NOESIS_{prefix}_USER")
+    if not login:
+        raise _fail(f"--user (or NOESIS_{prefix}_USER) is required")
+    password = os.environ.get(f"NOESIS_{prefix}_PASSWORD")
+    if password is None:
+        password = typer.prompt("Password", hide_input=True)
+    return login, password
+
+
+def _snowflake_source(
+    server: str | None,
+    database: str,
+    user: str | None,
+    account: str | None,
+    warehouse: str | None,
+    role: str | None,
+    timeout: int,
+) -> CatalogSource:
+    acct = account or os.environ.get("NOESIS_SNOWFLAKE_ACCOUNT") or server
+    if not acct:
+        raise _fail("--account (or NOESIS_SNOWFLAKE_ACCOUNT) is required for --dialect snowflake")
+    wh = warehouse or os.environ.get("NOESIS_SNOWFLAKE_WAREHOUSE")
+    rl = role or os.environ.get("NOESIS_SNOWFLAKE_ROLE")
+    if not wh or not rl:
+        raise _fail(
+            "--warehouse and --role (or NOESIS_SNOWFLAKE_WAREHOUSE and NOESIS_SNOWFLAKE_ROLE) "
+            "are required for --dialect snowflake"
+        )
+    login, password = _credentials("SNOWFLAKE", user)
+    return make_snowflake_source(
+        SnowflakeConnectionSettings(
+            account=acct,
+            database=database,
+            user=login,
+            password=password,
+            warehouse=wh,
+            role=rl,
+            timeout=timeout,
+        )
+    )
+
+
 @app.command()
 def scan(
-    server: Annotated[str, typer.Option("--server", help="Database host/server[,port].")],
-    database: Annotated[str, typer.Option("--database", help="Database to scan.")],
+    database: Annotated[
+        str, typer.Option("--database", help="Database to scan (Oracle: the service name).")
+    ],
+    server: Annotated[
+        str | None,
+        typer.Option(
+            "--server", help="Database host/server[,port]. Snowflake: the account (see --account)."
+        ),
+    ] = None,
     dialect: Annotated[
         DialectMode,
-        typer.Option("--dialect", help="SQL dialect: tsql or postgres."),
+        typer.Option("--dialect", help="tsql, postgres, mysql (and MariaDB), oracle or snowflake."),
     ] = DialectMode.tsql,
     port: Annotated[
-        int,
-        typer.Option("--port", help="PostgreSQL port (when --dialect postgres)."),
-    ] = 5432,
+        int | None,
+        typer.Option("--port", help="Port for postgres (5432), mysql (3306) or oracle (1521)."),
+    ] = None,
     sslmode: Annotated[
         str,
-        typer.Option("--sslmode", help="PostgreSQL SSL mode: disable, prefer, or require."),
+        typer.Option(
+            "--sslmode",
+            help="PostgreSQL: disable, prefer or require. MySQL and Oracle: `disable` turns TLS "
+            "off (it is on, and verified, otherwise).",
+        ),
     ] = "prefer",
+    account: Annotated[
+        str | None,
+        typer.Option(
+            "--account", help="Snowflake account identifier (or NOESIS_SNOWFLAKE_ACCOUNT)."
+        ),
+    ] = None,
+    warehouse: Annotated[
+        str | None,
+        typer.Option("--warehouse", help="Snowflake warehouse (or NOESIS_SNOWFLAKE_WAREHOUSE)."),
+    ] = None,
+    role: Annotated[
+        str | None,
+        typer.Option(
+            "--role", help="Snowflake role with only USAGE/SELECT (or NOESIS_SNOWFLAKE_ROLE)."
+        ),
+    ] = None,
     auth: Annotated[AuthMode, typer.Option("--auth", help="sql, windows or entra.")] = AuthMode.sql,
     user: Annotated[
         str | None,
-        typer.Option("--user", envvar="NOESIS_MSSQL_USER", help="Login user."),
+        typer.Option(
+            "--user", help="Login user (or NOESIS_<MSSQL|PG|MYSQL|ORACLE|SNOWFLAKE>_USER)."
+        ),
     ] = None,
     schema: Annotated[
         list[str] | None, typer.Option("--schema", help="Only parse this schema (repeatable).")
@@ -131,8 +238,42 @@ def scan(
         "lineage.json"
     ),
 ) -> None:
-    """Scan a SQL Server or PostgreSQL database (read-only) and write lineage.json."""
-    if dialect is DialectMode.postgres:
+    """Scan a SQL Server, PostgreSQL, MySQL, Oracle or Snowflake database (read-only)."""
+    if server is None and dialect is not DialectMode.snowflake:
+        raise _fail("--server is required")
+    host = server or ""
+    source: CatalogSource
+    if dialect is DialectMode.snowflake:
+        source = _snowflake_source(server, database, user, account, warehouse, role, timeout)
+    elif dialect is DialectMode.mysql:
+        login, secret = _credentials("MYSQL", user)
+        source = make_mysql_source(
+            MysqlConnectionSettings(
+                host=host,
+                port=port or 3306,
+                database=database,
+                user=login,
+                password=secret,
+                timeout=timeout,
+                tls=sslmode != "disable",
+                trust_server_certificate=trust_server_certificate,
+            )
+        )
+    elif dialect is DialectMode.oracle:
+        login, secret = _credentials("ORACLE", user)
+        source = make_oracle_source(
+            OracleConnectionSettings(
+                host=host,
+                port=port or 1521,
+                service=database,
+                user=login,
+                password=secret,
+                timeout=timeout,
+                tls=sslmode != "disable",
+                trust_server_certificate=trust_server_certificate,
+            )
+        )
+    elif dialect is DialectMode.postgres:
         pg_user = user or os.environ.get("NOESIS_PG_USER")
         if not pg_user:
             typer.echo(
@@ -143,10 +284,10 @@ def scan(
         pg_password = os.environ.get("NOESIS_PG_PASSWORD")
         if pg_password is None:
             pg_password = typer.prompt("Password", hide_input=True)
-        source: CatalogSource = make_pg_source(
+        source = make_pg_source(
             PgConnectionSettings(
-                host=server,
-                port=port,
+                host=host,
+                port=port or 5432,
                 database=database,
                 user=pg_user,
                 password=pg_password,
@@ -156,6 +297,7 @@ def scan(
         )
     else:
         password: str | None = None
+        user = user or os.environ.get("NOESIS_MSSQL_USER")
         if auth is AuthMode.sql:
             if not user:
                 typer.echo(
@@ -167,7 +309,7 @@ def scan(
             if password is None:
                 password = typer.prompt("Password", hide_input=True)
         settings = ConnectionSettings(
-            server=server,
+            server=host,
             database=database,
             auth=auth.value,
             user=user,
@@ -182,7 +324,7 @@ def scan(
             include_sql=include_sql,
             include_names=include_names,
             row_counts=row_counts,
-            server_name=server,
+            server_name=server or account,
             dialect=dialect.value,
         ),
         max_objects=max_objects,
@@ -190,6 +332,9 @@ def scan(
     )
     try:
         result = run_scan(source, scan_settings)
+    except DriverMissingError as exc:  # code `driver_missing`: install the extra
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from None
     except CatalogError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(1) from None
@@ -215,6 +360,121 @@ def scan(
     if dump_catalog is not None:
         typer.echo(f"Wrote catalog snapshot to {dump_catalog} (contains module SQL).", err=True)
     typer.echo("Nothing was uploaded.", err=True)
+
+
+class FilesDialect(StrEnum):
+    tsql = "tsql"
+    postgres = "postgres"
+    mysql = "mysql"
+    oracle = "oracle"
+    snowflake = "snowflake"
+    ansi = "ansi"  # sqlglot's default dialect
+
+
+class DbtDialect(StrEnum):
+    tsql = "tsql"
+    postgres = "postgres"
+    mysql = "mysql"
+    oracle = "oracle"
+    snowflake = "snowflake"
+
+
+def _scan_failed(exc: Exception) -> typer.Exit:
+    from noesis_lineage.catalog.source import CatalogError
+
+    if isinstance(exc, GraphValidationError):
+        typer.echo("error: the generated graph failed validation; nothing was written:", err=True)
+        for line in exc.errors[:10]:
+            typer.echo(f"  {line}", err=True)
+        return typer.Exit(2)
+    assert isinstance(exc, CatalogError)
+    typer.echo(f"error: {exc}", err=True)
+    return typer.Exit(1)
+
+
+def _report_offline_scan(result: GraphResult, output: Path) -> None:
+    write_graph(result, output)
+    summary = result.graph["meta"]["parseSummary"]
+    typer.echo(
+        f"Wrote {output}: {len(result.graph['nodes'])} nodes, {len(result.graph['edges'])} edges, "
+        f"{len(result.graph['rules'])} rules. Parse: {summary['ok']} ok, "
+        f"{summary['partial']} partial, {summary['failed']} failed.",
+        err=True,
+    )
+    for warning in result.warnings:
+        typer.echo(f"warning: {warning}", err=True)
+    typer.echo("Nothing was uploaded.", err=True)
+
+
+@app.command("scan-files")
+def scan_files_command(
+    folder: Annotated[Path, typer.Argument(help="Folder with .sql files (searched recursively).")],
+    dialect: Annotated[
+        FilesDialect, typer.Option("--dialect", help="SQL dialect of the files.")
+    ] = FilesDialect.tsql,
+    catalog: Annotated[
+        Path | None,
+        typer.Option("--catalog", help="Catalog snapshot JSON (v1 or v2) to load first."),
+    ] = None,
+    default_schema: Annotated[
+        str | None,
+        typer.Option("--default-schema", help="Schema for unqualified names (dbo or public)."),
+    ] = None,
+    include_sql: Annotated[
+        bool, typer.Option("--include-sql", help="Store each module's SQL text in the output.")
+    ] = False,
+    output: Annotated[Path, typer.Option("-o", "--output", help="Output file.")] = Path(
+        "lineage.json"
+    ),
+) -> None:
+    """Build lineage.json from the .sql files in a folder. No database connection needed."""
+    from noesis_lineage.catalog.source import CatalogError
+    from noesis_lineage.scanfiles import scan_files
+
+    try:
+        result = scan_files(
+            folder,
+            dialect=dialect.value,
+            default_schema=default_schema,
+            catalog=catalog,
+            include_sql=include_sql,
+        )
+    except (CatalogError, GraphValidationError) as exc:
+        raise _scan_failed(exc) from None
+    _report_offline_scan(result, output)
+
+
+@app.command("scan-dbt")
+def scan_dbt_command(
+    project: Annotated[Path, typer.Argument(help="dbt project folder.")],
+    manifest: Annotated[
+        Path | None,
+        typer.Option(
+            "--manifest",
+            help="manifest.json (default: <project>/target/manifest.json when it exists).",
+        ),
+    ] = None,
+    dialect: Annotated[
+        DbtDialect | None,
+        typer.Option("--dialect", help="Override the dialect taken from the manifest adapter."),
+    ] = None,
+    output: Annotated[Path, typer.Option("-o", "--output", help="Output file.")] = Path(
+        "lineage.json"
+    ),
+) -> None:
+    """Build lineage.json from a dbt project (manifest.json, or ref()/source() text)."""
+    from noesis_lineage.catalog.source import CatalogError
+    from noesis_lineage.scandbt import scan_dbt
+
+    try:
+        result = scan_dbt(
+            project,
+            manifest=manifest,
+            dialect=dialect.value if dialect is not None else None,
+        )
+    except (CatalogError, GraphValidationError) as exc:
+        raise _scan_failed(exc) from None
+    _report_offline_scan(result, output)
 
 
 @app.command()
@@ -292,7 +552,133 @@ def impact(
         src = f"{hop.from_node}.{hop.from_column}" if hop.from_column else hop.from_node
         dst = f"{hop.to_node}.{hop.to_column}" if hop.to_column else hop.to_node
         expr = f" [{hop.expression}]" if hop.expression else ""
-        typer.echo(f"  [{hop.depth}] ({hop.kind}) {src} -> {dst}{expr}")
+        via = f" via {' > '.join(hop.via)}" if hop.via else ""
+        typer.echo(f"  [{hop.depth}] ({hop.kind}) {src} -> {dst}{expr}{via}")
+
+
+@app.command()
+def diff(
+    a: Annotated[Path, typer.Argument(help="Base lineage.json (before).")],
+    b: Annotated[Path, typer.Argument(help="Head lineage.json (after).")],
+    as_json: Annotated[bool, typer.Option("--json", help="Print the diff as JSON.")] = False,
+    fail_on: Annotated[
+        list[FailOn] | None,
+        typer.Option(
+            "--fail-on",
+            help="Exit 1 when this holds (repeatable): removed, removed-dependents, "
+            "parse-regressions, any.",
+        ),
+    ] = None,
+) -> None:
+    """Compare two lineage graphs offline. Exit 0 = no failing change, 1 = --fail-on matched,
+    2 = invalid input."""
+    from noesis_lineage.analysis import AnalysisInputError, load_graph, to_json
+    from noesis_lineage.diff import dialect_warning, diff_graphs, format_human, matched_conditions
+
+    try:
+        graph_a = load_graph(a)
+        graph_b = load_graph(b)
+    except AnalysisInputError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from None
+    warning = dialect_warning(graph_a, graph_b)
+    if warning:
+        typer.echo(warning, err=True)
+    result = diff_graphs(graph_a, graph_b)
+    typer.echo(to_json(result), nl=False) if as_json else typer.echo(format_human(result))
+    matched = matched_conditions(result, graph_a, graph_b, [f.value for f in fail_on or []])
+    if matched:
+        typer.echo(f"--fail-on matched: {', '.join(matched)}", err=True)
+        raise typer.Exit(1)
+
+
+@app.command()
+def merge(
+    inputs: Annotated[
+        list[Path] | None, typer.Option("-i", "--input", help="lineage.json to merge (repeatable).")
+    ] = None,
+    aliases: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--as", help="Alias for the preceding -i: `db` or `server.db` (repeatable, unique)."
+        ),
+    ] = None,
+    output: Annotated[Path, typer.Option("-o", "--output", help="Merged output file.")] = Path(
+        "merged.json"
+    ),
+) -> None:
+    """Merge graphs from several databases into one. Ids become [alias].[schema].[name]."""
+    from noesis_lineage.analysis import AnalysisInputError, load_graph, to_json
+    from noesis_lineage.merge import merge_graphs
+
+    paths, names = inputs or [], aliases or []
+    if not paths:
+        typer.echo("error: give at least one -i FILE --as ALIAS pair", err=True)
+        raise typer.Exit(2)
+    if len(paths) != len(names):
+        typer.echo(
+            f"error: {len(paths)} -i input(s) but {len(names)} --as alias(es); "
+            "every -i needs its own --as",
+            err=True,
+        )
+        raise typer.Exit(2)
+    try:
+        merged = merge_graphs([(load_graph(p), n) for p, n in zip(paths, names, strict=True)])
+    except AnalysisInputError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from None
+    except GraphValidationError as exc:
+        typer.echo("error: the merged graph failed validation; nothing was written:", err=True)
+        for line in exc.errors[:10]:
+            typer.echo(f"  {line}", err=True)
+        raise typer.Exit(2) from None
+    output.write_bytes(to_json(merged).encode("utf-8"))  # LF endings on every platform
+    stubs = sum(1 for n in merged["nodes"] if n["type"] == "external")
+    typer.echo(
+        f"Wrote {output}: {len(merged['nodes'])} nodes ({stubs} unresolved external), "
+        f"{len(merged['edges'])} edges from {len(paths)} inputs. Nothing was uploaded.",
+        err=True,
+    )
+
+
+@app.command()
+def unused(
+    input_path: Annotated[
+        Path, typer.Option("-i", "--input", help="lineage.json to inspect.")
+    ] = Path("lineage.json"),
+    as_json: Annotated[bool, typer.Option("--json", help="Print the report as JSON.")] = False,
+    exclude_schema: Annotated[
+        list[str] | None,
+        typer.Option("--exclude-schema", help="Ignore objects in this schema (repeatable)."),
+    ] = None,
+    ignore_file: Annotated[
+        Path | None,
+        typer.Option(
+            "--ignore-file",
+            help="Glob patterns (* and ?) on node ids, one per line. "
+            "Default: ./.noesis-lineage-ignore when present.",
+        ),
+    ] = None,
+) -> None:
+    """List objects not referenced by other database objects, and broken references."""
+    from noesis_lineage.analysis import AnalysisInputError, load_graph, to_json
+    from noesis_lineage.unused import (
+        DEFAULT_IGNORE_FILE,
+        find_unused,
+        format_human,
+        read_ignore_file,
+    )
+
+    try:
+        graph = load_graph(input_path)
+        if ignore_file is None and Path(DEFAULT_IGNORE_FILE).is_file():
+            ignore_file = Path(DEFAULT_IGNORE_FILE)
+        patterns = read_ignore_file(ignore_file) if ignore_file is not None else []
+    except AnalysisInputError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from None
+    report = find_unused(graph, exclude_schemas=tuple(exclude_schema or ()), ignore=patterns)
+    typer.echo(to_json(report), nl=False) if as_json else typer.echo(format_human(report))
 
 
 # `login`, `share` and `logout` import the network code lazily, inside the function bodies, so

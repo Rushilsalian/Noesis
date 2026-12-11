@@ -242,6 +242,9 @@ def _unwrap_plpgsql_segment(text: str, line: int) -> tuple[list[Stmt], bool]:
     if upper(tokens[i]) == "DECLARE":
         begin_pos = next((j for j in range(i + 1, n) if upper(tokens[j]) == "BEGIN"), None)
         if begin_pos is None:
+            decl = tokens[i + 1 :]
+            if any(t.token_type is TokenType.COLON_EQ for t in decl):
+                return [Stmt("ASSIGN", decl, text[decl[0].start :].strip(), line)], False
             return [], False
         i = begin_pos + 1
         while i < n and upper(tokens[i]) in {"BEGIN", "THEN", "LOOP"}:
@@ -281,19 +284,27 @@ def _unwrap_plpgsql_segment(text: str, line: int) -> tuple[list[Stmt], bool]:
         if rest:
             sel = f"SELECT {rest}"
             sel_toks = tokenize_pg(sel)
-            return [Stmt("SELECT", sel_toks, sel, line)], False
+            return [
+                Stmt("PERFORM", tokens[i + 1 :], rest, line),
+                Stmt("SELECT", sel_toks, sel, line),
+            ], False
         return [], False
+
+    if up == "CALL" and i + 1 < n:
+        rest = text[tokens[i].end + 1 :].strip()
+        return [Stmt("CALL", tokenize_pg(rest), rest, line)], False
 
     # Assignment `v_var := (SELECT ...)` or `SELECT ... INTO v_var`
     if i + 1 < n and tokens[i + 1].token_type is TokenType.COLON_EQ:
+        assign = Stmt("ASSIGN", tokens[i:], text[tokens[i].start :].strip(), line)
         expr_start = tokens[i + 2].start if i + 2 < n else None
         if expr_start is not None:
             rhs = text[expr_start:].strip()
             if "(" in rhs:
                 sel = f"SELECT {rhs}"
                 sel_toks = tokenize_pg(sel)
-                return [Stmt("SELECT", sel_toks, sel, line)], False
-        return [], False
+                return [assign, Stmt("SELECT", sel_toks, sel, line)], False
+        return [assign], False
 
     # IF cond THEN stmt ... strip header up to THEN
     if up in {"IF", "ELSIF"}:
@@ -347,7 +358,56 @@ def _unwrap_plpgsql_segment(text: str, line: int) -> tuple[list[Stmt], bool]:
 
     slice_toks = tokens[i:]
     slice_text = text[tokens[i].start :].strip()
+    if any(t.token_type is TokenType.COLON_EQ for t in slice_toks):  # `v numeric := expr`
+        return [Stmt("ASSIGN", slice_toks, slice_text, line)], False
     return [Stmt(up, slice_toks, slice_text, line)], False
+
+
+def unwrap_pg_segment(text: str, line: int) -> tuple[list[Stmt], bool]:
+    """Public entry for one top-level statement of a script (see ``_unwrap_plpgsql_segment``)."""
+    return _unwrap_plpgsql_segment(text, line)
+
+
+def split_pg_script(text: str) -> list[tuple[int, str]]:
+    """Split a PostgreSQL script into ``(line, statement text)`` on top-level semicolons.
+
+    Dollar-quoted bodies are single tokens, so their semicolons never split. A SQL-standard
+    ``BEGIN ATOMIC ... END`` body keeps its inner semicolons."""
+    tokens = tokenize_pg(text)
+    segments: list[tuple[int, str]] = []
+    cur: list[Token] = []
+    depth = 0
+    case_depth = 0
+    atomic = False
+    for i, tok in enumerate(tokens):
+        up = upper(tok) if tok.token_type is not TokenType.IDENTIFIER else ""
+        if tok.token_type is TokenType.L_PAREN:
+            depth += 1
+        elif tok.token_type is TokenType.R_PAREN:
+            depth = max(0, depth - 1)
+        elif depth == 0 and up == "CASE":
+            case_depth += 1
+        elif depth == 0 and up == "END":
+            if case_depth > 0:
+                case_depth -= 1
+            elif atomic:
+                atomic = False
+        elif (
+            depth == 0
+            and up == "BEGIN"
+            and i + 1 < len(tokens)
+            and upper(tokens[i + 1]) == "ATOMIC"
+        ):
+            atomic = True
+        if tok.token_type is TokenType.SEMICOLON and depth == 0 and not atomic:
+            if cur:
+                segments.append((cur[0].line, text[cur[0].start : cur[-1].end + 1]))
+                cur = []
+            continue
+        cur.append(tok)
+    if cur:
+        segments.append((cur[0].line, text[cur[0].start : cur[-1].end + 1]))
+    return segments
 
 
 def split_pg_statements(pg_body: PgBody) -> tuple[list[Stmt], list[int]]:

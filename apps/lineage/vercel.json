@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": [
+    "syd1"
+  ],
+  "functions": {
+    "api/lineage_parse.py": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/lineage-cleanup",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/lineage-scans",
+      "schedule": "15 3 * * *"
+    }
+  ]
+}

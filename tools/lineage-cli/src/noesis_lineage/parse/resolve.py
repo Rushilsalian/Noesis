@@ -18,8 +18,17 @@ _TYPE_BY_CODE = {
     "FN": "function",
     "IF": "function",
     "TF": "function",
+    "SCRIPT": "script",  # a .sql file with statements (scan-files); never a database object code
 }
 MAX_SYNONYM_HOPS = 5
+DEFAULT_SCHEMAS = {
+    "tsql": "dbo",
+    "postgres": "public",
+    "mysql": "default",
+    "oracle": "default",
+    "snowflake": "public",
+    "ansi": "public",
+}
 
 
 def is_valid_node_id(value: str) -> bool:
@@ -76,9 +85,13 @@ class Resolver:
         database_name: str,
         *,
         default_schema: str = "dbo",
+        infer_tables: bool = False,
     ) -> None:
+        self.infer_tables = infer_tables
+        self.inferred: dict[str, int | None] = {}  # id -> line (relative) of the first reference
         self._db = database_name.lower()
         self._default_schema = default_schema
+        self._global_default = default_schema
         self._local: dict[tuple[str, str], NodeInfo] = {}
         self._synonyms: dict[tuple[str, str], str] = {}
         for o in objects:
@@ -93,6 +106,12 @@ class Resolver:
         for s in synonyms:
             self._synonyms[(s.schema.lower(), s.name.lower())] = s.base_object_name
         self.extra_nodes: dict[str, NodeInfo] = {}  # external and synthesised nodes
+        # Oracle package procedures are named `pkg.proc`; `pkg.proc(...)` calls must find them
+        self._dotted = any("." in info.name for info in self._local.values())
+
+    def set_default_schema(self, schema: str | None) -> None:
+        """Schema for unqualified names; None restores the scan-wide default."""
+        self._default_schema = schema or self._global_default
 
     def local_nodes(self) -> list[NodeInfo]:
         return list(self._local.values())
@@ -103,12 +122,25 @@ class Resolver:
     def is_system(self, parts: Sequence[str]) -> bool:
         return len(parts) >= 2 and parts[-2].lower() in SYSTEM_SCHEMAS
 
-    def resolve(self, parts: Sequence[str], *, _hops: int = 0) -> NodeInfo | None:
-        """Return the node a name refers to, or None when it is not in the catalog."""
+    def resolve(
+        self, parts: Sequence[str], *, infer: bool = False, _hops: int = 0
+    ) -> NodeInfo | None:
+        """Return the node a name refers to, or None when it is not in the catalog.
+
+        With ``infer`` (and a resolver built with ``infer_tables``) a name that is nowhere
+        defined becomes an inferred table node instead of None."""
         if not parts or _hops > MAX_SYNONYM_HOPS:
             return None
         if len(parts) > 4:
             return None
+        if self._dotted and len(parts) in {2, 3} and self.lookup(parts[-2], parts[-1]) is None:
+            pkg = (
+                self.lookup(parts[0], f"{parts[1]}.{parts[2]}")
+                if len(parts) == 3
+                else self.lookup(self._default_schema, f"{parts[0]}.{parts[1]}")
+            )
+            if pkg is not None:
+                return pkg
         if len(parts) == 4 or (len(parts) == 3 and parts[0].lower() != self._db):
             return self._external(parts)
         if len(parts) == 3:
@@ -124,6 +156,8 @@ class Resolver:
         base = self._synonyms.get((schema.lower(), name.lower()))
         if base is not None:
             return self.resolve(split_object_name(base), _hops=_hops + 1)
+        if infer and self.infer_tables:
+            return self.synthesize_table(parts)
         return None
 
     def _external(self, parts: Sequence[str]) -> NodeInfo | None:
@@ -161,4 +195,6 @@ class Resolver:
         if info is None:
             info = NodeInfo(nid, "table", schema, name)
             self.extra_nodes[nid] = info
+            if self.infer_tables:
+                self.inferred.setdefault(nid, None)
         return info

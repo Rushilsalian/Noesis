@@ -13,14 +13,16 @@ import {
   type OnNodesChange,
   type NodeMouseHandler,
 } from '@xyflow/react';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { LineageGraph } from '@noesis/shared';
+import { findUnused, type DiffNodeStatus } from './analysis';
 import { buttonVariants } from '@noesis/ui/components/button';
 import { DetailPanel } from './components/detail-panel';
 import { FilterPanel } from './components/filter-panel';
 import { CompactHoverLabel, hoverAnchor, type HoverTarget } from './components/hover-label';
 import { NodeActionsContext, nodeTypes, type NodeActions } from './components/nodes';
 import { SearchBox } from './components/search-box';
+import { UnusedPanel, type UnusedState } from './components/unused-panel';
 import {
   DEFAULT_PROGRESSIVE_HOPS,
   MAX_HOPS,
@@ -29,14 +31,27 @@ import {
   type FocusDirection,
   type FocusState,
 } from './clustering';
+import {
+  EMPTY_FILTERED,
+  expandAllToggles,
+  restrictFiltered,
+  selectDetail,
+  viewKindFor,
+  type DetailTarget,
+} from './detail-target';
+import { DETAIL_MAX_NODES, OVERVIEW_THRESHOLD } from './overview/model';
 import { exportViewport, type ExportFormat } from './export-image';
 import { applyFilters, createDefaultFilters, type Filters } from './filters';
 import { EDGE_STYLES, connectedNodeIds, toFlowEdges, toFlowNodes, type LineageFlowNode } from './flow';
 import { traceColumnImpact, type ColumnImpactDirection } from './impact';
+import { getSharedLayoutCache } from './layout-cache';
 import type { LayoutEngine } from './layout/types';
 import { layoutBounds } from './layout/view-layout';
 import { buildIndex, clusterKeyOf, type GraphIndex } from './model';
+import type { OverviewCluster } from './overview/model';
+import { OverviewStore } from './overview/store';
 import { formatStats } from './stats';
+import type { ForceRunner } from './worker/clients';
 import { markClickReadyAfterPaint, markLineageInteractive, markLineageOpenIfMissing } from './perf';
 import { useViewLayout } from './use-view-layout';
 
@@ -44,9 +59,18 @@ export interface LineageViewerCoreProps {
   graph: LineageGraph;
   /** Creates the layout engine (a Web Worker in the app). Called lazily, and again after a failure. */
   createEngine: () => LayoutEngine;
+  /**
+   * Creates the ForceAtlas2 runner used by the overview of graphs over 2,000 objects. Without it the
+   * overview keeps its spiral placement inside each schema.
+   */
+  createForceRunner?: () => ForceRunner;
+  /** sha-256 of the graph file when known; keys the layout cache. Falls back to a content hash. */
+  sha256?: string | null;
   className?: string;
   /** File name (without extension) for PNG/SVG export. */
   exportName?: string;
+  /** When comparing two graphs: each node's status, drawn as a coloured frame. */
+  diffStatus?: ReadonlyMap<string, DiffNodeStatus>;
 }
 
 const DIRECTION_LABEL: Record<FocusDirection, string> = {
@@ -63,6 +87,7 @@ const MINIMAP_TYPE_COLOR: Record<string, string> = {
   view: 'var(--chart-3)',
   procedure: 'var(--chart-2)',
   function: 'var(--chart-5)',
+  script: 'var(--chart-6)',
 };
 
 function minimapColor(node: LineageFlowNode): string {
@@ -75,6 +100,7 @@ const LEGEND_TYPES = [
   ['view', 'bg-chart-3'],
   ['procedure', 'bg-chart-2'],
   ['function', 'bg-chart-5'],
+  ['script', 'bg-chart-6'],
 ] as const;
 
 function StatePanel({
@@ -99,14 +125,90 @@ function StatePanel({
   );
 }
 
+// sigma touches WebGL globals when it is imported, so the overview is only loaded in the browser,
+// when a large graph is actually opened (it is never rendered during server rendering).
+const OverviewCanvas = lazy(() => import('./components/overview-canvas').then((m) => ({ default: m.OverviewCanvas })));
+
+const DEFAULT_DETAIL_HOPS = 2;
+const fmtNumber = (n: number): string => n.toLocaleString('en-US');
+
+/** Owns the overview layout for the life of the viewer so it survives switching to detail and back. */
+function useOverviewStore(
+  index: GraphIndex,
+  cacheSha: string,
+  createEngine: () => LayoutEngine,
+  createForceRunner: (() => ForceRunner) | undefined,
+  enabled: boolean,
+): OverviewStore | null {
+  const [store, setStore] = useState<OverviewStore | null>(null);
+  const createEngineRef = useRef(createEngine);
+  const createForceRef = useRef(createForceRunner);
+  useEffect(() => {
+    createEngineRef.current = createEngine;
+    createForceRef.current = createForceRunner;
+  });
+  useEffect(() => {
+    if (!enabled) return undefined;
+    let cancelled = false;
+    let runner: ForceRunner | null = null;
+    let created: OverviewStore | null = null;
+    void getSharedLayoutCache().then((cache) => {
+      if (cancelled) return;
+      const next = new OverviewStore({
+        graph: index.graph,
+        sha: cacheSha,
+        cache,
+        runBoxes: async (request) => {
+          const engine = createEngineRef.current();
+          try {
+            return await engine.layout(request);
+          } finally {
+            engine.dispose();
+          }
+        },
+        ...(createForceRef.current
+          ? {
+              runForce: (input: Parameters<ForceRunner['run']>[0]) => {
+                runner ??= createForceRef.current?.() ?? null;
+                if (!runner) return Promise.reject(new Error('No force layout runner'));
+                return runner.run(input);
+              },
+              cancelForce: () => runner?.cancel(),
+              onIdle: () => {
+                runner?.dispose();
+                runner = null;
+              },
+            }
+          : {}),
+      });
+      created = next;
+      setStore(next);
+      void next.start();
+    });
+    return () => {
+      cancelled = true;
+      created?.dispose();
+      runner?.dispose();
+      setStore(null);
+    };
+  }, [enabled, index, cacheSha]);
+  return store;
+}
+
 function Viewer({
   index,
+  cacheSha,
   createEngine,
+  createForceRunner,
   exportName,
+  diffStatus,
 }: {
   index: GraphIndex;
+  cacheSha: string;
   createEngine: () => LayoutEngine;
+  createForceRunner: (() => ForceRunner) | undefined;
   exportName: string;
+  diffStatus: ReadonlyMap<string, DiffNodeStatus> | undefined;
 }) {
   const [filters, setFilters] = useState<Filters>(() => createDefaultFilters(index));
   const [toggles, setToggles] = useState<ReadonlyMap<string, boolean>>(() => new Map());
@@ -120,7 +222,10 @@ function Viewer({
     direction: ColumnImpactDirection;
   } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [unusedOpen, setUnusedOpen] = useState(false);
   const [exportState, setExportState] = useState<'idle' | 'working' | { error: string }>('idle');
+  const [detailTarget, setDetailTarget] = useState<DetailTarget | null>(null);
+  const [jump, setJump] = useState<{ id: string; n: number } | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -129,11 +234,38 @@ function Viewer({
   const { fitView } = useReactFlow();
 
   const filtered = useMemo(() => applyFilters(index, filters), [index, filters]);
-  const view = useMemo(
-    () => computeView(index, filtered, { toggles, focus, anchorId, progressiveHops }),
-    [index, filtered, toggles, focus, anchorId, progressiveHops],
+  // Above 2,000 objects: WebGL overview, then React Flow detail for one schema group or neighbourhood.
+  const kind = viewKindFor(filtered.nodeIds.size, detailTarget);
+  const isLarge = index.graph.nodes.length > OVERVIEW_THRESHOLD;
+  const overviewStore = useOverviewStore(index, cacheSha, createEngine, createForceRunner, isLarge);
+  useEffect(() => {
+    if (kind === 'detail') overviewStore?.pause();
+    else overviewStore?.resume();
+  }, [kind, overviewStore]);
+  const detail = useMemo(
+    () => (kind === 'detail' && detailTarget ? selectDetail(index, filtered, detailTarget) : null),
+    [kind, detailTarget, index, filtered],
   );
-  const layoutState = useViewLayout(view, index.sha, createEngine, attempt);
+  const viewFiltered = useMemo(() => {
+    if (kind === 'overview') return EMPTY_FILTERED;
+    if (kind === 'detail' && detail) return restrictFiltered(filtered, detail.ids);
+    return filtered;
+  }, [kind, detail, filtered]);
+  const viewToggles = useMemo(
+    () => (detail ? new Map([...expandAllToggles(index, detail.ids), ...toggles]) : toggles),
+    [detail, index, toggles],
+  );
+  const view = useMemo(
+    () =>
+      computeView(index, viewFiltered, {
+        toggles: viewToggles,
+        focus: kind === 'standard' ? focus : null,
+        anchorId,
+        progressiveHops,
+      }),
+    [index, viewFiltered, viewToggles, kind, focus, anchorId, progressiveHops],
+  );
+  const layoutState = useViewLayout(view, cacheSha, createEngine, attempt, getSharedLayoutCache);
   const markedInteractive = useRef(false);
   const pendingClusterClick = useRef(false);
   const shown = layoutState.ready;
@@ -163,7 +295,7 @@ function Viewer({
     setHoveredId(null);
     setHoverTarget(null);
   }, []);
-  const baseNodes = useMemo(() => (shown ? toFlowNodes(shown.view, shown.layout) : []), [shown]);
+  const baseNodes = useMemo(() => (shown ? toFlowNodes(shown.view, shown.layout, diffStatus) : []), [shown, diffStatus]);
   // Cross-schema edges are bundled; the individual ones appear for the selected/hovered node.
   const revealed = useMemo(() => {
     if (!shown) return [];
@@ -200,14 +332,31 @@ function Viewer({
     });
   }, [baseNodes, shown, selectedId, activeImpact]);
 
+  // Computed on demand: the analysis only runs once the panel is opened.
+  const unusedState = useMemo<UnusedState | null>(() => {
+    if (!unusedOpen) return null;
+    try {
+      return { status: 'ready', report: findUnused(index.graph) };
+    } catch (error) {
+      return { status: 'error', message: error instanceof Error ? error.message : 'Unknown error' };
+    }
+  }, [unusedOpen, index.graph]);
+
   const selectedNode = selectedId !== null ? (index.nodeById.get(selectedId) ?? null) : null;
 
   // Performance mark: first layout applied and one frame painted.
   useEffect(() => {
-    if (layoutState.status !== 'ready' || markedInteractive.current) return;
+    // The overview marks itself when sigma has painted (see onOverviewRendered).
+    if (kind === 'overview' || layoutState.status !== 'ready' || markedInteractive.current) return;
     markedInteractive.current = true;
     requestAnimationFrame(markLineageInteractive);
-  }, [layoutState.status]);
+  }, [layoutState.status, kind]);
+
+  const onOverviewRendered = useCallback(() => {
+    if (markedInteractive.current) return;
+    markedInteractive.current = true;
+    markLineageInteractive();
+  }, []);
 
   // Performance mark: a cluster click has been laid out and painted.
   useEffect(() => {
@@ -245,24 +394,66 @@ function Viewer({
   );
   const actions = useMemo<NodeActions>(() => ({ toggleCluster: toggleByView }), [toggleByView]);
 
+  const openCluster = useCallback((cluster: OverviewCluster) => {
+    pendingClusterClick.current = true;
+    needsFit.current = true;
+    setToggles(new Map());
+    setDetailTarget({ kind: 'cluster', key: cluster.key, label: cluster.label, schemas: cluster.schemas });
+  }, []);
+
+  const openNeighbourhood = useCallback((nodeId: string, hops: number = DEFAULT_DETAIL_HOPS, direction: FocusDirection = 'both') => {
+    pendingClusterClick.current = true;
+    pendingFit.current = nodeId;
+    setToggles(new Map());
+    setSelectedId(nodeId);
+    setDetailTarget({ kind: 'neighbourhood', nodeId, hops, direction });
+  }, []);
+
+  const backToOverview = useCallback(() => {
+    needsFit.current = true;
+    setToggles(new Map());
+    setDetailTarget(null);
+  }, []);
+
   const goTo = useCallback(
     (id: string) => {
       const node = index.nodeById.get(id);
       if (!node) return;
+      if (kind === 'overview') {
+        setSelectedId(id);
+        setJump({ id, n: Date.now() });
+        return;
+      }
+      if (kind === 'detail') {
+        if (detail?.ids.has(id)) {
+          setSelectedId(id);
+          pendingFit.current = id;
+        } else {
+          openNeighbourhood(id, detailTarget?.kind === 'neighbourhood' ? detailTarget.hops : DEFAULT_DETAIL_HOPS);
+        }
+        return;
+      }
       setToggles((prev) => new Map(prev).set(clusterKeyOf(node), true));
       setAnchorId(id);
       setSelectedId(id);
       setFocus((prev) => (prev !== null && !view.objects.some((o) => o.id === id) ? { ...prev, nodeId: id } : prev));
       pendingFit.current = id;
     },
-    [index, view.objects],
+    [index, view.objects, kind, detail, detailTarget, openNeighbourhood],
   );
 
-  const startFocus = useCallback((nodeId: string, hops: number, direction: FocusDirection) => {
-    setFocus({ nodeId, hops, direction });
-    setAnchorId(nodeId);
-    pendingFit.current = nodeId;
-  }, []);
+  const startFocus = useCallback(
+    (nodeId: string, hops: number, direction: FocusDirection) => {
+      if (kind !== 'standard') {
+        openNeighbourhood(nodeId, hops, direction);
+        return;
+      }
+      setFocus({ nodeId, hops, direction });
+      setAnchorId(nodeId);
+      pendingFit.current = nodeId;
+    },
+    [kind, openNeighbourhood],
+  );
 
   const changeFilters = useCallback((next: Filters) => {
     setFilters(next);
@@ -315,10 +506,10 @@ function Viewer({
   );
 
   // Shortcuts are page-wide while the viewer is mounted: / or Ctrl+K searches, Escape clears.
-  const shortcutState = useRef({ selectedId, focus });
+  const shortcutState = useRef({ selectedId, focus, detail: detailTarget });
   useEffect(() => {
-    shortcutState.current = { selectedId, focus };
-  }, [selectedId, focus]);
+    shortcutState.current = { selectedId, focus, detail: detailTarget };
+  }, [selectedId, focus, detailTarget]);
   useEffect(() => {
     function onKeyDown(event: globalThis.KeyboardEvent): void {
       const target = event.target instanceof HTMLElement ? event.target : null;
@@ -329,26 +520,35 @@ function Viewer({
       } else if (event.key === 'Escape' && !typing) {
         const current = shortcutState.current;
         if (current.selectedId !== null) setSelectedId(null);
+        else if (current.detail !== null) backToOverview();
         else if (current.focus !== null) exitFocus();
       }
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [exitFocus]);
+  }, [exitFocus, backToOverview]);
 
   const isEmptyGraph = index.graph.nodes.length === 0;
   const noMatches = !isEmptyGraph && filtered.nodeIds.size === 0;
   const focusNode = view.focus ? index.nodeById.get(view.focus.nodeId) : undefined;
-  const hopsValue = view.mode === 'progressive' ? progressiveHops : (focus?.hops ?? 1);
+  const detailHops = detailTarget?.kind === 'neighbourhood' ? detailTarget.hops : null;
+  const hopsValue = detailHops ?? (view.mode === 'progressive' ? progressiveHops : (focus?.hops ?? 1));
 
   function setHops(next: number): void {
     const hops = Math.max(1, Math.min(MAX_HOPS, next));
-    if (view.mode === 'progressive') setProgressiveHops(hops);
+    if (detailHops !== null) {
+      setDetailTarget((prev) => (prev?.kind === 'neighbourhood' ? { ...prev, hops } : prev));
+      pendingClusterClick.current = true;
+    } else if (view.mode === 'progressive') setProgressiveHops(hops);
     else setFocus((prev) => (prev ? { ...prev, hops } : prev));
     needsFit.current = true;
   }
 
-  const stats = formatStats(view, index.graph.nodes.length, index.graph.edges.length);
+  const stats =
+    kind === 'overview'
+      ? `${fmtNumber(filtered.nodeIds.size)} of ${fmtNumber(index.graph.nodes.length)} objects, ${fmtNumber(filtered.edges.length)} of ${fmtNumber(index.graph.edges.length)} edges (overview)`
+      : formatStats(view, index.graph.nodes.length, index.graph.edges.length);
+  const detailFocusNode = detailTarget?.kind === 'neighbourhood' ? index.nodeById.get(detailTarget.nodeId) : undefined;
 
   return (
     <NodeActionsContext.Provider value={actions}>
@@ -365,7 +565,16 @@ function Viewer({
             expanded={expandedNow}
             onToggleCluster={toggleByView}
           />
-          {view.mode !== 'focus' ? (
+          <button
+            type="button"
+            className={buttonClass}
+            aria-pressed={unusedOpen}
+            aria-controls="unused-panel"
+            onClick={() => setUnusedOpen((open) => !open)}
+          >
+            Unused
+          </button>
+          {kind === 'standard' && view.mode !== 'focus' ? (
             <>
               <button type="button" className={buttonClass} onClick={() => setAllClusters(true)}>
                 Expand all
@@ -380,7 +589,8 @@ function Viewer({
             <button
               type="button"
               className={buttonClass}
-              disabled={!shown || exportState === 'working'}
+              disabled={!shown || kind === 'overview' || exportState === 'working'}
+              title={kind === 'overview' ? 'Open a schema or neighbourhood to export it' : undefined}
               onClick={() => void doExport('png')}
             >
               Export PNG
@@ -388,7 +598,8 @@ function Viewer({
             <button
               type="button"
               className={buttonClass}
-              disabled={!shown || exportState === 'working'}
+              disabled={!shown || kind === 'overview' || exportState === 'working'}
+              title={kind === 'overview' ? 'Open a schema or neighbourhood to export it' : undefined}
               onClick={() => void doExport('svg')}
             >
               Export SVG
@@ -396,7 +607,40 @@ function Viewer({
           </div>
         </section>
 
-        {view.mode !== 'clustered' && view.focus ? (
+        {kind === 'detail' && detailTarget ? (
+          <div
+            role="status"
+            className="flex flex-wrap items-center gap-2 border-b border-primary/30 bg-primary/10 px-3 py-1.5 text-small text-foreground"
+          >
+            <span>
+              {detailTarget.kind === 'cluster' ? 'Schema ' : `Neighbourhood, ${DIRECTION_LABEL[detailTarget.direction]}, ${detailTarget.hops} ${detailTarget.hops === 1 ? 'hop' : 'hops'} from `}
+              <strong>
+                {detailTarget.kind === 'cluster'
+                  ? detailTarget.label
+                  : detailFocusNode
+                    ? `${detailFocusNode.schema}.${detailFocusNode.name}`
+                    : detailTarget.nodeId}
+              </strong>{' '}
+              ({stats}
+              {detail?.truncated ? `; limited to ${fmtNumber(DETAIL_MAX_NODES)} objects, the best connected ones` : ''}).
+            </span>
+            {detailTarget.kind === 'neighbourhood' ? (
+              <>
+                <button type="button" className={smallButtonClass} disabled={hopsValue <= 1} onClick={() => setHops(hopsValue - 1)}>
+                  Fewer hops
+                </button>
+                <button type="button" className={smallButtonClass} disabled={hopsValue >= MAX_HOPS} onClick={() => setHops(hopsValue + 1)}>
+                  More hops
+                </button>
+              </>
+            ) : null}
+            <button type="button" className={smallButtonClass} onClick={backToOverview}>
+              Back to overview
+            </button>
+          </div>
+        ) : null}
+
+        {kind === 'standard' && view.mode !== 'clustered' && view.focus ? (
           <div
             role="status"
             className="flex flex-wrap items-center gap-2 border-b border-primary/30 bg-primary/10 px-3 py-1.5 text-small text-foreground"
@@ -424,8 +668,32 @@ function Viewer({
         ) : null}
 
         <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
+          {unusedState ? (
+            <UnusedPanel
+              index={index}
+              state={unusedState}
+              exportName={exportName}
+              onSelect={goTo}
+              onClose={() => setUnusedOpen(false)}
+            />
+          ) : null}
           <div role="region" aria-label="Diagram" className="relative min-h-72 flex-1">
-            {shown && !isEmptyGraph && !noMatches ? (
+            {kind === 'overview' && !noMatches && overviewStore ? (
+              <Suspense fallback={<StatePanel title="Preparing the overview..." role="status" />}>
+              <OverviewCanvas
+                index={index}
+                store={overviewStore}
+                visible={filtered.nodeIds}
+                selectedId={selectedId}
+                jump={jump}
+                onSelect={setSelectedId}
+                onOpenCluster={openCluster}
+                onOpenNeighbourhood={openNeighbourhood}
+                onFirstRender={onOverviewRendered}
+              />
+              </Suspense>
+            ) : null}
+            {kind !== 'overview' && shown && !isEmptyGraph && !noMatches ? (
               <ReactFlow<LineageFlowNode>
                 nodes={nodes}
                 edges={edges}
@@ -504,18 +772,20 @@ function Viewer({
                   Reset filters
                 </button>
               </StatePanel>
-            ) : layoutState.status === 'error' ? (
+            ) : kind !== 'overview' && layoutState.status === 'error' ? (
               <StatePanel title="The layout could not be computed" role="alert">
                 <p>{layoutState.message}</p>
                 <button type="button" className={`${buttonClass} mt-3`} onClick={() => setAttempt((a) => a + 1)}>
                   Try again
                 </button>
               </StatePanel>
-            ) : layoutState.status === 'loading' && !shown ? (
+            ) : kind === 'overview' && !overviewStore ? (
+              <StatePanel title="Preparing the overview..." role="status" />
+            ) : kind !== 'overview' && layoutState.status === 'loading' && !shown ? (
               <StatePanel title="Laying out the graph..." role="status" />
             ) : null}
 
-            {layoutState.status === 'loading' && shown ? (
+            {kind !== 'overview' && layoutState.status === 'loading' && shown ? (
               <div
                 role="status"
                 className="absolute right-3 top-3 z-10 rounded-md bg-foreground px-3 py-1 text-caption text-background"
@@ -563,7 +833,15 @@ function Viewer({
   );
 }
 
-export function LineageViewerCore({ graph, createEngine, className, exportName }: LineageViewerCoreProps) {
+export function LineageViewerCore({
+  graph,
+  createEngine,
+  createForceRunner,
+  sha256,
+  className,
+  exportName,
+  diffStatus,
+}: LineageViewerCoreProps) {
   const index = useMemo(() => buildIndex(graph), [graph]);
   // Fallback only: hosts mark `lineage:open` before parsing (see markLineageOpen).
   useEffect(() => {
@@ -572,7 +850,15 @@ export function LineageViewerCore({ graph, createEngine, className, exportName }
   return (
     <div className={className ?? 'h-full w-full'}>
       <ReactFlowProvider>
-        <Viewer key={index.sha} index={index} createEngine={createEngine} exportName={exportName ?? 'lineage'} />
+        <Viewer
+          key={index.sha}
+          index={index}
+          cacheSha={sha256 ?? index.sha}
+          createEngine={createEngine}
+          createForceRunner={createForceRunner}
+          exportName={exportName ?? 'lineage'}
+          diffStatus={diffStatus}
+        />
       </ReactFlowProvider>
     </div>
   );

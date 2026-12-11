@@ -1,6 +1,6 @@
 ---
 name: noesis-lineage
-description: Map and query SQL Server or PostgreSQL lineage with Lineage by Noesis (the noesis-lineage CLI). Use when the user asks what reads or writes a table, what breaks if a column or table changes, where a column's value comes from, which stored procedures touch an object, why a procedure failed to parse, or wants a lineage graph or diagram of a database. Works offline on a lineage.json file and never uploads anything unless the user explicitly asks to share.
+description: Map and query SQL Server, PostgreSQL, MySQL, Oracle or Snowflake lineage with Lineage by Noesis (the noesis-lineage CLI). Use when the user asks what reads or writes a table, what breaks if a column or table changes, where a column's value comes from, which stored procedures touch an object, why a procedure failed to parse, or wants a lineage graph or diagram of a database. Works offline on a lineage.json file and never uploads anything unless the user explicitly asks to share.
 ---
 
 # Lineage by Noesis
@@ -14,7 +14,7 @@ noesis-lineage --version            # already installed? then skip the next line
 uv tool install noesis-lineage      # from PyPI; `pipx install noesis-lineage` also works
 ```
 
-To run it once without installing, use `uvx noesis-lineage <command>`. If an installed copy is older than the one on PyPI, `uv tool upgrade noesis-lineage` updates it. SQL Server scans need *ODBC Driver 18 (or 17) for SQL Server*. PostgreSQL scans need nothing extra.
+Database drivers are optional extras. To run once without installing, use `uvx --from 'noesis-lineage[mssql]' noesis-lineage scan …` for SQL Server (needs *ODBC Driver 18 or 17 for SQL Server*), `[mysql]` (also MariaDB), `[oracle]` or `[snowflake]` for the others; to install, `uv tool install 'noesis-lineage[mssql]'`. PostgreSQL scans and every offline command (`impact`, `render`, `diff`, `scan-files`, ...) need no extra: `uvx noesis-lineage <command>`. If `scan` exits with code 2 and names an extra, rerun it with that extra. `uv tool upgrade noesis-lineage` updates an installed copy.
 
 ## Workflow
 
@@ -22,9 +22,13 @@ To run it once without installing, use `uvx noesis-lineage <command>`. If an ins
 2. **Scan** (only with the user's go-ahead, since it connects to their database). The user supplies the password through the env var or the interactive prompt; **never put a password on the command line or in chat.**
    ```bash
    # SQL Server: NOESIS_MSSQL_USER / NOESIS_MSSQL_PASSWORD, or --auth windows|entra
-   noesis-lineage scan --server <host> --database <db> -o lineage.json
+   uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server <host> --database <db> -o lineage.json
    # PostgreSQL: NOESIS_PG_USER / NOESIS_PG_PASSWORD
    noesis-lineage scan --dialect postgres --server <host> --database <db> -o lineage.json
+   # MySQL/MariaDB, Oracle (--database is the service name), Snowflake: NOESIS_<DIALECT>_USER / _PASSWORD
+   uvx --from 'noesis-lineage[mysql]' noesis-lineage scan --dialect mysql --server <host> --database <db> -o lineage.json
+   uvx --from 'noesis-lineage[oracle]' noesis-lineage scan --dialect oracle --server <host> --database <service> -o lineage.json
+   uvx --from 'noesis-lineage[snowflake]' noesis-lineage scan --dialect snowflake --account <acct> --warehouse <wh> --role <role> --database <db> -o lineage.json
    ```
    Useful flags: `--schema X` (repeatable), `--row-counts`, `--include-sql` (stores procedure code in the file; ask first), `--trust-server-certificate` (local dev servers only).
 3. **Orient.** `python scripts/lineage_query.py summary lineage.json` gives counts, the parse summary and the modules that only partly parsed.
@@ -35,7 +39,7 @@ To run it once without installing, use `uvx noesis-lineage <command>`. If an ins
    noesis-lineage impact sales.orders --column OrderDate --direction down --json   # what breaks
    noesis-lineage impact dbo.report_v --direction up --json                         # where it comes from
    ```
-7. **Show it.** `noesis-lineage render -i lineage.json -o lineage.html` writes a self-contained viewer that makes no network requests.
+7. **Show it.** `noesis-lineage render -i lineage.json -o lineage.html` writes a self-contained viewer that makes no network requests. The hosted viewer is https://lineage.usenoesis.dev (the file is read in the browser, not uploaded). `render` in CLI 0.1.x may reject graphs made by 0.2.0 that use new fields; upgrade the CLI if so.
 
 The scripts need only Python 3.12+ (stdlib). Paths to `scripts/` are relative to this skill's folder.
 

@@ -9,13 +9,33 @@ description = "MCP server for Lineage by Noesis: query, trace impact and render 
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Noesis" }]
-keywords = ["mcp", "lineage", "sql-server", "postgres", "claude"]
+keywords = ["mcp", "lineage", "sql-server", "postgres", "claude", "data-lineage"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Database",
+  "Typing :: Typed",
+]
 dependencies = [
-  "noesis-lineage>=0.1.0rc1",
+  # Released after the CLI: needs diff/merge/unused/scan-files (CLI 0.2.0).
+  "noesis-lineage[mssql]>=0.2.0,<0.3",
   # Official MCP Python SDK (FastMCP + stdio transport). New dependency: the MCP protocol itself.
   "mcp>=1.20,<2",
 ]
+
+[project.urls]
+Homepage = "https://lineage.usenoesis.dev"
+Repository = "https://github.com/usenoesis/Noesis"
+Issues = "https://github.com/usenoesis/Noesis/issues"
+Documentation = "https://github.com/usenoesis/Noesis/tree/main/tools/lineage-mcp"
 
 [project.scripts]
 noesis-lineage-mcp = "noesis_lineage_mcp.server:main"
