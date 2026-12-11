@@ -7,6 +7,7 @@ export default defineConfig({
       'apps/*',
       'packages/*',
       'examples/*',
+      'tools/vscode-lineage',
     ],
   },
 });
