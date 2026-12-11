@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "meta": {
-    "toolVersion": "0.1.1",
+    "toolVersion": "0.2.0",
     "scannedAt": "2026-12-01T12:00:00+00:00",
     "serverVersionHash": "717240953ce9dd8bf62e80f026e8e7ac553aa28762f2e04639ae6953a3ac7c46",
     "databaseHash": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
