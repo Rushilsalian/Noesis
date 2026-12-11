@@ -8,7 +8,8 @@ export const SCAN_MAX_SCHEMAS = 50;
 export const SCAN_CONSENT_VERSION = 1;
 
 /** Matches the `status` check on `noesis_lineage_scans` (spec §7). Expiry deletes the row, so there is no `expired` state. */
-export const ScanStatus = z.enum(['queued', 'reading', 'parsing', 'ready', 'failed']);
+/** `uploading`: an uploaded (`origin: 'upload'`) scan whose file has not arrived yet; never an active scan. */
+export const ScanStatus = z.enum(['queued', 'reading', 'parsing', 'uploading', 'ready', 'failed']);
 export const ACTIVE_SCAN_STATUSES = ['queued', 'reading', 'parsing'] as const;
 
 export const ScanOrigin = z.enum(['hosted', 'upload']);
@@ -95,3 +96,53 @@ export const ParseJobResponse = z.strictObject({
   errorCode: z.enum(['parse_failed', 'parse_timeout']).optional(),
 });
 export type ParseJobResponse = z.infer<typeof ParseJobResponse>;
+
+/** Body of the optional `POST /scans/:id/catalog` step; the browser repeats the schemas it sent at create. */
+export const ScanCatalogRequest = z.strictObject({
+  schemas: z.array(z.string().min(1).max(128)).max(SCAN_MAX_SCHEMAS).optional(),
+});
+export type ScanCatalogRequest = z.infer<typeof ScanCatalogRequest>;
+
+export const PatchScanRequest = z.strictObject({ label: z.string().trim().min(1).max(120) });
+export type PatchScanRequest = z.infer<typeof PatchScanRequest>;
+
+export const ListScansResponse = z.strictObject({ scans: z.array(ScanSummary) });
+export type ListScansResponse = z.infer<typeof ListScansResponse>;
+
+/** Same upload handshake as `CreateReportResponse`, for an imported lineage.json. */
+export const ImportScanResponse = z.strictObject({
+  scan: ScanSummary,
+  uploadUrl: z.url(),
+  uploadToken: z.string().min(1),
+  expiresAt: z.iso.datetime({ offset: true }),
+});
+export type ImportScanResponse = z.infer<typeof ImportScanResponse>;
+
+/** Compare of two stored scans: gated by the plan's `storedCompare`, answered with two signed URLs. */
+export const CompareScansRequest = z.strictObject({
+  workspaceId: z.uuid(),
+  a: z.uuid(),
+  b: z.uuid(),
+});
+export type CompareScansRequest = z.infer<typeof CompareScansRequest>;
+
+export const CompareScansResponse = z.strictObject({
+  a: GetScanResponse,
+  b: GetScanResponse,
+});
+export type CompareScansResponse = z.infer<typeof CompareScansResponse>;
+
+/** `error_code` values the scan routes and the stale-scan cron write. */
+export const SCAN_ERROR_CODES = [
+  'stale_timeout',
+  'catalog_too_large',
+  'datasource_deleted',
+  'datasource_inactive',
+  'datasource_unreachable',
+  'datasource_auth_failed',
+  'query_timeout',
+  'parse_failed',
+  'parse_timeout',
+  'invalid_graph',
+  'internal',
+] as const;

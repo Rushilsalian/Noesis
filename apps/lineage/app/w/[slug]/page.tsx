@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 
-/** Scans and connections arrive in M8; until then a workspace opens on its billing page. */
+/** A workspace opens on its scans. */
 export default async function WorkspaceHome({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  redirect(`/w/${slug}/billing`);
+  redirect(`/w/${slug}/scans`);
 }

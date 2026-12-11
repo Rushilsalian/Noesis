@@ -242,7 +242,7 @@ The device-start response returns the lineage host as `verificationUri`.
 - Write-capable logins follow the existing `write_access_accepted` flow.
 - **Notice** (versioned modal before a user's first hosted scan, stored as `consent_version`):
   - object names, columns and module definitions go to Noesis servers (Sydney)
-  - the catalog is deleted within an hour
+  - the catalog is deleted as soon as the scan finishes, and within two days if a scan is abandoned (Vercel Hobby crons run once a day, at any time within the scheduled hour; security review M4)
   - stored graphs have no full SQL but do contain rules (filter, join and aggregation text up to 2,000 characters)
   - the free CLI is the private option
 

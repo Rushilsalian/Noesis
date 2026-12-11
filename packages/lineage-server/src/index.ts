@@ -13,3 +13,5 @@ export {
   type LineageLimitKind,
 } from './entitlements';
 export { createWorkspaceRoute } from './workspaces';
+export * from './scans';
+export { createDatasourceHandlers, createLineageDatasourceDeps, type DatasourceHandlerDeps } from './datasources';
