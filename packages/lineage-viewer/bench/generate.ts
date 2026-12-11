@@ -1,16 +1,26 @@
 /**
- * Seeded synthetic lineage graph for the viewer benchmark (spec section 9):
- * 2,000 nodes, 4,000 edges, 12 schemas. Deterministic for a given seed.
+ * Seeded synthetic lineage graphs for the viewer benchmark. Deterministic for a given seed.
+ *   - SMALL_SPEC (default): 2,000 nodes, 4,000 edges, 12 schemas (lineage.md section 9 budget)
+ *   - LARGE_SPEC: 20,000 nodes, 60,000 edges, 40 schemas (lineage-platform.md M9 budget)
  *
- *   node packages/lineage-viewer/bench/generate.ts [out.json] [seed]
+ *   node packages/lineage-viewer/bench/generate.ts [out.json] [seed] [small|large]
  */
 import { writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
-export const BENCH_NODES = 2000;
-export const BENCH_EDGES = 4000;
-export const BENCH_SCHEMAS = 12;
+export interface GraphSpec {
+  nodes: number;
+  edges: number;
+  schemas: number;
+}
+
+export const SMALL_SPEC: GraphSpec = { nodes: 2000, edges: 4000, schemas: 12 };
+export const LARGE_SPEC: GraphSpec = { nodes: 20_000, edges: 60_000, schemas: 40 };
+
+export const BENCH_NODES = SMALL_SPEC.nodes;
+export const BENCH_EDGES = SMALL_SPEC.edges;
+export const BENCH_SCHEMAS = SMALL_SPEC.schemas;
 
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -40,18 +50,19 @@ interface Edge {
   source: 'parsed' | 'catalog';
 }
 
-export function generateGraph(seed = 1): Record<string, unknown> {
+export function generateGraph(seed = 1, spec: GraphSpec = SMALL_SPEC): Record<string, unknown> {
   const rand = mulberry32(seed);
   const pick = <T>(xs: readonly T[]): T => xs[Math.floor(rand() * xs.length)] as T;
   const schemas = Array.from(
-    { length: BENCH_SCHEMAS },
+    { length: spec.schemas },
     (_, i) => `s${String(i + 1).padStart(2, '0')}`,
   );
 
   const nodes: Node[] = [];
-  for (let i = 0; i < BENCH_NODES; i++) {
-    const schema = schemas[i % BENCH_SCHEMAS] as string;
-    const r = i % 20;
+  for (let i = 0; i < spec.nodes; i++) {
+    const schema = schemas[i % spec.schemas] as string;
+    // Offset by the round number so every schema gets all three types whatever the schema count.
+    const r = (i + Math.floor(i / spec.schemas)) % 20;
     const type = r < 10 ? 'table' : r < 13 ? 'view' : 'procedure';
     const name = `${type === 'table' ? 'tbl' : type === 'view' ? 'vw' : 'usp'}_${String(i).padStart(4, '0')}`;
     const node: Node = { id: `[${schema}].[${name}]`, type, schema, name };
@@ -91,7 +102,7 @@ export function generateGraph(seed = 1): Record<string, unknown> {
     const id = `${kind}:${from.id}->${to.id}`;
     if (!edges.has(id)) edges.set(id, { id, from: from.id, to: to.id, kind, source });
   };
-  while (edges.size < BENCH_EDGES) {
+  while (edges.size < spec.edges) {
     const x = rand();
     if (x < 0.5) {
       const m = pick(modules);
@@ -134,7 +145,7 @@ export function generateGraph(seed = 1): Record<string, unknown> {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const out = process.argv[2] ?? 'bench-graph.json';
   const seed = Number(process.argv[3] ?? 1);
-  const graph = generateGraph(seed);
+  const graph = generateGraph(seed, process.argv[4] === 'large' ? LARGE_SPEC : SMALL_SPEC);
   writeFileSync(out, JSON.stringify(graph));
   console.log(
     `wrote ${out}: ${(graph.nodes as unknown[]).length} nodes, ${(graph.edges as unknown[]).length} edges`,

@@ -24,7 +24,9 @@ function escapeForScript(json: string): string {
 function trackDataRequests(page: Page): Request[] {
   const seen: Request[] = [];
   page.on('request', (req) => {
-    if (['fetch', 'xhr', 'websocket', 'eventsource', 'ping'].includes(req.resourceType())) {
+    // Next.js router prefetches of the header links (?_rsc=, sign-in redirect) are not graph data.
+    const prefetch = req.method() === 'GET' && (req.url().includes('_rsc=') || new URL(req.url()).pathname === '/sign-in');
+    if (!prefetch && ['fetch', 'xhr', 'websocket', 'eventsource', 'ping'].includes(req.resourceType())) {
       seen.push(req);
     }
   });

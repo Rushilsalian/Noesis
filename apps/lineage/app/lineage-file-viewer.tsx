@@ -8,7 +8,7 @@ import { AppBrandFooter, DEFAULT_STUDIO_URL } from '@noesis/ui/brand/app-brand';
 import { ProductLockup } from '@noesis/ui/brand/product-lockup';
 import { ThemeToggle } from '@noesis/ui/layout/theme-toggle';
 import { FileJson, Upload } from 'lucide-react';
-import { LineageViewer, markLineageOpen, parseLineageGraph } from '@noesis/lineage-viewer';
+import { LineageViewer, markLineageOpen, parseGraphFile, type ParseStage } from '@noesis/lineage-viewer';
 import { LineageHeader, LineageNav } from './lineage-header';
 
 /** Files larger than this are refused before reading (the schema caps nodes and edges anyway). */
@@ -16,12 +16,18 @@ const MAX_FILE_BYTES = 200 * 1024 * 1024;
 
 type State =
   | { status: 'idle' }
-  | { status: 'reading'; fileName: string }
+  | { status: 'reading'; fileName: string; stage: ParseStage }
   | { status: 'error'; fileName: string; errors: string[] }
-  | { status: 'ready'; fileName: string; graph: LineageGraph };
+  | { status: 'ready'; fileName: string; graph: LineageGraph; sha256: string | null };
+
+const STAGE_TEXT: Record<ParseStage, string> = {
+  reading: 'Reading',
+  parsing: 'Parsing',
+  validating: 'Checking',
+};
 
 /**
- * Opens a lineage.json entirely in the browser: FileReader -> JSON.parse -> Zod.
+ * Opens a lineage.json entirely in the browser: a Web Worker reads, hashes, parses and Zod-validates it.
  * There is deliberately no fetch/upload anywhere in this component.
  */
 export function LineageFileViewer() {
@@ -39,23 +45,20 @@ export function LineageFileViewer() {
       });
       return;
     }
-    setState({ status: 'reading', fileName: file.name });
-    const reader = new FileReader();
-    reader.onload = () => {
-      // Start of the open measurement: before JSON.parse and validation.
-      markLineageOpen();
-      const text = typeof reader.result === 'string' ? reader.result : '';
-      const outcome = parseLineageGraph(text);
-      setState(
-        outcome.ok
-          ? { status: 'ready', fileName: file.name, graph: outcome.graph }
-          : { status: 'error', fileName: file.name, errors: outcome.errors },
-      );
-    };
-    reader.onerror = () => {
-      setState({ status: 'error', fileName: file.name, errors: ['The file could not be read.'] });
-    };
-    reader.readAsText(file);
+    setState({ status: 'reading', fileName: file.name, stage: 'reading' });
+    // Start of the open measurement: before parsing and validation.
+    markLineageOpen();
+    parseGraphFile(file, {
+      onProgress: (stage) => setState({ status: 'reading', fileName: file.name, stage }),
+    }).then(
+      (outcome) =>
+        setState(
+          outcome.ok
+            ? { status: 'ready', fileName: file.name, graph: outcome.graph, sha256: outcome.sha256 }
+            : { status: 'error', fileName: file.name, errors: outcome.errors },
+        ),
+      () => setState({ status: 'error', fileName: file.name, errors: ['The file could not be read.'] }),
+    );
   }, []);
 
   function onDrop(event: DragEvent<HTMLElement>): void {
@@ -101,7 +104,7 @@ export function LineageFileViewer() {
           }
         />
         <main className="min-h-0 flex-1">
-          <LineageViewer graph={state.graph} exportName="lineage" />
+          <LineageViewer graph={state.graph} sha256={state.sha256} exportName="lineage" />
         </main>
       </div>
     );
@@ -151,7 +154,7 @@ export function LineageFileViewer() {
           </span>
           {state.status === 'reading' ? (
             <p role="status" className="text-foreground">
-              Reading {state.fileName}...
+              {STAGE_TEXT[state.stage]} {state.fileName}...
             </p>
           ) : (
             <>

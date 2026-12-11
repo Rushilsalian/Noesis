@@ -7,6 +7,9 @@ export {
   type ColumnImpactResult,
 } from './impact';
 export { markLineageOpen } from './perf';
+export { parseGraphFile } from './parse-file';
+export type { ParseResult } from './worker/clients';
+export type { ParseStage } from './worker/protocol';
 export { parseLineageGraph, SUPPORTED_SCHEMA_VERSION, type ParseOutcome } from './parse';
 export {
   AnalysisInputError,
