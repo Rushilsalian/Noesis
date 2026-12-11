@@ -142,3 +142,25 @@ node apps/lineage/e2e-live/hosted-scan-live.mjs
    9. VS Code Marketplace: publisher `noesis`, `VSCE_PAT`, environment `vscode-marketplace`; see `tools/vscode-lineage/PUBLISHING.md`; tag `vscode-lineage-v<version>`.
    10. Production deploys come from usenoesis/Noesis main (remote `noesis-org`).
 4. Watch out for: demo datasources are not scannable (add as type postgres); never scan the shared Supabase DB; child process in the parse function needs `-P`.
+
+## Update (same day, after the handoff commit)
+
+Verified facts; commits on feat/lineage-platform after 161e0fe:
+
+| Commit | What |
+|---|---|
+| 2ea0e37 | Hosted scans could never reach `ready` (claim timestamp µs vs JS Date ms); claim truncated to ms, verified on the dev DB; cron batch fixes |
+| cb09d52 | CLI version 0.2.0 (tag `lineage-v0.2.0` held until lineage.usenoesis.dev serves production) |
+| e1c7065 | Viewer: worker crash recovery, per-cluster refine, real byte counts, LRU layout cache; standalone viewer rebuilt (sha256 cf6659a9…) |
+| 5a57221 | Postgres connector reads cursor rows as arrays (duplicate column names collapsed: every hosted FK/view dependency was a self-reference); Snowflake reads all result partitions; catalog 35 s / parse 40 s budgets; 90 s takeover of stuck `reading` scans; 256 KiB JSON body cap |
+| d9384fc | Snowflake requests pinned to the checked address, no redirects, handle validation, 1,000-partition ceiling, 202 = query_failed |
+| 3608ce2 | Pinned fetch works on Node 20+ (lookup `{all:true}`), gzip/deflate with 32 MiB output cap, real-socket test |
+| c6a6e6b | Explicit connect timeout, no socket pooling, 10 s deadlines on Snowflake connection-test calls |
+
+Reviews closed: third M8 security check (FAIL → fixed in 2ea0e37); code review (REQUEST CHANGES; findings 1, 2, 4–7, 9–13 fixed; 3 = live scan still pending; 8 = partially: real-socket and row-shape tests added); query-engine security review FAIL → d9384fc FAIL (Node 20 lookup) → 3608ce2 **PASS**, info notes applied in c6a6e6b.
+
+Gates at c6a6e6b: full `npx vitest run` 2,707 passed / 21 skipped (at 3608ce2); query-engine + lineage-server + datasource routes 1,113 passed; query-engine typecheck and lint clean.
+
+Domain: `lineage.usenoesis.dev` added to project noesis-lineage (unverified). Founder adds in Hostinger DNS: TXT `_vercel` = `vc-domain-verify=lineage.usenoesis.dev,3c326e7bfa05267f2ebd`, CNAME `lineage` → `51d32cd372eaba0e.vercel-dns-017.com`.
+
+Still open: live catalog → parse → view run (needs a read-only Postgres URL; read-only preferred, admin logins accepted through the existing write_access_accepted flow), shared prod auth pepper decision, prod env, final prices, Vercel Pro, releases.
