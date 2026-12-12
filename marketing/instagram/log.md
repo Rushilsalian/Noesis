@@ -61,3 +61,4 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 2026-12-10  SCHEDULE  C1 m174wtx6v093qkmzy8rz35hb998kh1w2 rescheduled to 2026-12-11 18:30 IST (13:00Z), caption unchanged; rundown + story share moved
 2026-12-10  REEL  12 founder scripts drafted for 12-15..12-20 (founder-reels/SCRIPTS.md); top hooks 84: "Where does your revenue number come from?", "Stop hand-writing token routes. Your agent can."
 2026-12-10  REEL  all 22 founder scripts (12-11..12-20) switched to Hinglish speech; on-screen + captions stay English
+2026-12-12  CHECK  R2 m176gsb0... published https://www.instagram.com/reel/Dg2XFvCMec-/ ; C1 published 12-11 https://www.instagram.com/p/DgzyenGmwkr/ ; LINEAGE DMs 2 sent / 0 failed (no new since 12-10); GITQL, EMBED 0 triggered
