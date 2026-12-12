@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "noesis-lineage"
 dynamic = ["version"]
-description = "Map SQL Server tables, views and stored procedures into a lineage graph. Runs locally and uploads nothing unless you run `share`."
+description = "Map SQL Server and PostgreSQL tables, views and stored procedures into a lineage graph. Runs locally and uploads nothing unless you run `share`."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Noesis" }]
-keywords = ["sql-server", "lineage", "data-lineage", "tsql"]
+keywords = ["sql-server", "postgresql", "lineage", "data-lineage", "tsql"]
 classifiers = [
   "Programming Language :: Python :: 3.12",
   "Operating System :: OS Independent",
