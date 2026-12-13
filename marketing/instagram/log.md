@@ -62,3 +62,17 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 2026-12-10  REEL  12 founder scripts drafted for 12-15..12-20 (founder-reels/SCRIPTS.md); top hooks 84: "Where does your revenue number come from?", "Stop hand-writing token routes. Your agent can."
 2026-12-10  REEL  all 22 founder scripts (12-11..12-20) switched to Hinglish speech; on-screen + captions stay English
 2026-12-12  CHECK  R2 m176gsb0... published https://www.instagram.com/reel/Dg2XFvCMec-/ ; C1 published 12-11 https://www.instagram.com/p/DgzyenGmwkr/ ; LINEAGE DMs 2 sent / 0 failed (no new since 12-10); GITQL, EMBED 0 triggered
+
+## 2026-12-13 · Week-1 review (PostZen getAnalytics, synced 14:40Z)
+| Post | Date | Reach | Views | Avg watch | 3-s hold (100-skip) | Saves/reach | Shares/reach | Comments |
+|---|---|---|---|---|---|---|---|---|
+| R1 reel (auto) | 12-07 | 122 | 148 | 4.0s | 27.9% | 0.8% | 0% | 0 |
+| C1 carousel (auto) | 12-11 | 9 | 17 | – | – | 22% | 0% | 1 |
+| R2 reel (auto) | 12-12 | 113 | 142 | 6.6s | 38.1% | 0% | 0.9% | 0 |
+| Studio rebrand reel (manual) | 12-08 | 186 | 319 | 8.3s | 34.4% | 0% | 16.1% | 2 |
+| Lineage manual reel | 12-08 | 106 | 145 | 4.4s | 21.4% | 0% | 5.7% | 0 |
+| Embed manual reel | 12-09 | 105 | 120 | 5.4s | 5.6% | 1.0% | 0% | 0 |
+- Followers 2 (12-05) -> 11 (12-10) -> 11 (12-13). LINEAGE DMs: 2 sent, 0 failed, none since 12-10. GITQL/EMBED: 0 triggered.
+- Baseline (median reach, last 6 posts) = 36. No founder reels from 12-11+ in PostZen analytics yet (not posted or not synced).
+- Not available via API: % non-followers, profile visits, follows per post (read from Instagram Insights).
+- §9: <6 automated posts, so no keep/drop. Hook rule: bottom-third 3-s hold = Embed, principles, Tandem manual reels (all retired topics); R1/R2 not in bottom third, no automated hook fix.
