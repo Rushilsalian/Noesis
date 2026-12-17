@@ -85,6 +85,13 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder
 
+      # Needs the main-site build output: every assistant source link and index anchor must exist
+      # in the prerendered HTML, and the committed assistant index must match its sources.
+      - name: Site assistant index and anchors
+        run: pnpm -F main-site check:assistant && pnpm vitest run apps/main-site/lib/assistant/anchors.test.ts
+        env:
+          ASSISTANT_ANCHORS_REQUIRED: '1'
+
       # Rebuilds noesis-embed with ECharts external and gzips each entry plus its chunks
       # (index.js <= 150 KB, react.js <= 40 KB). Runs after Build because it overwrites
       # packages/embed-sdk/dist with the external build.

@@ -28,7 +28,7 @@ export function createRetriever(
   const faqById = new Map(faqs.map((f) => [f.id, f]));
   const faqChunkCount = index.chunks.filter((c) => c.kind === 'faq').length;
 
-  // Lab products are named by slug (and by the first word of their title).
+  // Lab products are named by their slug.
   const labNames = new Set<string>();
   for (const c of index.chunks) {
     if (c.lab && c.product) for (const t of tokenize(c.product)) labNames.add(t); // stemmed like the query
@@ -49,7 +49,8 @@ export function createRetriever(
   }
 
   // Normalised FAQ phrasing -> entry: a question typed exactly as listed always gets its own answer.
-  const normalise = (s: string): string => tokenize(s).join(' ');
+  // Keeps stopwords, so "Who is Lineage for?" and "What is Lineage?" stay distinct.
+  const normalise = (s: string): string => (s.toLowerCase().match(/[a-z0-9]+/g) ?? []).join(' ');
   const faqByQuestion = new Map<string, FaqEntry>();
   for (const f of faqs) for (const q of f.questions) if (!faqByQuestion.has(normalise(q))) faqByQuestion.set(normalise(q), f);
   // Product slug (stemmed) -> its "<slug>-what-is" FAQ, for bare names when the index has no hero chunk (FAQ-only fallback).
@@ -83,15 +84,17 @@ export function createRetriever(
       const query = rawQuery.trim().slice(0, MAX_QUERY_CHARS).trim();
       if (query === '') return { kind: 'no-match', suggestions: suggest('') };
 
-      const intent = detectInstallIntent(query);
-      if (intent.install) return { kind: 'install', product: intent.product };
+      // A question typed exactly as a FAQ lists it always gets that FAQ, even if it mentions installing.
+      const exact = faqByQuestion.get(normalise(query));
+      if (exact) return { kind: 'faq', faq: exact, score: bFaq };
 
       const queryTokens = new Set(tokenize(query));
       const labNamed = namesLabProduct(queryTokens);
       const pricing = PRICING_RE.test(query);
 
-      const exact = faqByQuestion.get(normalise(query));
-      if (exact) return { kind: 'faq', faq: exact, score: bFaq };
+      // Lab products have no install helper: answer from their content instead.
+      const intent = detectInstallIntent(query);
+      if (intent.install && !labNamed) return { kind: 'install', product: intent.product };
 
       // A bare product name: its hero chunk (BM25 under-scores names that appear on every chunk),
       // or its "what is" FAQ when the index has no product chunks.

@@ -88,6 +88,13 @@ export function AssistantPanel({
     setFocusTick((t) => t + 1);
   }, []);
 
+  // Picking or changing a product unmounts the clicked button: move focus to the new step heading
+  // (or the first product button) so it never falls to <body>.
+  const handleProductChange = useCallback((product: InstallProduct | null) => {
+    setInstallProduct(product);
+    setFocusTick((t) => t + 1);
+  }, []);
+
   const handleNavigate = useCallback(() => {
     if (sheet) onClose();
   }, [sheet, onClose]);
@@ -212,7 +219,7 @@ export function AssistantPanel({
         hidden={tab !== 'install'}
         className={tab === 'install' ? 'flex min-h-0 flex-1 flex-col' : undefined}
       >
-        <InstallTab product={installProduct} onProductChange={setInstallProduct} onNavigate={handleNavigate} />
+        <InstallTab product={installProduct} onProductChange={handleProductChange} onNavigate={handleNavigate} />
       </div>
       <div
         role="tabpanel"

@@ -3,7 +3,8 @@
  * links in the install flows) and every `url#anchor` in public/assistant/index.json must exist as an
  * `id` in the prerendered HTML. Reads `next build` output, so it needs:
  *   NEXT_PUBLIC_ASSISTANT=1 pnpm -F main-site build
- * It skips (with a message) when the build output is missing; CI runs it after the build.
+ * It skips (with a message) when the build output is missing. CI runs it after `pnpm build` with
+ * ASSISTANT_ANCHORS_REQUIRED=1, which turns a missing build into a failure instead of a skip.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,6 +18,9 @@ const appDir = join(root, '.next/server/app');
 const indexFile = join(root, 'public/assistant/index.json');
 
 const buildPresent = existsSync(join(appDir, 'index.html')) && existsSync(join(appDir, 'products/lineage.html'));
+if (!buildPresent && process.env.ASSISTANT_ANCHORS_REQUIRED === '1') {
+  throw new Error('anchors.test: no prerendered HTML in apps/main-site/.next/server/app; run `pnpm build` first');
+}
 if (!buildPresent) {
   console.warn(
     '[anchors] SKIPPED: no prerendered HTML under apps/main-site/.next/server/app. Run `NEXT_PUBLIC_ASSISTANT=1 pnpm -F main-site build` first.',

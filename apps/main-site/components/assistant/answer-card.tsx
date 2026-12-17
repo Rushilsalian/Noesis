@@ -37,6 +37,10 @@ export function AnswerCard({
       {lab ? <LabBadge /> : null}
       {heading ? <h3 className="font-semibold text-foreground">{heading}</h3> : null}
       <p className="text-pretty text-muted-foreground">{text}</p>
+      {/* Spec §7: every Atlas answer says access is invite-only. */}
+      {source.url.startsWith('/products/atlas') && !/invit/i.test(text) ? (
+        <p className="text-pretty text-muted-foreground">Atlas is invite-only.</p>
+      ) : null}
       {children}
       <Link
         href={hrefFor(source)}

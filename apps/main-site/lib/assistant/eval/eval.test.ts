@@ -14,6 +14,23 @@ const file = join(__dirname, '../../../public/assistant/index.json');
 const MIN_RECALL = 0.75;
 
 describe.skipIf(!existsSync(file))('retrieval eval (BM25, real index)', () => {
+  it('every phrasing listed on a FAQ returns that FAQ', () => {
+    const r = createRetriever(AssistantIndexSchema.parse(JSON.parse(readFileSync(file, 'utf8'))), faqEntries);
+    const wrong: string[] = [];
+    for (const f of faqEntries) {
+      for (const q of f.questions) {
+        const a = r.answer(q);
+        if (a.kind !== 'faq' || a.faq.id !== f.id) wrong.push(`${q} -> ${a.kind === 'faq' ? a.faq.id : a.kind}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('install wording about a Lab product never opens the install helper', () => {
+    const r = createRetriever(AssistantIndexSchema.parse(JSON.parse(readFileSync(file, 'utf8'))), faqEntries);
+    for (const q of ['How do I install Atlas?', 'how to set up nook']) expect(r.answer(q).kind, q).not.toBe('install');
+  });
+
   const index = AssistantIndexSchema.parse(JSON.parse(readFileSync(file, 'utf8')));
   const retriever = createRetriever(index, faqEntries);
   const labUrls = new Set(index.chunks.filter((c) => c.lab).map((c) => c.url));

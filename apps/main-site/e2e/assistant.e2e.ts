@@ -154,6 +154,25 @@ test.describe('install helper end to end', () => {
     await input(page).press('Enter');
     await expect(dialog(page).getByRole('heading', { name: /^Install Embed/ })).toBeVisible();
   });
+
+  test('keyboard focus follows picking and changing the install product', async ({ page }) => {
+    await visit(page, '/');
+    await openWithKeyboard(page);
+    await page.getByRole('tab', { name: 'Install' }).click();
+    await dialog(page).getByRole('button', { name: /^Lineage/ }).click();
+    await expect(dialog(page).getByRole('heading', { name: /^Install Lineage/ })).toBeFocused();
+    await dialog(page).getByRole('button', { name: 'Change product' }).click();
+    await expect(dialog(page).getByRole('button', { name: /^Lineage/ })).toBeFocused();
+  });
+
+  test('typing an install question without submitting keeps focus in Chat and offers the helper', async ({ page }) => {
+    await visit(page, '/');
+    await openWithKeyboard(page);
+    await input(page).fill('how do I install noesis-embed with pnpm');
+    await expect(dialog(page).getByRole('button', { name: /install helper/i })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Chat' })).toHaveAttribute('aria-selected', 'true');
+    await expect(input(page)).toBeFocused();
+  });
 });
 
 test.describe('docs guide', () => {

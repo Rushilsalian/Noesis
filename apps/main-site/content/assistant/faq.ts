@@ -524,7 +524,7 @@ export const faqEntries: readonly FaqEntry[] = [
     id: 'atlas-what-is',
     questions: ['What is Atlas?', 'What does Atlas by Noesis do?', 'Does Noesis have real-estate maps?'],
     answer:
-      'Atlas by Noesis is a Noesis Lab research preview: property market maps with land use, transit, amenities and price trends, covering the Mumbai Metropolitan Region and Bengaluru. It is not for production decisions.',
+      'Atlas by Noesis is a Noesis Lab research preview: property market maps with land use, transit, amenities and price trends, covering the Mumbai Metropolitan Region and Bengaluru. It is invite-only and not for production decisions.',
     source: { url: '/products/atlas', anchor: null, title: 'Atlas by Noesis' },
     product: 'atlas',
   },

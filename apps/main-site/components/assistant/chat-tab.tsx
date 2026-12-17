@@ -45,6 +45,8 @@ export function ChatTab({
   const [pinned, setPinned] = useState<FaqEntry | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const handledInstall = useRef<string>('');
+  /** The query last sent with Enter or Ask: only an explicit submit hands over to the install helper. */
+  const explicitQuery = useRef<string>('');
 
   // A nudge or docs chip can ask the chat to show one FAQ answer.
   const [appliedPin, setAppliedPin] = useState(0);
@@ -73,7 +75,8 @@ export function ChatTab({
   }, [engine, active]);
 
   useEffect(() => {
-    if (result?.kind === 'install' && handledInstall.current !== active) {
+    // While typing, the install card below offers the helper; the tab only switches on an explicit submit.
+    if (result?.kind === 'install' && handledInstall.current !== active && explicitQuery.current === active) {
       handledInstall.current = active;
       onInstall(result.product);
     }
@@ -81,7 +84,9 @@ export function ChatTab({
 
   function submitNow(): void {
     window.clearTimeout(timer.current);
-    setSubmitted(input.trim().slice(0, MAX_QUERY_CHARS));
+    const q = input.trim().slice(0, MAX_QUERY_CHARS);
+    explicitQuery.current = q;
+    setSubmitted(q);
   }
 
   function pick(faq: FaqEntry): void {
