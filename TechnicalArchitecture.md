@@ -295,6 +295,7 @@ Migration: `supabase/migrations/20261201000000_noesis_core.sql` (tested on Postg
 | GET | `/api/v1/atlas/trends?workspaceId=&ids=&from=&to=&statuses=` | Session + Atlas plan | Monthly series, 1–4 micro-markets |
 | GET | `/api/v1/atlas/context/hpi?workspaceId=` | Session + Atlas plan | `data.gov.in` / RBI HPI raw series (context) |
 | GET | `/api/cron/atlas/osm` | `CRON_SECRET` | Daily OSM MMR incremental sync (01:15 UTC) |
+| GET | `/api/cron/db-health` | `CRON_SECRET` | Daily Supabase keep-alive read (web, atlas, lineage, main-site) |
 | GET | `/api/cron/*` | `CRON_SECRET` | Scheduled jobs |
 
 Atlas caching: shapes and HPI `private, no-cache` with a content-hash `ETag` (304 only after the access check); summary, projects and trends `private, max-age=60`. Atlas routes run on Node.js with `maxDuration` 10 s (cron 60 s).

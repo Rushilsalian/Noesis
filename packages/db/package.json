@@ -7,6 +7,7 @@
     "./service": "./src/service.ts",
     "./rls": "./src/rls.ts",
     "./http": "./src/http.ts",
+    "./health": "./src/health.ts",
     "./env": "./src/env.ts",
     "./types": "./src/types.ts"
   },

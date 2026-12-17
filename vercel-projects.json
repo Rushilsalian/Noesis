@@ -20,6 +20,9 @@
         "NOESIS_COOKIE_DOMAIN": ".usenoesis.dev"
       },
       "domains": ["usenoesis.dev", "www.usenoesis.dev"],
+      "crons": [
+        { "path": "/api/cron/db-health", "schedule": "0 9 * * *" }
+      ],
       "ignoredBuildStep": "npx turbo-ignore --fallback=HEAD^1"
     },
     {
@@ -43,7 +46,8 @@
       "crons": [
         { "path": "/api/cron/lineage-cleanup", "schedule": "0 3 * * *" },
         { "path": "/api/cron/embed-housekeeping", "schedule": "30 3 * * *" },
-        { "path": "/api/cron/billing-housekeeping", "schedule": "0 4 * * *" }
+        { "path": "/api/cron/billing-housekeeping", "schedule": "0 4 * * *" },
+        { "path": "/api/cron/db-health", "schedule": "0 6 * * *" }
       ],
       "ignoredBuildStep": "npx turbo-ignore --fallback=HEAD^1"
     },
@@ -65,7 +69,8 @@
       },
       "domains": ["atlas.usenoesis.dev"],
       "crons": [
-        { "path": "/api/cron/atlas/osm", "schedule": "15 1 * * *" }
+        { "path": "/api/cron/atlas/osm", "schedule": "15 1 * * *" },
+        { "path": "/api/cron/db-health", "schedule": "0 7 * * *" }
       ],
       "ignoredBuildStep": "npx turbo-ignore --fallback=HEAD^1"
     }

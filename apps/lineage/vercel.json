@@ -16,6 +16,10 @@
     {
       "path": "/api/cron/lineage-scans",
       "schedule": "15 3 * * *"
+    },
+    {
+      "path": "/api/cron/db-health",
+      "schedule": "0 8 * * *"
     }
   ]
 }
