@@ -532,7 +532,7 @@ export const faqEntries: readonly FaqEntry[] = [
     id: 'atlas-access',
     questions: ['How do I get access to Atlas?', 'Is Atlas available to buy?', 'Can I try Atlas?'],
     answer:
-      'Access to the Atlas preview is by invitation, and it is not sold. Follow R&D updates by joining the list on the Atlas page.',
+      'Atlas is invite-only: access to the preview is by invitation, and it is not sold. Follow R&D updates by joining the list on the Atlas page.',
     source: { url: '/products/atlas', anchor: 'waitlist', title: 'Atlas by Noesis' },
     product: 'atlas',
   },

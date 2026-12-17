@@ -48,6 +48,17 @@ export function createRetriever(
     }
   }
 
+  // Normalised FAQ phrasing -> entry: a question typed exactly as listed always gets its own answer.
+  const normalise = (s: string): string => tokenize(s).join(' ');
+  const faqByQuestion = new Map<string, FaqEntry>();
+  for (const f of faqs) for (const q of f.questions) if (!faqByQuestion.has(normalise(q))) faqByQuestion.set(normalise(q), f);
+  // Product slug (stemmed) -> its "<slug>-what-is" FAQ, for bare names when the index has no hero chunk (FAQ-only fallback).
+  const whatIsBySlug = new Map<string, FaqEntry>();
+  for (const f of faqs) {
+    const stems = f.product ? tokenize(f.product) : [];
+    if (f.id === `${f.product}-what-is` && stems.length === 1) whatIsBySlug.set(stems[0] as string, f);
+  }
+
   const suggest = (query: string): FaqEntry[] => {
     const out: FaqEntry[] = [];
     const seen = new Set<string>();
@@ -79,10 +90,17 @@ export function createRetriever(
       const labNamed = namesLabProduct(queryTokens);
       const pricing = PRICING_RE.test(query);
 
-      // A bare product name: its hero chunk (BM25 under-scores names that appear on every chunk).
+      const exact = faqByQuestion.get(normalise(query));
+      if (exact) return { kind: 'faq', faq: exact, score: bFaq };
+
+      // A bare product name: its hero chunk (BM25 under-scores names that appear on every chunk),
+      // or its "what is" FAQ when the index has no product chunks.
       if (queryTokens.size === 1) {
-        const hero = heroBySlug.get([...queryTokens][0] as string);
+        const name = [...queryTokens][0] as string;
+        const hero = heroBySlug.get(name);
         if (hero) return { kind: 'chunks', chunks: [{ chunk: hero, score: bMin }] };
+        const whatIs = whatIsBySlug.get(name);
+        if (whatIs) return { kind: 'faq', faq: whatIs, score: bFaq };
       }
 
       const hits = searchBm25Detailed(bm25, query, index.chunks.length).map((h) => ({

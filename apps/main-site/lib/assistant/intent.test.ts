@@ -13,6 +13,13 @@ describe('detectInstallIntent', () => {
     ['install gitql and lineage', true, null],
     ['what does Lineage cost', false, null],
     ['does Embed support tenants', false, null],
+    ['How do I get Lineage running on Windows?', true, 'lineage'],
+    ['getting started with GitQL', true, 'gitql'],
+    ['embed token expired', true, 'embed'],
+    ['python error when scanning with lineage', true, 'lineage'],
+    ['How does the token keep tenants apart in Embed?', false, null],
+    ['Does Lineage need Python?', false, null],
+    ['Which driver does Lineage use for PostgreSQL?', false, null],
   ])('%s', (q, install, product) => {
     expect(detectInstallIntent(q)).toEqual({ install, product });
   });
