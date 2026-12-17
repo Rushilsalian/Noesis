@@ -56,7 +56,10 @@ uvx noesis-lineage --help
 
 # Or install once to get a noesis-lineage command
 uv tool install noesis-lineage        # or: pipx install noesis-lineage
-noesis-lineage --version`,
+noesis-lineage --version
+
+# SQL Server needs the mssql driver extra
+uv tool install 'noesis-lineage[mssql]'   # or: pipx install 'noesis-lineage[mssql]'`,
   },
   {
     id: 'scan-sql-server',
@@ -64,19 +67,19 @@ noesis-lineage --version`,
     body: 'Scans one database per run. Use the server name exactly as you type it in SSMS. Any login that can see the objects works, admin logins included: the scan only reads catalog views and never touches your data. You are prompted for the password, or it is read from NOESIS_MSSQL_PASSWORD.',
     label: 'SQL Server (T-SQL)',
     code: `# SQL Server authentication
-uvx noesis-lineage scan --server sql01 --database Sales --user report_reader -o sales.json
+uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server sql01 --database Sales --user report_reader -o sales.json
 
 # Windows authentication
-uvx noesis-lineage scan --server sql01 --database Sales --auth windows -o sales.json
+uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server sql01 --database Sales --auth windows -o sales.json
 
 # Named instance, or a dev server with a self-signed certificate
-uvx noesis-lineage scan --server "sql01\\SQLEXPRESS" --database Sales --user sa --trust-server-certificate -o sales.json
+uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server "sql01\\SQLEXPRESS" --database Sales --user sa --trust-server-certificate -o sales.json
 
 # Custom port
-uvx noesis-lineage scan --server sql01,1433 --database Sales --user sa -o sales.json
+uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server sql01,1433 --database Sales --user sa -o sales.json
 
 # Only some schemas, with table row counts
-uvx noesis-lineage scan --server sql01 --database Sales --user report_reader --schema dbo --schema sales --row-counts -o sales.json`,
+uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server sql01 --database Sales --user report_reader --schema dbo --schema sales --row-counts -o sales.json`,
   },
   {
     id: 'scan-postgres',
