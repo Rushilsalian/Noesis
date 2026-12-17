@@ -1,6 +1,7 @@
 import { STUDIO_DESCRIPTION, STUDIO_PRINCIPLES, STUDIO_TAGLINE } from '@noesis/shared';
 import { ButtonLink, CtaBand, PageHero, Section } from '../../components/blocks';
 import { pageMetadata } from '../../components/seo';
+import { aboutMeaningParagraphs } from '../../content/pages';
 import { getCoreProducts, getLabProducts } from '../../lib/registry';
 
 export const dynamic = 'force-static';
@@ -25,19 +26,18 @@ export default function AboutPage() {
       <Section id="meaning" eyebrow="The name" title="What Noesis means.">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
           <div className="space-y-5 text-lg text-pretty text-muted-foreground">
-            <p>
-              <strong className="font-semibold text-foreground">Noesis</strong> is Greek for pure understanding —
-              grasping something complex directly and clearly.
-            </p>
-            <p>
-              Each product solves one specific problem well. Our core products work on the databases teams already run:
-              Lineage maps legacy SQL Server and PostgreSQL logic, GitQL puts schemas under Git-style version control,
-              and Embed shares tenant-isolated dashboards with your customers.
-            </p>
-            <p>
-              Everything else we are building lives in Noesis Lab, labelled as research and development until it is
-              ready.
-            </p>
+            {aboutMeaningParagraphs.map((text, i) => (
+              <p key={text}>
+                {i === 0 ? (
+                  <>
+                    <strong className="font-semibold text-foreground">Noesis</strong>
+                    {text.slice('Noesis'.length)}
+                  </>
+                ) : (
+                  text
+                )}
+              </p>
+            ))}
           </div>
           <div className="rounded-xl border border-border bg-card p-6 sm:p-7">
             <p className="font-mono text-caption uppercase tracking-wider text-primary">Endorsed brand model</p>

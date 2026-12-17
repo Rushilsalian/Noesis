@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { cn } from '@noesis/ui/lib/cn';
 import type { ProductFeature } from '@noesis/shared';
+import { anchorSlug } from '../content/assistant/anchors';
 import { FeatureIcon } from './icons';
 
 export function Container({
@@ -295,7 +296,7 @@ export function FeatureGrid({ features, columns = 3 }: { features: readonly Prod
       )}
     >
       {features.map((f) => (
-        <li key={f.title} className="flex flex-col gap-3 bg-card p-6 sm:p-7">
+        <li key={f.title} id={`feature-${anchorSlug(f.title)}`} className="flex flex-col gap-3 bg-card p-6 sm:p-7">
           <span className="flex size-9 items-center justify-center rounded-md border border-border bg-background text-primary">
             <FeatureIcon name={f.icon} className="size-[18px]" />
           </span>

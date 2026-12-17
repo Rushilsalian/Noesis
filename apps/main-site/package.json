@@ -10,7 +10,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test",
     "gen:visuals": "node --import ./scripts/ts-resolve.mjs scripts/gen-hero-visuals.mjs",
-    "check:visuals": "node --import ./scripts/ts-resolve.mjs scripts/gen-hero-visuals.mjs --check"
+    "check:visuals": "node --import ./scripts/ts-resolve.mjs scripts/gen-hero-visuals.mjs --check",
+    "gen:assistant": "node --import ./scripts/ts-resolve.mjs scripts/gen-assistant-index.mjs",
+    "check:assistant": "node --import ./scripts/ts-resolve.mjs scripts/gen-assistant-index.mjs --check"
   },
   "dependencies": {
     "@noesis/auth": "workspace:*",

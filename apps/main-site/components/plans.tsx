@@ -32,6 +32,7 @@ export function Plans() {
           return (
             <li
               key={def.slug}
+              id={`plan-${def.slug}`}
               className={cn(
                 'relative flex flex-col rounded-xl border bg-card p-7 shadow-sm',
                 item.featured ? 'border-primary/60 shadow-md ring-1 ring-primary/30' : 'border-border',
