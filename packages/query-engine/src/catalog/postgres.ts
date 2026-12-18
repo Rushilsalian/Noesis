@@ -10,6 +10,7 @@ export const PG_VERSION = 'SELECT version()';
 export const PG_DB_NAME = 'SELECT current_database()';
 
 export function pgObjects(scopedBy: boolean): string {
+  // no-string-sql: allow -- only constant fragments (sys, scoped) are interpolated; the schema filter binds as $1
   return `
 SELECT schema_name, obj_name, type_code FROM (
   SELECT n.nspname AS schema_name, c.relname AS obj_name,
@@ -26,6 +27,7 @@ SELECT schema_name, obj_name, type_code FROM (
 }
 
 export function pgColumns(scopedBy: boolean): string {
+  // no-string-sql: allow -- only constant fragments (sys, scoped) are interpolated; the schema filter binds as $1
   return `
 SELECT n.nspname AS schema_name, c.relname AS table_name, a.attname AS column_name,
   pg_catalog.format_type(a.atttypid, a.atttypmod) AS data_type, NOT a.attnotnull AS is_nullable
@@ -38,6 +40,7 @@ ORDER BY n.nspname, c.relname, a.attnum`;
 }
 
 export function pgRowCounts(scopedBy: boolean): string {
+  // no-string-sql: allow -- only constant fragments (sys, scoped) are interpolated; the schema filter binds as $1
   return `
 SELECT n.nspname AS schema_name, c.relname AS table_name, GREATEST(c.reltuples::bigint, 0) AS row_count
 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
@@ -46,6 +49,7 @@ ORDER BY n.nspname, c.relname`;
 }
 
 export function pgForeignKeys(scopedBy: boolean): string {
+  // no-string-sql: allow -- only constant fragments (sys, scoped) are interpolated; the schema filter binds as $1
   return `
 SELECT con.conname AS fk_name, sn.nspname AS parent_schema, sc.relname AS parent_table,
   rn.nspname AS ref_schema, rc.relname AS ref_table, sa.attname AS column_name
@@ -61,6 +65,7 @@ ORDER BY con.conname, k.ord`;
 }
 
 export function pgModules(scopedBy: boolean): string {
+  // no-string-sql: allow -- only constant fragments (sys, scoped) are interpolated; the schema filter binds as $1
   return `
 SELECT schema_name, obj_name, definition FROM (
   SELECT n.nspname AS schema_name, c.relname AS obj_name,
@@ -79,6 +84,7 @@ SELECT schema_name, obj_name, definition FROM (
 }
 
 export function pgDependencies(scopedBy: boolean): string {
+  // no-string-sql: allow -- only constant fragments (sys, scoped) are interpolated; the schema filter binds as $1
   return `
 SELECT DISTINCT sn.nspname AS referencing_schema, sc.relname AS referencing_name,
   rn.nspname AS referenced_schema, rc.relname AS referenced_name
