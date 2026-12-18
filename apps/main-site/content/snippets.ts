@@ -69,7 +69,7 @@ uv tool install "noesis-lineage[mssql]"   # or: pipx install "noesis-lineage[mss
   {
     id: 'scan-sql-server',
     title: '2. Scan SQL Server',
-    body: 'Scans one database per run. Use the server name exactly as you type it in SSMS. Any login that can see the objects works, admin logins included: the scan only reads catalog views and never touches your data. Set NOESIS_MSSQL_PASSWORD in the same terminal first (PowerShell shown; the Ask Noesis install helper has cmd.exe and macOS/Linux): typing into the hidden prompt works too, but pasting into it can change the password.',
+    body: 'Scans one database per run. Use the server name exactly as you type it in SSMS. Any login that can see the objects works, admin logins included: the scan only reads catalog views and never touches your data. Set NOESIS_MSSQL_PASSWORD in the same terminal first. PowerShell is shown; in cmd.exe use set /p "NOESIS_MSSQL_PASSWORD=Password: ", and on macOS/Linux use read -rs NOESIS_MSSQL_PASSWORD; export NOESIS_MSSQL_PASSWORD. Typing into the hidden prompt works too, but pasting into it can change the password.',
     label: 'SQL Server (T-SQL)',
     code: `# Password first, into this terminal only (PowerShell)
 $env:NOESIS_MSSQL_PASSWORD = Read-Host "SQL Server password"
