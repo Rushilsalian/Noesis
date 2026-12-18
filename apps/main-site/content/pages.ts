@@ -28,7 +28,17 @@ export const openSourceCommitments = [
   'Future developer tools will ship open source wherever local execution and auditability help teams adopt them.',
 ] as const;
 
+/** Open source, "Where the code lives." Paths are folders of the public GitHub repository. */
+export const openSourceCodeLocations = [
+  'All of our open-source code is in one public GitHub repository: github.com/usenoesis/Noesis.',
+  'Lineage CLI and local viewer: tools/lineage-cli (Python, Apache-2.0).',
+  'Lineage MCP server: tools/lineage-mcp (Apache-2.0). Lineage VS Code extension: tools/vscode-lineage (Apache-2.0).',
+  'Embed SDK (noesis-embed): packages/embed-sdk (Apache-2.0). Embed MCP server: packages/embed-mcp (Apache-2.0).',
+  'Claude skills for Lineage and Embed: tools/claude-skills.',
+] as const;
+
 export const openSourceSections: readonly PageSection[] = [
+  { anchor: 'code', title: 'Where the code lives.', paragraphs: openSourceCodeLocations },
   { anchor: 'principles', title: 'Inspectable by default.', paragraphs: openSourceCommitments },
 ];
 

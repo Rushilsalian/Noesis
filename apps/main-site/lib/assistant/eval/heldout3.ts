@@ -2,6 +2,10 @@
  * Held-out set 3: BLIND. Written 2026-12-18 by an agent that read only the public site pages, never the assistant's
  * FAQ, index, engine or earlier eval sets. Do not tune matching or FAQ phrasings against these questions; if they
  * are ever used for tuning, relabel this header "NO LONGER BLIND".
+ *
+ * Exception, one item: "github repo link" failed the first blind run, and on 2026-12-18 the founder asked for a
+ * "where's the code" section on /open-source (#code) plus GitHub phrasings on the open-source FAQ. That item is no
+ * longer blind; the other 59 are.
  */
 export type Heldout3Group = 'lineage' | 'embed' | 'gitql' | 'pricing' | 'open-source' | 'company' | 'legal' | 'lab';
 
