@@ -61,6 +61,8 @@ export function ChatTab({
 }) {
   const [input, setInput] = useState('');
   const [submitted, setSubmitted] = useState('');
+  /** The last question sent with Enter or Ask. Its answer stays on screen after the input box is cleared. */
+  const [asked, setAsked] = useState('');
   const [pinned, setPinned] = useState<FaqEntry | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const handledInstall = useRef<string>('');
@@ -75,6 +77,7 @@ export function ChatTab({
       setPinned(faqEntries.find((f) => f.id === pinnedFaqId) ?? null);
       setInput('');
       setSubmitted('');
+      setAsked('');
     }
   }
 
@@ -87,7 +90,8 @@ export function ChatTab({
     return () => window.clearTimeout(timer.current);
   }, [input]);
 
-  const active = input.trim() ? submitted : '';
+  // While typing, the debounced text drives live results; with the box empty, the last asked question does.
+  const active = input.trim() ? submitted : asked;
   const { answer, semantic } = engine;
   const [answered, setAnswered] = useState<{ query: string; value: AnswerResult } | null>(null);
   useEffect(() => {
@@ -115,13 +119,18 @@ export function ChatTab({
   function submitNow(): void {
     window.clearTimeout(timer.current);
     const q = input.trim().slice(0, MAX_QUERY_CHARS);
+    if (!q) return;
     explicitQuery.current = q;
     setSubmitted(q);
+    setAsked(q);
+    setInput('');
+    inputRef.current?.focus();
   }
 
   function pick(faq: FaqEntry): void {
     setInput('');
     setSubmitted('');
+    setAsked('');
     setPinned(faq);
   }
 
@@ -147,6 +156,13 @@ export function ChatTab({
             <div className="h-16 animate-pulse rounded-lg bg-muted motion-reduce:animate-none" />
             <div className="h-16 animate-pulse rounded-lg bg-muted motion-reduce:animate-none" />
           </div>
+        ) : null}
+
+        {!input.trim() && asked ? (
+          <p className="text-sm text-foreground">
+            <span className="text-muted-foreground">You asked: </span>
+            {asked}
+          </p>
         ) : null}
 
         {showPinned ? (
