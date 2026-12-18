@@ -14,10 +14,12 @@ export const MSSQL_DB_NAME = `${LOCK}SELECT DB_NAME()`;
 const inList = (col: string, count: number): string =>
   count > 0 ? ` AND ${col} IN (${placeholders(count, (i) => `@${i}`)})` : '';
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mssqlObjects = (n: number): string =>
   `${LOCK}SELECT s.name AS schema_name, o.name AS obj_name, o.type AS type_code FROM sys.objects AS o JOIN sys.schemas AS s ON s.schema_id = o.schema_id ` +
   `WHERE o.is_ms_shipped = 0 AND o.type IN ('U', 'V', 'P', 'FN', 'IF', 'TF', 'SN')${inList('s.name', n)} ORDER BY s.name, o.name`;
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mssqlColumns = (n: number): string =>
   `${LOCK}SELECT s.name AS schema_name, o.name AS obj_name, c.name AS column_name, COALESCE(bt.name, ut.name) AS type_name, c.max_length AS max_length, c.precision AS num_precision, c.scale AS num_scale, c.is_nullable AS is_nullable ` +
   'FROM sys.columns AS c JOIN sys.objects AS o ON o.object_id = c.object_id ' +
@@ -26,10 +28,12 @@ export const mssqlColumns = (n: number): string =>
   'LEFT JOIN sys.types AS bt ON bt.user_type_id = c.system_type_id AND bt.is_user_defined = 0 ' +
   `WHERE o.is_ms_shipped = 0 AND o.type IN ('U', 'V')${inList('s.name', n)} ORDER BY s.name, o.name, c.column_id`;
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mssqlSynonyms = (n: number): string =>
   `${LOCK}SELECT s.name AS schema_name, y.name AS synonym_name, y.base_object_name AS base_object_name FROM sys.synonyms AS y JOIN sys.schemas AS s ON s.schema_id = y.schema_id ` +
   `WHERE 1 = 1${inList('s.name', n)} ORDER BY s.name, y.name`;
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mssqlForeignKeys = (n: number): string =>
   `${LOCK}SELECT fk.name AS fk_name, ps.name AS parent_schema, po.name AS parent_table, rs.name AS ref_schema, ro.name AS ref_table, pc.name AS column_name FROM sys.foreign_keys AS fk ` +
   'JOIN sys.foreign_key_columns AS fkc ON fkc.constraint_object_id = fk.object_id ' +
@@ -38,16 +42,19 @@ export const mssqlForeignKeys = (n: number): string =>
   'JOIN sys.columns AS pc ON pc.object_id = fkc.parent_object_id AND pc.column_id = fkc.parent_column_id ' +
   `WHERE 1 = 1${inList('ps.name', n)} ORDER BY fk.name, fkc.constraint_column_id`;
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mssqlRowCounts = (n: number): string =>
   `${LOCK}SELECT s.name AS schema_name, o.name AS obj_name, SUM(ps.row_count) AS row_count FROM sys.dm_db_partition_stats AS ps ` +
   'JOIN sys.objects AS o ON o.object_id = ps.object_id JOIN sys.schemas AS s ON s.schema_id = o.schema_id ' +
   `WHERE ps.index_id IN (0, 1) AND o.type = 'U' AND o.is_ms_shipped = 0${inList('s.name', n)} GROUP BY s.name, o.name ORDER BY s.name, o.name`;
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mssqlModules = (n: number): string =>
   `${LOCK}SELECT s.name AS schema_name, o.name AS obj_name, m.definition AS definition FROM sys.sql_modules AS m ` +
   'JOIN sys.objects AS o ON o.object_id = m.object_id JOIN sys.schemas AS s ON s.schema_id = o.schema_id ' +
   `WHERE o.is_ms_shipped = 0 AND o.type IN ('V', 'P', 'FN', 'IF', 'TF')${inList('s.name', n)} ORDER BY s.name, o.name`;
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mssqlDependencies = (n: number): string =>
   `${LOCK}SELECT rs.name AS referencing_schema, ro.name AS referencing_name, d.referenced_server_name AS referenced_server, d.referenced_database_name AS referenced_database, d.referenced_schema_name AS referenced_schema, d.referenced_entity_name AS referenced_name ` +
   'FROM sys.sql_expression_dependencies AS d JOIN sys.objects AS ro ON ro.object_id = d.referencing_id ' +
