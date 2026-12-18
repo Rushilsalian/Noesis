@@ -87,11 +87,12 @@ describe.skipIf(!indexReady)('held-out set 2 (report-only)', () => {
     return offenders;
   };
 
-  it('has 50 in-scope and 12 out-of-scope questions with the planned spread', () => {
-    expect(heldout2Cases).toHaveLength(50);
-    expect(heldout2OutOfScope).toHaveLength(12);
+  // 50 + 12 as written; one /legal/privacy question moved to out-of-scope (see FIXES).
+  it('has 49 in-scope and 13 out-of-scope questions with the planned spread', () => {
+    expect(heldout2Cases).toHaveLength(49);
+    expect(heldout2OutOfScope).toHaveLength(13);
     const count = (g: string): number => heldout2Cases.filter((c) => c.group === g).length;
-    expect([count('lineage'), count('embed'), count('gitql'), count('pricing'), count('open-source'), count('lab')]).toEqual([12, 12, 8, 8, 5, 5]);
+    expect([count('lineage'), count('embed'), count('gitql'), count('pricing'), count('open-source'), count('lab')]).toEqual([12, 12, 8, 8, 4, 5]);
     expect(heldout2OutOfScope.filter((o) => o.kind === 'off-topic')).toHaveLength(6);
   });
 

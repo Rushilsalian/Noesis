@@ -25,7 +25,33 @@ export interface Heldout2OutOfScope {
 }
 
 /** Provably wrong expected targets corrected after scoring (empty = none). */
-export const FIXES: readonly { q: string; was: string; now: string; reason: string }[] = [];
+export const FIXES: readonly { q: string; was: string; now: string; reason: string }[] = [
+  // Founder-approved corrections, 2026-12-18, made after the first scoring run.
+  {
+    q: 'can i pay with a credit card',
+    was: "['/pricing#', '/pricing#plans']",
+    now: "+ '/pricing#pricing-title'",
+    reason: '#pricing-title is the heading at the top of /pricing, the same place as the accepted page-top target /pricing#',
+  },
+  {
+    q: 'i paid through upi, what happens next',
+    was: "['/pricing#', '/pricing#plans']",
+    now: "+ '/pricing#pricing-title'",
+    reason: '#pricing-title is the heading at the top of /pricing, the same place as the accepted page-top target /pricing#',
+  },
+  {
+    q: 'how long do you keep payment screenshots',
+    was: 'in-scope, targets /legal/privacy',
+    now: 'out-of-scope (near-topic)',
+    reason: 'only /legal/privacy answers it, and /legal/* is excluded from the index by design (spec §1 non-goals)',
+  },
+  {
+    q: 'do you train on customer data',
+    was: "['/about#principles', '/legal/privacy#document']",
+    now: "['/about#principles']",
+    reason: '/legal/* is not indexed (spec §1), so that target can never be returned; /about#principles stays',
+  },
+];
 
 const L = '/products/lineage';
 const E = '/products/embed';
@@ -75,8 +101,8 @@ export const heldout2Cases: readonly Heldout2Case[] = [
   // Pricing / plans / billing (8)
   { q: 'how much does it cost per month for dashboards', group: 'pricing', core: true, targets: ['/pricing#plans', '/pricing#plan-starter', '/pricing#plan-growth', '/pricing#pricing-embed', '/pricing#by-product'] },
   { q: 'is there a free tier', group: 'pricing', core: true, targets: ['/pricing#plan-free', '/pricing#pricing-embed', '/pricing#plans', '/pricing#'] },
-  { q: 'can i pay with a credit card', group: 'pricing', core: true, targets: ['/pricing#', '/pricing#plans'] },
-  { q: 'i paid through upi, what happens next', group: 'pricing', core: true, targets: ['/pricing#', '/pricing#plans'] },
+  { q: 'can i pay with a credit card', group: 'pricing', core: true, targets: ['/pricing#', '/pricing#pricing-title', '/pricing#plans'] },
+  { q: 'i paid through upi, what happens next', group: 'pricing', core: true, targets: ['/pricing#', '/pricing#pricing-title', '/pricing#plans'] },
   { q: 'how many dashboards do i get on the middle plan', group: 'pricing', core: true, targets: ['/pricing#plan-starter'] },
   { q: 'will the schema version control tool become paid', group: 'pricing', core: true, targets: ['/pricing#pricing-gitql', `${G}#`] },
   { q: 'which plan for a busy multi tenant production app', group: 'pricing', core: true, targets: ['/pricing#plan-growth', '/pricing#plans'] },
@@ -85,8 +111,7 @@ export const heldout2Cases: readonly Heldout2Case[] = [
   // Open source / licence / privacy / trust (5)
   { q: 'what licence is the sdk released under', group: 'open-source', core: true, targets: ['/open-source#principles', `${E}#feature-react-and-web-component-sdk`, '/open-source#projects', '/open-source#'] },
   { q: 'could an ai agent upload my schema through the mcp tool', group: 'open-source', core: true, targets: ['/open-source#principles', `${L}#feature-mcp-server-and-claude-skill`] },
-  { q: 'how long do you keep payment screenshots', group: 'open-source', core: true, targets: ['/legal/privacy#document', '/legal/privacy#'] },
-  { q: 'do you train on customer data', group: 'open-source', core: true, targets: ['/about#principles', '/legal/privacy#document'] },
+  { q: 'do you train on customer data', group: 'open-source', core: true, targets: ['/about#principles'] },
   { q: 'is the code on github', group: 'open-source', core: true, targets: ['/open-source#', '/open-source#projects', '/open-source#principles'] },
 
   // Lab / Atlas / Nook (5)
@@ -99,6 +124,8 @@ export const heldout2Cases: readonly Heldout2Case[] = [
 
 export const heldout2OutOfScope: readonly Heldout2OutOfScope[] = [
   { q: 'whats the weather in mumbai today', kind: 'off-topic' },
+  // Moved from in-scope (FIXES): only /legal/privacy answers it, and /legal/* is not indexed (spec §1).
+  { q: 'how long do you keep payment screenshots', kind: 'near-topic' },
   { q: 'best pizza place near me', kind: 'off-topic' },
   { q: 'who won the cricket world cup', kind: 'off-topic' },
   { q: 'write me a poem about autumn', kind: 'off-topic' },
