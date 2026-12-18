@@ -44,6 +44,9 @@
       "sharp",
       "unrs-resolver",
       "esbuild"
+    ],
+    "ignoredBuiltDependencies": [
+      "onnxruntime-node"
     ]
   },
   "version": "1.0.0",

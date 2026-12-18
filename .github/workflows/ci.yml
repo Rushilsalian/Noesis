@@ -78,6 +78,12 @@ jobs:
 
       # Self-hosted assistant model + ORT wasm (sha256-checked against model.lock.json) so the
       # semantic eval runs; ASSISTANT_REQUIRE_SEMANTIC makes it fail instead of skipping.
+      - name: Cache assistant model
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/main-site/public/assistant/*/
+          key: assistant-model-${{ hashFiles('apps/main-site/content/assistant/model.lock.json') }}
+
       - name: Fetch assistant model
         run: pnpm -F main-site fetch:assistant
 

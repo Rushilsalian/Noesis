@@ -13,7 +13,7 @@
     "check:visuals": "node --import ./scripts/ts-resolve.mjs scripts/gen-hero-visuals.mjs --check",
     "gen:assistant": "node --import ./scripts/ts-resolve.mjs scripts/gen-assistant-index.mjs",
     "check:assistant": "node --import ./scripts/ts-resolve.mjs scripts/gen-assistant-index.mjs --check",
-    "prebuild": "node scripts/fetch-assistant-model.mjs",
+    "prebuild": "node scripts/fetch-assistant-model.mjs --if-enabled",
     "fetch:assistant": "node scripts/fetch-assistant-model.mjs",
     "check:assistant-budget": "node scripts/check-assistant-budget.mjs"
   },

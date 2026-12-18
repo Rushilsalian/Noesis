@@ -123,13 +123,18 @@ async function answer(id: number, query: string): Promise<void> {
   post({ type: 'answer', id, mode, result: result ?? basic.answer(query) });
 }
 
+/** A rejected answer() would otherwise leave the panel waiting forever: hand over to main-thread BM25. */
+function answerSafely(id: number, query: string): void {
+  answer(id, query).catch(() => post({ type: 'fatal', code: 'worker-failure' }));
+}
+
 self.onmessage = (event: MessageEvent<ToWorker>): void => {
   const msg = event.data;
   try {
     if (msg.type === 'init') init(msg.index, msg.semantic);
     else if (msg.type === 'query') {
       newestQuery = Math.max(newestQuery, msg.id);
-      void answer(msg.id, msg.query);
+      answerSafely(msg.id, msg.query);
     }
   } catch {
     post({ type: 'fatal', code: 'worker-failure' });

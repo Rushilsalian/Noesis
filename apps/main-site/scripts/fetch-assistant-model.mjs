@@ -6,13 +6,14 @@
  *   ort:    only the WASM runtime files the pinned onnxruntime-web loads, copied from node_modules
  *
  * Everything lands in public/assistant/<v>/{models,ort}/ where <v> is the first 8 hex of the lock file's
- * sha256. Every file is verified against the lock (path -> sha256); a mismatch fails and deletes the file.
+ * sha256. Every file is verified against the lock (path -> sha256); a mismatch fails the run and the bad bytes are never written.
  * Idempotent: files already present and verified are skipped. Other <v> directories are removed.
  * The requests to Hugging Face carry no token, no cookie and no custom headers.
  *
  * Usage (from apps/main-site):
  *   node scripts/fetch-assistant-model.mjs            fetch what is missing, verify everything
  *   node scripts/fetch-assistant-model.mjs --verify   verify only; never touches the network
+ *   node scripts/fetch-assistant-model.mjs --if-enabled   prebuild: skip unless NEXT_PUBLIC_ASSISTANT=1
  *   node scripts/fetch-assistant-model.mjs --update-lock   maintainers: re-download and rewrite the hashes
  */
 import { createHash } from 'node:crypto';
@@ -52,8 +53,11 @@ function ortVersion() {
   return JSON.parse(readFileSync(join(dist, '..', 'package.json'), 'utf8')).version;
 }
 
+/** Per-file limit so a Hugging Face outage fails the build instead of hanging it. */
+const DOWNLOAD_TIMEOUT_MS = 120_000;
+
 async function download(url) {
-  const res = await fetch(url, { redirect: 'follow' });
+  const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`download failed (${res.status}) for ${url}`);
   return Buffer.from(await res.arrayBuffer());
 }
@@ -135,6 +139,10 @@ async function updateLock() {
 }
 
 async function main() {
+  if (process.argv.includes('--if-enabled') && process.env.NEXT_PUBLIC_ASSISTANT !== '1') {
+    console.log('assistant assets: skipped (NEXT_PUBLIC_ASSISTANT is not 1)');
+    return;
+  }
   if (process.argv.includes('--update-lock')) return updateLock();
   if (process.argv.includes('--verify')) {
     const { assetVersion, problems } = verifyAssets();
