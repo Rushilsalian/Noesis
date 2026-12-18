@@ -42,9 +42,28 @@ describe('detectInstallIntent', () => {
     ['how do I install Lineage on a Mac', true, 'lineage'],
     ['install the Embed SDK with pnpm', true, 'embed'],
     ['how do I get started with GitQL', true, 'gitql'],
-    ['pnpm add for the dashboard sdk', false, null],
+    ['pnpm add for the dashboard sdk', true, 'embed'],
     ['npm install react dashboards', true, 'embed'],
     ['uvx noesis-lineage fails with exit code 2', true, 'lineage'],
+    // Product-less install and troubleshooting intent (restored after P2.1).
+    ['token expired', true, 'embed'],
+    ['401 from token mint', true, 'embed'],
+    ['command not found', true, null],
+    ['how do I get started', true, null],
+    ['python version too old', true, null],
+    ['install the CLI', true, null],
+    ['install the MCP server', true, null],
+    ['how do I install the sdk', true, 'embed'],
+    ['install the VS Code extension', true, null],
+    ['how do I install it', true, null],
+    ['what do I need to install Lineage on Windows', true, 'lineage'],
+    // Still not install questions.
+    ['do I have to install oracle client libraries', false, null],
+    ['do I need to install the oracle client', false, null],
+    ['how do I install the AWS CLI', false, null],
+    ['what licence is the npm package under', false, null],
+    ['pip package licence', false, null],
+    ['do I have to install it', false, null],
   ])('%s', (q, install, product) => {
     expect(detectInstallIntent(q)).toEqual({ install, product });
   });

@@ -230,10 +230,10 @@ export const faqEntries: readonly FaqEntry[] = [
       'What licence is Lineage under?',
       'Is the Lineage CLI free?',
       'Can I read the Lineage source code?',
-      'Which licence applies if I use Lineage at my company?',
+      'Which licence applies if I use Lineage at work?',
     ],
     answer:
-      'Yes. The Lineage CLI, local viewer and MCP server are free and open source under the Apache-2.0 licence, and every open-source package is available on GitHub so you can inspect, audit and run it.',
+      'The Lineage CLI, local viewer and MCP server are free and open source under the Apache-2.0 licence, and every open-source package is available on GitHub so you can inspect, audit and run it.',
     source: OPEN_SOURCE,
     product: 'lineage',
   },
@@ -383,7 +383,7 @@ export const faqEntries: readonly FaqEntry[] = [
       'Can I pay by card or bank transfer?',
     ],
     answer:
-      'Workspace plans are paid in INR via UPI. Scan the UPI QR in your workspace console, upload your 12-digit UTR proof, and receive confirmation by email. Verification is manual. UPI is the only way to pay that the site describes.',
+      'Workspace plans are paid in INR via UPI. Scan the UPI QR in your workspace console, upload your 12-digit UTR proof, and receive confirmation by email. Verification is manual.',
     source: { url: '/pricing', anchor: 'pricing-title', title: 'Pricing' },
     product: 'embed',
   },
@@ -528,7 +528,6 @@ export const faqEntries: readonly FaqEntry[] = [
       'Is anything at Noesis free to use?',
       'Can I use Noesis without paying?',
       'Is there a free tier?',
-      'What is included in the Free plan?',
     ],
     answer:
       'The Lineage CLI, local viewer and MCP server are free and open source, and the Lineage app has a free tier. Embed has a free development workspace, and the free plan also covers the hosted Lineage viewer. GitQL is free during the beta. Lab projects are not sold. See the Pricing page.',

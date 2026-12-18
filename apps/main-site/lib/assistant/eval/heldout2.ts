@@ -1,10 +1,13 @@
 /**
  * Held-out evaluation set 2 for the Ask Noesis assistant (spec section 8).
  *
- * Written blind: targets were derived from the rendered site (content/products, pricing, pages, the
+ * Written blind (63f4366): targets were derived from the rendered site (content/products, pricing, pages, the
  * prerendered HTML ids) and never from the assistant's FAQ, question bank, index or earlier eval sets.
- * This is the untouched TEST set: do not tune content against it. The only permitted edit after scoring is
- * correcting a provably wrong expected target, which must be logged in FIXES with the reason.
+ *
+ * NO LONGER BLIND (code review, 2026-12-18): FAQ phrasings added afterwards (0592d42) closely match several of
+ * these questions, so scores on this set no longer measure generalisation. It is kept as a no-regression
+ * floor only. A fresh, unseen set 3 is needed before claiming how well the assistant handles new questions.
+ * Edits after scoring are limited to correcting a provably wrong expected target, logged in FIXES.
  *
  * Target format: `<url>#<anchor>`, `<url>#` for the page top. Every honest valid target is listed.
  */

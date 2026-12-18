@@ -9,13 +9,32 @@ import { AnswerCard } from './answer-card';
 import { FaqAnswer, QuestionChips } from './faq-answer';
 import type { Engine } from './use-engine';
 
+type ChunkOf = Extract<AnswerResult, { kind: 'chunks' }>['chunks'][number]['chunk'];
+
+/** FAQ chunks render as their curated FAQ answer (once per FAQ); anything else, or an unknown id, stays a plain chunk card. */
+function chunkCards(chunks: readonly ChunkOf[]): { chunk: ChunkOf; faq: FaqEntry | null }[] {
+  const seen = new Set<string>();
+  const cards: { chunk: ChunkOf; faq: FaqEntry | null }[] = [];
+  for (const chunk of chunks) {
+    const faq = chunk.kind === 'faq' && chunk.faqId ? (faqEntries.find((f) => f.id === chunk.faqId) ?? null) : null;
+    if (faq) {
+      if (seen.has(faq.id)) continue;
+      seen.add(faq.id);
+    }
+    cards.push({ chunk, faq });
+  }
+  return cards;
+}
+
 function resultCount(result: AnswerResult | null): string {
   if (!result) return '';
   switch (result.kind) {
     case 'faq':
       return '1 answer';
-    case 'chunks':
-      return `${result.chunks.length} ${result.chunks.length === 1 ? 'answer' : 'answers'}`;
+    case 'chunks': {
+      const n = chunkCards(result.chunks.map((c) => c.chunk)).length;
+      return `${n} ${n === 1 ? 'answer' : 'answers'}`;
+    }
     case 'install':
       return 'Opening the install helper';
     case 'no-match':
@@ -139,16 +158,26 @@ export function ChatTab({
         ) : null}
 
         {result?.kind === 'chunks'
-          ? result.chunks.map(({ chunk }) => (
-              <AnswerCard
-                key={chunk.id}
-                heading={chunk.title}
-                text={chunk.text}
-                source={{ url: chunk.url, anchor: chunk.anchor, title: chunk.title }}
-                lab={chunk.lab}
-                onNavigate={onNavigate}
-              />
-            ))
+          ? chunkCards(result.chunks.map((c) => c.chunk)).map((card) =>
+              card.faq ? (
+                <FaqAnswer
+                  key={`faq:${card.faq.id}`}
+                  faq={card.faq}
+                  lab={engine.labFaqIds.has(card.faq.id) || card.chunk.lab}
+                  onInstall={onInstall}
+                  onNavigate={onNavigate}
+                />
+              ) : (
+                <AnswerCard
+                  key={card.chunk.id}
+                  heading={card.chunk.title}
+                  text={card.chunk.text}
+                  source={{ url: card.chunk.url, anchor: card.chunk.anchor, title: card.chunk.title }}
+                  lab={card.chunk.lab}
+                  onNavigate={onNavigate}
+                />
+              ),
+            )
           : null}
 
         {result?.kind === 'install' ? (

@@ -1,7 +1,8 @@
 /**
- * Held-out set 2 (report-only baseline): recall@3 for BM25 and semantic retrieval, every miss with its top-3,
- * out-of-scope results. Asserts only that Lab never outranks core and that off-topic questions return no-match.
- * No recall threshold yet. Semantic half runs when the model is fetched; ASSISTANT_REQUIRE_SEMANTIC=1 fails instead of skipping.
+ * Held-out set 2 (no longer blind; see heldout2.ts): recall@3 for BM25 and semantic retrieval, every miss with
+ * its top-3, out-of-scope results. Asserts that Lab never outranks core, that off-topic questions return no-match,
+ * and a semantic no-regression floor. Semantic half runs when the model is fetched; ASSISTANT_REQUIRE_SEMANTIC=1
+ * fails instead of skipping.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,7 +17,7 @@ import { FIXES, heldout2Cases, heldout2OutOfScope, type Heldout2Case } from './h
 
 const file = join(__dirname, '../../../public/assistant/index.json');
 const required = process.env.ASSISTANT_REQUIRE_SEMANTIC === '1';
-const MIN_SEMANTIC_HELDOUT2 = 40 / 49;
+const MIN_SEMANTIC_HELDOUT2 = 36 / 49;
 const indexReady = existsSync(file);
 const modelReady = indexReady && (assetsReady as () => boolean)();
 
@@ -123,8 +124,10 @@ describe.skipIf(!indexReady)('held-out set 2 (report-only)', () => {
     beforeAll(async () => {
       for (const c of heldout2Cases) answers.set(c.q, await (semantic as NonNullable<typeof semantic>).answer(c.q));
     });
-    // Floor set 2026-12-18 at the first scoring after the coverage + matching work (40/49; 33/49 before it).
-    // A no-regression floor, not a tuning target: never tune against this set.
+    // No-regression floor, measured 2026-12-18 after the coverage + matching work and its review fixes (36/49;
+    // 33/49 before the work; 40/49 before the review restored the spec §4 Lab rule and stopped the product bonus
+    // lifting chunks over T_MIN).
+    // Not evidence of generalisation: FAQ phrasings added later overlap these questions. Never tune against it.
     it(`recall@3 is at least ${MIN_SEMANTIC_HELDOUT2.toFixed(3)} (reports misses)`, () => {
       expect(report('semantic', answers)).toBeGreaterThanOrEqual(MIN_SEMANTIC_HELDOUT2);
     });

@@ -4,7 +4,7 @@
  *
  * Order: trim, exact FAQ phrasing, install intent (not when a Lab product is named), bare product name,
  * then embed the query: best FAQ phrasing >= T_FAQ answers alone; otherwise chunks >= T_MIN with a Lab
- * penalty ("core above Lab unless a Lab product is named"), pricing chunks first for pricing questions;
+ * penalty (once a core chunk passes, Lab chunks are shown only when a Lab product is named), pricing chunks first for pricing questions;
  * otherwise no match with the three nearest FAQs. Between those: a FAQ phrasing >= T_FAQ_SOFT lifts its own chunk
  * (phrasing cosine + FAQ_CHUNK_BOOST), and when the query names no product the product the top chunks agree on gets a
  * small bonus (P2.1). Pure: the embedder is injected (the worker passes the
@@ -13,7 +13,6 @@
 import {
   FAQ_CHUNK_BOOST,
   LAB_PENALTY_SEMANTIC,
-  LAB_SHOW_MIN,
   PRODUCT_CONTEXT_BONUS,
   PRODUCT_CONTEXT_GATE,
   PRODUCT_CONTEXT_SHARE,
@@ -92,12 +91,12 @@ export function createSemanticRetriever(
   const router = createQueryRouter(index, faqs, { faq: 1, chunk: 1 });
   const faqById = router.faqById;
 
-  // A FAQ is "Lab" when the chunk built from it is.
   // Product slugs named in a query (case-insensitive word match).
   const productSlugs = new Set<string>();
   for (const c of index.chunks) if (c.product) productSlugs.add(c.product.toLowerCase());
   const namesProduct = (query: string): boolean => (query.toLowerCase().match(/[a-z0-9]+/g) ?? []).some((w) => productSlugs.has(w));
 
+  // A FAQ is "Lab" when the chunk built from it is.
   const labFaq = new Set<string>();
   for (const c of index.chunks) if (c.kind === 'faq' && c.lab && c.faqId) labFaq.add(c.faqId);
 
@@ -140,7 +139,8 @@ export function createSemanticRetriever(
       });
       scored.sort((a, b) => b.score - a.score);
 
-      // Product context: no product named, and the best chunks agree on one.
+      // Product context: no product named, and the best chunks agree on one. The bonus only reorders chunks that
+      // already pass T_MIN; it never lifts one over the floor.
       if ((scored[0]?.score ?? 0) >= PRODUCT_CONTEXT_GATE && !namesProduct(query)) {
         const votes = new Map<string, number>();
         let total = 0;
@@ -150,17 +150,14 @@ export function createSemanticRetriever(
         });
         const winner = [...votes].sort((a, b) => b[1] - a[1])[0];
         if (winner && winner[1] / total >= PRODUCT_CONTEXT_SHARE) {
-          for (const h of scored) if (h.chunk.product === winner[0]) h.score += PRODUCT_CONTEXT_BONUS;
+          for (const h of scored) if (h.chunk.product === winner[0] && h.score >= tMin) h.score += PRODUCT_CONTEXT_BONUS;
           scored.sort((a, b) => b.score - a.score);
         }
       }
 
       let passing = scored.filter((h) => h.score >= tMin);
       const corePasses = passing.some((h) => !h.chunk.lab);
-      if (corePasses && !labNamed) {
-        // Lab only below core, and only when it is a strong match.
-        passing = [...passing.filter((h) => !h.chunk.lab), ...passing.filter((h) => h.chunk.lab && h.score >= LAB_SHOW_MIN)];
-      }
+      if (corePasses && !labNamed) passing = passing.filter((h) => !h.chunk.lab); // spec §4: same as BM25
       if (pricing) {
         const priced = passing.filter((h) => h.chunk.kind === 'pricing');
         const rest = passing.filter((h) => h.chunk.kind !== 'pricing');

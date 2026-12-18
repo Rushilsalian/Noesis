@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fixtureFaqs, fixtureIndex } from './fixtures';
-import { createRetriever } from './retrieve';
+import { createQueryRouter, createRetriever, PRICING_RE } from './retrieve';
 
 // The fixture corpus is tiny, so scores are low: use test thresholds instead of the calibrated ones.
 const retriever = createRetriever(fixtureIndex, fixtureFaqs, { bFaq: 5, bMin: 1 });
@@ -61,5 +61,26 @@ describe('retriever', () => {
     const q = `${'zzz '.repeat(80)} column lineage`;
     expect(q.length).toBeGreaterThan(300);
     expect(retriever.answer(q).kind).toBe('no-match');
+  });
+});
+
+describe('pricing detection', () => {
+  it('treats "free" as pricing except in "free software"', () => {
+    for (const q of ['is it free', 'is there a free plan', 'how much does it cost', 'Free tier?']) expect(PRICING_RE.test(q)).toBe(true);
+    for (const q of ['is it free software', 'is Lineage free software']) expect(PRICING_RE.test(q)).toBe(false);
+  });
+
+  it('flags pricing on the router both engines share (BM25 and semantic)', () => {
+    const router = createQueryRouter(fixtureIndex, fixtureFaqs, { faq: 1, chunk: 1 });
+    const pricing = (q: string): boolean | null => {
+      const r = router.route(q);
+      return r.done ? null : r.pricing;
+    };
+    expect(pricing('is there a free plan for tables')).toBe(true);
+    expect(pricing('is it free software for tables')).toBe(false);
+  });
+
+  it('"is it free software" gives BM25 no-match, as it did before the change (pricing only reorders matches)', () => {
+    expect(retriever.answer('is it free software').kind).toBe('no-match');
   });
 });
