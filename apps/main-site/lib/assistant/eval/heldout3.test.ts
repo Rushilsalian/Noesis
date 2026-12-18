@@ -17,7 +17,7 @@ import { heldout3Cases, heldout3OutOfScope, type Heldout3Case } from './heldout3
 
 const file = join(__dirname, '../../../public/assistant/index.json');
 const required = process.env.ASSISTANT_REQUIRE_SEMANTIC === '1';
-const MIN_SEMANTIC_HELDOUT3 = 45 / 60;
+const MIN_SEMANTIC_HELDOUT3 = 44 / 60;
 const indexReady = existsSync(file);
 const modelReady = indexReady && (assetsReady as () => boolean)();
 
@@ -128,7 +128,9 @@ describe.skipIf(!indexReady)('held-out set 3 (blind)', () => {
       for (const c of heldout3Cases) answers.set(c.q, await (semantic as NonNullable<typeof semantic>).answer(c.q));
     });
     // Scored once, blind, on 2026-12-18: semantic 45/60 = 0.750, BM25 35/60 = 0.583. This is the first honest
-    // generalisation number. The floor sits at that measurement; never tune matching or FAQ phrasings against
+    // generalisation number. Indexing /legal/* (2026-12-18, founder request) cost one Lab question ("geospatial
+    // dataset catalog with licences" now returns the Terms licence section): 44/60, floor approved by the founder
+    // the same day. Never tune matching or FAQ phrasings against
     // these questions (relabel heldout3.ts "NO LONGER BLIND" if that ever happens).
     it(`recall@3 is at least ${MIN_SEMANTIC_HELDOUT3.toFixed(3)} (reports misses)`, () => {
       expect(report('semantic', answers)).toBeGreaterThanOrEqual(MIN_SEMANTIC_HELDOUT3);

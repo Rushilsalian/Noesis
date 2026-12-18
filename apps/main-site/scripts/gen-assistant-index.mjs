@@ -5,7 +5,7 @@
  * scale. `gen` needs the fetched model (pnpm -F main-site fetch:assistant); `--check` does not.
  *
  * Sources: registry products, lineageGuide + installSnippets (content/snippets.ts), content/llms.ts,
- * content/pricing.ts + PLAN_DEFINITIONS (@noesis/shared), content/pages.ts and content/assistant/faq.ts.
+ * content/pricing.ts + PLAN_DEFINITIONS (@noesis/shared), content/pages.ts, content/legal.ts and content/assistant/faq.ts.
  *
  * Usage (from apps/main-site):
  *   node --import ./scripts/ts-resolve.mjs scripts/gen-assistant-index.mjs [--check]
@@ -30,6 +30,7 @@ export async function loadSources() {
   const { llmsBody } = await load('content/llms.ts');
   const pricing = await load('content/pricing.ts');
   const pages = await load('content/pages.ts');
+  const { legalDocs, legalPlainText } = await load('content/legal.ts');
   const { faqEntries } = await load('content/assistant/faq.ts');
   const { SITE_URL } = await load('lib/site-config.ts');
   const { AssistantIndexSchema, FaqEntrySchema } = await load('lib/assistant/schemas.ts');
@@ -66,6 +67,18 @@ export async function loadSources() {
     ['/open-source', pages.openSourceSections],
     ['/lab', pages.labSections],
   ].flatMap(([url, sections]) => sections.map((s) => ({ url, anchor: s.anchor, title: s.title, paragraphs: s.paragraphs })));
+  // The /legal pages (founder decision 2026-12-18). Sections marked `indexed: false` (placeholders) stay out.
+  const legalSections = legalDocs.flatMap((doc) =>
+    doc.sections
+      .filter((s) => s.indexed !== false)
+      .map((s) => ({
+        url: doc.url,
+        anchor: s.anchor,
+        title: `${doc.name}: ${s.title}`,
+        paragraphs: s.paragraphs.map(legalPlainText),
+        product: doc.product ?? null,
+      })),
+  );
 
   const faqs = faqEntries.map((f) => FaqEntrySchema.parse(f));
   return {
@@ -79,7 +92,7 @@ export async function loadSources() {
       siteUrl: SITE_URL,
       corePricing,
       plans,
-      pages: pageSections,
+      pages: [...pageSections, ...legalSections],
       faqs,
     },
     AssistantIndexSchema,

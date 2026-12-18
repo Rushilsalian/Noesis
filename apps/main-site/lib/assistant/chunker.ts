@@ -155,6 +155,8 @@ export interface PageSectionSource {
   anchor: string;
   title: string;
   paragraphs: readonly string[];
+  /** Set when the page is about one product; a Lab product makes its chunks Lab chunks. */
+  product?: string | null;
 }
 
 export interface PlanSource {
@@ -311,7 +313,7 @@ export function buildChunks(src: ChunkSources): IndexChunk[] {
   }
   units.push(...llmsUnits(src.llmsBody, src.siteUrl));
   for (const s of src.pages) {
-    units.push({ title: s.title, url: s.url, anchor: s.anchor, product: null, kind: 'page', text: s.paragraphs.join('\n') });
+    units.push({ title: s.title, url: s.url, anchor: s.anchor, product: s.product ?? null, kind: 'page', text: s.paragraphs.join('\n') });
   }
   return unitsToChunks(units, src.labSlugs);
 }
