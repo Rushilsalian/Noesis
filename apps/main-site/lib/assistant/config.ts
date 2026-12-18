@@ -18,11 +18,23 @@ export const B_FAQ_RATIO = 0.6;
  */
 export const LAB_PENALTY = 0.8;
 
-/** P2 semantic (cosine) placeholders; unused in P1. */
-export const T_FAQ = 0.78;
+/**
+ * Semantic (cosine) thresholds, calibrated against lib/assistant/eval/questions.ts with the pinned model
+ * (see the P2 handoff for the scores and how many questions each change flipped).
+ */
+/** A FAQ phrasing at or above this cosine answers alone (one card). */
+export const T_FAQ = 0.8;
+/** Cosine floor for a content chunk to be shown at all. */
 export const T_MIN = 0.35;
-/** P2 cosine-score subtraction for Lab chunks. */
+/** Cosine subtraction for chunks with `lab: true`, unless the query names a Lab product. */
 export const LAB_PENALTY_SEMANTIC = 0.08;
+
+/** The worker stays on BM25 if the model is not ready within this long (spec §6 capability gate). */
+export const MODEL_READY_TIMEOUT_MS = 20_000;
+/** Bump when the text that is embedded per chunk or FAQ phrasing changes; part of the index hash. */
+export const EMBED_RECIPE = 'v1';
+/** Self-hosted model and runtime live under this prefix + `<assetVersion>/{models,ort}/`. */
+export const ASSET_ROOT = '/assistant/';
 
 export const MAX_QUERY_CHARS = 300;
 export const TOP_K = 3;

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { STUDIO_DESCRIPTION, STUDIO_TAGLINE } from '@noesis/shared';
 import { ThemeScript } from '@noesis/ui/layout/theme-script';
 import { darkColors, lightColors } from '@noesis/ui/tokens';
-import { AssistantLauncher } from '../components/assistant/launcher';
+import { AssistantMount } from '../components/assistant/mount';
 import { organizationJsonLd } from '../components/seo';
 import { SiteFooter } from '../components/site-footer';
 import { SiteHeader } from '../components/site-header';
@@ -57,7 +57,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <SiteFooter />
-        {process.env.NEXT_PUBLIC_ASSISTANT === '1' ? <AssistantLauncher /> : null}
+        <AssistantMount />
       </body>
     </html>
   );

@@ -16,6 +16,7 @@ const index: AssistantIndex = {
   model: null,
   vectors: null,
   scales: null,
+  faqVectors: null,
   chunks: faqEntries.map((faq) => ({
     id: `${faq.source.url}#${faq.source.anchor ?? ''}:${faq.id}`,
     title: faq.source.title,

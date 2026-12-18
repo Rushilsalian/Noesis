@@ -5,7 +5,8 @@
  */
 import { createHash } from 'node:crypto';
 import { anchorSlug } from '../../content/assistant/anchors';
-import type { AssistantIndex, ChunkKind, FaqEntry, IndexChunk } from './schemas';
+import { EMBED_RECIPE } from './config';
+import { AssistantIndexSchema, type AssistantIndex, type ChunkKind, type FaqEntry, type IndexChunk, type ModelInfo } from './schemas';
 
 export const CHUNKER_VERSION = 'v1' as const;
 export const MAX_WORDS = 120;
@@ -319,18 +320,45 @@ export function buildChunks(src: ChunkSources): IndexChunk[] {
 
 const norm = (s: string): string => s.replace(/\s+/g, ' ').trim();
 
-/** sha256 over the normalised chunks, chunker version and model id + revision ("none" in P1). */
+/** The pinned model as recorded in content/assistant/model.lock.json. */
+export interface ModelRef {
+  id: string;
+  revision: string;
+  /** First 8 hex of the lock file's sha256: the `/assistant/<assetVersion>/` path segment. */
+  assetVersion: string;
+}
+
+export const MODEL_DIMS = 384 as const;
+
+export function modelInfoFor(ref: ModelRef): ModelInfo {
+  return { id: ref.id, revision: ref.revision, dims: MODEL_DIMS, dtype: 'q8', pooling: 'mean', normalize: true, assetVersion: ref.assetVersion };
+}
+
+/** sha256 over the normalised chunks, chunker version, model id + revision and the embedding recipe ("none" without a model). */
 export function computeSourceHash(chunks: readonly IndexChunk[], model: { id: string; revision: string } | null): string {
   const h = createHash('sha256');
   h.update(JSON.stringify({
     chunker: CHUNKER_VERSION,
-    model: model ? `${model.id}@${model.revision}` : 'none',
+    model: model ? `${model.id}@${model.revision}#${EMBED_RECIPE}` : 'none',
     chunks: chunks.map((c) => [c.id, c.kind, c.lab, c.faqId ?? null, norm(c.title), norm(c.text)]),
   }));
   return h.digest('hex');
 }
 
-/** P1 index: BM25 only (model, vectors and scales are null). */
+/** One row per FAQ phrasing, in `faqs` order: the FAQ id and the phrasing that gets embedded. */
+export function faqPhrasings(faqs: readonly FaqEntry[]): { faqIds: string[]; questions: string[] } {
+  const faqIds: string[] = [];
+  const questions: string[] = [];
+  for (const f of faqs) {
+    for (const q of f.questions) {
+      faqIds.push(f.id);
+      questions.push(q);
+    }
+  }
+  return { faqIds, questions };
+}
+
+/** Index without vectors: BM25 only (model, vectors, scales and faqVectors are null). */
 export function buildIndex(chunks: readonly IndexChunk[]): AssistantIndex {
   return {
     version: 1,
@@ -340,6 +368,7 @@ export function buildIndex(chunks: readonly IndexChunk[]): AssistantIndex {
     chunks: [...chunks],
     vectors: null,
     scales: null,
+    faqVectors: null,
   };
 }
 
@@ -347,7 +376,35 @@ export function serializeIndex(index: AssistantIndex): string {
   return `${JSON.stringify(index)}\n`;
 }
 
-/** True when `existingJson` differs from what the sources produce now. */
-export function isIndexStale(existingJson: string | null, src: ChunkSources): boolean {
-  return existingJson !== serializeIndex(buildIndex(buildChunks(src)));
+const b64Bytes = (b64: string): number => Buffer.from(b64, 'base64').length;
+
+/**
+ * True when `existingJson` no longer matches what the sources produce now. Needs no embedding model.
+ * Without `model` the file must be the BM25-only index byte for byte. With `model` (the lock file's pin) the
+ * chunks, source hash (which covers chunk text, chunker version, model id + revision and the embedding recipe),
+ * model info and the shape of every vector block must match; the vector values themselves are not recomputed.
+ */
+export function isIndexStale(existingJson: string | null, src: ChunkSources, model: ModelRef | null = null): boolean {
+  if (existingJson === null) return true;
+  const chunks = buildChunks(src);
+  if (model === null) return existingJson !== serializeIndex(buildIndex(chunks));
+
+  let raw: Partial<Record<keyof AssistantIndex, unknown>> & { faqVectors?: { faqIds?: string[]; vectors?: string; scales?: number[] } | null };
+  try {
+    raw = JSON.parse(existingJson);
+  } catch {
+    return true;
+  }
+  if (!AssistantIndexSchema.safeParse(raw).success) return true;
+  if (JSON.stringify(raw.chunks) !== JSON.stringify(chunks)) return true;
+  if (raw.sourceHash !== computeSourceHash(chunks, model)) return true;
+  if (JSON.stringify(raw.model) !== JSON.stringify(modelInfoFor(model))) return true;
+  const vectors = raw.vectors;
+  const scales = raw.scales;
+  const fv = raw.faqVectors;
+  if (typeof vectors !== 'string' || !Array.isArray(scales) || !fv || typeof fv.vectors !== 'string' || !fv.scales || !fv.faqIds) return true;
+  if (b64Bytes(vectors) !== chunks.length * MODEL_DIMS || scales.length !== chunks.length) return true;
+  const phrasings = faqPhrasings(src.faqs);
+  if (JSON.stringify(fv.faqIds) !== JSON.stringify(phrasings.faqIds)) return true;
+  return b64Bytes(fv.vectors) !== phrasings.faqIds.length * MODEL_DIMS || fv.scales.length !== phrasings.faqIds.length;
 }

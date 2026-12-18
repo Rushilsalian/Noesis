@@ -26,8 +26,17 @@ const PRODUCT_PATTERNS: readonly { product: InstallProduct; explicit: RegExp; sy
   },
 ];
 
+/** "without installing anything", "no install needed": the visitor wants to avoid installing. */
+const NEGATED_INSTALL_RE = /\b(?:without|no|never|avoid|skip)\s+(?:\w+\s+)?install\w*|\bdon'?t (?:want|need|have) to install\b/i;
+/** Licence and source questions mention npm/pip as places, not as a request for steps. */
+const ABOUT_RE = /\b(?:licen[cs]\w*|open[- ]source|free software|source code)\b/i;
+/** An explicit request to install or run something; it keeps install intent even in a licence question. */
+const VERB_RE = /\b(?:install\w*|set ?up|setting up|get(?:ting)?\s+(?:\w+\s+){0,2}(?:running|started))\b/i;
+
 export function detectInstallIntent(query: string): { install: boolean; product: InstallProduct | null } {
-  const install = INSTALL_RE.test(query) || (WEAK_RE.test(query) && PROBLEM_RE.test(query));
+  const strong =
+    INSTALL_RE.test(query) && !NEGATED_INSTALL_RE.test(query) && !(ABOUT_RE.test(query) && !VERB_RE.test(query));
+  const install = strong || (WEAK_RE.test(query) && PROBLEM_RE.test(query));
   if (!install) return { install: false, product: null };
   const named = PRODUCT_PATTERNS.filter((p) => p.explicit.test(query));
   if (named.length === 1 && named[0]) return { install, product: named[0].product };

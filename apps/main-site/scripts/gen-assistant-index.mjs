@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 /**
  * Generates public/assistant/index.json for "Ask Noesis" (docs/specs/site-assistant.md §6).
- * P1: BM25 only, so model, vectors and scales are null and no ML dependency is needed.
+ * Embeds every chunk and every FAQ phrasing with the pinned model (content/assistant/model.lock.json), Int8 per-row
+ * scale. `gen` needs the fetched model (pnpm -F main-site fetch:assistant); `--check` does not.
  *
  * Sources: registry products, lineageGuide + installSnippets (content/snippets.ts), content/llms.ts,
  * content/pricing.ts + PLAN_DEFINITIONS (@noesis/shared), content/pages.ts and content/assistant/faq.ts.
  *
  * Usage (from apps/main-site):
  *   node --import ./scripts/ts-resolve.mjs scripts/gen-assistant-index.mjs [--check]
- * --check recomputes the index and exits 1 when the committed file is stale; it writes nothing.
+ * --check recomputes chunks, hash and vector shapes without the model and exits 1 when the committed file is stale;
+ * it writes nothing.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -84,30 +86,41 @@ export async function loadSources() {
   };
 }
 
-/** Builds the validated index file content from the current sources. */
+/** Builds the validated semantic index (needs the fetched model). */
 export async function generate() {
   const { sources, AssistantIndexSchema } = await loadSources();
-  const { buildChunks, buildIndex, serializeIndex } = await load('lib/assistant/chunker.ts');
-  const index = buildIndex(buildChunks(sources));
+  const { buildChunks, serializeIndex } = await load('lib/assistant/chunker.ts');
+  const { buildSemanticIndex } = await load('lib/assistant/semantic-index.ts');
+  const { createNodeEmbedder, modelRefFromLock } = await import('./assistant-embedder.mjs');
+  const embed = await createNodeEmbedder();
+  const index = await buildSemanticIndex(buildChunks(sources), sources.faqs, modelRefFromLock(), embed);
   AssistantIndexSchema.parse(index);
-  return { json: serializeIndex(index), chunks: index.chunks.length, sourceHash: index.sourceHash };
+  return { json: serializeIndex(index), chunks: index.chunks.length, faqRows: index.faqVectors.faqIds.length, sourceHash: index.sourceHash };
+}
+
+/** True when the committed index is stale. Needs no model: chunks, hash, model pin and vector shapes are compared. */
+export async function isStale() {
+  const { sources } = await loadSources();
+  const { isIndexStale } = await load('lib/assistant/chunker.ts');
+  const { modelRefFromLock } = await import('./assistant-embedder.mjs');
+  const current = existsSync(outFile) ? readFileSync(outFile, 'utf8') : null;
+  return isIndexStale(current, sources, modelRefFromLock());
 }
 
 async function main() {
-  const check = process.argv.includes('--check');
-  const { json, chunks, sourceHash } = await generate();
-  if (check) {
-    const current = existsSync(outFile) ? readFileSync(outFile, 'utf8') : null;
-    if (current !== json) {
-      console.error('public/assistant/index.json is stale or missing. Run: pnpm -F main-site gen:assistant');
+  if (process.argv.includes('--check')) {
+    if (await isStale()) {
+      console.error('public/assistant/index.json is stale or missing. Run: pnpm -F main-site fetch:assistant && pnpm -F main-site gen:assistant');
       process.exit(1);
     }
-    console.log(`assistant index up to date (${chunks} chunks, ${sourceHash.slice(0, 12)})`);
+    const { assetVersion } = (await import('./fetch-assistant-model.mjs')).readLock();
+    console.log(`assistant index up to date (model assets ${assetVersion})`);
     return;
   }
+  const { json, chunks, faqRows, sourceHash } = await generate();
   mkdirSync(dirname(outFile), { recursive: true });
   writeFileSync(outFile, json);
-  console.log(`wrote public/assistant/index.json: ${chunks} chunks, ${json.length} bytes, ${sourceHash.slice(0, 12)}`);
+  console.log(`wrote public/assistant/index.json: ${chunks} chunks + ${faqRows} FAQ phrasings embedded, ${json.length} bytes, ${sourceHash.slice(0, 12)}`);
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

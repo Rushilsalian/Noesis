@@ -20,6 +20,13 @@ describe('detectInstallIntent', () => {
     ['How does the token keep tenants apart in Embed?', false, null],
     ['Does Lineage need Python?', false, null],
     ['Which driver does Lineage use for PostgreSQL?', false, null],
+    // Held-out QA false positives: avoiding an install, or asking about licences.
+    ['can I explore the schema in a browser without installing anything', false, null],
+    ['no install needed for the viewer?', false, null],
+    ['is the dashboard component package on npm free software', false, null],
+    ['what licence is the pip package under', false, null],
+    ['how do I install the open-source Lineage CLI', true, 'lineage'],
+    ['npm install noesis-embed', true, 'embed'],
   ])('%s', (q, install, product) => {
     expect(detectInstallIntent(q)).toEqual({ install, product });
   });

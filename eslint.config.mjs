@@ -5,7 +5,7 @@ import nextTs from 'eslint-config-next/typescript';
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores(['**/.next/**', '**/node_modules/**', '**/.turbo/**', '**/dist/**', '**/next-env.d.ts', 'scripts/**']),
+  globalIgnores(['**/.next/**', '**/node_modules/**', '**/.turbo/**', '**/dist/**', '**/next-env.d.ts', 'scripts/**', 'apps/main-site/public/assistant/*/**']),
   { settings: { react: { version: '19' } } },
   {
     rules: {

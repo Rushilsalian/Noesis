@@ -76,8 +76,21 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      # Self-hosted assistant model + ORT wasm (sha256-checked against model.lock.json) so the
+      # semantic eval runs; ASSISTANT_REQUIRE_SEMANTIC makes it fail instead of skipping.
+      - name: Cache assistant model
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/main-site/public/assistant/*/
+          key: assistant-model-${{ hashFiles('apps/main-site/content/assistant/model.lock.json') }}
+
+      - name: Fetch assistant model
+        run: pnpm -F main-site fetch:assistant
+
       - name: Test
         run: pnpm test
+        env:
+          ASSISTANT_REQUIRE_SEMANTIC: '1'
 
       - name: Build
         run: pnpm build
@@ -85,12 +98,27 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder
 
+      # The default build above has NEXT_PUBLIC_ASSISTANT unset: it must contain no assistant code at all.
+      - name: Site assistant absent when flag is off
+        run: pnpm vitest run apps/main-site/lib/assistant/eval/flag-off.test.ts
+        env:
+          ASSISTANT_EXPECT_FLAG_OFF: '1'
+
       # Needs the main-site build output: every assistant source link and index anchor must exist
       # in the prerendered HTML, and the committed assistant index must match its sources.
       - name: Site assistant index and anchors
         run: pnpm -F main-site check:assistant && pnpm vitest run apps/main-site/lib/assistant/anchors.test.ts
         env:
           ASSISTANT_ANCHORS_REQUIRED: '1'
+
+      # The default build has the assistant off; rebuild main-site with it on and check spec §7 budgets.
+      - name: Site assistant budgets
+        run: |
+          NEXT_PUBLIC_ASSISTANT=1 pnpm -F main-site build
+          pnpm -F main-site check:assistant-budget
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder
 
       # Rebuilds noesis-embed with ECharts external and gzips each entry plus its chunks
       # (index.js <= 150 KB, react.js <= 40 KB). Runs after Build because it overwrites

@@ -106,4 +106,5 @@ export const fixtureIndex: AssistantIndex = {
   chunks: fixtureChunks,
   vectors: null,
   scales: null,
+  faqVectors: null,
 };
