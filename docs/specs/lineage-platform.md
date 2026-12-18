@@ -271,7 +271,7 @@ The device-start response returns the lineage host as `verificationUri`.
 | `maxObjectsPerScan` (hosted) | 2,000 | 20,000 | 20,000 |
 | `members` (allowed to use gated features) | 1 | 3 | 15 |
 | `storedCompare` | no | yes | yes |
-| **Monthly INR (proposed, founder to confirm before M8 ships)** | ₹0 | ₹1,499 | ₹4,999 |
+| **Monthly INR (set 2026-12-18, founder decision)** | ₹0 | ₹999 | ₹3,999 |
 
 Every plan keeps one active scan per workspace. The hard caps (5,000 modules, 20 MiB) send big databases to the CLI.
 

@@ -34,7 +34,27 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-h3 font-semibold">3. UPI payment proof retention</h2>
+        <h2 className="text-h3 font-semibold">3. Website analytics</h2>
+        <p className="text-muted-foreground">
+          This website (usenoesis.dev) uses Google Analytics, loaded through Google Tag Manager, to understand which
+          pages are visited and how they are used: page views, scrolling, clicks on links to other sites, file
+          downloads and form interactions. Google sets analytics cookies in your browser and receives your IP address
+          and browser details to do this, under{' '}
+          <a
+            href="https://policies.google.com/privacy"
+            className="font-medium text-primary underline-offset-4 hover:underline"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Google&apos;s privacy policy
+          </a>
+          . We use these reports only to improve the site. Nothing you type into Ask Noesis is sent to Google. You can
+          block analytics with your browser&apos;s tracking protection or a content blocker without losing access to
+          the site.
+        </p>
+      </section>
+      <section className="space-y-2">
+        <h2 className="text-h3 font-semibold">4. UPI payment proof retention</h2>
         <p className="text-muted-foreground">
           When you submit a UPI payment screenshot or PDF for manual verification, the proof file is stored in a
           private, server-only storage bucket solely to verify the transaction and resolve billing disputes. Uploaded
@@ -43,7 +63,7 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-h3 font-semibold">4. Security safeguards</h2>
+        <h2 className="text-h3 font-semibold">5. Security safeguards</h2>
         <p className="text-muted-foreground">
           Stored datasource credentials are encrypted at rest with versioned AES-GCM keys. Authentication codes and
           session tokens are stored only as cryptographic HMAC-SHA256 digests. Error monitoring and audit logs redact
@@ -51,7 +71,7 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-h3 font-semibold">5. Data Principal rights</h2>
+        <h2 className="text-h3 font-semibold">6. Data Principal rights</h2>
         <p className="text-muted-foreground">
           Under the DPDP Act 2023, you may request access, correction, or erasure of your workspace account or waitlist
           data, or raise a grievance through the contact link above.
