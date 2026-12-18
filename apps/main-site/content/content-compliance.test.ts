@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadBrandRegistry } from '../lib/registry';
@@ -116,5 +117,11 @@ describe('assistant copy compliance', () => {
     for (const s of [...faqText, ...nudgeText, ...flowText]) {
       expect(s).not.toMatch(/\b(our (support )?team will (reply|respond)|a human|live chat|chat with (us|an agent))\b/i);
     }
+  });
+
+  it('tracks no file under public/assistant/ in git except index.json (model and ORT binaries stay git-ignored)', () => {
+    const out = execFileSync('git', ['ls-files', '--', 'public/assistant'], { cwd: join(__dirname, '..'), encoding: 'utf8' });
+    const tracked = out.split(/\r?\n/).filter(Boolean);
+    expect(tracked.filter((f) => f !== 'public/assistant/index.json')).toEqual([]);
   });
 });

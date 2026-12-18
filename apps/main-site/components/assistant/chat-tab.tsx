@@ -69,7 +69,7 @@ export function ChatTab({
   }, [input]);
 
   const active = input.trim() ? submitted : '';
-  const { answer } = engine;
+  const { answer, semantic } = engine;
   const [answered, setAnswered] = useState<{ query: string; value: AnswerResult } | null>(null);
   useEffect(() => {
     if (!answer || !active) return;
@@ -80,7 +80,8 @@ export function ChatTab({
     return () => {
       cancelled = true;
     };
-  }, [answer, active]);
+    // `semantic` is a dependency so a query answered by BM25 while the model loaded is asked again once it is ready.
+  }, [answer, active, semantic]);
   // Only ever show the answer to the query that is current now.
   const result = answered && answered.query === active ? answered.value : null;
 

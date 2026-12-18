@@ -98,6 +98,12 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder
 
+      # The default build above has NEXT_PUBLIC_ASSISTANT unset: it must contain no assistant code at all.
+      - name: Site assistant absent when flag is off
+        run: pnpm vitest run apps/main-site/lib/assistant/eval/flag-off.test.ts
+        env:
+          ASSISTANT_EXPECT_FLAG_OFF: '1'
+
       # Needs the main-site build output: every assistant source link and index anchor must exist
       # in the prerendered HTML, and the committed assistant index must match its sources.
       - name: Site assistant index and anchors

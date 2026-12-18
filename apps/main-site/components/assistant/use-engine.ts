@@ -16,6 +16,8 @@ export interface Engine {
   answer: ((query: string) => Promise<AnswerResult | null>) | null;
   /** True once loading has finished and the engine is on BM25 (no semantic search). Not set while the model loads. */
   basicSearch: boolean;
+  /** True once the worker answers with semantic search. A change re-asks the current query (it may have had a BM25 answer). */
+  semantic: boolean;
   /** FAQ ids whose source is a Noesis Lab product (drives the Lab badge on FAQ cards). */
   labFaqIds: ReadonlySet<string>;
 }
@@ -75,7 +77,7 @@ interface Pending {
   resolve: (result: AnswerResult | null) => void;
 }
 
-const INITIAL: Engine = { status: 'loading', answer: null, basicSearch: false, labFaqIds: new Set() };
+const INITIAL: Engine = { status: 'loading', answer: null, basicSearch: false, semantic: false, labFaqIds: new Set() };
 
 /**
  * Loads `index.json` once, when the panel first mounts (i.e. on first open) and nowhere else.
@@ -96,7 +98,7 @@ export function useEngine(): Engine {
 
     const publish = (status: Engine['status'], basicSearch: boolean, answer: Engine['answer']): void => {
       if (controller.signal.aborted || !index) return;
-      setEngine({ status, answer, basicSearch, labFaqIds: labIds(index) });
+      setEngine({ status, answer, basicSearch, semantic: false, labFaqIds: labIds(index) });
     };
 
     const fallback = (reason: string): void => {
@@ -160,7 +162,9 @@ export function useEngine(): Engine {
           const semantic = msg.mode === 'semantic';
           // While the model loads BM25 already answers, so nothing extra is shown.
           const basic = !semantic && msg.reason !== 'loading-model';
-          setEngine((prev) => (prev.basicSearch === basic ? prev : { ...prev, basicSearch: basic }));
+          setEngine((prev) =>
+            prev.basicSearch === basic && prev.semantic === semantic ? prev : { ...prev, basicSearch: basic, semantic },
+          );
         } else {
           console.warn(`[assistant] worker ${msg.code}`);
           toMainThread();
