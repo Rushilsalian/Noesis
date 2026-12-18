@@ -133,11 +133,35 @@ describe('install snippets', () => {
     }
   });
 
-  it('uses the mssql extra for every SQL Server command, double-quoted on Windows cmd', () => {
+  it('installs or runs SQL Server with the double-quoted mssql extra', () => {
     for (const [key, snippet] of Object.entries(installSnippets)) {
-      if (!key.startsWith('lineage-') || !key.includes('mssql') || key.endsWith('installed')) continue;
-      expect(snippet.code).toContain('[mssql]');
-      if (key.endsWith('-cmd')) expect(snippet.code).not.toContain("'");
+      if (!key.startsWith('lineage-')) continue;
+      const fetchesPackage = /\b(uvx|install)\b/.test(snippet.code) && !/\b(render|update-shell)\b/.test(snippet.code);
+      if (fetchesPackage && key.includes('mssql')) expect(snippet.code, key).toContain('"noesis-lineage[mssql]"');
+    }
+  });
+
+  it('keeps Lineage commands paste-ready in PowerShell, cmd.exe, bash and zsh', () => {
+    for (const [key, snippet] of Object.entries(installSnippets)) {
+      if (!key.startsWith('lineage-') || key.startsWith('lineage-mcp') || key.startsWith('lineage-skill')) continue;
+      // Single quotes break cmd.exe; only the macOS/Linux password prompts may use them.
+      if (!key.endsWith('-sh')) expect(snippet.code, key).not.toContain("'");
+      // No comments (cmd.exe passes # through as an argument) and every user value is quoted, so PowerShell
+      // does not split "host,1433" at the comma.
+      expect(snippet.code, key).not.toContain('#');
+      for (const flag of ['--server', '--database', '--user']) {
+        if (snippet.code.includes(`${flag} `)) expect(snippet.code, key).toMatch(new RegExp(`${flag} "YOUR_[A-Z]+"`));
+      }
+    }
+  });
+
+  it('gives every Lineage CLI run a password step and a render command for its shell and manager', () => {
+    for (const node of Object.values(installFlows.lineage.nodes)) {
+      if (node.kind !== 'commands' || !node.id.startsWith('cli-run-')) continue;
+      const [, , shell, db, manager] = node.id.split('-');
+      expect(node.snippetIds, node.id).toContain(`lineage-password-${db}-${shell}`);
+      expect(node.snippetIds, node.id).toContain(`lineage-clear-password-${db}-${shell}`);
+      expect(node.snippetIds, node.id).toContain(manager === 'uvx' ? 'lineage-render' : 'lineage-render-installed');
     }
   });
 });

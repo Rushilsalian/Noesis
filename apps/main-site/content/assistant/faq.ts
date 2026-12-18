@@ -81,9 +81,10 @@ export const faqEntries: readonly FaqEntry[] = [
       'Can Lineage use Windows authentication?',
       'Where do I put my SQL Server password?',
       'Do I need admin rights on the server to run a scan?',
+      'Why does the Lineage scan say login failed when SSMS connects?',
     ],
     answer:
-      'A scan covers one database per run. Use the server name exactly as you type it in SSMS. Any login that can see the objects works: the scan only reads catalog views and never touches your data. You are prompted for the password, or it is read from NOESIS_MSSQL_PASSWORD.',
+      'A scan covers one database per run. Use the server name exactly as you type it in SSMS. Any login that can see the objects works: the scan only reads catalog views and never touches your data. Put the password in NOESIS_MSSQL_PASSWORD in the same terminal before the scan; the install helper has the command for each shell. Pasting into the hidden password prompt can change the password and fail the login.',
     source: lineage('get-started-scan-sql-server', 'Lineage: Scan SQL Server'),
     product: 'lineage',
     action: { kind: 'install', product: 'lineage' },
@@ -96,7 +97,7 @@ export const faqEntries: readonly FaqEntry[] = [
       'Where do I put my PostgreSQL password for Lineage?',
     ],
     answer:
-      'Use the scan command with the postgres dialect. The session runs as READ ONLY. You are prompted for the password, or it is read from NOESIS_PG_PASSWORD.',
+      'Use the scan command with the postgres dialect. The session runs as READ ONLY. Put the password in NOESIS_PG_PASSWORD in the same terminal before the scan; the install helper has the command for each shell.',
     source: lineage('get-started-scan-postgres', 'Lineage: Scan PostgreSQL'),
     product: 'lineage',
     action: { kind: 'install', product: 'lineage' },
