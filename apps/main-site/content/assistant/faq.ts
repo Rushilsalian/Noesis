@@ -549,9 +549,10 @@ export const faqEntries: readonly FaqEntry[] = [
       'Where is the Noesis code?',
       'Which parts of Noesis are Apache-2.0 and which are not?',
       'Can I read the source of the Embed SDK?',
+      'Where is your GitHub?',
     ],
     answer:
-      'The Lineage CLI and local viewer, the Lineage MCP server and the noesis-embed SDK are open source under Apache-2.0, so you can inspect, audit and run them. Every open-source package is available on GitHub. Hosted plans, such as Embed workspaces, are priced on the Pricing page.',
+      'The Lineage CLI and local viewer, the Lineage MCP server and VS Code extension, the noesis-embed SDK and the Embed MCP server are open source under Apache-2.0, so you can inspect, audit and run them. They are all in one public GitHub repository, github.com/usenoesis/Noesis, and the Open source page lists the folder for each. Hosted plans, such as Embed workspaces, are priced on the Pricing page.',
     source: OPEN_SOURCE,
     product: null,
   },

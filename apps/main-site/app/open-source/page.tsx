@@ -1,7 +1,7 @@
 import { Bullets, ButtonLink, CtaBand, PageHero, Section } from '../../components/blocks';
 import { ProductCard } from '../../components/product-card';
 import { pageMetadata } from '../../components/seo';
-import { openSourceCommitments } from '../../content/pages';
+import { openSourceCodeLocations, openSourceCommitments } from '../../content/pages';
 import { getBrandRegistry } from '../../lib/registry';
 import { GITHUB_URL, webAppLinks } from '../../lib/site-config';
 
@@ -47,6 +47,15 @@ export default function OpenSourcePage() {
             </li>
           ))}
         </ul>
+      </Section>
+
+      <Section id="code" eyebrow="GitHub" title="Where the code lives.">
+        <Bullets items={openSourceCodeLocations} />
+        <div className="mt-6">
+          <ButtonLink href={GITHUB_URL} external arrow>
+            Open github.com/usenoesis/Noesis
+          </ButtonLink>
+        </div>
       </Section>
 
       <Section id="principles" tone="muted" eyebrow="Why open source" title="Inspectable by default.">
