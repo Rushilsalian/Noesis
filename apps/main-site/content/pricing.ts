@@ -24,7 +24,7 @@ export const corePricing: Readonly<Record<string, CorePricing>> = {
   lineage: {
     price: 'Free CLI, app from ₹0 / month',
     detail:
-      'The CLI, local viewer, MCP server and VS Code extension are Apache-2.0 and always free. The Lineage app at lineage.usenoesis.dev has a free tier (3 hosted scans a month on 1 datasource) and paid Pro and Team plans, paid in INR via UPI.',
+      'The CLI, local viewer, MCP server and VS Code extension are Apache-2.0 and always free. The Lineage app at lineage.usenoesis.dev has a free tier (3 hosted scans a month on 1 datasource), then Pro at ₹999 and Team at ₹3,999 a month, paid in INR via UPI.',
   },
   embed: {
     price: 'From ₹0 / month',
@@ -35,6 +35,11 @@ export const corePricing: Readonly<Record<string, CorePricing>> = {
     detail: 'We will publish pricing before the beta ends, and beta users hear first.',
   },
 };
+
+export const lineagePlansSection = {
+  title: 'Lineage app plans',
+  lead: 'The CLI and local viewer stay free. These plans cover hosted scans, stored history and team features in the Lineage app, paid in INR via UPI.',
+} as const;
 
 export const pricingPlansSection = {
   title: 'Embed workspace plans',

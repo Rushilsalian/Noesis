@@ -2,7 +2,7 @@ import { ProductLockup } from '@noesis/ui/brand/product-lockup';
 import { StatusBadge } from '@noesis/ui/brand/status-badge';
 import { ArrowLink, ButtonLink, Container, DarkBand, Eyebrow, Section } from '../../components/blocks';
 import { LabList } from '../../components/lab';
-import { Plans } from '../../components/plans';
+import { LineagePlans, Plans } from '../../components/plans';
 import { pageMetadata } from '../../components/seo';
 import {
   corePricing,
@@ -11,6 +11,7 @@ import {
   pricingLabSection,
   pricingMetaDescription,
   pricingPlansSection,
+  lineagePlansSection,
 } from '../../content/pricing';
 import { getBrandRegistry, getLabProducts, getProductBySlug } from '../../lib/registry';
 
@@ -69,6 +70,10 @@ export default function PricingPage() {
         lead={pricingPlansSection.lead}
       >
         <Plans />
+      </Section>
+
+      <Section id="lineage-plans" title={lineagePlansSection.title} lead={lineagePlansSection.lead}>
+        <LineagePlans />
       </Section>
 
       {lab.length > 0 ? (

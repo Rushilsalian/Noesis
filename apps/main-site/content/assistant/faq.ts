@@ -246,7 +246,7 @@ export const faqEntries: readonly FaqEntry[] = [
       'Can I use Lineage without paying anything?',
     ],
     answer:
-      'The Lineage CLI, local viewer, MCP server and VS Code extension are free and open source under Apache-2.0. The Lineage app at lineage.usenoesis.dev has a free tier (3 hosted scans a month on 1 datasource) and paid Pro and Team plans, paid in INR via UPI. See the Pricing page for the details.',
+      'The Lineage CLI, local viewer, MCP server and VS Code extension are free and open source under Apache-2.0. The Lineage app at lineage.usenoesis.dev has a free tier (3 hosted scans a month on 1 datasource) and paid Pro and Team plans, paid in INR via UPI. See the Pricing page for the prices.',
     source: { url: '/pricing', anchor: 'pricing-lineage', title: 'Pricing: Lineage' },
     product: 'lineage',
   },
