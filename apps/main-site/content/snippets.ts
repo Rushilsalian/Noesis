@@ -63,36 +63,42 @@ uvx noesis-lineage --help
 uv tool install noesis-lineage        # or: pipx install noesis-lineage
 noesis-lineage --version
 
-# SQL Server needs the mssql driver extra
-uv tool install 'noesis-lineage[mssql]'   # or: pipx install 'noesis-lineage[mssql]'`,
+# SQL Server needs the mssql driver extra (keep the double quotes)
+uv tool install "noesis-lineage[mssql]"   # or: pipx install "noesis-lineage[mssql]"`,
   },
   {
     id: 'scan-sql-server',
     title: '2. Scan SQL Server',
-    body: 'Scans one database per run. Use the server name exactly as you type it in SSMS. Any login that can see the objects works, admin logins included: the scan only reads catalog views and never touches your data. You are prompted for the password, or it is read from NOESIS_MSSQL_PASSWORD.',
+    body: 'Scans one database per run. Use the server name exactly as you type it in SSMS. Any login that can see the objects works, admin logins included: the scan only reads catalog views and never touches your data. Set NOESIS_MSSQL_PASSWORD in the same terminal first. PowerShell is shown; in cmd.exe use set /p "NOESIS_MSSQL_PASSWORD=Password: ", and on macOS/Linux use read -rs NOESIS_MSSQL_PASSWORD; export NOESIS_MSSQL_PASSWORD. Typing into the hidden prompt works too, but pasting into it can change the password.',
     label: 'SQL Server (T-SQL)',
-    code: `# SQL Server authentication
-uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server sql01 --database Sales --user report_reader -o sales.json
+    code: `# Password first, into this terminal only (PowerShell)
+$env:NOESIS_MSSQL_PASSWORD = Read-Host "SQL Server password"
 
-# Windows authentication
-uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server sql01 --database Sales --auth windows -o sales.json
+# SQL Server authentication
+uvx --from "noesis-lineage[mssql]" noesis-lineage scan --server "sql01" --database "Sales" --user "report_reader" -o sales.json
+
+# Windows authentication (no password needed)
+uvx --from "noesis-lineage[mssql]" noesis-lineage scan --server "sql01" --database "Sales" --auth windows -o sales.json
 
 # Named instance, or a dev server with a self-signed certificate
-uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server "sql01\\SQLEXPRESS" --database Sales --user sa --trust-server-certificate -o sales.json
+uvx --from "noesis-lineage[mssql]" noesis-lineage scan --server "sql01\\SQLEXPRESS" --database "Sales" --user "sa" --trust-server-certificate -o sales.json
 
-# Custom port
-uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server sql01,1433 --database Sales --user sa -o sales.json
+# Custom port: keep the quotes, PowerShell splits an unquoted host,port
+uvx --from "noesis-lineage[mssql]" noesis-lineage scan --server "sql01,1433" --database "Sales" --user "sa" -o sales.json
 
 # Only some schemas, with table row counts
-uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server sql01 --database Sales --user report_reader --schema dbo --schema sales --row-counts -o sales.json`,
+uvx --from "noesis-lineage[mssql]" noesis-lineage scan --server "sql01" --database "Sales" --user "report_reader" --schema dbo --schema sales --row-counts -o sales.json`,
   },
   {
     id: 'scan-postgres',
     title: '3. Or scan PostgreSQL',
-    body: 'The session runs as READ ONLY. You are prompted for the password, or it is read from NOESIS_PG_PASSWORD.',
+    body: 'The session runs as READ ONLY. Set NOESIS_PG_PASSWORD in the same terminal first, or type the password at the prompt.',
     label: 'PostgreSQL',
-    code: `# Port defaults to 5432; add --port for another one
-uvx noesis-lineage scan --dialect postgres --server db.internal --database app --user readonly --sslmode require -o app.json`,
+    code: `# Password first, into this terminal only (PowerShell)
+$env:NOESIS_PG_PASSWORD = Read-Host "PostgreSQL password"
+
+# Port defaults to 5432; add --port for another one
+uvx noesis-lineage scan --dialect postgres --server "db.internal" --database "app" --user "readonly" --sslmode require -o app.json`,
   },
   {
     id: 'view',
@@ -140,28 +146,22 @@ export interface InstallSnippet {
  * Commands for the assistant install helper (content/assistant/install-flows.ts refers to these by key).
  * Lineage commands come from tools/lineage-cli/README.md, MCP from tools/lineage-mcp/README.md and
  * tools/claude-skills/README.md, Embed from packages/embed-sdk/README.md. SQL Server needs the `[mssql]` extra,
- * single-quoted for bash/PowerShell and double-quoted (the `-cmd` keys) for Windows cmd.exe.
+ * always double-quoted so one command works in every shell. Password steps are per shell (`-ps`, `-cmd`, `-sh`).
  */
 export const installSnippets: Readonly<Record<string, InstallSnippet>> = {
+  // Lineage. Every command below except the macOS/Linux password prompts uses only double quotes, so it pastes and
+  // runs unchanged in PowerShell, cmd.exe, bash and zsh. Values are quoted because PowerShell splits an unquoted
+  // "host,1433" at the comma. YOUR_SERVER, YOUR_DATABASE and YOUR_LOGIN are the only parts a user replaces.
   'lineage-uvx-mssql': {
-    label: 'Run SQL Server scans without installing (uvx)',
-    code: "uvx --from 'noesis-lineage[mssql]' noesis-lineage --help",
-  },
-  'lineage-uvx-mssql-cmd': {
-    label: 'Run SQL Server scans without installing (uvx, Windows cmd.exe)',
-    code: 'uvx --from "noesis-lineage[mssql]" noesis-lineage --help',
+    label: 'Check it runs (uvx, nothing to install)',
+    code: 'uvx --from "noesis-lineage[mssql]" noesis-lineage --version',
   },
   'lineage-uvx-postgres': {
-    label: 'Run PostgreSQL scans without installing (uvx)',
-    code: 'uvx noesis-lineage --help',
+    label: 'Check it runs (uvx, nothing to install)',
+    code: 'uvx noesis-lineage --version',
   },
   'lineage-uvtool-mssql': {
     label: 'Install for SQL Server (uv tool)',
-    code: `uv tool install 'noesis-lineage[mssql]'
-noesis-lineage --version`,
-  },
-  'lineage-uvtool-mssql-cmd': {
-    label: 'Install for SQL Server (uv tool, Windows cmd.exe)',
     code: `uv tool install "noesis-lineage[mssql]"
 noesis-lineage --version`,
   },
@@ -172,11 +172,6 @@ noesis-lineage --version`,
   },
   'lineage-pipx-mssql': {
     label: 'Install for SQL Server (pipx)',
-    code: `pipx install 'noesis-lineage[mssql]'
-noesis-lineage --version`,
-  },
-  'lineage-pipx-mssql-cmd': {
-    label: 'Install for SQL Server (pipx, Windows cmd.exe)',
     code: `pipx install "noesis-lineage[mssql]"
 noesis-lineage --version`,
   },
@@ -187,11 +182,6 @@ noesis-lineage --version`,
   },
   'lineage-pip-mssql': {
     label: 'Install for SQL Server (pip)',
-    code: `pip install 'noesis-lineage[mssql]'
-noesis-lineage --version`,
-  },
-  'lineage-pip-mssql-cmd': {
-    label: 'Install for SQL Server (pip, Windows cmd.exe)',
     code: `pip install "noesis-lineage[mssql]"
 noesis-lineage --version`,
   },
@@ -200,41 +190,119 @@ noesis-lineage --version`,
     code: `pip install noesis-lineage
 noesis-lineage --version`,
   },
-  'lineage-scan-mssql': {
-    label: 'Scan SQL Server with uvx',
-    code: "uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server myserver --database Sales --user report_reader -o lineage.json",
+  // Password first, into the environment variable the CLI reads, so the scan never shows a hidden prompt (pasting
+  // into a hidden prompt on Windows can change the password and fail the login).
+  'lineage-password-mssql-ps': {
+    label: 'Lineage scan: set NOESIS_MSSQL_PASSWORD for this terminal (PowerShell)',
+    code: '$env:NOESIS_MSSQL_PASSWORD = Read-Host "SQL Server password"',
   },
-  'lineage-scan-mssql-cmd': {
-    label: 'Scan SQL Server with uvx (Windows cmd.exe)',
-    code: 'uvx --from "noesis-lineage[mssql]" noesis-lineage scan --server myserver --database Sales --user report_reader -o lineage.json',
+  'lineage-password-mssql-cmd': {
+    label: 'Lineage scan: set NOESIS_MSSQL_PASSWORD for this terminal (Command Prompt)',
+    code: 'set /p "NOESIS_MSSQL_PASSWORD=SQL Server password: "',
+  },
+  'lineage-password-mssql-sh': {
+    label: 'Lineage scan: set NOESIS_MSSQL_PASSWORD for this terminal (macOS/Linux)',
+    code: "printf 'SQL Server password: '; read -rs NOESIS_MSSQL_PASSWORD; echo; export NOESIS_MSSQL_PASSWORD",
+  },
+  'lineage-password-postgres-ps': {
+    label: 'Lineage scan: set NOESIS_PG_PASSWORD for this terminal (PowerShell)',
+    code: '$env:NOESIS_PG_PASSWORD = Read-Host "PostgreSQL password"',
+  },
+  'lineage-password-postgres-cmd': {
+    label: 'Lineage scan: set NOESIS_PG_PASSWORD for this terminal (Command Prompt)',
+    code: 'set /p "NOESIS_PG_PASSWORD=PostgreSQL password: "',
+  },
+  'lineage-password-postgres-sh': {
+    label: 'Lineage scan: set NOESIS_PG_PASSWORD for this terminal (macOS/Linux)',
+    code: "printf 'PostgreSQL password: '; read -rs NOESIS_PG_PASSWORD; echo; export NOESIS_PG_PASSWORD",
+  },
+  'lineage-scan-mssql': {
+    label: 'Scan SQL Server (uvx)',
+    code: 'uvx --from "noesis-lineage[mssql]" noesis-lineage scan --server "YOUR_SERVER" --database "YOUR_DATABASE" --user "YOUR_LOGIN" -o lineage.json',
   },
   'lineage-scan-mssql-installed': {
-    label: 'Scan SQL Server (installed command)',
-    code: 'noesis-lineage scan --server myserver --database Sales --user report_reader -o lineage.json',
+    label: 'Scan SQL Server',
+    code: 'noesis-lineage scan --server "YOUR_SERVER" --database "YOUR_DATABASE" --user "YOUR_LOGIN" -o lineage.json',
+  },
+  'lineage-scan-mssql-windows': {
+    label: 'Scan SQL Server with Windows authentication (uvx, no password step)',
+    code: 'uvx --from "noesis-lineage[mssql]" noesis-lineage scan --server "YOUR_SERVER" --database "YOUR_DATABASE" --auth windows -o lineage.json',
+  },
+  'lineage-scan-mssql-windows-installed': {
+    label: 'Scan SQL Server with Windows authentication (installed, no password step)',
+    code: 'noesis-lineage scan --server "YOUR_SERVER" --database "YOUR_DATABASE" --auth windows -o lineage.json',
   },
   'lineage-scan-postgres': {
-    label: 'Scan PostgreSQL with uvx',
-    code: 'uvx noesis-lineage scan --dialect postgres --server db.example.com --database sales --user reader --sslmode require -o lineage.json',
+    label: 'Scan PostgreSQL (uvx)',
+    code: 'uvx noesis-lineage scan --dialect postgres --server "YOUR_SERVER" --database "YOUR_DATABASE" --user "YOUR_LOGIN" --sslmode require -o lineage.json',
   },
   'lineage-scan-postgres-installed': {
-    label: 'Scan PostgreSQL (installed command)',
-    code: 'noesis-lineage scan --dialect postgres --server db.example.com --database sales --user reader --sslmode require -o lineage.json',
+    label: 'Scan PostgreSQL',
+    code: 'noesis-lineage scan --dialect postgres --server "YOUR_SERVER" --database "YOUR_DATABASE" --user "YOUR_LOGIN" --sslmode require -o lineage.json',
+  },
+  'lineage-scan-postgres-no-ssl': {
+    label: 'Scan PostgreSQL on a server without TLS (uvx)',
+    code: 'uvx noesis-lineage scan --dialect postgres --server "YOUR_SERVER" --database "YOUR_DATABASE" --user "YOUR_LOGIN" --sslmode disable -o lineage.json',
+  },
+  'lineage-scan-postgres-no-ssl-installed': {
+    label: 'Scan PostgreSQL on a server without TLS (installed)',
+    code: 'noesis-lineage scan --dialect postgres --server "YOUR_SERVER" --database "YOUR_DATABASE" --user "YOUR_LOGIN" --sslmode disable -o lineage.json',
   },
   'lineage-render': {
-    label: 'Build the offline viewer',
+    label: 'Build the offline viewer (uvx)',
     code: 'uvx noesis-lineage render -i lineage.json -o lineage.html',
   },
-  'lineage-refresh': {
-    label: 'Replace an older cached version (uvx)',
-    code: 'uvx --refresh noesis-lineage --help',
+  'lineage-render-installed': {
+    label: 'Build the offline viewer',
+    code: 'noesis-lineage render -i lineage.json -o lineage.html',
+  },
+  'lineage-clear-password-mssql-ps': {
+    label: 'After the Lineage scan: clear NOESIS_MSSQL_PASSWORD (PowerShell)',
+    code: 'Remove-Item Env:NOESIS_MSSQL_PASSWORD',
+  },
+  'lineage-clear-password-mssql-cmd': {
+    label: 'After the Lineage scan: clear NOESIS_MSSQL_PASSWORD (Command Prompt)',
+    code: 'set NOESIS_MSSQL_PASSWORD=',
+  },
+  'lineage-clear-password-mssql-sh': {
+    label: 'After the Lineage scan: clear NOESIS_MSSQL_PASSWORD (macOS/Linux)',
+    code: 'unset NOESIS_MSSQL_PASSWORD',
+  },
+  'lineage-clear-password-postgres-ps': {
+    label: 'After the Lineage scan: clear NOESIS_PG_PASSWORD (PowerShell)',
+    code: 'Remove-Item Env:NOESIS_PG_PASSWORD',
+  },
+  'lineage-clear-password-postgres-cmd': {
+    label: 'After the Lineage scan: clear NOESIS_PG_PASSWORD (Command Prompt)',
+    code: 'set NOESIS_PG_PASSWORD=',
+  },
+  'lineage-clear-password-postgres-sh': {
+    label: 'After the Lineage scan: clear NOESIS_PG_PASSWORD (macOS/Linux)',
+    code: 'unset NOESIS_PG_PASSWORD',
+  },
+  'lineage-refresh-mssql': {
+    label: 'Fetch the latest version (uvx)',
+    code: 'uvx --refresh --from "noesis-lineage[mssql]" noesis-lineage --version',
+  },
+  'lineage-refresh-postgres': {
+    label: 'Fetch the latest version (uvx)',
+    code: 'uvx --refresh noesis-lineage --version',
+  },
+  'lineage-path-uvtool': {
+    label: 'Put uv tools on your PATH (if you used uv tool install)',
+    code: 'uv tool update-shell',
+  },
+  'lineage-path-pipx': {
+    label: 'Put pipx apps on your PATH (if you used pipx)',
+    code: 'pipx ensurepath',
   },
   'lineage-trust-cert': {
-    label: 'Accept a self-signed SQL Server certificate (local development only)',
-    code: "uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server localhost --database Sales --user me --trust-server-certificate",
+    label: 'Scan a server with a self-signed certificate (uvx)',
+    code: 'uvx --from "noesis-lineage[mssql]" noesis-lineage scan --server "YOUR_SERVER" --database "YOUR_DATABASE" --user "YOUR_LOGIN" --trust-server-certificate -o lineage.json',
   },
-  'lineage-trust-cert-cmd': {
-    label: 'Accept a self-signed SQL Server certificate (Windows cmd.exe, local development only)',
-    code: 'uvx --from "noesis-lineage[mssql]" noesis-lineage scan --server localhost --database Sales --user me --trust-server-certificate',
+  'lineage-trust-cert-installed': {
+    label: 'Scan a server with a self-signed certificate (installed)',
+    code: 'noesis-lineage scan --server "YOUR_SERVER" --database "YOUR_DATABASE" --user "YOUR_LOGIN" --trust-server-certificate -o lineage.json',
   },
   'lineage-mcp-claude-code': {
     label: 'Add the Lineage MCP server to Claude Code',

@@ -5,7 +5,8 @@ import type { InstallFlow, InstallNode, InstallProduct } from '../../lib/assista
  * snippet id (content/snippets.ts `installSnippets`), never inlined. Graph rules are checked by
  * `validateInstallFlow` in lib/assistant/install-flow.ts.
  *
- * Lineage: use -> CLI | MCP | Claude skill. CLI: OS -> database -> manager -> commands -> verify -> fixes.
+ * Lineage: use -> CLI | MCP | Claude skill. CLI: OS -> (Windows: PowerShell | cmd.exe) -> database -> manager ->
+ * commands (install, password into the env var for that shell, scan, render, forget password) -> verify -> fixes.
  * GitQL (Beta): waitlist, or the PostgreSQL quickstart; other engines go to beta onboarding. No download command.
  * Embed: framework -> manager -> install -> mint -> render -> verify -> fixes.
  */
@@ -24,7 +25,8 @@ const toRecord = (nodes: readonly InstallNode[]): Record<string, InstallNode> =>
 
 type Manager = 'uvx' | 'uvtool' | 'pipx' | 'pip';
 type Db = 'mssql' | 'postgres';
-type Os = 'win' | 'unix';
+/** The terminal the commands are pasted into: PowerShell, Windows Command Prompt, or a macOS/Linux shell. */
+type Shell = 'ps' | 'cmd' | 'sh';
 
 const MANAGERS: readonly { id: Manager; label: string }[] = [
   { id: 'uvx', label: 'uvx (run without installing)' },
@@ -32,44 +34,62 @@ const MANAGERS: readonly { id: Manager; label: string }[] = [
   { id: 'pipx', label: 'pipx' },
   { id: 'pip', label: 'pip' },
 ];
+const SHELLS: readonly Shell[] = ['ps', 'cmd', 'sh'];
+const DBS: readonly Db[] = ['mssql', 'postgres'];
 
-/** Node id of the manager choice: SQL Server differs by OS (quoting), PostgreSQL does not. */
-const managerNodeId = (db: Db, os: Os): string => (db === 'postgres' ? 'cli-mgr-postgres' : `cli-mgr-${os}-mssql`);
-const runNodeId = (db: Db, os: Os, manager: Manager): string =>
-  db === 'postgres' ? `cli-run-postgres-${manager}` : `cli-run-${os}-mssql-${manager}`;
+const dbNodeId = (shell: Shell): string => `cli-db-${shell}`;
+const managerNodeId = (db: Db, shell: Shell): string => `cli-mgr-${shell}-${db}`;
+const runNodeId = (db: Db, shell: Shell, manager: Manager): string => `cli-run-${shell}-${db}-${manager}`;
+const verifyNodeId = (db: Db): string => `cli-verify-${db}`;
 
-function lineageRunNode(db: Db, os: Os, manager: Manager): InstallNode {
-  const suffix = db === 'mssql' && os === 'win' ? '-cmd' : '';
-  const install = `lineage-${manager}-${db}${suffix}`;
-  const scan =
-    manager === 'uvx'
-      ? `lineage-scan-${db}${suffix}`
-      : `lineage-scan-${db}-installed`;
-  const note =
-    manager === 'uvx'
-      ? 'Replace the server, database and login with yours. The password is prompted, or read from the environment.'
-      : 'Replace the server, database and login with yours. The password is prompted, or read from the environment. In the render command, drop the leading uvx once noesis-lineage is installed.';
+const RUN_NOTE: Record<Db, string> = {
+  mssql:
+    'Run the commands in order, in the same terminal window. Replace YOUR_SERVER, YOUR_DATABASE and YOUR_LOGIN and keep the double quotes. YOUR_SERVER is exactly what you type in SSMS, such as sql01, sql01,1433 or sql01\\SQLEXPRESS. Type the password at the password step: the scan then reads it from that window and does not ask again.',
+  postgres:
+    'Run the commands in order, in the same terminal window. Replace YOUR_SERVER (the host name), YOUR_DATABASE and YOUR_LOGIN and keep the double quotes. Add --port 5433 to the scan for a port other than 5432. Type the password at the password step: the scan then reads it from that window and does not ask again.',
+};
+
+function lineageRunNode(db: Db, shell: Shell, manager: Manager): InstallNode {
+  const installed = manager === 'uvx' ? '' : '-installed';
   return {
     kind: 'commands',
-    id: runNodeId(db, os, manager),
+    id: runNodeId(db, shell, manager),
     title: db === 'mssql' ? 'Install, scan SQL Server, then render' : 'Install, scan PostgreSQL, then render',
-    snippetIds: [install, scan, 'lineage-render'],
-    note,
-    next: db === 'mssql' ? 'cli-verify-mssql' : 'cli-verify-postgres',
+    snippetIds: [
+      `lineage-${manager}-${db}`,
+      `lineage-password-${db}-${shell}`,
+      `lineage-scan-${db}${installed}`,
+      `lineage-render${installed}`,
+      `lineage-clear-password-${db}-${shell}`,
+    ],
+    note: RUN_NOTE[db],
+    next: verifyNodeId(db),
   };
 }
 
-function lineageManagerNode(db: Db, os: Os): InstallNode {
+function lineageManagerNode(db: Db, shell: Shell): InstallNode {
   return {
     kind: 'choice',
-    id: managerNodeId(db, os),
+    id: managerNodeId(db, shell),
     prompt: 'How do you want to run it?',
-    options: MANAGERS.map((m) => ({ label: m.label, next: runNodeId(db, os, m.id) })),
+    options: MANAGERS.map((m) => ({ label: m.label, next: runNodeId(db, shell, m.id) })),
+  };
+}
+
+function lineageDbNode(shell: Shell): InstallNode {
+  return {
+    kind: 'choice',
+    id: dbNodeId(shell),
+    prompt: 'Which database do you want to scan?',
+    options: [
+      { label: 'SQL Server', next: managerNodeId('mssql', shell) },
+      { label: 'PostgreSQL', next: managerNodeId('postgres', shell) },
+    ],
   };
 }
 
 function lineageFixes(db: Db): InstallNode[] {
-  const verify = db === 'mssql' ? 'cli-verify-mssql' : 'cli-verify-postgres';
+  const verify = verifyNodeId(db);
   const nodes: InstallNode[] = [
     {
       kind: 'fix',
@@ -87,14 +107,34 @@ function lineageFixes(db: Db): InstallNode[] {
     },
     {
       kind: 'fix',
+      id: `cli-fix-path-${db}`,
+      text: 'noesis-lineage is not recognised after installing: its folder is not on your PATH yet. Run the line for the tool you installed with, open a new terminal, then run the password step and the scan again there.',
+      snippetIds: ['lineage-path-uvtool', 'lineage-path-pipx'],
+      next: verify,
+    },
+    {
+      kind: 'fix',
       id: `cli-fix-refresh-${db}`,
-      text: 'uvx can keep an older cached version. Add --refresh once to fetch the latest.',
-      snippetIds: ['lineage-refresh'],
+      text: 'uvx can keep an older cached version. Run this once to fetch the latest, then scan again.',
+      snippetIds: [`lineage-refresh-${db}`],
       next: verify,
     },
   ];
   if (db === 'mssql') {
     nodes.push(
+      {
+        kind: 'fix',
+        id: 'cli-fix-login-mssql',
+        text: 'Login failed (error 18456) means SQL Server refused the login or password. Run the password step again in the same window and type the password rather than pasting it, then scan again. Check that YOUR_SERVER is exactly what you type in SSMS and that the login can open the database. If SSMS connects and the scan still fails, ask your DBA for the state number of the failed login in the SQL Server error log: it names the exact reason.',
+        next: verify,
+      },
+      {
+        kind: 'fix',
+        id: 'cli-fix-windows-auth',
+        text: 'With Windows authentication you skip the password step: the scan signs in as your Windows account. Use the command that matches how you run it.',
+        snippetIds: ['lineage-scan-mssql-windows', 'lineage-scan-mssql-windows-installed'],
+        next: verify,
+      },
       {
         kind: 'fix',
         id: 'cli-fix-odbc',
@@ -105,15 +145,31 @@ function lineageFixes(db: Db): InstallNode[] {
       {
         kind: 'fix',
         id: 'cli-fix-extra',
-        text: 'If scan exits with code 2, the mssql extra is missing. Use the command that includes it. On Windows cmd.exe, put the extra in double quotes.',
-        snippetIds: ['lineage-uvx-mssql', 'lineage-uvx-mssql-cmd'],
+        text: 'If scan exits with code 2, the mssql extra is missing. Install or run with the extra, keeping the double quotes around it.',
+        snippetIds: ['lineage-uvx-mssql', 'lineage-uvtool-mssql'],
         next: verify,
       },
       {
         kind: 'fix',
         id: 'cli-fix-cert',
-        text: 'A development server with a self-signed certificate needs --trust-server-certificate. Use it for local development only.',
-        snippetIds: ['lineage-trust-cert', 'lineage-trust-cert-cmd'],
+        text: 'A server with a self-signed certificate needs --trust-server-certificate. Use it only for a server you trust, such as your own development server.',
+        snippetIds: ['lineage-trust-cert', 'lineage-trust-cert-installed'],
+        next: verify,
+      },
+    );
+  } else {
+    nodes.push(
+      {
+        kind: 'fix',
+        id: 'cli-fix-login-postgres',
+        text: 'Password authentication failed means PostgreSQL refused the login or password. Run the password step again in the same window and type the password rather than pasting it, then scan again. Check the host, port, database and login match what works in psql or your database tool.',
+        next: verify,
+      },
+      {
+        kind: 'fix',
+        id: 'cli-fix-ssl-postgres',
+        text: 'If the server does not support TLS, the scan fails with --sslmode require. Use --sslmode disable only on a network you trust.',
+        snippetIds: ['lineage-scan-postgres-no-ssl', 'lineage-scan-postgres-no-ssl-installed'],
         next: verify,
       },
     );
@@ -125,21 +181,27 @@ function lineageVerifyNode(db: Db): InstallNode {
   const problems =
     db === 'mssql'
       ? [
-          { label: 'Python older than 3.12', next: 'cli-fix-python-mssql' },
-          { label: 'uv or uvx not found', next: 'cli-fix-uv-mssql' },
+          { label: 'Login failed for user (18456)', next: 'cli-fix-login-mssql' },
+          { label: 'I sign in with Windows authentication', next: 'cli-fix-windows-auth' },
+          { label: 'Self-signed certificate error', next: 'cli-fix-cert' },
           { label: 'ODBC driver missing', next: 'cli-fix-odbc' },
           { label: 'Scan exits with code 2', next: 'cli-fix-extra' },
+          { label: 'noesis-lineage is not recognised', next: 'cli-fix-path-mssql' },
+          { label: 'Python older than 3.12', next: 'cli-fix-python-mssql' },
+          { label: 'uv or uvx not found', next: 'cli-fix-uv-mssql' },
           { label: 'Old cached version', next: 'cli-fix-refresh-mssql' },
-          { label: 'Self-signed certificate error', next: 'cli-fix-cert' },
         ]
       : [
+          { label: 'Password authentication failed', next: 'cli-fix-login-postgres' },
+          { label: 'Server does not support SSL', next: 'cli-fix-ssl-postgres' },
+          { label: 'noesis-lineage is not recognised', next: 'cli-fix-path-postgres' },
           { label: 'Python older than 3.12', next: 'cli-fix-python-postgres' },
           { label: 'uv or uvx not found', next: 'cli-fix-uv-postgres' },
           { label: 'Old cached version', next: 'cli-fix-refresh-postgres' },
         ];
   return {
     kind: 'verify',
-    id: db === 'mssql' ? 'cli-verify-mssql' : 'cli-verify-postgres',
+    id: verifyNodeId(db),
     prompt: 'Did the scan write lineage.json and the render command build lineage.html?',
     ok: 'cli-done',
     problems,
@@ -162,38 +224,25 @@ const lineageNodes: InstallNode[] = [
     id: 'cli-os',
     prompt: 'Which operating system?',
     options: [
-      { label: 'Windows', next: 'cli-db-win' },
-      { label: 'macOS', next: 'cli-db-unix' },
-      { label: 'Linux', next: 'cli-db-unix' },
+      { label: 'Windows', next: 'cli-shell-win' },
+      { label: 'macOS', next: dbNodeId('sh') },
+      { label: 'Linux', next: dbNodeId('sh') },
     ],
   },
   {
     kind: 'choice',
-    id: 'cli-db-win',
-    prompt: 'Which database do you want to scan?',
+    id: 'cli-shell-win',
+    prompt: 'Which terminal will you paste the commands into?',
     options: [
-      { label: 'SQL Server', next: managerNodeId('mssql', 'win') },
-      { label: 'PostgreSQL', next: managerNodeId('postgres', 'win') },
+      { label: 'PowerShell (Windows Terminal default)', next: dbNodeId('ps') },
+      { label: 'Command Prompt (cmd.exe)', next: dbNodeId('cmd') },
     ],
   },
-  {
-    kind: 'choice',
-    id: 'cli-db-unix',
-    prompt: 'Which database do you want to scan?',
-    options: [
-      { label: 'SQL Server', next: managerNodeId('mssql', 'unix') },
-      { label: 'PostgreSQL', next: managerNodeId('postgres', 'unix') },
-    ],
-  },
-  lineageManagerNode('mssql', 'win'),
-  lineageManagerNode('mssql', 'unix'),
-  lineageManagerNode('postgres', 'unix'),
-  ...(['win', 'unix'] as const).flatMap((os) => MANAGERS.map((m) => lineageRunNode('mssql', os, m.id))),
-  ...MANAGERS.map((m) => lineageRunNode('postgres', 'unix', m.id)),
-  lineageVerifyNode('mssql'),
-  lineageVerifyNode('postgres'),
-  ...lineageFixes('mssql'),
-  ...lineageFixes('postgres'),
+  ...SHELLS.map(lineageDbNode),
+  ...SHELLS.flatMap((shell) => DBS.map((db) => lineageManagerNode(db, shell))),
+  ...SHELLS.flatMap((shell) => DBS.flatMap((db) => MANAGERS.map((m) => lineageRunNode(db, shell, m.id)))),
+  ...DBS.map(lineageVerifyNode),
+  ...DBS.flatMap(lineageFixes),
   {
     kind: 'done',
     id: 'cli-done',
