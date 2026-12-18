@@ -216,6 +216,24 @@ test.describe('docs guide', () => {
     expect((await request.get(href.split('#')[0] as string)).status()).toBe(200);
     await expect(dialog(page).getByRole('status').filter({ hasText: /answer/ })).toHaveCount(1);
   });
+
+  test('asking clears the input box and keeps the answer and the question on screen', async ({ page }) => {
+    await visit(page, '/');
+    await openWithKeyboard(page);
+    await input(page).fill('does lineage upload my schema');
+    await input(page).press('Enter');
+    await expect(input(page)).toHaveValue('');
+    await expect(input(page)).toBeFocused();
+    await expect(dialog(page).getByText('does lineage upload my schema')).toBeVisible();
+    await expect(dialog(page).getByRole('link', { name: /^Source:/ }).first()).toBeVisible();
+    // A second question replaces the first.
+    await input(page).fill('which engines does gitql support');
+    await dialog(page).getByRole('button', { name: 'Ask', exact: true }).click();
+    await expect(input(page)).toHaveValue('');
+    await expect(input(page)).toBeFocused();
+    await expect(dialog(page).getByText('which engines does gitql support')).toBeVisible();
+    await expect(dialog(page).getByText('does lineage upload my schema')).toHaveCount(0);
+  });
 });
 
 test.describe('nudge', () => {
