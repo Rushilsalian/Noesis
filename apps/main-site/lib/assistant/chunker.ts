@@ -340,6 +340,7 @@ export function buildIndex(chunks: readonly IndexChunk[]): AssistantIndex {
     chunks: [...chunks],
     vectors: null,
     scales: null,
+    faqVectors: null,
   };
 }
 

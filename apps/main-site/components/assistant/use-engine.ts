@@ -24,6 +24,7 @@ function faqOnlyIndex(faqs: readonly FaqEntry[]): AssistantIndex {
     model: null,
     vectors: null,
     scales: null,
+    faqVectors: null,
     chunks: faqs.map((faq) => ({
       id: `${faq.source.url}#${faq.source.anchor ?? ''}:${faq.id}`,
       title: faq.source.title,

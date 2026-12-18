@@ -76,9 +76,23 @@ export const ModelInfoSchema = z.object({
   dtype: z.literal('q8'),
   pooling: z.literal('mean'),
   normalize: z.literal(true),
+  /** Path segment for self-hosted assets: `/assistant/<assetVersion>/{models,ort}/`. First 8 hex of the model.lock.json hash. */
+  assetVersion: z.string().regex(/^[a-f0-9]{8}$/),
 });
+export type ModelInfo = z.infer<typeof ModelInfoSchema>;
 
-/** public/assistant/index.json. In P1 `model`, `vectors` and `scales` are null (BM25 only). */
+/** One row per FAQ phrasing (`FaqEntry.questions[i]`), embedded on their own so a query can match any phrasing. */
+export const FaqVectorsSchema = z.object({
+  /** FaqEntry id for each row, in row order (an id repeats once per phrasing). */
+  faqIds: z.array(z.string()),
+  /** base64 Int8, faqIds.length × dims. */
+  vectors: z.string(),
+  /** Per-row dequantisation scale. */
+  scales: z.array(z.number()),
+});
+export type FaqVectors = z.infer<typeof FaqVectorsSchema>;
+
+/** public/assistant/index.json. `model`, `vectors`, `scales` and `faqVectors` are all set (semantic) or all null (BM25 only). */
 export const AssistantIndexSchema = z.object({
   version: z.literal(1),
   chunker: z.literal('v1'),
@@ -88,6 +102,8 @@ export const AssistantIndexSchema = z.object({
   /** base64 Int8, chunks.length × dims. */
   vectors: z.string().nullable(),
   scales: z.array(z.number()).nullable(),
+  /** P2: FAQ phrasing vectors. Null (or absent, in a P1 index) means BM25 only. */
+  faqVectors: FaqVectorsSchema.nullable().default(null),
 });
 export type AssistantIndex = z.infer<typeof AssistantIndexSchema>;
 
