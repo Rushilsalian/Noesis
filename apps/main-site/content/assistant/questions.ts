@@ -34,6 +34,7 @@ export const questionPools: QuestionPools = {
     'embed-install',
     'embed-pricing',
     'embed-payment',
+    'embed-branding',
     'embed-mcp-skill',
   ],
   '/products/gitql': [
@@ -52,6 +53,7 @@ export const questionPools: QuestionPools = {
     'embed-pricing',
     'embed-payment',
     'gitql-pricing',
+    'free-options',
     'pricing-lab-not-for-sale',
   ],
   '/open-source': [

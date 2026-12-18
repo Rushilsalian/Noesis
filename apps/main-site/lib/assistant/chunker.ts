@@ -340,7 +340,7 @@ export function computeSourceHash(chunks: readonly IndexChunk[], model: { id: st
   h.update(JSON.stringify({
     chunker: CHUNKER_VERSION,
     model: model ? `${model.id}@${model.revision}#${EMBED_RECIPE}` : 'none',
-    chunks: chunks.map((c) => [c.id, c.kind, c.lab, c.faqId ?? null, norm(c.title), norm(c.text)]),
+    chunks: chunks.map((c) => [c.id, c.kind, c.lab, c.faqId ?? null, c.product ?? null, norm(c.title), norm(c.text)]),
   }));
   return h.digest('hex');
 }
