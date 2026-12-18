@@ -52,6 +52,7 @@ export const faqEntries: readonly FaqEntry[] = [
       'Does Lineage send my schema or credentials to Noesis?',
       'Is Lineage safe to run on a production database?',
       'Does Lineage run locally?',
+      'Do my database credentials stay on my own machine?',
     ],
     answer:
       'No. Lineage scans catalog views and module definitions locally, without sending credentials or schemas to Noesis. The only command that uploads is the explicit share command; it asks before uploading, and reports are private unless you choose unlisted or public.',
@@ -79,6 +80,7 @@ export const faqEntries: readonly FaqEntry[] = [
       'What login does a Lineage SQL Server scan need?',
       'Can Lineage use Windows authentication?',
       'Where do I put my SQL Server password?',
+      'Do I need admin rights on the server to run a scan?',
     ],
     answer:
       'A scan covers one database per run. Use the server name exactly as you type it in SSMS. Any login that can see the objects works: the scan only reads catalog views and never touches your data. You are prompted for the password, or it is read from NOESIS_MSSQL_PASSWORD.',
@@ -105,6 +107,7 @@ export const faqEntries: readonly FaqEntry[] = [
       'How do I view the Lineage map?',
       'How do I open lineage.json?',
       'Can I view a lineage graph offline?',
+      'Where do I look at the diagram after the scan finishes?',
     ],
     answer:
       'Render a single offline HTML file with the render command, or drop the JSON onto the hosted viewer. Neither uploads anything. Zoom in to read names, hover a block to see it while zoomed out, and click any object for what it reads, writes and calls.',
@@ -117,9 +120,10 @@ export const faqEntries: readonly FaqEntry[] = [
       'What is the hosted Lineage viewer?',
       'Is there a Lineage web app?',
       'Do I have to install anything to view a lineage file?',
+      'Can I explore a schema map in the browser without a local install?',
     ],
     answer:
-      'The Lineage app at lineage.usenoesis.dev opens lineage files directly in your browser without uploading them. It has a free tier; see Pricing.',
+      'The local CLI scan produces a portable lineage.json or a self-contained HTML viewer file. The hosted viewer at lineage.usenoesis.dev opens those files directly in your browser without uploading them. The Lineage app has a free tier; see Pricing.',
     source: lineage(null, 'Lineage by Noesis'),
     product: 'lineage',
   },
@@ -148,9 +152,14 @@ export const faqEntries: readonly FaqEntry[] = [
   },
   {
     id: 'lineage-permissions',
-    questions: ['Is Lineage read-only?', 'Will Lineage change my database?', 'What access does Lineage need?'],
+    questions: [
+      'Is Lineage read-only?',
+      'Will Lineage change my database?',
+      'What access does Lineage need?',
+      'What permissions does a scan need on my database?',
+    ],
     answer:
-      'Lineage does read-only catalog inspection. The scan only reads catalog views and never touches your data, and the PostgreSQL session runs as READ ONLY.',
+      'Lineage does read-only catalog inspection. The scan only reads catalog views and never touches your data, and the PostgreSQL session runs as READ ONLY. For SQL Server, any login that can see the objects works.',
     source: lineage('audience-trust', 'Lineage: trust guarantees'),
     product: 'lineage',
   },
@@ -216,15 +225,26 @@ export const faqEntries: readonly FaqEntry[] = [
   },
   {
     id: 'lineage-open-source',
-    questions: ['Is Lineage open source?', 'What licence is Lineage under?', 'Is the Lineage CLI free?'],
+    questions: [
+      'Is Lineage open source?',
+      'What licence is Lineage under?',
+      'Is the Lineage CLI free?',
+      'Can I read the Lineage source code?',
+      'Which licence applies if I use Lineage at my company?',
+    ],
     answer:
-      'Yes. The Lineage CLI, local viewer and MCP server are free and open source under the Apache-2.0 licence.',
+      'Yes. The Lineage CLI, local viewer and MCP server are free and open source under the Apache-2.0 licence, and every open-source package is available on GitHub so you can inspect, audit and run it.',
     source: OPEN_SOURCE,
     product: 'lineage',
   },
   {
     id: 'lineage-pricing',
-    questions: ['How much does Lineage cost?', 'Is Lineage free?', 'Does Lineage have paid plans?'],
+    questions: [
+      'How much does Lineage cost?',
+      'Is Lineage free?',
+      'Does Lineage have paid plans?',
+      'Can I use Lineage without paying anything?',
+    ],
     answer:
       'Lineage is free and open source: the CLI, local viewer and MCP server are Apache-2.0, with nothing to buy. The hosted app has a free tier. See the Pricing page for the current details.',
     source: { url: '/pricing', anchor: 'pricing-lineage', title: 'Pricing: Lineage' },
@@ -274,9 +294,10 @@ export const faqEntries: readonly FaqEntry[] = [
       "Can one customer see another customer's data in Embed?",
       'How does Embed handle multi-tenancy?',
       'Where does the tenant filter come from?',
+      'What stops a customer from altering a request to see another tenant?',
     ],
     answer:
-      'Your server mints a short-lived signed token, and the tenant filter is injected server-side on every query. Tenant isolation is enforced from verified tokens, not from anything the browser sends.',
+      'Your server mints a short-lived signed token, and the tenant filter is injected server-side on every query. Isolation is enforced from verified tokens, not from anything the browser sends, so each of your customers sees only their own data.',
     source: embed(feature('Server-side tenant isolation'), 'Server-side tenant isolation'),
     product: 'embed',
   },
@@ -312,9 +333,14 @@ export const faqEntries: readonly FaqEntry[] = [
   },
   {
     id: 'embed-limits-caching',
-    questions: ['Does Embed cache queries?', 'Are there query timeouts and row limits in Embed?'],
+    questions: [
+      'Does Embed cache queries?',
+      'Are there query timeouts and row limits in Embed?',
+      'Will Embed dashboards overload my live production database?',
+      'How does Embed limit the load it puts on my database?',
+    ],
     answer:
-      'Yes. Embed runs queries read-only with query timeouts, caches results, applies row limits, and keeps workspace audit logs.',
+      'Embed runs queries read-only with query timeouts and row caps, caches results, and keeps workspace audit logs.',
     source: embed(feature('Caching, row limits and audit logs'), 'Caching, row limits and audit logs'),
     product: 'embed',
   },
@@ -336,7 +362,12 @@ export const faqEntries: readonly FaqEntry[] = [
   },
   {
     id: 'embed-pricing',
-    questions: ['How much does Embed cost?', 'Does Embed have a free plan?', 'What are the Embed plans?'],
+    questions: [
+      'How much does Embed cost?',
+      'Does Embed have a free plan?',
+      'What are the Embed plans?',
+      'Can I try Embed without paying?',
+    ],
     answer:
       'Embed starts with a free development workspace, then Starter and Growth plans. They are priced monthly in INR. See the Pricing page for the current plans and what each includes.',
     source: { url: '/pricing', anchor: 'pricing-embed', title: 'Pricing: Embed' },
@@ -344,10 +375,30 @@ export const faqEntries: readonly FaqEntry[] = [
   },
   {
     id: 'embed-payment',
-    questions: ['How do I pay for Embed?', 'Do you accept UPI?', 'How does billing work for a paid workspace?'],
+    questions: [
+      'How do I pay for Embed?',
+      'Do you accept UPI?',
+      'How does billing work for a paid workspace?',
+      'What payment methods do you support?',
+      'Can I pay by card or bank transfer?',
+    ],
     answer:
-      'Workspace plans are paid in INR via UPI. Scan the UPI QR in your workspace console, upload your 12-digit UTR proof, and receive confirmation by email. Verification is manual.',
+      'Workspace plans are paid in INR via UPI. Scan the UPI QR in your workspace console, upload your 12-digit UTR proof, and receive confirmation by email. Verification is manual. UPI is the only way to pay that the site describes.',
     source: { url: '/pricing', anchor: 'pricing-title', title: 'Pricing' },
+    product: 'embed',
+  },
+
+  {
+    id: 'embed-branding',
+    questions: [
+      'Can I put my own branding on Embed dashboards?',
+      'Can I remove the Powered by Noesis badge?',
+      'Does Embed support white-label dashboards?',
+      'Can I match the dashboards to my own colours and theme?',
+    ],
+    answer:
+      'Yes, on paid plans: dashboards are styled to match your product with white-label delivery. The SDK is themeable with CSS custom properties. The free plan shows the Powered by Noesis badge; the paid plans list your branding and colours without it.',
+    source: embed(feature('Your branding on paid plans'), 'Your branding on paid plans'),
     product: 'embed',
   },
 
@@ -359,6 +410,7 @@ export const faqEntries: readonly FaqEntry[] = [
       'What does GitQL by Noesis do?',
       'Can I version control my database schema?',
       'Is there Git for databases?',
+      'Can I review schema changes like code?',
     ],
     answer:
       'GitQL by Noesis brings branches, commits, diffs and merges to relational databases: Git-style version control for your schema. It is in Beta.',
@@ -378,8 +430,10 @@ export const faqEntries: readonly FaqEntry[] = [
       'How do I get access to the GitQL beta?',
       'How do I join the GitQL waitlist?',
       'Is GitQL available yet?',
+      'Can I try GitQL right now or is the beta closed?',
     ],
-    answer: 'GitQL is in Beta and we are onboarding beta users in small groups. Join the waitlist on the GitQL page.',
+    answer:
+      'GitQL is in Beta and we are onboarding beta users in small groups, so access is through the waitlist. Join the waitlist on the GitQL page.',
     source: gitql('waitlist', 'Join the GitQL beta'),
     product: 'gitql',
     action: { kind: 'install', product: 'gitql' },
@@ -403,7 +457,12 @@ export const faqEntries: readonly FaqEntry[] = [
   },
   {
     id: 'gitql-vs-flyway',
-    questions: ['How is GitQL different from Flyway or Liquibase?', 'GitQL vs Flyway', 'GitQL vs Liquibase'],
+    questions: [
+      'How is GitQL different from Flyway or Liquibase?',
+      'GitQL vs Flyway',
+      'GitQL vs Liquibase',
+      'How does GitQL compare to other migration tools?',
+    ],
     answer:
       'Flyway and Liquibase run an ordered list of migration scripts that you write. GitQL tracks the schema itself: it snapshots objects, diffs and merges them like code, and then generates the migration plan for you.',
     source: gitql(faq('How is GitQL different from Flyway or Liquibase?'), 'GitQL vs Flyway or Liquibase'),
@@ -426,7 +485,11 @@ export const faqEntries: readonly FaqEntry[] = [
   },
   {
     id: 'gitql-drift',
-    questions: ['Can GitQL detect schema drift?', 'Does GitQL work in CI?'],
+    questions: [
+      'Can GitQL detect schema drift?',
+      'Does GitQL work in CI?',
+      'How can I tell if someone changed the live schema by hand?',
+    ],
     answer:
       'Yes. gitql drift compares a live database with the committed schema and can fail the pipeline when they differ.',
     source: gitql(feature('Drift detection in CI'), 'Drift detection in CI'),
@@ -434,7 +497,11 @@ export const faqEntries: readonly FaqEntry[] = [
   },
   {
     id: 'gitql-pricing',
-    questions: ['How much does GitQL cost?', 'Is GitQL free?'],
+    questions: [
+      'How much does GitQL cost?',
+      'Is GitQL free?',
+      'Will GitQL charge money after the beta ends?',
+    ],
     answer:
       'GitQL is free during the beta. We will publish pricing before the beta ends, and beta users hear first. See the Pricing page.',
     source: { url: '/pricing', anchor: 'pricing-gitql', title: 'Pricing: GitQL' },
@@ -456,6 +523,19 @@ export const faqEntries: readonly FaqEntry[] = [
     product: null,
   },
   {
+    id: 'free-options',
+    questions: [
+      'Is anything at Noesis free to use?',
+      'Can I use Noesis without paying?',
+      'Is there a free tier?',
+      'What is included in the Free plan?',
+    ],
+    answer:
+      'The Lineage CLI, local viewer and MCP server are free and open source, and the Lineage app has a free tier. Embed has a free development workspace, and the free plan also covers the hosted Lineage viewer. GitQL is free during the beta. Lab projects are not sold. See the Pricing page.',
+    source: { url: '/pricing', anchor: 'by-product', title: 'Pricing by product' },
+    product: null,
+  },
+  {
     id: 'pricing-lab-not-for-sale',
     questions: ['Can I buy a Noesis Lab project?', 'Do Lab projects cost anything?'],
     answer: 'No. Lab projects are not for sale: we do not charge for research and development work.',
@@ -468,9 +548,11 @@ export const faqEntries: readonly FaqEntry[] = [
       'What is open source at Noesis?',
       'Which Noesis tools are open source?',
       'Where is the Noesis code?',
+      'Which parts of Noesis are Apache-2.0 and which are not?',
+      'Can I read the source of the Embed SDK?',
     ],
     answer:
-      'The Lineage CLI and local viewer, the Lineage MCP server and the noesis-embed SDK are open source under Apache-2.0, so you can inspect, audit and run them. Every open-source package is available on GitHub.',
+      'The Lineage CLI and local viewer, the Lineage MCP server and the noesis-embed SDK are open source under Apache-2.0, so you can inspect, audit and run them. Every open-source package is available on GitHub. Hosted plans, such as Embed workspaces, are priced on the Pricing page.',
     source: OPEN_SOURCE,
     product: null,
   },
@@ -498,7 +580,12 @@ export const faqEntries: readonly FaqEntry[] = [
   // ---- Lab and Atlas ----
   {
     id: 'lab-what-is',
-    questions: ['What is Noesis Lab?', 'What is in the Lab?', 'Which products are in research and development?'],
+    questions: [
+      'What is Noesis Lab?',
+      'What is in the Lab?',
+      'Which products are in research and development?',
+      'What does Lab mean at Noesis?',
+    ],
     answer:
       'Noesis Lab holds the projects we are still researching and building: Atlas, Terra, Nook, Patchwire and Tandem. They are not for production use, even where a preview is deployed. Our core products are Lineage, GitQL and Embed.',
     source: { url: '/lab', anchor: 'lab-projects', title: 'Noesis Lab' },
@@ -506,7 +593,11 @@ export const faqEntries: readonly FaqEntry[] = [
   },
   {
     id: 'lab-production',
-    questions: ['Can I use Lab projects in production?', 'Are Lab previews stable?'],
+    questions: [
+      'Can I use Lab projects in production?',
+      'Are Lab previews stable?',
+      'Is it safe to depend on a Lab project for real work?',
+    ],
     answer:
       'No. Deployed does not mean ready: some Lab projects run a public preview so we can learn from real use, but previews can change, lose data or be switched off.',
     source: { url: '/lab', anchor: 'how-the-lab-works', title: 'How the Lab works' },
@@ -530,11 +621,30 @@ export const faqEntries: readonly FaqEntry[] = [
   },
   {
     id: 'atlas-access',
-    questions: ['How do I get access to Atlas?', 'Is Atlas available to buy?', 'Can I try Atlas?'],
+    questions: [
+      'How do I get access to Atlas?',
+      'Is Atlas available to buy?',
+      'Can I try Atlas?',
+      'Can I look at the real-estate price maps?',
+    ],
     answer:
       'Atlas is invite-only: access to the preview is by invitation, and it is not sold. Follow R&D updates by joining the list on the Atlas page.',
     source: { url: '/products/atlas', anchor: 'waitlist', title: 'Atlas by Noesis' },
     product: 'atlas',
+  },
+
+  {
+    id: 'nook-what-is',
+    questions: [
+      'What is Nook?',
+      'What is the hosting project for tiny apps?',
+      'Can I host a small internal app with Noesis?',
+      'Is Nook available to use yet?',
+    ],
+    answer:
+      'Nook by Noesis is a Noesis Lab project at the Prototype stage: a cloud for software with one to ten users. A short manifest and one command provision isolated tables, email-code login, scheduled jobs and outbound email. It does not host outside apps yet and is not for production use.',
+    source: { url: '/products/nook', anchor: 'problem', title: 'Nook by Noesis' },
+    product: 'nook',
   },
 
   // ---- Contact ----
