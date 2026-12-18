@@ -6,12 +6,12 @@ export interface CorePricing {
 }
 
 export const pricingMetaDescription =
-  'Lineage is free and open source, Embed has transparent INR plans paid via UPI, and GitQL is free during the beta.';
+  'The Lineage CLI is free and open source, the Lineage app has a free tier, Embed has transparent INR plans paid via UPI, and GitQL is free during the beta.';
 
 export const pricingHero = {
   eyebrow: 'Pricing',
   title: 'Small, honest INR plans. Paid via UPI.',
-  lead: 'Lineage is free. Embed has transparent monthly INR tiers: scan the UPI QR in your workspace console, upload your 12-digit UTR proof, and receive confirmation by email. GitQL is free while it is in beta.',
+  lead: 'The Lineage CLI is free and open source, and the Lineage app has a free tier with paid plans for teams. Embed has transparent monthly INR tiers: scan the UPI QR in your workspace console, upload your 12-digit UTR proof, and receive confirmation by email. GitQL is free while it is in beta.',
 } as const;
 
 export const pricingByProductSection = {
@@ -22,8 +22,9 @@ export const pricingByProductSection = {
 /** How each core product is priced, in the order the products appear on the site. */
 export const corePricing: Readonly<Record<string, CorePricing>> = {
   lineage: {
-    price: 'Free, open source',
-    detail: 'The CLI, local viewer and MCP server are Apache-2.0. Nothing to buy.',
+    price: 'Free CLI, app from ₹0 / month',
+    detail:
+      'The CLI, local viewer, MCP server and VS Code extension are Apache-2.0 and always free. The Lineage app at lineage.usenoesis.dev has a free tier (3 hosted scans a month on 1 datasource) and paid Pro and Team plans, paid in INR via UPI.',
   },
   embed: {
     price: 'From ₹0 / month',

@@ -246,7 +246,7 @@ export const faqEntries: readonly FaqEntry[] = [
       'Can I use Lineage without paying anything?',
     ],
     answer:
-      'Lineage is free and open source: the CLI, local viewer and MCP server are Apache-2.0, with nothing to buy. The hosted app has a free tier. See the Pricing page for the current details.',
+      'The Lineage CLI, local viewer, MCP server and VS Code extension are free and open source under Apache-2.0. The Lineage app at lineage.usenoesis.dev has a free tier (3 hosted scans a month on 1 datasource) and paid Pro and Team plans, paid in INR via UPI. See the Pricing page for the details.',
     source: { url: '/pricing', anchor: 'pricing-lineage', title: 'Pricing: Lineage' },
     product: 'lineage',
   },
@@ -518,7 +518,7 @@ export const faqEntries: readonly FaqEntry[] = [
       'Do you charge in INR?',
     ],
     answer:
-      'Lineage is free and open source. Embed has transparent monthly INR plans, paid via UPI, starting with a free development workspace. GitQL is free during the beta. See the Pricing page for the details.',
+      'The Lineage CLI is free and open source, and the Lineage app has a free tier with paid Pro and Team plans. Embed has transparent monthly INR plans, paid via UPI, starting with a free development workspace. GitQL is free during the beta. See the Pricing page for the details.',
     source: { url: '/pricing', anchor: 'by-product', title: 'Pricing by product' },
     product: null,
   },

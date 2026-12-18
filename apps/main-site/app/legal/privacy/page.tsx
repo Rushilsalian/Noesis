@@ -26,7 +26,15 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-h3 font-semibold">2. UPI payment proof retention</h2>
+        <h2 className="text-h3 font-semibold">2. Ask Noesis site assistant</h2>
+        <p className="text-muted-foreground">
+          Ask Noesis, the search assistant on this site, runs entirely in your browser. What you type is not sent to
+          Noesis or to anyone else, is not stored, and is gone when you close or reload the page. Its search model is
+          downloaded from usenoesis.dev, not from a third party.
+        </p>
+      </section>
+      <section className="space-y-2">
+        <h2 className="text-h3 font-semibold">3. UPI payment proof retention</h2>
         <p className="text-muted-foreground">
           When you submit a UPI payment screenshot or PDF for manual verification, the proof file is stored in a
           private, server-only storage bucket solely to verify the transaction and resolve billing disputes. Uploaded
@@ -35,7 +43,7 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-h3 font-semibold">3. Security safeguards</h2>
+        <h2 className="text-h3 font-semibold">4. Security safeguards</h2>
         <p className="text-muted-foreground">
           Stored datasource credentials are encrypted at rest with versioned AES-GCM keys. Authentication codes and
           session tokens are stored only as cryptographic HMAC-SHA256 digests. Error monitoring and audit logs redact
@@ -43,7 +51,7 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-h3 font-semibold">4. Data Principal rights</h2>
+        <h2 className="text-h3 font-semibold">5. Data Principal rights</h2>
         <p className="text-muted-foreground">
           Under the DPDP Act 2023, you may request access, correction, or erasure of your workspace account or waitlist
           data, or raise a grievance through the contact link above.

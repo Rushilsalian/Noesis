@@ -153,7 +153,7 @@ Include hover, focus and pressed states for buttons and cards, and a mobile vers
 | Starter | ₹2,999 / month | 10 dashboards, 1,000 monthly active viewers | Your branding, no badge |
 | Growth | ₹9,999 / month | 50 dashboards, 10,000 monthly active viewers | White-label, custom themes, audit logs |
 
-Lineage is free and open source. GitQL is free during the beta.
+The Lineage CLI is free and open source, and the Lineage app has a free tier with paid plans. GitQL is free during the beta.
 
 ### Closing CTA
 - H2: Start with the database you already run.
