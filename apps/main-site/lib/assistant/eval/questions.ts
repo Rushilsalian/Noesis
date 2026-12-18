@@ -69,7 +69,8 @@ export const retrievalCases: readonly RetrievalCase[] = [
   // ---- Pricing / open source / company ----
   { q: 'What will GitQL charge once the beta is over?', group: 'pricing', core: true, targets: ['/pricing#pricing-gitql', `${G}#faq-what-is-in-the-beta`, `${G}#waitlist`] },
   { q: 'What does each Noesis product cost?', group: 'pricing', core: true, targets: ['/pricing#by-product', '/pricing#pricing-lineage', '/pricing#pricing-embed', '/pricing#pricing-gitql', '/pricing#pricing-title'] },
-  { q: 'Which Noesis products are open source?', group: 'open-source', core: true, targets: ['/open-source#principles'] },
+  // #code (added 2026-12-18) lists every open-source package with its licence.
+  { q: 'Which Noesis products are open source?', group: 'open-source', core: true, targets: ['/open-source#principles', '/open-source#code'] },
   { q: 'Where does the name Noesis come from?', group: 'company', core: true, targets: ['/about#meaning'] },
   { q: 'Who do I contact about a billing problem?', group: 'company', core: true, targets: ['/contact#*'] },
   { q: 'Which Noesis product should I use first?', group: 'company', core: true, targets: ['/about#meaning', '/#*', `${L}#problem`, `${E}#problem`, `${G}#problem`] },
