@@ -58,7 +58,10 @@ With `uv tool install` or `pip install` use `noesis-lineage[mssql]` and so on. W
 ## Quick start
 
 ```bash
-# SQL authentication (the password is prompted, or read from NOESIS_MSSQL_PASSWORD)
+# SQL authentication (the password is prompted, or read from NOESIS_MSSQL_PASSWORD).
+# On Windows, pasting into the hidden prompt can change the password and fail the login
+# (error 18456); set the variable first instead, e.g. in PowerShell:
+#   $env:NOESIS_MSSQL_PASSWORD = Read-Host "Password"
 uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server myserver --database Sales --user report_reader -o lineage.json
 
 # Windows authentication

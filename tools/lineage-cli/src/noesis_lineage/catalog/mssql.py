@@ -81,6 +81,36 @@ def build_connection_string(settings: ConnectionSettings, driver: str) -> str:
     return ";".join(parts)
 
 
+LOGIN_FAILED_SQLSTATE = "28000"
+LOGIN_FAILED_ERROR = "(18456)"
+
+
+def is_login_failure(exc: BaseException) -> bool:
+    """True for SQL Server error 18456 (SQLSTATE 28000). Driver text is inspected, never shown."""
+    args = getattr(exc, "args", ())
+    if args and args[0] == LOGIN_FAILED_SQLSTATE:
+        return True
+    return any(isinstance(a, str) and LOGIN_FAILED_ERROR in a for a in args)
+
+
+def login_failed_message(settings: ConnectionSettings) -> str:
+    who = f"login {settings.user!r}" if settings.user else "the login"
+    message = (
+        f"SQL Server refused {who} on {settings.server!r} (error 18456). "
+        "Check that the server name matches SSMS and that the login can open "
+        f"database {settings.database!r}."
+    )
+    if settings.auth == "sql":
+        message += (
+            " If you pasted the password into the hidden prompt, it may have changed: set "
+            "NOESIS_MSSQL_PASSWORD in this terminal instead and run the scan again "
+            '(PowerShell: $env:NOESIS_MSSQL_PASSWORD = Read-Host "Password"; '
+            'cmd.exe: set /p "NOESIS_MSSQL_PASSWORD=Password: "; '
+            "macOS/Linux: read -rs NOESIS_MSSQL_PASSWORD; export NOESIS_MSSQL_PASSWORD)."
+        )
+    return message
+
+
 def format_type(name: str, max_length: int, precision: int, scale: int) -> str:
     lowered = name.lower()
     if lowered in {"nvarchar", "nchar"}:
@@ -115,6 +145,8 @@ class MssqlCatalogSource:
         try:
             conn = connect(conn_str, timeout=CONNECT_TIMEOUT_SECONDS, autocommit=True)
         except Exception as exc:  # driver errors can echo the connection string; drop the text
+            if is_login_failure(exc):
+                raise CatalogError(login_failed_message(self._settings)) from None
             raise CatalogError(
                 f"Could not connect to {self._settings.server!r} ({type(exc).__name__}). "
                 "Check the server name, credentials and that the ODBC driver trusts the "
