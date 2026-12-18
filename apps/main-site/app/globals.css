@@ -4,3 +4,25 @@
 @source "../../../packages/ui/src";
 
 /* Tokens, theme and base styles come from @noesis/ui (packages/ui). No colour literals here. */
+
+/* Anchored ids (assistant source links, in-page links) clear the sticky 4rem header. */
+[id] {
+  scroll-margin-top: 5rem;
+}
+
+/* Ask Noesis presence dot: pulses only when motion is allowed. */
+@keyframes assistant-presence {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--success) 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .assistant-presence {
+    animation: assistant-presence 2.4s ease-in-out infinite;
+  }
+}

@@ -1,0 +1,152 @@
+import { describe, expect, it } from 'vitest';
+import {
+  FaqEntrySchema,
+  InstallFlowSchema,
+  NudgeRuleSchema,
+  QuestionPoolsSchema,
+} from '../../lib/assistant/schemas';
+import { installSnippets } from '../snippets';
+import { anchorSlug } from './anchors';
+import { faqEntries } from './faq';
+import { installFlows } from './install-flows';
+import { nudgeRules } from './nudges';
+import { questionPools } from './questions';
+
+const CORE_ROUTES = [
+  '/',
+  '/products/lineage',
+  '/products/embed',
+  '/products/gitql',
+  '/pricing',
+  '/open-source',
+  '/lab',
+  '/about',
+];
+
+const MONEY = /₹|\$\s*\d+|\bINR\s*\d|\d\s*%/;
+const FORBIDDEN =
+  /\b(Noesis Lineage|Noesis Embed|Noesis Atlas|TODO|TBD|FIXME|lorem|ipsum|placeholder|xxx|trusted by|our customers|testimonial|case stud|used by|TAM|SAM|SOM|merge rate|market size)\b|atlas:grant|supabase |vercel /i;
+
+function strings(value: unknown, out: string[] = []): string[] {
+  if (typeof value === 'string') out.push(value);
+  else if (Array.isArray(value)) value.forEach((v) => strings(v, out));
+  else if (value && typeof value === 'object') Object.values(value).forEach((v) => strings(v, out));
+  return out;
+}
+
+describe('assistant FAQ', () => {
+  it('has 35 to 55 entries that parse', () => {
+    expect(faqEntries.length).toBeGreaterThanOrEqual(35);
+    expect(faqEntries.length).toBeLessThanOrEqual(55);
+    for (const entry of faqEntries) FaqEntrySchema.parse(entry);
+  });
+
+  it('has unique ids', () => {
+    const ids = faqEntries.map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('contains no amounts, banned claims or internal commands', () => {
+    for (const s of [...strings(faqEntries), ...strings(nudgeRules), ...strings(questionPools)]) {
+      expect(s).not.toMatch(MONEY);
+      expect(s).not.toMatch(FORBIDDEN);
+    }
+  });
+
+  it('never leaks internal commands for Atlas and says access is by invitation', () => {
+    const atlas = faqEntries.filter((e) => e.product === 'atlas');
+    expect(atlas.length).toBeGreaterThan(0);
+    expect(atlas.map((e) => e.answer).join(' ')).toMatch(/invit/i);
+  });
+});
+
+describe('question pools', () => {
+  it('parses and covers every core route with at least 6 entries plus a default', () => {
+    QuestionPoolsSchema.parse(questionPools);
+    expect(questionPools['*']).toBeDefined();
+    for (const route of CORE_ROUTES) expect(questionPools[route]?.length ?? 0).toBeGreaterThanOrEqual(6);
+  });
+
+  it('only references existing FAQ ids, without duplicates per route', () => {
+    const ids = new Set(faqEntries.map((e) => e.id));
+    for (const [route, pool] of Object.entries(questionPools)) {
+      expect(new Set(pool).size, route).toBe(pool.length);
+      for (const id of pool) expect(ids.has(id), `${route}: ${id}`).toBe(true);
+    }
+  });
+});
+
+describe('nudge rules', () => {
+  it('parse, have unique ids and reference existing FAQ ids', () => {
+    const ids = new Set(faqEntries.map((e) => e.id));
+    for (const rule of nudgeRules) {
+      NudgeRuleSchema.parse(rule);
+      if (rule.opens.faqId) expect(ids.has(rule.opens.faqId)).toBe(true);
+    }
+    expect(new Set(nudgeRules.map((r) => r.id)).size).toBe(nudgeRules.length);
+  });
+
+  it('are the five launch rules and never target /legal', () => {
+    expect(nudgeRules).toHaveLength(5);
+    for (const rule of nudgeRules) for (const route of rule.routes) expect(route.startsWith('/legal')).toBe(false);
+  });
+});
+
+describe('install flows', () => {
+  it.each(Object.entries(installFlows))('%s flow parses and has resolving links and snippets', (_product, flow) => {
+    InstallFlowSchema.parse(flow);
+    expect(flow.nodes[flow.start]).toBeDefined();
+    for (const node of Object.values(flow.nodes)) {
+      expect(flow.nodes[node.id]).toBe(node);
+      const nexts =
+        node.kind === 'choice'
+          ? node.options.map((o) => o.next)
+          : node.kind === 'verify'
+            ? [node.ok, ...node.problems.map((p) => p.next)]
+            : node.kind === 'done'
+              ? []
+              : [node.next];
+      for (const next of nexts) expect(flow.nodes[next], `${node.id} -> ${next}`).toBeDefined();
+      if (node.kind === 'commands' || node.kind === 'fix') {
+        for (const id of node.snippetIds ?? []) {
+          expect(installSnippets[id]?.code.length ?? 0, id).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('does not inline commands and keeps GitQL free of invented install commands', () => {
+    const gitqlText = strings(installFlows.gitql).join('\n');
+    expect(gitqlText).not.toMatch(/gitql (install|download)|curl |irm /i);
+    for (const s of strings(installFlows)) {
+      expect(s).not.toMatch(/\b(curl|irm)\b.*\|/);
+      expect(s).not.toMatch(FORBIDDEN);
+    }
+  });
+});
+
+describe('install snippets', () => {
+  it('keys are kebab-case and codes are non-empty', () => {
+    for (const [key, snippet] of Object.entries(installSnippets)) {
+      expect(key).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      expect(snippet.code.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it('uses the mssql extra for every SQL Server command, double-quoted on Windows cmd', () => {
+    for (const [key, snippet] of Object.entries(installSnippets)) {
+      if (!key.startsWith('lineage-') || !key.includes('mssql') || key.endsWith('installed')) continue;
+      expect(snippet.code).toContain('[mssql]');
+      if (key.endsWith('-cmd')) expect(snippet.code).not.toContain("'");
+    }
+  });
+});
+
+describe('anchorSlug', () => {
+  it('lowercases, collapses non-alphanumerics, trims and caps at 60 characters', () => {
+    expect(anchorSlug('Local scan, no upload by default')).toBe('local-scan-no-upload-by-default');
+    expect(anchorSlug('  Does GitQL change my database?  ')).toBe('does-gitql-change-my-database');
+    expect(anchorSlug('x'.repeat(80))).toHaveLength(60);
+    expect(anchorSlug('a'.repeat(59) + ' b')).toBe('a'.repeat(59));
+  });
+});

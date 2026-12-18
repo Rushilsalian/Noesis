@@ -1,6 +1,8 @@
 # Spec: Ask Noesis, the on-site assistant (main site)
 
-> Status: DRAFT, awaiting approval · Author: architect · Date: 2026-12-17
+> Status: APPROVED 2026-12-17 (founder) · Author: architect · Date: 2026-12-17
+> Resolved: Q1 shipped as a hotfix (`e6f0070`, live). Q2–Q4 take the bold defaults. Q5 (GTM confirmation, privacy wording) and Q6 (Lineage pricing copy) stay open and block the P2 production enable, not P1.
+> P1 contract note: `SnippetId` is a kebab string in `schemas.ts`; resolution against `installSnippets` is checked by `validateInstallFlow` (avoids a schemas → content import cycle).
 > Inputs: `CLAUDE.md`, `docs/handoffs/INDEX.md` + `phase-7-lineage-platform-handoff-partial-20261211.md`, `docs/specs/{marketing-site,brand-website}.md`, `apps/main-site/{content/snippets.ts,content/products/*.mdx,lib/registry.ts,content/content-compliance.test.ts,app/llms.txt/route.ts,app/pricing/page.tsx,app/products/[slug]/page.tsx,app/layout.tsx,next.config.ts,package.json,scripts/gen-hero-visuals.mjs}`, `tools/lineage-cli/README.md`, `tools/lineage-mcp/README.md`, `packages/embed-sdk/README.md`, `tools/claude-skills/README.md`, `tools/vscode-lineage/README.md`.
 > Precondition: `main` @ `4759735`. Branch: `feat/site-assistant`. Founder decisions (fixed, not reopened): retrieval only, install helper for all three core products, `@huggingface/transformers`, model and runtime self-hosted under `public/assistant/`.
 

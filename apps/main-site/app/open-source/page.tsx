@@ -1,6 +1,7 @@
 import { Bullets, ButtonLink, CtaBand, PageHero, Section } from '../../components/blocks';
 import { ProductCard } from '../../components/product-card';
 import { pageMetadata } from '../../components/seo';
+import { openSourceCommitments } from '../../content/pages';
 import { getBrandRegistry } from '../../lib/registry';
 import { GITHUB_URL, webAppLinks } from '../../lib/site-config';
 
@@ -10,13 +11,6 @@ export const metadata = pageMetadata(
   'Open source',
   'Lineage by Noesis, the Embed SDK, and our commitment to open-source tooling.',
 );
-
-const COMMITMENTS = [
-  'Lineage CLI and local viewer are licensed under Apache-2.0 and never upload anything unless you run an explicit share command.',
-  'The Lineage MCP server is Apache-2.0 too. It runs locally over stdio and has no share tool, so an agent cannot upload your schema.',
-  'The noesis-embed React and web component SDK is open source under Apache-2.0 so you can inspect every token and request.',
-  'Future developer tools will ship open source wherever local execution and auditability help teams adopt them.',
-] as const;
 
 export default function OpenSourcePage() {
   const registry = getBrandRegistry();
@@ -56,7 +50,7 @@ export default function OpenSourcePage() {
       </Section>
 
       <Section id="principles" tone="muted" eyebrow="Why open source" title="Inspectable by default.">
-        <Bullets items={COMMITMENTS} />
+        <Bullets items={openSourceCommitments} />
       </Section>
 
       <CtaBand

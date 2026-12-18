@@ -22,6 +22,7 @@ import {
 import { AtlasIllustration, EmbedIllustration, LineageIllustration } from '../../../components/illustrations';
 import { LabNotice } from '../../../components/lab';
 import { MdxBody } from '../../../components/mdx-content';
+import { anchorSlug } from '../../../content/assistant/anchors';
 import { gitqlQuickstartSnippet, lineageGuide } from '../../../content/snippets';
 import { ProductCard } from '../../../components/product-card';
 import { breadcrumbJsonLd, pageMetadata, softwareApplicationJsonLd } from '../../../components/seo';
@@ -93,7 +94,13 @@ function productVisual(slug: string) {
   if (slug === 'lineage') return <LineageIllustration idPrefix="product-lineage" />;
   if (slug === 'embed') return <EmbedIllustration />;
   if (slug === 'atlas') return <AtlasIllustration />;
-  if (slug === 'gitql') return <CodeBlock label="Put a PostgreSQL schema under version control" code={gitqlQuickstartSnippet} />;
+  if (slug === 'gitql') {
+    return (
+      <div id="quickstart">
+        <CodeBlock label="Put a PostgreSQL schema under version control" code={gitqlQuickstartSnippet} />
+      </div>
+    );
+  }
   return null;
 }
 
@@ -250,7 +257,7 @@ export default async function ProductDetailPage({
         <Section id="faq" eyebrow="FAQ" title="Common questions.">
           <dl className="grid gap-6 md:grid-cols-2">
             {product.faq.map((item) => (
-              <div key={item.q} className="rounded-xl border border-border bg-card p-6">
+              <div key={item.q} id={`faq-${anchorSlug(item.q)}`} className="rounded-xl border border-border bg-card p-6">
                 <dt className="text-base font-semibold text-foreground">{item.q}</dt>
                 <dd className="mt-2 text-sm text-pretty text-muted-foreground">{item.a}</dd>
               </div>

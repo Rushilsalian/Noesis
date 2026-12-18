@@ -35,6 +35,11 @@ gitql diff --live --target dev         # object-level diff: live database vs HEA
 gitql plan --out migration_plan.sql    # dependency-ordered SQL with risk warnings
 gitql apply --dry-run                  # show what would run; nothing executes`;
 
+export const embedWebComponentSnippet = `<script type="module">
+  import 'noesis-embed';
+</script>
+<noesis-dashboard dashboard-id="..." token="..." base-url="https://app.usenoesis.dev"></noesis-dashboard>`;
+
 /** One step of the Lineage command guide on /products/lineage (flags match `noesis-lineage <cmd> --help`). */
 export interface LineageGuideStep {
   id: string;
@@ -124,3 +129,140 @@ uvx noesis-lineage share -i sales.json --title "Sales DB" --visibility unlisted
 uvx noesis-lineage logout                # removes the stored token`,
   },
 ];
+
+/** A copyable command block used by the assistant's install helper. */
+export interface InstallSnippet {
+  readonly label: string;
+  readonly code: string;
+}
+
+/**
+ * Commands for the assistant install helper (content/assistant/install-flows.ts refers to these by key).
+ * Lineage commands come from tools/lineage-cli/README.md, MCP from tools/lineage-mcp/README.md and
+ * tools/claude-skills/README.md, Embed from packages/embed-sdk/README.md. SQL Server needs the `[mssql]` extra,
+ * single-quoted for bash/PowerShell and double-quoted (the `-cmd` keys) for Windows cmd.exe.
+ */
+export const installSnippets: Readonly<Record<string, InstallSnippet>> = {
+  'lineage-uvx-mssql': {
+    label: 'Run SQL Server scans without installing (uvx)',
+    code: "uvx --from 'noesis-lineage[mssql]' noesis-lineage --help",
+  },
+  'lineage-uvx-mssql-cmd': {
+    label: 'Run SQL Server scans without installing (uvx, Windows cmd.exe)',
+    code: 'uvx --from "noesis-lineage[mssql]" noesis-lineage --help',
+  },
+  'lineage-uvx-postgres': {
+    label: 'Run PostgreSQL scans without installing (uvx)',
+    code: 'uvx noesis-lineage --help',
+  },
+  'lineage-uvtool-mssql': {
+    label: 'Install for SQL Server (uv tool)',
+    code: `uv tool install 'noesis-lineage[mssql]'
+noesis-lineage --version`,
+  },
+  'lineage-uvtool-mssql-cmd': {
+    label: 'Install for SQL Server (uv tool, Windows cmd.exe)',
+    code: `uv tool install "noesis-lineage[mssql]"
+noesis-lineage --version`,
+  },
+  'lineage-uvtool-postgres': {
+    label: 'Install for PostgreSQL (uv tool)',
+    code: `uv tool install noesis-lineage
+noesis-lineage --version`,
+  },
+  'lineage-pipx-mssql': {
+    label: 'Install for SQL Server (pipx)',
+    code: `pipx install 'noesis-lineage[mssql]'
+noesis-lineage --version`,
+  },
+  'lineage-pipx-mssql-cmd': {
+    label: 'Install for SQL Server (pipx, Windows cmd.exe)',
+    code: `pipx install "noesis-lineage[mssql]"
+noesis-lineage --version`,
+  },
+  'lineage-pipx-postgres': {
+    label: 'Install for PostgreSQL (pipx)',
+    code: `pipx install noesis-lineage
+noesis-lineage --version`,
+  },
+  'lineage-pip-mssql': {
+    label: 'Install for SQL Server (pip)',
+    code: `pip install 'noesis-lineage[mssql]'
+noesis-lineage --version`,
+  },
+  'lineage-pip-mssql-cmd': {
+    label: 'Install for SQL Server (pip, Windows cmd.exe)',
+    code: `pip install "noesis-lineage[mssql]"
+noesis-lineage --version`,
+  },
+  'lineage-pip-postgres': {
+    label: 'Install for PostgreSQL (pip)',
+    code: `pip install noesis-lineage
+noesis-lineage --version`,
+  },
+  'lineage-scan-mssql': {
+    label: 'Scan SQL Server with uvx',
+    code: "uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server myserver --database Sales --user report_reader -o lineage.json",
+  },
+  'lineage-scan-mssql-cmd': {
+    label: 'Scan SQL Server with uvx (Windows cmd.exe)',
+    code: 'uvx --from "noesis-lineage[mssql]" noesis-lineage scan --server myserver --database Sales --user report_reader -o lineage.json',
+  },
+  'lineage-scan-mssql-installed': {
+    label: 'Scan SQL Server (installed command)',
+    code: 'noesis-lineage scan --server myserver --database Sales --user report_reader -o lineage.json',
+  },
+  'lineage-scan-postgres': {
+    label: 'Scan PostgreSQL with uvx',
+    code: 'uvx noesis-lineage scan --dialect postgres --server db.example.com --database sales --user reader --sslmode require -o lineage.json',
+  },
+  'lineage-scan-postgres-installed': {
+    label: 'Scan PostgreSQL (installed command)',
+    code: 'noesis-lineage scan --dialect postgres --server db.example.com --database sales --user reader --sslmode require -o lineage.json',
+  },
+  'lineage-render': {
+    label: 'Build the offline viewer',
+    code: 'uvx noesis-lineage render -i lineage.json -o lineage.html',
+  },
+  'lineage-refresh': {
+    label: 'Replace an older cached version (uvx)',
+    code: 'uvx --refresh noesis-lineage --help',
+  },
+  'lineage-trust-cert': {
+    label: 'Accept a self-signed SQL Server certificate (local development only)',
+    code: "uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server localhost --database Sales --user me --trust-server-certificate",
+  },
+  'lineage-trust-cert-cmd': {
+    label: 'Accept a self-signed SQL Server certificate (Windows cmd.exe, local development only)',
+    code: 'uvx --from "noesis-lineage[mssql]" noesis-lineage scan --server localhost --database Sales --user me --trust-server-certificate',
+  },
+  'lineage-mcp-claude-code': {
+    label: 'Add the Lineage MCP server to Claude Code',
+    code: 'claude mcp add noesis-lineage -e NOESIS_LINEAGE_ROOT="$PWD" -- uvx noesis-lineage-mcp',
+  },
+  'lineage-mcp-vscode': {
+    label: 'Add the Lineage MCP server to VS Code (.vscode/mcp.json)',
+    code: `{
+  "servers": {
+    "noesis-lineage": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["noesis-lineage-mcp"],
+      "env": { "NOESIS_LINEAGE_ROOT": "\${workspaceFolder}" }
+    }
+  }
+}`,
+  },
+  'lineage-skill-claude-code': {
+    label: 'Install the Lineage Claude skill (run from a clone of the Noesis repository)',
+    code: `cp -r tools/claude-skills/noesis-lineage .claude/skills/     # this project
+cp -r tools/claude-skills/noesis-lineage ~/.claude/skills/   # all projects`,
+  },
+  'embed-install-npm': { label: 'Install the SDK (npm)', code: 'npm install noesis-embed' },
+  'embed-install-pnpm': { label: 'Install the SDK (pnpm)', code: 'pnpm add noesis-embed' },
+  'embed-install-yarn': { label: 'Install the SDK (yarn)', code: 'yarn add noesis-embed' },
+  'embed-mint': { label: 'Mint an embed token on your server', code: embedMintSnippet },
+  'embed-react': { label: 'Render the dashboard (React)', code: embedReactSnippet },
+  'embed-web-component': { label: 'Render the dashboard (web component)', code: embedWebComponentSnippet },
+  'gitql-quickstart': { label: 'GitQL quickstart (PostgreSQL)', code: gitqlQuickstartSnippet },
+};
