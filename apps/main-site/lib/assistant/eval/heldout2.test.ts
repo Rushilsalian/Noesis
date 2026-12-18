@@ -33,7 +33,7 @@ interface Item {
   lab: boolean;
 }
 
-describe.skipIf(!indexReady)('held-out set 2 (report-only)', () => {
+describe.skipIf(!indexReady)('held-out set 2 (no-regression floor)', () => {
   const index = AssistantIndexSchema.parse(JSON.parse(readFileSync(file, 'utf8')));
   const bm25 = createRetriever(index, faqEntries);
   const semantic = embedder ? createSemanticRetriever(index, faqEntries, embedder) : null;

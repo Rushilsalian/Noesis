@@ -17,7 +17,8 @@ const INSTALL_IT_RE = /\binstall(?:ing)? (?:it|this|that)\b/i;
 /** "how do I get started" with nothing after it. */
 const BARE_START_RE = /^\W*(?:(?:how|where) (?:do|can|should|would) (?:i|we) |i (?:want|need) to |help me )?(?:get|getting) started(?: with (?:it|this|noesis))?\W*$/i;
 /** "python version too old": a Noesis-specific failure even without a product name. */
-const PYTHON_OLD_RE = /\bpython(?:\s+version)?\b[^.?!]*\b(?:too old|outdated|unsupported)\b|\b(?:too old|outdated)\b[^.?!]*\bpython\b/i;
+// `[^?!]*`, not `[^.?!]*`: version numbers ("python 3.10") contain dots.
+const PYTHON_OLD_RE = /\bpython(?:\s+version)?\b[^?!]*\b(?:too old|outdated|unsupported)\b|\b(?:too old|outdated)\b[^?!]*\bpython\b/i;
 /** Install intent only together with PROBLEM_RE ("python error", "token expired"), so "how does the token isolate tenants" stays a question. */
 const WEAK_RE = /\b(?:python|drivers?|errors?|tokens?)\b/i;
 const PROBLEM_RE = /\b(?:errors?|fail\w*|missing|not working|doesn'?t work|broken|exit\w* (?:with )?code|expired|401|too old|refus\w*|cannot|can'?t)\b/i;
@@ -43,7 +44,10 @@ const PRODUCT_PATTERNS: readonly { product: InstallProduct; explicit: RegExp; st
   {
     product: 'embed',
     explicit: /\bembed(?:ded)?\b/i,
-    strong: /\b(?:noesis-embed|web component|sdk|tokens? (?:mint\w*|expired)|expired tokens?|401)\b/i,
+    // Only Embed-shaped: "the SDK" / "dashboard SDK" (not "the Stripe SDK"), a token mint or an expired token that is not
+    // a login/JWT/session token, and a 401 only next to a token.
+    strong:
+      /\b(?:noesis-embed|web component|(?:the|your|noesis|dashboards?)\s+sdk|tokens? mint\w*|(?<!\b(?:jwt|login|session|access|auth|oauth|refresh|github|api)\s)tokens? expired|expired (?:embed )?tokens?)\b|\btokens?\b[^?.!]*\b401\b|\b401\b[^?.!]*\btokens?\b/i,
     weak: /\b(?:dashboards?|react|tenants?)\b/i,
   },
 ];

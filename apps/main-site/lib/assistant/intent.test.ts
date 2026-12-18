@@ -20,6 +20,14 @@ describe('detectInstallIntent', () => {
     ['How does the token keep tenants apart in Embed?', false, null],
     ['Does Lineage need Python?', false, null],
     ['Which driver does Lineage use for PostgreSQL?', false, null],
+    // Second review: version numbers, and Embed only for Embed-shaped SDK/token/401 questions.
+    ['is python 3.10 too old', true, null],
+    ['my python is 3.11, is that too old?', true, null],
+    ['how do I install the Stripe SDK', true, null],
+    ['what is a 401 error', false, null],
+    ['my login token expired', false, null],
+    ['JWT token expired', false, null],
+    ['401 when I call the token route', true, 'embed'],
     // Held-out QA false positives: avoiding an install, or asking about licences.
     ['can I explore the schema in a browser without installing anything', false, null],
     ['no install needed for the viewer?', false, null],
