@@ -1,6 +1,9 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  // Always define the assistant flag at build time so flag-off builds drop the widget code entirely
+  // (Turbopack only inlines NEXT_PUBLIC_* values that exist; an unset one stays a runtime lookup).
+  env: { NEXT_PUBLIC_ASSISTANT: process.env.NEXT_PUBLIC_ASSISTANT ?? '0' },
   serverExternalPackages: ['pg', 'nodemailer'],
   transpilePackages: ['@noesis/ui', '@noesis/shared', '@noesis/db', '@noesis/auth', '@noesis/mail'],
   async redirects() {

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { faqEntries } from '../../content/assistant/faq';
 import { DEBOUNCE_MS, MAX_QUERY_CHARS } from '../../lib/assistant/config';
 import type { AnswerResult, FaqEntry, InstallProduct } from '../../lib/assistant/schemas';
@@ -69,10 +69,20 @@ export function ChatTab({
   }, [input]);
 
   const active = input.trim() ? submitted : '';
-  const result = useMemo<AnswerResult | null>(() => {
-    if (!engine.answer || !active) return null;
-    return engine.answer(active);
-  }, [engine, active]);
+  const { answer } = engine;
+  const [answered, setAnswered] = useState<{ query: string; value: AnswerResult } | null>(null);
+  useEffect(() => {
+    if (!answer || !active) return;
+    let cancelled = false;
+    void answer(active).then((value) => {
+      if (!cancelled && value) setAnswered({ query: active, value });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [answer, active]);
+  // Only ever show the answer to the query that is current now.
+  const result = answered && answered.query === active ? answered.value : null;
 
   useEffect(() => {
     // While typing, the install card below offers the helper; the tab only switches on an explicit submit.
@@ -106,6 +116,10 @@ export function ChatTab({
         </p>
         {engine.status === 'faq-only' ? (
           <p className="text-caption text-muted-foreground">Basic search: answering from common questions only.</p>
+        ) : null}
+        {/* Static label, outside the live region, so it is not announced on every query. */}
+        {engine.status === 'ready' && engine.basicSearch ? (
+          <p className="text-caption text-muted-foreground">Basic search</p>
         ) : null}
 
         {loading ? (
@@ -164,7 +178,7 @@ export function ChatTab({
           </div>
         ) : null}
 
-        {!result && !showPinned && !loading ? (
+        {!result && !showPinned && !loading && !active ? (
           <div className="space-y-2">
             <p className="font-mono text-caption uppercase tracking-[0.12em] text-muted-foreground">Try asking</p>
             <QuestionChips faqs={suggestions} onPick={pick} />
