@@ -4,7 +4,7 @@ import { B_FAQ, B_FAQ_RATIO, B_MIN, B_MIN_COVERAGE, LAB_PENALTY, MAX_QUERY_CHARS
 import { detectInstallIntent } from './intent';
 import type { AnswerResult, AssistantIndex, FaqEntry, IndexChunk } from './schemas';
 
-export const PRICING_RE = /\b(?:pric\w*|cost\w*|plans?|pay|paid|payment|free|cheap\w*|subscription|upi|inr|how much|billing|tier\w*)\b|₹/i;
+export const PRICING_RE = /\b(?:pric\w*|cost\w*|plans?|pay|paid|payment|free(?! software)|cheap\w*|subscription|upi|inr|how much|billing|tier\w*)\b|₹/i;
 
 /** Lowercase alphanumeric words joined by single spaces. Keeps stopwords, so "Who is X for?" and "What is X?" stay distinct. */
 export const normalisePhrase = (s: string): string => (s.toLowerCase().match(/[a-z0-9]+/g) ?? []).join(' ');

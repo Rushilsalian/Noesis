@@ -16,6 +16,7 @@ import { FIXES, heldout2Cases, heldout2OutOfScope, type Heldout2Case } from './h
 
 const file = join(__dirname, '../../../public/assistant/index.json');
 const required = process.env.ASSISTANT_REQUIRE_SEMANTIC === '1';
+const MIN_SEMANTIC_HELDOUT2 = 40 / 49;
 const indexReady = existsSync(file);
 const modelReady = indexReady && (assetsReady as () => boolean)();
 
@@ -61,7 +62,7 @@ describe.skipIf(!indexReady)('held-out set 2 (report-only)', () => {
     return 'no-match';
   };
 
-  const report = (label: string, answers: Map<string, AnswerResult>): void => {
+  const report = (label: string, answers: Map<string, AnswerResult>): number => {
     const misses = heldout2Cases.filter((c) => !hit(answers.get(c.q) as AnswerResult, c));
     const byGroup: Record<string, string> = {};
     for (const g of new Set(heldout2Cases.map((c) => c.group))) {
@@ -73,6 +74,7 @@ describe.skipIf(!indexReady)('held-out set 2 (report-only)', () => {
       `[heldout2] ${label} recall@3 = ${((n - misses.length) / n).toFixed(3)} (${n - misses.length}/${n}); by group ${JSON.stringify(byGroup)}; fixes ${FIXES.length}\n` +
         `misses:\n${misses.map((m) => `- [${m.group}] ${m.q}\n    want ${m.targets.join(', ')}\n    got  ${describeAnswer(answers.get(m.q) as AnswerResult)}`).join('\n')}`,
     );
+    return (n - misses.length) / n;
   };
 
   const labOffenders = (answers: Map<string, AnswerResult>): string[] => {
@@ -121,7 +123,11 @@ describe.skipIf(!indexReady)('held-out set 2 (report-only)', () => {
     beforeAll(async () => {
       for (const c of heldout2Cases) answers.set(c.q, await (semantic as NonNullable<typeof semantic>).answer(c.q));
     });
-    it('reports recall@3 and misses', () => report('semantic', answers));
+    // Floor set 2026-12-18 at the first scoring after the coverage + matching work (40/49; 33/49 before it).
+    // A no-regression floor, not a tuning target: never tune against this set.
+    it(`recall@3 is at least ${MIN_SEMANTIC_HELDOUT2.toFixed(3)} (reports misses)`, () => {
+      expect(report('semantic', answers)).toBeGreaterThanOrEqual(MIN_SEMANTIC_HELDOUT2);
+    });
     it('never ranks a Lab result above a core result on core questions', () => expect(labOffenders(answers)).toEqual([]));
     it('off-topic questions return no-match; near-topic results are reported', async () => {
       const bad: string[] = [];

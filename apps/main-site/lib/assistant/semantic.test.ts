@@ -3,7 +3,7 @@ import { tokenize } from './bm25';
 import { MAX_QUERY_CHARS } from './config';
 import { fixtureChunks, fixtureFaqs, fixtureIndex } from './fixtures';
 import { buildSemanticIndex } from './semantic-index';
-import { createSemanticRetriever, decodeVectors } from './semantic';
+import { chunkEmbedText, createSemanticRetriever, decodeVectors, productLabel } from './semantic';
 
 const DIMS = 384;
 
@@ -88,6 +88,20 @@ describe('semantic retriever', () => {
     expect((calls[0] as string).length).toBeLessThanOrEqual(MAX_QUERY_CHARS);
     const empty = await r.answer('   ');
     expect(empty.kind).toBe('no-match');
+  });
+
+  it('prefixes chunk text with the product name unless the title already names it', () => {
+    expect(chunkEmbedText({ title: 'Local scan, no upload', text: 'x.', product: 'lineage' })).toBe('Lineage: Local scan, no upload. x.');
+    expect(chunkEmbedText({ title: 'GitQL: quickstart', text: 'x.', product: 'gitql' })).toBe('GitQL: quickstart. x.');
+    expect(chunkEmbedText({ title: 'Pricing', text: 'x.', product: null })).toBe('Pricing. x.');
+    expect(productLabel('gitql')).toBe('GitQL');
+  });
+
+  it('a FAQ under T_FAQ but over T_FAQ_SOFT is listed as a card instead of answering alone', async () => {
+    const { r } = await retriever({ tFaq: 0.99, tMin: 0.2 });
+    const a = await r.answer('does lineage upload schema');
+    expect(a.kind).toBe('chunks');
+    if (a.kind === 'chunks') expect(a.chunks.some((c) => c.chunk.faqId === 'lineage-upload')).toBe(true);
   });
 
   it('refuses an index without vectors', () => {
