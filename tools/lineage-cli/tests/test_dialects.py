@@ -164,6 +164,60 @@ def test_missing_pyodbc_gives_the_install_the_extra_message(
     )
 
 
+class _FakeOdbcError(Exception):
+    """Shaped like pyodbc.Error: (sqlstate, driver message)."""
+
+
+_LOGIN_FAILED = _FakeOdbcError(
+    "28000",
+    "[28000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Login failed for user 'u'. "
+    "(18456) (SQLDriverConnect) PWD=s3cret",
+)
+
+
+@pytest.mark.parametrize("exc", [_LOGIN_FAILED, _FakeOdbcError("HY000", "Login failed. (18456)")])
+def test_mssql_login_failure_points_at_the_password_variable(exc: Exception) -> None:
+    def connect(*_a: object, **_k: object) -> object:
+        raise exc
+
+    settings = mssql.ConnectionSettings("10.0.0.5,1433", "Sales", user="u", password="s3cret")
+    with pytest.raises(CatalogError) as info:
+        mssql.MssqlCatalogSource(settings, connect=connect).read(
+            schemas=[], row_counts=False, max_objects=5
+        )
+    message = str(info.value)
+    assert "error 18456" in message
+    assert "NOESIS_MSSQL_PASSWORD" in message
+    assert "'10.0.0.5,1433'" in message and "'Sales'" in message
+    assert "s3cret" not in message and "SQLDriverConnect" not in message
+
+
+def test_mssql_login_failure_with_windows_auth_does_not_mention_the_password() -> None:
+    def connect(*_a: object, **_k: object) -> object:
+        raise _LOGIN_FAILED
+
+    settings = mssql.ConnectionSettings("s", "d", auth="windows")
+    with pytest.raises(CatalogError) as info:
+        mssql.MssqlCatalogSource(settings, connect=connect).read(
+            schemas=[], row_counts=False, max_objects=5
+        )
+    assert "error 18456" in str(info.value)
+    assert "NOESIS_MSSQL_PASSWORD" not in str(info.value)
+
+
+def test_mssql_other_connect_errors_keep_the_generic_message() -> None:
+    def connect(*_a: object, **_k: object) -> object:
+        raise _FakeOdbcError("08001", "TCP Provider: timeout PWD=s3cret")
+
+    settings = mssql.ConnectionSettings("s", "d", user="u", password="s3cret")
+    with pytest.raises(CatalogError) as info:
+        mssql.MssqlCatalogSource(settings, connect=connect).read(
+            schemas=[], row_counts=False, max_objects=5
+        )
+    assert str(info.value).startswith("Could not connect to 's' (_FakeOdbcError)")
+    assert "s3cret" not in str(info.value)
+
+
 @pytest.mark.parametrize(
     ("dialect", "module", "extra", "label", "prefix"),
     [
