@@ -77,3 +77,4 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 - Not available via API: % non-followers, profile visits, follows per post (read from Instagram Insights).
 - §9: <6 automated posts, so no keep/drop. Hook rule: bottom-third 3-s hold = Embed, principles, Tandem manual reels (all retired topics); R1/R2 not in bottom third, no automated hook fix.
 2026-12-14  CHECK  R3 m179hjhcw28p9rktk8nr16g6858kgq3p published 19:30 IST https://www.instagram.com/reel/Dg7ntcboi0M/
+2026-12-18  CHECK  R4 m175y9334bj7930v64fhv89jg58kgfre published 19:30 IST https://www.instagram.com/reel/DhF630KuwxM/
