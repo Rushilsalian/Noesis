@@ -214,7 +214,7 @@ export default function HomePage() {
         id="plans"
         eyebrow="Pricing"
         title="Small and honest pricing."
-        lead="Lineage is free and open source. Embed uses transparent monthly INR plans. GitQL is free during the beta."
+        lead="The Lineage CLI is free and open source, and the Lineage app has a free tier. Embed uses transparent monthly INR plans. GitQL is free during the beta."
         center
       >
         <Plans />
