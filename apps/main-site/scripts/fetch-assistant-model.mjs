@@ -64,6 +64,9 @@ async function download(url) {
 
 /** Where the bytes of a lock entry come from: a Hugging Face URL (models/) or node_modules (ort/). */
 function sourceOf(lock, relPath, ortDir) {
+  if (relPath.split('/').some((seg) => seg === '..' || seg === '.' || seg === '') || relPath.includes('\\')) {
+    throw new Error(`lock entry ${relPath} is not a plain relative path`);
+  }
   if (relPath.startsWith('models/')) {
     const prefix = `models/${lock.model.id}/`;
     if (!relPath.startsWith(prefix)) throw new Error(`lock entry ${relPath} is outside models/${lock.model.id}/`);

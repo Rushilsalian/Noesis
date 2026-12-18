@@ -36,11 +36,12 @@ function stayBasic(reason: BasicReason): void {
 async function loadEmbedder(index: AssistantIndex): Promise<Embedder> {
   const model = index.model;
   if (!model) throw new Error('no-model');
-  const { env, pipeline } = await import('@huggingface/transformers');
+  const { env, LogLevel, pipeline } = await import('@huggingface/transformers');
   const path = `${ASSET_ROOT}${model.assetVersion}/`;
   const base = `${self.location.origin}${path}`;
 
   env.allowRemoteModels = false; // visitors never contact Hugging Face or a CDN
+  env.logLevel = LogLevel.NONE; // the worker reports its own fixed codes; the library's logs add stack traces
   env.allowLocalModels = true;
   // A root-relative path, not a full URL: transformers.js treats a URL base as a remote host and, with remote
   // models off, would then skip the tokenizer files.

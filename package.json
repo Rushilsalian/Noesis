@@ -46,7 +46,8 @@
       "esbuild"
     ],
     "ignoredBuiltDependencies": [
-      "onnxruntime-node"
+      "onnxruntime-node",
+      "protobufjs"
     ]
   },
   "version": "1.0.0",
