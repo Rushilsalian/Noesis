@@ -29,6 +29,12 @@ export interface Heldout2OutOfScope {
 
 /** Provably wrong expected targets corrected after scoring (empty = none). */
 export const FIXES: readonly { q: string; was: string; now: string; reason: string }[] = [
+  {
+    q: 'is the code on github',
+    was: "['/open-source#', '/open-source#projects', '/open-source#principles']",
+    now: "+ '/open-source#code'",
+    reason: '/open-source#code ("Where the code lives", added 2026-12-18) names the GitHub repository; it did not exist when the targets were written',
+  },
   // Founder-approved corrections, 2026-12-18, made after the first scoring run.
   {
     q: 'can i pay with a credit card',
@@ -115,7 +121,7 @@ export const heldout2Cases: readonly Heldout2Case[] = [
   { q: 'what licence is the sdk released under', group: 'open-source', core: true, targets: ['/open-source#principles', `${E}#feature-react-and-web-component-sdk`, '/open-source#projects', '/open-source#'] },
   { q: 'could an ai agent upload my schema through the mcp tool', group: 'open-source', core: true, targets: ['/open-source#principles', `${L}#feature-mcp-server-and-claude-skill`] },
   { q: 'do you train on customer data', group: 'open-source', core: true, targets: ['/about#principles'] },
-  { q: 'is the code on github', group: 'open-source', core: true, targets: ['/open-source#', '/open-source#projects', '/open-source#principles'] },
+  { q: 'is the code on github', group: 'open-source', core: true, targets: ['/open-source#', '/open-source#projects', '/open-source#principles', '/open-source#code'] },
 
   // Lab / Atlas / Nook (5)
   { q: 'can i try the property map', group: 'lab', core: false, targets: [`${A}#`, '/lab#lab-projects'] },

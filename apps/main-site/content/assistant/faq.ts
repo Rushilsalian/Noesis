@@ -553,7 +553,7 @@ export const faqEntries: readonly FaqEntry[] = [
     ],
     answer:
       'The Lineage CLI and local viewer, the Lineage MCP server and VS Code extension, the noesis-embed SDK and the Embed MCP server are open source under Apache-2.0, so you can inspect, audit and run them. They are all in one public GitHub repository, github.com/usenoesis/Noesis, and the Open source page lists the folder for each. Hosted plans, such as Embed workspaces, are priced on the Pricing page.',
-    source: OPEN_SOURCE,
+    source: { url: '/open-source', anchor: 'code', title: 'Where the code lives' },
     product: null,
   },
   {
