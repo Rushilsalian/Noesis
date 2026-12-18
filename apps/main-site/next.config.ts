@@ -25,16 +25,13 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // P2 assets live under a versioned path, so they never change in place.
-        source: '/assistant/models/:path*',
+        // Model and ONNX runtime sit under /assistant/<assetVersion>/ (first 8 hex of model.lock.json's hash),
+        // so a given URL never changes content.
+        source: '/assistant/:v/:dir(models|ort)/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
       {
-        source: '/assistant/ort/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
-      },
-      {
-        // P1 index is unversioned: always revalidate.
+        // index.json is unversioned (it names the asset version): always revalidate.
         source: '/assistant/index.json',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }],
       },

@@ -13,9 +13,11 @@ import {
   wordCount,
   MAX_WORDS,
   type ChunkSources,
+  type ModelRef,
 } from './chunker';
 import { fixtureFaqs } from './fixtures';
 import { AssistantIndexSchema } from './schemas';
+import { buildSemanticIndex } from './semantic-index';
 
 const longText = Array.from({ length: 30 }, (_, i) => `Sentence number ${i + 1} has exactly eight words in it.`).join(' ');
 
@@ -148,6 +150,25 @@ describe('index staleness (--check logic)', () => {
     expect(buildIndex(buildChunks(fixtureSources('!'))).sourceHash).not.toBe(index.sourceHash);
     expect(isIndexStale(null, fixtureSources())).toBe(true);
   });
+
+  it('semantic index: stale on a content edit, a model pin change or a wrong vector shape, with no model needed', async () => {
+    const model: ModelRef = { id: 'test/model', revision: 'b'.repeat(40), assetVersion: '01234567' };
+    const embed = async (t: string): Promise<Float32Array> => Float32Array.from({ length: 384 }, (_, i) => Math.sin(t.length + i));
+    const build = async (extra = ''): Promise<string> => {
+      const src = fixtureSources(extra);
+      return serializeIndex(await buildSemanticIndex(buildChunks(src), src.faqs, model, embed));
+    };
+    const json = await build();
+    expect(isIndexStale(json, fixtureSources(), model)).toBe(false);
+    expect(isIndexStale(json, fixtureSources('!'), model)).toBe(true); // 1-character content edit
+    expect(isIndexStale(await build('!'), fixtureSources('!'), model)).toBe(false); // passes after regeneration
+    expect(isIndexStale(json, fixtureSources(), { ...model, revision: 'c'.repeat(40) })).toBe(true);
+    expect(isIndexStale(json, fixtureSources(), { ...model, assetVersion: '89abcdef' })).toBe(true);
+    expect(isIndexStale(json, fixtureSources())).toBe(true); // BM25-only expectation vs a semantic file
+    const broken = JSON.parse(json) as { scales: number[] };
+    broken.scales.pop();
+    expect(isIndexStale(JSON.stringify(broken), fixtureSources(), model)).toBe(true);
+  });
 });
 
 const site = join(__dirname, '../..');
@@ -170,6 +191,8 @@ describe.skipIf(!sourcesReady)('real content', () => {
     }
     expect(chunks.some((c) => c.kind === 'faq')).toBe(true);
     const file = join(site, 'public/assistant/index.json');
-    if (existsSync(file)) expect(isIndexStale(readFileSync(file, 'utf8'), sources)).toBe(false);
+    // @ts-expect-error untyped .mjs script
+    const { modelRefFromLock } = (await import('../../scripts/assistant-embedder.mjs')) as { modelRefFromLock: () => ModelRef };
+    if (existsSync(file)) expect(isIndexStale(readFileSync(file, 'utf8'), sources, modelRefFromLock())).toBe(false);
   });
 });
