@@ -129,8 +129,8 @@ describe.skipIf(!indexReady)('held-out set 3 (blind)', () => {
     });
     // Scored once, blind, on 2026-12-18: semantic 45/60 = 0.750, BM25 35/60 = 0.583. This is the first honest
     // generalisation number. Indexing /legal/* (2026-12-18, founder request) cost one Lab question ("geospatial
-    // dataset catalog with licences" now returns the Terms licence section): 44/60, pending founder approval of
-    // this floor. Never tune matching or FAQ phrasings against
+    // dataset catalog with licences" now returns the Terms licence section): 44/60, floor approved by the founder
+    // the same day. Never tune matching or FAQ phrasings against
     // these questions (relabel heldout3.ts "NO LONGER BLIND" if that ever happens).
     it(`recall@3 is at least ${MIN_SEMANTIC_HELDOUT3.toFixed(3)} (reports misses)`, () => {
       expect(report('semantic', answers)).toBeGreaterThanOrEqual(MIN_SEMANTIC_HELDOUT3);
