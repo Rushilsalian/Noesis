@@ -78,3 +78,19 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 - §9: <6 automated posts, so no keep/drop. Hook rule: bottom-third 3-s hold = Embed, principles, Tandem manual reels (all retired topics); R1/R2 not in bottom third, no automated hook fix.
 2026-12-14  CHECK  R3 m179hjhcw28p9rktk8nr16g6858kgq3p published 19:30 IST https://www.instagram.com/reel/Dg7ntcboi0M/
 2026-12-18  CHECK  R4 m175y9334bj7930v64fhv89jg58kgfre published 19:30 IST https://www.instagram.com/reel/DhF630KuwxM/
+
+## 2026-12-20 · Week-2 review (PostZen getAnalytics, synced 10:39Z)
+| Post | Date | Reach | Avg watch | 3-s hold | Saves+shares/reach | Comments |
+|---|---|---|---|---|---|---|
+| R1 reel | 12-07 | 122 | 4.0s | 27.9% | 0.8% | 0 |
+| R2 reel | 12-12 | 116 | 6.6s | 38.5% | 0.9% | 0 |
+| R3 reel | 12-14 | 62 | 3.0s | 18.7% | 1.6% | 0 |
+| R4 reel | 12-18 | 32 | 2.7s | 9.7% | 0% | 0 |
+| C1 carousel | 12-11 | 11 | – | – | 18.2% | 1 |
+| C2 carousel | 12-16 | 9 | – | – | 0% | 0 |
+| C3 carousel | 12-20 | no data yet (published 13:00Z, not synced) | | | | |
+- Followers 11 (no change since 12-10; PostZen's last follower data point is 12-13). LINEAGE DMs: still 2 sent, none since 12-10. GITQL/EMBED: 0.
+- No posts made by hand (founder reels) appear in PostZen after 12-10.
+- Baseline = median reach of last 6 posts (R4, C2, R3, R2, C1, Atlas 12-10) = 36. Keep line 1.3x = 47; drop line 0.7x = 25.
+- Reels: keep (R2 116, R3 62 above 47 in last 3). Reach falling each week. Hook rule: R4 and R3 in bottom third of 3-s hold -> change hook on remaining reels.
+- Carousels: C1 11, C2 9 below 25, 0 LINEAGE comments. If C3 also < 25 with no comments, drop rule triggers (3 in a row).
