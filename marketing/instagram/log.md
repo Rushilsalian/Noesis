@@ -94,3 +94,4 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 - Baseline = median reach of last 6 posts (R4, C2, R3, R2, C1, Atlas 12-10) = 36. Keep line 1.3x = 47; drop line 0.7x = 25.
 - Reels: keep (R2 116, R3 62 above 47 in last 3). Reach falling each week. Hook rule: R4 and R3 in bottom third of 3-s hold -> change hook on remaining reels.
 - Carousels: C1 11, C2 9 below 25, 0 LINEAGE comments. If C3 also < 25 with no comments, drop rule triggers (3 in a row).
+2026-12-21  CHECK  R5 m17312z4pfsk245hwcnegdma658kh56b published 19:30 IST https://www.instagram.com/reel/DhNpLVktkED/ ; C3 reach 6 at 00:39Z (3rd carousel < 25, 0 comments: section 9 drop rule met for carousels)
