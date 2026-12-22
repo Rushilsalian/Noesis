@@ -140,6 +140,8 @@ uvx noesis-lineage logout                # removes the stored token`,
 export interface InstallSnippet {
   readonly label: string;
   readonly code: string;
+  /** False keeps a helper line (a version check, "open the file") out of the search index; the install helper still shows it. */
+  readonly indexed?: false;
 }
 
 /**
@@ -259,26 +261,32 @@ noesis-lineage --version`,
   'lineage-clear-password-mssql-ps': {
     label: 'After the Lineage scan: clear NOESIS_MSSQL_PASSWORD (PowerShell)',
     code: 'Remove-Item Env:NOESIS_MSSQL_PASSWORD',
+    indexed: false,
   },
   'lineage-clear-password-mssql-cmd': {
     label: 'After the Lineage scan: clear NOESIS_MSSQL_PASSWORD (Command Prompt)',
     code: 'set NOESIS_MSSQL_PASSWORD=',
+    indexed: false,
   },
   'lineage-clear-password-mssql-sh': {
     label: 'After the Lineage scan: clear NOESIS_MSSQL_PASSWORD (macOS/Linux)',
     code: 'unset NOESIS_MSSQL_PASSWORD',
+    indexed: false,
   },
   'lineage-clear-password-postgres-ps': {
     label: 'After the Lineage scan: clear NOESIS_PG_PASSWORD (PowerShell)',
     code: 'Remove-Item Env:NOESIS_PG_PASSWORD',
+    indexed: false,
   },
   'lineage-clear-password-postgres-cmd': {
     label: 'After the Lineage scan: clear NOESIS_PG_PASSWORD (Command Prompt)',
     code: 'set NOESIS_PG_PASSWORD=',
+    indexed: false,
   },
   'lineage-clear-password-postgres-sh': {
     label: 'After the Lineage scan: clear NOESIS_PG_PASSWORD (macOS/Linux)',
     code: 'unset NOESIS_PG_PASSWORD',
+    indexed: false,
   },
   'lineage-refresh-mssql': {
     label: 'Fetch the latest version (uvx)',
@@ -304,9 +312,66 @@ noesis-lineage --version`,
     label: 'Scan a server with a self-signed certificate (installed)',
     code: 'noesis-lineage scan --server "YOUR_SERVER" --database "YOUR_DATABASE" --user "YOUR_LOGIN" --trust-server-certificate -o lineage.json',
   },
+  'lineage-flag-trust-cert': {
+    label: 'Add to the scan command for a self-signed certificate',
+    code: '--trust-server-certificate',
+    indexed: false,
+  },
+  'lineage-flag-large': {
+    label: 'Add to the scan command for a very large database',
+    code: '--timeout 300 --max-objects 200000',
+    indexed: false,
+  },
+  'lineage-grant-mssql': {
+    label: 'Let a SQL Server login see object definitions (run by a DBA)',
+    code: 'GRANT VIEW DEFINITION TO [YOUR_LOGIN];',
+  },
+  'lineage-open-windows': { label: 'Open the map (Windows)', code: 'start lineage.html', indexed: false },
+  'lineage-open-mac': { label: 'Open the map (macOS)', code: 'open lineage.html', indexed: false },
+  'lineage-open-linux': { label: 'Open the map (Linux)', code: 'xdg-open lineage.html', indexed: false },
+  // Prerequisites. Package-manager commands only: no piped install scripts.
+  'lineage-prereq-uv-windows': { label: 'Install uv (Windows)', code: 'winget install --id=astral-sh.uv -e' },
+  'lineage-prereq-uv-mac': { label: 'Install uv (macOS, Homebrew)', code: 'brew install uv' },
+  'lineage-prereq-uv-check': { label: 'Check uv', code: 'uv --version', indexed: false },
+  'lineage-prereq-git-check': { label: 'Check Git', code: 'git --version', indexed: false },
+  'lineage-prereq-pipx-check': { label: 'Check pipx', code: 'pipx --version', indexed: false },
+  'lineage-prereq-python-windows': { label: 'Check Python (3.12 or newer)', code: 'python --version', indexed: false },
+  'lineage-prereq-python-sh': { label: 'Check Python (3.12 or newer)', code: 'python3 --version', indexed: false },
+  'lineage-prereq-odbc-windows': {
+    label: 'Install ODBC Driver 18 for SQL Server (Windows)',
+    code: 'winget install --id=Microsoft.msodbcsql.18 -e',
+  },
+  'lineage-prereq-odbc-mac': {
+    label: 'Install ODBC Driver 18 for SQL Server (macOS, Homebrew)',
+    code: `brew tap microsoft/mssql-release https://github.com/Microsoft/homebrew-mssql-release
+brew update
+brew install msodbcsql18`,
+  },
+  'lineage-prereq-odbc-linux': { label: 'List installed ODBC drivers (Linux)', code: 'odbcinst -q -d' },
+  // noesis-lineage-mcp is not on PyPI yet, so it installs from the public repository. Installing first (instead of
+  // `uvx` in the client configuration) shows errors in the terminal and avoids client start-up timeouts.
+  // After the PyPI release (tag lineage-mcp-v*), this becomes: uv tool install noesis-lineage-mcp
+  'lineage-mcp-install': {
+    label: 'Install the Lineage MCP server',
+    code: 'uv tool install "git+https://github.com/usenoesis/Noesis#subdirectory=tools/lineage-mcp"',
+  },
+  'lineage-mcp-bin-dir': { label: 'Print the folder uv installs commands into', code: 'uv tool dir --bin', indexed: false },
+  // The quotes around -- matter: PowerShell drops a bare -- when `claude` is the npm script shim.
   'lineage-mcp-claude-code': {
     label: 'Add the Lineage MCP server to Claude Code',
-    code: 'claude mcp add noesis-lineage -e NOESIS_LINEAGE_ROOT="$PWD" -- uvx noesis-lineage-mcp',
+    code: 'claude mcp add noesis-lineage "--" noesis-lineage-mcp',
+  },
+  'lineage-mcp-claude-code-check': { label: 'Check the connection in Claude Code', code: 'claude mcp list', indexed: false },
+  'lineage-mcp-claude-desktop': {
+    label: 'Add the Lineage MCP server to Claude Desktop (claude_desktop_config.json)',
+    code: `{
+  "mcpServers": {
+    "noesis-lineage": {
+      "command": "noesis-lineage-mcp",
+      "env": { "NOESIS_LINEAGE_ROOT": "YOUR_PROJECT_FOLDER" }
+    }
+  }
+}`,
   },
   'lineage-mcp-vscode': {
     label: 'Add the Lineage MCP server to VS Code (.vscode/mcp.json)',
@@ -314,17 +379,28 @@ noesis-lineage --version`,
   "servers": {
     "noesis-lineage": {
       "type": "stdio",
-      "command": "uvx",
-      "args": ["noesis-lineage-mcp"],
+      "command": "noesis-lineage-mcp",
       "env": { "NOESIS_LINEAGE_ROOT": "\${workspaceFolder}" }
     }
   }
 }`,
   },
-  'lineage-skill-claude-code': {
-    label: 'Install the Lineage Claude skill (run from a clone of the Noesis repository)',
-    code: `cp -r tools/claude-skills/noesis-lineage .claude/skills/     # this project
-cp -r tools/claude-skills/noesis-lineage ~/.claude/skills/   # all projects`,
+  'lineage-skill-sh': {
+    label: 'Install the Lineage Claude skill (macOS/Linux)',
+    code: `git clone --depth 1 https://github.com/usenoesis/Noesis noesis-repo
+mkdir -p ~/.claude/skills
+cp -r noesis-repo/tools/claude-skills/noesis-lineage ~/.claude/skills/`,
+  },
+  'lineage-skill-ps': {
+    label: 'Install the Lineage Claude skill (PowerShell)',
+    code: `git clone --depth 1 https://github.com/usenoesis/Noesis noesis-repo
+New-Item -ItemType Directory -Force "$HOME/.claude/skills"
+Copy-Item -Recurse -Force "noesis-repo/tools/claude-skills/noesis-lineage" "$HOME/.claude/skills"`,
+  },
+  'embed-env': {
+    label: 'Server environment for Embed',
+    code: `NOESIS_BASE_URL=https://app.usenoesis.dev
+NOESIS_API_KEY=YOUR_API_KEY`,
   },
   'embed-install-npm': { label: 'Install the SDK (npm)', code: 'npm install noesis-embed' },
   'embed-install-pnpm': { label: 'Install the SDK (pnpm)', code: 'pnpm add noesis-embed' },

@@ -76,10 +76,15 @@ test.describe('install helper end to end', () => {
   test('Lineage: CLI, Windows, SQL Server, uvx reaches commands with the mssql extra and a Copied announcement', async ({ page }) => {
     await visit(page, '/');
     await openInstall(page, 'Lineage');
-    await choose(page, 'Command line (CLI)');
+    await choose(page, 'Command line (CLI): scan my database');
     await choose(page, 'Windows');
+    await choose(page, 'PowerShell (Windows Terminal default)');
     await choose(page, 'SQL Server');
-    await choose(page, 'uvx (run without installing)');
+    await choose(page, 'SQL Server login and password');
+    await choose(page, 'uvx (recommended, runs without installing)');
+    await expect(dialog(page).getByText('Before you start')).toBeVisible();
+    await expect(dialog(page).getByRole('link', { name: /Microsoft ODBC Driver/ })).toBeVisible();
+    await choose(page, 'I have these');
     await expect(dialog(page).getByText('Install, scan SQL Server, then render')).toBeVisible();
     await expect(dialog(page).locator('pre').first()).toContainText('[mssql]');
     await copyFirstSnippet(page);
@@ -91,15 +96,31 @@ test.describe('install helper end to end', () => {
   test('Lineage: a verify problem leads to a fix and back to verify', async ({ page }) => {
     await visit(page, '/');
     await openInstall(page, 'Lineage');
-    await choose(page, 'Command line (CLI)');
+    await choose(page, 'Command line (CLI): scan my database');
     await choose(page, 'Linux');
     await choose(page, 'PostgreSQL');
     await choose(page, 'pip');
+    await choose(page, 'I have these');
     await choose(page, 'I have run it');
     await choose(page, 'uv or uvx not found');
     await expect(dialog(page).getByRole('link', { name: /Install uv/ })).toHaveAttribute('href', /^https:\/\/docs\.astral\.sh\//);
     await choose(page, 'Check again');
     await expect(dialog(page).getByText(/Did the scan write lineage.json/)).toBeVisible();
+  });
+
+  test('Lineage: the MCP path installs the server, connects Claude Code and reaches done', async ({ page }) => {
+    await visit(page, '/');
+    await openInstall(page, 'Lineage');
+    await choose(page, 'MCP server for Claude or VS Code');
+    await choose(page, 'Claude Code');
+    await expect(dialog(page).getByText('uv tool install "git+https://github.com/usenoesis/Noesis')).toBeVisible();
+    await choose(page, 'I have run it');
+    await expect(dialog(page).getByText('claude mcp add noesis-lineage "--" noesis-lineage-mcp')).toBeVisible();
+    await choose(page, 'I have run it');
+    await choose(page, 'It cannot find lineage.json');
+    await choose(page, 'Check again');
+    await choose(page, 'It worked');
+    await expect(dialog(page).getByRole('link', { name: 'MCP server and Claude skill' })).toBeVisible();
   });
 
   test('GitQL: beta access reaches the PostgreSQL quickstart commands with a copy button', async ({ page }) => {
@@ -129,6 +150,8 @@ test.describe('install helper end to end', () => {
   test('Embed: React and npm reach install, mint and render commands, each with a working copy button', async ({ page }) => {
     await visit(page, '/');
     await openInstall(page, 'Embed');
+    await expect(dialog(page).getByText(/Allowed origins/)).toBeVisible();
+    await choose(page, 'I have these');
     await choose(page, 'React');
     await choose(page, 'npm');
     await expect(dialog(page).locator('pre').first()).toContainText('npm install noesis-embed');

@@ -120,8 +120,13 @@ export const InstallNodeSchema = z.discriminatedUnion('kind', [
     kind: z.literal('commands'),
     id: nodeId,
     title: z.string().min(1),
+    /** Shown as a list above the commands. */
+    steps: z.array(z.string().min(1)).optional(),
     snippetIds: z.array(SnippetIdSchema).min(1),
     note: z.string().optional(),
+    links: z.array(ExternalLinkSchema).optional(),
+    /** Label of the button to the next step; "I have run it" when absent. */
+    action: z.string().min(1).optional(),
     next: nodeId,
   }),
   z.object({

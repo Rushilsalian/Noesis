@@ -68,7 +68,7 @@ export const faqEntries: readonly FaqEntry[] = [
       'How do I install noesis-lineage with uvx, pipx or pip?',
     ],
     answer:
-      'You need uv (or pipx/pip) and Python 3.12 or newer. Run it straight from PyPI with uvx, or install it once with uv tool install. For SQL Server, also install Microsoft ODBC Driver 18 for SQL Server and use the mssql extra. Use the install helper for the exact commands.',
+      'The easiest way is uv: install it, then run Lineage straight from PyPI with uvx, or install it once with uv tool install. uv downloads a suitable Python when it needs one; with pipx or pip you need Python 3.12 or newer. For SQL Server, also install Microsoft ODBC Driver 18 for SQL Server and use the mssql extra. The install helper has the exact commands for your system.',
     source: lineage('get-started-install', 'Lineage: Install'),
     product: 'lineage',
     action: { kind: 'install', product: 'lineage' },
@@ -188,8 +188,34 @@ export const faqEntries: readonly FaqEntry[] = [
   {
     id: 'lineage-python-version',
     questions: ['What Python version does Lineage need?', 'Does Lineage work on Python 3.11?'],
-    answer: 'Lineage needs Python 3.12 or newer, plus uv (or pipx/pip).',
+    answer:
+      'Lineage needs Python 3.12 or newer. If you use uv, you do not have to install Python yourself: uv downloads a suitable version when it needs one. With pipx or pip, install Python 3.12 or newer first.',
     source: lineage('get-started-install', 'Lineage: Install'),
+    product: 'lineage',
+    action: { kind: 'install', product: 'lineage' },
+  },
+  {
+    id: 'lineage-update',
+    questions: [
+      'How do I update Lineage to the latest version?',
+      'How do I uninstall noesis-lineage?',
+      'Why does uvx run an old version of Lineage?',
+    ],
+    answer:
+      'With uvx, add --refresh once to fetch the latest version. If you installed it, run uv tool upgrade noesis-lineage, or pipx upgrade noesis-lineage. To remove it, run uv tool uninstall noesis-lineage, or pipx uninstall noesis-lineage.',
+    source: lineage('get-started-install', 'Lineage: Install'),
+    product: 'lineage',
+  },
+  {
+    id: 'lineage-large-database',
+    questions: [
+      'Can Lineage scan a very large database?',
+      'The Lineage scan times out on a big database',
+      'Lineage stops because there are too many objects',
+    ],
+    answer:
+      'Yes. Add --timeout 300 --max-objects 200000 to the end of the scan command to give each catalog query more time and allow more objects. To map only part of the database, add --schema with a schema name; you can repeat it.',
+    source: lineage('get-started-scan-sql-server', 'Lineage: Scan SQL Server'),
     product: 'lineage',
     action: { kind: 'install', product: 'lineage' },
   },
@@ -200,9 +226,10 @@ export const faqEntries: readonly FaqEntry[] = [
       'Can I use Lineage with Claude Code?',
       'Can AI agents read my database map?',
       'Does the Lineage MCP server upload anything?',
+      'How do I set up the Lineage MCP server?',
     ],
     answer:
-      'The Lineage MCP server gives Claude Code and other AI agents the map of your database before they write a migration. It runs locally over stdio, uploads nothing, and has no share tool, so an agent cannot upload your schema.',
+      'The Lineage MCP server gives Claude Code and other AI agents the map of your database before they write a migration. It runs locally over stdio, uploads nothing, and has no share tool, so an agent cannot upload your schema. You need uv, Git and a lineage.json from a scan; the install helper has the steps for Claude Code, Claude Desktop and VS Code.',
     source: lineage(feature('MCP server and Claude skill'), 'MCP server and Claude skill'),
     product: 'lineage',
     action: { kind: 'install', product: 'lineage' },
@@ -319,7 +346,7 @@ export const faqEntries: readonly FaqEntry[] = [
       'How do I get a token for an Embed dashboard?',
     ],
     answer:
-      'Install the open-source noesis-embed SDK: a React component or a web component. Your server mints a short-lived embed token with your workspace API key, and your frontend renders the dashboard with it. Use the install helper for the exact steps.',
+      'Install the open-source noesis-embed SDK: a React component or a web component. Your server mints a short-lived embed token with your workspace API key, and your frontend renders the dashboard with it. First publish a dashboard, create an API key and add your site to Allowed origins in the console. The install helper has the exact steps.',
     source: embed(feature('React and web component SDK'), 'React and web component SDK'),
     product: 'embed',
     action: { kind: 'install', product: 'embed' },

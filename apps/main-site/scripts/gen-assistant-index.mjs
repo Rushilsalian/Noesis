@@ -86,7 +86,7 @@ export async function loadSources() {
       products,
       labSlugs,
       lineageGuide: snippets.lineageGuide,
-      installSnippets: snippets.installSnippets,
+      installSnippets: Object.fromEntries(Object.entries(snippets.installSnippets).filter(([, s]) => s.indexed !== false)),
       gitqlQuickstart: snippets.gitqlQuickstartSnippet,
       llmsBody,
       siteUrl: SITE_URL,

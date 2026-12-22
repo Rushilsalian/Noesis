@@ -41,16 +41,19 @@ function LinkItem({ link, onNavigate }: { link: SourceRef | ExternalLink; onNavi
   );
 }
 
-function Snippets({ ids }: { ids: readonly string[] }) {
+function Snippets({ ids, numbered = false }: { ids: readonly string[]; numbered?: boolean }) {
   return (
     <div className="space-y-3">
-      {ids.map((id) => {
+      {ids.map((id, i) => {
         const snippet = installSnippets[id];
         if (!snippet) return null;
         return (
           <figure key={id} className="min-w-0 overflow-hidden rounded-lg border border-border bg-background">
             <figcaption className="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5 font-mono text-caption text-muted-foreground">
-              <span className="truncate">{snippet.label}</span>
+              <span className="truncate" title={snippet.label}>
+                {numbered ? `${i + 1}. ` : ''}
+                {snippet.label}
+              </span>
               <CopyButton text={snippet.code} label={snippet.label} />
             </figcaption>
             <pre tabIndex={0} className="overflow-x-auto p-3 text-caption leading-relaxed">
@@ -92,14 +95,30 @@ function Step({
       return (
         <div className="space-y-3">
           <p className="text-sm font-medium text-foreground">{node.title}</p>
-          <Snippets ids={node.snippetIds} />
+          {node.steps ? (
+            <ul className="list-disc space-y-1.5 pl-4 text-sm text-pretty text-muted-foreground">
+              {node.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ul>
+          ) : null}
+          <Snippets ids={node.snippetIds} numbered={node.snippetIds.length > 1} />
+          {node.links ? (
+            <ul className="space-y-1">
+              {node.links.map((l) => (
+                <li key={l.href}>
+                  <LinkItem link={l} onNavigate={onNavigate} />
+                </li>
+              ))}
+            </ul>
+          ) : null}
           {node.note ? <p className="text-sm text-pretty text-muted-foreground">{node.note}</p> : null}
           <button
             type="button"
             onClick={() => go(node.next)}
             className="h-9 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
-            I have run it
+            {node.action ?? 'I have run it'}
           </button>
         </div>
       );

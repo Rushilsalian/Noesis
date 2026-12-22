@@ -35,9 +35,9 @@ function strings(value: unknown, out: string[] = []): string[] {
 }
 
 describe('assistant FAQ', () => {
-  it('has 35 to 55 entries that parse', () => {
+  it('has 35 to 60 entries that parse', () => {
     expect(faqEntries.length).toBeGreaterThanOrEqual(35);
-    expect(faqEntries.length).toBeLessThanOrEqual(55);
+    expect(faqEntries.length).toBeLessThanOrEqual(60);
     for (const entry of faqEntries) FaqEntrySchema.parse(entry);
   });
 
@@ -143,7 +143,7 @@ describe('install snippets', () => {
 
   it('keeps Lineage commands paste-ready in PowerShell, cmd.exe, bash and zsh', () => {
     for (const [key, snippet] of Object.entries(installSnippets)) {
-      if (!key.startsWith('lineage-') || key.startsWith('lineage-mcp') || key.startsWith('lineage-skill')) continue;
+      if (!key.startsWith('lineage-') || /^lineage-(mcp-(claude-desktop|vscode)|mcp-install|skill)/.test(key)) continue;
       // Single quotes break cmd.exe; only the macOS/Linux password prompts may use them.
       if (!key.endsWith('-sh')) expect(snippet.code, key).not.toContain("'");
       // No comments (cmd.exe passes # through as an argument) and every user value is quoted, so PowerShell
@@ -158,11 +158,37 @@ describe('install snippets', () => {
   it('gives every Lineage CLI run a password step and a render command for its shell and manager', () => {
     for (const node of Object.values(installFlows.lineage.nodes)) {
       if (node.kind !== 'commands' || !node.id.startsWith('cli-run-')) continue;
-      const [, , shell, db, manager] = node.id.split('-');
-      expect(node.snippetIds, node.id).toContain(`lineage-password-${db}-${shell}`);
-      expect(node.snippetIds, node.id).toContain(`lineage-clear-password-${db}-${shell}`);
+      const [, , platform, source, manager] = node.id.split('-');
+      const shell = platform === 'mac' || platform === 'linux' ? 'sh' : platform;
+      if (source === 'mssqlwin') {
+        expect(node.snippetIds.join(' '), node.id).not.toContain('password');
+        expect(node.snippetIds.join(' '), node.id).toContain('lineage-scan-mssql-windows');
+      } else {
+        expect(node.snippetIds, node.id).toContain(`lineage-password-${source}-${shell}`);
+        expect(node.snippetIds, node.id).toContain(`lineage-clear-password-${source}-${shell}`);
+      }
       expect(node.snippetIds, node.id).toContain(manager === 'uvx' ? 'lineage-render' : 'lineage-render-installed');
     }
+  });
+});
+
+describe('Lineage prerequisites', () => {
+  const nodes = Object.values(installFlows.lineage.nodes);
+
+  it('come right before every CLI run, with the ODBC driver for SQL Server only', () => {
+    const runs = nodes.filter((n) => n.id.startsWith('cli-run-'));
+    expect(runs.length).toBeGreaterThan(0);
+    for (const run of runs) {
+      const prep = installFlows.lineage.nodes[run.id.replace('cli-run-', 'cli-prep-')];
+      if (prep?.kind !== 'commands') throw new Error(`no prerequisites for ${run.id}`);
+      expect(prep.next).toBe(run.id);
+      expect(prep.snippetIds.some((id) => id.startsWith('lineage-prereq-odbc-')), run.id).toBe(run.id.includes('mssql'));
+    }
+  });
+
+  it('never tells users to fetch the MCP server from PyPI before it is published there', () => {
+    for (const [key, snippet] of Object.entries(installSnippets)) expect(snippet.code, key).not.toMatch(/uvx\W+noesis-lineage-mcp/);
+    expect(installSnippets['lineage-mcp-claude-code']?.code).toContain('"--"');
   });
 });
 

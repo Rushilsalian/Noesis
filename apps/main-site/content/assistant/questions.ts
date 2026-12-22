@@ -23,6 +23,7 @@ export const questionPools: QuestionPools = {
     'lineage-postgres-scan',
     'lineage-impact',
     'lineage-mcp',
+    'lineage-large-database',
     'lineage-hosted-viewer',
     'lineage-pricing',
   ],
