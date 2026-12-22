@@ -135,7 +135,7 @@ export class OverviewStore {
   private async layBoxes(): Promise<void> {
     const { graph, sha, cache } = this.deps;
     const clusters = this.model.clusters;
-    const key = layoutCacheKey(sha, 'ov-boxes', String(clusters.length));
+    const key = layoutCacheKey(sha, 'ov-boxes2', String(clusters.length));
     const cached = await cache.get(key);
     const keys = clusters.map((c) => c.key);
     if (isBoxes(cached, keys)) {
@@ -168,7 +168,7 @@ export class OverviewStore {
       while (this.paused && !this.disposed) await new Promise<void>((resolve) => this.waiters.push(resolve));
       if (this.disposed) return;
       const iterations = iterationsFor(cluster.count);
-      const key = layoutCacheKey(sha, 'ov-force', cluster.key, String(cluster.count), String(iterations));
+      const key = layoutCacheKey(sha, 'ov-force2', cluster.key, String(cluster.count), String(iterations));
       let positions: Float32Array;
       try {
         const cached = await cache.get(key);

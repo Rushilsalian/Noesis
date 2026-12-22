@@ -47,6 +47,15 @@ async function sha256Hex(bytes: ArrayBuffer): Promise<string | null> {
   }
 }
 
+/** Text and hash. The bytes are released before parsing: a large graph needs the memory. */
+async function readSource(source: string | Blob): Promise<{ text: string; sha256: string | null; byteLength: number }> {
+  const bytes = typeof source === 'string' ? new TextEncoder().encode(source).buffer : await source.arrayBuffer();
+  const sha256 = await sha256Hex(bytes);
+  // TextDecoder drops a UTF-8 byte order mark, which JSON.parse would reject.
+  const text = typeof source === 'string' ? source.replace(/^\uFEFF/, '') : new TextDecoder('utf-8').decode(bytes);
+  return { text, sha256, byteLength: bytes.byteLength };
+}
+
 /** Reads, hashes, JSON-parses and Zod-validates a graph file, reporting each stage. Never throws. */
 export async function handleParse(
   id: number,
@@ -55,10 +64,7 @@ export async function handleParse(
 ): Promise<void> {
   try {
     post({ kind: 'progress', id, stage: 'reading' });
-    const bytes = typeof source === 'string' ? new TextEncoder().encode(source).buffer : await source.arrayBuffer();
-    const sha256 = await sha256Hex(bytes as ArrayBuffer);
-    // TextDecoder drops a UTF-8 byte order mark, which JSON.parse would reject.
-    const text = new TextDecoder('utf-8').decode(bytes);
+    const { text, sha256, byteLength } = await readSource(source);
     post({ kind: 'progress', id, stage: 'parsing' });
     const json = parseLineageJson(text);
     if (!json.ok) {
@@ -69,7 +75,7 @@ export async function handleParse(
     const outcome = validateLineageData(json.data);
     post(
       outcome.ok
-        ? { kind: 'parse', id, ok: true, graph: outcome.graph, sha256, bytes: bytes.byteLength }
+        ? { kind: 'parse', id, ok: true, graph: outcome.graph, sha256, bytes: byteLength }
         : { kind: 'parse', id, ok: false, errors: outcome.errors },
     );
   } catch (error) {

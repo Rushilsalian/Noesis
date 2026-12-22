@@ -1,4 +1,4 @@
-import type { ColumnEdgeKind, ColumnLineageEdge, LineageGraph } from '@noesis/shared';
+import type { ColumnEdgeKind, ColumnLineageEdge, LineageGraph, LineageNode } from '@noesis/shared';
 
 export type ColumnImpactDirection = 'down' | 'up' | 'both';
 
@@ -33,28 +33,62 @@ export interface ColumnImpactResult {
   };
 }
 
+type Role = 'column' | 'parameter';
+
+/** Column edges by endpoint and by node, built once per graph: a large graph has a million of them. */
+interface ColumnIndex {
+  down: ReadonlyMap<string, readonly ColumnLineageEdge[]>;
+  up: ReadonlyMap<string, readonly ColumnLineageEdge[]>;
+  /** Column and parameter names used by the edges of a node, in graph order. */
+  names: ReadonlyMap<string, readonly string[]>;
+  nodes: ReadonlyMap<string, LineageNode>;
+}
+
+const indexes = new WeakMap<LineageGraph, ColumnIndex>();
+
+function columnIndex(graph: LineageGraph): ColumnIndex {
+  const known = indexes.get(graph);
+  if (known) return known;
+  const down = new Map<string, ColumnLineageEdge[]>();
+  const up = new Map<string, ColumnLineageEdge[]>();
+  const names = new Map<string, Set<string>>();
+  const push = (map: Map<string, ColumnLineageEdge[]>, key: string, edge: ColumnLineageEdge): void => {
+    const list = map.get(key);
+    if (list) list.push(edge);
+    else map.set(key, [edge]);
+  };
+  const name = (nodeId: string, column: string): void => {
+    const set = names.get(nodeId);
+    if (set) set.add(column);
+    else names.set(nodeId, new Set([column]));
+  };
+  for (const ce of graph.columnEdges ?? []) {
+    push(down, edgeKey(ce.fromNode, ce.fromColumn, ce.fromRole ?? 'column'), ce);
+    push(up, edgeKey(ce.toNode, ce.toColumn, ce.toRole ?? 'column'), ce);
+    name(ce.fromNode, ce.fromColumn);
+    name(ce.toNode, ce.toColumn);
+  }
+  const index: ColumnIndex = {
+    down,
+    up,
+    names: new Map([...names].map(([id, set]) => [id, [...set]] as const)),
+    nodes: new Map(graph.nodes.map((n) => [n.id, n] as const)),
+  };
+  indexes.set(graph, index);
+  return index;
+}
+
 /** Collect all known column names for a node from schema columns and columnEdges (deduped case-insensitively). */
 export function listImpactColumns(graph: LineageGraph, nodeId: string): string[] {
   const seen = new Map<string, string>();
-  const node = graph.nodes.find((n) => n.id === nodeId);
-  for (const col of node?.columns ?? []) {
-    const low = col.name.toLowerCase();
-    if (!seen.has(low)) seen.set(low, col.name);
-  }
-  for (const ce of graph.columnEdges ?? []) {
-    if (ce.fromNode === nodeId) {
-      const low = ce.fromColumn.toLowerCase();
-      if (!seen.has(low)) seen.set(low, ce.fromColumn);
-    }
-    if (ce.toNode === nodeId) {
-      const low = ce.toColumn.toLowerCase();
-      if (!seen.has(low)) seen.set(low, ce.toColumn);
-    }
+  const { nodes, names } = columnIndex(graph);
+  const columns = (nodes.get(nodeId)?.columns ?? []).map((c) => c.name);
+  for (const column of [...columns, ...(names.get(nodeId) ?? [])]) {
+    const low = column.toLowerCase();
+    if (!seen.has(low)) seen.set(low, column);
   }
   return [...seen.values()];
 }
-
-type Role = 'column' | 'parameter';
 
 /** A parameter and a column may share a name, so the role is part of the endpoint key. */
 function edgeKey(nodeId: string, col: string, role: Role = 'column'): string {
@@ -76,27 +110,13 @@ export function traceColumnImpact(
 ): ColumnImpactResult {
   const direction = options.direction ?? 'down';
   const maxDepth = options.maxDepth ?? 16;
-  const columnEdges = graph.columnEdges ?? [];
-
-  const downAdj = new Map<string, ColumnLineageEdge[]>();
-  const upAdj = new Map<string, ColumnLineageEdge[]>();
-
-  for (const ce of columnEdges) {
-    const fk = edgeKey(ce.fromNode, ce.fromColumn, ce.fromRole ?? 'column');
-    const dk = edgeKey(ce.toNode, ce.toColumn, ce.toRole ?? 'column');
-    const dList = downAdj.get(fk);
-    if (dList) dList.push(ce);
-    else downAdj.set(fk, [ce]);
-    const uList = upAdj.get(dk);
-    if (uList) uList.push(ce);
-    else upAdj.set(dk, [ce]);
-  }
+  const index = columnIndex(graph);
 
   const hops: ColumnImpactHop[] = [];
   const directions: ('down' | 'up')[] = direction === 'both' ? ['down', 'up'] : [direction];
 
   for (const dir of directions) {
-    const adj = dir === 'down' ? downAdj : upAdj;
+    const adj = index[dir];
     // The start column may be a parameter (`@id`) as well as a column.
     const roles: Role[] = (['column', 'parameter'] as const).filter((r) =>
       adj.has(edgeKey(options.nodeId, options.column, r)),
@@ -109,8 +129,7 @@ export function traceColumnImpact(
       (role) => ({ nodeId: options.nodeId, col: options.column, role, depth: 0 }),
     );
 
-    while (queue.length > 0) {
-      const cur = queue.shift()!;
+    for (const cur of queue) {
       if (cur.depth >= maxDepth) continue;
       const list = adj.get(edgeKey(cur.nodeId, cur.col, cur.role)) ?? [];
       for (const ce of list) {

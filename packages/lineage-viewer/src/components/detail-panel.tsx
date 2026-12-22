@@ -34,6 +34,24 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+const LIST_PAGE = 100;
+
+/** Renders the first items of a list; a hub object can have thousands. */
+function LongList<T>({ items, className, children }: { items: readonly T[]; className: string; children(item: T, i: number): ReactNode }) {
+  const [limit, setLimit] = useState(LIST_PAGE);
+  const rest = items.length - limit;
+  return (
+    <>
+      <ul className={className}>{items.slice(0, limit).map(children)}</ul>
+      {rest > 0 ? (
+        <Button type="button" size="sm" variant="outline" className="mt-2" onClick={() => setLimit((n) => n + LIST_PAGE * 5)}>
+          Show more ({rest.toLocaleString('en-US')} left)
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
 export function DetailPanel({
   index,
   node,
@@ -135,8 +153,8 @@ export function DetailPanel({
 
       {sections.map((section) => (
         <Section key={section.key} title={`${section.label} (${section.items.length})`}>
-          <ul className="space-y-0.5">
-            {section.items.map((item) => (
+          <LongList key={node.id} items={section.items} className="space-y-0.5">
+            {(item) => (
               <li key={item.edgeId}>
                 <button
                   type="button"
@@ -151,15 +169,15 @@ export function DetailPanel({
                   </span>
                 ) : null}
               </li>
-            ))}
-          </ul>
+            )}
+          </LongList>
         </Section>
       ))}
 
       {rules.length > 0 ? (
         <Section title={`Rules (${rules.length})`}>
-          <ul className="space-y-2">
-            {rules.map((rule, i) => (
+          <LongList key={node.id} items={rules} className="space-y-2">
+            {(rule, i) => (
               <li key={`${rule.kind}-${rule.statementIndex}-${i}`}>
                 <div className="text-xs text-muted-foreground">
                   {rule.kind} · statement {rule.statementIndex}
@@ -168,8 +186,8 @@ export function DetailPanel({
                   {rule.sql}
                 </pre>
               </li>
-            ))}
-          </ul>
+            )}
+          </LongList>
         </Section>
       ) : null}
 
@@ -284,8 +302,12 @@ export function DetailPanel({
                   {activeImpact.summary.directCount} direct, {activeImpact.summary.transformCount}{' '}
                   transform, {activeImpact.summary.aggregateCount} aggregate).
                 </p>
-                <ul className="space-y-1.5">
-                  {activeImpact.hops.map((hop, i) => {
+                <LongList
+                  key={`${node.id}:${selectedImpactColumn}:${impactDirection}`}
+                  items={activeImpact.hops}
+                  className="space-y-1.5"
+                >
+                  {(hop, i) => {
                     const target = index.nodeById.get(hop.toNode);
                     const targetLabel = target ? `${target.schema}.${target.name}` : hop.toNode;
                     return (
@@ -312,8 +334,8 @@ export function DetailPanel({
                         ) : null}
                       </li>
                     );
-                  })}
-                </ul>
+                  }}
+                </LongList>
               </div>
             ) : (
               <p className="mt-2 text-caption text-muted-foreground">

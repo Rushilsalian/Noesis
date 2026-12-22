@@ -3,7 +3,7 @@ import type { LineageEdge, LineageNodeType } from '@noesis/shared';
 import type { GraphIndex } from '../model';
 import { nodeSize } from './lod';
 import { toWorld, type ClusterDisc, type OverviewModel } from './model';
-import { withAlpha, type OverviewPalette } from './palette';
+import { mixRgb, type OverviewPalette } from './palette';
 
 export interface OverviewNodeAttributes {
   x: number;
@@ -23,10 +23,10 @@ export interface OverviewEdgeAttributes {
 
 export type OverviewSigmaGraph = Graph<OverviewNodeAttributes, OverviewEdgeAttributes>;
 
-export const EDGE_ALPHA = 0.18;
+export const EDGE_OPACITY = 0.35;
 
 export function edgeColor(palette: OverviewPalette): string {
-  return withAlpha(palette.edge, EDGE_ALPHA);
+  return mixRgb(palette.edge, palette.surface, EDGE_OPACITY);
 }
 
 /** The graphology graph sigma draws: every node at its world position, every edge. */
@@ -57,14 +57,14 @@ export function buildSigmaGraph(
       objectType: node.type,
     });
   }
-  // Edges are added on demand (addIncidentEdges / addAllEdges): at overview zoom they are not drawn,
+  // Edges are added on demand (addIncidentEdges / showEdgesOf): at overview zoom they are not drawn,
   // and 60,000 of them would double the cost of opening the graph.
   return graph;
 }
 
 function addEdge(graph: OverviewSigmaGraph, edge: LineageEdge): void {
   if (graph.hasEdge(edge.id) || !graph.hasNode(edge.from) || !graph.hasNode(edge.to)) return;
-  graph.addEdgeWithKey(edge.id, edge.from, edge.to, { size: 1 });
+  graph.addEdgeWithKey(edge.id, edge.from, edge.to, { size: 0.5 });
 }
 
 /** Adds the edges touching one node (selection). */
@@ -73,9 +73,19 @@ export function addIncidentEdges(graph: OverviewSigmaGraph, index: GraphIndex, n
   for (const edge of index.inEdges.get(nodeId) ?? []) addEdge(graph, edge);
 }
 
-/** Adds every edge (once the user has zoomed in far enough to see them). */
-export function addAllEdges(graph: OverviewSigmaGraph, index: GraphIndex): void {
-  for (const edge of index.graph.edges) addEdge(graph, edge);
+/** The most edges drawn at once. */
+export const MAX_DRAWN_EDGES = 20_000;
+
+/**
+ * Draws the edges of the given objects (the ones on screen) and no others: lines that only pass
+ * through the view hide the ones that matter, and a large graph has too many to load.
+ */
+export function showEdgesOf(graph: OverviewSigmaGraph, index: GraphIndex, ids: Iterable<string>): void {
+  graph.clearEdges();
+  for (const id of ids) {
+    if (graph.size >= MAX_DRAWN_EDGES) return;
+    addIncidentEdges(graph, index, id);
+  }
 }
 
 /** Moves the nodes of one cluster to their (refined) positions. */

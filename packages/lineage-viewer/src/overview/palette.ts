@@ -96,10 +96,15 @@ export function domTokenResolver(root: HTMLElement): TokenResolver & { dispose()
   return Object.assign(resolver, { dispose: () => probe.remove() });
 }
 
-/** `rgba(r, g, b, a)` from an `rgb(r, g, b)` string (anything else is returned unchanged). */
-export function withAlpha(rgb: string, alpha: number): string {
-  const match = RGB.exec(rgb);
-  if (!match) return rgb;
-  const a = Math.max(0, Math.min(1, alpha));
-  return `rgba(${match[1]}, ${match[2]}, ${match[3]}, ${a})`;
+/**
+ * `rgb(r, g, b)` of `rgb` drawn over `backdrop` with the given opacity. Sigma blends premultiplied
+ * colours, so a translucent grey would be added to the background and come out white.
+ */
+export function mixRgb(rgb: string, backdrop: string, opacity: number): string {
+  const over = RGB.exec(rgb);
+  const under = RGB.exec(backdrop);
+  if (!over || !under) return rgb;
+  const a = Math.max(0, Math.min(1, opacity));
+  const channel = (i: number): number => Math.round(Number(over[i]) * a + Number(under[i]) * (1 - a));
+  return `rgb(${channel(1)}, ${channel(2)}, ${channel(3)})`;
 }

@@ -90,7 +90,7 @@ describe('OverviewStore', () => {
     const cache = createMemoryCache();
     await new OverviewStore({ graph, sha: 'x', cache, runBoxes: boxes }).start();
     const store0 = new OverviewStore({ graph, sha: 'x', cache, runBoxes: boxes });
-    await cache.put(`x|ov-boxes|${store0.model.clusters.length}`, { nope: true });
+    await cache.put(`x|ov-boxes2|${store0.model.clusters.length}`, { nope: true });
     const runBoxes = vi.fn(boxes);
     await new OverviewStore({ graph, sha: 'x', cache, runBoxes }).start();
     expect(runBoxes).toHaveBeenCalledTimes(1);

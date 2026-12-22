@@ -398,8 +398,22 @@ function Viewer({
     pendingClusterClick.current = true;
     needsFit.current = true;
     setToggles(new Map());
-    setDetailTarget({ kind: 'cluster', key: cluster.key, label: cluster.label, schemas: cluster.schemas });
-  }, []);
+    setDetailTarget({
+      kind: 'cluster',
+      key: cluster.key,
+      label: cluster.part
+        ? `${cluster.part.schema}, part ${cluster.part.number} of ${cluster.part.of}`
+        : cluster.label,
+      schemas: cluster.schemas,
+      ...(cluster.part
+        ? {
+            nodeIds: new Set(
+              Array.from(cluster.members, (at) => index.graph.nodes[at]?.id).filter((id) => id !== undefined),
+            ),
+          }
+        : {}),
+    });
+  }, [index]);
 
   const openNeighbourhood = useCallback((nodeId: string, hops: number = DEFAULT_DETAIL_HOPS, direction: FocusDirection = 'both') => {
     pendingClusterClick.current = true;

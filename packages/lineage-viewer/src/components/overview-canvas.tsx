@@ -5,14 +5,14 @@ import type { NodeDisplayData, PartialButFor } from 'sigma/types';
 import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState, type KeyboardEvent } from 'react';
 import { buttonVariants } from '@noesis/ui/components/button';
 import type { GraphIndex } from '../model';
-import { lodEquals, overviewLod, visibleClusterLabels, type LabelCandidate, type OverviewLod } from '../overview/lod';
-import type { OverviewCluster } from '../overview/model';
+import { fitFactor, lodEquals, overviewLod, sizeDivisor, visibleClusterLabels, type LabelCandidate, type OverviewLod } from '../overview/lod';
+import { NODE_SPACING, type OverviewCluster } from '../overview/model';
 import { domTokenResolver, resolvePalette, type OverviewPalette } from '../overview/palette';
 import {
   type OverviewEdgeAttributes,
   type OverviewNodeAttributes,
   applyClusterPositions,
-  addAllEdges,
+  showEdgesOf,
   addIncidentEdges,
   applyPalette,
   buildSigmaGraph,
@@ -104,6 +104,8 @@ function drawHover(
 
 interface ClusterLabel {
   cluster: OverviewCluster;
+  /** Pixels available before the label runs into the next cluster. */
+  room: number;
   x: number;
   y: number;
 }
@@ -112,6 +114,20 @@ const hideEdge = <T extends object>(_edge: string, data: T): T => ({ ...data, hi
 
 type OverviewSigma = Sigma<OverviewNodeAttributes, OverviewEdgeAttributes>;
 
+/** Ids of the visible objects inside the viewport. */
+function nodesInView(sigma: OverviewSigma, graph: OverviewSigmaGraph): string[] {
+  const { width, height } = sigma.getDimensions();
+  const a = sigma.viewportToGraph({ x: 0, y: 0 });
+  const b = sigma.viewportToGraph({ x: width, y: height });
+  const [left, right] = [Math.min(a.x, b.x), Math.max(a.x, b.x)];
+  const [low, high] = [Math.min(a.y, b.y), Math.max(a.y, b.y)];
+  return graph.filterNodes((_id, n) => !n.hidden && n.x >= left && n.x <= right && n.y >= low && n.y <= high);
+}
+
+const MIN_LABEL_WIDTH = 72;
+const MAX_LABEL_WIDTH = 192;
+/** Narrower labels leave out the object count, which is also in the tooltip and the list. */
+const MIN_COUNT_ROOM = 120;
 const LABEL_SETTLE_MS = 140;
 const MOVING_SETTLE_MS = 120;
 const PAN_STEP = 0.08;
@@ -142,6 +158,7 @@ export function OverviewCanvas({
   const graphRef = useRef<OverviewSigmaGraph | null>(null);
   const lodRef = useRef<OverviewLod>(overviewLod(1));
   const callbacks = useRef({ onSelect, onFirstRender });
+  const selectedRef = useRef(selectedId);
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   const [labels, setLabels] = useState<ClusterLabel[]>([]);
   const [listOpen, setListOpen] = useState(false);
@@ -152,6 +169,7 @@ export function OverviewCanvas({
   useEffect(() => {
     callbacks.current = { onSelect, onFirstRender };
     paletteRef.current = palette;
+    selectedRef.current = selectedId;
   });
 
   useEffect(() => store.subscribe(() => rerender()), [store]);
@@ -174,7 +192,24 @@ export function OverviewCanvas({
       const font = getComputedStyle(container).fontFamily || 'sans-serif';
       const lod = overviewLod(1);
       lodRef.current = lod;
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      for (const d of discs.values()) {
+        minX = Math.min(minX, d.cx - d.r);
+        minY = Math.min(minY, d.cy - d.r);
+        maxX = Math.max(maxX, d.cx + d.r);
+        maxY = Math.max(maxY, d.cy + d.r);
+      }
+      const pixelsPerUnit = Math.min(
+        container.clientWidth / Math.max(maxX - minX, 1),
+        container.clientHeight / Math.max(maxY - minY, 1),
+      );
+      // One node per (sqrt(pi) * NODE_SPACING)^2 of its disc.
+      const fit = fitFactor(NODE_SPACING * Math.sqrt(Math.PI) * pixelsPerUnit);
       const live: OverviewSigma = new Sigma(graph, container, {
+        zoomToSizeRatioFunction: (ratio) => sizeDivisor(ratio, fit),
         renderLabels: lod.nodeLabels,
         hideEdgesOnMove: true,
         hideLabelsOnMove: true,
@@ -197,35 +232,27 @@ export function OverviewCanvas({
       });
       sigma = live;
       // Keep the view still while ForceAtlas2 moves nodes around inside their schemas.
-      let minX = Infinity;
-      let minY = Infinity;
-      let maxX = -Infinity;
-      let maxY = -Infinity;
-      for (const d of discs.values()) {
-        minX = Math.min(minX, d.cx - d.r);
-        minY = Math.min(minY, d.cy - d.r);
-        maxX = Math.max(maxX, d.cx + d.r);
-        maxY = Math.max(maxY, d.cy + d.r);
-      }
       if (Number.isFinite(minX)) live.setCustomBBox({ x: [minX, maxX], y: [minY, maxY] });
       sigmaRef.current = live;
       graphRef.current = graph;
 
       const computeLabels = (): void => {
         const { width, height } = live.getDimensions();
-        const candidates: (LabelCandidate & { cluster: OverviewCluster })[] = [];
+        const candidates: (LabelCandidate & { cluster: OverviewCluster; room: number })[] = [];
         for (const cluster of store.model.clusters) {
           const disc = discs.get(cluster.key);
           if (!disc) continue;
           const p = live.graphToViewport({ x: disc.cx, y: disc.cy });
-          candidates.push({ key: cluster.key, count: cluster.count, x: p.x, y: p.y, cluster });
+          const edge = live.graphToViewport({ x: disc.cx + disc.r, y: disc.cy });
+          const room = Math.max(MIN_LABEL_WIDTH, 2 * Math.abs(edge.x - p.x));
+          candidates.push({ key: cluster.key, count: cluster.count, x: p.x, y: p.y, cluster, room });
         }
         const shown = lodRef.current.clusterLabels ? visibleClusterLabels(candidates, width, height) : [];
-        const byKey = new Map(candidates.map((c) => [c.key, c.cluster]));
+        const byKey = new Map(candidates.map((c) => [c.key, c]));
         setLabels(
           shown.flatMap((c) => {
-            const cluster = byKey.get(c.key);
-            return cluster ? [{ cluster, x: c.x, y: c.y }] : [];
+            const found = byKey.get(c.key);
+            return found ? [{ cluster: found.cluster, room: found.room, x: c.x, y: c.y }] : [];
           }),
         );
         if (overlayRef.current) overlayRef.current.style.visibility = 'visible';
@@ -258,7 +285,10 @@ export function OverviewCanvas({
         }
         if (overlayRef.current) overlayRef.current.style.visibility = 'hidden';
         clearTimeout(settle);
-        settle = setTimeout(computeLabels, LABEL_SETTLE_MS);
+        settle = setTimeout(() => {
+          computeLabels();
+          if (lodRef.current.edges && selectedRef.current === null) showEdgesOf(graph, index, nodesInView(live, graph));
+        }, LABEL_SETTLE_MS);
       });
       live.on('clickNode', ({ node }) => callbacks.current.onSelect(node));
       live.on('clickStage', () => callbacks.current.onSelect(null));
@@ -331,8 +361,8 @@ export function OverviewCanvas({
     const sigma = sigmaRef.current;
     const graph = graphRef.current;
     if (!sigma || !graph || !palette) return;
-    if (edgesOn) addAllEdges(graph, index);
     if (selectedId === null) {
+      if (edgesOn) showEdgesOf(graph, index, nodesInView(sigma, graph));
       sigma.setSetting('nodeReducer', null);
       sigma.setSetting('edgeReducer', edgesOn ? null : hideEdge);
       return;
@@ -348,7 +378,7 @@ export function OverviewCanvas({
     sigma.setSetting('edgeReducer', (_edge, data) => {
       const [source, target] = graph.extremities(_edge);
       return source === selectedId || target === selectedId
-        ? { ...data, color: palette.edgeActive, size: 2, zIndex: 1 }
+        ? { ...data, color: palette.edgeActive, size: 1, zIndex: 1 }
         : { ...data, hidden: true };
     });
   }, [selectedId, neighbours, palette, ready, edgesOn, index]);
@@ -357,9 +387,11 @@ export function OverviewCanvas({
   useEffect(() => {
     const sigma = sigmaRef.current;
     if (!sigma || !jump) return;
-    const data = sigma.getNodeDisplayData(jump.id);
-    if (!data) return;
-    void sigma.getCamera().animate({ x: data.x, y: data.y, ratio: 0.04 }, { duration: 350 });
+    const graph = graphRef.current;
+    if (!graph?.hasNode(jump.id)) return;
+    // Not getNodeDisplayData: right after a selection sigma still holds unprojected positions there.
+    const at = sigma.viewportToFramedGraph(sigma.graphToViewport(graph.getNodeAttributes(jump.id)));
+    void sigma.getCamera().animate({ x: at.x, y: at.y, ratio: 0.04 }, { duration: 350 });
   }, [jump, ready]);
 
   const camera = useCallback(() => sigmaRef.current?.getCamera() ?? null, []);
@@ -407,14 +439,20 @@ export function OverviewCanvas({
 
   const selectedNode = selectedId !== null ? index.nodeById.get(selectedId) : undefined;
   const totalNodes = index.graph.nodes.length;
+  // Large schemas are split into parts, so the list then holds groups rather than schemas.
+  const split = clusters.some((c) => c.part);
+  const oneSchema = index.schemas.length === 1;
+  const [one, many] = split ? ['group', 'groups'] : ['schema', 'schemas'];
+  const noun = clusters.length === 1 ? one : many;
   const largest = clusters
+    .toSorted((a, b) => b.count - a.count)
     .slice(0, 5)
     .map((c) => `${c.label} (${fmt(c.count)})`)
     .join(', ');
   const summary =
     `Overview of ${fmt(totalNodes)} objects and ${fmt(index.graph.edges.length)} dependencies in ${fmt(clusters.length)} ` +
-    `${clusters.length === 1 ? 'schema' : 'schemas'}. Largest: ${largest}. ` +
-    'Use the schema list to open a schema, or search to jump to an object. ' +
+    `${noun}. Largest: ${largest}. ` +
+    `Use the ${one} list to open a ${one}, or search to jump to an object. ` +
     'With the map focused: arrow keys pan, plus and minus zoom, zero resets, Enter opens the selected object’s neighbourhood.';
   const listed = useMemo(() => {
     const q = filter.trim().toLowerCase();
@@ -429,7 +467,7 @@ export function OverviewCanvas({
       <div
         role="group"
         aria-roledescription="graph overview"
-        aria-label={`Overview map of ${fmt(totalNodes)} objects in ${fmt(clusters.length)} schemas`}
+        aria-label={`Overview map of ${fmt(totalNodes)} objects in ${fmt(clusters.length)} ${many}`}
         aria-describedby={summaryId}
         tabIndex={0}
         onKeyDown={onKeyDown}
@@ -441,17 +479,20 @@ export function OverviewCanvas({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
         >
-          {labels.map(({ cluster, x, y }) => (
+          {labels.map(({ cluster, room, x, y }) => (
             <button
               key={cluster.key}
               type="button"
               tabIndex={-1}
               title={`Open ${cluster.label} (${fmt(cluster.count)} objects)`}
               onClick={() => onOpenCluster(cluster)}
-              style={{ left: x, top: y }}
-              className="pointer-events-auto absolute max-w-48 -translate-x-1/2 -translate-y-1/2 truncate rounded-md border bg-card/90 px-2 py-0.5 text-caption text-foreground shadow-sm hover:bg-accent"
+              style={{ left: x, top: y, maxWidth: Math.min(room, MAX_LABEL_WIDTH) }}
+              className="pointer-events-auto absolute flex -translate-x-1/2 -translate-y-1/2 gap-1 rounded-md border bg-card/90 px-2 py-0.5 text-caption text-foreground shadow-sm hover:bg-accent"
             >
-              {cluster.label} <span className="text-muted-foreground tabular-nums">{fmt(cluster.count)}</span>
+              <span className="truncate">{cluster.part && oneSchema ? cluster.label.slice(cluster.part.schema.length + 2) : cluster.label}</span>
+              {room >= MIN_COUNT_ROOM ? (
+                <span className="shrink-0 text-muted-foreground tabular-nums">{fmt(cluster.count)}</span>
+              ) : null}
             </button>
           ))}
         </div>
@@ -466,7 +507,7 @@ export function OverviewCanvas({
             aria-controls={listId}
             onClick={() => setListOpen((open) => !open)}
           >
-            Schemas ({fmt(clusters.length)})
+            {split ? 'Groups' : 'Schemas'} ({fmt(clusters.length)})
           </button>
           <ul className="mt-2 hidden gap-x-3 gap-y-1 text-caption sm:flex sm:flex-wrap" aria-label="Object legend">
             {LEGEND.map(([type, dot]) => (
@@ -478,20 +519,20 @@ export function OverviewCanvas({
           </ul>
         </div>
         {listOpen ? (
-          <section id={listId} aria-label="Schemas" className="flex min-h-0 flex-col rounded-md border bg-card shadow-md">
+          <section id={listId} aria-label={split ? 'Groups' : 'Schemas'} className="flex min-h-0 flex-col rounded-md border bg-card shadow-md">
             <label className="sr-only" htmlFor={`${listId}-filter`}>
-              Filter schemas
+              Filter {many}
             </label>
             <input
               id={`${listId}-filter`}
               type="search"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              placeholder="Filter schemas"
+              placeholder={`Filter ${many}`}
               className="m-2 rounded-md border bg-background px-2 py-1 text-small text-foreground"
             />
             <ul className="min-h-0 flex-1 overflow-auto px-2 pb-2">
-              {listed.length === 0 ? <li className="py-1 text-small text-muted-foreground">No schema matches.</li> : null}
+              {listed.length === 0 ? <li className="py-1 text-small text-muted-foreground">No {one} matches.</li> : null}
               {listed.map((c) => (
                 <li key={c.key}>
                   <button
@@ -535,7 +576,7 @@ export function OverviewCanvas({
       {status === 'layout' ? (
         <div role="status" className="absolute inset-0 z-10 flex items-center justify-center bg-background/80 p-6 text-center">
           <div className="max-w-md rounded-lg border bg-card p-6 shadow-md">
-            <p className="text-h3 text-foreground">Laying out {fmt(clusters.length)} schemas...</p>
+            <p className="text-h3 text-foreground">Laying out {fmt(clusters.length)} {many}...</p>
             <p className="mt-2 text-small text-muted-foreground">{fmt(totalNodes)} objects. This happens in your browser.</p>
           </div>
         </div>
@@ -547,7 +588,7 @@ export function OverviewCanvas({
           </p>
           <p className="mt-1 text-small text-muted-foreground">
             {webglError
-              ? 'WebGL is not available in this browser. Use the schema list to open one schema.'
+              ? 'WebGL is not available in this browser. Use the list to open one part of the graph.'
               : store.errorMessage}
           </p>
         </div>
@@ -557,7 +598,7 @@ export function OverviewCanvas({
           role="status"
           className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-md bg-foreground px-3 py-1 text-caption text-background"
         >
-          Refining layout, {fmt(store.refined)} of {fmt(store.refinable)} schemas
+          Refining layout, {fmt(store.refined)} of {fmt(store.refinable)} {many}
         </div>
       ) : null}
       <div aria-live="polite" className="sr-only">

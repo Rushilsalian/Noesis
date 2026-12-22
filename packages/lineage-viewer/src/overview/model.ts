@@ -1,5 +1,6 @@
 import type { LineageGraph, LineageNodeType, ParseStatus } from '@noesis/shared';
 import { clusterKeyOf, clusterLabel } from '../model';
+import { splitCluster } from './split';
 
 /** More filtered nodes than this and the viewer opens in the WebGL overview instead of React Flow. */
 export const OVERVIEW_THRESHOLD = 2000;
@@ -9,6 +10,8 @@ export const MAX_OVERVIEW_CLUSTERS = 500;
 export const MAX_CLUSTER_EDGES = 3000;
 /** Detail mode (React Flow) never draws more nodes than this. */
 export const DETAIL_MAX_NODES = 1500;
+/** A schema with more objects than detail mode can draw is split into parts of at most this many. */
+export const MAX_PART_NODES = 1000;
 /** Key of the merged cluster that collects the smallest schemas beyond MAX_OVERVIEW_CLUSTERS. */
 export const OTHER_CLUSTER_KEY = '\u{e000}other';
 
@@ -19,6 +22,8 @@ export interface OverviewCluster {
   count: number;
   /** Schema cluster keys (as in `clusterKeyOf`) merged into this super-node. */
   schemas: readonly string[];
+  /** Set on a part of a schema that was too large to open at once. */
+  part?: { schema: string; number: number; of: number };
   /** Indices into `graph.nodes`. */
   members: Int32Array;
   statusCounts: Record<ParseStatus, number>;
@@ -49,6 +54,7 @@ const TYPE_ORDER: Record<LineageNodeType, number> = {
 /**
  * Groups nodes by schema (the same keys as detail mode) and caps the number of groups: the
  * `max - 1` largest stay as they are, the rest are merged into one "(other schemas)" cluster.
+ * A schema over DETAIL_MAX_NODES is shown as several connected parts, so all of it can be opened.
  */
 export function buildOverviewModel(graph: LineageGraph, max: number = MAX_OVERVIEW_CLUSTERS): OverviewModel {
   const limit = Math.max(1, Math.floor(max));
@@ -82,7 +88,27 @@ export function buildOverviewModel(graph: LineageGraph, max: number = MAX_OVERVI
     return { key, label, count: indices.length, schemas, members: Int32Array.from(indices), statusCounts };
   };
 
-  const clusters: OverviewCluster[] = kept.map(([key, indices]) => make(key, clusterLabel(key), [key], indices));
+  const splittable = kept.filter(([, indices]) => indices.length > DETAIL_MAX_NODES);
+  const degree = splittable.length > 0 ? nodeDegrees(graph, nodeIndexById) : new Uint32Array(0);
+  const inner = innerEdges(graph, nodeIndexById, splittable);
+  let budget = limit - kept.length - (merged.length > 0 ? 1 : 0);
+
+  const clusters: OverviewCluster[] = kept.flatMap(([key, indices], i) => {
+    const whole = (): OverviewCluster[] => [make(key, clusterLabel(key), [key], indices)];
+    const edges = inner[i];
+    if (!edges) return whole();
+    const parts = splitCluster(indices.length, edges, MAX_PART_NODES);
+    if (parts.length - 1 > budget) return whole();
+    budget -= parts.length - 1;
+    return parts.map((local, p): OverviewCluster => {
+      const members = Array.from(local, (at) => indices[at] ?? 0);
+      const hub = members.reduce((best, at) => ((degree[at] ?? 0) > (degree[best] ?? 0) ? at : best));
+      return {
+        ...make(`${key}\u{e000}${p}`, `${clusterLabel(key)}: ${graph.nodes[hub]?.name ?? p + 1}`, [key], members),
+        part: { schema: clusterLabel(key), number: p + 1, of: parts.length },
+      };
+    });
+  });
   if (merged.length > 0) {
     clusters.push(
       make(
@@ -98,6 +124,40 @@ export function buildOverviewModel(graph: LineageGraph, max: number = MAX_OVERVI
     for (const i of cluster.members) clusterOfNode[i] = ci;
   });
   return { clusters, clusterOfNode, nodeIndexById };
+}
+
+function nodeDegrees(graph: LineageGraph, nodeIndexById: ReadonlyMap<string, number>): Uint32Array {
+  const out = new Uint32Array(graph.nodes.length);
+  for (const edge of graph.edges) {
+    for (const end of [nodeIndexById.get(edge.from), nodeIndexById.get(edge.to)]) if (end !== undefined) out[end]!++;
+  }
+  return out;
+}
+
+/** For each group, the edges with both ends in it as pairs of positions in the group. */
+function innerEdges(
+  graph: LineageGraph,
+  nodeIndexById: ReadonlyMap<string, number>,
+  groups: readonly (readonly [string, readonly number[]])[],
+): Uint32Array[] {
+  if (groups.length === 0) return [];
+  const groupOf = new Int32Array(graph.nodes.length).fill(-1);
+  const position = new Int32Array(graph.nodes.length);
+  groups.forEach(([, indices], g) => {
+    indices.forEach((node, at) => {
+      groupOf[node] = g;
+      position[node] = at;
+    });
+  });
+  const pairs: number[][] = groups.map(() => []);
+  for (const edge of graph.edges) {
+    const a = nodeIndexById.get(edge.from);
+    const b = nodeIndexById.get(edge.to);
+    if (a === undefined || b === undefined || a === b) continue;
+    const g = groupOf[a]!;
+    if (g !== -1 && g === groupOf[b]) pairs[g]!.push(position[a]!, position[b]!);
+  }
+  return pairs.map((p) => Uint32Array.from(p));
 }
 
 /** Edges between different super-nodes, merged per pair; the heaviest `max` pairs. */

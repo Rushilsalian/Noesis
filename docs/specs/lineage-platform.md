@@ -433,6 +433,8 @@ The founder adds a DNS record only if the domain's DNS is not managed in Vercel.
   - schema/database super-nodes laid out by ELK (≤ 500 clusters)
   - in-cluster positions from ForceAtlas2 in a worker
   - labels shown only above a zoom threshold
+  - a schema over 1,500 objects is split into connected parts of ≤ 1,000, so every object can be opened in detail
+  - zoomed in, only the edges of objects on screen are drawn (≤ 20,000)
 - **Detail mode** keeps React Flow + ELK for one cluster or an N-hop neighbourhood of ≤ 1,500 nodes.
 - Layouts are cached in IndexedDB by graph sha + cluster.
 - **Budget** (bench at 20,000 nodes / 60,000 edges / 40 schemas, production build, 4× CPU throttle, median of 5):
