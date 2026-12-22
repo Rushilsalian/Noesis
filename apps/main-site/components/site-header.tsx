@@ -10,6 +10,7 @@ import { SignInLink } from './sign-in-link';
 const TOP_LINKS = [
   { href: '/lab', label: 'Lab' },
   { href: '/pricing', label: 'Pricing' },
+  { href: '/guides', label: 'Guides' },
   { href: '/about', label: 'About' },
   { href: '/open-source', label: 'Open source' },
   { href: '/case-study', label: 'Case study' },

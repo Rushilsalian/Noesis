@@ -34,12 +34,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <head>
         <ThemeScript />
-        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KCJXQ4BX" />
+        {/* GTM fires Page View triggers on this event, so it must be queued before the container loads. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());`,
+            __html: `window.dataLayer = window.dataLayer || []; dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});`,
           }}
         />
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KCJXQ4BX" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }}

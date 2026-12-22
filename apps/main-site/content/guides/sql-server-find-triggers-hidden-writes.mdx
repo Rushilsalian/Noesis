@@ -1,0 +1,46 @@
+---
+slug: sql-server-find-triggers-hidden-writes
+title: "Find every trigger in SQL Server, and the hidden writes behind them"
+seoTitle: "SQL Server: Find All Triggers and Their Hidden Writes"
+description: "Triggers change data without appearing in any procedure. Catalog queries to list every trigger in SQL Server and PostgreSQL, and what to do with the list."
+keyword: sql server find triggers
+topic: schema-change
+product: lineage
+date: 2026-12-22
+---
+
+A procedure inserts one row into `orders`. Somehow `audit_log`, `inventory` and `customer_stats` also change. No line in the procedure writes to them. A trigger on `orders` does, and the person who wrote it left years ago.
+
+## Why triggers surprise people
+
+- They run **implicitly**, so reading the calling code never shows them.
+- They can cascade: a trigger's write fires another trigger.
+- They affect bulk operations in ways row-by-row tests miss.
+
+## Inventory them (SQL Server)
+
+```sql
+SELECT OBJECT_SCHEMA_NAME(t.parent_id) AS schema_name,
+       OBJECT_NAME(t.parent_id)        AS table_name,
+       t.name AS trigger_name, t.is_disabled, t.is_instead_of_trigger,
+       OBJECT_DEFINITION(t.object_id)  AS definition
+FROM sys.triggers t
+WHERE t.parent_class = 1;
+```
+
+PostgreSQL: query `pg_trigger` (exclude internal triggers with `NOT tgisinternal`) and read the trigger function with `pg_get_functiondef`.
+
+## What lineage tools may not show
+
+**[Lineage by Noesis](/products/lineage) does not cover triggers yet.** Its procedure, function and view lineage is useful, but a table's "who writes here?" answer can be incomplete if a trigger is involved. Use the catalog query above alongside it, and treat trigger inventory as a manual step.
+
+## What to do with the list
+
+1. Read each one. Document what it does and why.
+2. Disable-test in a non-production copy: what breaks?
+3. Decide: keep and document, or move the logic into explicit application or procedure code.
+4. Add the trigger list to your onboarding notes.
+
+## Takeaway
+
+Implicit behaviour is where legacy systems hide. Make it explicit.

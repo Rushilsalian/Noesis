@@ -1,4 +1,8 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+
+const GUIDE_ROUTES = readdirSync(join(__dirname, '../content/guides')).map((f) => `/guides/${f.replace(/\.mdx$/, '')}`);
 
 const ROUTES = [
   '/',
@@ -19,6 +23,8 @@ const ROUTES = [
   '/pricing',
   '/about',
   '/open-source',
+  '/guides',
+  ...GUIDE_ROUTES,
   '/case-study',
   '/changelog',
   '/contact',
@@ -26,7 +32,7 @@ const ROUTES = [
   '/legal/privacy',
   '/legal/acceptable-use',
   '/legal/atlas-data',
-] as const;
+];
 
 const OLD_REDIRECTS = [
   ['/lineage', '/products/lineage'],

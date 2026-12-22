@@ -94,20 +94,45 @@ export const ProductFrontmatterSchema = z.strictObject({
   accentFrom: BrandSlugSchema,
   faq: z.array(ProductFaqSchema).optional(),
   lab: ProductLabSchema.optional(),
+  /** Search title and description for the product page; the page falls back to name and oneLiner. */
+  seoTitle: z.string().min(1).max(60).optional(),
+  seoDescription: z.string().min(1).max(170).optional(),
 });
 export type ProductFrontmatter = z.infer<typeof ProductFrontmatterSchema>;
+
+/** YAML parses bare dates into Date objects; normalise both forms to YYYY-MM-DD. */
+const ContentDateSchema = z
+  .union([z.string(), z.date()])
+  .transform((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v))
+  .pipe(z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD'));
 
 export const ChangelogFrontmatterSchema = z.strictObject({
   slug: BrandSlugSchema,
   title: z.string().min(1),
-  date: z
-    .union([z.string(), z.date()])
-    .transform((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v))
-    .pipe(z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD')),
+  date: ContentDateSchema,
   summary: z.string().min(1),
   products: z.array(BrandSlugSchema).default([]),
 });
 export type ChangelogFrontmatter = z.infer<typeof ChangelogFrontmatterSchema>;
+
+export const GuideTopicSchema = z.enum(['lineage', 'embedded-analytics', 'schema-change', 'sql']);
+export type GuideTopic = z.infer<typeof GuideTopicSchema>;
+
+export const GuideFrontmatterSchema = z.strictObject({
+  slug: BrandSlugSchema,
+  title: z.string().min(1).max(90),
+  /** Used in <title> when the H1 is too long for a search result. */
+  seoTitle: z.string().min(1).max(60).optional(),
+  description: z.string().min(1).max(170),
+  /** Focus keyword: one per guide, never shared between guides. */
+  keyword: z.string().min(1),
+  topic: GuideTopicSchema,
+  /** The product the guide's call to action points to. */
+  product: BrandSlugSchema,
+  date: ContentDateSchema,
+  updated: ContentDateSchema.optional(),
+});
+export type GuideFrontmatter = z.infer<typeof GuideFrontmatterSchema>;
 
 export const WaitlistRequestSchema = z.strictObject({
   productSlug: BrandSlugSchema,

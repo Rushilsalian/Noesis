@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { STUDIO_DESCRIPTION, STUDIO_TAGLINE, type ProductFrontmatter } from '@noesis/shared';
+import { STUDIO_DESCRIPTION, STUDIO_TAGLINE, type GuideFrontmatter, type ProductFrontmatter } from '@noesis/shared';
 import { absoluteUrl, GITHUB_URL, SITE_NAME, SITE_URL } from '../lib/site-config';
 
 /** Per-page metadata: title, description, canonical, Open Graph and Twitter. */
@@ -10,7 +10,7 @@ export function pageMetadata(path: string, title: string | null, description: st
   return {
     ...(title ? { title } : {}),
     description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, types: { 'application/rss+xml': absoluteUrl('/guides/feed.xml') } },
     openGraph: {
       title: fullTitle,
       description,
@@ -105,5 +105,39 @@ export function breadcrumbJsonLd(items: { name: string; url: string }[]): Record
       name: item.name,
       item: item.url,
     })),
+  };
+}
+
+export function guideMetadata(guide: GuideFrontmatter): Metadata {
+  const base = pageMetadata(`/guides/${guide.slug}`, guide.seoTitle ?? guide.title, guide.description);
+  return {
+    ...base,
+    openGraph: {
+      ...base.openGraph,
+      type: 'article',
+      publishedTime: guide.date,
+      modifiedTime: guide.updated ?? guide.date,
+    },
+  };
+}
+
+export function articleJsonLd(guide: GuideFrontmatter, pageUrl: string): Record<string, unknown> {
+  const organization = { '@id': ORGANIZATION_ID, '@type': 'Organization', name: SITE_NAME, url: SITE_URL };
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    '@id': `${pageUrl}#article`,
+    headline: guide.title,
+    description: guide.description,
+    url: pageUrl,
+    mainEntityOfPage: pageUrl,
+    image: absoluteUrl('/opengraph-image'),
+    datePublished: guide.date,
+    dateModified: guide.updated ?? guide.date,
+    inLanguage: 'en',
+    keywords: guide.keyword,
+    author: organization,
+    publisher: organization,
+    about: { '@id': `${absoluteUrl(`/products/${guide.product}`)}#software` },
   };
 }

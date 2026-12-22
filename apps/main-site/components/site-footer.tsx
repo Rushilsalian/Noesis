@@ -22,6 +22,7 @@ const STUDIO_COLUMNS = [
   {
     title: 'Resources',
     links: [
+      { href: '/guides', label: 'Guides' },
       { href: webAppLinks.embedDocs, label: 'Embed docs' },
       { href: webAppLinks.lineageViewer, label: 'Lineage viewer' },
       { href: GITHUB_URL, label: 'GitHub', external: true },

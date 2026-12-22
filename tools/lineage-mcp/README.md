@@ -41,12 +41,18 @@ Connection details are read only from this environment. The model can choose onl
 
 The server depends on `noesis-lineage[mssql]`, so `lineage_scan` works for SQL Server (it still needs the Microsoft ODBC driver) and PostgreSQL. Scanning MySQL, Oracle or Snowflake is a CLI job: `uvx --from 'noesis-lineage[mysql]' noesis-lineage scan --dialect mysql …` (extras `oracle` and `snowflake` likewise).
 
-Requires [uv](https://docs.astral.sh/uv/). The server needs `noesis-lineage` 0.2.0 or newer, which `uvx` fetches for you.
+Requires [uv](https://docs.astral.sh/uv/). The server needs `noesis-lineage` 0.2.0 or newer, which `uv` fetches for you.
+
+The package is not on PyPI yet, so install it from the repository:
+
+```bash
+uv tool install "git+https://github.com/usenoesis/Noesis#subdirectory=tools/lineage-mcp"
+```
 
 Claude Code:
 
 ```bash
-claude mcp add noesis-lineage -e NOESIS_LINEAGE_ROOT="$PWD" -- uvx noesis-lineage-mcp
+claude mcp add noesis-lineage -e NOESIS_LINEAGE_ROOT="$PWD" "--" noesis-lineage-mcp
 ```
 
 Claude Desktop (`claude_desktop_config.json`):
@@ -55,8 +61,7 @@ Claude Desktop (`claude_desktop_config.json`):
 {
   "mcpServers": {
     "noesis-lineage": {
-      "command": "uvx",
-      "args": ["noesis-lineage-mcp"],
+      "command": "noesis-lineage-mcp",
       "env": { "NOESIS_LINEAGE_ROOT": "/path/to/project" }
     }
   }
@@ -70,8 +75,7 @@ VS Code (`.vscode/mcp.json`):
   "servers": {
     "noesis-lineage": {
       "type": "stdio",
-      "command": "uvx",
-      "args": ["noesis-lineage-mcp"],
+      "command": "noesis-lineage-mcp",
       "env": { "NOESIS_LINEAGE_ROOT": "${workspaceFolder}" }
     }
   }

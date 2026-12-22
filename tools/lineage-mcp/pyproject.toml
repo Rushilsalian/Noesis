@@ -32,7 +32,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://lineage.usenoesis.dev"
+Homepage = "https://www.usenoesis.dev/products/lineage"
 Repository = "https://github.com/usenoesis/Noesis"
 Issues = "https://github.com/usenoesis/Noesis/issues"
 Documentation = "https://github.com/usenoesis/Noesis/tree/main/tools/lineage-mcp"

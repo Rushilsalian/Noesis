@@ -20,6 +20,7 @@ import {
   Steps,
 } from '../../../components/blocks';
 import { AtlasIllustration, EmbedIllustration, LineageIllustration } from '../../../components/illustrations';
+import { GuideList } from '../../../components/guide-list';
 import { LabNotice } from '../../../components/lab';
 import { MdxBody } from '../../../components/mdx-content';
 import { anchorSlug } from '../../../content/assistant/anchors';
@@ -30,6 +31,7 @@ import { WaitlistForm } from '../../../components/waitlist-form';
 import {
   getBrandRegistry,
   getFamilyBySlug,
+  getGuidesForProduct,
   getProductBySlug,
   getRelatedProducts,
 } from '../../../lib/registry';
@@ -49,7 +51,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = getProductBySlug(slug);
   if (!product) return {};
-  return pageMetadata(`/products/${product.slug}`, `${product.name} by Noesis`, product.oneLiner);
+  return pageMetadata(
+    `/products/${product.slug}`,
+    product.seoTitle ?? `${product.name} by Noesis`,
+    product.seoDescription ?? product.oneLiner,
+  );
 }
 
 function renderCta(cta: ProductCta, variant: 'primary' | 'secondary' = 'primary') {
@@ -116,6 +122,7 @@ export default async function ProductDetailPage({
 
   const family = getFamilyBySlug(product.family, registry);
   const related = getRelatedProducts(product, registry);
+  const guides = getGuidesForProduct(product.slug, registry).slice(0, 6);
   const accent = getFamilyAccent(product.family);
   const visual = productVisual(product.slug);
   const acceptsWaitlist = isWaitlistStatus(product.status);
@@ -263,6 +270,15 @@ export default async function ProductDetailPage({
               </div>
             ))}
           </dl>
+        </Section>
+      ) : null}
+
+      {guides.length > 0 ? (
+        <Section id="guides" eyebrow="Guides" title={`Go deeper with ${product.name}.`}>
+          <GuideList guides={guides} />
+          <p className="mt-8">
+            <ArrowLink href="/guides">All guides</ArrowLink>
+          </p>
         </Section>
       ) : null}
 
