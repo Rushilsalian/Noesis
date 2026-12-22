@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from sqlglot.tokenizer_core import Token, TokenType
 
@@ -35,6 +35,7 @@ from noesis_lineage.parse.flow import (
     tokenize_for,
     tsql_parameters,
 )
+from noesis_lineage.parse.known_columns import KnownColumns
 from noesis_lineage.parse.pg_splitter import (
     parse_pg_module,
     split_pg_statements,
@@ -167,7 +168,7 @@ class _Analyzer:
         self._issue_keys: set[tuple[str, str]] = set()
         self.target_self = target_self
         self.target_columns = target_columns
-        self.known_columns = known_columns
+        self.known_columns = KnownColumns.of(known_columns)
         self.flavour = dialect  # our name (ansi, mysql, ...); `dialect` is sqlglot's
         self.dialect = sqlglot_dialect(dialect)
         self.package: tuple[str, str] | None = None  # (schema, package) of an Oracle subprogram
@@ -1078,6 +1079,39 @@ def analyze_module(
             status="failed",
             issues=[Issue("parse_error", f"Internal error while analysing ({type(exc).__name__})")],
         )
+
+
+def merge_overloads(parts: Sequence[ModuleAnalysis]) -> ModuleAnalysis:
+    """Routines that share one name share one node: the union of what each overload does."""
+    out = parts[0]
+    if len(parts) == 1:
+        return out
+    statements = max((r.statement_index + 1 for r in out.rules), default=0)
+    for other in parts[1:]:
+        for mine, theirs in ((out.reads, other.reads), (out.writes, other.writes)):
+            for node, cols in theirs.items():
+                mine.setdefault(node, set()).update(cols)
+        out.calls |= other.calls
+        out.references |= other.references
+        out.rules += [
+            replace(r, statement_index=r.statement_index + statements) for r in other.rules
+        ]
+        statements = max((r.statement_index + 1 for r in out.rules), default=statements)
+        out.column_edges += other.column_edges
+        out.call_sites += other.call_sites
+        out.issues += other.issues
+        names = {p.name.lower() for p in out.parameters}
+        out.parameters += [p for p in other.parameters if p.name.lower() not in names]
+    statuses = {p.status for p in parts}
+    if len(statuses) > 1:
+        out.status = "partial"
+    out.issues.append(
+        Issue(
+            "unsupported_statement",
+            f"{len(parts)} overloads share this name and are analysed together",
+        )
+    )
+    return out
 
 
 def analyze_script(

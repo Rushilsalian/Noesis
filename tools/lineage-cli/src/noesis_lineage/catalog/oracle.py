@@ -15,6 +15,7 @@ from typing import Any
 from noesis_lineage.catalog import oracle_queries as q
 from noesis_lineage.catalog.drivers import load_driver
 from noesis_lineage.catalog.source import (
+    DEFAULT_TIMEOUT_SECONDS,
     CatalogData,
     CatalogError,
     ColumnRow,
@@ -25,7 +26,7 @@ from noesis_lineage.catalog.source import (
     ObjectRow,
     RowCountRow,
     SynonymRow,
-    TooManyObjectsError,
+    check_object_limit,
 )
 from noesis_lineage.parse.plsql_splitter import split_package_body
 from noesis_lineage.parse.splitter import SplitError
@@ -41,7 +42,7 @@ class OracleConnectionSettings:
     port: int = 1521
     user: str | None = None
     password: str | None = None
-    timeout: int = 30
+    timeout: int = DEFAULT_TIMEOUT_SECONDS
     tls: bool = True
     trust_server_certificate: bool = False
 
@@ -172,11 +173,7 @@ class OracleCatalogSource:
                 )
                 data.modules.append(ModuleRow(_s(r[0]), _s(r[1]), definition))
             self._read_source(data, fetch(q.source(len(owners)), owners))
-            if len(data.objects) > max_objects:
-                raise TooManyObjectsError(
-                    f"The database has {len(data.objects)} objects, more than --max-objects "
-                    f"({max_objects}). Narrow the scan with --schema or raise the limit."
-                )
+            check_object_limit(data.objects, schemas, max_objects, what="database")
             package_members: dict[tuple[str, str], list[str]] = {}
             for o in data.objects:
                 if "." in o.name:

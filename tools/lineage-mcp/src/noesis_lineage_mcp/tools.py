@@ -24,7 +24,7 @@ from typing import Any
 from noesis_lineage.impact import compute_impact, resolve_node_id
 from noesis_lineage.validate import GraphValidationError, validate_graph
 
-MAX_GRAPH_BYTES = 50 * 1024 * 1024
+MAX_GRAPH_BYTES = 512 * 1024 * 1024
 MAX_HOPS = 500
 MAX_EDGES_PER_SIDE = 200
 MAX_FIND = 100

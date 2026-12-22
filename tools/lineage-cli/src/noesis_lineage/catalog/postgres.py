@@ -9,6 +9,7 @@ from typing import Any
 
 from noesis_lineage.catalog import pg_queries
 from noesis_lineage.catalog.source import (
+    DEFAULT_TIMEOUT_SECONDS,
     CatalogData,
     CatalogError,
     ColumnRow,
@@ -17,7 +18,8 @@ from noesis_lineage.catalog.source import (
     ModuleRow,
     ObjectRow,
     RowCountRow,
-    TooManyObjectsError,
+    SynonymRow,
+    check_object_limit,
 )
 
 CONNECT_TIMEOUT_SECONDS = 15
@@ -32,12 +34,45 @@ class PgConnectionSettings:
     port: int = 5432
     user: str | None = None
     password: str | None = None
-    timeout: int = 30
+    timeout: int = DEFAULT_TIMEOUT_SECONDS
     sslmode: str = "prefer"  # disable | prefer | require
 
 
 def _text(value: object) -> str | None:
     return None if value is None else str(value)
+
+
+def _bracket(name: str) -> str:
+    return "[" + name.replace("]", "]]") + "]"
+
+
+def _is_timeout(exc: BaseException) -> bool:
+    """SQLSTATE 57014 (statement_timeout) or a socket timeout. Driver text is never shown."""
+    detail = exc.args[0] if exc.args else None
+    return isinstance(exc, TimeoutError) or (
+        isinstance(detail, dict) and detail.get("C") == "57014"
+    )
+
+
+def _no_ssl_support(exc: BaseException) -> bool:
+    return "refuses SSL" in str(exc)
+
+
+def _partition_row_counts(
+    counts: list[RowCountRow], parents: dict[tuple[str, str], tuple[str, str]]
+) -> list[RowCountRow]:
+    """Adds the rows of each leaf partition to its topmost table."""
+    totals: dict[tuple[str, str], int] = {}
+    partitioned = set(parents.values())
+    for r in counts:
+        key = (r.schema, r.name)
+        if key in partitioned:
+            totals.setdefault(key, 0)  # its own estimate is often missing; use the leaves
+            continue
+        while key in parents:
+            key = parents[key]
+        totals[key] = totals.get(key, 0) + r.rows
+    return [RowCountRow(s, n, rows) for (s, n), rows in totals.items() if (s, n) not in parents]
 
 
 def _ssl_context(sslmode: str) -> ssl.SSLContext | None:
@@ -71,16 +106,26 @@ class PostgresCatalogSource:
             connect = pg8000.dbapi.connect
         if not self._settings.user:
             raise CatalogError("PostgreSQL scan requires --user (or NOESIS_PG_USER).")
-        try:
-            conn = connect(
+
+        def dial(sslmode: str) -> Any:
+            return connect(
                 user=self._settings.user,
                 password=self._settings.password or "",
                 host=self._settings.host,
                 port=self._settings.port,
                 database=self._settings.database,
-                timeout=max(CONNECT_TIMEOUT_SECONDS, self._settings.timeout),
-                ssl_context=_ssl_context(self._settings.sslmode),
+                # above statement_timeout, so the server reports the slow query first
+                timeout=CONNECT_TIMEOUT_SECONDS + self._settings.timeout,
+                ssl_context=_ssl_context(sslmode),
             )
+
+        try:
+            try:
+                conn = dial(self._settings.sslmode)
+            except Exception as exc:
+                if self._settings.sslmode != "prefer" or not _no_ssl_support(exc):
+                    raise
+                conn = dial("disable")  # `prefer` allows a server without TLS
             conn.autocommit = True
             return conn
         except Exception as exc:
@@ -113,6 +158,11 @@ class PostgresCatalogSource:
                         cur.execute(sql)
                     return list(cur.fetchall()) if rows else []
                 except Exception as exc:
+                    if _is_timeout(exc):
+                        raise CatalogError(
+                            f"A PostgreSQL catalog query took longer than --timeout "
+                            f"({self._settings.timeout} s). Raise --timeout for a large database."
+                        ) from None
                     raise CatalogError(
                         f"A PostgreSQL catalog query failed ({type(exc).__name__})."
                     ) from None
@@ -128,16 +178,23 @@ class PostgresCatalogSource:
                 ObjectRow(str(r[0]), str(r[1]), str(r[2]).strip())
                 for r in fetch(pg_queries.OBJECTS)
             ]
-            if len(data.objects) > max_objects:
-                raise TooManyObjectsError(
-                    f"The database has {len(data.objects)} objects, more than --max-objects "
-                    f"({max_objects}). Narrow the scan with --schema or raise the limit."
-                )
+            check_object_limit(data.objects, schemas, max_objects, what="database")
 
             data.columns = [
                 ColumnRow(str(r[0]), str(r[1]), str(r[2]), str(r[3]), bool(r[4]))
                 for r in fetch(pg_queries.COLUMNS)
             ]
+
+            parents: dict[tuple[str, str], tuple[str, str]] = {}
+            for r in fetch(pg_queries.PARTITIONS):
+                parents[(str(r[0]), str(r[1]))] = (str(r[2]), str(r[3]))
+            for child in parents:
+                root = child
+                while root in parents:
+                    root = parents[root]
+                data.synonyms.append(
+                    SynonymRow(child[0], child[1], ".".join(_bracket(p) for p in root))
+                )
 
             fk_cols: dict[tuple[str, str, str, str, str], list[str]] = {}
             for r in fetch(pg_queries.FOREIGN_KEYS):
@@ -165,10 +222,13 @@ class PostgresCatalogSource:
             ]
 
             if row_counts:
-                data.row_counts = [
-                    RowCountRow(str(r[0]), str(r[1]), int(r[2]))
-                    for r in fetch(pg_queries.ROW_COUNTS)
-                ]
+                data.row_counts = _partition_row_counts(
+                    [
+                        RowCountRow(str(r[0]), str(r[1]), int(r[2]))
+                        for r in fetch(pg_queries.ROW_COUNTS)
+                    ],
+                    parents,
+                )
             return data
         finally:
             conn.close()

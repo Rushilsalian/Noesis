@@ -27,6 +27,7 @@ FROM (
   FROM pg_catalog.pg_class c
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE c.relkind IN ('r', 'p', 'v', 'm')
+    AND NOT c.relispartition
     AND {_SYS_FILTER}
   UNION ALL
   SELECT
@@ -60,8 +61,28 @@ JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
 WHERE a.attnum > 0
   AND NOT a.attisdropped
   AND c.relkind IN ('r', 'p', 'v', 'm')
+  AND NOT c.relispartition
   AND {_SYS_FILTER}
 ORDER BY n.nspname, c.relname, a.attnum
+"""
+
+# Partitions are one table to the reader of a lineage graph: they are read as other names of
+# their parent. A sub-partition points at its own parent, one level up.
+PARTITIONS = f"""
+SELECT
+  n.nspname AS schema_name,
+  c.relname AS partition_name,
+  pn.nspname AS parent_schema,
+  pc.relname AS parent_name
+FROM pg_catalog.pg_inherits i
+JOIN pg_catalog.pg_class c ON c.oid = i.inhrelid
+JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+JOIN pg_catalog.pg_class pc ON pc.oid = i.inhparent
+JOIN pg_catalog.pg_namespace pn ON pn.oid = pc.relnamespace
+WHERE c.relispartition
+  AND c.relkind IN ('r', 'p')
+  AND {_SYS_FILTER}
+ORDER BY n.nspname, c.relname
 """
 
 ROW_COUNTS = f"""
@@ -91,6 +112,8 @@ JOIN pg_catalog.pg_namespace rn ON rn.oid = rc.relnamespace
 JOIN LATERAL unnest(con.conkey) WITH ORDINALITY AS k(attnum, ord) ON true
 JOIN pg_catalog.pg_attribute sa ON sa.attrelid = sc.oid AND sa.attnum = k.attnum
 WHERE con.contype = 'f'
+  AND NOT sc.relispartition
+  AND NOT rc.relispartition
   AND {_SYS_FILTER.replace("n.nspname", "sn.nspname")}
 ORDER BY con.conname, k.ord
 """

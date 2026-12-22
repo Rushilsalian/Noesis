@@ -107,6 +107,17 @@ Useful `scan` options: `--dialect tsql|postgres|mysql|oracle|snowflake`, `--auth
 `--dump-catalog DIR` (also write the raw catalog snapshot, which contains module SQL, for offline
 debugging). Run `noesis-lineage scan --help` for the full list.
 
+### Large databases
+
+- `--timeout` is 120 seconds per catalog query and `--max-objects` is 200,000 by default. With
+  `--schema`, only the selected schemas count towards the limit.
+- A lineage file holds up to 200,000 objects, 1,000,000 edges and 1,000,000 column edges. Above the
+  column edge limit the longest call chains are left out and the scan prints a warning; above the
+  others the scan stops and asks you to use `--schema`.
+- Large graphs are written with one record per line instead of indented.
+- PostgreSQL partitions are part of their partitioned table: SQL that names a partition points at
+  the table. Overloaded functions share one node with the lineage of every overload.
+
 Useful `impact` options: `-c/--column`, `-d/--direction down|up|both`, `--max-depth N` (default
 20) and `--json`. Without `--column` it traces at object level.
 

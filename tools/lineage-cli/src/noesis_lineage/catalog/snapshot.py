@@ -22,7 +22,7 @@ from noesis_lineage.catalog.source import (
     ObjectRow,
     RowCountRow,
     SynonymRow,
-    TooManyObjectsError,
+    check_object_limit,
 )
 from noesis_lineage.parse.splitter import extract_script_modules
 
@@ -160,11 +160,7 @@ class SnapshotCatalogSource:
             for mod in extract_script_modules(script.read_text(encoding="utf-8")):
                 data.objects.append(ObjectRow(mod.schema, mod.name, mod.type_code))
                 data.modules.append(ModuleRow(mod.schema, mod.name, mod.definition))
-        if len(data.objects) > max_objects:
-            raise TooManyObjectsError(
-                f"The snapshot has {len(data.objects)} objects, more than --max-objects "
-                f"({max_objects})."
-            )
+        check_object_limit(data.objects, schemas, max_objects, what="snapshot")
         wanted = {s.lower() for s in schemas}
         if wanted:
             data.modules = [m for m in data.modules if m.schema.lower() in wanted]

@@ -35,7 +35,7 @@ It runs locally over stdio and **uploads nothing**. There is no `share` tool. Da
 
 Connection details are read only from this environment. The model can choose only the output file, the schemas and whether to include SQL, so a prompt-injected agent cannot send the password to another host.
 
-`lineage_render`, `lineage_merge`, `lineage_scan_files` and `lineage_scan` are the only tools that write, and only to the output path you give them. They refuse to overwrite a file that is not already a lineage file (so `package.json` or `docs/index.html` are safe). Every path must stay inside `NOESIS_LINEAGE_ROOT`, inputs are capped at 50 MiB, `lineage_scan_files` stops at 5,000 `.sql` files and does not follow symlinks or dot-folders, and result lists are capped. Graph text (names, rules, parse messages) is clipped to 500 characters and labelled as untrusted data. No tool makes a network request or uploads anything.
+`lineage_render`, `lineage_merge`, `lineage_scan_files` and `lineage_scan` are the only tools that write, and only to the output path you give them. They refuse to overwrite a file that is not already a lineage file (so `package.json` or `docs/index.html` are safe). Every path must stay inside `NOESIS_LINEAGE_ROOT`, inputs are capped at 512 MiB, `lineage_scan_files` stops at 5,000 `.sql` files and does not follow symlinks or dot-folders, and result lists are capped. Graph text (names, rules, parse messages) is clipped to 500 characters and labelled as untrusted data. No tool makes a network request or uploads anything.
 
 ## Install
 

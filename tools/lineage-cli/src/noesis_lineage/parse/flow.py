@@ -21,7 +21,9 @@ Edge shapes written to ``columnEdges``:
   parameter, ``via`` = callee hops, ``B:@out``, then caller variables.
 
 Callee summaries are memoised, the call depth is capped at ``MAX_CALL_DEPTH`` and a callee that
-is already on the call stack is not followed.
+is already on the call stack is not followed. At most ``MAX_PATHS`` different ``via`` paths are
+kept between the same two endpoints: the number of paths grows exponentially with branching while
+the endpoints stay the same.
 """
 
 from __future__ import annotations
@@ -49,7 +51,9 @@ from noesis_lineage.parse.proc_splitter import tokenize_proc
 from noesis_lineage.parse.splitter import SplitError, read_name, tokenize
 
 MAX_CALL_DEPTH = 8
-LINK_BUDGET = 50_000
+MAX_PATHS = 8
+CYCLE_BUDGET = 2_000  # callee visits inside one group of mutually recursive modules
+MAX_PENDING_DEPTH = 32  # OUT value of a call fed into the next call, and so on
 _BARE_VAR = re.compile(r"^\s*[@:]?[A-Za-z_][\w$]*\s*$")
 
 
@@ -121,6 +125,8 @@ class FlowState:
         self.params: list[ParamOut] = []
         self.opaque: set[str] = set()
         self.unknown_hits: list[str] = []
+        self._seen: dict[str, set[tuple[object, ...]]] = {}
+        self._paths: dict[tuple[object, ...], int] = {}
 
     def set_params(self, params: Sequence[ParamOut]) -> None:
         self.params = list(params)
@@ -144,6 +150,8 @@ class FlowState:
         for o in self.bindings.get(name, []):
             if o.param and not o.via and o.column.lower() == name:
                 out.append(o)  # the parameter itself: no hop
+            elif hop in o.via:
+                out.append(o)  # ``SET @v = @v + ...``: already passed through this variable
             else:
                 out.append(replace(o, via=(*o.via, hop)[:MAX_VIA]))
         return out
@@ -155,9 +163,17 @@ class FlowState:
         key = var_key_of(display)
         self.names.setdefault(key, display)
         existing = self.bindings.setdefault(key, [])
+        seen = self._seen.setdefault(key, set())
         for o in origins:
-            if o not in existing:
-                existing.append(o)
+            pending = (id(o.pending.site), o.pending.index) if o.pending is not None else None
+            endpoint = (o.parts, o.column.lower(), o.param, pending)
+            path = (*endpoint, o.kind, o.via)
+            used = self._paths.get((key, *endpoint), 0)
+            if path in seen or used >= MAX_PATHS:
+                continue
+            seen.add(path)
+            self._paths[(key, *endpoint)] = used + 1
+            existing.append(o)
 
     def mark_opaque(self, display: str) -> None:
         key = var_key_of(display)
@@ -546,35 +562,113 @@ def match_param(params: Sequence[ParamOut], arg: CallArg) -> ParamOut | None:
 
 
 def _dedupe(edges: Sequence[ColumnEdgeOut]) -> list[ColumnEdgeOut]:
-    best: dict[tuple[object, ...], ColumnEdgeOut] = {}
+    best: dict[tuple[object, ...], dict[tuple[str, ...], ColumnEdgeOut]] = {}
+    crowded = False
     for e in edges:
-        key = (
+        ends = (
             e.from_node,
             e.from_col.lower(),
             e.from_role,
             e.to_node,
             e.to_col.lower(),
             e.to_role,
-            e.via,
         )
-        cur = best.get(key)
+        paths = best.setdefault(ends, {})
+        cur = paths.get(e.via)
         if cur is None or KIND_RANK.get(e.kind, 1) > KIND_RANK.get(cur.kind, 1):
-            best[key] = e
-    return list(best.values())
+            paths[e.via] = e
+        crowded = crowded or len(paths) > MAX_PATHS
+    if crowded:
+        for key, paths in best.items():
+            if len(paths) > MAX_PATHS:
+                kept = sorted(paths, key=lambda via: (len(via), via))[:MAX_PATHS]
+                best[key] = {via: paths[via] for via in kept}
+    return [e for paths in best.values() for e in paths.values()]
+
+
+def _callees(a: Linkable) -> set[str]:
+    out: set[str] = set()
+    todo: list[CallSite] = list(a.call_sites)
+    todo += [e.pending.site for e in a.column_edges if e.pending is not None]
+    seen: set[int] = set()
+    while todo:
+        site = todo.pop()
+        if id(site) in seen:
+            continue
+        seen.add(id(site))
+        out.add(site.callee)
+        todo += [s.pending.site for arg in site.args for s in arg.sources if s.pending is not None]
+    return out
+
+
+def _call_groups(analyses: Mapping[str, Linkable]) -> dict[str, int]:
+    """Module -> number of its strongly connected component (iterative Tarjan)."""
+    graph = {m: sorted(c for c in _callees(a) if c in analyses) for m, a in analyses.items()}
+    group: dict[str, int] = {}
+    index: dict[str, int] = {}
+    low: dict[str, int] = {}
+    pile: list[str] = []
+    for root in graph:
+        if root in index:
+            continue
+        index[root] = low[root] = len(index)
+        pile.append(root)
+        work = [(root, iter(graph[root]))]
+        while work:
+            mid, rest = work[-1]
+            nxt = next(rest, None)
+            if nxt is None:
+                work.pop()
+                if work:
+                    low[work[-1][0]] = min(low[work[-1][0]], low[mid])
+                if low[mid] == index[mid]:
+                    number = len(group)
+                    while True:
+                        member = pile.pop()
+                        group[member] = number
+                        if member == mid:
+                            break
+            elif nxt not in index:
+                index[nxt] = low[nxt] = len(index)
+                pile.append(nxt)
+                work.append((nxt, iter(graph[nxt])))
+            elif nxt not in group:
+                low[mid] = min(low[mid], index[nxt])
+    return group
 
 
 class _Linker:
+    """``effective(module)``: its column edges with every call it makes followed.
+
+    A result depends on the call stack only through cycles, so it is memoised whenever the
+    module is entered from outside its own group of mutually recursive modules."""
+
     def __init__(self, analyses: Mapping[str, Linkable]) -> None:
         self.analyses = analyses
-        self.memo: dict[str, list[ColumnEdgeOut]] = {}
-        self.truncated = 0
-        self.budget = LINK_BUDGET
+        self.group = _call_groups(analyses)
+        self.memo: dict[str, list[ColumnEdgeOut]] = {}  # not cut by the depth cap
+        self.memo_at: dict[tuple[str, int], list[ColumnEdgeOut]] = {}
+        self.cuts = 0
+        self.budget = CYCLE_BUDGET
+        self.over_budget: set[int] = set()  # groups
+        self._pending_memo: dict[tuple[int, int], list[Src]] = {}
+        self._pending_depth = 0
 
     def effective(self, mid: str, depth: int, stack: tuple[str, ...]) -> list[ColumnEdgeOut]:
-        if mid in self.memo:
-            return self.memo[mid]
+        done = self.memo.get(mid)
+        if done is None:
+            done = self.memo_at.get((mid, depth))
+            if done is not None:
+                self.cuts += 1  # stored here because it was cut: the caller is cut too
+        entered = not any(self.group[m] == self.group[mid] for m in stack)
+        if done is not None and entered:
+            return done
+        saved = (self.budget, self._pending_memo, self._pending_depth)
+        self._pending_memo, self._pending_depth = {}, 0
+        if entered:
+            self.budget = CYCLE_BUDGET
         a = self.analyses[mid]
-        before = self.truncated
+        before = self.cuts
         inner = (*stack, mid)
         out: list[ColumnEdgeOut] = []
         for e in a.column_edges:
@@ -585,8 +679,13 @@ class _Linker:
         for site in a.call_sites:
             out.extend(self._link_site(site, depth, inner))
         result = _dedupe(out)
-        if self.truncated == before:
-            self.memo[mid] = result
+        self._pending_memo, self._pending_depth = saved[1], saved[2]
+        if entered:
+            self.budget = saved[0]
+            if self.cuts == before:
+                self.memo[mid] = result
+            else:
+                self.memo_at[(mid, depth)] = result
         return result
 
     def _callee(
@@ -594,10 +693,15 @@ class _Linker:
     ) -> list[ColumnEdgeOut] | None:
         if callee not in self.analyses:
             return None
-        if callee in stack or depth + 1 > MAX_CALL_DEPTH or self.budget <= 0:
-            self.truncated += 1
+        if callee in stack or depth + 1 > MAX_CALL_DEPTH:
+            self.cuts += 1
             return None
-        self.budget -= 1
+        if any(self.group[m] == self.group[callee] for m in stack):
+            if self.budget <= 0:
+                self.cuts += 1
+                self.over_budget.add(self.group[callee])
+                return None
+            self.budget -= 1
         return self.effective(callee, depth + 1, stack)
 
     def _resolve(self, srcs: Sequence[Src], depth: int, stack: tuple[str, ...]) -> list[Src]:
@@ -620,6 +724,33 @@ class _Linker:
         return out
 
     def _pending(self, pending: PendingOut, depth: int, stack: tuple[str, ...]) -> list[Src]:
+        """Sources of an OUT value; ``stack`` and ``depth`` are fixed while the memo lives."""
+        key = (id(pending.site), pending.index)
+        done = self._pending_memo.get(key)
+        if done is not None:
+            return done
+        if self._pending_depth >= MAX_PENDING_DEPTH:
+            self.cuts += 1
+            return []
+        self._pending_depth += 1
+        try:
+            found = self._pending_sources(pending, depth, stack)
+        finally:
+            self._pending_depth -= 1
+        unique: dict[tuple[object, ...], Src] = {}
+        paths: dict[tuple[object, ...], int] = {}
+        for s in found:
+            ends = (s.node, s.column.lower(), s.role)
+            if (*ends, s.kind, s.via) in unique or paths.get(ends, 0) >= MAX_PATHS:
+                continue
+            paths[ends] = paths.get(ends, 0) + 1
+            unique[(*ends, s.kind, s.via)] = s
+        result = self._pending_memo[key] = list(unique.values())
+        return result
+
+    def _pending_sources(
+        self, pending: PendingOut, depth: int, stack: tuple[str, ...]
+    ) -> list[Src]:
         site = pending.site
         ceff = self._callee(site.callee, depth, stack)
         if ceff is None:
@@ -727,11 +858,14 @@ def _same_endpoint(e: ColumnEdgeOut) -> bool:
     )
 
 
-def link_calls(analyses: Mapping[str, Linkable]) -> None:
-    """Add caller -> callee column edges and resolve OUT values (after every module is read)."""
+def link_calls(analyses: Mapping[str, Linkable]) -> int:
+    """Add caller -> callee column edges and resolve OUT values (after every module is read).
+
+    Returns the number of modules in recursive groups too dense to follow completely."""
     if not any(a.call_sites or any(e.pending for e in a.column_edges) for a in analyses.values()):
-        return
+        return 0
     linker = _Linker(analyses)
     final = {mid: linker.effective(mid, 0, ()) for mid in sorted(analyses)}
     for mid, edges in final.items():
         analyses[mid].column_edges[:] = edges
+    return sum(1 for g in linker.group.values() if g in linker.over_budget)

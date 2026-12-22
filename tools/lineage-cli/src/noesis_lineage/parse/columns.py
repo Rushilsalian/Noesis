@@ -8,6 +8,7 @@ from typing import Protocol
 
 from sqlglot import exp
 
+from noesis_lineage.parse.known_columns import KnownColumns
 from noesis_lineage.parse.statements import Parts, dot_parts, table_parts
 
 EXPR_LIMIT = 500
@@ -182,20 +183,21 @@ def _is_temp(parts: Parts) -> bool:
     return len(parts) == 1 and parts[0][:1] in {"#", "@"}
 
 
-def _lookup_catalog_cols(
-    parts: Parts,
-    known_columns: Mapping[tuple[str, str], Sequence[str]] | None,
-) -> list[str]:
-    if not known_columns or len(parts) < 1:
-        return []
-    name = parts[-1].lower()
-    if len(parts) >= 2 and parts[-2]:
-        key = (parts[-2].lower(), name)
-        if key in known_columns:
-            return list(known_columns[key])
-    # Fall back to unique table name match across schemas.
-    hits = [cols for (schema, tbl), cols in known_columns.items() if tbl == name]
-    return list(hits[0]) if len(hits) == 1 else []
+def dedupe_origins(origins: Sequence[ColumnOrigin]) -> list[ColumnOrigin]:
+    """One origin per upstream column and path, keeping the strongest kind.
+
+    Edges are deduplicated by the same key later, so this loses nothing; without it every
+    self-join of a CTE or temp table doubles the list and a chain of them never finishes."""
+    if len(origins) < 2:
+        return list(origins)
+    best: dict[tuple[object, ...], ColumnOrigin] = {}
+    for o in origins:
+        pending = (id(o.pending.site), o.pending.index) if o.pending is not None else None
+        key = (o.parts, o.column.lower(), o.param, o.via, pending)
+        cur = best.get(key)
+        if cur is None or KIND_RANK.get(o.kind, 1) > KIND_RANK.get(cur.kind, 1):
+            best[key] = o
+    return list(best.values())
 
 
 def _classify_expr(expr: exp.Expr) -> str:
@@ -203,11 +205,7 @@ def _classify_expr(expr: exp.Expr) -> str:
     inner = expr.this if isinstance(expr, exp.Alias) else expr
     if isinstance(inner, exp.Column):
         return "direct"
-    if any(True for _ in inner.find_all(exp.AggFunc)):
-        return "aggregate"
-    if any(True for _ in inner.find_all(exp.Window)):
-        return "aggregate"
-    return "transform"
+    return "aggregate" if inner.find(exp.AggFunc, exp.Window) is not None else "transform"
 
 
 def _outer_columns(expr: exp.Expr) -> list[exp.Column]:
@@ -250,11 +248,15 @@ class _ColumnTracer:
         self.scope = scope
         self.all_nested = False
         self.dialect = dialect
-        self.known_columns = known_columns
+        self.known_columns = KnownColumns.of(known_columns)
         self.temp_scopes = temp_scopes
         # Scope entries map relation alias (lower) ->
         #   tuple("table", Parts) | tuple("derived", dict[col_lower, list[ColumnOrigin]])
         self.ctes: dict[str, dict[str, list[ColumnOrigin]]] = {}
+        # Each query is traced once: nested queries are reached from every enclosing level, so
+        # without this the work doubles with each level. Keys are ids of nodes the statement owns.
+        self._items: dict[int, list[tuple[str | None, list[ColumnOrigin]]]] = {}
+        self._ctes_done: set[int] = set()
 
     def _source_key(self, parts: Parts) -> tuple[str, object]:
         if len(parts) == 1:
@@ -267,30 +269,39 @@ class _ColumnTracer:
 
     def _collect_ctes(self, node: exp.Expr) -> None:
         with_clause = node.args.get("with_")
-        if not isinstance(with_clause, exp.With):
+        if not isinstance(with_clause, exp.With) or id(with_clause) in self._ctes_done:
             return
+        self._ctes_done.add(id(with_clause))
         for cte in with_clause.expressions:
             if not isinstance(cte, exp.CTE):
                 continue
             alias = cte.alias
-            if not alias or not isinstance(cte.this, exp.Expr):
+            body = cte.this
+            if not alias or not isinstance(body, exp.Expr):
                 continue
-            col_map = self.trace_query_columns(cte.this)
             cte_alias = cte.args.get("alias")
-            explicit_cols = (
+            explicit = (
                 [n for e in cte_alias.columns if (n := _ident(e)) is not None]
                 if isinstance(cte_alias, exp.TableAlias)
                 else []
             )
-            if explicit_cols:
-                remapped: dict[str, list[ColumnOrigin]] = {}
-                keys = list(col_map.keys())
-                for idx, cname in enumerate(explicit_cols):
-                    if idx < len(keys):
-                        remapped[cname.lower()] = col_map[keys[idx]]
-                self.ctes[alias.lower()] = remapped
-            else:
-                self.ctes[alias.lower()] = col_map
+            anchor = body
+            while isinstance(anchor, exp.Union) and isinstance(anchor.this, exp.Expr):
+                anchor = anchor.this
+            if anchor is not body:  # a recursive CTE reads its own anchor member
+                self.ctes[alias.lower()] = self._cte_columns(anchor, explicit)
+            self.ctes[alias.lower()] = self._cte_columns(body, explicit)
+
+    def _cte_columns(
+        self, query: exp.Expr, explicit: Sequence[str]
+    ) -> dict[str, list[ColumnOrigin]]:
+        if not explicit:
+            return self.trace_query_columns(query)
+        items = self.trace_select_items(query)  # by position: the body may leave columns unnamed
+        out: dict[str, list[ColumnOrigin]] = {}
+        for name, (_, origins) in zip(explicit, items, strict=False):
+            out[name.lower()] = dedupe_origins(origins)
+        return out
 
     def _build_from_scope(self, owner: exp.Expr) -> list[tuple[str, tuple[str, object]]]:
         """Return ordered ``[(alias_lower, source_desc), ...]`` for direct sources of ``owner``."""
@@ -348,7 +359,7 @@ class _ColumnTracer:
 
         # Also harvest correlated references from nested scalar subqueries if any.
         nested_origins: list[ColumnOrigin] = []
-        for sub in inner.find_all(exp.Select):
+        for sub in () if isinstance(inner, exp.Column) else inner.find_all(exp.Select):
             if self.all_nested:  # flow tracing also keeps unnamed projections (MAX(a))
                 sub_groups = [os for _, os in self.trace_select_items(sub)]
             else:
@@ -389,12 +400,13 @@ class _ColumnTracer:
                 matches: list[tuple[str, object]] = []
                 for _, desc in ordered_sources:
                     kind_src, payload = desc
-                    if kind_src == "derived" and cname.lower() in payload:  # type: ignore[operator]
+                    known = (
+                        self.known_columns.has_column(payload, cname)  # type: ignore[arg-type]
+                        if kind_src == "table"
+                        else kind_src == "derived" and cname.lower() in payload  # type: ignore[operator]
+                    )
+                    if known:
                         matches.append(desc)
-                    elif kind_src == "table":
-                        cat_cols = _lookup_catalog_cols(payload, self.known_columns)  # type: ignore[arg-type]
-                        if any(c.lower() == cname.lower() for c in cat_cols):
-                            matches.append(desc)
                 if len(matches) == 1:
                     target_desc = matches[0]
             if target_desc is None:
@@ -410,6 +422,9 @@ class _ColumnTracer:
                             column=u.column,
                             kind=_merge_kind(kind, u.kind),
                             expression=expr_sql if kind != "direct" else u.expression,
+                            param=u.param,
+                            via=u.via,
+                            pending=u.pending,
                         )
                     )
             else:
@@ -423,7 +438,7 @@ class _ColumnTracer:
                     )
                 )
         origins.extend(nested_origins)
-        return origins
+        return dedupe_origins(origins)
 
     def _source_has_column(
         self, cname: str, ordered_sources: list[tuple[str, tuple[str, object]]]
@@ -433,7 +448,7 @@ class _ColumnTracer:
             if src_type == "derived":
                 if low in payload:  # type: ignore[operator]
                     return True
-            elif any(c.lower() == low for c in _lookup_catalog_cols(payload, self.known_columns)):  # type: ignore[arg-type]
+            elif self.known_columns.has_column(payload, low):  # type: ignore[arg-type]
                 return True
         return False
 
@@ -521,7 +536,7 @@ class _ColumnTracer:
                     expanded.append((cname, col_origins))
             else:
                 parts: Parts = payload  # type: ignore[assignment]
-                for cname in _lookup_catalog_cols(parts, self.known_columns):
+                for cname in self.known_columns.names(parts):
                     expanded.append(
                         (cname, [ColumnOrigin(parts=parts, column=cname, kind="direct")])
                     )
@@ -529,15 +544,29 @@ class _ColumnTracer:
 
     def trace_select_items(self, query: exp.Expr) -> list[tuple[str | None, list[ColumnOrigin]]]:
         """Return ordered ``[(output_col_name_or_None, origins), ...]`` for ``query``."""
+        items = self._items.get(id(query))
+        if items is None:
+            items = self._items[id(query)] = self._trace_select_items(query)
+        return items
+
+    def _trace_select_items(self, query: exp.Expr) -> list[tuple[str | None, list[ColumnOrigin]]]:
         self._collect_ctes(query)
         if isinstance(query, exp.Union):
-            left = self.trace_select_items(query.this)
-            right = self.trace_select_items(query.expression)
-            merged: list[tuple[str | None, list[ColumnOrigin]]] = []
-            for idx, (lname, lorigs) in enumerate(left):
-                rorigs = right[idx][1] if idx < len(right) else []
-                merged.append((lname, [*lorigs, *rorigs]))
-            return merged
+            arms: list[exp.Expr] = []
+            cur: object = query
+            while isinstance(cur, exp.Union):  # a long UNION ALL is one deep left spine
+                self._collect_ctes(cur)
+                if isinstance(cur.expression, exp.Expr):
+                    arms.append(cur.expression)
+                cur = cur.this
+            first = self.trace_select_items(cur) if isinstance(cur, exp.Expr) else []
+            columns = [(name, list(origins)) for name, origins in first]
+            for arm in reversed(arms):
+                for (_, merged), (_, origins) in zip(
+                    columns, self.trace_select_items(arm), strict=False
+                ):
+                    merged.extend(origins)
+            return [(name, dedupe_origins(origins)) for name, origins in columns]
         if not isinstance(query, exp.Select):
             return []
 
@@ -562,7 +591,7 @@ class _ColumnTracer:
         for name, origs in self.trace_select_items(query):
             if name:
                 out.setdefault(name.lower(), []).extend(origs)
-        return out
+        return {name: dedupe_origins(origs) for name, origs in out.items()}
 
     def extract_statement(
         self,
@@ -585,7 +614,8 @@ class _ColumnTracer:
                     tscope = self.temp_scopes.setdefault(dst_parts[0].lower(), {})
                     for col_name, origs in items:
                         if col_name:
-                            tscope.setdefault(col_name.lower(), []).extend(origs)
+                            low = col_name.lower()
+                            tscope[low] = dedupe_origins([*tscope.get(low, ()), *origs])
                     return []
                 for idx, (col_name, origs) in enumerate(items):
                     dst_col = (
@@ -624,7 +654,7 @@ class _ColumnTracer:
             if isinstance(this, exp.Schema):
                 explicit_cols = [n for e in this.expressions if (n := _ident(e)) is not None]
             elif not _is_temp(dst_parts):
-                explicit_cols = _lookup_catalog_cols(dst_parts, self.known_columns)
+                explicit_cols = self.known_columns.names(dst_parts)
             src_query = tree.expression
             if isinstance(src_query, exp.Values):
                 items = self._values_items(src_query)
@@ -637,7 +667,8 @@ class _ColumnTracer:
                 for idx, (col_name, origs) in enumerate(items):
                     dst_col = explicit_cols[idx] if idx < len(explicit_cols) else col_name
                     if dst_col:
-                        tscope.setdefault(dst_col.lower(), []).extend(origs)
+                        low = dst_col.lower()
+                        tscope[low] = dedupe_origins([*tscope.get(low, ()), *origs])
                 return []
             for idx, (col_name, origs) in enumerate(items):
                 dst_col = explicit_cols[idx] if idx < len(explicit_cols) else col_name

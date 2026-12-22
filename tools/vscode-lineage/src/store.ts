@@ -96,8 +96,9 @@ export class GraphStore implements vscode.Disposable {
     try {
       const stat = await vscode.workspace.fs.stat(uri);
       if (stat.size > MAX_GRAPH_BYTES) {
-        this.log.appendLine(`${uri.fsPath}: larger than ${MAX_GRAPH_BYTES / 1024 / 1024} MiB, not loaded.`);
-        return publish({ kind: 'error', message: 'The file is larger than 50 MiB.', uri });
+        const limit = `${MAX_GRAPH_BYTES / 1024 / 1024} MiB`;
+        this.log.appendLine(`${uri.fsPath}: larger than ${limit}, not loaded.`);
+        return publish({ kind: 'error', message: `The file is larger than ${limit}.`, uri });
       }
       const bytes = await vscode.workspace.fs.readFile(uri);
       const text = new TextDecoder('utf-8').decode(bytes);

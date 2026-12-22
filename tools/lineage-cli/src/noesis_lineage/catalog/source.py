@@ -6,6 +6,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Protocol
 
+# Reading every column of a large catalog in one statement can take more than a minute.
+DEFAULT_TIMEOUT_SECONDS = 120
+DEFAULT_MAX_OBJECTS = 200_000
+
 
 class CatalogError(Exception):
     """A catalog could not be read or is malformed.
@@ -26,6 +30,10 @@ class DriverMissingError(CatalogError):
 
 class TooManyObjectsError(CatalogError):
     """The catalog holds more objects than --max-objects allows."""
+
+
+class GraphTooLargeError(CatalogError):
+    """The finished graph is over a limit of the lineage.json format."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,6 +138,22 @@ class CatalogData:
     notes: dict[tuple[str, str], NodeNote] = field(default_factory=dict)  # (schema, name) lower
     derived: set[tuple[str, str]] = field(default_factory=set)  # tables whose module row is parsed
     dependency_reads: list[DependencyRow] = field(default_factory=list)  # referenced -> referencing
+
+
+def check_object_limit(
+    objects: Sequence[ObjectRow], schemas: Sequence[str], max_objects: int, *, what: str
+) -> None:
+    """Abort above ``max_objects``. With a schema filter only the selected schemas count,
+    because objects outside them reach the graph only when something selected uses them."""
+    wanted = {s.lower() for s in schemas}
+    count = sum(1 for o in objects if o.schema.lower() in wanted) if wanted else len(objects)
+    if count <= max_objects:
+        return
+    where = "The selected schemas have" if wanted else f"The {what} has"
+    raise TooManyObjectsError(
+        f"{where} {count} objects, more than --max-objects ({max_objects}). "
+        "Narrow the scan with --schema or raise the limit."
+    )
 
 
 class CatalogSource(Protocol):

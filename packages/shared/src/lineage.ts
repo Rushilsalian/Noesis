@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 /** Graph schema v1. Mirrors docs/specs/lineage.md §2; Python mirrors the cross-reference checks. */
 
-export const LINEAGE_MAX_NODES = 50_000;
-export const LINEAGE_MAX_EDGES = 200_000;
-export const LINEAGE_MAX_COLUMN_EDGES = 500_000;
+export const LINEAGE_MAX_NODES = 200_000;
+export const LINEAGE_MAX_EDGES = 1_000_000;
+export const LINEAGE_MAX_COLUMN_EDGES = 1_000_000;
 
 /** Lower-cased bracket-quoted parts joined by '.', ']' escaped as ']]'. 2-4 parts. */
 export const NODE_ID_REGEX = /^(\[([^\]]|\]\])+\]\.){1,3}\[([^\]]|\]\])+\]$/;

@@ -15,6 +15,7 @@ from typing import Any
 from noesis_lineage.catalog import mysql_queries as q
 from noesis_lineage.catalog.drivers import load_driver
 from noesis_lineage.catalog.source import (
+    DEFAULT_TIMEOUT_SECONDS,
     CatalogData,
     CatalogError,
     ColumnRow,
@@ -22,7 +23,7 @@ from noesis_lineage.catalog.source import (
     ModuleRow,
     ObjectRow,
     RowCountRow,
-    TooManyObjectsError,
+    check_object_limit,
 )
 
 CONNECT_TIMEOUT_SECONDS = 15
@@ -36,7 +37,7 @@ class MysqlConnectionSettings:
     port: int = 3306
     user: str | None = None
     password: str | None = None
-    timeout: int = 30
+    timeout: int = DEFAULT_TIMEOUT_SECONDS
     tls: bool = True
     trust_server_certificate: bool = False
 
@@ -143,11 +144,7 @@ class MysqlCatalogSource:
             data.default_schema = db_name
 
             data.objects = [ObjectRow(_s(r[0]), _s(r[1]), _s(r[2])) for r in fetch(q.OBJECTS)]
-            if len(data.objects) > max_objects:
-                raise TooManyObjectsError(
-                    f"The database has {len(data.objects)} objects, more than --max-objects "
-                    f"({max_objects}). Narrow the scan with --schema or raise the limit."
-                )
+            check_object_limit(data.objects, schemas, max_objects, what="database")
             data.columns = [
                 ColumnRow(_s(r[0]), _s(r[1]), _s(r[2]), _s(r[3]), _s(r[4]).upper() == "YES")
                 for r in fetch(q.COLUMNS)

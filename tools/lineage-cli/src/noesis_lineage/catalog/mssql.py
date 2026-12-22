@@ -13,6 +13,7 @@ from typing import Any
 from noesis_lineage.catalog import queries
 from noesis_lineage.catalog.drivers import load_driver
 from noesis_lineage.catalog.source import (
+    DEFAULT_TIMEOUT_SECONDS,
     CatalogData,
     CatalogError,
     ColumnRow,
@@ -22,7 +23,7 @@ from noesis_lineage.catalog.source import (
     ObjectRow,
     RowCountRow,
     SynonymRow,
-    TooManyObjectsError,
+    check_object_limit,
 )
 
 CONNECT_TIMEOUT_SECONDS = 15
@@ -38,7 +39,7 @@ class ConnectionSettings:
     auth: str = "sql"  # sql | windows | entra
     user: str | None = None
     password: str | None = None
-    timeout: int = 30
+    timeout: int = DEFAULT_TIMEOUT_SECONDS
     trust_server_certificate: bool = False
 
 
@@ -91,6 +92,12 @@ def is_login_failure(exc: BaseException) -> bool:
     if args and args[0] == LOGIN_FAILED_SQLSTATE:
         return True
     return any(isinstance(a, str) and LOGIN_FAILED_ERROR in a for a in args)
+
+
+def is_timeout(exc: BaseException) -> bool:
+    """SQLSTATE HYT00 / HYT01: the query ran past ``conn.timeout``."""
+    args: tuple[object, ...] = getattr(exc, "args", ())
+    return bool(args) and args[0] in {"HYT00", "HYT01"}
 
 
 def login_failed_message(settings: ConnectionSettings) -> str:
@@ -168,6 +175,11 @@ class MssqlCatalogSource:
                         cur.execute(sql)
                     return list(cur.fetchall()) if rows else []
                 except Exception as exc:  # driver text can echo SQL, names or credentials
+                    if is_timeout(exc):
+                        raise CatalogError(
+                            f"A catalog query took longer than --timeout "
+                            f"({self._settings.timeout} s). Raise --timeout for a large database."
+                        ) from None
                     raise CatalogError(
                         f"A catalog query failed ({type(exc).__name__}). Check the login's "
                         "VIEW DEFINITION permission and the --timeout value."
@@ -179,11 +191,7 @@ class MssqlCatalogSource:
             data = CatalogData(server_version=version, database_name=db_name)
 
             data.objects = [ObjectRow(r[0], r[1], r[2].strip()) for r in fetch(queries.OBJECTS)]
-            if len(data.objects) > max_objects:
-                raise TooManyObjectsError(
-                    f"The database has {len(data.objects)} objects, more than --max-objects "
-                    f"({max_objects}). Narrow the scan with --schema or raise the limit."
-                )
+            check_object_limit(data.objects, schemas, max_objects, what="database")
             data.columns = [
                 ColumnRow(r[0], r[1], r[2], format_type(r[3], r[4], r[5], r[6]), bool(r[7]))
                 for r in fetch(queries.COLUMNS)
