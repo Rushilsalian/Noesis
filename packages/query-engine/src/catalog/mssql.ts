@@ -1,5 +1,5 @@
 import type { CatalogTrigger, LineageTriggerEvent } from '@noesis/shared';
-import { assertWithinCaps, int, parseSnapshot, placeholders, str, text, type CatalogReader } from './types';
+import { assertWithinCaps, int, parseSnapshot, placeholders, runTriggers, str, text, type CatalogReader } from './types';
 
 /**
  * Mirrors tools/lineage-cli/src/noesis_lineage/catalog/queries.py. The connector wraps every batch in a
@@ -147,7 +147,7 @@ export const readMssqlCatalog: CatalogReader = async (db, opts) => {
     referencedSchema: text(r[4]),
     referencedName: str(r[5]),
   }));
-  const triggers = (await db.run(mssqlTriggers(n), params)).map((r): CatalogTrigger => {
+  const triggers = (await runTriggers(db, mssqlTriggers(n), params)).map((r): CatalogTrigger => {
     const events: LineageTriggerEvent[] = [];
     if (num(r[6]) > 0) events.push('insert');
     if (num(r[7]) > 0) events.push('update');

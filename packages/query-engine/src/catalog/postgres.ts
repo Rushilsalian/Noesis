@@ -1,5 +1,5 @@
 import type { CatalogTrigger, LineageTriggerEvent, LineageTriggerTiming } from '@noesis/shared';
-import { assertWithinCaps, int, parseSnapshot, str, text, type CatalogReader } from './types';
+import { assertWithinCaps, int, parseSnapshot, runTriggers, str, text, type CatalogReader } from './types';
 
 /** Mirrors tools/lineage-cli/src/noesis_lineage/catalog/pg_queries.py (constant SELECTs, bound filters). */
 const sys = (col: string): string =>
@@ -183,7 +183,7 @@ export const readPostgresCatalog: CatalogReader = async (db, opts) => {
     referencedSchema: text(r[2]),
     referencedName: str(r[3]),
   }));
-  const triggers = (await db.run(pgTriggers(on), params)).map((r): CatalogTrigger => {
+  const triggers = (await runTriggers(db, pgTriggers(on), params)).map((r): CatalogTrigger => {
     const language = str(r[7]);
     return {
       schema: str(r[0]),

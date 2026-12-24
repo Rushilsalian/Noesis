@@ -175,6 +175,21 @@ describe('mssql catalog reader', () => {
     expect(call?.sql).toContain('IN (@1)');
   });
 
+  it('still returns the catalog when only the trigger query fails', async () => {
+    const base = replay(rules);
+    const failing = (code: 'internal' | 'catalog_timeout'): CatalogRunner => ({
+      run: async (sql, params) => {
+        if (sql.includes('sys.triggers')) throw new CatalogReadError(code);
+        return base.run(sql, params);
+      },
+    });
+    const opts = { schemas: [], maxObjects: 100 };
+    const s = await readMssqlCatalog(failing('internal'), opts);
+    expect(s.formatVersion).toBe(2);
+    expect(s).toEqual(await readMssqlCatalog(replay([[/sys\.triggers/, []], ...rules]), opts));
+    await expect(readMssqlCatalog(failing('catalog_timeout'), opts)).rejects.toMatchObject({ code: 'catalog_timeout' });
+  });
+
   it('formats types like the Python reader', () => {
     expect(formatMssqlType('varchar', -1, 0, 0)).toBe('varchar(max)');
     expect(formatMssqlType('datetime2', 8, 27, 7)).toBe('datetime2(7)');

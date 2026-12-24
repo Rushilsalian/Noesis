@@ -62,6 +62,7 @@
 - The hosted-scan notice names triggers, and `SCAN_CONSENT_VERSION` goes to 2, because their SQL is now sent too.
 - `INSTEAD OF` triggers keep the writer's edge to the view and add the trigger's real target.
 - Triggers count toward the 5,000-module hosted cap.
+- If the trigger query itself fails, the scan continues without triggers (CLI warning, server log event).
 
 **Viewer:** trigger node style and filter, `fires` edge style, timing/events/state in the detail panel, triggers listed under "Written by" with their table.
 
@@ -71,7 +72,7 @@
 - Both defects in §1 are gone, shown by fixtures that fail on today's code.
 - One function bound to two tables gives correct column edges for each, with no cross-table edges.
 - Cascading and self-writing triggers terminate in `impact`.
-- Live scans: PostgreSQL 16 done on 2026-12-24 (CLI and hosted readers return the same triggers). SQL Server is still to do, and blocks the release.
+- Live scans: PostgreSQL 16 done on 2026-12-24 (CLI and hosted readers return the same triggers). SQL Server is still to do before the CLI release; the founder approved deploying the hosted reader first, with the fail-safe above.
 
 ## 4. M2: Pull request comment
 

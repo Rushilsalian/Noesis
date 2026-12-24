@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from noesis_lineage.catalog import mssql, queries
 from noesis_lineage.catalog.mssql import trigger_row
 from noesis_lineage.catalog.postgres import _trigger_rows
 from noesis_lineage.catalog.snapshot import SnapshotCatalogSource, snapshot_to_dict, write_snapshot
@@ -423,3 +424,34 @@ def test_scan_files_postgres(tmp_path: Path) -> None:
     assert "orders.total>audit_log.new_total" in _cols(graph)
     assert ("[public].[orders.audit]", "[public].[log_change]") in _edges(graph, "calls")
     assert "unsupported_statement" not in str(graph)
+
+
+def test_mssql_scan_survives_a_failing_trigger_query() -> None:
+    class Cursor:
+        def __init__(self) -> None:
+            self.rows: list[Any] = []
+
+        def execute(self, sql: str, *_: Any) -> None:
+            if "sys.triggers" in sql:
+                raise RuntimeError("denied")
+            self.rows = [("dbo", "orders", "U ")] if sql == queries.OBJECTS else []
+            if sql in {queries.VERSION, queries.DB_NAME}:
+                self.rows = [("x",)]
+
+        def fetchall(self) -> list[Any]:
+            return self.rows
+
+    class Conn:
+        timeout = 0
+
+        def cursor(self) -> Cursor:
+            return Cursor()
+
+        def close(self) -> None:
+            pass
+
+    settings = mssql.ConnectionSettings("srv", "DB", user="u", password="p")
+    source = mssql.MssqlCatalogSource(settings, connect=lambda *_, **__: Conn())
+    result = build_graph(source.read(schemas=[], row_counts=False, max_objects=10), GraphOptions())
+    assert [n["id"] for n in result.graph["nodes"]] == ["[dbo].[orders]"]
+    assert any("triggers could not be read" in w for w in result.warnings)

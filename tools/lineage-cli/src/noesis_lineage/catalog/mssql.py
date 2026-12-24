@@ -226,7 +226,13 @@ class MssqlCatalogSource:
                 ModuleRow(r[0], r[1], _text(r[2]))
                 for r in fetch(queries.modules(len(schemas)), schemas)
             ]
-            data.triggers = [trigger_row(r) for r in fetch(queries.triggers(len(schemas)), schemas)]
+            try:
+                rows = fetch(queries.triggers(len(schemas)), schemas)
+                data.triggers = [trigger_row(r) for r in rows]
+            except CatalogError:  # the rest of the graph is still worth having
+                data.warnings.append(
+                    "triggers could not be read; what they write is missing from the graph"
+                )
             data.dependencies = [
                 DependencyRow(r[0], r[1], _text(r[2]), _text(r[3]), _text(r[4]), r[5])
                 for r in fetch(queries.dependencies(len(schemas)), schemas)

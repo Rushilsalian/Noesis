@@ -244,7 +244,7 @@ def build_graph(
             inferred_at[nid] = (note.file, (note.line or 1) + max((line or 1) - 1, 0))
 
     plan = plan_triggers(data, resolver, selected)
-    warnings += plan.warnings
+    warnings += data.warnings + plan.warnings
     for t in plan.nodes:
         track_inferred(notes.get((t.row.schema.lower(), t.row.name.lower())))
     total = len(modules) + len(plan.nodes)

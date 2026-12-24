@@ -80,3 +80,14 @@ export function parseSnapshot(
   if (triggers.length === 0) return CatalogSnapshotV2.parse({ formatVersion: 2, ...rest });
   return CatalogSnapshotV3.parse({ formatVersion: 3, ...rest, triggers });
 }
+
+/** Trigger rows, or none when the query fails: the rest of the graph is still worth having. Caps still apply. */
+export async function runTriggers(db: CatalogRunner, sql: string, params: readonly unknown[]): Promise<Row[]> {
+  try {
+    return await db.run(sql, params);
+  } catch (e) {
+    if (e instanceof CatalogReadError && (e.code === 'catalog_too_large' || e.code === 'catalog_timeout')) throw e;
+    console.warn(JSON.stringify({ event: 'catalog_triggers_unavailable' }));
+    return [];
+  }
+}

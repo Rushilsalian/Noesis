@@ -128,7 +128,8 @@ class FlowState:
         self.unknown_hits: list[str] = []
         self._seen: dict[str, set[tuple[object, ...]]] = {}
         self._paths: dict[tuple[object, ...], int] = {}
-        # Trigger function rows: ``new`` / ``old`` -> the (table, lower-case column -> column) pairs they can be
+        # Trigger function rows: ``new`` / ``old`` -> each table they can be, with its columns
+        # keyed by lower-case name
         self.records: dict[str, list[tuple[Parts, dict[str, str]]]] = {}
 
     def set_params(self, params: Sequence[ParamOut]) -> None:

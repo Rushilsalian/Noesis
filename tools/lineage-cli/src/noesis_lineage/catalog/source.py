@@ -151,6 +151,7 @@ class CatalogData:
     synonyms: list[SynonymRow] = field(default_factory=list)
     row_counts: list[RowCountRow] = field(default_factory=list)
     triggers: list[TriggerRow] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)  # parts of the catalog that were not read
     # -- file and dbt inputs (all empty for a database scan) --------------------------------
     input_kind: str | None = None  # 'files' | 'dbt'; None for a live or snapshot catalog scan
     dialect: str | None = None  # dialect recorded in a v2 snapshot
