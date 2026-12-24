@@ -18,12 +18,11 @@ export default function AboutPage() {
   return (
     <>
       <PageHero
-        eyebrow="About Noesis"
         title={STUDIO_TAGLINE}
         lead={STUDIO_DESCRIPTION}
       />
 
-      <Section id="meaning" eyebrow="The name" title="What Noesis means.">
+      <Section id="meaning" title="What Noesis means.">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
           <div className="space-y-5 text-lg text-pretty text-muted-foreground">
             {aboutMeaningParagraphs.map((text, i) => (
@@ -39,9 +38,8 @@ export default function AboutPage() {
               </p>
             ))}
           </div>
-          <div className="rounded-xl border border-border bg-card p-6 sm:p-7">
-            <p className="font-mono text-caption uppercase tracking-wider text-primary">Endorsed brand model</p>
-            <h3 className="mt-2 text-h3 font-semibold text-foreground">&lt;Product&gt; by Noesis</h3>
+          <div className="self-start rounded-lg bg-muted p-6 sm:p-7">
+            <h3 className="text-h3">&lt;Product&gt; by Noesis</h3>
             <p className="mt-2 text-sm text-pretty text-muted-foreground">
               Every product carries its own short name and is backed by Noesis. Core products:{' '}
               {core.map((p) => p.name).join(', ')}. In Noesis Lab: {lab.map((p) => p.name).join(', ')}.
@@ -50,18 +48,15 @@ export default function AboutPage() {
         </div>
       </Section>
 
-      <Section id="principles" tone="muted" eyebrow="Shared principles" title="How we build.">
-        <ol className="grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2 lg:grid-cols-3">
-          {STUDIO_PRINCIPLES.map((p, i) => (
-            <li key={p.title} className="flex flex-col gap-2 bg-card p-6 sm:p-7">
-              <span aria-hidden="true" className="font-mono text-caption text-primary">
-                {String(i + 1).padStart(2, '0')}
-              </span>
+      <Section id="principles" tone="muted" title="How we build.">
+        <ul className="grid gap-x-16 md:grid-cols-2">
+          {STUDIO_PRINCIPLES.map((p) => (
+            <li key={p.title} className="border-t border-input py-6">
               <h3 className="text-h3 font-semibold">{p.title}</h3>
-              <p className="text-sm text-pretty text-muted-foreground">{p.body}</p>
+              <p className="mt-1.5 text-pretty text-muted-foreground">{p.body}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       </Section>
 
       <CtaBand

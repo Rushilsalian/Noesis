@@ -3,15 +3,15 @@ import type { GuideEntry } from '../lib/registry';
 
 export function GuideList({ guides }: { guides: readonly GuideEntry[] }) {
   return (
-    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-x-16 md:grid-cols-2">
       {guides.map((g) => (
-        <li key={g.slug} className="flex">
+        <li key={g.slug} className="border-t border-border">
           <Link
             href={`/guides/${g.slug}`}
-            className="flex w-full flex-col rounded-xl border border-border bg-card p-6 transition-colors hover:border-input"
+            className="group block h-full py-6"
           >
-            <span className="text-base font-semibold text-pretty text-foreground">{g.title}</span>
-            <span className="mt-2 text-sm text-pretty text-muted-foreground">{g.description}</span>
+            <span className="text-h3 font-semibold text-balance underline-offset-4 group-hover:underline">{g.title}</span>
+            <span className="mt-2 block text-pretty text-muted-foreground">{g.description}</span>
           </Link>
         </li>
       ))}

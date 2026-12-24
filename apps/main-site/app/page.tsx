@@ -1,234 +1,179 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { STUDIO_DESCRIPTION, STUDIO_PRINCIPLES, STUDIO_TAGLINE } from '@noesis/shared';
-import { getFamilyAccent } from '@noesis/ui/brand/family-accent';
-import { ProductLockup } from '@noesis/ui/brand/product-lockup';
+import { STUDIO_DESCRIPTION, STUDIO_PRINCIPLES } from '@noesis/shared';
 import { StatusBadge } from '@noesis/ui/brand/status-badge';
 import { cn } from '@noesis/ui/lib/cn';
 import {
   ArrowLink,
+  Band,
   Bullets,
   ButtonLink,
   CodeBlock,
   Container,
   CtaBand,
-  DarkBand,
-  Eyebrow,
   Section,
+  Steps,
 } from '../components/blocks';
-import { EmbedIllustration } from '../components/illustrations';
+import { GitqlIllustration } from '../components/illustrations';
 import { LAB_DESCRIPTION, LabList } from '../components/lab';
+import { getLineColour } from '../components/line-colour';
 import { Plans } from '../components/plans';
-import { ProductCard } from '../components/product-card';
-import { pageMetadata } from '../components/seo';
-import { HeroVisual, ProcedureCard } from '../components/visuals/hero-visual';
+import { homeMetadata } from '../components/seo';
+import { RouteMap } from '../components/visuals/route-map';
+import { TenantDemo } from '../components/visuals/tenant-demo';
 import { embedReactSnippet, gitqlQuickstartSnippet } from '../content/snippets';
 import { getBrandRegistry, getCoreProducts, getLabProducts, getProductBySlug } from '../lib/registry';
 import { webAppLinks } from '../lib/site-config';
 
 export const dynamic = 'force-static';
-export const metadata = pageMetadata('/', null, STUDIO_DESCRIPTION);
+export const metadata: Metadata = homeMetadata();
 
 export default function HomePage() {
   const registry = getBrandRegistry();
   const core = getCoreProducts(registry);
   const lab = getLabProducts(registry);
-  const featuredEmbed = getProductBySlug('embed', registry);
-  const featuredLineage = getProductBySlug('lineage', registry);
-  const featuredGitql = getProductBySlug('gitql', registry);
+  const embed = getProductBySlug('embed', registry);
+  const gitql = getProductBySlug('gitql', registry);
 
   return (
     <>
-      <DarkBand
-        labelledBy="page-title"
-        className="relative overflow-hidden bg-cover bg-center"
-        style={{ backgroundImage: "linear-gradient(to bottom, color-mix(in oklab, var(--background) 72%, transparent), color-mix(in oklab, var(--background) 92%, transparent)), url('/images/company-overview-bg.jpg')" }}
-      >
-        <Container className="pt-16 pb-16 sm:pt-24 sm:pb-24">
-          <div className="mx-auto max-w-3xl text-center">
-            <Eyebrow className="inline-flex rounded-full border border-border bg-card/60 px-3 py-1 font-sans">
-              Noesis · Database tools
-            </Eyebrow>
-            <h1
-              id="page-title"
-              className="mk-display mt-7 text-[length:calc(var(--text-display)*0.82)] text-balance sm:text-display lg:text-[length:calc(var(--text-display)*1.3)] lg:leading-[1.02]"
-            >
-              {STUDIO_TAGLINE}
+      <Band labelledBy="page-title">
+        <Container className="pt-12 pb-10 sm:pt-16 sm:pb-14">
+          <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[1.5fr_1fr] lg:items-end">
+            <h1 id="page-title" className="mk-display">
+              Know your way around your database.
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg text-pretty text-muted-foreground">
-              {STUDIO_DESCRIPTION}{' '}
-              <span className="text-foreground">
-                From Greek <em>noesis</em> — pure understanding.
-              </span>
-            </p>
-            <div className="mt-9 flex flex-wrap justify-center gap-3">
-              <ButtonLink href="/products" arrow>
-                Explore products
-              </ButtonLink>
-              <ButtonLink href={webAppLinks.console} variant="secondary">
-                Open console
-              </ButtonLink>
+            <div>
+              <p className="max-w-xl text-lg text-pretty text-muted-foreground">{STUDIO_DESCRIPTION}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <ButtonLink href="/products/lineage" arrow>
+                  Map your database
+                </ButtonLink>
+                <ButtonLink href={webAppLinks.console} variant="secondary">
+                  Open console
+                </ButtonLink>
+              </div>
             </div>
-            <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-small text-muted-foreground">
-              {core.map((p) => (
-                <li key={p.slug} className="inline-flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className={cn('size-1.5 rounded-full', getFamilyAccent(p.family).bgClass)}
-                  />
-                  <Link href={`/products/${p.slug}`} className="hover:text-foreground">
-                    {p.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
           </div>
-          <div className="mt-14 sm:mt-20">
-            <HeroVisual />
+          <div className="mk-paper mt-10 bg-transparent sm:mt-12">
+            <RouteMap />
           </div>
         </Container>
-      </DarkBand>
+      </Band>
 
       <Section
         id="products"
-        eyebrow="Core products"
-        title="Map it, version it, share it."
-        lead="Three focused tools for the SQL databases teams already run. Each one is read-only or local-first by default and clear about what it touches."
+        title="Three lines. Take the one you need."
+        lead="Focused tools for the SQL databases teams already run. Each one is read-only or local-first by default and clear about what it touches."
       >
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {core.map((p) => (
-            <li key={p.slug} className="flex">
-              <ProductCard product={p} />
-            </li>
-          ))}
+        <ul className="grid gap-14 sm:gap-16">
+          {core.map((p) => {
+            const line = getLineColour(p.slug);
+            return (
+              <li key={p.slug} className="grid gap-x-12 gap-y-7 lg:grid-cols-[17rem_1fr]">
+                <div>
+                  <h3
+                    className={cn(
+                      'w-fit rounded-md px-3 py-1 text-h2 text-background',
+                      line.bg,
+                    )}
+                  >
+                    {p.name}
+                  </h3>
+                  <p className="mt-3 text-pretty">{p.oneLiner}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <ArrowLink href={`/products/${p.slug}`}>Explore {p.name}</ArrowLink>
+                    <StatusBadge status={p.status} />
+                  </div>
+                </div>
+                <Steps steps={p.steps} lineClass={line.bg} compact />
+              </li>
+            );
+          })}
         </ul>
       </Section>
 
-      {featuredEmbed ? (
-        <Section
-          id="featured"
-          tone="muted"
-          eyebrow="Featured live product"
-          title={featuredEmbed.headline}
-          lead={featuredEmbed.problem}
-        >
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-            <ProductLockup slug={featuredEmbed.slug} name={featuredEmbed.name} family={featuredEmbed.family} />
-            <StatusBadge status={featuredEmbed.status} />
-          </div>
-          <div className="grid items-start gap-12 lg:grid-cols-[1.15fr_1fr]">
-            <EmbedIllustration />
-            <div className="min-w-0 space-y-6">
-              <Bullets items={featuredEmbed.trustPoints} />
-              <CodeBlock label="Render the dashboard in your app" code={embedReactSnippet} />
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                <ArrowLink href={`/products/${featuredEmbed.slug}`}>Explore {featuredEmbed.name}</ArrowLink>
+      {embed ? (
+        <Band tone="embed" labelledBy="embed-title">
+          <Container className="grid gap-12 py-16 sm:py-24 lg:grid-cols-2 lg:items-center lg:gap-16">
+            <div>
+              <h2 id="embed-title" className="text-h1">
+                {embed.headline}
+              </h2>
+              <p className="mt-5 text-lg text-pretty text-muted-foreground">{embed.problem}</p>
+              <div className="mt-8">
+                <Bullets items={embed.trustPoints} />
+              </div>
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <ButtonLink href={`/products/${embed.slug}`} arrow>
+                  See how Embed works
+                </ButtonLink>
                 <ArrowLink href={webAppLinks.embedDocs}>Embed documentation</ArrowLink>
               </div>
             </div>
-          </div>
-        </Section>
-      ) : null}
-
-      {featuredLineage ? (
-        <Section
-          id="open-source-spotlight"
-          eyebrow="Built in the open"
-          title={featuredLineage.headline}
-          lead={featuredLineage.oneLiner}
-        >
-          <div className="grid items-start gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center gap-3">
-                <ProductLockup slug={featuredLineage.slug} name={featuredLineage.name} family={featuredLineage.family} />
-                <StatusBadge status={featuredLineage.status} />
-              </div>
-              <p className="text-pretty text-muted-foreground">{featuredLineage.problem}</p>
-              <Bullets items={featuredLineage.trustPoints} />
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                <ArrowLink href={`/products/${featuredLineage.slug}`}>Explore {featuredLineage.name}</ArrowLink>
-                <ArrowLink href={webAppLinks.lineageViewer}>Open local viewer</ArrowLink>
-              </div>
+            <div className="grid min-w-0 gap-5">
+              <TenantDemo />
+              <CodeBlock label="The whole integration, in React" code={embedReactSnippet} />
             </div>
-            <ProcedureCard />
+          </Container>
+        </Band>
+      ) : null}
+
+      {gitql ? (
+        <Section id="gitql" title={gitql.headline} lead={gitql.problem}>
+          <div className="grid gap-8 lg:grid-cols-2">
+            <GitqlIllustration />
+            <CodeBlock label="Put a PostgreSQL schema under version control" code={gitqlQuickstartSnippet} />
+          </div>
+          <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+            <Bullets items={gitql.trustPoints} />
+            <ButtonLink href={`/products/${gitql.slug}#waitlist`} className="w-fit" arrow>
+              Join the beta
+            </ButtonLink>
           </div>
         </Section>
       ) : null}
-
-      {featuredGitql ? (
-        <Section
-          id="gitql-spotlight"
-          tone="muted"
-          eyebrow="Now in beta"
-          title={featuredGitql.headline}
-          lead={featuredGitql.problem}
-        >
-          <div className="grid items-start gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center gap-3">
-                <ProductLockup slug={featuredGitql.slug} name={featuredGitql.name} family={featuredGitql.family} />
-                <StatusBadge status={featuredGitql.status} />
-              </div>
-              <Bullets items={featuredGitql.trustPoints} />
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                <ArrowLink href={`/products/${featuredGitql.slug}`}>Explore {featuredGitql.name}</ArrowLink>
-                <ArrowLink href={`/products/${featuredGitql.slug}#waitlist`}>Join the beta</ArrowLink>
-              </div>
-            </div>
-            <div className="min-w-0">
-              <CodeBlock label="Put a PostgreSQL schema under version control" code={gitqlQuickstartSnippet} />
-            </div>
-          </div>
-        </Section>
-      ) : null}
-
-      {lab.length > 0 ? (
-        <Section id="lab" eyebrow="Noesis Lab · in R&D" title="What we are researching next." lead={LAB_DESCRIPTION}>
-          <LabList products={lab} />
-          <div className="mt-6">
-            <ArrowLink href="/lab">About Noesis Lab</ArrowLink>
-          </div>
-        </Section>
-      ) : null}
-
-      <Section
-        id="principles"
-        tone="muted"
-        eyebrow="Shared principles"
-        title="How every Noesis product is built."
-        lead="Five non-negotiable rules shared by every Noesis product, including the ones still in the Lab."
-      >
-        <ol className="grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2 lg:grid-cols-5">
-          {STUDIO_PRINCIPLES.map((p, i) => (
-            <li key={p.title} className="flex flex-col gap-2.5 bg-card p-6">
-              <span aria-hidden="true" className="font-mono text-caption text-primary">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <h3 className="text-base font-semibold text-foreground">{p.title}</h3>
-              <p className="text-sm text-pretty text-muted-foreground">{p.body}</p>
-            </li>
-          ))}
-        </ol>
-      </Section>
 
       <Section
         id="plans"
-        eyebrow="Pricing"
+        tone="muted"
         title="Small and honest pricing."
         lead="The Lineage CLI is free and open source, and the Lineage app has a free tier. Embed uses transparent monthly INR plans. GitQL is free during the beta."
-        center
       >
         <Plans />
       </Section>
 
+      <Section id="principles" title="House rules, on every product.">
+        <dl className="grid">
+          {STUDIO_PRINCIPLES.map((p) => (
+            <div key={p.title} className="grid gap-x-12 gap-y-1 border-t border-border py-5 md:grid-cols-[20rem_1fr]">
+              <dt className="text-h3 font-semibold">{p.title}</dt>
+              <dd className="max-w-2xl text-pretty text-muted-foreground">{p.body}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      {lab.length > 0 ? (
+        <Section id="lab" tone="muted" title="Under construction in Noesis Lab." lead={LAB_DESCRIPTION}>
+          <LabList products={lab} />
+          <p className="mt-6">
+            <Link href="/lab" className="font-semibold underline underline-offset-4">
+              About Noesis Lab
+            </Link>
+          </p>
+        </Section>
+      ) : null}
+
       <CtaBand
-        title="Start with a core product."
-        lead="Open the console for Embed and the Lineage viewer, or join the GitQL beta."
+        title="Start with the map."
+        lead="Scan a SQL Server or PostgreSQL database from your own machine. Nothing is uploaded unless you choose to share it."
       >
-        <ButtonLink href="/products" arrow>
-          Explore products
+        <ButtonLink href="/products/lineage#get-started" arrow>
+          Get the Lineage CLI
         </ButtonLink>
-        <ButtonLink href="/products/gitql#waitlist" variant="secondary">
-          Join the GitQL beta
+        <ButtonLink href="/products" variant="secondary">
+          Explore products
         </ButtonLink>
       </CtaBand>
     </>

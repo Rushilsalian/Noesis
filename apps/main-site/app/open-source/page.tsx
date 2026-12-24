@@ -19,7 +19,6 @@ export default function OpenSourcePage() {
   return (
     <>
       <PageHero
-        eyebrow="Open source"
         title="Built in the open where it matters."
         lead="Local-first CLI tools and client SDKs belong in the open so engineering teams can inspect, audit and run them without lock-in."
         actions={
@@ -36,7 +35,6 @@ export default function OpenSourcePage() {
 
       <Section
         id="projects"
-        eyebrow="Apache-2.0 repositories"
         title="Open-source products today."
         lead="Generated from the studio registry."
       >
@@ -49,7 +47,7 @@ export default function OpenSourcePage() {
         </ul>
       </Section>
 
-      <Section id="code" eyebrow="GitHub" title="Where the code lives.">
+      <Section id="code" title="Where the code lives.">
         <Bullets items={openSourceCodeLocations} />
         <div className="mt-6">
           <ButtonLink href={GITHUB_URL} external arrow>
@@ -58,7 +56,7 @@ export default function OpenSourcePage() {
         </div>
       </Section>
 
-      <Section id="principles" tone="muted" eyebrow="Why open source" title="Inspectable by default.">
+      <Section id="principles" tone="muted" title="Inspectable by default.">
         <Bullets items={openSourceCommitments} />
       </Section>
 

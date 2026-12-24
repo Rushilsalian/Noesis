@@ -1,27 +1,27 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { STUDIO_DESCRIPTION, STUDIO_TAGLINE } from '@noesis/shared';
+import { STUDIO_DESCRIPTION } from '@noesis/shared';
 import { ThemeScript } from '@noesis/ui/layout/theme-script';
-import { darkColors, lightColors } from '@noesis/ui/tokens';
+import { marketingDark, marketingLight } from '@noesis/ui/tokens/marketing';
 import { AssistantMount } from '../components/assistant/mount';
-import { organizationJsonLd } from '../components/seo';
+import { HOME_TITLE, organizationJsonLd } from '../components/seo';
 import { SiteFooter } from '../components/site-footer';
 import { SiteHeader } from '../components/site-header';
 import { SITE_URL } from '../lib/site-config';
-import { newsreader, plexMono, plexSans } from './fonts';
+import { hyperlegible, hyperlegibleMono } from './fonts';
 import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `Noesis — ${STUDIO_TAGLINE}`, template: '%s | Noesis' },
+  title: { default: HOME_TITLE, template: '%s | Noesis' },
   description: STUDIO_DESCRIPTION,
   applicationName: 'Noesis',
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: lightColors.background },
-    { media: '(prefers-color-scheme: dark)', color: darkColors.background },
+    { media: '(prefers-color-scheme: light)', color: marketingLight.background },
+    { media: '(prefers-color-scheme: dark)', color: marketingDark.background },
   ],
 };
 
@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${plexSans.variable} ${plexMono.variable} ${newsreader.variable}`}
+      className={`${hyperlegible.variable} ${hyperlegibleMono.variable}`}
       suppressHydrationWarning
     >
       <head>

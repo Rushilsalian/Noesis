@@ -15,7 +15,7 @@ const DISPLAY_PLANS: readonly {
 ];
 
 function formatInr(amount: number): string {
-  return `₹${amount.toLocaleString('en-IN')} / month`;
+  return `₹${amount.toLocaleString('en-IN')}`;
 }
 
 interface PlanCard {
@@ -33,22 +33,22 @@ function PlanCards({ cards }: { cards: readonly PlanCard[] }) {
           key={def.slug}
           id={`plan-${def.slug}`}
           className={cn(
-            'relative flex flex-col rounded-xl border bg-card p-7 shadow-sm',
-            featured ? 'border-primary/60 shadow-md ring-1 ring-primary/30' : 'border-border',
+            'flex flex-col rounded-lg border bg-background p-6 sm:p-7',
+            featured ? 'border-2 border-foreground' : 'border-border',
           )}
         >
-          {featured ? (
-            <span className="absolute -top-px left-7 right-7 h-0.5 rounded-full bg-primary" aria-hidden="true" />
-          ) : null}
-          <div className="flex items-baseline justify-between gap-2">
-            <h3 className="font-display text-h2 font-medium">{def.name}</h3>
-            <span className="font-mono text-sm font-medium text-foreground">{formatInr(def.monthlyInr)}</span>
-          </div>
-          <p className="mt-2 min-h-12 text-sm text-pretty text-muted-foreground">{def.tagline}</p>
-          <ul className="mt-6 grid gap-3 border-t border-border pt-6 text-sm">
+          <h3 className="text-h3">{def.name}</h3>
+          <p className="mt-3 flex items-baseline gap-1.5">
+            <span className="text-[length:2.5rem] leading-none font-bold tracking-tight tabular-nums">
+              {formatInr(def.monthlyInr)}
+            </span>
+            <span className="text-muted-foreground">/ month</span>
+          </p>
+          <p className="mt-4 min-h-12 text-pretty text-muted-foreground">{def.tagline}</p>
+          <ul className="mt-6 grid gap-3 border-t border-border pt-6">
             {def.features.map((f) => (
               <li key={f} className="flex gap-2.5">
-                <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={2.25} />
+                <Check aria-hidden="true" className="mt-1 size-4 shrink-0" strokeWidth={2.25} />
                 <span className="text-pretty">{f}</span>
               </li>
             ))}
@@ -78,7 +78,7 @@ export function Plans() {
           return { def, href, ctaLabel: item.ctaLabel, featured: item.featured };
         })}
       />
-      <p className="mt-8 text-center text-sm text-muted-foreground">
+      <p className="mt-8 max-w-3xl text-small text-muted-foreground">
         Workspace plans are paid in INR via UPI QR with manual email verification. GitQL is free during the beta. Noesis
         Lab projects are not sold while they are in R&amp;D.
       </p>

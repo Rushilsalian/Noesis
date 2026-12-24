@@ -1,5 +1,5 @@
 import { renderOgCard, ogContentType, ogSize } from '../../_og/og-card';
-import { getBrandRegistry, getFamilyBySlug, getProductBySlug } from '../../../lib/registry';
+import { getBrandRegistry, getProductBySlug } from '../../../lib/registry';
 
 export const dynamic = 'force-static';
 export const size = ogSize;
@@ -15,21 +15,19 @@ export default async function ProductOpengraphImage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const registry = getBrandRegistry();
-  const product = getProductBySlug(slug, registry);
+  const product = getProductBySlug(slug);
   if (!product) {
     return renderOgCard({
-      eyebrow: 'Noesis',
+      label: 'Products',
       title: 'Clarity, built.',
       body: 'Focused software products across data, places, code and cloud.',
     });
   }
-  const family = getFamilyBySlug(product.family, registry);
   return renderOgCard({
-    eyebrow: `${product.name} by Noesis · ${family?.name ?? product.family}`,
+    label: `${product.name} by Noesis`,
     title: product.headline,
     body: product.oneLiner,
-    family: product.family,
+    product: product.slug,
   });
 }
 

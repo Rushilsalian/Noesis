@@ -23,7 +23,8 @@ theme, shadcn/ui components restyled through tokens, and layout primitives.
 ```css
 @import "tailwindcss";
 @import "@noesis/ui/styles.css";
-@import "@noesis/ui/marketing.css"; /* apps/main-site only */
+@import "@noesis/ui/wayfinding.css"; /* apps/main-site only (docs/design/direction-wayfinding.md) */
+@import "@noesis/ui/marketing.css"; /* Schematic marketing layer; apps/playnoesis only */
 @source "../../../packages/ui/src";
 ```
 

@@ -15,10 +15,10 @@ export function LabNotice({ name, lab, className }: { name: string; lab: Product
   return (
     <aside
       aria-label={`${name} is in Noesis Lab`}
-      className={cn('rounded-xl border border-border bg-card/70 p-5 text-sm text-pretty', className)}
+      className={cn('rounded-lg border border-input p-5 text-pretty', className)}
     >
-      <p className="flex flex-wrap items-center gap-2 font-mono text-caption font-medium uppercase tracking-[0.12em] text-foreground">
-        <FlaskConical aria-hidden="true" className="size-4 text-family-developer-ai" />
+      <p className="flex flex-wrap items-center gap-2 font-semibold text-foreground">
+        <FlaskConical aria-hidden="true" className="size-5" />
         Noesis Lab · R&amp;D stage: {lab.stage}
       </p>
       <p className="mt-2 text-muted-foreground">{lab.summary}</p>
@@ -35,20 +35,20 @@ export function LabNotice({ name, lab, className }: { name: string; lab: Product
 /** Compact list of Lab products with their R&D stage, for the homepage and products page. */
 export function LabList({ products }: { products: readonly ProductEntry[] }) {
   return (
-    <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+    <ul className="divide-y divide-border border-y border-border">
       {products.map((p) => (
         <li key={p.slug}>
           <Link
             href={`/products/${p.slug}`}
-            className="flex flex-col gap-2 p-5 transition-colors hover:bg-muted sm:flex-row sm:items-center sm:gap-5"
+            className="group flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:gap-5"
           >
             <span className="flex min-w-40 items-center gap-2.5">
               <ProductIcon slug={p.slug} family={p.family} surface="glyph" className="size-4" />
-              <span className="text-sm font-semibold text-foreground">{p.name}</span>
+              <span className="font-semibold underline-offset-4 group-hover:underline">{p.name}</span>
             </span>
-            <span className="flex-1 text-sm text-pretty text-muted-foreground">{p.oneLiner}</span>
+            <span className="flex-1 text-pretty text-muted-foreground">{p.oneLiner}</span>
             <span className="flex shrink-0 items-center gap-3">
-              {p.lab ? <span className="font-mono text-caption text-muted-foreground">{p.lab.stage}</span> : null}
+              {p.lab ? <span className="text-small text-muted-foreground">{p.lab.stage}</span> : null}
               <StatusBadge status={p.status} />
             </span>
           </Link>

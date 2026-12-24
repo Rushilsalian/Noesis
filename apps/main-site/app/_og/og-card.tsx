@@ -1,49 +1,43 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
-import { darkColors, type ColorToken } from '@noesis/ui/tokens';
+import { marketingBands, marketingLight } from '@noesis/ui/tokens/marketing';
+import { getLineColour } from '../../components/line-colour';
 
 export const ogSize = { width: 1200, height: 630 };
 export const ogContentType = 'image/png';
 
-const c = darkColors;
-
-const FAMILY_ACCENT_TOKEN: Readonly<Record<string, ColorToken>> = {
-  data: 'family-data',
-  geo: 'family-geo',
-  'developer-ai': 'family-developer-ai',
-  cloud: 'family-cloud',
-};
+const FONT = 'Atkinson Hyperlegible Next';
 
 async function fonts() {
-  const dir = join(process.cwd(), 'app/_og/fonts');
-  const [plex, newsreader] = await Promise.all([
-    readFile(join(dir, 'ibm-plex-sans/IBMPlexSans-SemiBold.ttf')),
-    readFile(join(dir, 'newsreader/Newsreader72pt-Medium.ttf')),
+  const dir = join(process.cwd(), 'app/_og/fonts/atkinson-hyperlegible-next');
+  const [regular, bold] = await Promise.all([
+    readFile(join(dir, 'AtkinsonHyperlegibleNext-400.ttf')),
+    readFile(join(dir, 'AtkinsonHyperlegibleNext-700.ttf')),
   ]);
   return [
-    { name: 'IBM Plex Sans', data: plex, weight: 600 as const, style: 'normal' as const },
-    { name: 'Newsreader', data: newsreader, weight: 500 as const, style: 'normal' as const },
+    { name: FONT, data: regular, weight: 400 as const, style: 'normal' as const },
+    { name: FONT, data: bold, weight: 700 as const, style: 'normal' as const },
   ];
 }
 
-/**
- * Open Graph card: dark band, blueprint grid, Newsreader headline, family accent bar.
- */
+/** Open Graph card: a wayfinding sign in the product's line colour (signal yellow by default). */
 export async function renderOgCard({
-  eyebrow,
+  label,
   title,
   body,
-  family,
+  product,
 }: {
-  eyebrow: string;
+  label: string;
   title: string;
-  body: string;
-  family?: string;
+  body?: string;
+  /** Product slug; picks the line colour. */
+  product?: string;
 }) {
-  const accentKey = family ? FAMILY_ACCENT_TOKEN[family] : undefined;
-  const accentColor = accentKey ? c[accentKey] : c.primary;
-  const grid = `linear-gradient(to right, ${c.border} 1px, transparent 1px), linear-gradient(to bottom, ${c.border} 1px, transparent 1px)`;
+  const band = product ? getLineColour(product).band : 'signal';
+  const c = band === 'ink' ? marketingBands.signal : marketingBands[band];
+  const ink = marketingLight.foreground;
+  const paper = marketingLight.background;
   return new ImageResponse(
     (
       <div
@@ -52,55 +46,49 @@ export async function renderOgCard({
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'space-between',
-          padding: 72,
           background: c.background,
-          backgroundImage: grid,
-          backgroundSize: '40px 40px',
           color: c.foreground,
-          fontFamily: 'IBM Plex Sans',
+          fontFamily: FONT,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <svg width="48" height="48" viewBox="0 0 32 32">
-            <rect width="32" height="32" rx="7" fill={c.primary} />
-            <path
-              d="M10 22V10l12 12V10"
-              fill="none"
-              stroke={c['primary-foreground']}
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <circle cx="10" cy="22" r="2.75" fill={c['primary-foreground']} />
-            <circle cx="22" cy="10" r="2.75" fill={c['primary-foreground']} />
-          </svg>
-          <div style={{ fontSize: 32 }}>Noesis</div>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '28px 72px',
+            background: ink,
+            color: paper,
+            fontSize: 30,
+          }}
+        >
+          <div style={{ fontWeight: 700 }}>Noesis</div>
+          <div>{label}</div>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'center', padding: '0 72px' }}>
           <div
             style={{
-              marginLeft: 16,
-              padding: '6px 14px',
-              border: `1px solid ${c.border}`,
-              borderRadius: 999,
-              background: c.card,
-              color: c['muted-foreground'],
-              fontSize: 20,
-              letterSpacing: 2,
-              textTransform: 'uppercase',
+              fontWeight: 700,
+              fontSize: title.length > 60 ? 66 : 88,
+              lineHeight: 1.02,
+              letterSpacing: -2.5,
+              maxWidth: 1040,
             }}
           >
-            {eyebrow}
-          </div>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ fontFamily: 'Newsreader', fontSize: 80, lineHeight: 1.06, letterSpacing: -1.5, maxWidth: 1000 }}>
             {title}
           </div>
-          <div style={{ marginTop: 26, fontSize: 28, lineHeight: 1.4, color: c['muted-foreground'], maxWidth: 940 }}>
-            {body}
-          </div>
+          {body ? (
+            <div style={{ marginTop: 26, fontSize: 30, lineHeight: 1.35, color: c['muted-foreground'], maxWidth: 960 }}>
+              {body}
+            </div>
+          ) : null}
         </div>
-        <div style={{ display: 'flex', height: 4, width: 160, background: accentColor, borderRadius: 2 }} />
+        <svg width="1200" height="90" viewBox="0 0 1200 90">
+          <path d="M0 40 H1200" stroke={c.foreground} strokeWidth="12" />
+          {[84, 430, 776, 1122].map((x) => (
+            <circle key={x} cx={x} cy="40" r="17" fill={paper} stroke={ink} strokeWidth="9" />
+          ))}
+        </svg>
       </div>
     ),
     { ...ogSize, fonts: await fonts() },

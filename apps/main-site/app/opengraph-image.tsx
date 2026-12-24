@@ -8,8 +8,8 @@ export const contentType = ogContentType;
 
 export default async function OpengraphImage() {
   return renderOgCard({
-    eyebrow: 'Product Studio · Data · Geo · Developer & AI · Cloud',
-    title: STUDIO_TAGLINE,
+    label: STUDIO_TAGLINE,
+    title: 'Know your way around your database.',
     body: STUDIO_DESCRIPTION,
   });
 }

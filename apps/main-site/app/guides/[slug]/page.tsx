@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ButtonLink, Container, CtaBand, PageHero, Section } from '../../../components/blocks';
 import { GuideList } from '../../../components/guide-list';
+import { getLineColour } from '../../../components/line-colour';
 import { MdxBody } from '../../../components/mdx-content';
 import { articleJsonLd, breadcrumbJsonLd, guideMetadata } from '../../../components/seo';
 import { readingMinutes } from '../../../lib/markdown';
@@ -48,10 +49,10 @@ export default async function GuidePage({ params }: GuideParams) {
       {jsonLd.map((node, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(node) }} />
       ))}
-      <PageHero eyebrow="Guide" title={guide.title} lead={guide.description} />
+      <PageHero tone={getLineColour(product.slug).band} title={guide.title} lead={guide.description} />
       <article className="py-16 sm:py-20">
         <Container narrow>
-          <p className="mb-10 font-mono text-caption text-muted-foreground">
+          <p className="mb-10 text-small text-muted-foreground">
             By{' '}
             <Link href="/about" className="underline underline-offset-4 hover:text-foreground">
               Noesis
@@ -62,11 +63,11 @@ export default async function GuidePage({ params }: GuideParams) {
         </Container>
       </article>
       {related.length > 0 ? (
-        <Section id="related" tone="muted" eyebrow="Guides" title="Read next">
+        <Section id="related" tone="muted" title="Read next">
           <GuideList guides={related} />
         </Section>
       ) : null}
-      <CtaBand title={product.headline} lead={product.seoDescription ?? product.oneLiner}>
+      <CtaBand tone={getLineColour(product.slug).band} title={product.headline} lead={product.seoDescription ?? product.oneLiner}>
         <ButtonLink href={`/products/${product.slug}`} arrow>
           See {product.name} by Noesis
         </ButtonLink>

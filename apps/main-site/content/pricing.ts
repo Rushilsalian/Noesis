@@ -9,7 +9,6 @@ export const pricingMetaDescription =
   'The Lineage CLI is free and open source, the Lineage app has a free tier, Embed has transparent INR plans paid via UPI, and GitQL is free during the beta.';
 
 export const pricingHero = {
-  eyebrow: 'Pricing',
   title: 'Small, honest INR plans. Paid via UPI.',
   lead: 'The Lineage CLI is free and open source, and the Lineage app has a free tier with paid plans for teams. Embed has transparent monthly INR tiers: scan the UPI QR in your workspace console, upload your 12-digit UTR proof, and receive confirmation by email. GitQL is free while it is in beta.',
 } as const;
@@ -47,7 +46,6 @@ export const pricingPlansSection = {
 } as const;
 
 export const pricingLabSection = {
-  eyebrow: 'Noesis Lab · in R&D',
   title: 'Lab projects are not for sale.',
   lead: "We don't charge for research and development work. Follow a project to hear when it leaves the Lab.",
 } as const;
