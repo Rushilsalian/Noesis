@@ -23,6 +23,7 @@ from noesis_lineage.catalog.source import (
     ObjectRow,
     RowCountRow,
     SynonymRow,
+    TriggerRow,
     check_object_limit,
 )
 
@@ -131,6 +132,21 @@ def format_type(name: str, max_length: int, precision: int, scale: int) -> str:
     return lowered
 
 
+def trigger_row(r: Sequence[Any]) -> TriggerRow:
+    counts = {"insert": r[6], "update": r[7], "delete": r[8]}
+    return TriggerRow(
+        schema=r[0],
+        name=r[2],
+        parent_schema=r[0],
+        parent_name=r[1],
+        timing="instead_of" if r[4] else "after",
+        events=tuple(e for e, count in counts.items() if count),
+        enabled=not r[5],
+        definition=_text(r[9]),
+        language="clr" if str(r[3]).strip() == "TA" else None,
+    )
+
+
 def _text(value: object) -> str | None:
     return None if value is None else str(value)
 
@@ -210,6 +226,7 @@ class MssqlCatalogSource:
                 ModuleRow(r[0], r[1], _text(r[2]))
                 for r in fetch(queries.modules(len(schemas)), schemas)
             ]
+            data.triggers = [trigger_row(r) for r in fetch(queries.triggers(len(schemas)), schemas)]
             data.dependencies = [
                 DependencyRow(r[0], r[1], _text(r[2]), _text(r[3]), _text(r[4]), r[5])
                 for r in fetch(queries.dependencies(len(schemas)), schemas)

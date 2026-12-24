@@ -1,5 +1,5 @@
-import { CatalogSnapshotV2 } from '@noesis/shared';
-import { assertWithinCaps, int, placeholders, str, text, type CatalogReader } from './types';
+import type { CatalogTrigger, LineageTriggerEvent } from '@noesis/shared';
+import { assertWithinCaps, int, parseSnapshot, placeholders, str, text, type CatalogReader } from './types';
 
 /**
  * Mirrors tools/lineage-cli/src/noesis_lineage/catalog/queries.py. The connector wraps every batch in a
@@ -62,6 +62,16 @@ export const mssqlDependencies = (n: number): string =>
   `WHERE d.referencing_class = 1 AND ro.is_ms_shipped = 0 AND d.referenced_entity_name IS NOT NULL${inList('rs.name', n)} ` +
   'ORDER BY rs.name, ro.name, d.referenced_entity_name';
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
+export const mssqlTriggers = (n: number): string =>
+  `${LOCK}SELECT s.name AS schema_name, o.name AS table_name, t.name AS trigger_name, t.type AS type_code, t.is_instead_of_trigger AS is_instead_of, t.is_disabled AS is_disabled, ` +
+  '(SELECT COUNT(*) FROM sys.trigger_events AS e WHERE e.object_id = t.object_id AND e.type = 1) AS on_insert, ' +
+  '(SELECT COUNT(*) FROM sys.trigger_events AS e WHERE e.object_id = t.object_id AND e.type = 2) AS on_update, ' +
+  '(SELECT COUNT(*) FROM sys.trigger_events AS e WHERE e.object_id = t.object_id AND e.type = 3) AS on_delete, m.definition AS definition ' +
+  'FROM sys.triggers AS t JOIN sys.objects AS o ON o.object_id = t.parent_id JOIN sys.schemas AS s ON s.schema_id = o.schema_id ' +
+  'LEFT JOIN sys.sql_modules AS m ON m.object_id = t.object_id ' +
+  `WHERE t.parent_class = 1 AND t.is_ms_shipped = 0${inList('s.name', n)} ORDER BY s.name, t.name`;
+
 export function formatMssqlType(name: string, maxLength: number, precision: number, scale: number): string {
   const lowered = name.toLowerCase();
   if (lowered === 'nvarchar' || lowered === 'nchar') {
@@ -74,6 +84,8 @@ export function formatMssqlType(name: string, maxLength: number, precision: numb
   if (['datetime2', 'datetimeoffset', 'time'].includes(lowered)) return `${lowered}(${scale})`;
   return lowered;
 }
+
+const flag = (v: unknown): boolean => v === true || v === 1 || v === '1';
 
 const num = (v: unknown): number => {
   const n = Number(v);
@@ -99,7 +111,7 @@ export const readMssqlCatalog: CatalogReader = async (db, opts) => {
     table: str(r[1]),
     name: str(r[2]),
     dataType: formatMssqlType(str(r[3]), num(r[4]), num(r[5]), num(r[6])),
-    nullable: r[7] === true || r[7] === 1 || r[7] === '1',
+    nullable: flag(r[7]),
   }));
   const synonyms = (await db.run(mssqlSynonyms(n), params)).map((r) => ({
     schema: str(r[0]),
@@ -135,14 +147,30 @@ export const readMssqlCatalog: CatalogReader = async (db, opts) => {
     referencedSchema: text(r[4]),
     referencedName: str(r[5]),
   }));
+  const triggers = (await db.run(mssqlTriggers(n), params)).map((r): CatalogTrigger => {
+    const events: LineageTriggerEvent[] = [];
+    if (num(r[6]) > 0) events.push('insert');
+    if (num(r[7]) > 0) events.push('update');
+    if (num(r[8]) > 0) events.push('delete');
+    return {
+      schema: str(r[0]),
+      name: str(r[2]),
+      parentSchema: str(r[0]),
+      parentName: str(r[1]),
+      timing: flag(r[4]) ? 'instead_of' : 'after',
+      events,
+      enabled: !flag(r[5]),
+      definition: text(r[9]),
+      ...(str(r[3]).trim() === 'TA' ? { language: 'clr' } : {}),
+    };
+  });
   const rowCounts = (await db.run(mssqlRowCounts(n), params)).map((r) => ({
     schema: str(r[0]),
     name: str(r[1]),
     rows: int(r[2]),
   }));
 
-  return CatalogSnapshotV2.parse({
-    formatVersion: 2,
+  return parseSnapshot({
     dialect: 'tsql',
     serverVersion: version,
     databaseName: dbName,
@@ -153,5 +181,6 @@ export const readMssqlCatalog: CatalogReader = async (db, opts) => {
     foreignKeys: [...fk.values()],
     synonyms,
     rowCounts,
+    triggers,
   });
 };

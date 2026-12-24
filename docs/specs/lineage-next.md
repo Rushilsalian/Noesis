@@ -1,6 +1,6 @@
 # Spec: Lineage next (triggers, PR comment, data dictionary, drift alerts, jobs and reports)
 
-> Status: DRAFT, awaiting founder approval · Branch: one per milestone
+> Status: M1 built, not released (live SQL Server scan outstanding, §3) · M2–M5 awaiting founder approval · Branch: one per milestone
 > Builds on `lineage.md`, `lineage-platform.md`, `column-lineage-impact.md`, `postgres-lineage.md`. Founder decisions of 2026-12-24 and open questions are in §9.
 
 ## 1. Goal and non-goals
@@ -21,7 +21,7 @@
 
 **Releases:** A = M1 + M2 + M3 (one CLI minor), B = M4, C = M5. M4 depends on M1, because alerts on a graph without triggers would be misleading.
 
-**Non-goals:** DDL, logon and server triggers; MySQL, Oracle and Snowflake triggers (M1 warns instead of staying silent); a published GitHub Action or GitHub App; hosted scans of jobs; SSIS packages (revisit when a customer asks); graph schema v2.
+**Non-goals:** DDL, logon and server triggers; MySQL and Oracle triggers (M1 warns instead of staying silent); a published GitHub Action or GitHub App; hosted scans of jobs; SSIS packages (revisit when a customer asks); graph schema v2.
 
 ## 2. Contracts (`packages/shared`, mirrored in `validate.py`)
 
@@ -35,11 +35,11 @@
 - `LineageNode.definitionHash?`, sha256 of the normalised definition (M4).
 - `LineageMeta.objectCounts.triggers?`.
 
-**Catalog snapshot `formatVersion: 3`:** v2 plus optional `triggers[]` (`schema, name, parentSchema, parentName, timing, events, enabled, functionSchema?, functionName?`) and `descriptions[]`. Python and Zod keep reading v1 and v2.
+**Catalog snapshot `formatVersion: 3`:** v2 plus `triggers[]` (`schema, name, parentSchema, parentName, timing, events, enabled, definition?, language?, functionSchema?, functionName?, oldTable?, newTable?`), written only when there are triggers. M3 adds `descriptions[]`. Python and Zod keep reading v1 and v2.
 
 **Edge semantics that both diff ports, both `unused` ports and `impact` must share**
 - In `diff`, the dependant of a `fires` edge is its `to` end, as for `reads`. Every other kind keeps the current rule.
-- In `unused`, `fires` never counts as a use of the table, and triggers are never reported as uncalled.
+- In `unused`, neither `fires` nor a trigger reading its own table counts as a use, and triggers are never reported as uncalled. A table with an enabled trigger is still reported when nothing else uses it, but with `confidence: low` and the trigger count in the reason.
 - In `impact`, object traversal already follows edge direction, so `orders → trigger → audit_log` works without a special case.
 
 ## 3. M1: Trigger lineage
@@ -58,7 +58,8 @@
 **All inputs**
 - `scan-files` parses `CREATE/ALTER TRIGGER` for both dialects and drops the "Triggers are not analysed" issue there. Other dialects keep it.
 - Disabled triggers stay in the graph with `enabled: false`; the viewer draws them dashed.
-- A live MySQL, Oracle or Snowflake scan prints one warning that triggers are not included.
+- A live MySQL or Oracle scan prints one warning that triggers are not included. Snowflake has no triggers.
+- The hosted-scan notice names triggers, and `SCAN_CONSENT_VERSION` goes to 2, because their SQL is now sent too.
 - `INSTEAD OF` triggers keep the writer's edge to the view and add the trigger's real target.
 - Triggers count toward the 5,000-module hosted cap.
 
@@ -70,6 +71,7 @@
 - Both defects in §1 are gone, shown by fixtures that fail on today's code.
 - One function bound to two tables gives correct column edges for each, with no cross-table edges.
 - Cascading and self-writing triggers terminate in `impact`.
+- Live scans: PostgreSQL 16 done on 2026-12-24 (CLI and hosted readers return the same triggers). SQL Server is still to do, and blocks the release.
 
 ## 4. M2: Pull request comment
 
@@ -158,4 +160,4 @@ New environment names: one HMAC secret for internal scan steps (M4). No new runt
 - **D4. M5 scope:** SQL Agent jobs and SSRS only. SSIS is out.
 
 **Open**
-- **Q1. Approval to start M1.**
+- **Q1.** Answered: M1 approved on 2026-12-24.

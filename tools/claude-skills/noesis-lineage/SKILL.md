@@ -5,7 +5,7 @@ description: Map and query SQL Server, PostgreSQL, MySQL, Oracle or Snowflake li
 
 # Lineage by Noesis
 
-`noesis-lineage` reads a database catalog read-only and writes `lineage.json`: tables, views, procedures and functions as nodes; `reads`, `writes`, `calls`, `fk` and `references` edges; column-level edges; and the filter, join and aggregation rules found in procedure code. Everything after the scan is offline.
+`noesis-lineage` reads a database catalog read-only and writes `lineage.json`: tables, views, procedures, functions and triggers as nodes; `reads`, `writes`, `calls`, `fk`, `references` and `fires` edges; column-level edges; and the filter, join and aggregation rules found in procedure code. Everything after the scan is offline.
 
 ## Setup (once)
 

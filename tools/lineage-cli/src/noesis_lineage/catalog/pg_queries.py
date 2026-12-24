@@ -85,6 +85,30 @@ WHERE c.relispartition
 ORDER BY n.nspname, c.relname
 """
 
+# Triggers cloned onto partitions are included; the reader folds them into the parent table.
+TRIGGERS = f"""
+SELECT
+  n.nspname AS schema_name,
+  c.relname AS table_name,
+  t.tgname AS trigger_name,
+  t.tgtype::int AS trigger_type,
+  t.tgenabled::text AS enabled,
+  fn.nspname AS function_schema,
+  p.proname AS function_name,
+  l.lanname AS function_language,
+  t.tgoldtable AS old_table,
+  t.tgnewtable AS new_table
+FROM pg_catalog.pg_trigger t
+JOIN pg_catalog.pg_class c ON c.oid = t.tgrelid
+JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+JOIN pg_catalog.pg_proc p ON p.oid = t.tgfoid
+JOIN pg_catalog.pg_namespace fn ON fn.oid = p.pronamespace
+JOIN pg_catalog.pg_language l ON l.oid = p.prolang
+WHERE NOT t.tgisinternal
+  AND {_SYS_FILTER}
+ORDER BY n.nspname, c.relname, t.tgname
+"""
+
 ROW_COUNTS = f"""
 SELECT
   n.nspname AS schema_name,

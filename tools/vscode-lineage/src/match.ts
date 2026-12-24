@@ -178,6 +178,8 @@ export function matchDocument(index: GraphIndex, doc: { text: string; pathCandid
   const bySource = nodesBySource(index, doc.pathCandidates);
   for (const header of findHeaders(doc.text)) {
     const node = resolveName(index, header.parts, header.kind);
+    // A PostgreSQL trigger's node is named `table.trigger`; its file and line find it below.
+    if (header.kind === 'trigger' && node?.type !== 'trigger') continue;
     if (node && !seen.has(node.id)) {
       seen.add(node.id);
       entries.push({ node, line: header.line, via: 'header' });

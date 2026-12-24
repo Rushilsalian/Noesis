@@ -43,6 +43,20 @@
       ],
       "error": "at most one dot",
       "exitCode": 2
+    },
+    {
+      "name": "triggers",
+      "inputs": [
+        {
+          "file": "../unused/triggers.json",
+          "alias": "sales"
+        },
+        {
+          "file": "crm.json",
+          "alias": "crmdb"
+        }
+      ],
+      "expected": "triggers.expected.json"
     }
   ]
 }

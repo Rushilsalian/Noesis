@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import type { LineageNode } from '@noesis/shared';
+import type { LineageNode, LineageTriggerTiming } from '@noesis/shared';
 import { Badge } from '@noesis/ui/components/badge';
 import { Button } from '@noesis/ui/components/button';
 import { MAX_HOPS, type FocusDirection } from '../clustering';
@@ -52,6 +52,12 @@ function LongList<T>({ items, className, children }: { items: readonly T[]; clas
   );
 }
 
+const TIMING_LABEL: Record<LineageTriggerTiming, string> = {
+  before: 'Before',
+  after: 'After',
+  instead_of: 'Instead of',
+};
+
 export function DetailPanel({
   index,
   node,
@@ -98,6 +104,15 @@ export function DetailPanel({
           <XIcon />
         </Button>
       </div>
+
+      {node.trigger !== undefined ? (
+        <Section title="Trigger">
+          <p>
+            {TIMING_LABEL[node.trigger.timing]} {node.trigger.events.join(', ')}
+          </p>
+          <p className="mt-1 text-muted-foreground">{node.trigger.enabled ? 'Enabled' : 'Disabled: it does not run'}</p>
+        </Section>
+      ) : null}
 
       {node.parseStatus !== undefined ? (
         <Section title="Parse status">
@@ -168,6 +183,7 @@ export function DetailPanel({
                     ({item.columns.join(', ')})
                   </span>
                 ) : null}
+                {item.note !== undefined ? <span className="ml-1 text-xs text-muted-foreground">{item.note}</span> : null}
               </li>
             )}
           </LongList>

@@ -58,7 +58,7 @@ class Batch:
 
 @dataclass(frozen=True, slots=True)
 class Header:
-    object_kind: str  # VIEW | PROCEDURE | FUNCTION
+    object_kind: str  # VIEW | PROCEDURE | FUNCTION | TRIGGER
     name: tuple[str, ...]
     body_start: int  # index of the first body token
     encrypted: bool
@@ -215,7 +215,13 @@ def parse_header(tokens: Sequence[Token]) -> Header:
     if i >= n:
         raise SplitError("incomplete header")
     word = upper(tokens[i])
-    kind = {"PROC": "PROCEDURE", "PROCEDURE": "PROCEDURE", "VIEW": "VIEW", "FUNCTION": "FUNCTION"}
+    kind = {
+        "PROC": "PROCEDURE",
+        "PROCEDURE": "PROCEDURE",
+        "VIEW": "VIEW",
+        "FUNCTION": "FUNCTION",
+        "TRIGGER": "TRIGGER",
+    }
     if word not in kind:
         raise SplitError(f"unsupported module kind {word}")
     object_kind = kind[word]
@@ -277,6 +283,8 @@ def extract_script_modules(script: str) -> list[ScriptModule]:
             tokens = tokenize(batch.text)
             header = parse_header(tokens)
         except SplitError:
+            continue
+        if header.object_kind == "TRIGGER":
             continue
         first = next(t for t in tokens if is_keyword(t, "CREATE") or is_keyword(t, "ALTER"))
         definition: str | None = batch.text[first.start :].rstrip()
@@ -366,6 +374,7 @@ def split_statements(tokens: Sequence[Token], source: str) -> list[Stmt]:
             and up in _STATEMENT_STARTS
             and not (prev is not None and prev.token_type in _NOT_KEYWORD_AFTER)
             and tt is not TokenType.L_PAREN
+            and not (up == "UPDATE" and _opens_paren(tokens, i + 1))  # IF UPDATE(col)
         )
         if is_start and st.tokens:
             starts_new = _starts_new(up, st, prev_up, tokens, i)
@@ -378,6 +387,10 @@ def split_statements(tokens: Sequence[Token], source: str) -> list[Stmt]:
         st.tokens.append(tok)
     flush()
     return stmts
+
+
+def _opens_paren(tokens: Sequence[Token], i: int) -> bool:
+    return i < len(tokens) and tokens[i].token_type is TokenType.L_PAREN
 
 
 def _starts_new(up: str, st: _State, prev_up: str, tokens: Sequence[Token], i: int) -> bool:

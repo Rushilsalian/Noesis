@@ -22,6 +22,7 @@ from noesis_lineage.parse.known_columns import KnownColumns
 from noesis_lineage.parse.module import (
     Issue,
     ModuleAnalysis,
+    RowSource,
     analyze_module,
     analyze_script,
     apply_dependency_fallback,
@@ -35,12 +36,13 @@ from noesis_lineage.parse.resolve import (
     is_valid_node_id,
     split_object_name,
 )
+from noesis_lineage.triggers import TriggerNode, plan_triggers
 from noesis_lineage.validate import max_items
 
 _ROUTINE_RE = re.compile(
     r"\s*CREATE\s+(?:OR\s+(?:REPLACE|ALTER)\s+)?(?:FUNCTION|PROC(?:EDURE)?)\b", re.I
 )
-MODULE_TYPES = frozenset({"view", "procedure", "function"})
+MODULE_TYPES = frozenset({"view", "procedure", "function", "trigger"})
 SCHEMA_VERSION = 1
 # A parse issue with one of these codes means the module was only partly read.
 PER_MODULE_SCHEMA = frozenset({"mysql", "oracle", "snowflake"})
@@ -137,6 +139,46 @@ def drop_invalid_ids(analysis: ModuleAnalysis) -> None:
             analysis.status = "partial"
 
 
+def _analyze_trigger(
+    t: TriggerNode, resolver: Resolver, known_columns: KnownColumns, dialect: str
+) -> ModuleAnalysis:
+    row = t.row
+    if row.function_name is not None:  # PostgreSQL: the body belongs to the function's own node
+        out = ModuleAnalysis(t.info.id)
+        fn = resolver.resolve((row.function_schema or "", row.function_name))
+        if fn is not None and fn.type == "function":
+            out.calls.add(fn.id)
+        elif row.language is not None:
+            message = f"Trigger function language '{row.language}' is not SQL; it was not parsed"
+            out.issues.append(Issue("unsupported_language", message))
+        else:
+            name = ".".join(p for p in (row.function_schema, row.function_name) if p)
+            message = f"Object '{name}' was not found in the catalog"
+            out.issues.append(Issue("unresolved_reference", message))
+    elif row.language is not None:
+        out = ModuleAnalysis(t.info.id, status="failed")
+        message = f"Trigger body language '{row.language}' is not SQL; it was not parsed"
+        out.issues.append(Issue("unsupported_language", message))
+    else:
+        parent = (row.parent_schema, row.parent_name)
+        out = analyze_module(
+            ModuleRow(row.schema, row.name, row.definition),
+            t.info.id,
+            resolver,
+            known_columns=known_columns,
+            dialect=dialect,
+            rows=RowSource(transition={"inserted": parent, "deleted": parent}),
+        )
+    if t.parent is None:
+        name = f"{row.parent_schema}.{row.parent_name}"
+        out.issues.append(
+            Issue("unresolved_reference", f"Object '{name}' was not found in the catalog")
+        )
+    if out.issues and out.status == "ok":
+        out.status = "partial"
+    return out
+
+
 def build_graph(
     data: CatalogData,
     options: GraphOptions,
@@ -201,6 +243,12 @@ def build_graph(
                 continue
             inferred_at[nid] = (note.file, (note.line or 1) + max((line or 1) - 1, 0))
 
+    plan = plan_triggers(data, resolver, selected)
+    warnings += plan.warnings
+    for t in plan.nodes:
+        track_inferred(notes.get((t.row.schema.lower(), t.row.name.lower())))
+    total = len(modules) + len(plan.nodes)
+
     for key in sorted(modules):
         rows = modules[key]
         row = rows[-1]
@@ -220,16 +268,21 @@ def build_graph(
         analysis = merge_overloads(
             [
                 analyze_module(
-                    r, info.id, resolver, known_columns=known_columns, dialect=options.dialect
+                    r,
+                    info.id,
+                    resolver,
+                    known_columns=known_columns,
+                    dialect=options.dialect,
+                    rows=plan.rows.get(key),
                 )
                 for r in rows
             ]
         )
         drop_invalid_ids(analysis)
         dep_ids = [
-            t
+            target
             for d in deps_by_module.get(key, [])
-            if (t := dependency_target(resolver, d, data.database_name)) is not None
+            if (target := dependency_target(resolver, d, data.database_name)) is not None
         ]
         apply_dependency_fallback(analysis, dep_ids)
         analyses[info.id] = analysis
@@ -238,7 +291,23 @@ def build_graph(
         if options.include_sql and texts:
             sql_by_id[info.id] = "\n\n".join(texts)
         if on_progress is not None:
-            on_progress(len(analyses), len(modules))
+            on_progress(len(analyses), total)
+    for t in plan.nodes:
+        key = (t.row.schema.lower(), t.row.name.lower())
+        analysis = _analyze_trigger(t, resolver, known_columns, options.dialect)
+        drop_invalid_ids(analysis)
+        dep_ids = [
+            target
+            for d in deps_by_module.get(key, [])
+            if (target := dependency_target(resolver, d, data.database_name)) is not None
+        ]
+        apply_dependency_fallback(analysis, dep_ids)
+        analyses[t.info.id] = analysis
+        track_inferred(notes.get(key))
+        if options.include_sql and t.row.definition is not None:
+            sql_by_id[t.info.id] = t.row.definition
+        if on_progress is not None:
+            on_progress(len(analyses), total)
     resolver.set_default_schema(None)
     known_columns.set_default_schema(default_schema)
     for script in sorted(data.scripts, key=lambda r: (r.schema.lower(), r.name.lower())):
@@ -273,14 +342,17 @@ def build_graph(
             edge_cols[eid].update(cols)
 
     for mid, a in analyses.items():
-        for t, cols in a.reads.items():
-            add_edge("reads", t, mid, "parsed", cols)
-        for t, cols in a.writes.items():
-            add_edge("writes", mid, t, "parsed", cols)
-        for t in a.calls:
-            add_edge("calls", mid, t, "parsed")
-        for t in a.references:
-            add_edge("references", mid, t, "dependency")
+        for ref, cols in a.reads.items():
+            add_edge("reads", ref, mid, "parsed", cols)
+        for ref, cols in a.writes.items():
+            add_edge("writes", mid, ref, "parsed", cols)
+        for ref in a.calls:
+            add_edge("calls", mid, ref, "parsed")
+        for ref in a.references:
+            add_edge("references", mid, ref, "dependency")
+    for t in plan.nodes:
+        if t.parent is not None:
+            add_edge("fires", t.parent.id, t.info.id, "catalog")
     for dep in data.dependency_reads:  # dbt depends_on: referenced -> referencing
         ref_node = resolver.lookup(dep.referenced_schema or "", dep.referenced_name)
         by_node = resolver.lookup(dep.referencing_schema, dep.referencing_name)
@@ -302,6 +374,8 @@ def build_graph(
         candidates[info.id] = info
     for nid, info in resolver.extra_nodes.items():
         candidates.setdefault(nid, info)
+    triggers = {t.info.id: t for t in plan.nodes}
+    candidates.update({nid: t.info for nid, t in triggers.items()})
 
     keep: set[str] = set(candidates)
     if selected:
@@ -372,6 +446,8 @@ def build_graph(
             where = where or inferred_at.get(nid)
             if where is not None:
                 node["source"] = {"file": where[0], "line": where[1]}
+        if nid in triggers:
+            node["trigger"] = triggers[nid].attributes()
         nodes.append(node)
 
     present = {n["id"] for n in nodes}
@@ -459,7 +535,10 @@ def build_graph(
         "view": "views",
         "procedure": "procedures",
         "function": "functions",
+        "trigger": "triggers",
     }
+    if triggers:  # absent rather than 0, so graphs without triggers read in older versions
+        counts["triggers"] = 0
     summary = {"ok": 0, "partial": 0, "failed": 0}
     for n in nodes:
         if n["type"] in plural:

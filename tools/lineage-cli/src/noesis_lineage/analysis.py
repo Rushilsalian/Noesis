@@ -9,7 +9,7 @@ from typing import Any
 
 from noesis_lineage.validate import GraphValidationError, validate_graph
 
-MODULE_TYPES = frozenset({"view", "procedure", "function"})
+MODULE_TYPES = frozenset({"view", "procedure", "function", "trigger"})
 
 
 class AnalysisInputError(Exception):

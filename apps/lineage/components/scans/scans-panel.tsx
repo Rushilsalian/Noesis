@@ -24,7 +24,7 @@ const dateFmt = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone
 const STEP_TEXT: Record<ScanStep, string> = {
   creating: 'Starting the scan',
   reading: 'Reading the database catalog (up to a minute)',
-  parsing: 'Parsing views, procedures and functions (up to a minute)',
+  parsing: 'Parsing views, procedures, functions and triggers (up to a minute)',
   done: 'Done',
 };
 

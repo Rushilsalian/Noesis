@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { LineageDialect } from './lineage';
+import { LineageDialect, LineageTriggerEvent, LineageTriggerTiming } from './lineage';
 
 /**
  * Offline catalog snapshot (`catalog.json`). Zod mirror of
  * tools/lineage-cli/src/noesis_lineage/catalog/snapshot.py.
- * formatVersion 2 adds `dialect`; version 1 is still accepted (Python reads both).
+ * formatVersion 2 adds `dialect` and 3 adds `triggers`; older versions are still accepted.
  */
 
 export const CATALOG_MAX_OBJECTS = 100_000;
@@ -69,6 +69,26 @@ export const CatalogRowCount = z.strictObject({
 });
 export type CatalogRowCount = z.infer<typeof CatalogRowCount>;
 
+export const CatalogTrigger = z.strictObject({
+  schema: Name,
+  /** Node name: `trigger` (SQL Server) or `table.trigger` (PostgreSQL). */
+  name: Name,
+  parentSchema: Name,
+  parentName: Name,
+  timing: LineageTriggerTiming,
+  events: z.array(LineageTriggerEvent).max(4),
+  enabled: z.boolean(),
+  /** SQL Server body; null when encrypted or when the body is a PostgreSQL function. */
+  definition: z.string().nullable().optional(),
+  /** Set when the body is not SQL, for example `clr` or `c`. */
+  language: z.string().optional(),
+  functionSchema: z.string().optional(),
+  functionName: z.string().optional(),
+  oldTable: z.string().optional(),
+  newTable: z.string().optional(),
+});
+export type CatalogTrigger = z.infer<typeof CatalogTrigger>;
+
 const snapshotBody = {
   serverVersion: z.string().optional(),
   databaseName: z.string().optional(),
@@ -91,8 +111,17 @@ export const CatalogSnapshotV2 = z.strictObject({
 });
 export type CatalogSnapshotV2 = z.infer<typeof CatalogSnapshotV2>;
 
+export const CatalogSnapshotV3 = z.strictObject({
+  formatVersion: z.literal(3),
+  dialect: LineageDialect.optional(),
+  ...snapshotBody,
+  triggers: z.array(CatalogTrigger).max(CATALOG_MAX_OBJECTS).default([]),
+});
+export type CatalogSnapshotV3 = z.infer<typeof CatalogSnapshotV3>;
+
 export const CatalogSnapshot = z.discriminatedUnion('formatVersion', [
   CatalogSnapshotV1,
   CatalogSnapshotV2,
+  CatalogSnapshotV3,
 ]);
 export type CatalogSnapshot = z.infer<typeof CatalogSnapshot>;

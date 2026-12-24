@@ -19,8 +19,10 @@ from noesis_lineage.catalog.source import (
     ObjectRow,
     RowCountRow,
     SynonymRow,
+    TriggerRow,
     check_object_limit,
 )
+from noesis_lineage.parse.triggers import pg_trigger_flags
 
 CONNECT_TIMEOUT_SECONDS = 15
 
@@ -73,6 +75,45 @@ def _partition_row_counts(
             key = parents[key]
         totals[key] = totals.get(key, 0) + r.rows
     return [RowCountRow(s, n, rows) for (s, n), rows in totals.items() if (s, n) not in parents]
+
+
+def _trigger_rows(
+    rows: Sequence[Sequence[Any]], parents: dict[tuple[str, str], tuple[str, str]]
+) -> list[TriggerRow]:
+    """One row per table and trigger name. A partition's triggers belong to its topmost table;
+    the table's own row wins over the clones, and a trigger enabled anywhere counts as enabled."""
+    out: dict[tuple[str, str, str], TriggerRow] = {}
+    own: set[tuple[str, str, str]] = set()
+    for r in rows:
+        table = (str(r[0]), str(r[1]))
+        root = table
+        while root in parents:
+            root = parents[root]
+        key = (*root, str(r[2]))
+        timing, events = pg_trigger_flags(int(r[3]))
+        language = str(r[7])
+        row = TriggerRow(
+            schema=root[0],
+            name=f"{root[1]}.{r[2]}",
+            parent_schema=root[0],
+            parent_name=root[1],
+            timing=timing,
+            events=events,
+            enabled=str(r[4]) != "D",
+            language=None if language in {"sql", "plpgsql"} else language,
+            function_schema=str(r[5]),
+            function_name=str(r[6]),
+            old_table=_text(r[8]),
+            new_table=_text(r[9]),
+        )
+        if root == table:
+            own.add(key)
+            out[key] = row
+            continue
+        known = out.get(key)
+        if known is None or (key not in own and row.enabled and not known.enabled):
+            out[key] = row
+    return list(out.values())
 
 
 def _ssl_context(sslmode: str) -> ssl.SSLContext | None:
@@ -220,6 +261,8 @@ class PostgresCatalogSource:
                 DependencyRow(str(r[0]), str(r[1]), None, None, _text(r[2]), str(r[3]))
                 for r in dep_rows
             ]
+
+            data.triggers = _trigger_rows(fetch(pg_queries.TRIGGERS), parents)
 
             if row_counts:
                 data.row_counts = _partition_row_counts(

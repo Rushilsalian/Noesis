@@ -49,10 +49,10 @@ def lineage_summary(path: PathArg = "lineage.json") -> dict[str, Any]:
 def lineage_find(
     query: Annotated[str, Field(description="Case-insensitive part of a schema or object name")],
     path: PathArg = "lineage.json",
-    type: Literal["table", "view", "procedure", "function", "external"] | None = None,
+    type: Literal["table", "view", "procedure", "function", "trigger", "external"] | None = None,
     limit: Annotated[int, Field(ge=1, le=100)] = 25,
 ) -> dict[str, Any]:
-    """Find tables, views, procedures and functions by name."""
+    """Find tables, views, procedures, functions and triggers by name."""
     return _run(tools.find, path, query, type, limit)
 
 

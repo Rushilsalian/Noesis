@@ -1,4 +1,4 @@
-// Generates the lineage JSON Schemas (graph v1, diff v1, unused v1, catalog v2; deterministic) into both committed locations.
+// Generates the lineage JSON Schemas (graph v1, diff v1, unused v1, catalog v2 and v3; deterministic) into both committed locations.
 // Needs Node >= 24 (native TypeScript type stripping): pnpm -F @noesis/shared gen:lineage-schema
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -20,7 +20,7 @@ registerHooks({
 const { LineageGraph } = await import('../src/lineage.ts');
 const { LineageDiff } = await import('../src/lineage-diff.ts');
 const { LineageUnusedReport } = await import('../src/lineage-unused.ts');
-const { CatalogSnapshotV2 } = await import('../src/lineage-catalog.ts');
+const { CatalogSnapshotV2, CatalogSnapshotV3 } = await import('../src/lineage-catalog.ts');
 
 const here = dirname(fileURLToPath(import.meta.url));
 const sharedDir = resolve(here, '../schema');
@@ -30,6 +30,7 @@ const outputs = [
   ['lineage-diff.v1.schema.json', LineageDiff],
   ['lineage-unused.v1.schema.json', LineageUnusedReport],
   ['lineage-catalog.v2.schema.json', CatalogSnapshotV2],
+  ['lineage-catalog.v3.schema.json', CatalogSnapshotV3],
 ];
 
 function sortKeys(value) {

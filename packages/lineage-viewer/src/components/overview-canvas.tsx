@@ -29,6 +29,7 @@ const LEGEND = [
   ['view', 'bg-chart-3'],
   ['procedure', 'bg-chart-2'],
   ['function', 'bg-chart-5'],
+  ['trigger', 'bg-chart-4'],
   ['script', 'bg-chart-6'],
 ] as const;
 

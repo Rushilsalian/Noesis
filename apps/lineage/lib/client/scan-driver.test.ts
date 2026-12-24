@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { SCAN_CONSENT_VERSION } from '@noesis/shared';
 import { driveScan, scanErrorText, type ScanStep } from './scan-driver';
 
 const WS = '33333333-3333-4333-8333-333333333333';
@@ -43,7 +44,7 @@ describe('driveScan', () => {
     ]);
     // the consent version is always sent; the browser never sends a plan or price
     const body = JSON.parse(String(fetchImpl.mock.calls[0]?.[1]?.body));
-    expect(body.consent).toEqual({ hostedNotice: true, version: 1 });
+    expect(body.consent).toEqual({ hostedNotice: true, version: SCAN_CONSENT_VERSION });
   });
 
   it('plan_limit_exceeded carries the upgrade payload', async () => {

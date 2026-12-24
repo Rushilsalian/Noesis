@@ -228,7 +228,7 @@ catalog, dialect, max_modules, out = sys.argv[1:5]
 data = SnapshotCatalogSource([__import__("pathlib").Path(catalog)]).read(
     schemas=[], row_counts=False, max_objects=50000
 )
-if len(data.modules) > int(max_modules):
+if len(data.modules) + len(data.triggers) > int(max_modules):
     sys.exit(3)
 graph = build_graph(
     data, GraphOptions(dialect=dialect, include_sql=False, include_names=False)

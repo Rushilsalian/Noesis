@@ -104,6 +104,8 @@ class VarScope(Protocol):
 
     def read(self, name: str) -> list[ColumnOrigin]: ...
 
+    def star(self, name: str) -> list[tuple[str, list[ColumnOrigin]]]: ...
+
 
 @dataclass(frozen=True, slots=True)
 class ColumnEdgeDraft:
@@ -394,6 +396,11 @@ class _ColumnTracer:
             ):
                 origins.extend(self._var_origins(cname.lower(), kind, expr_sql))
                 continue
+            if qual is not None and qual.lower() not in scope_map and self.scope is not None:
+                record_col = f"{qual}.{cname}".lower()  # NEW.col / OLD.col in a trigger function
+                if self.scope.has(record_col):
+                    origins.extend(self._var_origins(record_col, kind, expr_sql))
+                    continue
             target_desc = scope_map.get(qual.lower()) if qual else sole
             if target_desc is None and qual is None:
                 # Try matching column across derived/catalog sources when unqualified
@@ -522,6 +529,10 @@ class _ColumnTracer:
         scope_map: dict[str, tuple[str, object]],
         ordered_sources: list[tuple[str, tuple[str, object]]],
     ) -> list[tuple[str, list[ColumnOrigin]]]:
+        if parent_table and parent_table.lower() not in scope_map and self.scope is not None:
+            record = self.scope.star(parent_table.lower())
+            if record:
+                return record
         targets = (
             [scope_map[parent_table.lower()]]
             if parent_table and parent_table.lower() in scope_map
@@ -716,11 +727,19 @@ class _ColumnTracer:
         merged: list[list[ColumnOrigin]] = []
         for row in values.expressions:
             cells = row.expressions if isinstance(row, exp.Tuple) else [row]
-            for idx, cell in enumerate(cells):
-                while len(merged) <= idx:
-                    merged.append([])
-                if isinstance(cell, exp.Expr):
-                    merged[idx].extend(self.trace_expression(cell))
+            idx = 0
+            for cell in cells:
+                groups: list[list[ColumnOrigin]] = [[]]
+                if isinstance(cell, exp.Column) and isinstance(cell.this, exp.Star):
+                    qual = _ident(cell.args.get("table"))  # VALUES (NEW.*)
+                    groups = [o for _, o in self._expand_star(cell.this, qual, {}, [])] or [[]]
+                elif isinstance(cell, exp.Expr):
+                    groups = [self.trace_expression(cell)]
+                for origins in groups:
+                    while len(merged) <= idx:
+                        merged.append([])
+                    merged[idx].extend(origins)
+                    idx += 1
         return [(None, origs) for origs in merged]
 
     def _merge_edges(self, tree: exp.Merge) -> list[ColumnEdgeDraft]:

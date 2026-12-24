@@ -5,7 +5,7 @@ export class AnalysisInputError extends Error {
   override readonly name = 'AnalysisInputError';
 }
 
-export const MODULE_TYPES: ReadonlySet<string> = new Set(['view', 'procedure', 'function']);
+export const MODULE_TYPES: ReadonlySet<string> = new Set(['view', 'procedure', 'function', 'trigger']);
 
 /** Compares by Unicode code point, like Python's `sorted` on str (the default JS sort uses UTF-16 units). */
 export function cmp(a: string, b: string): number {

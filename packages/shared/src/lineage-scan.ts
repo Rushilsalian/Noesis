@@ -5,7 +5,7 @@ import { LineageDialect } from './lineage';
 /** Hosted scan API shapes. Mirrors docs/specs/lineage-platform.md §3 and §5.3. */
 
 export const SCAN_MAX_SCHEMAS = 50;
-export const SCAN_CONSENT_VERSION = 1;
+export const SCAN_CONSENT_VERSION = 2;
 
 /** Matches the `status` check on `noesis_lineage_scans` (spec §7). Expiry deletes the row, so there is no `expired` state. */
 /** `uploading`: an uploaded (`origin: 'upload'`) scan whose file has not arrived yet; never an active scan. */

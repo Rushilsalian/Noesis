@@ -206,6 +206,24 @@
           "exitCode": 0
         }
       ]
+    },
+    {
+      "name": "triggers",
+      "a": "triggers/a.json",
+      "b": "triggers/b.json",
+      "expected": "triggers/expected.json",
+      "runs": [
+        {
+          "failOn": [],
+          "exitCode": 0
+        },
+        {
+          "failOn": [
+            "removed-dependents"
+          ],
+          "exitCode": 1
+        }
+      ]
     }
   ]
 }
