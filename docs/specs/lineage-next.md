@@ -1,7 +1,7 @@
 # Spec: Lineage next (triggers, PR comment, data dictionary, drift alerts, jobs and packages)
 
 > Status: DRAFT, awaiting founder approval · Branch: one per milestone
-> Builds on `lineage.md`, `lineage-platform.md`, `column-lineage-impact.md`, `postgres-lineage.md`. Decisions only; open questions are in §9.
+> Builds on `lineage.md`, `lineage-platform.md`, `column-lineage-impact.md`, `postgres-lineage.md`. Founder decisions of 2026-12-24 and open questions are in §9.
 
 ## 1. Goal and non-goals
 
@@ -94,22 +94,23 @@
 
 ## 6. M4: Scheduled scans and drift alerts
 
-**Behaviour:** an editor schedules a saved datasource daily or weekly. After each run the app diffs against that schedule's previous ready scan and alerts only when something changed.
+**Behaviour:** an editor schedules a saved datasource daily or weekly. There is no time-of-day choice: Hobby runs crons once a day, at any minute of the scheduled UTC hour, and the UI says so. After each run the app diffs against that schedule's previous ready scan and alerts only when something changed.
 
 **Tables** (RLS on, column-level grants, member select, editor write)
-- `noesis_lineage_schedules`: `workspace_id`, `datasource_id` (composite FK, cascade), `created_by`, `label`, `schemas`, `cadence` (`daily|weekly`), `hour_utc`, `day_of_week`, `enabled`, `consent_version`, `notify_on` (`any|findings`), `include_names` (default false), `recipient_ids uuid[]` ≤ 20, `slack_webhook_enc`, `next_run_at`, `last_scan_id`, `failure_count`, `paused_reason`. The encrypted webhook is never selectable by `noesis_app`.
+- `noesis_lineage_schedules`: `workspace_id`, `datasource_id` (composite FK, cascade), `created_by`, `label`, `schemas`, `cadence` (`daily|weekly`), `day_of_week`, `enabled`, `consent_version`, `notify_on` (`any|findings`), `include_names` (default false), `recipient_ids uuid[]` ≤ 20, `slack_webhook_enc`, `next_run_at`, `last_scan_id`, `failure_count`, `paused_reason`. The encrypted webhook is never selectable by `noesis_app`.
 - `noesis_lineage_drift_events`: `workspace_id`, `schedule_id`, `scan_a`, `scan_b`, `summary jsonb` (counts), `findings jsonb` (≤ 50), `delivery_status`. Rows expire with `scan_b`.
 - `noesis_lineage_scans.schedule_id` (nullable), plus a unique `(schedule_id, scheduled_for)` so a repeated cron run cannot start a second scan.
 
 **Runner**
-1. `/api/cron/lineage-schedules` (`CRON_SECRET`) claims due rows with `for update skip locked` and advances `next_run_at` in the same transaction.
+1. `/api/cron/lineage-schedules` (`CRON_SECRET`, once a day) claims due rows with `for update skip locked` and starts at most one per workspace, because a workspace may have only one active scan. `next_run_at` advances when a run starts.
 2. The scan is created through `createScan` inside `withUserRls(created_by)`, so role, entitlement and quota checks apply on every run.
-3. Each step (`catalog`, `parse`, `diff`) is its own HMAC-signed internal request with a 60 s limit, and dispatches the next with `after()`. The next cron run resumes a broken chain; the existing stale-scan rule fails it after 15 minutes.
+3. Each step (`catalog`, `parse`, `diff`) is its own HMAC-signed internal request with a 60 s limit, and dispatches the next with `after()`. A broken chain is failed as stale and retried by the next daily run.
 4. `diff` reuses the pure TypeScript port in `lineage-viewer/src/analysis`, exported without React. One graph pair per invocation.
+5. When any scan in a workspace finishes or fails, manual scans included, it starts that workspace's next due schedule. This drains several schedules from one daily tick.
 
 **Rules**
 - A schedule pauses, with a reason and one email to its creator, when the creator loses editor access, the datasource goes inactive, the plan no longer allows it, or three runs fail in a row.
-- If a manual scan holds the one-active slot, the run waits for the next tick and never cancels the manual scan.
+- If a manual scan holds the one-active slot, the schedule stays due and starts when that scan finishes (step 5). It never cancels the manual scan.
 - The first run sets the baseline and sends nothing. If the baseline has expired, the run becomes the new baseline and the event says so.
 - Hosted graphs hold no SQL, so today a body-only edit is invisible to `diff`. `definitionHash` fixes that; the CLI emits it only with `--include-hash`.
 - **Consent version 2:** scheduled scans need standing consent covering repeated reads, the hash and alert delivery. Version 1 stays valid for manual scans only.
@@ -119,9 +120,9 @@
 - Slack accepts only `https://hooks.slack.com/services/…`, with redirects refused and a 5 s timeout. The URL is encrypted with the existing keyring, shown masked and never logged.
 - Alerts contain counts and a link by default. Object names are included only when `include_names` is on, because they leave Noesis.
 
-**Plans:** new `schedules` limit (§9 Q2). Scheduled runs use the existing monthly hosted-scan quota.
+**Plans:** new `schedules` limit: Free 0, Pro 5, Team 20. Scheduled runs use the existing monthly hosted-scan quota.
 
-**Acceptance:** RLS tests for cross-workspace reads and writes; double cron delivery creates one scan; removed creator, expired plan and exhausted quota each pause or skip correctly; Slack URL validation rejects look-alike hosts; no names in alerts or logs by default.
+**Acceptance:** RLS tests for cross-workspace reads and writes; double cron delivery creates one scan; five due schedules in one workspace all run from one tick; removed creator, expired plan and exhausted quota each pause or skip correctly; Slack URL validation rejects look-alike hosts; no names in alerts or logs by default.
 
 ## 7. M5: SQL Agent jobs, SSIS and SSRS
 
@@ -149,9 +150,13 @@
 
 New environment names: one HMAC secret for internal scan steps (M4). No new runtime dependency is planned.
 
-## 9. Open questions
+## 9. Decisions and open questions
 
-- **Q1. Vercel plan for M4.** Hobby crons run once a day at an unspecified minute of the hour, and the Phase 7 handoff already requires Pro before charging. **Recommended: move `noesis-lineage` to Pro before M4**, with a 15-minute tick. On Hobby, M4 is daily only and a broken run waits a day.
-- **Q2. Schedule limits.** **Recommended: Free 0, Pro 5, Team 20**, matching the datasource limits. One daily schedule uses about 30 of Pro's 50 monthly scans, so the UI must show projected use. Raising the quota is the alternative.
-- **Q3. Slack in the first M4 release, or email only?** **Recommended: both.** Email only would remove the webhook secret and its review.
-- **Q4. M5 depth.** **Recommended: ship SQL Agent jobs and SSRS, and build SSIS only when a customer asks**, because its expressions and custom components make coverage partial at best.
+**Decided by the founder, 2026-12-24**
+- **D1. Hosting:** stay on Vercel Hobby. M4 is built for one cron run a day; moving to Pro later only needs a shorter cron interval. The Phase 7 handoff notes that Hobby is non-commercial, so charging for M4 needs this revisited.
+- **D2. Schedule limits:** Free 0. Pro 5 and Team 20 are the proposed values, matching the datasource limits. The UI shows projected use of the monthly scan quota.
+- **D3. Alerts:** email and Slack in the first M4 release.
+
+**Open**
+- **Q1. M5 scope:** SQL Agent jobs, SSRS and SSIS, or a subset. Recommended: jobs and SSRS first, SSIS when a customer asks, because its expressions and custom components make coverage partial at best.
+- **Q2. Approval to start M1.**
