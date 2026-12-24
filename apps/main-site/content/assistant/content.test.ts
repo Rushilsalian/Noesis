@@ -186,7 +186,8 @@ describe('Lineage prerequisites', () => {
     }
   });
 
-  it('never tells users to fetch the MCP server from PyPI before it is published there', () => {
+  it('installs the MCP server from PyPI before a client is configured', () => {
+    expect(installSnippets['lineage-mcp-install']?.code).toBe('uv tool install noesis-lineage-mcp');
     for (const [key, snippet] of Object.entries(installSnippets)) expect(snippet.code, key).not.toMatch(/uvx\W+noesis-lineage-mcp/);
     expect(installSnippets['lineage-mcp-claude-code']?.code).toContain('"--"');
   });

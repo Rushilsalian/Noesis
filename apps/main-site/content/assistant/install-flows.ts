@@ -351,12 +351,12 @@ const mcpInstallNode = (client: 'claude-code' | 'claude-desktop' | 'vscode'): In
   id: `mcp-install-${client}`,
   title: 'Install the MCP server',
   steps: [
-    'You need uv and Git. Both checks below should print a version.',
-    'The install line fetches the server from the public Noesis repository. It can take a minute.',
+    'You need uv. The check below should print a version.',
+    'The install line fetches the server from PyPI. It can take a minute.',
     'If uv says its folder is not on your PATH, run the last line, then open a new terminal.',
   ],
-  snippetIds: ['lineage-prereq-uv-check', 'lineage-prereq-git-check', 'lineage-mcp-install', 'lineage-path-uvtool'],
-  links: [UV_LINK, GIT_LINK],
+  snippetIds: ['lineage-prereq-uv-check', 'lineage-mcp-install', 'lineage-path-uvtool'],
+  links: [UV_LINK],
   next: `mcp-${client}`,
 });
 
@@ -479,7 +479,7 @@ const lineageNodes: InstallNode[] = [
       { label: 'It cannot find lineage.json', next: 'mcp-fix-root' },
       { label: 'I do not have a lineage.json yet', next: 'mcp-fix-scan' },
       { label: 'uv is not found', next: 'mcp-fix-uv' },
-      { label: 'The install fails with a Git error', next: 'mcp-fix-git' },
+      { label: 'The install fails', next: 'mcp-fix-install' },
     ],
   },
   {
@@ -511,10 +511,9 @@ const lineageNodes: InstallNode[] = [
   },
   {
     kind: 'fix',
-    id: 'mcp-fix-git',
-    text: 'uv uses Git to fetch the server. Install Git, open a new terminal, then run the install line again. On a company network, check that github.com is reachable.',
+    id: 'mcp-fix-install',
+    text: 'Run the install line again and read the error it prints. On a company network, check that pypi.org and files.pythonhosted.org are reachable.',
     snippetIds: ['lineage-mcp-install'],
-    link: GIT_LINK,
     next: 'mcp-verify',
   },
   {

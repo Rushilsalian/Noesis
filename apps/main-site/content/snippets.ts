@@ -333,7 +333,6 @@ noesis-lineage --version`,
   'lineage-prereq-uv-windows': { label: 'Install uv (Windows)', code: 'winget install --id=astral-sh.uv -e' },
   'lineage-prereq-uv-mac': { label: 'Install uv (macOS, Homebrew)', code: 'brew install uv' },
   'lineage-prereq-uv-check': { label: 'Check uv', code: 'uv --version', indexed: false },
-  'lineage-prereq-git-check': { label: 'Check Git', code: 'git --version', indexed: false },
   'lineage-prereq-pipx-check': { label: 'Check pipx', code: 'pipx --version', indexed: false },
   'lineage-prereq-python-windows': { label: 'Check Python (3.12 or newer)', code: 'python --version', indexed: false },
   'lineage-prereq-python-sh': { label: 'Check Python (3.12 or newer)', code: 'python3 --version', indexed: false },
@@ -348,12 +347,11 @@ brew update
 brew install msodbcsql18`,
   },
   'lineage-prereq-odbc-linux': { label: 'List installed ODBC drivers (Linux)', code: 'odbcinst -q -d' },
-  // noesis-lineage-mcp is not on PyPI yet, so it installs from the public repository. Installing first (instead of
-  // `uvx` in the client configuration) shows errors in the terminal and avoids client start-up timeouts.
-  // After the PyPI release (tag lineage-mcp-v*), this becomes: uv tool install noesis-lineage-mcp
+  // Installing first (instead of `uvx` in the client configuration) shows errors in the terminal and avoids client
+  // start-up timeouts.
   'lineage-mcp-install': {
     label: 'Install the Lineage MCP server',
-    code: 'uv tool install "git+https://github.com/usenoesis/Noesis#subdirectory=tools/lineage-mcp"',
+    code: 'uv tool install noesis-lineage-mcp',
   },
   'lineage-mcp-bin-dir': { label: 'Print the folder uv installs commands into', code: 'uv tool dir --bin', indexed: false },
   // The quotes around -- matter: PowerShell drops a bare -- when `claude` is the npm script shim.

@@ -113,7 +113,7 @@ test.describe('install helper end to end', () => {
     await openInstall(page, 'Lineage');
     await choose(page, 'MCP server for Claude or VS Code');
     await choose(page, 'Claude Code');
-    await expect(dialog(page).getByText('uv tool install "git+https://github.com/usenoesis/Noesis')).toBeVisible();
+    await expect(dialog(page).getByText('uv tool install noesis-lineage-mcp')).toBeVisible();
     await choose(page, 'I have run it');
     await expect(dialog(page).getByText('claude mcp add noesis-lineage "--" noesis-lineage-mcp')).toBeVisible();
     await choose(page, 'I have run it');

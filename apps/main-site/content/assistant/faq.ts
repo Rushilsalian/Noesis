@@ -229,7 +229,7 @@ export const faqEntries: readonly FaqEntry[] = [
       'How do I set up the Lineage MCP server?',
     ],
     answer:
-      'The Lineage MCP server gives Claude Code and other AI agents the map of your database before they write a migration. It runs locally over stdio, uploads nothing, and has no share tool, so an agent cannot upload your schema. You need uv, Git and a lineage.json from a scan; the install helper has the steps for Claude Code, Claude Desktop and VS Code.',
+      'The Lineage MCP server gives Claude Code and other AI agents the map of your database before they write a migration. It runs locally over stdio, uploads nothing, and has no share tool, so an agent cannot upload your schema. You need uv and a lineage.json from a scan; the install helper has the steps for Claude Code, Claude Desktop and VS Code.',
     source: lineage(feature('MCP server and Claude skill'), 'MCP server and Claude skill'),
     product: 'lineage',
     action: { kind: 'install', product: 'lineage' },
