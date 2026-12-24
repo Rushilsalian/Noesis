@@ -6,27 +6,23 @@ import { StatusBadge } from '@noesis/ui/brand/status-badge';
 import { cn } from '@noesis/ui/lib/cn';
 import { getLineColour } from './line-colour';
 
-/** Product sign driven by the MDX registry: a plate in the product's line colour, then what it does. */
+/** Product sign driven by the MDX registry: a track in its line colour, then what it does. */
 export function ProductCard({ product }: { product: ProductFrontmatter }) {
-  const { band } = getLineColour(product.slug);
+  const { bg } = getLineColour(product.slug);
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group flex w-full flex-col overflow-hidden rounded-lg border border-border bg-background transition-colors hover:border-foreground"
+      className="group flex w-full flex-col overflow-hidden rounded-md border border-border bg-card transition-colors hover:border-input"
     >
-      <div
-        className={cn(
-          'flex items-center justify-between gap-2 px-5 py-4 text-foreground',
-          band === 'ink' ? 'bg-muted' : `mk-band-${band} bg-background`,
-        )}
-      >
+      <span aria-hidden="true" className={cn('h-1.5 w-full', bg)} />
+      <div className="flex items-center justify-between gap-2 px-5 pt-5">
         <span className="flex items-center gap-2.5">
-          <ProductIcon slug={product.slug} family={product.family} surface="glyph" className="size-6" />
+          <ProductIcon slug={product.slug} family={product.family} surface="glyph" className="size-5" />
           <h3 className="text-h3">{product.name}</h3>
         </span>
         <StatusBadge status={product.status} />
       </div>
-      <div className="flex flex-1 flex-col gap-4 p-5">
+      <div className="flex flex-1 flex-col gap-3 px-5 pt-3 pb-5">
         <p className="text-pretty">{product.oneLiner}</p>
         {product.lab ? (
           <p className="text-small text-muted-foreground">

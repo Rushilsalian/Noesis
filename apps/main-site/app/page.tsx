@@ -38,14 +38,14 @@ export default function HomePage() {
   return (
     <>
       <Band labelledBy="page-title">
-        <Container className="pt-12 pb-10 sm:pt-16 sm:pb-14">
-          <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[1.5fr_1fr] lg:items-end">
+        <Container className="pt-10 pb-10 sm:pt-14 sm:pb-12">
+          <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[1.35fr_1fr] lg:items-end">
             <h1 id="page-title" className="mk-display">
               Know your way around your database.
             </h1>
             <div>
-              <p className="max-w-xl text-lg text-pretty text-muted-foreground">{STUDIO_DESCRIPTION}</p>
-              <div className="mt-6 flex flex-wrap gap-3">
+              <p className="max-w-xl text-pretty text-muted-foreground">{STUDIO_DESCRIPTION}</p>
+              <div className="mt-5 flex flex-wrap gap-3">
                 <ButtonLink href="/products/lineage" arrow>
                   Map your database
                 </ButtonLink>
@@ -55,7 +55,7 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-          <div className="mk-paper mt-10 bg-transparent sm:mt-12">
+          <div className="mt-9">
             <RouteMap />
           </div>
         </Container>
@@ -66,21 +66,14 @@ export default function HomePage() {
         title="Three lines. Take the one you need."
         lead="Focused tools for the SQL databases teams already run. Each one is read-only or local-first by default and clear about what it touches."
       >
-        <ul className="grid gap-14 sm:gap-16">
+        <ul className="grid">
           {core.map((p) => {
             const line = getLineColour(p.slug);
             return (
-              <li key={p.slug} className="grid gap-x-12 gap-y-7 lg:grid-cols-[17rem_1fr]">
+              <li key={p.slug} className="grid gap-x-12 gap-y-6 border-t border-border py-8 lg:grid-cols-[17rem_1fr]">
                 <div>
-                  <h3
-                    className={cn(
-                      'w-fit rounded-md px-3 py-1 text-h2 text-background',
-                      line.bg,
-                    )}
-                  >
-                    {p.name}
-                  </h3>
-                  <p className="mt-3 text-pretty">{p.oneLiner}</p>
+                  <h3 className={cn('text-h2', line.text)}>{p.name}</h3>
+                  <p className="mt-1.5 text-pretty">{p.oneLiner}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
                     <ArrowLink href={`/products/${p.slug}`}>Explore {p.name}</ArrowLink>
                     <StatusBadge status={p.status} />
@@ -95,23 +88,25 @@ export default function HomePage() {
 
       {embed ? (
         <Band tone="embed" labelledBy="embed-title">
-          <Container className="grid gap-12 py-16 sm:py-24 lg:grid-cols-2 lg:items-center lg:gap-16">
-            <div>
-              <h2 id="embed-title" className="text-h1">
-                {embed.headline}
-              </h2>
-              <p className="mt-5 text-lg text-pretty text-muted-foreground">{embed.problem}</p>
-              <div className="mt-8">
-                <Bullets items={embed.trustPoints} />
+          <Container className="py-14 sm:py-20">
+            <div className="grid gap-x-16 gap-y-7 lg:grid-cols-2">
+              <div>
+                <h2 id="embed-title" className="max-w-xl text-h1">
+                  {embed.headline}
+                </h2>
+                <p className="mt-4 max-w-xl text-pretty text-muted-foreground">{embed.problem}</p>
               </div>
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <ButtonLink href={`/products/${embed.slug}`} arrow>
-                  See how Embed works
-                </ButtonLink>
-                <ArrowLink href={webAppLinks.embedDocs}>Embed documentation</ArrowLink>
+              <div>
+                <Bullets items={embed.trustPoints} />
+                <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                  <ButtonLink href={`/products/${embed.slug}`} arrow>
+                    See how Embed works
+                  </ButtonLink>
+                  <ArrowLink href={webAppLinks.embedDocs}>Embed documentation</ArrowLink>
+                </div>
               </div>
             </div>
-            <div className="grid min-w-0 gap-5">
+            <div className="mt-10 grid min-w-0 gap-5 lg:grid-cols-2">
               <TenantDemo />
               <CodeBlock label="The whole integration, in React" code={embedReactSnippet} />
             </div>
@@ -121,7 +116,7 @@ export default function HomePage() {
 
       {gitql ? (
         <Section id="gitql" title={gitql.headline} lead={gitql.problem}>
-          <div className="grid gap-8 lg:grid-cols-2">
+          <div className="grid min-w-0 gap-5 lg:grid-cols-2">
             <GitqlIllustration />
             <CodeBlock label="Put a PostgreSQL schema under version control" code={gitqlQuickstartSnippet} />
           </div>
@@ -146,7 +141,7 @@ export default function HomePage() {
       <Section id="principles" title="House rules, on every product.">
         <dl className="grid">
           {STUDIO_PRINCIPLES.map((p) => (
-            <div key={p.title} className="grid gap-x-12 gap-y-1 border-t border-border py-5 md:grid-cols-[20rem_1fr]">
+            <div key={p.title} className="grid gap-x-12 gap-y-1 border-t border-border py-3.5 md:grid-cols-[20rem_1fr]">
               <dt className="text-h3 font-semibold">{p.title}</dt>
               <dd className="max-w-2xl text-pretty text-muted-foreground">{p.body}</dd>
             </div>

@@ -5,9 +5,9 @@
 
 /* Tokens, theme and base styles come from @noesis/ui (packages/ui). No colour literals here. */
 
-/* Anchored ids (assistant source links, in-page links) clear the sticky 4rem header. */
+/* Anchored ids (assistant source links, in-page links) clear the sticky 3.5rem header. */
 [id] {
-  scroll-margin-top: 5rem;
+  scroll-margin-top: 4.5rem;
 }
 
 /* Ask Noesis presence dot: pulses only when motion is allowed. */

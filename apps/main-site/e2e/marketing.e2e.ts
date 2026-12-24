@@ -63,7 +63,7 @@ async function internalLinks(page: Page): Promise<string[]> {
 
 for (const scheme of ['light', 'dark'] as const) {
   test.describe(`marketing (${scheme})`, () => {
-    test.use({ colorScheme: scheme });
+    test.beforeEach(({ page }) => page.addInitScript((s) => localStorage.setItem('noesis-theme', s), scheme));
 
     for (const route of ROUTES) {
       test(`${route}: smoke and a11y`, async ({ page, request }) => {
@@ -142,6 +142,18 @@ for (const width of [375, 768, 1440] as const) {
     }
   });
 }
+
+test('is dark by default, and a light choice persists', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+  await page.getByRole('button', { name: 'Use light theme' }).click();
+  await expect(page.locator('html')).toHaveClass(/\blight\b/);
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/\blight\b/);
+  await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
+  await expect(page.getByRole('button', { name: 'Use dark theme' })).toBeVisible();
+});
 
 test('301 redirects preserve all legacy marketing URLs', async ({ request }) => {
   for (const [oldPath, newPath] of OLD_REDIRECTS) {

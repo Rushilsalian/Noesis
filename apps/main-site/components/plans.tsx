@@ -33,22 +33,22 @@ function PlanCards({ cards }: { cards: readonly PlanCard[] }) {
           key={def.slug}
           id={`plan-${def.slug}`}
           className={cn(
-            'flex flex-col rounded-lg border bg-background p-6 sm:p-7',
-            featured ? 'border-2 border-foreground' : 'border-border',
+            'flex flex-col rounded-md border bg-card p-5 sm:p-6',
+            featured ? 'border-primary' : 'border-border',
           )}
         >
           <h3 className="text-h3">{def.name}</h3>
           <p className="mt-3 flex items-baseline gap-1.5">
-            <span className="text-[length:2.5rem] leading-none font-bold tracking-tight tabular-nums">
+            <span className="text-[length:2rem] leading-none font-semibold tracking-tight tabular-nums">
               {formatInr(def.monthlyInr)}
             </span>
             <span className="text-muted-foreground">/ month</span>
           </p>
           <p className="mt-4 min-h-12 text-pretty text-muted-foreground">{def.tagline}</p>
-          <ul className="mt-6 grid gap-3 border-t border-border pt-6">
+          <ul className="mt-5 grid gap-2.5 border-t border-border pt-5 text-small">
             {def.features.map((f) => (
               <li key={f} className="flex gap-2.5">
-                <Check aria-hidden="true" className="mt-1 size-4 shrink-0" strokeWidth={2.25} />
+                <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={2.25} />
                 <span className="text-pretty">{f}</span>
               </li>
             ))}

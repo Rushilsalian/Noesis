@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type KeyboardEvent } from 'react';
+import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '@noesis/ui/lib/cn';
 import { ROUTES, TALL_MAP, traceImpact, WIDE_MAP, type MapLayout } from './route-map-data';
 
@@ -34,7 +34,7 @@ function MapSvg({
       aria-label="Map of a sample SQL Server scan. Choose a table to see what depends on it."
       className={cn('h-auto w-full', className)}
     >
-      <g fill="none" strokeWidth={map.plates ? 9 : 8} strokeLinejoin="round" strokeLinecap="round">
+      <g fill="none" strokeWidth={6} strokeLinejoin="round" strokeLinecap="round">
         {ordered.map((r) => (
           <path
             key={r.id}
@@ -60,7 +60,7 @@ function MapSvg({
                   rx={4}
                   className="mk-route"
                   strokeWidth={3}
-                  style={{ fill: on ? r.colour : 'var(--muted)', stroke: 'var(--background)' }}
+                  style={{ fill: on ? r.colour : 'var(--muted)', stroke: 'var(--card)' }}
                 />
                 <text
                   x={x}
@@ -104,7 +104,7 @@ function MapSvg({
               y1={y1}
               x2={x2}
               y2={y2}
-              strokeWidth={26}
+              strokeWidth={22}
               strokeLinecap="round"
               className="mk-route"
               style={{ stroke: lit ? 'var(--foreground)' : 'var(--input)' }}
@@ -114,10 +114,10 @@ function MapSvg({
               y1={y1}
               x2={x2}
               y2={y2}
-              strokeWidth={15}
+              strokeWidth={14}
               strokeLinecap="round"
               className="mk-route"
-              style={{ stroke: isSelected ? 'var(--signal)' : 'var(--background)' }}
+              style={{ stroke: isSelected ? 'var(--signal)' : 'var(--card)' }}
             />
             <text
               x={lx}
@@ -127,7 +127,7 @@ function MapSvg({
               className="underline-offset-4 group-hover:underline"
               style={{
                 fontSize: map.plates ? 16 : 15,
-                fontWeight: lit ? 700 : 500,
+                fontWeight: lit ? 600 : 400,
                 fill: lit ? 'var(--foreground)' : 'var(--muted-foreground)',
               }}
             >
@@ -145,30 +145,62 @@ export function RouteMap() {
   const [picked, setPicked] = useState<string | null>(null);
   const selected = picked ?? HUB;
   const impact = traceImpact(selected);
-  const n = impact.routes.size;
+  const routes = ROUTES.filter((r) => impact.routes.has(r.id));
+  const objects = [...impact.stations];
 
   return (
-    <figure className="overflow-hidden rounded-lg border-2 border-foreground bg-background text-foreground">
-      <div className="px-3 pt-5 sm:px-6 sm:pt-6">
+    <figure className="overflow-hidden rounded-md border border-border bg-card text-foreground">
+      <div className="px-3 pt-4 sm:px-5">
         <MapSvg map={WIDE_MAP} selected={selected} onSelect={setPicked} drawIn={picked === null} className="hidden md:block" />
         <MapSvg map={TALL_MAP} selected={selected} onSelect={setPicked} drawIn={picked === null} className="mx-auto max-w-sm pb-2 md:hidden" />
       </div>
-      <figcaption className="mt-4 flex flex-col gap-x-8 gap-y-2 border-t-2 border-foreground px-5 py-4 sm:px-7 md:flex-row md:items-center md:justify-between">
-        <p aria-live="polite" className="text-pretty">
-          {n > 0 ? (
-            <>
-              Change <strong className="font-bold">{selected}</strong> and you touch{' '}
-              <strong className="font-bold">{plural(n, 'routine')}</strong> and{' '}
-              <strong className="font-bold">{plural(impact.stations.size, 'object')}</strong> downstream.
-            </>
-          ) : (
-            <>
-              Nothing on this map reads <strong className="font-bold">{selected}</strong>. It is the end of the line.
-            </>
-          )}
-        </p>
-        <p className="shrink-0 text-small text-muted-foreground">Tables are stations, routines are lines. Sample scan.</p>
+      <figcaption className="mt-3 border-t border-border text-small">
+        <div className="grid md:min-h-28 md:grid-cols-[1.1fr_1.3fr_1.3fr] md:divide-x md:divide-border">
+          <div className="px-4 pt-4 pb-2 sm:px-5 md:pb-4">
+            <p aria-live="polite" className="text-pretty">
+              {routes.length > 0 ? (
+                <>
+                  Change <strong className="font-semibold text-signal">{selected}</strong> and you touch{' '}
+                  <strong className="font-semibold">{plural(routes.length, 'routine')}</strong> and{' '}
+                  <strong className="font-semibold">{plural(objects.length, 'object')}</strong> downstream.
+                </>
+              ) : (
+                <>
+                  Nothing on this map reads <strong className="font-semibold text-signal">{selected}</strong>. It is the
+                  end of the line.
+                </>
+              )}
+            </p>
+            <p className="mt-2 text-caption text-muted-foreground">Select any table. Sample scan.</p>
+          </div>
+          <Readout title="Routines to review">
+            {routes.map((r) => (
+              <li key={r.id} className="flex items-center gap-2">
+                <span aria-hidden="true" className="h-1.5 w-3 shrink-0" style={{ background: r.colour }} />
+                {short(r.id)}
+              </li>
+            ))}
+          </Readout>
+          <Readout title="Objects downstream">
+            {objects.map((id) => (
+              <li key={id}>{short(id)}</li>
+            ))}
+          </Readout>
+        </div>
       </figcaption>
     </figure>
+  );
+}
+
+function Readout({ title, children }: { title: string; children: ReactNode[] }) {
+  return (
+    <div className="hidden px-5 py-4 md:block">
+      <p className="text-caption text-muted-foreground">{title}</p>
+      {children.length > 0 ? (
+        <ul className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-0.5 font-mono text-caption">{children}</ul>
+      ) : (
+        <p className="mt-1.5">None</p>
+      )}
+    </div>
   );
 }

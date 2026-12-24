@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
-import { marketingBands, marketingLight } from '@noesis/ui/tokens/marketing';
+import { marketingBands, marketingDark } from '@noesis/ui/tokens/marketing';
 import { getLineColour } from '../../components/line-colour';
 
 export const ogSize = { width: 1200, height: 630 };
@@ -21,7 +21,7 @@ async function fonts() {
   ];
 }
 
-/** Open Graph card: a wayfinding sign in the product's line colour (signal yellow by default). */
+/** Open Graph card: near-black, with a track in the product's line colour (signal yellow by default). */
 export async function renderOgCard({
   label,
   title,
@@ -34,10 +34,8 @@ export async function renderOgCard({
   /** Product slug; picks the line colour. */
   product?: string;
 }) {
-  const band = product ? getLineColour(product).band : 'signal';
-  const c = band === 'ink' ? marketingBands.signal : marketingBands[band];
-  const ink = marketingLight.foreground;
-  const paper = marketingLight.background;
+  const band = product ? getLineColour(product).band : 'ink';
+  const c = band === 'ink' ? marketingDark : marketingBands[band];
   return new ImageResponse(
     (
       <div
@@ -57,8 +55,7 @@ export async function renderOgCard({
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '28px 72px',
-            background: ink,
-            color: paper,
+            borderBottom: `2px solid ${c.border}`,
             fontSize: 30,
           }}
         >
@@ -84,9 +81,9 @@ export async function renderOgCard({
           ) : null}
         </div>
         <svg width="1200" height="90" viewBox="0 0 1200 90">
-          <path d="M0 40 H1200" stroke={c.foreground} strokeWidth="12" />
+          <path d="M0 40 H1200" stroke={c.primary} strokeWidth="12" />
           {[84, 430, 776, 1122].map((x) => (
-            <circle key={x} cx={x} cy="40" r="17" fill={paper} stroke={ink} strokeWidth="9" />
+            <circle key={x} cx={x} cy="40" r="17" fill={c.background} stroke={c.foreground} strokeWidth="8" />
           ))}
         </svg>
       </div>

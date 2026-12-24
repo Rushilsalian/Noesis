@@ -1,5 +1,5 @@
 /**
- * Marketing theme ("Wayfinding", docs/design/direction-wayfinding.md): apps/main-site only.
+ * Marketing theme ("Control room", docs/design/direction-control-room.md): apps/main-site only.
  *
  * Overrides the Schematic tokens by name, so shared components pick it up unchanged.
  * `src/styles/marketing-tokens.css` is GENERATED from this file by scripts/gen-ui-tokens.mjs.
@@ -51,24 +51,24 @@ export type MarketingToken = keyof typeof marketingLight;
 type MarketingColors = Record<MarketingToken, string>;
 
 export const marketingDark: MarketingColors = {
-  background: '#0E1113',
-  foreground: '#F1F4F4',
-  surface: '#171B1E',
-  card: '#171B1E',
-  'card-foreground': '#F1F4F4',
-  popover: '#171B1E',
-  'popover-foreground': '#F1F4F4',
-  muted: '#1E2427',
-  'muted-foreground': '#A8B1B5',
-  border: '#30383C',
-  input: '#768186',
+  background: '#090B0D',
+  foreground: '#E9EDEE',
+  surface: '#111517',
+  card: '#111517',
+  'card-foreground': '#E9EDEE',
+  popover: '#111517',
+  'popover-foreground': '#E9EDEE',
+  muted: '#15191C',
+  'muted-foreground': '#9DA7AC',
+  border: '#262C30',
+  input: '#6B767C',
   ring: SIGNAL,
   primary: SIGNAL,
   'primary-foreground': INK,
-  secondary: '#1E2427',
-  'secondary-foreground': '#F1F4F4',
-  accent: '#1E2427',
-  'accent-foreground': '#F1F4F4',
+  secondary: '#15191C',
+  'secondary-foreground': '#E9EDEE',
+  accent: '#1C2125',
+  'accent-foreground': '#E9EDEE',
   success: '#3CCB8A',
   warning: '#F0B44C',
   signal: SIGNAL,
@@ -88,41 +88,26 @@ export const marketingDark: MarketingColors = {
   'chart-8': '#A8B1B5',
 };
 
-/** Full-bleed coloured bands. Fixed in both modes; each re-declares what sits on the colour. */
-function lineBand(background: string, raised: string, border: string, soft: string): Partial<MarketingColors> {
+/** Product bands: near-black in both modes, with the line colour as the only accent. */
+function lineBand(line: string, background: string, raised: string, border: string): MarketingColors {
   return {
+    ...marketingDark,
     background,
-    foreground: PAPER,
+    surface: raised,
     card: raised,
-    'card-foreground': PAPER,
+    popover: raised,
     muted: raised,
-    'muted-foreground': soft,
     border,
-    input: soft,
-    ring: PAPER,
-    primary: PAPER,
-    'primary-foreground': INK,
-    success: PAPER,
-    warning: SIGNAL,
-    'family-data': PAPER,
+    ring: line,
+    primary: line,
   };
 }
 
 export const marketingBands = {
-  signal: {
-    ...marketingLight,
-    background: SIGNAL,
-    card: '#FFDB5C',
-    muted: '#FFDB5C',
-    'muted-foreground': '#443B12',
-    border: '#B38C00',
-    input: '#6B5710',
-    'family-data': INK,
-  },
-  lineage: lineBand('#0A57C2', '#08469D', '#4A86DB', '#DCE9FB'),
-  embed: lineBand('#C8321A', '#A32612', '#E27A67', '#FFE9E4'),
-  gitql: lineBand('#0A7346', '#075A36', '#4DA27B', '#DDF3E8'),
-} as const satisfies Record<string, Partial<MarketingColors>>;
+  lineage: lineBand(marketingDark['line-lineage'], '#090E16', '#0F1724', '#20304A'),
+  embed: lineBand(marketingDark['line-embed'], '#120B09', '#1D1310', '#432A23'),
+  gitql: lineBand(marketingDark['line-gitql'], '#08100C', '#0E1A14', '#1D3A2B'),
+} as const satisfies Record<string, MarketingColors>;
 
 export type MarketingBand = keyof typeof marketingBands;
 
@@ -133,11 +118,11 @@ export const marketingFonts = {
 } as const;
 
 export const marketingType = {
-  display: { size: 'clamp(2.75rem, 6.4vw, 5.75rem)', lineHeight: '0.98', tracking: '-0.035em', weight: '700' },
-  h1: { size: 'clamp(2rem, 3.8vw, 3.25rem)', lineHeight: '1.06', tracking: '-0.028em', weight: '700' },
-  h2: { size: '1.625rem', lineHeight: '1.2', tracking: '-0.015em', weight: '700' },
-  h3: { size: '1.25rem', lineHeight: '1.3', tracking: '-0.01em', weight: '650' },
-  body: { size: '1.0625rem', lineHeight: '1.55', tracking: '0em', weight: '400' },
-  small: { size: '0.9375rem', lineHeight: '1.5', tracking: '0em', weight: '400' },
+  display: { size: 'clamp(2.375rem, 4.6vw, 4rem)', lineHeight: '1.02', tracking: '-0.032em', weight: '600' },
+  h1: { size: 'clamp(1.75rem, 2.7vw, 2.375rem)', lineHeight: '1.12', tracking: '-0.022em', weight: '600' },
+  h2: { size: '1.375rem', lineHeight: '1.25', tracking: '-0.012em', weight: '600' },
+  h3: { size: '1.0625rem', lineHeight: '1.35', tracking: '-0.005em', weight: '600' },
+  body: { size: '1rem', lineHeight: '1.55', tracking: '0em', weight: '400' },
+  small: { size: '0.875rem', lineHeight: '1.5', tracking: '0em', weight: '400' },
   caption: { size: '0.8125rem', lineHeight: '1.45', tracking: '0em', weight: '400' },
 } as const;

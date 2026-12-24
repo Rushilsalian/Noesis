@@ -84,7 +84,7 @@ const colorBlock = (colors, mode) => [
   ...Object.entries(colors).map(([name, value]) => decl(name, value)),
 ];
 
-/** Pure renderer for the main-site theme. `.mk-paper` resets to light inside a coloured band. */
+/** Pure renderer for the main-site theme. Product bands stay dark in both modes. */
 export function renderMarketingCss(t) {
   const dark = colorBlock(t.marketingDark, 'dark');
   const statics = Object.entries(t.marketingFonts).map(([name, value]) => decl(`font-${name}`, value));
@@ -116,14 +116,10 @@ export function renderMarketingCss(t) {
     '',
     ...Object.entries(t.marketingBands).flatMap(([name, colors]) => [
       `.mk-band-${name} {`,
-      ...colorBlock(colors, 'light'),
+      ...colorBlock(colors, 'dark'),
       '}',
       '',
     ]),
-    '.mk-paper {',
-    ...colorBlock(t.marketingLight, 'light'),
-    '}',
-    '',
   ].join('\n');
 }
 

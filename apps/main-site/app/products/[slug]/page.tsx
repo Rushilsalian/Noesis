@@ -97,11 +97,7 @@ function waitlistCopy(name: string, status: ProductStatus): { title: string; lea
 
 function productVisual(slug: string) {
   if (slug === 'lineage') {
-    return (
-      <div className="mk-paper bg-transparent">
-        <RouteMap />
-      </div>
-    );
+    return <RouteMap />;
   }
   if (slug === 'embed') return <TenantDemo />;
   if (slug === 'atlas') return <AtlasIllustration />;
@@ -161,7 +157,7 @@ export default async function ProductDetailPage({
       <Band labelledBy="page-title" tone={line.band}>
         <Container
           className={cn(
-            'py-14 sm:py-20',
+            'py-12 sm:py-16',
             product.slug === 'embed' || product.slug === 'gitql' || product.slug === 'atlas'
               ? 'grid items-center gap-12 lg:grid-cols-2 lg:gap-16'
               : null,
@@ -175,11 +171,11 @@ export default async function ProductDetailPage({
             </div>
             <h1
               id="page-title"
-              className="max-w-5xl text-[length:clamp(2.5rem,5vw,4.5rem)] leading-none font-bold tracking-[-0.032em]"
+              className="mk-display max-w-4xl"
             >
               {product.headline}
             </h1>
-            <p className="mt-6 max-w-2xl text-lg text-pretty text-muted-foreground">{product.oneLiner}</p>
+            <p className="mt-5 max-w-2xl text-pretty text-muted-foreground">{product.oneLiner}</p>
 
             <div className="mt-8 flex flex-wrap gap-3">
               {renderCta(product.cta, 'primary')}
@@ -201,7 +197,7 @@ export default async function ProductDetailPage({
             ) : null}
             {product.lab ? <LabNotice name={product.name} lab={product.lab} className="mt-8 max-w-2xl" /> : null}
           </div>
-          {visual ? <div className={cn('min-w-0', product.slug === 'lineage' && 'mt-12')}>{visual}</div> : null}
+          {visual ? <div className={cn('min-w-0', product.slug === 'lineage' && 'mt-10')}>{visual}</div> : null}
         </Container>
       </Band>
 
@@ -229,11 +225,13 @@ export default async function ProductDetailPage({
           title="Every command you need."
           lead="Copy, replace the server, database and login with yours, and run. Everything except share stays on your machine."
         >
-          <ol className="flex flex-col gap-14">
+          <ol className="grid">
             {lineageGuide.map((step) => (
-              <li key={step.id} id={`get-started-${step.id}`} className="flex min-w-0 flex-col gap-3">
-                <h3 className="text-h3">{step.title}</h3>
-                <p className="max-w-3xl text-pretty text-muted-foreground">{step.body}</p>
+              <li key={step.id} id={`get-started-${step.id}`} className="grid min-w-0 gap-x-10 gap-y-4 border-t border-border py-7 lg:grid-cols-[20rem_minmax(0,1fr)]">
+                <div>
+                  <h3 className="text-h3">{step.title}</h3>
+                  <p className="mt-1.5 text-small text-pretty text-muted-foreground">{step.body}</p>
+                </div>
                 <CodeBlock label={step.label} code={step.code} />
               </li>
             ))}

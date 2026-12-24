@@ -40,7 +40,7 @@ export function LabList({ products }: { products: readonly ProductEntry[] }) {
         <li key={p.slug}>
           <Link
             href={`/products/${p.slug}`}
-            className="group flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:gap-5"
+            className="group flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:gap-5"
           >
             <span className="flex min-w-40 items-center gap-2.5">
               <ProductIcon slug={p.slug} family={p.family} surface="glyph" className="size-4" />

@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { STUDIO_DESCRIPTION } from '@noesis/shared';
-import { ThemeScript } from '@noesis/ui/layout/theme-script';
-import { marketingDark, marketingLight } from '@noesis/ui/tokens/marketing';
+import { THEME_STORAGE_KEY } from '@noesis/ui/lib/theme';
+import { marketingDark } from '@noesis/ui/tokens/marketing';
 import { AssistantMount } from '../components/assistant/mount';
 import { HOME_TITLE, organizationJsonLd } from '../components/seo';
 import { SiteFooter } from '../components/site-footer';
@@ -19,21 +19,21 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: marketingLight.background },
-    { media: '(prefers-color-scheme: dark)', color: marketingDark.background },
-  ],
+  themeColor: marketingDark.background,
 };
+
+/** The site is dark unless the visitor chose light. Runs before first paint. */
+const THEME_INIT = `try{if(localStorage.getItem('${THEME_STORAGE_KEY}')==='light')document.documentElement.classList.replace('dark','light')}catch(e){}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${hyperlegible.variable} ${hyperlegibleMono.variable}`}
+      className={`dark ${hyperlegible.variable} ${hyperlegibleMono.variable}`}
       suppressHydrationWarning
     >
       <head>
-        <ThemeScript />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         {/* GTM fires Page View triggers on this event, so it must be queued before the container loads. */}
         <script
           dangerouslySetInnerHTML={{

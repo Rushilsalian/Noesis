@@ -23,7 +23,7 @@ export function TenantDemo() {
   const total = tenant.bars.reduce((sum, [, v]) => sum + v, 0);
 
   return (
-    <figure className="mk-paper overflow-hidden rounded-lg border-2 border-foreground bg-background text-foreground">
+    <figure className="overflow-hidden rounded-md border border-border bg-card text-foreground">
       <div className="border-b border-border p-4 sm:px-6">
         <p id="tenant-demo-label" className="text-small text-muted-foreground">
           Signed in to your product as
@@ -39,7 +39,7 @@ export function TenantDemo() {
                 'min-h-10 rounded-md border px-3 text-small font-semibold transition-colors',
                 t.id === tenant.id
                   ? 'border-line-embed bg-line-embed text-background'
-                  : 'border-input bg-background hover:bg-muted',
+                  : 'border-input hover:bg-accent',
               )}
             >
               {t.name}
@@ -54,7 +54,7 @@ export function TenantDemo() {
             {total}
           </p>
         </div>
-        <ul className="mt-5 grid h-44 grid-cols-5 gap-3">
+        <ul className="mt-5 grid h-40 grid-cols-5 gap-3">
           {tenant.bars.map(([day, value]) => (
             <li key={day} className="flex min-h-0 flex-col items-center justify-end gap-1.5 text-small">
               <span className="tabular-nums">{value}</span>

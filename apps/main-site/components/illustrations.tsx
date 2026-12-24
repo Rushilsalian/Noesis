@@ -69,14 +69,14 @@ export function GitqlIllustration() {
     { x: 480, y: 200, label: 'merge' },
   ];
   return (
-    <figure className="mk-paper flex flex-col overflow-hidden rounded-lg border-2 border-foreground bg-background text-foreground">
+    <figure className="flex flex-col overflow-hidden rounded-md border border-border bg-card text-foreground">
       <svg
         viewBox="0 0 560 270"
         role="img"
         aria-label="Diagram: a schema branch leaves main, gets two commits and merges back"
         className="my-auto h-auto w-full"
       >
-        <g fill="none" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round">
+        <g fill="none" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
           <path d="M60 200 H530" style={{ stroke: 'var(--input)' }} />
           <path
             d="M60 200 H80 L200 80 H340 L460 200 H480"
@@ -87,7 +87,7 @@ export function GitqlIllustration() {
         </g>
         {commits.map((c) => (
           <g key={c.label}>
-            <circle cx={c.x} cy={c.y} r={11} strokeWidth={6} style={{ fill: 'var(--background)', stroke: 'var(--foreground)' }} />
+            <circle cx={c.x} cy={c.y} r={9} strokeWidth={4} style={{ fill: 'var(--card)', stroke: 'var(--foreground)' }} />
             <text
               x={c.x}
               y={c.y < 100 ? c.y - 30 : c.y + 36}
@@ -102,7 +102,7 @@ export function GitqlIllustration() {
           main
         </text>
       </svg>
-      <figcaption className="border-t-2 border-foreground px-5 py-4">
+      <figcaption className="border-t border-border px-4 py-3">
         <code className="font-mono text-small font-semibold">gitql plan --to main</code>
         <p className="mt-1 text-small text-muted-foreground">
           Writes the migration SQL and a risk report. Nothing runs until you apply it.
