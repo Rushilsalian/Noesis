@@ -1,6 +1,6 @@
 # Lineage by Noesis for VS Code
 
-See what breaks if you change the SQL object you have open. The extension reads a `lineage.json` from your workspace and shows the upstream and downstream impact of the procedure, view, function or table in the active `.sql` file.
+See what breaks if you change the SQL object you have open. The extension reads a `lineage.json` from your workspace and shows the upstream and downstream impact of the procedure, view, function, trigger or table in the active `.sql` file.
 
 It is free (Apache-2.0), works offline, and sends nothing anywhere: no network calls, no telemetry.
 

@@ -3,7 +3,7 @@
   "displayName": "Lineage by Noesis",
   "description": "See what breaks if you change the SQL object you have open: upstream and downstream impact from a local lineage.json. Offline, no telemetry.",
   "version": "0.1.0",
-  "publisher": "noesis",
+  "publisher": "usenoesis",
   "license": "Apache-2.0",
   "private": true,
   "type": "commonjs",
