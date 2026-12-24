@@ -60,7 +60,8 @@ On SQL Server the scan needs `VIEW DEFINITION` (and `VIEW DATABASE STATE` only f
 
 - **Dynamic SQL** is parsed only when it is a string literal. Anything built at run time is marked `partial`.
 - **Encrypted modules** cannot be read.
-- **Triggers**, SSIS packages and SQL Agent jobs are not covered in v1.
+- **Triggers** on tables and views are covered from version 0.3.0. DDL and logon triggers are not.
+- SSIS packages and SQL Agent jobs are not covered.
 - Some T-SQL (for example full-text predicates) is reported as a parse issue on that module.
 
 The viewer lists the modules it could not fully parse, which is itself useful: those are your riskiest objects.

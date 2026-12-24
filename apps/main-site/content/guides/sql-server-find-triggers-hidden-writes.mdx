@@ -30,9 +30,43 @@ WHERE t.parent_class = 1;
 
 PostgreSQL: query `pg_trigger` (exclude internal triggers with `NOT tgisinternal`) and read the trigger function with `pg_get_functiondef`.
 
-## What lineage tools may not show
+## See what each trigger writes
 
-**[Lineage by Noesis](/products/lineage) does not cover triggers yet.** Its procedure, function and view lineage is useful, but a table's "who writes here?" answer can be incomplete if a trigger is involved. Use the catalog query above alongside it, and treat trigger inventory as a manual step.
+A list of triggers does not tell you where the data goes. From version 0.3.0, [Lineage by Noesis](/products/lineage) reads table and view triggers in SQL Server and PostgreSQL and adds them to the map: which table fires each one, when, whether it is enabled, and what it writes.
+
+You can try it without a database. Save this as a `.sql` file in a folder called `db`:
+
+```sql
+CREATE TABLE dbo.orders (id int, total money, status varchar(20));
+GO
+CREATE TABLE dbo.audit_log (order_id int, old_total money, new_total money);
+GO
+CREATE TRIGGER dbo.trg_orders_audit ON dbo.orders AFTER UPDATE AS
+IF UPDATE(total)
+  INSERT INTO dbo.audit_log (order_id, old_total, new_total)
+  SELECT i.id, d.total, i.total
+  FROM inserted i JOIN deleted d ON d.id = i.id;
+GO
+```
+
+```bash
+uvx noesis-lineage@latest scan-files db --dialect tsql -o lineage.json
+uvx noesis-lineage@latest impact dbo.orders --column total --direction down
+```
+
+```
+Impact (down) from [dbo].[orders].total: 2 hop(s)
+  [1] (direct) [dbo].[orders].total -> [dbo].[audit_log].new_total
+  [1] (direct) [dbo].[orders].total -> [dbo].[audit_log].old_total
+```
+
+`inserted` and `deleted` are traced back to `orders`, the table the trigger is on. In PostgreSQL, `NEW` and `OLD` in the trigger function work the same way.
+
+What it does not cover:
+
+- DDL, logon and server triggers, and triggers in MySQL or Oracle.
+- The body of a trigger created `WITH ENCRYPTION`. The trigger still appears, without its column lineage.
+- SQL that a trigger builds at run time.
 
 ## What to do with the list
 
