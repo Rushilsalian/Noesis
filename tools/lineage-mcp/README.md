@@ -1,6 +1,6 @@
 # noesis-lineage-mcp
 
-An MCP server for [Lineage by Noesis](../lineage-cli). Agents can summarise a `lineage.json`, find objects, trace column- or object-level impact, and render the offline viewer, compare two scans, merge databases, list unused objects and build a graph from a folder of `.sql` files. The hosted viewer is <https://lineage.usenoesis.dev>.
+An MCP server for [Lineage by Noesis](https://github.com/usenoesis/Noesis/tree/main/tools/lineage-cli). Agents can summarise a `lineage.json`, find objects, trace column- or object-level impact, and render the offline viewer, compare two scans, merge databases, list unused objects and build a graph from a folder of `.sql` files. The hosted viewer is <https://lineage.usenoesis.dev>.
 
 It runs locally over stdio and **uploads nothing**. There is no `share` tool. Database passwords are read from the server's environment, never from tool arguments.
 
@@ -43,11 +43,11 @@ The server depends on `noesis-lineage[mssql]`, so `lineage_scan` works for SQL S
 
 Requires [uv](https://docs.astral.sh/uv/). The server needs `noesis-lineage` 0.3.0 or newer, which `uv` fetches for you.
 
-The package is not on PyPI yet, so install it from the repository:
-
 ```bash
-uv tool install "git+https://github.com/usenoesis/Noesis#subdirectory=tools/lineage-mcp"
+uv tool install noesis-lineage-mcp
 ```
+
+Upgrade later with `uv tool upgrade noesis-lineage-mcp`.
 
 Claude Code:
 
@@ -96,4 +96,4 @@ cd tools/lineage-mcp && uv sync && uv run pytest
 uv run ruff check . && uv run ruff format --check . && uv run mypy --strict src
 ```
 
-Spec: [`docs/specs/mcp-and-skills.md`](../../docs/specs/mcp-and-skills.md).
+Spec: [`docs/specs/mcp-and-skills.md`](https://github.com/usenoesis/Noesis/blob/main/docs/specs/mcp-and-skills.md).
