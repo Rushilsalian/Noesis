@@ -1,4 +1,4 @@
-# Spec: Lineage next (triggers, PR comment, data dictionary, drift alerts, jobs and packages)
+# Spec: Lineage next (triggers, PR comment, data dictionary, drift alerts, jobs and reports)
 
 > Status: DRAFT, awaiting founder approval · Branch: one per milestone
 > Builds on `lineage.md`, `lineage-platform.md`, `column-lineage-impact.md`, `postgres-lineage.md`. Founder decisions of 2026-12-24 and open questions are in §9.
@@ -17,18 +17,18 @@
 | M2 | Pull request comment | CLI + example workflow | no | no |
 | M3 | Data dictionary (`docs`) | CLI | no | yes (catalog queries) |
 | M4 | Scheduled scans and drift alerts | Lineage app (paid) | yes | yes |
-| M5 | SQL Agent jobs, SSIS, SSRS | CLI | no | yes (msdb, XML input) |
+| M5 | SQL Agent jobs, SSRS reports | CLI | no | yes (msdb, XML input) |
 
 **Releases:** A = M1 + M2 + M3 (one CLI minor), B = M4, C = M5. M4 depends on M1, because alerts on a graph without triggers would be misleading.
 
-**Non-goals:** DDL, logon and server triggers; MySQL, Oracle and Snowflake triggers (M1 warns instead of staying silent); a published GitHub Action or GitHub App; hosted scans of jobs; running or decrypting SSIS packages; graph schema v2.
+**Non-goals:** DDL, logon and server triggers; MySQL, Oracle and Snowflake triggers (M1 warns instead of staying silent); a published GitHub Action or GitHub App; hosted scans of jobs; SSIS packages (revisit when a customer asks); graph schema v2.
 
 ## 2. Contracts (`packages/shared`, mirrored in `validate.py`)
 
 `schemaVersion` stays 1 and every change is additive, as in `lineage-platform.md` §3. Older CLIs and viewers reject graphs that use the new values; the README says so.
 
 **Graph**
-- `LineageNodeType` + `trigger` (M1), `job`, `package`, `report` (M5). `trigger` joins `MODULE_TYPES`, so `parseStatus` is required.
+- `LineageNodeType` + `trigger` (M1), `job`, `report` (M5). `trigger` joins `MODULE_TYPES`, so `parseStatus` is required.
 - `LineageEdgeKind` + `fires`, always table or view → trigger.
 - `LineageNode.trigger?: {timing: 'before'|'after'|'instead_of', events: ('insert'|'update'|'delete'|'truncate')[], enabled: boolean}`.
 - `LineageNode.description?` and `LineageColumn.description?`, ≤ 2,000 characters (M3).
@@ -124,17 +124,16 @@
 
 **Acceptance:** RLS tests for cross-workspace reads and writes; double cron delivery creates one scan; five due schedules in one workspace all run from one tick; removed creator, expired plan and exhausted quota each pause or skip correctly; Slack URL validation rejects look-alike hosts; no names in alerts or logs by default.
 
-## 7. M5: SQL Agent jobs, SSIS and SSRS
+## 7. M5: SQL Agent jobs and SSRS reports
 
-**Order:** jobs first, then SSRS, then SSIS. Each can ship alone.
+**Order:** jobs first, then SSRS. Each can ship alone. A job step that runs an SSIS package gives `unsupported_statement`, so the gap is visible.
 
 - **SQL Agent:** opt-in `scan --include-jobs`, bound SELECTs on `msdb`. Node `[~agent].[job name]`; T-SQL steps are parsed in the step's database. PowerShell, CmdExec and other steps give `unsupported_statement`.
   - Step commands can contain credentials. Command text is never written to the graph, even with `--include-sql`, and is redacted from `--dump-catalog`.
   - `SQLAgentReaderRole` can list all jobs; a lower role sees only its own, which would silently under-report. The scan must detect this and mark the result partial. **Spike first:** confirm the minimum read-only grant for job steps on a real instance.
-- **SSRS (`.rdl`):** `scan-files` reads dataset queries and stored-procedure calls. Node `[~reports].[path]`. Shared datasets resolve when the `.rsd` file is in the folder.
-- **SSIS (`.dtsx`):** Execute SQL tasks, and OLE DB sources and destinations. Node `[~packages].[path]`. Expressions and variables give `variable_unresolved`; encrypted packages give `encrypted`. Connection strings are never stored.
+- **SSRS (`.rdl`):** `scan-files` reads dataset queries and stored-procedure calls. Node `[~reports].[path]`. Shared datasets resolve when the `.rsd` file is in the folder. Expression-built queries give `variable_unresolved`. Connection strings are never stored.
 - **XML input:** standard-library parser, any DOCTYPE or entity declaration rejected, size and depth caps. No new dependency.
-- **`unused`:** objects used only by a job, package or report stop being reported. The notice says which of the three were scanned.
+- **`unused`:** objects used only by a job or report stop being reported. The notice says which of the two were scanned.
 
 **Acceptance:** fixtures with planted secrets prove none reach any output; entity-expansion files are rejected; insufficient `msdb` rights give a clear partial result.
 
@@ -156,7 +155,7 @@ New environment names: one HMAC secret for internal scan steps (M4). No new runt
 - **D1. Hosting:** stay on Vercel Hobby. M4 is built for one cron run a day; moving to Pro later only needs a shorter cron interval. The Phase 7 handoff notes that Hobby is non-commercial, so charging for M4 needs this revisited.
 - **D2. Schedule limits:** Free 0. Pro 5 and Team 20 are the proposed values, matching the datasource limits. The UI shows projected use of the monthly scan quota.
 - **D3. Alerts:** email and Slack in the first M4 release.
+- **D4. M5 scope:** SQL Agent jobs and SSRS only. SSIS is out.
 
 **Open**
-- **Q1. M5 scope:** SQL Agent jobs, SSRS and SSIS, or a subset. Recommended: jobs and SSRS first, SSIS when a customer asks, because its expressions and custom components make coverage partial at best.
-- **Q2. Approval to start M1.**
+- **Q1. Approval to start M1.**
