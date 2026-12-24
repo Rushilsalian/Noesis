@@ -84,7 +84,7 @@ Each edge has a kind: `direct` (copied or renamed), `transform` (computed) or `a
 
 ## How column-level lineage is produced
 
-1. **Read the definitions** of views, procedures and functions from the database catalog, or from SQL files.
+1. **Read the definitions** of views, procedures, functions and triggers from the database catalog, or from SQL files.
 2. **Parse the SQL** into a syntax tree. Text matching is not enough, because of aliases, subqueries and CTEs.
 3. **Resolve names** against the known columns, which is how `SELECT *` and unqualified columns are expanded.
 4. **Link each output column** to the input columns in its expression.

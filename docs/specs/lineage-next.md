@@ -1,6 +1,6 @@
 # Spec: Lineage next (triggers, PR comment, data dictionary, drift alerts, jobs and reports)
 
-> Status: M1 built, not released (live SQL Server scan outstanding, §3) · M2–M5 awaiting founder approval · Branch: one per milestone
+> Status: M1 released in CLI 0.3.0 (live SQL Server scan still outstanding, §3) · M2–M5 awaiting founder approval · Branch: one per milestone
 > Builds on `lineage.md`, `lineage-platform.md`, `column-lineage-impact.md`, `postgres-lineage.md`. Founder decisions of 2026-12-24 and open questions are in §9.
 
 ## 1. Goal and non-goals
@@ -72,7 +72,7 @@
 - Both defects in §1 are gone, shown by fixtures that fail on today's code.
 - One function bound to two tables gives correct column edges for each, with no cross-table edges.
 - Cascading and self-writing triggers terminate in `impact`.
-- Live scans: PostgreSQL 16 done on 2026-12-24 (CLI and hosted readers return the same triggers). SQL Server is still to do before the CLI release; the founder approved deploying the hosted reader first, with the fail-safe above.
+- Live scans: PostgreSQL 16 done on 2026-12-24 (CLI and hosted readers return the same triggers). SQL Server is still to do; the founder approved the deploy and the CLI release without it, relying on the fail-safe above.
 
 ## 4. M2: Pull request comment
 
