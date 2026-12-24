@@ -12,14 +12,14 @@ import {
   Container,
   CtaBand,
   Section,
-  Steps,
 } from '../components/blocks';
-import { GitqlIllustration } from '../components/illustrations';
 import { LAB_DESCRIPTION, LabList } from '../components/lab';
 import { getLineColour } from '../components/line-colour';
 import { Plans } from '../components/plans';
 import { homeMetadata } from '../components/seo';
+import { ColumnTrace, LineageViewerShot } from '../components/visuals/lineage-viewer';
 import { RouteMap } from '../components/visuals/route-map';
+import { SchemaTimeline } from '../components/visuals/schema-timeline';
 import { TenantDemo } from '../components/visuals/tenant-demo';
 import { embedReactSnippet, gitqlQuickstartSnippet } from '../content/snippets';
 import { getBrandRegistry, getCoreProducts, getLabProducts, getProductBySlug } from '../lib/registry';
@@ -38,52 +38,72 @@ export default function HomePage() {
   return (
     <>
       <Band labelledBy="page-title">
-        <Container className="pt-10 pb-10 sm:pt-14 sm:pb-12">
-          <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[1.35fr_1fr] lg:items-end">
-            <h1 id="page-title" className="mk-display">
-              Know your way around your database.
-            </h1>
-            <div>
-              <p className="max-w-xl text-pretty text-muted-foreground">{STUDIO_DESCRIPTION}</p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <ButtonLink href="/products/lineage" arrow>
-                  Map your database
-                </ButtonLink>
-                <ButtonLink href={webAppLinks.console} variant="secondary">
-                  Open console
-                </ButtonLink>
-              </div>
+        <Container className="grid gap-x-10 gap-y-6 pt-12 pb-10 sm:pt-16 sm:pb-12 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-end">
+          <h1 id="page-title" className="mk-display max-w-[13em]">
+            See what breaks before you change it.
+          </h1>
+          <div>
+            <p className="max-w-xl text-pretty text-muted-foreground">{STUDIO_DESCRIPTION}</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <ButtonLink href="/products/lineage" arrow>
+                Map your database
+              </ButtonLink>
+              <ButtonLink href={webAppLinks.console} variant="secondary">
+                Open console
+              </ButtonLink>
             </div>
           </div>
-          <div className="mt-9">
-            <RouteMap />
-          </div>
         </Container>
+        <div className="border-t border-border bg-card">
+          <Container className="py-7">
+            <RouteMap />
+          </Container>
+        </div>
       </Band>
 
       <Section
         id="products"
-        title="Three lines. Take the one you need."
+        title="Three tools. Use one, or all three."
         lead="Focused tools for the SQL databases teams already run. Each one is read-only or local-first by default and clear about what it touches."
       >
-        <ul className="grid">
+        <ul className="grid gap-x-10 gap-y-10 md:grid-cols-3">
           {core.map((p) => {
             const line = getLineColour(p.slug);
             return (
-              <li key={p.slug} className="grid gap-x-12 gap-y-6 border-t border-border py-8 lg:grid-cols-[17rem_1fr]">
-                <div>
-                  <h3 className={cn('text-h2', line.text)}>{p.name}</h3>
-                  <p className="mt-1.5 text-pretty">{p.oneLiner}</p>
-                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <ArrowLink href={`/products/${p.slug}`}>Explore {p.name}</ArrowLink>
-                    <StatusBadge status={p.status} />
-                  </div>
+              <li key={p.slug} className="flex flex-col">
+                <span aria-hidden="true" className={cn('h-1', line.bg)} />
+                <div className="mt-5 flex items-center justify-between gap-3">
+                  <h3 className="text-h2">{p.name}</h3>
+                  <StatusBadge status={p.status} />
                 </div>
-                <Steps steps={p.steps} lineClass={line.bg} compact />
+                <p className="mt-2 text-pretty text-muted-foreground md:min-h-18">{p.oneLiner}</p>
+                <ol className="mt-4 mb-5 grid text-small">
+                  {p.steps.map((step, i) => (
+                    <li key={step.title} className="flex gap-3 border-t border-border py-2">
+                      <span className="w-3 text-muted-foreground tabular-nums">{i + 1}</span>
+                      {step.title}
+                    </li>
+                  ))}
+                </ol>
+                <ArrowLink href={`/products/${p.slug}`} className="mt-auto w-fit">
+                  Explore {p.name}
+                </ArrowLink>
               </li>
             );
           })}
         </ul>
+      </Section>
+
+      <Section
+        id="lineage"
+        tone="muted"
+        title="Open any procedure and read what it does."
+        lead="Lineage shows reads, writes, callers and the business rules inside. Follow a single column through the SQL that changes it."
+      >
+        <LineageViewerShot />
+        <div className="mt-8">
+          <ColumnTrace />
+        </div>
       </Section>
 
       {embed ? (
@@ -106,7 +126,7 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
-            <div className="mt-10 grid min-w-0 gap-5 lg:grid-cols-2">
+            <div className="mt-10 grid min-w-0 gap-5 lg:grid-cols-[1.25fr_1fr]">
               <TenantDemo />
               <CodeBlock label="The whole integration, in React" code={embedReactSnippet} />
             </div>
@@ -116,15 +136,15 @@ export default function HomePage() {
 
       {gitql ? (
         <Section id="gitql" title={gitql.headline} lead={gitql.problem}>
-          <div className="grid min-w-0 gap-5 lg:grid-cols-2">
-            <GitqlIllustration />
-            <CodeBlock label="Put a PostgreSQL schema under version control" code={gitqlQuickstartSnippet} />
-          </div>
-          <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
-            <Bullets items={gitql.trustPoints} />
-            <ButtonLink href={`/products/${gitql.slug}#waitlist`} className="w-fit" arrow>
-              Join the beta
-            </ButtonLink>
+          <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+            <SchemaTimeline />
+            <div className="flex min-w-0 flex-col gap-8">
+              <CodeBlock label="Put a PostgreSQL schema under version control" code={gitqlQuickstartSnippet} />
+              <Bullets items={gitql.trustPoints} />
+              <ButtonLink href={`/products/${gitql.slug}#waitlist`} className="w-fit" arrow>
+                Join the beta
+              </ButtonLink>
+            </div>
           </div>
         </Section>
       ) : null}
@@ -139,11 +159,11 @@ export default function HomePage() {
       </Section>
 
       <Section id="principles" title="House rules, on every product.">
-        <dl className="grid">
+        <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-5">
           {STUDIO_PRINCIPLES.map((p) => (
-            <div key={p.title} className="grid gap-x-12 gap-y-1 border-t border-border py-3.5 md:grid-cols-[20rem_1fr]">
-              <dt className="text-h3 font-semibold">{p.title}</dt>
-              <dd className="max-w-2xl text-pretty text-muted-foreground">{p.body}</dd>
+            <div key={p.title} className="border-t border-border pt-4">
+              <dt className="font-semibold">{p.title}</dt>
+              <dd className="mt-1.5 text-small text-pretty text-muted-foreground">{p.body}</dd>
             </div>
           ))}
         </dl>

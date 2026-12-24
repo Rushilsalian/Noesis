@@ -90,12 +90,12 @@ export const WIDE_MAP: MapLayout = {
   height: 460,
   paths: {
     'legacy.vw_cst_ttl': 'M80 140 H690 L750 80 H1010',
-    'legacy.usp_del_stale_stg': 'M240 178 H810',
+    'legacy.usp_del_stale_stg': 'M218 178 H810',
     'legacy.usp_ld_stg_ord': 'M400 216 H1110',
     'legacy.usp_mrg_cust_agg': 'M400 254 H690 L746 310 H890',
     'legacy.usp_sel_into_snap': 'M170 372 H280 L360 292 H640 L720 372 H910',
     'legacy.usp_mrg_multi': 'M170 410 H740',
-    'legacy.usp_cur_emp_vac': 'M80 466 H914 L1110 270 V216',
+    'legacy.usp_cur_emp_vac': 'M80 466 H970 L1110 326 V216',
   },
   plates: {
     'legacy.vw_cst_ttl': [560, 140],
@@ -108,7 +108,7 @@ export const WIDE_MAP: MapLayout = {
   },
   stations: [
     { id: 'Person.Person', at: [80, 140, 80, 140], label: [80, 112, 'middle'] },
-    { id: 'Sales.Customer', at: [240, 140, 240, 178], label: [240, 112, 'middle'] },
+    { id: 'Sales.Customer', at: [218, 140, 218, 178], label: [218, 112, 'middle'] },
     { id: 'Sales.SalesOrderHeader', at: [400, 140, 400, 292], label: [400, 112, 'middle'] },
     { id: 'Production.Product', at: [170, 372, 170, 410], label: [170, 344, 'middle'] },
     { id: 'HumanResources.Employee', at: [80, 466, 80, 466], label: [22, 440, 'start'] },
@@ -123,7 +123,7 @@ export const WIDE_MAP: MapLayout = {
 
 /** Phone layout: lines run downwards and peel off to the right, so labels never cross a line. */
 export const TALL_MAP: MapLayout = {
-  width: 366,
+  width: 384,
   top: 20,
   height: 520,
   paths: {

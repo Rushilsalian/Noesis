@@ -9,7 +9,7 @@ export const contentType = ogContentType;
 export default async function OpengraphImage() {
   return renderOgCard({
     label: STUDIO_TAGLINE,
-    title: 'Know your way around your database.',
+    title: 'See what breaks before you change it.',
     body: STUDIO_DESCRIPTION,
   });
 }

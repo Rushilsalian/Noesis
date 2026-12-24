@@ -14,7 +14,7 @@ export function ProductCard({ product }: { product: ProductFrontmatter }) {
       href={`/products/${product.slug}`}
       className="group flex w-full flex-col overflow-hidden rounded-md border border-border bg-card transition-colors hover:border-input"
     >
-      <span aria-hidden="true" className={cn('h-1.5 w-full', bg)} />
+      <span aria-hidden="true" className={cn('h-1 w-full', bg)} />
       <div className="flex items-center justify-between gap-2 px-5 pt-5">
         <span className="flex items-center gap-2.5">
           <ProductIcon slug={product.slug} family={product.family} surface="glyph" className="size-5" />

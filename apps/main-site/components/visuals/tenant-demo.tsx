@@ -23,7 +23,7 @@ export function TenantDemo() {
   const total = tenant.bars.reduce((sum, [, v]) => sum + v, 0);
 
   return (
-    <figure className="overflow-hidden rounded-md border border-border bg-card text-foreground">
+    <figure className="overflow-hidden rounded-lg border border-border bg-card text-foreground">
       <div className="border-b border-border p-4 sm:px-6">
         <p id="tenant-demo-label" className="text-small text-muted-foreground">
           Signed in to your product as
@@ -38,7 +38,7 @@ export function TenantDemo() {
               className={cn(
                 'min-h-10 rounded-md border px-3 text-small font-semibold transition-colors',
                 t.id === tenant.id
-                  ? 'border-line-embed bg-line-embed text-background'
+                  ? 'border-primary bg-primary text-primary-foreground'
                   : 'border-input hover:bg-accent',
               )}
             >
@@ -72,7 +72,7 @@ export function TenantDemo() {
       </div>
       <figcaption className="border-t border-border bg-muted px-4 py-4 sm:px-6">
         <p className="overflow-x-auto font-mono text-small whitespace-nowrap">
-          WHERE clinic_id = <strong className="font-bold text-line-embed">&apos;{tenant.id}&apos;</strong>
+          WHERE clinic_id = <strong className="font-bold text-signal">&apos;{tenant.id}&apos;</strong>
         </p>
         <p className="mt-1 text-small text-pretty text-muted-foreground">
           Added on the server from a signed token. The browser cannot change it. Sample data.

@@ -17,9 +17,11 @@ import {
   Section,
   Steps,
 } from '../../../components/blocks';
-import { AtlasIllustration, GitqlIllustration } from '../../../components/illustrations';
+import { AtlasIllustration } from '../../../components/illustrations';
 import { getLineColour } from '../../../components/line-colour';
+import { ColumnTrace, LineageViewerShot } from '../../../components/visuals/lineage-viewer';
 import { RouteMap } from '../../../components/visuals/route-map';
+import { SchemaTimeline } from '../../../components/visuals/schema-timeline';
 import { TenantDemo } from '../../../components/visuals/tenant-demo';
 import { GuideList } from '../../../components/guide-list';
 import { LabNotice } from '../../../components/lab';
@@ -101,7 +103,7 @@ function productVisual(slug: string) {
   }
   if (slug === 'embed') return <TenantDemo />;
   if (slug === 'atlas') return <AtlasIllustration />;
-  if (slug === 'gitql') return <GitqlIllustration />;
+  if (slug === 'gitql') return <SchemaTimeline />;
   return null;
 }
 
@@ -208,6 +210,19 @@ export default async function ProductDetailPage({
           </div>
         ) : null}
       </Section>
+
+      {product.slug === 'lineage' ? (
+        <Section
+          id="viewer"
+          title="Open any procedure and read what it does."
+          lead="Reads, writes, callers and the business rules inside, next to the graph. Below, the same scan at column level."
+        >
+          <LineageViewerShot />
+          <div className="mt-8">
+            <ColumnTrace />
+          </div>
+        </Section>
+      ) : null}
 
       <Section id="how-it-works" tone="muted" title="Three clear steps.">
         <Steps steps={product.steps} lineClass={line.bg} />

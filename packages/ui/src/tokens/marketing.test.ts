@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contrast } from './color-math';
+import { colors } from './tokens';
 import { marketingBands, marketingDark, marketingLight } from './marketing';
 
 const LINES = ['line-lineage', 'line-embed', 'line-gitql'] as const;
@@ -41,4 +42,12 @@ describe.each(Object.entries(marketingBands))('band %s', (_name, b) => {
     }
     expect(contrast(c('primary-foreground'), c('primary'))).toBeGreaterThanOrEqual(4.5);
   });
+});
+
+it('keeps the logo blue: the mark is filled with `primary`', () => {
+  expect(marketingLight.primary).toBe(colors.light.primary);
+  for (const c of [marketingDark, ...Object.values(marketingBands)]) {
+    expect(c.primary).toBe(colors.dark.primary);
+    expect(c['primary-foreground']).toBe(colors.dark['primary-foreground']);
+  }
 });

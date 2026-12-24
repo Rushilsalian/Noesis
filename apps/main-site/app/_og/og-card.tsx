@@ -7,13 +7,13 @@ import { getLineColour } from '../../components/line-colour';
 export const ogSize = { width: 1200, height: 630 };
 export const ogContentType = 'image/png';
 
-const FONT = 'Atkinson Hyperlegible Next';
+const FONT = 'Archivo';
 
 async function fonts() {
-  const dir = join(process.cwd(), 'app/_og/fonts/atkinson-hyperlegible-next');
+  const dir = join(process.cwd(), 'app/_og/fonts/archivo');
   const [regular, bold] = await Promise.all([
-    readFile(join(dir, 'AtkinsonHyperlegibleNext-400.ttf')),
-    readFile(join(dir, 'AtkinsonHyperlegibleNext-700.ttf')),
+    readFile(join(dir, 'Archivo-400.ttf')),
+    readFile(join(dir, 'Archivo-Expanded-600.ttf')),
   ]);
   return [
     { name: FONT, data: regular, weight: 400 as const, style: 'normal' as const },
@@ -21,7 +21,7 @@ async function fonts() {
   ];
 }
 
-/** Open Graph card: near-black, with a track in the product's line colour (signal yellow by default). */
+/** Open Graph card: near-black, with a track in the product's line colour (brand blue by default). */
 export async function renderOgCard({
   label,
   title,
@@ -36,6 +36,7 @@ export async function renderOgCard({
 }) {
   const band = product ? getLineColour(product).band : 'ink';
   const c = band === 'ink' ? marketingDark : marketingBands[band];
+  const track = band === 'ink' ? c.primary : c[`line-${band}`];
   return new ImageResponse(
     (
       <div
@@ -66,7 +67,7 @@ export async function renderOgCard({
           <div
             style={{
               fontWeight: 700,
-              fontSize: title.length > 60 ? 66 : 88,
+              fontSize: title.length > 60 ? 60 : 80,
               lineHeight: 1.02,
               letterSpacing: -2.5,
               maxWidth: 1040,
@@ -81,7 +82,7 @@ export async function renderOgCard({
           ) : null}
         </div>
         <svg width="1200" height="90" viewBox="0 0 1200 90">
-          <path d="M0 40 H1200" stroke={c.primary} strokeWidth="12" />
+          <path d="M0 40 H1200" stroke={track} strokeWidth="12" />
           {[84, 430, 776, 1122].map((x) => (
             <circle key={x} cx={x} cy="40" r="17" fill={c.background} stroke={c.foreground} strokeWidth="8" />
           ))}

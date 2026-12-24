@@ -8,7 +8,7 @@ import { HOME_TITLE, organizationJsonLd } from '../components/seo';
 import { SiteFooter } from '../components/site-footer';
 import { SiteHeader } from '../components/site-header';
 import { SITE_URL } from '../lib/site-config';
-import { hyperlegible, hyperlegibleMono } from './fonts';
+import { archivo, martianMono } from './fonts';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`dark ${hyperlegible.variable} ${hyperlegibleMono.variable}`}
+      className={`dark ${archivo.variable} ${martianMono.variable}`}
       suppressHydrationWarning
     >
       <head>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
 import { cn } from '@noesis/ui/lib/cn';
 import { ROUTES, TALL_MAP, traceImpact, WIDE_MAP, type MapLayout } from './route-map-data';
 
@@ -34,7 +34,7 @@ function MapSvg({
       aria-label="Map of a sample SQL Server scan. Choose a table to see what depends on it."
       className={cn('h-auto w-full', className)}
     >
-      <g fill="none" strokeWidth={6} strokeLinejoin="round" strokeLinecap="round">
+      <g fill="none" strokeWidth={5} strokeLinejoin="round" strokeLinecap="round">
         {ordered.map((r) => (
           <path
             key={r.id}
@@ -44,12 +44,23 @@ function MapSvg({
             style={{ stroke: impact.routes.has(r.id) ? r.colour : 'var(--border)' }}
           />
         ))}
+        {ordered
+          .filter((r) => impact.routes.has(r.id))
+          .map((r) => (
+            <path
+              key={`${selected}:${r.id}`}
+              d={map.paths[r.id]}
+              pathLength={1}
+              className="mk-pulse"
+              style={{ stroke: 'var(--foreground)', animationDelay: drawIn ? '900ms' : '0ms' }}
+            />
+          ))}
       </g>
       {map.plates
         ? lines.map((r) => {
             const [x, y] = map.plates![r.id]!;
             const on = impact.routes.has(r.id);
-            const w = short(r.id).length * 8.2 + 20;
+            const w = short(r.id).length * 7.4 + 20;
             return (
               <g key={r.id} aria-hidden="true">
                 <rect
@@ -60,7 +71,7 @@ function MapSvg({
                   rx={4}
                   className="mk-route"
                   strokeWidth={3}
-                  style={{ fill: on ? r.colour : 'var(--muted)', stroke: 'var(--card)' }}
+                  style={{ fill: on ? r.colour : 'var(--muted)', stroke: 'var(--background)' }}
                 />
                 <text
                   x={x}
@@ -68,7 +79,7 @@ function MapSvg({
                   textAnchor="middle"
                   dominantBaseline="central"
                   className="font-mono"
-                  style={{ fontSize: 13, fontWeight: 600, fill: on ? 'var(--background)' : 'var(--muted-foreground)' }}
+                  style={{ fontSize: 11.5, fontWeight: 600, fill: on ? 'var(--background)' : 'var(--muted-foreground)' }}
                 >
                   {short(r.id)}
                 </text>
@@ -117,7 +128,7 @@ function MapSvg({
               strokeWidth={14}
               strokeLinecap="round"
               className="mk-route"
-              style={{ stroke: isSelected ? 'var(--signal)' : 'var(--card)' }}
+              style={{ stroke: isSelected ? 'var(--signal)' : 'var(--background)' }}
             />
             <text
               x={lx}
@@ -126,7 +137,7 @@ function MapSvg({
               dominantBaseline="central"
               className="underline-offset-4 group-hover:underline"
               style={{
-                fontSize: map.plates ? 16 : 15,
+                fontSize: map.plates ? 17.5 : 16,
                 fontWeight: lit ? 600 : 400,
                 fill: lit ? 'var(--foreground)' : 'var(--muted-foreground)',
               }}
@@ -140,67 +151,46 @@ function MapSvg({
   );
 }
 
-/** Interactive sample scan: pick a table (station) and the routines and tables it feeds light up. */
+/** Interactive sample scan: pick a table (station) and the report lists what a change to it reaches. */
 export function RouteMap() {
   const [picked, setPicked] = useState<string | null>(null);
   const selected = picked ?? HUB;
   const impact = traceImpact(selected);
   const routes = ROUTES.filter((r) => impact.routes.has(r.id));
-  const objects = [...impact.stations];
 
   return (
-    <figure className="overflow-hidden rounded-md border border-border bg-card text-foreground">
-      <div className="px-3 pt-4 sm:px-5">
+    <figure className="grid gap-x-10 gap-y-6 text-foreground lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-center">
+      <div>
         <MapSvg map={WIDE_MAP} selected={selected} onSelect={setPicked} drawIn={picked === null} className="hidden md:block" />
-        <MapSvg map={TALL_MAP} selected={selected} onSelect={setPicked} drawIn={picked === null} className="mx-auto max-w-sm pb-2 md:hidden" />
+        <MapSvg map={TALL_MAP} selected={selected} onSelect={setPicked} drawIn={picked === null} className="mx-auto max-w-sm md:hidden" />
       </div>
-      <figcaption className="mt-3 border-t border-border text-small">
-        <div className="grid md:min-h-28 md:grid-cols-[1.1fr_1.3fr_1.3fr] md:divide-x md:divide-border">
-          <div className="px-4 pt-4 pb-2 sm:px-5 md:pb-4">
-            <p aria-live="polite" className="text-pretty">
-              {routes.length > 0 ? (
-                <>
-                  Change <strong className="font-semibold text-signal">{selected}</strong> and you touch{' '}
-                  <strong className="font-semibold">{plural(routes.length, 'routine')}</strong> and{' '}
-                  <strong className="font-semibold">{plural(objects.length, 'object')}</strong> downstream.
-                </>
-              ) : (
-                <>
-                  Nothing on this map reads <strong className="font-semibold text-signal">{selected}</strong>. It is the
-                  end of the line.
-                </>
-              )}
-            </p>
-            <p className="mt-2 text-caption text-muted-foreground">Select any table. Sample scan.</p>
-          </div>
-          <Readout title="Routines to review">
-            {routes.map((r) => (
-              <li key={r.id} className="flex items-center gap-2">
-                <span aria-hidden="true" className="h-1.5 w-3 shrink-0" style={{ background: r.colour }} />
-                {short(r.id)}
-              </li>
-            ))}
-          </Readout>
-          <Readout title="Objects downstream">
-            {objects.map((id) => (
-              <li key={id}>{short(id)}</li>
-            ))}
-          </Readout>
+      <figcaption className="flex flex-col rounded-lg border border-border bg-background lg:min-h-[26rem]">
+        <div className="border-b border-border px-4 py-3.5">
+          <p className="text-caption text-muted-foreground">If you change</p>
+          <p className="mt-0.5 font-mono text-small font-semibold break-all text-signal">{selected}</p>
+          <p aria-live="polite" className="mt-2 text-small">
+            {routes.length > 0
+              ? `${plural(routes.length, 'routine')} and ${plural(impact.stations.size, 'object')} are affected.`
+              : 'Nothing on this map reads it.'}
+          </p>
         </div>
+        <ul className="grid gap-3 px-4 py-3.5 font-mono text-[0.75rem] sm:grid-cols-2 lg:grid-cols-1">
+          {routes.map((r) => (
+            <li key={r.id} className="grid grid-cols-[0.75rem_1fr] gap-x-2.5">
+              <span aria-hidden="true" className="mt-[0.45rem] h-1 w-3" style={{ background: r.colour }} />
+              <span>
+                {short(r.id)}
+                <span className="block text-muted-foreground">
+                  {r.type === 'view' ? 'feeds' : 'writes'} {r.feeds.map(short).join(', ')}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-auto border-t border-border px-4 py-3 text-caption text-muted-foreground">
+          Sample scan. Select any table on the map.
+        </p>
       </figcaption>
     </figure>
-  );
-}
-
-function Readout({ title, children }: { title: string; children: ReactNode[] }) {
-  return (
-    <div className="hidden px-5 py-4 md:block">
-      <p className="text-caption text-muted-foreground">{title}</p>
-      {children.length > 0 ? (
-        <ul className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-0.5 font-mono text-caption">{children}</ul>
-      ) : (
-        <p className="mt-1.5">None</p>
-      )}
-    </div>
   );
 }

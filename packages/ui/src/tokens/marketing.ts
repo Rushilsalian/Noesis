@@ -6,7 +6,10 @@
  */
 
 const INK = '#15181B';
-const SIGNAL = '#FFCC1A';
+/** The logo's blues (tokens.ts `primary`). The mark is filled with `primary`, so these must not change. */
+const BRAND = '#1F4FD1';
+const BRAND_ON_DARK = '#6F9BFF';
+const BRAND_INK = '#06101F';
 const PAPER = '#FFFFFF';
 
 export const marketingLight = {
@@ -21,8 +24,8 @@ export const marketingLight = {
   'muted-foreground': '#4B5357',
   border: '#D3D8D9',
   input: '#70797D',
-  ring: INK,
-  primary: INK,
+  ring: BRAND,
+  primary: BRAND,
   'primary-foreground': PAPER,
   secondary: '#F0F2F2',
   'secondary-foreground': INK,
@@ -30,20 +33,20 @@ export const marketingLight = {
   'accent-foreground': INK,
   success: '#0F7046',
   warning: '#965400',
-  signal: SIGNAL,
-  'signal-foreground': INK,
-  'line-lineage': '#0A57C2',
-  'line-embed': '#C8321A',
-  'line-gitql': '#0A7346',
-  'family-data': '#0A57C2',
+  signal: BRAND,
+  'signal-foreground': PAPER,
+  'line-lineage': '#3B5FA8',
+  'line-embed': '#A34A34',
+  'line-gitql': '#2F7050',
+  'family-data': BRAND,
   'family-data-foreground': PAPER,
-  'chart-1': '#0A57C2',
-  'chart-2': '#C8321A',
-  'chart-3': '#0A7346',
-  'chart-4': '#7A3E9D',
-  'chart-5': '#9A5400',
-  'chart-6': '#00737F',
-  'chart-7': '#B5226E',
+  'chart-1': '#3B5FA8',
+  'chart-2': '#A34A34',
+  'chart-3': '#2F7050',
+  'chart-4': '#6B4E97',
+  'chart-5': '#855C17',
+  'chart-6': '#27707A',
+  'chart-7': '#97446C',
   'chart-8': '#59646A',
 } as const;
 
@@ -51,75 +54,65 @@ export type MarketingToken = keyof typeof marketingLight;
 type MarketingColors = Record<MarketingToken, string>;
 
 export const marketingDark: MarketingColors = {
-  background: '#090B0D',
+  background: '#08090C',
   foreground: '#E9EDEE',
-  surface: '#111517',
-  card: '#111517',
+  surface: '#0F1115',
+  card: '#0F1115',
   'card-foreground': '#E9EDEE',
-  popover: '#111517',
+  popover: '#0F1115',
   'popover-foreground': '#E9EDEE',
-  muted: '#15191C',
-  'muted-foreground': '#9DA7AC',
-  border: '#262C30',
-  input: '#6B767C',
-  ring: SIGNAL,
-  primary: SIGNAL,
-  'primary-foreground': INK,
-  secondary: '#15191C',
+  muted: '#121419',
+  'muted-foreground': '#A0A8B4',
+  border: '#23272F',
+  input: '#697280',
+  ring: BRAND_ON_DARK,
+  primary: BRAND_ON_DARK,
+  'primary-foreground': BRAND_INK,
+  secondary: '#121419',
   'secondary-foreground': '#E9EDEE',
-  accent: '#1C2125',
+  accent: '#1B1E25',
   'accent-foreground': '#E9EDEE',
   success: '#3CCB8A',
   warning: '#F0B44C',
-  signal: SIGNAL,
-  'signal-foreground': INK,
-  'line-lineage': '#7DB2FF',
-  'line-embed': '#FF8F75',
-  'line-gitql': '#55CC92',
-  'family-data': '#7DB2FF',
-  'family-data-foreground': INK,
-  'chart-1': '#7DB2FF',
-  'chart-2': '#FF8F75',
-  'chart-3': '#55CC92',
-  'chart-4': '#C99BEA',
-  'chart-5': '#F0AE55',
-  'chart-6': '#4CC5D2',
-  'chart-7': '#F58ABF',
-  'chart-8': '#A8B1B5',
+  signal: BRAND_ON_DARK,
+  'signal-foreground': BRAND_INK,
+  'line-lineage': '#9CB6E8',
+  'line-embed': '#DE9D8B',
+  'line-gitql': '#7FBF9F',
+  'family-data': BRAND_ON_DARK,
+  'family-data-foreground': BRAND_INK,
+  'chart-1': '#9CB6E8',
+  'chart-2': '#DE9D8B',
+  'chart-3': '#7FBF9F',
+  'chart-4': '#B9A3DC',
+  'chart-5': '#D3B27A',
+  'chart-6': '#79B8C0',
+  'chart-7': '#D49AB8',
+  'chart-8': '#9BA6B2',
 };
 
-/** Product bands: near-black in both modes, with the line colour as the only accent. */
-function lineBand(line: string, background: string, raised: string, border: string): MarketingColors {
-  return {
-    ...marketingDark,
-    background,
-    surface: raised,
-    card: raised,
-    popover: raised,
-    muted: raised,
-    border,
-    ring: line,
-    primary: line,
-  };
+/** Product bands: near-black in both modes, faintly tinted. The accent stays the brand blue. */
+function band(background: string, raised: string, border: string): MarketingColors {
+  return { ...marketingDark, background, surface: raised, card: raised, popover: raised, muted: raised, border };
 }
 
 export const marketingBands = {
-  lineage: lineBand(marketingDark['line-lineage'], '#090E16', '#0F1724', '#20304A'),
-  embed: lineBand(marketingDark['line-embed'], '#120B09', '#1D1310', '#432A23'),
-  gitql: lineBand(marketingDark['line-gitql'], '#08100C', '#0E1A14', '#1D3A2B'),
+  lineage: band('#080B12', '#0E131D', '#20293A'),
+  embed: band('#0E0B0B', '#171313', '#322927'),
+  gitql: band('#080D0B', '#0F1614', '#213029'),
 } as const satisfies Record<string, MarketingColors>;
 
 export type MarketingBand = keyof typeof marketingBands;
 
 export const marketingFonts = {
-  sans: 'var(--font-hyperlegible, "Atkinson Hyperlegible Next"), ui-sans-serif, system-ui, sans-serif',
-  mono: 'var(--font-hyperlegible-mono, "Atkinson Hyperlegible Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-  display: 'var(--font-hyperlegible, "Atkinson Hyperlegible Next"), ui-sans-serif, system-ui, sans-serif',
+  sans: 'var(--font-archivo, "Archivo"), ui-sans-serif, system-ui, sans-serif',
+  mono: 'var(--font-martian-mono, "Martian Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+  display: 'var(--font-archivo, "Archivo"), ui-sans-serif, system-ui, sans-serif',
 } as const;
 
 export const marketingType = {
-  display: { size: 'clamp(2.375rem, 4.6vw, 4rem)', lineHeight: '1.02', tracking: '-0.032em', weight: '600' },
-  h1: { size: 'clamp(1.75rem, 2.7vw, 2.375rem)', lineHeight: '1.12', tracking: '-0.022em', weight: '600' },
+  display: { size: 'clamp(2.375rem, 5vw, 4.25rem)', lineHeight: '1.03', tracking: '-0.028em', weight: '560' },
+  h1: { size: 'clamp(1.75rem, 2.6vw, 2.25rem)', lineHeight: '1.14', tracking: '-0.018em', weight: '560' },
   h2: { size: '1.375rem', lineHeight: '1.25', tracking: '-0.012em', weight: '600' },
   h3: { size: '1.0625rem', lineHeight: '1.35', tracking: '-0.005em', weight: '600' },
   body: { size: '1rem', lineHeight: '1.55', tracking: '0em', weight: '400' },

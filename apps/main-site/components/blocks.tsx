@@ -25,6 +25,12 @@ export function Container({
 
 export type BandTone = MarketingBand | 'ink';
 
+const TRACKS: Record<MarketingBand, string> = {
+  lineage: 'bg-line-lineage',
+  embed: 'bg-line-embed',
+  gitql: 'bg-line-gitql',
+};
+
 /** Full-bleed dark band. Product tones tint it and end in a track of the line colour. */
 export function Band({
   children,
@@ -47,7 +53,7 @@ export function Band({
       )}
     >
       {children}
-      {tone === 'ink' ? null : <div aria-hidden="true" className="h-1.5 bg-primary" />}
+      {tone === 'ink' ? null : <div aria-hidden="true" className={cn('h-1', TRACKS[tone])} />}
     </section>
   );
 }
@@ -281,9 +287,9 @@ export function Steps({
 /** Code sample. Scrolls horizontally inside itself, never the page. */
 export function CodeBlock({ code, label }: { code: string; label: string }) {
   return (
-    <figure className="dark min-w-0 overflow-hidden rounded-md border border-border bg-card text-foreground">
+    <figure className="dark min-w-0 overflow-hidden rounded-lg border border-border bg-card text-foreground">
       <figcaption className="border-b border-border px-4 py-2.5 text-caption text-muted-foreground">{label}</figcaption>
-      <pre tabIndex={0} className="overflow-x-auto p-4 text-caption leading-relaxed">
+      <pre tabIndex={0} className="overflow-x-auto p-4 text-[0.75rem] leading-[1.75]">
         <code>{code}</code>
       </pre>
     </figure>
