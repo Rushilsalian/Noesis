@@ -50,6 +50,7 @@ const SKIP_DIRS = new Set([
 export const ALLOWLIST = [
   { path: 'packages/ui/src/tokens/', reason: 'token source of truth (tokens.ts) and its colour maths' },
   { path: 'packages/ui/src/styles/tokens.css', reason: 'generated from tokens.ts by scripts/gen-ui-tokens.mjs' },
+  { path: 'packages/ui/src/styles/marketing-tokens.css', reason: 'generated from marketing.ts by scripts/gen-ui-tokens.mjs' },
   { path: 'packages/embed-sdk/src/core/styles.ts', reason: 'SDK neutral defaults, equality-tested against @noesis/ui/tokens' },
   { path: 'examples/nextjs-host/app/brand.css', reason: 'fictional customer brand demonstrating --noesis-* overrides' },
 ];

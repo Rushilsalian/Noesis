@@ -149,7 +149,7 @@ export function AssistantPanel({
     >
       <header className="flex items-start justify-between gap-3 border-b border-border px-4 pb-2 pt-3">
         <div>
-          <h2 id={PANEL_TITLE_ID} className="font-display text-lg font-medium leading-tight">
+          <h2 id={PANEL_TITLE_ID} className="text-lg font-semibold leading-tight">
             Ask Noesis
           </h2>
           <p className="text-caption text-muted-foreground">Automated assistant. Answers come from this site.</p>

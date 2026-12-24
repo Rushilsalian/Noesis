@@ -18,7 +18,6 @@ export default function LabPage() {
   return (
     <>
       <PageHero
-        eyebrow="Noesis Lab"
         title="Research and development, in the open."
         lead={LAB_DESCRIPTION}
         actions={
@@ -35,7 +34,6 @@ export default function LabPage() {
 
       <Section
         id="lab-projects"
-        eyebrow={`${products.length} projects in R&D`}
         title="What we are building next."
         lead="Follow a project to get an email when it moves out of the Lab. We send nothing else."
       >
@@ -48,18 +46,15 @@ export default function LabPage() {
         </ul>
       </Section>
 
-      <Section id="how-the-lab-works" tone="muted" eyebrow="How the Lab works" title="Honest about what is ready.">
-        <ol className="grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2">
-          {labRules.map((rule, i) => (
-            <li key={rule.title} className="flex flex-col gap-2 bg-card p-6 sm:p-7">
-              <span aria-hidden="true" className="font-mono text-caption text-primary">
-                {String(i + 1).padStart(2, '0')}
-              </span>
+      <Section id="how-the-lab-works" tone="muted" title="Honest about what is ready.">
+        <ul className="grid gap-x-16 md:grid-cols-2">
+          {labRules.map((rule) => (
+            <li key={rule.title} className="border-t border-input py-6">
               <h3 className="text-h3 font-semibold">{rule.title}</h3>
-              <p className="text-sm text-pretty text-muted-foreground">{rule.body}</p>
+              <p className="mt-1.5 text-pretty text-muted-foreground">{rule.body}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       </Section>
 
       <CtaBand

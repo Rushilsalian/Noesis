@@ -40,7 +40,7 @@ const STUDIO_COLUMNS = [
 ] as const;
 
 const linkClass =
-  'inline-flex min-h-6 items-center rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground';
+  'inline-flex min-h-6 items-center rounded-sm text-small text-muted-foreground transition-colors hover:text-foreground';
 
 export function SiteFooter() {
   const productColumns = [
@@ -49,14 +49,14 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer className="border-t border-border bg-card">
-      <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
+    <footer className="dark bg-background text-foreground">
+      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.3fr_2fr]">
           <div>
             <Link href="/" className="inline-flex items-center">
               <NoesisWordmark markClassName="size-6" />
             </Link>
-            <p className="mt-4 max-w-xs font-display text-h3 font-medium text-foreground">{STUDIO_TAGLINE}</p>
+            <p className="mt-4 max-w-xs text-h3 text-foreground">{STUDIO_TAGLINE}</p>
             <p className="mt-3 max-w-xs text-small text-muted-foreground">
               Focused tools for the databases teams already run: Lineage, GitQL and Embed.
             </p>
@@ -67,7 +67,7 @@ export function SiteFooter() {
               <nav key={href} aria-label={`Footer: ${title}`}>
                 <Link
                   href={href}
-                  className="font-mono text-caption font-medium uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
+                  className="text-small font-semibold text-foreground hover:text-foreground"
                 >
                   {title}
                 </Link>
@@ -88,7 +88,7 @@ export function SiteFooter() {
         <div className="mt-12 grid grid-cols-2 gap-8 border-t border-border pt-10 sm:grid-cols-3">
           {STUDIO_COLUMNS.map((col) => (
             <nav key={col.title} aria-label={`Footer: ${col.title}`}>
-              <p className="font-mono text-caption font-medium uppercase tracking-[0.14em] text-muted-foreground">
+              <p className="text-small font-semibold text-foreground">
                 {col.title}
               </p>
               <ul className="mt-4 grid gap-2">
@@ -120,7 +120,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-border">
-        <p className="mx-auto max-w-6xl px-5 py-6 text-caption text-muted-foreground sm:px-8">
+        <p className="mx-auto max-w-7xl px-5 py-6 text-caption text-muted-foreground sm:px-8">
           Noesis (Greek): pure understanding.
         </p>
       </div>

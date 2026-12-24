@@ -52,7 +52,7 @@ function Block({ block, headingIds }: { block: MarkdownBlock; headingIds: boolea
     case 'heading': {
       const id = headingIds ? headingId(block.text) : undefined;
       return block.level === 2 ? (
-        <h2 id={id} className="scroll-mt-20 pt-3 font-display text-h2 font-medium text-foreground">
+        <h2 id={id} className="scroll-mt-20 pt-3 text-h2 text-foreground">
           {renderInline(block.text)}
         </h2>
       ) : (

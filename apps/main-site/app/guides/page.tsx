@@ -35,7 +35,6 @@ export default function GuidesPage() {
   return (
     <>
       <PageHero
-        eyebrow="Guides"
         title="Practical guides for database teams."
         lead="Column-level lineage, safe schema changes, multi-tenant analytics and the SQL problems that show up in every legacy database."
       />

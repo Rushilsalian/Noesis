@@ -19,14 +19,13 @@ export default function ContactPage() {
   return (
     <>
       <PageHero
-        eyebrow="Contact"
         title="Contact"
         lead={`Questions about ${productNames}, workspace plans, the GitQL beta, or Noesis Lab? Reach us here.`}
       />
       <section aria-labelledby="reach-title" className="py-20 sm:py-28">
         <Container narrow>
-          <div className="rounded-xl border border-border bg-card p-8 shadow-md sm:p-10">
-            <h2 id="reach-title" className="font-display text-h1 font-medium tracking-tight">
+          <div>
+            <h2 id="reach-title" className="text-h1">
               Reach us
             </h2>
             <p className="mt-3 text-pretty text-muted-foreground">
