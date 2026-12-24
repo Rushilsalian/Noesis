@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 MAX_BYTES = 50 * 1024 * 1024
-NODE_TYPES = ("table", "view", "procedure", "function", "external")
+NODE_TYPES = ("table", "view", "procedure", "function", "trigger", "external")
 
 
 class QueryError(Exception):

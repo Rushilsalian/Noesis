@@ -15,7 +15,7 @@ export const LineageDiffSide = z.strictObject({
 });
 export type LineageDiffSide = z.infer<typeof LineageDiffSide>;
 
-export const LineageDiffNodeField = z.enum(['type', 'parseStatus', 'columns', 'sql', 'parameters']);
+export const LineageDiffNodeField = z.enum(['type', 'parseStatus', 'columns', 'sql', 'parameters', 'trigger']);
 export type LineageDiffNodeField = z.infer<typeof LineageDiffNodeField>;
 
 export const LineageDiffChangedNode = z.strictObject({

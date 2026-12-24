@@ -82,6 +82,28 @@ describe('postgres catalog reader', () => {
     }
   });
 
+  it('reads triggers into a v3 snapshot', async () => {
+    const triggerRows: Row[] = [
+      ['public', 'orders', 'audit', 21, 'O', 'public', 'log_change', 'plpgsql', null, 'fresh'],
+      ['public', 'orders', 'tsv', '7', 'D', 'pg_catalog', 'tsvector_update_trigger', 'internal', null, null],
+    ];
+    const r = replay([[/pg_trigger/, triggerRows], ...rules]);
+    const s = await readPostgresCatalog(r, { schemas: ['public'], maxObjects: 100 });
+    expect(CatalogSnapshot.safeParse(s).success).toBe(true);
+    expect(s.formatVersion).toBe(3);
+    expect('triggers' in s ? s.triggers : []).toEqual([
+      {
+        schema: 'public', name: 'orders.audit', parentSchema: 'public', parentName: 'orders', timing: 'after',
+        events: ['insert', 'update'], enabled: true, definition: null, functionSchema: 'public', functionName: 'log_change', newTable: 'fresh',
+      },
+      {
+        schema: 'public', name: 'orders.tsv', parentSchema: 'public', parentName: 'orders', timing: 'before',
+        events: ['insert'], enabled: false, definition: null, functionSchema: 'pg_catalog', functionName: 'tsvector_update_trigger', language: 'internal',
+      },
+    ]);
+    expect(r.calls.find((c) => c.sql.includes('pg_trigger'))?.params).toEqual([['public']]);
+  });
+
   it('rejects over the plan object cap', async () => {
     await expect(readPostgresCatalog(replay(rules), { schemas: [], maxObjects: 2 })).rejects.toMatchObject({
       code: 'catalog_too_large',
@@ -127,6 +149,45 @@ describe('mssql catalog reader', () => {
     expect(modules?.params).toEqual(['dbo', 'sales']);
     expect(modules?.sql).toContain('IN (@1, @2)');
     expect(modules?.sql).toContain('SET LOCK_TIMEOUT 5000;');
+  });
+
+  it('reads triggers into a v3 snapshot', async () => {
+    const triggerRows: Row[] = [
+      ['dbo', 'Orders', 'trg', 'TR', 0, 0, 1, 1, 0, 'CREATE TRIGGER dbo.trg ...'],
+      ['dbo', 'vOrders', 'clr', 'TA', true, true, 0, 0, '1', null],
+    ];
+    const r = replay([[/sys\.triggers/, triggerRows], ...rules]);
+    const s = await readMssqlCatalog(r, { schemas: ['dbo'], maxObjects: 100 });
+    expect(CatalogSnapshot.safeParse(s).success).toBe(true);
+    expect(s.formatVersion).toBe(3);
+    expect('triggers' in s ? s.triggers : []).toEqual([
+      {
+        schema: 'dbo', name: 'trg', parentSchema: 'dbo', parentName: 'Orders', timing: 'after',
+        events: ['insert', 'update'], enabled: true, definition: 'CREATE TRIGGER dbo.trg ...',
+      },
+      {
+        schema: 'dbo', name: 'clr', parentSchema: 'dbo', parentName: 'vOrders', timing: 'instead_of',
+        events: ['delete'], enabled: false, definition: null, language: 'clr',
+      },
+    ]);
+    const call = r.calls.find((c) => c.sql.includes('sys.triggers'));
+    expect(call?.params).toEqual(['dbo']);
+    expect(call?.sql).toContain('IN (@1)');
+  });
+
+  it('still returns the catalog when only the trigger query fails', async () => {
+    const base = replay(rules);
+    const failing = (code: 'internal' | 'catalog_timeout'): CatalogRunner => ({
+      run: async (sql, params) => {
+        if (sql.includes('sys.triggers')) throw new CatalogReadError(code);
+        return base.run(sql, params);
+      },
+    });
+    const opts = { schemas: [], maxObjects: 100 };
+    const s = await readMssqlCatalog(failing('internal'), opts);
+    expect(s.formatVersion).toBe(2);
+    expect(s).toEqual(await readMssqlCatalog(replay([[/sys\.triggers/, []], ...rules]), opts));
+    await expect(readMssqlCatalog(failing('catalog_timeout'), opts)).rejects.toMatchObject({ code: 'catalog_timeout' });
   });
 
   it('formats types like the Python reader', () => {
@@ -335,6 +396,22 @@ describe('readCatalog caps', () => {
 
   it('rejects more than 5,000 modules even when the plan allows more objects', async () => {
     await expect(readCatalog(connector(5_001), 'postgres', { maxObjects: 20_000 })).rejects.toBeInstanceOf(CatalogReadError);
+  });
+
+  it('counts triggers toward the module cap', async () => {
+    const base = connector(4_999);
+    const withTriggers = fakeConnector(async (q, o) =>
+      q.sql.includes('pg_trigger')
+        ? {
+            columns: [],
+            rows: ['a', 'b'].map((t) => ['s', 't', t, 5, 'O', 's', 'f', 'plpgsql', null, null]),
+            truncated: false,
+          }
+        : base.execute(q, o),
+    );
+    await expect(readCatalog(withTriggers, 'postgres', { maxObjects: 20_000 })).rejects.toMatchObject({
+      code: 'catalog_too_large',
+    });
   });
 
   it('rejects a snapshot over 20 MiB', async () => {

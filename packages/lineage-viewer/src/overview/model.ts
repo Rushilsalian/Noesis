@@ -47,8 +47,9 @@ const TYPE_ORDER: Record<LineageNodeType, number> = {
   view: 1,
   procedure: 2,
   function: 3,
-  script: 4,
-  external: 5,
+  trigger: 4,
+  script: 5,
+  external: 6,
 };
 
 /**

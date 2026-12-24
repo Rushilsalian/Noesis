@@ -1,4 +1,4 @@
-import type { CatalogSnapshotV2 } from '@noesis/shared';
+import { CatalogSnapshotV2, CatalogSnapshotV3 } from '@noesis/shared';
 import type { DatasourceErrorCode } from '../connectors/errors';
 
 /** Spec section 5.3 caps. The row cap replaces the connectors' 5,000-row cap on this path only. */
@@ -40,7 +40,9 @@ export interface CatalogReadOptions {
   maxObjects: number;
 }
 
-export type CatalogReader = (run: CatalogRunner, opts: CatalogReadOptions) => Promise<CatalogSnapshotV2>;
+export type HostedCatalogSnapshot = CatalogSnapshotV2 | CatalogSnapshotV3;
+
+export type CatalogReader = (run: CatalogRunner, opts: CatalogReadOptions) => Promise<HostedCatalogSnapshot>;
 
 export const str = (v: unknown): string => {
   if (v === null || v === undefined) return '';
@@ -68,4 +70,24 @@ export function assertWithinCaps(objects: readonly { type: string }[], maxObject
 /** `AND col IN (?, ?)` style list; only the placeholder text is interpolated. */
 export function placeholders(count: number, make: (i: number) => string): string {
   return Array.from({ length: count }, (_, i) => make(i + 1)).join(', ');
+}
+
+/** Version 3 only when there are triggers, so readers that know version 2 keep working without them. */
+export function parseSnapshot(
+  body: Omit<CatalogSnapshotV3, 'formatVersion'>,
+): HostedCatalogSnapshot {
+  const { triggers, ...rest } = body;
+  if (triggers.length === 0) return CatalogSnapshotV2.parse({ formatVersion: 2, ...rest });
+  return CatalogSnapshotV3.parse({ formatVersion: 3, ...rest, triggers });
+}
+
+/** Trigger rows, or none when the query fails: the rest of the graph is still worth having. Caps still apply. */
+export async function runTriggers(db: CatalogRunner, sql: string, params: readonly unknown[]): Promise<Row[]> {
+  try {
+    return await db.run(sql, params);
+  } catch (e) {
+    if (e instanceof CatalogReadError && (e.code === 'catalog_too_large' || e.code === 'catalog_timeout')) throw e;
+    console.warn(JSON.stringify({ event: 'catalog_triggers_unavailable' }));
+    return [];
+  }
 }

@@ -6,6 +6,7 @@ import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 
+from sqlglot import exp
 from sqlglot.tokenizer_core import Token, TokenType
 
 from noesis_lineage.catalog.source import ModuleRow, ScriptRow
@@ -69,6 +70,7 @@ from noesis_lineage.parse.statements import (
     extract,
     parse_statement,
     sqlglot_dialect,
+    table_parts,
 )
 
 MAX_DEFINITION_CHARS = 1_000_000
@@ -147,6 +149,42 @@ def _temp_key(parts: Parts) -> str:
     return parts[0].lower()
 
 
+@dataclass(frozen=True, slots=True)
+class RowSource:
+    """What the row pseudo-tables of a trigger body or trigger function stand for."""
+
+    records: tuple[tuple[str, str], ...] = ()  # tables behind NEW / OLD
+    transition: Mapping[str, tuple[str, str]] = field(default_factory=dict)  # inserted -> table
+    too_many: int = 0  # bound to this many tables, so rows are not traced
+
+
+_OUTPUT_QUALIFIER = "__output"
+
+
+def substitute_row_tables(tree: exp.Expr, transition: Mapping[str, tuple[str, str]]) -> None:
+    """Read ``FROM inserted i`` as ``FROM <parent table> AS i``.
+
+    ``OUTPUT inserted.x`` names the row of its own statement, not of the trigger, so those
+    qualifiers are renamed to something no source answers to."""
+    ctes = {c.alias.lower() for c in tree.find_all(exp.CTE) if c.alias}
+    for output in tree.find_all(exp.Returning):
+        for col in output.find_all(exp.Column):
+            if col.table.lower() in transition:
+                col.set("table", exp.to_identifier(_OUTPUT_QUALIFIER))
+    for tbl in list(tree.find_all(exp.Table)):
+        parts = table_parts(tbl)
+        if parts is None or len(parts) != 1:
+            continue
+        name = parts[0].lower()
+        parent = transition.get(name)
+        if parent is None or name in ctes:
+            continue
+        if not tbl.args.get("alias"):
+            tbl.set("alias", exp.TableAlias(this=exp.to_identifier(parts[0])))
+        tbl.set("db", exp.to_identifier(parent[0], quoted=True))
+        tbl.set("this", exp.to_identifier(parent[1], quoted=True))
+
+
 class _Analyzer:
     def __init__(
         self,
@@ -174,6 +212,27 @@ class _Analyzer:
         self.package: tuple[str, str] | None = None  # (schema, package) of an Oracle subprogram
         self.local_routines: set[str] = set()  # PL/SQL subprograms declared inside the module
         self.flow = FlowState(module_id)
+        self.transition: Mapping[str, tuple[str, str]] = {}
+
+    def set_rows(self, rows: RowSource) -> None:
+        self.transition = rows.transition
+        if rows.records:
+            tables: list[tuple[Parts, dict[str, str]]] = [
+                (t, {c.lower(): c for c in self.known_columns.names(t)}) for t in rows.records
+            ]
+            self.flow.records = {"new": tables, "old": tables}
+        if rows.too_many:
+            self.issue(
+                "truncated",
+                f"Trigger function of {rows.too_many} tables; its columns are not traced per table",
+                None,
+            )
+
+    def _parse(self, text: str) -> exp.Expr:
+        tree = parse_statement(text, dialect=self.dialect)
+        if self.transition:
+            substitute_row_tables(tree, self.transition)
+        return tree
 
     # -- issues -------------------------------------------------------------------------
     def issue(self, code: str, message: str, line: int | None, *, once: str | None = None) -> None:
@@ -242,7 +301,7 @@ class _Analyzer:
             if stripped is not None:
                 text, into_vars = stripped
         try:
-            tree = parse_statement(text, dialect=self.dialect)
+            tree = self._parse(text)
         except StatementParseError as exc:
             self.issue("parse_error", f"Could not parse {kind} statement ({exc})", line)
             self._write_fallback(kind, toks, line)
@@ -296,7 +355,7 @@ class _Analyzer:
     def _expr_origins(self, text: str) -> list[ColumnOrigin] | None:
         """Origins of a scalar expression; None when it cannot be parsed."""
         try:
-            tree = parse_statement("SELECT " + text, dialect=self.dialect)
+            tree = self._parse("SELECT " + text)
             items = trace_select(
                 tree,
                 dialect=self.dialect,
@@ -345,8 +404,6 @@ class _Analyzer:
             return
 
     def _flow_select(self, tree: object, into_vars: list[str] | None, line: int) -> None:
-        from sqlglot import exp
-
         if not isinstance(tree, exp.Expr):
             return
         if into_vars:
@@ -467,8 +524,6 @@ class _Analyzer:
         return node.id if node is not None else None
 
     def _collect_column_edges(self, tree: object, line: int | None = None) -> None:
-        from sqlglot import exp
-
         if not isinstance(tree, exp.Expr):
             return
         drafts = extract_column_edges(
@@ -897,8 +952,11 @@ def _analyze(
     resolver: Resolver,
     known_columns: Mapping[tuple[str, str], Sequence[str]] | None = None,
     dialect: str = "tsql",
+    rows: RowSource | None = None,
 ) -> ModuleAnalysis:
     run = _Analyzer(resolver, module_id, known_columns=known_columns, dialect=dialect)
+    if rows is not None:
+        run.set_rows(rows)
     out = run.out
     if row.definition is None:
         msg = (
@@ -970,7 +1028,7 @@ def _analyze(
         mod_key = (row.schema.lower(), row.name.lower())
         if mod_key in known_columns:
             run.target_columns = known_columns[mod_key]
-    if header.object_kind != "VIEW":
+    if header.object_kind not in {"VIEW", "TRIGGER"}:
         run.set_params(tsql_parameters(definition))
     if truncated:
         run.issue(
@@ -1069,10 +1127,11 @@ def analyze_module(
     *,
     known_columns: Mapping[tuple[str, str], Sequence[str]] | None = None,
     dialect: str = "tsql",
+    rows: RowSource | None = None,
 ) -> ModuleAnalysis:
     """Analyse one module; an unexpected error fails only this module, never the scan."""
     try:
-        return _analyze(row, module_id, resolver, known_columns, dialect)
+        return _analyze(row, module_id, resolver, known_columns, dialect, rows)
     except Exception as exc:  # deliberately broad: one bad module must not abort a scan
         return ModuleAnalysis(
             module_id,

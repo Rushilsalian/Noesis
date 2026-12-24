@@ -1,4 +1,4 @@
-import type { LineageEdge, LineageEdgeKind } from '@noesis/shared';
+import type { LineageEdge, LineageEdgeKind, LineageNode } from '@noesis/shared';
 import type { GraphIndex } from './model';
 
 export interface RelatedItem {
@@ -7,6 +7,8 @@ export interface RelatedItem {
   label: string;
   edgeId: string;
   columns: readonly string[];
+  /** Extra context, for example the table behind a trigger. */
+  note?: string;
 }
 
 export interface RelationSection {
@@ -28,6 +30,8 @@ const SECTIONS: readonly SectionSpec[] = [
   { key: 'read-by', label: 'Read by', kind: 'reads', direction: 'out' },
   { key: 'writes', label: 'Writes', kind: 'writes', direction: 'out' },
   { key: 'written-by', label: 'Written by', kind: 'writes', direction: 'in' },
+  { key: 'fires', label: 'Triggers', kind: 'fires', direction: 'out' },
+  { key: 'fired-by', label: 'Fired by writes to', kind: 'fires', direction: 'in' },
   { key: 'calls', label: 'Calls', kind: 'calls', direction: 'out' },
   { key: 'called-by', label: 'Called by', kind: 'calls', direction: 'in' },
   { key: 'fk-to', label: 'Foreign keys to', kind: 'fk', direction: 'out' },
@@ -35,6 +39,14 @@ const SECTIONS: readonly SectionSpec[] = [
   { key: 'refs', label: 'Depends on (dependency metadata)', kind: 'references', direction: 'out' },
   { key: 'refd-by', label: 'Depended on by', kind: 'references', direction: 'in' },
 ];
+
+function triggerNote(index: GraphIndex, node: LineageNode, from: string): string | undefined {
+  if (node.trigger === undefined) return undefined;
+  const parent = (index.inEdges.get(node.id) ?? []).find((e) => e.kind === 'fires' && e.from !== from)?.from;
+  const table = parent !== undefined ? index.nodeById.get(parent) : undefined;
+  const on = table !== undefined ? `trigger on ${table.schema}.${table.name}` : 'trigger';
+  return node.trigger.enabled ? on : `${on}, disabled`;
+}
 
 /** Reads/writes/calls etc. in and out of a node, grouped and sorted. Empty groups are omitted. */
 export function describeRelations(index: GraphIndex, nodeId: string): RelationSection[] {
@@ -48,11 +60,13 @@ export function describeRelations(index: GraphIndex, nodeId: string): RelationSe
       if (edge.kind !== spec.kind) continue;
       const otherId = spec.direction === 'out' ? edge.to : edge.from;
       const other = index.nodeById.get(otherId);
+      const note = other !== undefined ? triggerNote(index, other, nodeId) : undefined;
       items.push({
         id: otherId,
         label: other ? `${other.schema}.${other.name}` : otherId,
         edgeId: edge.id,
         columns: edge.columns ?? [],
+        ...(note !== undefined ? { note } : {}),
       });
     }
     if (items.length > 0) {

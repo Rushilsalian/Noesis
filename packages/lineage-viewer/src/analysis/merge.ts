@@ -8,7 +8,6 @@ import { AnalysisInputError, cmp, graphDialect, nodeIdOf, sha256Hex, sortedStrin
  */
 
 export const MAX_ALIAS_LENGTH = 120;
-const COUNT_KEYS = ['tables', 'views', 'procedures', 'functions'] as const;
 
 export interface MergeInput {
   graph: LineageGraph;
@@ -35,6 +34,10 @@ function remapVia(entry: string, idMap: ReadonlyMap<string, string>): string {
   const node = entry.slice(0, at);
   const mapped = idMap.get(node);
   return mapped !== undefined ? `${mapped}:@${entry.slice(at + 2)}` : entry;
+}
+
+function countObjects(c: LineageMeta['objectCounts']): number {
+  return c.tables + c.views + c.procedures + c.functions + (c.triggers ?? 0);
 }
 
 /** Merges `(graph, alias)` pairs. Throws {@link AnalysisInputError} on bad aliases or unmergeable ids. */
@@ -169,6 +172,9 @@ export async function mergeGraphs(inputs: readonly MergeInput[]): Promise<Lineag
       failed: sum((m) => m.parseSummary, 'failed'),
     },
   };
+  if (metas.some((m) => m.objectCounts.triggers !== undefined)) {
+    meta.objectCounts.triggers = metas.reduce((total, m) => total + (m.objectCounts.triggers ?? 0), 0);
+  }
   if (dialects.size === 1) meta.dialect = [...dialects][0] as LineageMeta['dialect'] & string;
   meta.inputKind = 'merge';
   meta.sources = inputs.map(({ graph, alias }) => ({
@@ -177,7 +183,7 @@ export async function mergeGraphs(inputs: readonly MergeInput[]): Promise<Lineag
     databaseHash: graph.meta.databaseHash,
     toolVersion: graph.meta.toolVersion,
     scannedAt: graph.meta.scannedAt,
-    objectCount: COUNT_KEYS.reduce((total, k) => total + graph.meta.objectCounts[k], 0),
+    objectCount: countObjects(graph.meta.objectCounts),
   }));
 
   const merged: Record<string, unknown> = {

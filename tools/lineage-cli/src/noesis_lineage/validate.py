@@ -17,7 +17,7 @@ from jsonschema.exceptions import ValidationError
 
 from noesis_lineage.fastcheck import compile_schema
 
-MODULE_TYPES = frozenset({"view", "procedure", "function"})
+MODULE_TYPES = frozenset({"view", "procedure", "function", "trigger"})
 MAX_ERRORS = 20
 
 
@@ -70,7 +70,11 @@ def check_references(graph: dict[str, Any]) -> list[str]:
         is_module = n.get("type") in MODULE_TYPES
         has_status = "parseStatus" in n
         if is_module and not has_status:
-            errors.append(f"nodes[{i}].parseStatus: required for view, procedure and function")
+            errors.append(
+                f"nodes[{i}].parseStatus: required for view, procedure, function and trigger"
+            )
+        if ("trigger" in n) != (n.get("type") == "trigger"):
+            errors.append(f"nodes[{i}].trigger: required for triggers, absent for other nodes")
         if not is_module and has_status:
             errors.append(f"nodes[{i}].parseStatus: must be absent for table and external")
     edge_ids: set[str] = set()

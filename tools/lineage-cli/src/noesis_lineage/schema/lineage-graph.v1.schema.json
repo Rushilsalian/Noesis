@@ -95,7 +95,8 @@
               "writes",
               "calls",
               "fk",
-              "references"
+              "references",
+              "fires"
             ],
             "type": "string"
           },
@@ -169,6 +170,11 @@
               "type": "integer"
             },
             "tables": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "triggers": {
               "maximum": 9007199254740991,
               "minimum": 0,
               "type": "integer"
@@ -448,6 +454,41 @@
           "sql": {
             "type": "string"
           },
+          "trigger": {
+            "additionalProperties": false,
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "events": {
+                "items": {
+                  "enum": [
+                    "insert",
+                    "update",
+                    "delete",
+                    "truncate"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 4,
+                "type": "array"
+              },
+              "timing": {
+                "enum": [
+                  "before",
+                  "after",
+                  "instead_of"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "timing",
+              "events",
+              "enabled"
+            ],
+            "type": "object"
+          },
           "type": {
             "enum": [
               "table",
@@ -455,7 +496,8 @@
               "procedure",
               "function",
               "external",
-              "script"
+              "script",
+              "trigger"
             ],
             "type": "string"
           }

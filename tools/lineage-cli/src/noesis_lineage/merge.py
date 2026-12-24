@@ -147,6 +147,8 @@ def merge_graphs(inputs: list[tuple[dict[str, Any], str]]) -> dict[str, Any]:
             k: sum(m["parseSummary"][k] for m in metas) for k in ("ok", "partial", "failed")
         },
     }
+    if any("triggers" in m["objectCounts"] for m in metas):
+        meta["objectCounts"]["triggers"] = sum(m["objectCounts"].get("triggers", 0) for m in metas)
     dialects = {graph_dialect(g) for g, _ in inputs}
     if len(dialects) == 1:
         meta["dialect"] = dialects.pop()
@@ -158,7 +160,7 @@ def merge_graphs(inputs: list[tuple[dict[str, Any], str]]) -> dict[str, Any]:
             "databaseHash": g["meta"]["databaseHash"],
             "toolVersion": g["meta"]["toolVersion"],
             "scannedAt": g["meta"]["scannedAt"],
-            "objectCount": sum(g["meta"]["objectCounts"][k] for k in _COUNT_KEYS),
+            "objectCount": sum(g["meta"]["objectCounts"].values()),
         }
         for g, alias in inputs
     ]

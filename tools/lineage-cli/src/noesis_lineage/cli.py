@@ -161,6 +161,12 @@ def _snowflake_source(
     )
 
 
+NO_TRIGGERS_WARNING = (
+    "triggers are read for SQL Server and PostgreSQL only; what the triggers of this database "
+    "write is missing from the graph"
+)
+
+
 @app.command()
 def scan(
     database: Annotated[
@@ -353,10 +359,14 @@ def scan(
         f"Wrote {output}: {len(result.graph['nodes'])} nodes, {len(result.graph['edges'])} edges, "
         f"{len(result.graph['rules'])} rules "
         f"({counts['tables']} tables, {counts['views']} views, {counts['procedures']} procedures, "
-        f"{counts['functions']} functions). "
+        f"{counts['functions']} functions"
+        + (f", {counts['triggers']} triggers" if "triggers" in counts else "")
+        + "). "
         f"Parse: {summary['ok']} ok, {summary['partial']} partial, {summary['failed']} failed.",
         err=True,
     )
+    if dialect in {DialectMode.mysql, DialectMode.oracle}:
+        result.warnings.insert(0, NO_TRIGGERS_WARNING)
     _print_warnings(result)
     if dump_catalog is not None:
         typer.echo(f"Wrote catalog snapshot to {dump_catalog} (contains module SQL).", err=True)
@@ -421,7 +431,7 @@ def scan_files_command(
     ] = FilesDialect.tsql,
     catalog: Annotated[
         Path | None,
-        typer.Option("--catalog", help="Catalog snapshot JSON (v1 or v2) to load first."),
+        typer.Option("--catalog", help="Catalog snapshot JSON (v1 to v3) to load first."),
     ] = None,
     default_schema: Annotated[
         str | None,

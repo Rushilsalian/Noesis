@@ -234,7 +234,8 @@
                     "parseStatus",
                     "columns",
                     "sql",
-                    "parameters"
+                    "parameters",
+                    "trigger"
                   ],
                   "type": "string"
                 },

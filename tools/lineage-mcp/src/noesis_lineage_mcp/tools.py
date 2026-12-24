@@ -45,7 +45,7 @@ UNUSED_CATEGORIES = frozenset(
     }
 )
 FILE_DIALECTS = frozenset({"tsql", "postgres", "mysql", "oracle", "snowflake", "ansi"})
-NODE_TYPES = frozenset({"table", "view", "procedure", "function", "external"})
+NODE_TYPES = frozenset({"table", "view", "procedure", "function", "trigger", "external"})
 VIEWER_MARKER = 'id="noesis-lineage-data"'
 
 

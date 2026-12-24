@@ -87,6 +87,7 @@ const MINIMAP_TYPE_COLOR: Record<string, string> = {
   view: 'var(--chart-3)',
   procedure: 'var(--chart-2)',
   function: 'var(--chart-5)',
+  trigger: 'var(--chart-4)',
   script: 'var(--chart-6)',
 };
 
@@ -100,6 +101,7 @@ const LEGEND_TYPES = [
   ['view', 'bg-chart-3'],
   ['procedure', 'bg-chart-2'],
   ['function', 'bg-chart-5'],
+  ['trigger', 'bg-chart-4'],
   ['script', 'bg-chart-6'],
 ] as const;
 

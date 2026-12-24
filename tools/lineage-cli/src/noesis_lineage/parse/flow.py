@@ -49,6 +49,7 @@ from noesis_lineage.parse.columns import (
 from noesis_lineage.parse.pg_splitter import tokenize_pg
 from noesis_lineage.parse.proc_splitter import tokenize_proc
 from noesis_lineage.parse.splitter import SplitError, read_name, tokenize
+from noesis_lineage.parse.statements import Parts
 
 MAX_CALL_DEPTH = 8
 MAX_PATHS = 8
@@ -127,6 +128,9 @@ class FlowState:
         self.unknown_hits: list[str] = []
         self._seen: dict[str, set[tuple[object, ...]]] = {}
         self._paths: dict[tuple[object, ...], int] = {}
+        # Trigger function rows: ``new`` / ``old`` -> each table they can be, with its columns
+        # keyed by lower-case name
+        self.records: dict[str, list[tuple[Parts, dict[str, str]]]] = {}
 
     def set_params(self, params: Sequence[ParamOut]) -> None:
         self.params = list(params)
@@ -140,13 +144,39 @@ class FlowState:
 
     # VarScope
     def has(self, name: str) -> bool:
-        return name in self.names
+        return name in self.names or bool(self._record_origins(name))
+
+    def _record_origins(self, name: str) -> list[ColumnOrigin]:
+        """Origins of ``new.col``: that column of each table the trigger function is bound to."""
+        record, dot, column = name.partition(".")
+        if not dot or record not in self.records:
+            return []
+        out: list[ColumnOrigin] = []
+        for parts, columns in self.records[record]:
+            known = columns.get(column)
+            if known is not None or not columns:
+                out.append(self._record_origin(record, parts, known or column))
+        return out
+
+    def _record_origin(self, record: str, parts: Parts, column: str) -> ColumnOrigin:
+        via = (f"{self.module_id}:{record.upper()}",)
+        return ColumnOrigin(parts=parts, column=column, kind="direct", via=via)
+
+    def star(self, name: str) -> list[tuple[str, list[ColumnOrigin]]]:
+        """``NEW.*`` by position; every bound table contributes its own column list."""
+        items: list[tuple[str, list[ColumnOrigin]]] = []
+        for parts, columns in self.records.get(name, ()):
+            for i, column in enumerate(columns.values()):
+                if i == len(items):
+                    items.append((column, []))
+                items[i][1].append(self._record_origin(name, parts, column))
+        return items
 
     def read(self, name: str) -> list[ColumnOrigin]:
         if name in self.opaque:
             self.unknown_hits.append(name)
         hop = f"{self.module_id}:{self.names.get(name, name)}"
-        out: list[ColumnOrigin] = []
+        out: list[ColumnOrigin] = self._record_origins(name)
         for o in self.bindings.get(name, []):
             if o.param and not o.via and o.column.lower() == name:
                 out.append(o)  # the parameter itself: no hop

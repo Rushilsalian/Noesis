@@ -12,7 +12,15 @@ export const NODE_ID_REGEX = /^(\[([^\]]|\]\])+\]\.){1,3}\[([^\]]|\]\])+\]$/;
 export const NodeId = z.string().regex(NODE_ID_REGEX, { message: 'Invalid lineage node id' });
 export type NodeId = z.infer<typeof NodeId>;
 
-export const LineageNodeType = z.enum(['table', 'view', 'procedure', 'function', 'external', 'script']);
+export const LineageNodeType = z.enum([
+  'table',
+  'view',
+  'procedure',
+  'function',
+  'external',
+  'script',
+  'trigger',
+]);
 export type LineageNodeType = z.infer<typeof LineageNodeType>;
 
 export const ParseStatus = z.enum(['ok', 'partial', 'failed']);
@@ -50,7 +58,7 @@ export const LineageColumn = z.strictObject({
 });
 export type LineageColumn = z.infer<typeof LineageColumn>;
 
-const MODULE_TYPES: ReadonlySet<string> = new Set(['view', 'procedure', 'function']);
+const MODULE_TYPES: ReadonlySet<string> = new Set(['view', 'procedure', 'function', 'trigger']);
 
 export const LineageNodeOrigin = z.enum(['catalog', 'ddl', 'inferred', 'dbt']);
 export type LineageNodeOrigin = z.infer<typeof LineageNodeOrigin>;
@@ -73,6 +81,19 @@ export const LineageParameter = z.strictObject({
 });
 export type LineageParameter = z.infer<typeof LineageParameter>;
 
+export const LineageTriggerTiming = z.enum(['before', 'after', 'instead_of']);
+export type LineageTriggerTiming = z.infer<typeof LineageTriggerTiming>;
+
+export const LineageTriggerEvent = z.enum(['insert', 'update', 'delete', 'truncate']);
+export type LineageTriggerEvent = z.infer<typeof LineageTriggerEvent>;
+
+export const LineageTrigger = z.strictObject({
+  timing: LineageTriggerTiming,
+  events: z.array(LineageTriggerEvent).max(4),
+  enabled: z.boolean(),
+});
+export type LineageTrigger = z.infer<typeof LineageTrigger>;
+
 export const LineageNode = z
   .strictObject({
     id: NodeId,
@@ -89,6 +110,8 @@ export const LineageNode = z
     origin: LineageNodeOrigin.optional(),
     source: LineageNodeSource.optional(),
     parameters: z.array(LineageParameter).max(LINEAGE_MAX_PARAMETERS).optional(),
+    /** Trigger nodes only. */
+    trigger: LineageTrigger.optional(),
   })
   .superRefine((node, ctx) => {
     const isModule = MODULE_TYPES.has(node.type);
@@ -96,7 +119,14 @@ export const LineageNode = z
       ctx.addIssue({
         code: 'custom',
         path: ['parseStatus'],
-        message: 'parseStatus is required for view, procedure and function nodes',
+        message: 'parseStatus is required for view, procedure, function and trigger nodes',
+      });
+    }
+    if ((node.trigger !== undefined) !== (node.type === 'trigger')) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['trigger'],
+        message: 'trigger is required for trigger nodes and must be absent for others',
       });
     }
     if (!isModule && node.parseStatus !== undefined) {
@@ -109,7 +139,8 @@ export const LineageNode = z
   });
 export type LineageNode = z.infer<typeof LineageNode>;
 
-export const LineageEdgeKind = z.enum(['reads', 'writes', 'calls', 'fk', 'references']);
+/** `fires` runs table or view -> trigger. */
+export const LineageEdgeKind = z.enum(['reads', 'writes', 'calls', 'fk', 'references', 'fires']);
 export type LineageEdgeKind = z.infer<typeof LineageEdgeKind>;
 
 export const LineageEdgeSource = z.enum(['parsed', 'dependency', 'catalog']);
@@ -193,6 +224,7 @@ export const LineageMeta = z.strictObject({
     views: z.number().int().min(0),
     procedures: z.number().int().min(0),
     functions: z.number().int().min(0),
+    triggers: z.number().int().min(0).optional(),
   }),
   parseSummary: z.strictObject({
     ok: z.number().int().min(0),

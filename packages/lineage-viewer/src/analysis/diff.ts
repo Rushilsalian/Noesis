@@ -66,7 +66,7 @@ function columnsNorm(node: LineageNode): NormColumn[] {
 }
 
 /**
- * Which of type, parseStatus, columns, sql, parameters differ between two nodes. `columns` ignores order;
+ * Which of type, parseStatus, columns, sql, parameters, trigger differ between two nodes. `columns` ignores order;
  * `sql` counts only when both sides carry it; `parameters` keep their order.
  */
 export function changedFields(a: LineageNode, b: LineageNode): LineageDiffNodeField[] {
@@ -76,6 +76,7 @@ export function changedFields(a: LineageNode, b: LineageNode): LineageDiffNodeFi
   if (!deepEqual(columnsNorm(a), columnsNorm(b))) out.push('columns');
   if (a.sql !== undefined && b.sql !== undefined && a.sql !== b.sql) out.push('sql');
   if (!deepEqual(a.parameters ?? [], b.parameters ?? [])) out.push('parameters');
+  if (!deepEqual(a.trigger, b.trigger)) out.push('trigger');
   return out;
 }
 
@@ -92,7 +93,7 @@ function colKey(ce: { fromNode: string; fromColumn: string; toNode: string; toCo
 
 /** The node that depends on `target` through `edge`, if the edge expresses a dependency. */
 function dependentOfEdge(edge: LineageEdge, target: string): string | null {
-  if (edge.kind === 'reads') return edge.from === target ? edge.to : null;
+  if (edge.kind === 'reads' || edge.kind === 'fires') return edge.from === target ? edge.to : null;
   return edge.to === target ? edge.from : null;
 }
 
