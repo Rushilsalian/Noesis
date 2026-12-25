@@ -32,7 +32,7 @@ P = [
         ("unknown ≠ true", "Unknown isn't true, so no row passes the filter."),
         ("use NOT EXISTS", "Use NOT EXISTS instead. It ignores the NULL and returns what you meant."),
         ("Save it", "Save this before NOT IN returns zero rows again."),
-    ], body="NOT IN with a subquery returns nothing as soon as the subquery holds one NULL. SQL uses three-valued logic: x <> NULL is unknown, and WHERE only keeps rows that are true.\n\nNOT EXISTS doesn't have the trap. Same rule in SQL Server and PostgreSQL. The full walkthrough is in our guide on usenoesis.dev."),
+    ], body="NOT IN with a subquery returns nothing as soon as the subquery holds one NULL. SQL uses three-valued logic: x <> NULL is unknown, and WHERE only keeps rows that are true.\n\nNOT EXISTS doesn't have the trap. Same rule in SQL Server and PostgreSQL. The full walkthrough is in our guide."),
     dict(id="q02", tag="lineage", kw="LINEAGE", hook="Lineage 0.3.0 maps your hidden trigger writes.", beats=[
         ("Triggers: now on the map", "Lineage 0.3.0 maps your hidden trigger writes."),
         ("A hidden write", "A trigger changes data without appearing in any stored procedure."),

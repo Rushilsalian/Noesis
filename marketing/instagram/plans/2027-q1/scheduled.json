@@ -1,0 +1,13 @@
+{
+  "account": "j97cbnqxca8svxmzzg02j928xx8kh9hb",
+  "note": "PostZen Free counts posts by creation month (20). Batches: 2026-12-25 q01-q07, 2027-01-01 q08-q27, 2027-02-01 q28-q47, 2027-03-01 q48-q66.",
+  "posts": {
+    "q01": "m174g97wwtjjvrgnf37zad45s18mrqt1",
+    "q02": "m177cdga1qy5b4dc4zajj6hpk58mstke",
+    "q03": "m170cvp26wv4b6dv11hgfw5aqh8ms3tc",
+    "q04": "m171e15gfsx7srkw5zw5eq93nn8msmzr",
+    "q05": "m17000r1jpxgk71r4kzd1dsfkd8mrbvh",
+    "q06": "m17aw5vb1cf0fr1t7egevjpc3h8mrzxs",
+    "q07": "m175pmez4cjy318xa1m573fmss8mrex7"
+  }
+}

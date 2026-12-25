@@ -13,6 +13,7 @@ Generated from `posts.py` by `build_plan.py`. Edit `posts.py`, then rerun.
 ## Decisions
 
 - **Reels only.** Carousels met the section 9 drop rule (C1 11, C2 9, C3 6 reach, 0 keyword comments).
+- **PostZen Free counts posts by the month they are created (20).** Created in batches: Dec 25 q01-q07, Jan 1 q08-q27, Feb 1 q28-q47, Mar 1 q48-q66. Videos: `media/2027-q1/`, renderer: `render.py`.
 - **4 reels a week** in PostZen: Tue and Sat 09:30 IST (best measured slot, Tue 04:00 UTC), Thu and Sun 19:30 IST (control). 16 to 17 a month, leaving 3 to 4 of the 20-post cap for re-cuts.
 - **Mix:** 28 SQL tips (reach, from the guides), 17 Lineage, 11 Embed, 10 GitQL. Every reel ends on one keyword ask (LINEAGE / EMBED / GITQL automations already live).
 - **Voice:** "we", never "I". Illustrative numbers are flagged in the caption.
@@ -142,7 +143,7 @@ Comment LINEAGE and we'll DM you the link. NOT IN returned zero rows. One NULL d
 
 NOT IN with a subquery returns nothing as soon as the subquery holds one NULL. SQL uses three-valued logic: x <> NULL is unknown, and WHERE only keeps rows that are true.
 
-NOT EXISTS doesn't have the trap. Same rule in SQL Server and PostgreSQL. The full walkthrough is in our guide on usenoesis.dev.
+NOT EXISTS doesn't have the trap. Same rule in SQL Server and PostgreSQL. The full walkthrough is in our guide.
 
 From the free guides at usenoesis.dev.
 
