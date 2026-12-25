@@ -108,3 +108,7 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 - Deleted C5, R7, C6, C7. R6 and R8 captions now "we'll". LINEAGE DM: `[mssql]` install line + Lineage app button.
 - Rendered all 66 reels (`media/2027-q1/`, 14-29 s, Kokoro af_heart, beds chill/drive/tense).
 - PostZen Free counts by creation month: December hit 20/20 after q07. Scheduled q01-q07 (ids in `plans/2027-q1/scheduled.json`). Remaining 59 go in on Jan 1 (q08-q27), Feb 1 (q28-q47), Mar 1 (q48-q66).
+
+## 2026-12-25 · Reel Rundown artifact updated (v1798175971-d7ec)
+
+- Added the 66 automatic q-reels (video preview, hook, keyword, batch status, caption, voiceover/cards) and a "90-day plan" section. Removed C5, R7, C6, C7 from the automatic list.
