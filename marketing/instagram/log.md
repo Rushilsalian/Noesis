@@ -95,3 +95,10 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 - Reels: keep (R2 116, R3 62 above 47 in last 3). Reach falling each week. Hook rule: R4 and R3 in bottom third of 3-s hold -> change hook on remaining reels.
 - Carousels: C1 11, C2 9 below 25, 0 LINEAGE comments. If C3 also < 25 with no comments, drop rule triggers (3 in a row).
 2026-12-21  CHECK  R5 m17312z4pfsk245hwcnegdma658kh56b published 19:30 IST https://www.instagram.com/reel/DhNpLVktkED/ ; C3 reach 6 at 00:39Z (3rd carousel < 25, 0 comments: section 9 drop rule met for carousels)
+
+## 2026-12-25 · 90-day plan drafted (2027-01-05 to 2027-04-29)
+
+- Merged origin/main: Lineage 0.3.0 (triggers, diff/merge/unused, scan-files, scan-dbt), `[mssql]` install extra, MCP 0.2.1 on PyPI, Lineage app live, 20 guides, site redesign.
+- Plan: `plans/2027-q1/` (posts.py → plan.md). 66 reels, 4 a week; Jan 17, Feb 16, Mar 17, Apr 17 incl. R8. All hooks ≥ 50, all scripts loop.
+- Proposed cleanup: delete C5, R7, C6 (trigger claim now false), C7 (stale install line); "we'll" in R6/R8; LINEAGE DM install line.
+- Nothing scheduled or changed in PostZen. Waiting for an explicit yes.
