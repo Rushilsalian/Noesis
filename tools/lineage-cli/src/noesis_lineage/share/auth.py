@@ -20,7 +20,9 @@ import platformdirs
 
 from noesis_lineage import __version__
 
-DEFAULT_API_URL = "https://app.usenoesis.dev"
+DEFAULT_API_URL = "https://lineage.usenoesis.dev"
+# CLI 0.1.x tokens were issued for app.usenoesis.dev; both hosts are one issuer.
+NOESIS_ISSUER_HOSTS = frozenset({"app.usenoesis.dev", "lineage.usenoesis.dev"})
 APP_NAME = "noesis-lineage"
 REQUEST_TIMEOUT = 30.0
 USER_CODE_RE = re.compile(r"^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$")
@@ -51,6 +53,41 @@ def api_base_url() -> str:
     if not parts.hostname:
         raise ShareError("NOESIS_API_URL is not a valid URL.")
     return base
+
+
+def _canonical_noesis_host(url: str) -> str | None:
+    """The host if ``url`` is exactly https://<issuer host> (no port, path or userinfo)."""
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError:
+        return None
+    if (
+        parts.scheme != "https"
+        or port is not None
+        or "@" in parts.netloc
+        or parts.path not in ("", "/")
+        or parts.query
+        or parts.fragment
+        or parts.hostname not in NOESIS_ISSUER_HOSTS
+        or parts.netloc != parts.hostname
+    ):
+        return None
+    return parts.hostname
+
+
+def same_issuer(stored_base: str, base: str) -> bool:
+    """True when a token issued for ``stored_base`` may be used against ``base``.
+
+    Identical URLs always match. Additionally the two hosted Noesis hosts (the pre-0.2 app host
+    and the Lineage host) count as one issuer, so 0.1.x logins survive the upgrade. Exact
+    hostnames only: no wildcards, no other ports, https only.
+    """
+    if stored_base == base:
+        return True
+    return (
+        _canonical_noesis_host(stored_base) is not None and _canonical_noesis_host(base) is not None
+    )
 
 
 def host_of(base: str) -> str:
@@ -145,7 +182,7 @@ def load_credentials(base: str, now: datetime | None = None) -> Credentials:
         account = masked_account(raw.get("accountEmail"))
     except (FileNotFoundError, KeyError, ValueError, TypeError):
         raise ShareError("Not logged in. Run `noesis-lineage login` first.") from None
-    if stored_base != base:
+    if not same_issuer(stored_base, base):
         raise ShareError(
             f"The stored login belongs to {clean(host_of(stored_base) or 'another server')}, "
             f"not {host_of(base)}. Run `noesis-lineage login` for this server, "

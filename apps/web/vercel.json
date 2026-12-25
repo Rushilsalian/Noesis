@@ -5,16 +5,16 @@
   ],
   "crons": [
     {
-      "path": "/api/cron/lineage-cleanup",
-      "schedule": "0 3 * * *"
-    },
-    {
       "path": "/api/cron/embed-housekeeping",
       "schedule": "30 3 * * *"
     },
     {
       "path": "/api/cron/billing-housekeeping",
       "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/db-health",
+      "schedule": "0 6 * * *"
     }
   ]
 }

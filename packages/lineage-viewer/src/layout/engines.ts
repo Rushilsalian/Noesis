@@ -24,6 +24,7 @@ export function createWorkerEngine(createWorker: () => Worker): LayoutEngine {
     w.onmessage = (event: MessageEvent<WorkerResponse>) => {
       if (w !== worker) return; // late message from a replaced worker
       const msg = event.data;
+      if (msg.kind !== 'layout') return;
       const p = pending.get(msg.id);
       if (!p) return;
       pending.delete(msg.id);
@@ -32,6 +33,14 @@ export function createWorkerEngine(createWorker: () => Worker): LayoutEngine {
     };
     w.onerror = (event) => {
       if (w !== worker) return;
+      // The broken worker would swallow the next request: replace it.
+      w.terminate();
+      try {
+        worker = createWorker();
+        attach(worker);
+      } catch {
+        /* surfaces on the next layout call */
+      }
       failAll(event.message ? `Layout worker failed: ${event.message}` : 'Layout worker failed');
     };
   };
@@ -42,7 +51,7 @@ export function createWorkerEngine(createWorker: () => Worker): LayoutEngine {
       return new Promise<LayoutResult>((resolve, reject) => {
         const id = nextId++;
         pending.set(id, { resolve, reject });
-        const message: WorkerRequest = { id, request };
+        const message: WorkerRequest = { kind: 'layout', id, request };
         worker.postMessage(message);
       });
     },

@@ -27,7 +27,7 @@ function fakePgPool(opts: { failOn?: (text: string) => boolean; totalRows?: numb
         const want = Number(m[1]);
         const total = opts.totalRows ?? 3;
         const n = Math.max(0, Math.min(want, total - served));
-        const rows = Array.from({ length: n }, (_, i) => ({ n: served + i + 1 }));
+        const rows = Array.from({ length: n }, (_, i) => [served + i + 1]);
         served += n;
         delivered += n;
         return { rows, fields: [{ name: 'n' }] };
@@ -116,8 +116,8 @@ describe('postgres/demo connector transaction discipline', () => {
 });
 
 describe('reviewer exploit: hostile server ignoring LIMIT', () => {
-  it('never issues an object-form query that would buffer an entire result', async () => {
-    let delivered = 0;
+  it('only issues bounded FETCH statements and rejects a server that over-delivers', async () => {
+    const objectQueries: string[] = [];
     const huge = {
       rows: new Proxy([], {
         get: (t, p) => (p === 'length' ? 1_000_000 : p === 'slice' ? () => [] : (t as never)[p as never]),
@@ -126,17 +126,26 @@ describe('reviewer exploit: hostile server ignoring LIMIT', () => {
     };
     const client = {
       query: async (q: unknown) => {
-        if (typeof q === 'object') {
-          delivered = 1_000_000;
-          return huge;
+        if (typeof q === 'object' && q !== null) {
+          const text = (q as { text: string }).text;
+          objectQueries.push(text);
+          if (text.startsWith('FETCH')) return huge;
         }
         return { rows: [], fields: [] };
       },
       release() {},
     };
+    const maxRows = 10;
     const c = createPgConnector({ connect: async () => client, end: async () => {} } as unknown as PgPoolLike);
-    await c.execute({ sql: 'select 1', parameters: [] }, { timeoutMs: 1000, maxRows: 10 });
-    expect(delivered).toBeLessThanOrEqual(11);
+    await expect(c.execute({ sql: 'select 1', parameters: [] }, { timeoutMs: 1000, maxRows })).rejects.toMatchObject({
+      code: 'query_failed',
+    });
+    expect(objectQueries.length).toBeGreaterThan(0);
+    for (const text of objectQueries) {
+      const m = /^FETCH FORWARD (\d+) FROM noesis_cur$/.exec(text);
+      expect(m).not.toBeNull();
+      expect(Number(m?.[1])).toBeLessThanOrEqual(maxRows + 1);
+    }
   });
 });
 

@@ -5,10 +5,12 @@ family: data
 status: live
 oneLiner: See how your SQL Server and PostgreSQL tables, views and stored procedures connect.
 headline: Map your legacy database in one command.
+seoTitle: "SQL Server & PostgreSQL Column-Level Lineage Tool"
+seoDescription: "Open-source CLI that maps SQL Server and PostgreSQL tables, views and stored procedures down to column level. Runs locally and uploads nothing by default."
 problem: Years of business logic live in stored procedures nobody fully understands, so every change is risky and new developers take months to ramp up.
 steps:
   - title: Scan locally
-    body: Run uvx noesis-lineage scan (or pip install noesis-lineage) against SQL Server or PostgreSQL. Nothing leaves your machine.
+    body: Run uvx --from 'noesis-lineage[mssql]' noesis-lineage scan (or pip install 'noesis-lineage[mssql]') against SQL Server, or uvx noesis-lineage scan --dialect postgres for PostgreSQL. Nothing leaves your machine.
   - title: Explore the map
     body: Open the interactive map of tables, views and procedures in your browser.
   - title: Inspect and share
@@ -19,7 +21,7 @@ features:
     body: Scans database catalog views and module definitions locally without sending credentials or schemas to Noesis.
   - icon: network
     title: Reads, writes, calls and foreign keys
-    body: Traces how tables, views, functions and stored procedures depend on one another.
+    body: Traces how tables, views, functions, stored procedures and triggers depend on one another.
   - icon: file-search
     title: Business rules extracted per procedure
     body: Surfaces WHERE filters, joins and aggregations inside each stored procedure.
@@ -39,12 +41,12 @@ trustPoints:
   - Open source under Apache-2.0
 cta:
   label: Open viewer
-  href: https://app.usenoesis.dev/lineage
+  href: https://lineage.usenoesis.dev
 secondaryCta:
   label: View on GitHub
   href: https://github.com/usenoesis/Noesis
   external: true
-appUrl: https://app.usenoesis.dev/lineage
+appUrl: https://lineage.usenoesis.dev
 githubUrl: https://github.com/usenoesis/Noesis
 openSource: true
 related:
@@ -54,5 +56,5 @@ order: 1
 accentFrom: data
 ---
 
-Lineage by Noesis is free and open source under Apache-2.0. It scans SQL Server (T-SQL) and PostgreSQL. The local CLI produces a portable `lineage.json` or self-contained HTML viewer file, and the hosted viewer opens files directly in your browser without uploading them.
+The Lineage CLI is free and open source under Apache-2.0, and the app at lineage.usenoesis.dev has a free tier. It scans SQL Server (T-SQL) and PostgreSQL. The local CLI produces a portable `lineage.json` or self-contained HTML viewer file, and the hosted viewer opens files directly in your browser without uploading them.
 

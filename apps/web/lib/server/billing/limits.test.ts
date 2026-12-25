@@ -165,3 +165,18 @@ describe('plan limits & embed branding', () => {
 
 void CHART;
 void DATASET;
+
+describe('getWorkspacePlan query (security review L1)', () => {
+  it('filters Lineage subscriptions in the query, before the row limit', async () => {
+    const { getWorkspacePlan } = await import('./limits');
+    const local = makeFakeDb((call: Call) =>
+      call.table === 'noesis_subscriptions'
+        ? { data: [{ plan: 'growth', target_plan: null, status: 'active', product_slug: 'embed' }] }
+        : { data: { plan: 'free' } },
+    );
+    const plan = await getWorkspacePlan(local.db, WS);
+    const subsCall = local.calls.find((c) => c.table === 'noesis_subscriptions');
+    expect(subsCall?.filters).toContainEqual(['neq:product_slug', 'lineage']);
+    expect(plan.slug).toBe('growth');
+  });
+});

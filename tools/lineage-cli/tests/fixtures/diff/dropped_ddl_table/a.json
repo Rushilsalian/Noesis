@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "toolVersion": "0.2.0",
+    "scannedAt": "2026-12-01T12:00:00+00:00",
+    "serverVersionHash": "b3eacd33433b31b5252351032c9b3e7a2e7aa7738d5decdf0dd6c62680853c06",
+    "databaseHash": "8950abfda7b727630760dd35bcf5c3daa7631aff223a90f7728c0d2521dde10c",
+    "objectCounts": {
+      "tables": 1,
+      "views": 0,
+      "procedures": 1,
+      "functions": 0
+    },
+    "parseSummary": {
+      "ok": 1,
+      "partial": 0,
+      "failed": 0
+    },
+    "dialect": "tsql",
+    "inputKind": "files"
+  },
+  "nodes": [
+    {
+      "id": "[dbo].[orders]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "orders",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "INTEGER",
+          "nullable": false
+        }
+      ],
+      "origin": "ddl",
+      "source": {
+        "file": "t.sql",
+        "line": 1
+      }
+    },
+    {
+      "id": "[dbo].[p_read]",
+      "type": "procedure",
+      "schema": "dbo",
+      "name": "p_read",
+      "parseStatus": "ok",
+      "origin": "ddl",
+      "source": {
+        "file": "p.sql",
+        "line": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "reads:[dbo].[orders]->[dbo].[p_read]",
+      "from": "[dbo].[orders]",
+      "to": "[dbo].[p_read]",
+      "kind": "reads",
+      "source": "parsed"
+    }
+  ],
+  "rules": []
+}

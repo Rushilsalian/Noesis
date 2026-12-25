@@ -1,4 +1,5 @@
 import { isClusterId, type ViewCluster, type ViewModel } from '../clustering';
+import type { LayoutCache } from '../layout-cache';
 import { fnv1a } from '../model';
 import { LayoutCancelled, type LayoutEngine, type LayoutRequest, type LayoutResult } from './types';
 
@@ -24,6 +25,12 @@ export interface ViewLayout {
 
 const MAX_CACHE_ENTRIES = 256;
 
+function isLayoutResult(value: unknown): value is LayoutResult {
+  if (typeof value !== 'object' || value === null) return false;
+  const v = value as Partial<LayoutResult>;
+  return typeof v.width === 'number' && typeof v.height === 'number' && typeof v.positions === 'object' && v.positions !== null;
+}
+
 /**
  * Layout in two stages: each expanded cluster is laid out on its own (cached by graph sha, cluster
  * and its member set), then the cluster boxes are laid out against each other using the aggregated
@@ -35,7 +42,11 @@ export class ViewLayouter {
 
   private inFlight = 0;
 
-  constructor(private readonly engine: LayoutEngine) {}
+  constructor(
+    private readonly engine: LayoutEngine,
+    /** Persistent (IndexedDB) cache, opened on first use. Optional. */
+    private readonly persist?: () => Promise<LayoutCache>,
+  ) {}
 
   /** Cancels an engine layout that is still running (no-op when idle). */
   cancelInFlight(): void {
@@ -79,6 +90,12 @@ export class ViewLayouter {
       this.stats.cacheHits++;
       return hit;
     }
+    const stored = await this.readPersisted(key);
+    if (stored) {
+      this.stats.cacheHits++;
+      this.remember(key, stored);
+      return stored;
+    }
     if (isCancelled()) throw new LayoutCancelled();
     const result = await this.run({
       nodes: members.map((m) => ({ id: m.id, ...OBJECT_SIZE })),
@@ -86,7 +103,27 @@ export class ViewLayouter {
     });
     this.stats.clusterLayouts++;
     this.remember(key, result);
+    void this.writePersisted(key, result);
     return result;
+  }
+
+  private async readPersisted(key: string): Promise<LayoutResult | null> {
+    if (!this.persist) return null;
+    try {
+      const value = await (await this.persist()).get(`detail2|${key}`);
+      return isLayoutResult(value) ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private async writePersisted(key: string, result: LayoutResult): Promise<void> {
+    if (!this.persist) return;
+    try {
+      await (await this.persist()).put(`detail2|${key}`, result);
+    } catch {
+      /* the cache is best effort */
+    }
   }
 
   async layout(view: ViewModel, sha: string, isCancelled: () => boolean = () => false): Promise<ViewLayout> {

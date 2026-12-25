@@ -11,7 +11,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from noesis_lineage.catalog import queries
+from noesis_lineage.catalog.drivers import load_driver
 from noesis_lineage.catalog.source import (
+    DEFAULT_TIMEOUT_SECONDS,
     CatalogData,
     CatalogError,
     ColumnRow,
@@ -21,7 +23,8 @@ from noesis_lineage.catalog.source import (
     ObjectRow,
     RowCountRow,
     SynonymRow,
-    TooManyObjectsError,
+    TriggerRow,
+    check_object_limit,
 )
 
 CONNECT_TIMEOUT_SECONDS = 15
@@ -37,7 +40,7 @@ class ConnectionSettings:
     auth: str = "sql"  # sql | windows | entra
     user: str | None = None
     password: str | None = None
-    timeout: int = 30
+    timeout: int = DEFAULT_TIMEOUT_SECONDS
     trust_server_certificate: bool = False
 
 
@@ -80,6 +83,42 @@ def build_connection_string(settings: ConnectionSettings, driver: str) -> str:
     return ";".join(parts)
 
 
+LOGIN_FAILED_SQLSTATE = "28000"
+LOGIN_FAILED_ERROR = "(18456)"
+
+
+def is_login_failure(exc: BaseException) -> bool:
+    """True for SQL Server error 18456 (SQLSTATE 28000). Driver text is inspected, never shown."""
+    args = getattr(exc, "args", ())
+    if args and args[0] == LOGIN_FAILED_SQLSTATE:
+        return True
+    return any(isinstance(a, str) and LOGIN_FAILED_ERROR in a for a in args)
+
+
+def is_timeout(exc: BaseException) -> bool:
+    """SQLSTATE HYT00 / HYT01: the query ran past ``conn.timeout``."""
+    args: tuple[object, ...] = getattr(exc, "args", ())
+    return bool(args) and args[0] in {"HYT00", "HYT01"}
+
+
+def login_failed_message(settings: ConnectionSettings) -> str:
+    who = f"login {settings.user!r}" if settings.user else "the login"
+    message = (
+        f"SQL Server refused {who} on {settings.server!r} (error 18456). "
+        "Check that the server name matches SSMS and that the login can open "
+        f"database {settings.database!r}."
+    )
+    if settings.auth == "sql":
+        message += (
+            " If you pasted the password into the hidden prompt, it may have changed: set "
+            "NOESIS_MSSQL_PASSWORD in this terminal instead and run the scan again "
+            '(PowerShell: $env:NOESIS_MSSQL_PASSWORD = Read-Host "Password"; '
+            'cmd.exe: set /p "NOESIS_MSSQL_PASSWORD=Password: "; '
+            "macOS/Linux: read -rs NOESIS_MSSQL_PASSWORD; export NOESIS_MSSQL_PASSWORD)."
+        )
+    return message
+
+
 def format_type(name: str, max_length: int, precision: int, scale: int) -> str:
     lowered = name.lower()
     if lowered in {"nvarchar", "nchar"}:
@@ -91,6 +130,21 @@ def format_type(name: str, max_length: int, precision: int, scale: int) -> str:
     if lowered in {"datetime2", "datetimeoffset", "time"}:
         return f"{lowered}({scale})"
     return lowered
+
+
+def trigger_row(r: Sequence[Any]) -> TriggerRow:
+    counts = {"insert": r[6], "update": r[7], "delete": r[8]}
+    return TriggerRow(
+        schema=r[0],
+        name=r[2],
+        parent_schema=r[0],
+        parent_name=r[1],
+        timing="instead_of" if r[4] else "after",
+        events=tuple(e for e, count in counts.items() if count),
+        enabled=not r[5],
+        definition=_text(r[9]),
+        language="clr" if str(r[3]).strip() == "TA" else None,
+    )
 
 
 def _text(value: object) -> str | None:
@@ -106,7 +160,7 @@ class MssqlCatalogSource:
         connect = self._connect
         driver = DRIVER_PREFERENCE[0]
         if connect is None:
-            import pyodbc  # imported lazily so the module imports without a driver
+            pyodbc = load_driver("tsql")  # optional extra, imported lazily (decision D6)
 
             connect = pyodbc.connect
             driver = choose_driver(pyodbc.drivers())
@@ -114,6 +168,8 @@ class MssqlCatalogSource:
         try:
             conn = connect(conn_str, timeout=CONNECT_TIMEOUT_SECONDS, autocommit=True)
         except Exception as exc:  # driver errors can echo the connection string; drop the text
+            if is_login_failure(exc):
+                raise CatalogError(login_failed_message(self._settings)) from None
             raise CatalogError(
                 f"Could not connect to {self._settings.server!r} ({type(exc).__name__}). "
                 "Check the server name, credentials and that the ODBC driver trusts the "
@@ -135,6 +191,11 @@ class MssqlCatalogSource:
                         cur.execute(sql)
                     return list(cur.fetchall()) if rows else []
                 except Exception as exc:  # driver text can echo SQL, names or credentials
+                    if is_timeout(exc):
+                        raise CatalogError(
+                            f"A catalog query took longer than --timeout "
+                            f"({self._settings.timeout} s). Raise --timeout for a large database."
+                        ) from None
                     raise CatalogError(
                         f"A catalog query failed ({type(exc).__name__}). Check the login's "
                         "VIEW DEFINITION permission and the --timeout value."
@@ -146,11 +207,7 @@ class MssqlCatalogSource:
             data = CatalogData(server_version=version, database_name=db_name)
 
             data.objects = [ObjectRow(r[0], r[1], r[2].strip()) for r in fetch(queries.OBJECTS)]
-            if len(data.objects) > max_objects:
-                raise TooManyObjectsError(
-                    f"The database has {len(data.objects)} objects, more than --max-objects "
-                    f"({max_objects}). Narrow the scan with --schema or raise the limit."
-                )
+            check_object_limit(data.objects, schemas, max_objects, what="database")
             data.columns = [
                 ColumnRow(r[0], r[1], r[2], format_type(r[3], r[4], r[5], r[6]), bool(r[7]))
                 for r in fetch(queries.COLUMNS)
@@ -169,6 +226,13 @@ class MssqlCatalogSource:
                 ModuleRow(r[0], r[1], _text(r[2]))
                 for r in fetch(queries.modules(len(schemas)), schemas)
             ]
+            try:
+                rows = fetch(queries.triggers(len(schemas)), schemas)
+                data.triggers = [trigger_row(r) for r in rows]
+            except CatalogError:  # the rest of the graph is still worth having
+                data.warnings.append(
+                    "triggers could not be read; what they write is missing from the graph"
+                )
             data.dependencies = [
                 DependencyRow(r[0], r[1], _text(r[2]), _text(r[3]), _text(r[4]), r[5])
                 for r in fetch(queries.dependencies(len(schemas)), schemas)

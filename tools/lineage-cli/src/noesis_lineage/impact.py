@@ -21,6 +21,9 @@ class ImpactHop:
     kind: str
     expression: str | None
     direction: str  # "down" | "up"
+    via: tuple[str, ...] = ()  # ``<nodeId>:<@var>`` hops the value passed through, in order
+    from_role: str = "column"  # "column" | "parameter"
+    to_role: str = "column"
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,6 +49,9 @@ class ImpactResult:
                     "kind": h.kind,
                     "expression": h.expression,
                     "direction": h.direction,
+                    "via": list(h.via),
+                    "fromRole": h.from_role,
+                    "toRole": h.to_role,
                 }
                 for h in self.hops
             ],
@@ -77,25 +83,29 @@ def _traverse_column_edges(
     direction: str,
     max_depth: int,
 ) -> list[ImpactHop]:
-    adj_down: dict[tuple[str, str], list[dict[str, Any]]] = {}
-    adj_up: dict[tuple[str, str], list[dict[str, Any]]] = {}
-    cols_for_node: dict[str, set[str]] = {}
+    # Endpoints are (node, column, role): a parameter and a column may share a name.
+    adj_down: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    adj_up: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    cols_for_node: dict[str, dict[tuple[str, str], str]] = {}
 
     for ce in col_edges:
-        fn = ce["fromNode"]
-        fc = ce["fromColumn"]
-        tn = ce["toNode"]
-        tc = ce["toColumn"]
-        adj_down.setdefault((fn, fc.lower()), []).append(ce)
-        adj_up.setdefault((tn, tc.lower()), []).append(ce)
-        cols_for_node.setdefault(fn, set()).add(fc)
-        cols_for_node.setdefault(tn, set()).add(tc)
+        fr = ce.get("fromRole", "column")
+        tr = ce.get("toRole", "column")
+        adj_down.setdefault((ce["fromNode"], ce["fromColumn"].lower(), fr), []).append(ce)
+        adj_up.setdefault((ce["toNode"], ce["toColumn"].lower(), tr), []).append(ce)
+        cols_for_node.setdefault(ce["fromNode"], {})[(ce["fromColumn"].lower(), fr)] = ce[
+            "fromColumn"
+        ]
+        cols_for_node.setdefault(ce["toNode"], {})[(ce["toColumn"].lower(), tr)] = ce["toColumn"]
 
-    seeds = (
-        [start_column]
-        if start_column is not None
-        else sorted(cols_for_node.get(start_node, set()), key=str.lower)
-    )
+    known = cols_for_node.get(start_node, {})
+    if start_column is None:
+        seeds = sorted(
+            ((name, role) for (_, role), name in known.items()), key=lambda x: (x[0].lower(), x[1])
+        )
+    else:
+        roles = [r for r in ("column", "parameter") if (start_column.lower(), r) in known]
+        seeds = [(start_column, r) for r in roles or ["column"]]
     if not seeds:
         return []
 
@@ -103,17 +113,23 @@ def _traverse_column_edges(
     directions = ["down", "up"] if direction == "both" else [direction]
     for d in directions:
         adj = adj_down if d == "down" else adj_up
-        seen: set[tuple[str, str]] = {(start_node, c.lower()) for c in seeds}
-        queue: deque[tuple[str, str, int]] = deque((start_node, c, 0) for c in seeds)
+        seen: set[tuple[str, str, str]] = {(start_node, c.lower(), r) for c, r in seeds}
+        queue: deque[tuple[str, str, str, int]] = deque((start_node, c, r, 0) for c, r in seeds)
         while queue:
-            cur_node, cur_col, depth = queue.popleft()
+            cur_node, cur_col, cur_role, depth = queue.popleft()
             if depth >= max_depth:
                 continue
-            for ce in adj.get((cur_node, cur_col.lower()), []):
+            for ce in adj.get((cur_node, cur_col.lower(), cur_role), []):
                 next_node = ce["toNode"] if d == "down" else ce["fromNode"]
                 next_col = ce["toColumn"] if d == "down" else ce["fromColumn"]
                 src_col = ce["fromColumn"] if d == "down" else ce["toColumn"]
-                key = (next_node, next_col.lower())
+                next_role = (
+                    ce.get("toRole", "column") if d == "down" else ce.get("fromRole", "column")
+                )
+                src_role = (
+                    ce.get("fromRole", "column") if d == "down" else ce.get("toRole", "column")
+                )
+                key = (next_node, next_col.lower(), next_role)
                 hops.append(
                     ImpactHop(
                         depth=depth + 1,
@@ -124,11 +140,14 @@ def _traverse_column_edges(
                         kind=ce["kind"],
                         expression=ce.get("expression"),
                         direction=d,
+                        via=tuple(ce.get("via") or ()),
+                        from_role=src_role,
+                        to_role=next_role,
                     )
                 )
                 if key not in seen:
                     seen.add(key)
-                    queue.append((next_node, next_col, depth + 1))
+                    queue.append((next_node, next_col, next_role, depth + 1))
 
     hops.sort(
         key=lambda h: (
@@ -137,6 +156,7 @@ def _traverse_column_edges(
             h.to_node,
             (h.to_column or "").lower(),
             h.from_node,
+            h.via,
         )
     )
     return hops

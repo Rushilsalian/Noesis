@@ -1,0 +1,166 @@
+{
+  "diffVersion": 1,
+  "a": {
+    "databaseHash": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
+    "scannedAt": "2026-12-01T12:00:00+00:00",
+    "toolVersion": "0.2.0"
+  },
+  "b": {
+    "databaseHash": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
+    "scannedAt": "2026-12-01T12:00:00+00:00",
+    "toolVersion": "0.2.0"
+  },
+  "summary": {
+    "nodesAdded": 2,
+    "nodesRemoved": 3,
+    "nodesChanged": 5,
+    "edgesAdded": 2,
+    "edgesRemoved": 3,
+    "edgesChanged": 2,
+    "columnEdgesAdded": 1,
+    "columnEdgesRemoved": 1,
+    "rulesAdded": 1,
+    "rulesRemoved": 1,
+    "findings": 5
+  },
+  "nodes": {
+    "added": [
+      "[crmdb].[dbo].[ghost]",
+      "[dbo].[v_new]"
+    ],
+    "removed": [
+      "[dbo].[legacy_codes]",
+      "[dbo].[old_tmp]",
+      "[dbo].[usp_sync]"
+    ],
+    "changed": [
+      {
+        "id": "[dbo].[customers]",
+        "fields": [
+          "columns"
+        ]
+      },
+      {
+        "id": "[dbo].[ref_data]",
+        "fields": [
+          "type",
+          "parseStatus"
+        ]
+      },
+      {
+        "id": "[dbo].[usp_audit]",
+        "fields": [
+          "parseStatus",
+          "sql"
+        ]
+      },
+      {
+        "id": "[dbo].[usp_report]",
+        "fields": [
+          "parameters"
+        ]
+      },
+      {
+        "id": "[dbo].[v_orders]",
+        "fields": [
+          "columns"
+        ]
+      }
+    ]
+  },
+  "edges": {
+    "added": [
+      "reads:[crmdb].[dbo].[ghost]->[dbo].[usp_report]",
+      "reads:[dbo].[customers]->[dbo].[v_new]"
+    ],
+    "removed": [
+      "calls:[dbo].[usp_report]->[dbo].[usp_sync]",
+      "reads:[dbo].[legacy_codes]->[dbo].[usp_report]",
+      "writes:[dbo].[usp_sync]->[dbo].[customers]"
+    ],
+    "changed": [
+      {
+        "id": "reads:[dbo].[orders]->[dbo].[usp_audit]",
+        "fields": [
+          "columns"
+        ]
+      },
+      {
+        "id": "reads:[dbo].[orders]->[dbo].[v_orders]",
+        "fields": [
+          "source"
+        ]
+      }
+    ]
+  },
+  "columnEdges": {
+    "added": [
+      {
+        "fromNode": "[dbo].[customers]",
+        "fromColumn": "name",
+        "toNode": "[dbo].[v_orders]",
+        "toColumn": "customer_name"
+      }
+    ],
+    "removed": [
+      {
+        "fromNode": "[dbo].[customers]",
+        "fromColumn": "email",
+        "toNode": "[dbo].[v_orders]",
+        "toColumn": "email"
+      }
+    ]
+  },
+  "rules": {
+    "added": [
+      {
+        "nodeId": "[dbo].[v_orders]",
+        "kind": "filter",
+        "sqlHash": "670c060fed7118a5"
+      }
+    ],
+    "removed": [
+      {
+        "nodeId": "[dbo].[usp_report]",
+        "kind": "filter",
+        "sqlHash": "d3072018b1d6c351"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "code": "new_parse_failure",
+      "id": "[dbo].[usp_audit]",
+      "dependents": []
+    },
+    {
+      "code": "new_unresolved_reference",
+      "id": "[crmdb].[dbo].[ghost]",
+      "dependents": [
+        "[dbo].[usp_report]"
+      ]
+    },
+    {
+      "code": "removed_with_dependents",
+      "id": "[dbo].[customers]",
+      "column": "email",
+      "dependents": [
+        "[dbo].[v_orders]"
+      ]
+    },
+    {
+      "code": "removed_with_dependents",
+      "id": "[dbo].[legacy_codes]",
+      "dependents": [
+        "[dbo].[usp_report]"
+      ]
+    },
+    {
+      "code": "removed_with_dependents",
+      "id": "[dbo].[usp_sync]",
+      "dependents": [
+        "[dbo].[usp_report]"
+      ]
+    }
+  ]
+}

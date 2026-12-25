@@ -4,8 +4,6 @@ export const STUDIO_ORIGIN = 'https://www.usenoesis.dev';
 
 /** Indexable public routes of this app: docs and the public lineage viewer. Authenticated routes are excluded. */
 export const PUBLIC_PATHS = [
-  '/lineage',
-  '/docs/lineage',
   '/docs/embed',
   '/docs/embed/quickstart',
   '/docs/embed/api',

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "toolVersion": "0.2.0",
+    "scannedAt": "2026-12-02T08:30:00+00:00",
+    "serverVersionHash": "b3eacd33433b31b5252351032c9b3e7a2e7aa7738d5decdf0dd6c62680853c06",
+    "databaseHash": "fec0a02d0ad8b38bbabc7e1e427239604721c9a862cda5596f67e56067f10aeb",
+    "objectCounts": {
+      "tables": 1,
+      "views": 0,
+      "procedures": 1,
+      "functions": 0
+    },
+    "parseSummary": {
+      "ok": 1,
+      "partial": 0,
+      "failed": 0
+    },
+    "dialect": "postgres"
+  },
+  "nodes": [
+    {
+      "id": "[dbo].[accounts]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "accounts",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[dbo].[usp_x]",
+      "type": "procedure",
+      "schema": "dbo",
+      "name": "usp_x",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[otherdb].[dbo].[ghost]",
+      "type": "external",
+      "schema": "dbo",
+      "name": "ghost"
+    }
+  ],
+  "edges": [
+    {
+      "id": "reads:[dbo].[accounts]->[dbo].[usp_x]",
+      "from": "[dbo].[accounts]",
+      "to": "[dbo].[usp_x]",
+      "kind": "reads",
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[otherdb].[dbo].[ghost]->[dbo].[usp_x]",
+      "from": "[otherdb].[dbo].[ghost]",
+      "to": "[dbo].[usp_x]",
+      "kind": "reads",
+      "source": "parsed"
+    }
+  ],
+  "rules": []
+}

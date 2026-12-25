@@ -35,6 +35,12 @@ export const ApiErrorCode = z.enum([
   'invalid_tenant_value',
   'atlas_plan_required',
   'plan_limit_exceeded',
+  'consent_required',
+  'scan_in_progress',
+  'catalog_too_large',
+  'datasource_type_unsupported',
+  'parse_failed',
+  'parse_timeout',
   'billing_unconfigured',
   'invalid_signature',
   'duplicate_utr',
@@ -100,6 +106,17 @@ export const EMBED_ERRORS: Record<EmbedErrorCode, { status: number; message: str
 /** Atlas-specific error codes (docs/specs/atlas.md §5). */
 export const ATLAS_ERRORS = {
   atlas_plan_required: { status: 403, message: 'Atlas is not enabled for this workspace' },
+} as const satisfies Partial<Record<ApiErrorCode, { status: number; message: string }>>;
+
+/** Lineage platform error codes (docs/specs/lineage-platform.md §3). plan_limit_exceeded carries `{limit, used, plan, resetAt?}` in its body. */
+export const LINEAGE_ERRORS = {
+  consent_required: { status: 400, message: 'Hosted scan consent is required' },
+  plan_limit_exceeded: { status: 403, message: 'The plan limit has been reached' },
+  scan_in_progress: { status: 409, message: 'A scan is already running for this datasource' },
+  catalog_too_large: { status: 413, message: 'The catalog is too large to scan' },
+  datasource_type_unsupported: { status: 422, message: 'This datasource type cannot be scanned' },
+  parse_failed: { status: 502, message: 'The scan could not be parsed' },
+  parse_timeout: { status: 504, message: 'The scan took too long to parse' },
 } as const satisfies Partial<Record<ApiErrorCode, { status: number; message: string }>>;
 
 /** Builds an error body. Messages must never contain SQL, emails, tokens or stack traces. */

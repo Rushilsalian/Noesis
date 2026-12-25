@@ -16,7 +16,10 @@
     "@noesis/ui": "workspace:*",
     "@xyflow/react": "13.0.3",
     "elkjs": "0.12.2",
-    "html-to-image": "1.11.13"
+    "graphology": "0.26.0",
+    "graphology-layout-forceatlas2": "0.10.1",
+    "html-to-image": "1.11.13",
+    "sigma": "3.0.3"
   },
   "peerDependencies": {
     "react": "19.2.9",

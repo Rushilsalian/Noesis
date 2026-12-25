@@ -43,7 +43,7 @@ Ship each product to agents in two forms, from one core:
 - **Path sandbox:** paths must be relative and are checked lexically before any filesystem call (drives, UNC `\\host`, `..`, `~` and dot-folders are refused), then must resolve under `NOESIS_LINEAGE_ROOT` (default: the working directory), so symlinks can't escape either. Render and scan never overwrite a file that isn't already a lineage file.
 - **Untrusted content:** graph text is labelled as data in the server instructions and tool descriptions, and strings are clipped to 500 characters.
 - **Size cap:** refuse to load a `lineage.json` over 50 MiB, matching the graph caps in `lineage.md`.
-- **Install:** `uvx --from "git+https://github.com/Rushilsalian/Noesis#subdirectory=tools/lineage-mcp" noesis-lineage-mcp`. Later `uvx noesis-lineage-mcp`, once on PyPI.
+- **Install:** `uvx noesis-lineage-mcp` (PyPI, from 0.2.0; see `lineage-platform.md` M10). Before release, development only: `uvx --from "git+https://github.com/usenoesis/Noesis#subdirectory=tools/lineage-mcp" noesis-lineage-mcp` (needs the CLI 0.2.0 on PyPI).
 - **Client config:** `{"mcpServers":{"noesis-lineage":{"command":"uvx","args":["noesis-lineage-mcp"],"env":{"NOESIS_LINEAGE_ROOT":"..."}}}}`.
 
 ### 3.3 Skill `tools/claude-skills/noesis-lineage/`

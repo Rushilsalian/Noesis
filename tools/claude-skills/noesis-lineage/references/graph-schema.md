@@ -6,17 +6,18 @@ Source of truth: `packages/shared/src/lineage.ts` and `tools/lineage-cli/src/noe
 `{ schemaVersion: 1, meta, nodes[], edges[], columnEdges?[], rules[] }`
 
 ## meta
-`toolVersion`, `scannedAt`, `serverVersionHash`, `databaseHash` (sha256 of the lower-cased DB name), `objectCounts {tables, views, procedures, functions}`, `parseSummary {ok, partial, failed}`. `serverName` / `databaseName` appear only with `--include-names`.
+`toolVersion`, `scannedAt`, `serverVersionHash`, `databaseHash` (sha256 of the lower-cased DB name), `objectCounts {tables, views, procedures, functions, triggers?}`, `parseSummary {ok, partial, failed}`. `serverName` / `databaseName` appear only with `--include-names`.
 
 ## Node
 | Field | Notes |
 |---|---|
 | `id` | `[schema].[name]` lower-cased; external: `[db].[schema].[name]` or `[server].[db].[schema].[name]` |
-| `type` | `table`, `view`, `procedure`, `function`, `external` |
+| `type` | `table`, `view`, `procedure`, `function`, `trigger`, `external` |
 | `schema`, `name` | Original casing |
 | `columns?` | `{name, dataType, nullable}[]` |
 | `rowCount?` | Only with `--row-counts` |
-| `parseStatus?` | Views, procedures and functions: `ok` / `partial` / `failed` |
+| `parseStatus?` | Views, procedures, functions and triggers: `ok` / `partial` / `failed` |
+| `trigger?` | Triggers only: `{timing: before\|after\|instead_of, events[], enabled}` |
 | `parseIssues?` | `{code, message, line?}[]` |
 | `sql?` | Only with `--include-sql` |
 
@@ -27,9 +28,10 @@ Source of truth: `packages/shared/src/lineage.ts` and `tools/lineage-cli/src/noe
 | `writes` | module → table it writes |
 | `calls` | caller → callee |
 | `fk` | child table → parent table |
+| `fires` | table/view → trigger that runs when it is written |
 | `references` | module → object; **direction unknown** (dependency fallback) |
 
-`source`: `parsed` (from the SQL), `dependency` (from the catalog's dependency view), `catalog` (foreign keys). `columns?` lists the columns involved.
+`source`: `parsed` (from the SQL), `dependency` (from the catalog's dependency view), `catalog` (foreign keys, triggers). `columns?` lists the columns involved.
 
 ## Column edge
 `{fromNode, fromColumn, toNode, toColumn, kind: direct|transform|aggregate, expression?}`

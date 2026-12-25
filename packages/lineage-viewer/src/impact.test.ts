@@ -97,5 +97,63 @@ describe('traceColumnImpact', () => {
     expect(listImpactColumns(sampleGraph, '[dbo].[v_order_totals]')).toEqual(['net_total']);
     expect(listImpactColumns(sampleGraph, '[dbo].[orders]')).toEqual(['Id', 'Total']);
   });
-});
 
+  it('follows parameter hops and reports via', () => {
+    const node = (name: string, type: 'table' | 'procedure'): LineageGraph['nodes'][number] =>
+      type === 'table'
+        ? { id: `[dbo].[${name}]`, type, schema: 'dbo', name }
+        : { id: `[dbo].[${name}]`, type, schema: 'dbo', name, parseStatus: 'ok' };
+    const graph: LineageGraph = {
+      ...structuredClone(goldenGraph),
+      nodes: [
+        node('src', 'table'),
+        node('dst', 'table'),
+        node('caller', 'procedure'),
+        node('callee', 'procedure'),
+      ],
+      edges: [],
+      rules: [],
+      columnEdges: [
+        {
+          fromNode: '[dbo].[src]',
+          fromColumn: 'col',
+          toNode: '[dbo].[callee]',
+          toColumn: '@p',
+          toRole: 'parameter',
+          kind: 'direct',
+          via: ['[dbo].[caller]:@x'],
+        },
+        {
+          fromNode: '[dbo].[callee]',
+          fromColumn: '@p',
+          fromRole: 'parameter',
+          toNode: '[dbo].[dst]',
+          toColumn: 'c',
+          kind: 'transform',
+          expression: '@p + 1',
+        },
+      ],
+    };
+    const down = traceColumnImpact(graph, { nodeId: '[dbo].[src]', column: 'col' });
+    expect(down.hops.map((h) => `${h.toNode}.${h.toColumn}`)).toEqual([
+      '[dbo].[callee].@p',
+      '[dbo].[dst].c',
+    ]);
+    expect(down.hops[0]).toMatchObject({ toRole: 'parameter', via: ['[dbo].[caller]:@x'] });
+    expect(down.hops[1]?.fromRole).toBe('parameter');
+    expect(down.summary.transformCount).toBe(1);
+
+    const up = traceColumnImpact(graph, {
+      nodeId: '[dbo].[dst]',
+      column: 'c',
+      direction: 'up',
+    });
+    expect(up.hops.map((h) => `${h.toNode}.${h.toColumn}`)).toEqual([
+      '[dbo].[callee].@p',
+      '[dbo].[src].col',
+    ]);
+
+    const fromParam = traceColumnImpact(graph, { nodeId: '[dbo].[callee]', column: '@p' });
+    expect(fromParam.hops).toHaveLength(1);
+  });
+});

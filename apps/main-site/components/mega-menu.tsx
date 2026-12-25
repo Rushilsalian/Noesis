@@ -10,7 +10,7 @@ import type { ProductEntry } from '../lib/registry';
 import { SignInLink } from './sign-in-link';
 
 const triggerClass =
-  'inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground';
+  'inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-small font-medium text-foreground/85 transition-colors hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground';
 
 /** Core products and Noesis Lab products, as the header menus show them. */
 export interface NavProducts {
@@ -82,7 +82,7 @@ export function ProductsMegaMenu({ products }: { products: NavProducts }) {
                   onClick={() => setOpen(false)}
                   className="group flex items-baseline justify-between gap-2 border-b border-border pb-1.5"
                 >
-                  <span className="font-mono text-caption font-medium uppercase tracking-[0.12em] text-foreground group-hover:text-primary">
+                  <span className="text-small font-semibold text-foreground group-hover:text-primary">
                     {section.title}
                   </span>
                   <span className="text-caption text-muted-foreground group-hover:text-foreground">
@@ -175,7 +175,7 @@ export function MobileNavMenu({
               <Link
                 href={section.href}
                 onClick={() => setOpen(false)}
-                className="px-2 py-1 font-mono text-caption font-medium uppercase tracking-[0.12em] text-muted-foreground"
+                className="px-2 py-1 text-small font-semibold text-muted-foreground"
               >
                 {section.title}
               </Link>

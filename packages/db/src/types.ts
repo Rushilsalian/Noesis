@@ -1381,6 +1381,104 @@ export type Database = {
           },
         ]
       }
+      noesis_lineage_scans: {
+        Row: {
+          catalog_path: string | null
+          consent_version: number | null
+          created_at: string
+          created_by: string | null
+          datasource_id: string | null
+          dialect: string | null
+          error_code: string | null
+          expires_at: string
+          finished_at: string | null
+          id: string
+          label: string
+          object_count: number | null
+          origin: string
+          parse_started_at: string | null
+          parse_summary: Json | null
+          schema_version: number
+          sha256: string | null
+          size_bytes: number | null
+          status: string
+          storage_path: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          catalog_path?: string | null
+          consent_version?: number | null
+          created_at?: string
+          created_by?: string | null
+          datasource_id?: string | null
+          dialect?: string | null
+          error_code?: string | null
+          expires_at: string
+          finished_at?: string | null
+          id?: string
+          label: string
+          object_count?: number | null
+          origin: string
+          parse_started_at?: string | null
+          parse_summary?: Json | null
+          schema_version?: number
+          sha256?: string | null
+          size_bytes?: number | null
+          status?: string
+          storage_path: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          catalog_path?: string | null
+          consent_version?: number | null
+          created_at?: string
+          created_by?: string | null
+          datasource_id?: string | null
+          dialect?: string | null
+          error_code?: string | null
+          expires_at?: string
+          finished_at?: string | null
+          id?: string
+          label?: string
+          object_count?: number | null
+          origin?: string
+          parse_started_at?: string | null
+          parse_summary?: Json | null
+          schema_version?: number
+          sha256?: string | null
+          size_bytes?: number | null
+          status?: string
+          storage_path?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "noesis_lineage_scans_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "noesis_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "noesis_lineage_scans_datasource_fk"
+            columns: ["datasource_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_datasources"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "noesis_lineage_scans_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "noesis_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       noesis_manual_payments: {
         Row: {
           amount_inr: number
@@ -2432,6 +2530,12 @@ export type Database = {
         }
         Returns: boolean
       }
+      noesis_lineage_fail_stale_scans: {
+        Args: { p_minutes?: number }
+        Returns: {
+          catalog_path: string
+        }[]
+      }
       noesis_lineage_reserve_report: {
         Args: {
           p_id: string
@@ -2444,6 +2548,20 @@ export type Database = {
           p_visibility: string
         }
         Returns: string
+      }
+      noesis_lineage_usage: {
+        Args: { p_month_start: string; p_workspace_id: string }
+        Returns: {
+          datasource_count: number
+          hosted_scans_month: number
+          member_count: number
+          private_report_count: number
+          stored_scan_count: number
+        }[]
+      }
+      noesis_lineage_user_free_hosted_scans: {
+        Args: { p_month_start: string }
+        Returns: number
       }
       noesis_purge_query_cache: { Args: { p_limit?: number }; Returns: number }
       noesis_purge_rate_limits: {

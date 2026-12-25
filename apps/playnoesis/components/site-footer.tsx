@@ -1,0 +1,22 @@
+import { EMBED_PRODUCT_URL, GITHUB_URL, LINEAGE_PRODUCT_URL, STUDIO_URL } from '../lib/site';
+
+export function SiteFooter() {
+  return (
+    <footer className="border-t">
+      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-small text-muted-foreground sm:flex-row sm:items-center sm:px-6">
+        <p>
+          PlayNoesis is a game by{' '}
+          <a href={STUDIO_URL} className="text-foreground underline-offset-4 hover:underline">
+            Noesis
+          </a>
+          . Every company and record in it is fictional. Progress stays in your browser.
+        </p>
+        <nav aria-label="Products" className="flex gap-4 sm:ml-auto">
+          <a href={LINEAGE_PRODUCT_URL} className="hover:text-foreground">Lineage</a>
+          <a href={EMBED_PRODUCT_URL} className="hover:text-foreground">Embed</a>
+          <a href={GITHUB_URL} className="hover:text-foreground">GitHub</a>
+        </nav>
+      </div>
+    </footer>
+  );
+}

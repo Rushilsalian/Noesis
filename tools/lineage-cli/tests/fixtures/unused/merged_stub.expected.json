@@ -1,0 +1,49 @@
+{
+  "reportVersion": 1,
+  "items": [
+    {
+      "id": "[salesdb].[dbo].[orders]",
+      "category": "table_write_only",
+      "confidence": "high",
+      "reason": "Written but never read; not referenced by database code; apps may still use it"
+    },
+    {
+      "id": "[crmdb].[dbo].[v_cust]",
+      "category": "view_unread",
+      "confidence": "high",
+      "reason": "Never read; not referenced by database code; apps may still use it"
+    },
+    {
+      "id": "[salesdb].[dbo].[usp_sync]",
+      "category": "procedure_uncalled",
+      "confidence": "high",
+      "reason": "Never called; not referenced by database code; apps may still use it"
+    },
+    {
+      "id": "[srv2].[crm].[dbo].[usp_x]",
+      "category": "procedure_uncalled",
+      "confidence": "high",
+      "reason": "Never called; not referenced by database code; apps may still use it"
+    },
+    {
+      "id": "[salesdb].[dbo].[usp_sync]",
+      "category": "broken_reference",
+      "missing": "[crmdb].[dbo].[nothing]",
+      "confidence": "high",
+      "reason": "References [crmdb].[dbo].[nothing], which is in a scanned database but was not found there"
+    }
+  ],
+  "summary": {
+    "total": 5,
+    "byCategory": {
+      "table_unread": 0,
+      "table_write_only": 1,
+      "view_unread": 1,
+      "procedure_uncalled": 2,
+      "function_uncalled": 0,
+      "broken_reference": 1
+    },
+    "high": 5,
+    "low": 0
+  }
+}

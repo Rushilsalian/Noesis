@@ -22,17 +22,50 @@ from noesis_lineage.catalog.source import (
     ObjectRow,
     RowCountRow,
     SynonymRow,
-    TooManyObjectsError,
+    TriggerRow,
+    check_object_limit,
 )
 from noesis_lineage.parse.splitter import extract_script_modules
 
 SNAPSHOT_FORMAT = 1
+READABLE_FORMATS = frozenset({1, 2, 3})  # v2 adds `dialect`, v3 adds `triggers`
 SNAPSHOT_FILE_NAME = "catalog.json"
 
 
+_TRIGGER_OPTIONAL = {
+    "language": "language",
+    "functionSchema": "function_schema",
+    "functionName": "function_name",
+    "oldTable": "old_table",
+    "newTable": "new_table",
+}
+
+
+def _trigger_dict(t: TriggerRow) -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "schema": t.schema,
+        "name": t.name,
+        "parentSchema": t.parent_schema,
+        "parentName": t.parent_name,
+        "timing": t.timing,
+        "events": list(t.events),
+        "enabled": t.enabled,
+        "definition": t.definition,
+    }
+    for key, attr in _TRIGGER_OPTIONAL.items():
+        if (value := getattr(t, attr)) is not None:
+            out[key] = value
+    return out
+
+
 def snapshot_to_dict(data: CatalogData) -> dict[str, Any]:
+    versioned: dict[str, Any] = {"formatVersion": SNAPSHOT_FORMAT}
+    if data.dialect is not None:  # v2 records the dialect (MySQL, Oracle and Snowflake scans)
+        versioned = {"formatVersion": 2, "dialect": data.dialect}
+    if data.triggers:
+        versioned["formatVersion"] = 3
     return {
-        "formatVersion": SNAPSHOT_FORMAT,
+        **versioned,
         "serverVersion": data.server_version,
         "databaseName": data.database_name,
         "objects": [
@@ -80,6 +113,7 @@ def snapshot_to_dict(data: CatalogData) -> dict[str, Any]:
         "rowCounts": [
             {"schema": r.schema, "name": r.name, "rows": r.rows} for r in data.row_counts
         ],
+        **({"triggers": [_trigger_dict(t) for t in data.triggers]} if data.triggers else {}),
     }
 
 
@@ -132,6 +166,20 @@ def _merge_dict(data: CatalogData, raw: dict[str, Any]) -> None:
         data.row_counts += [
             RowCountRow(r["schema"], r["name"], int(r["rows"])) for r in raw.get("rowCounts", [])
         ]
+        data.triggers += [
+            TriggerRow(
+                schema=t["schema"],
+                name=t["name"],
+                parent_schema=t["parentSchema"],
+                parent_name=t["parentName"],
+                timing=t["timing"],
+                events=tuple(t["events"]),
+                enabled=bool(t["enabled"]),
+                definition=t.get("definition"),
+                **{attr: t.get(key) for key, attr in _TRIGGER_OPTIONAL.items()},
+            )
+            for t in raw.get("triggers", [])
+        ]
     except KeyError as exc:
         raise CatalogError(f"Malformed snapshot: missing key {exc}") from None
 
@@ -145,9 +193,10 @@ class SnapshotCatalogSource:
         data = CatalogData(server_version="", database_name="")
         for i, path in enumerate(self._snapshots):
             raw = json.loads(path.read_text(encoding="utf-8"))
-            if raw.get("formatVersion", SNAPSHOT_FORMAT) != SNAPSHOT_FORMAT:
+            if raw.get("formatVersion", SNAPSHOT_FORMAT) not in READABLE_FORMATS:
                 raise CatalogError(f"Unsupported snapshot format in {path.name}")
             if i == 0:
+                data.dialect = raw.get("dialect")
                 data.server_version = str(raw.get("serverVersion", ""))
                 data.database_name = str(raw.get("databaseName", ""))
             _merge_dict(data, raw)
@@ -155,11 +204,7 @@ class SnapshotCatalogSource:
             for mod in extract_script_modules(script.read_text(encoding="utf-8")):
                 data.objects.append(ObjectRow(mod.schema, mod.name, mod.type_code))
                 data.modules.append(ModuleRow(mod.schema, mod.name, mod.definition))
-        if len(data.objects) > max_objects:
-            raise TooManyObjectsError(
-                f"The snapshot has {len(data.objects)} objects, more than --max-objects "
-                f"({max_objects})."
-            )
+        check_object_limit(data.objects, schemas, max_objects, what="snapshot")
         wanted = {s.lower() for s in schemas}
         if wanted:
             data.modules = [m for m in data.modules if m.schema.lower() in wanted]

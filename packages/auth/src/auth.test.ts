@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 
 import {
+  getAllowedReturnOrigins,
   getAuthPepper,
   getRequiredCookieDomain,
   resolveSessionCookieOptions,
@@ -193,6 +194,27 @@ describe('@noesis/auth config', () => {
       sameSite: 'lax',
       path: '/',
     });
+  });
+});
+
+describe('@noesis/auth allowed return origins', () => {
+  it('includes the Lineage app origin so sign-in can return there', () => {
+    const origins = getAllowedReturnOrigins({
+      NEXT_PUBLIC_WEB_APP_URL: 'https://app.usenoesis.dev',
+      NEXT_PUBLIC_ATLAS_APP_URL: 'https://atlas.usenoesis.dev',
+      NEXT_PUBLIC_LINEAGE_APP_URL: 'https://lineage.usenoesis.dev/some/path',
+    });
+    expect(origins).toContain('https://lineage.usenoesis.dev');
+    expect(origins).toEqual([
+      'https://app.usenoesis.dev',
+      'https://atlas.usenoesis.dev',
+      'https://lineage.usenoesis.dev',
+    ]);
+  });
+
+  it('ignores an unset or invalid Lineage URL and never adds other origins', () => {
+    expect(getAllowedReturnOrigins({})).toEqual([]);
+    expect(getAllowedReturnOrigins({ NEXT_PUBLIC_LINEAGE_APP_URL: 'not a url' })).toEqual([]);
   });
 });
 

@@ -25,6 +25,7 @@ interface FakeQuery extends PromiseLike<FakeResult> {
   upsert(values: unknown, opts?: unknown): FakeQuery;
   delete(): FakeQuery;
   eq(col: string, v: unknown): FakeQuery;
+  neq(col: string, v: unknown): FakeQuery;
   in(col: string, v: unknown): FakeQuery;
   gt(col: string, v: unknown): FakeQuery;
   gte(col: string, v: unknown): FakeQuery;
@@ -75,6 +76,7 @@ export function makeFakeDb(reply: (call: Call) => Reply): { db: Db; calls: Call[
         return b;
       },
       eq: filter('eq'),
+      neq: filter('neq'),
       in: filter('in'),
       gt: filter('gt'),
       gte: filter('gte'),

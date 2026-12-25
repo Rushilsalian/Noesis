@@ -1,0 +1,51 @@
+# Lineage diff on pull requests: fail the check when a PR removes an object or column that other
+# database code still references. Needs no database connection and no secrets.
+#
+# Copy this file to .github/workflows/lineage-diff.yml.
+#
+# Needs noesis-lineage 0.2.0 or newer (`scan-files`). Use `--dialect postgres` for PostgreSQL
+# files. Deleting a CREATE TABLE, or a column of one, that other code still reads fails the check.
+name: lineage-diff
+
+on:
+  pull_request:
+    paths:
+      - "db/**/*.sql"   # change to the folder that holds your SQL
+
+permissions:
+  contents: read
+
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the base branch must be available for the worktree
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Scan the base branch (git worktree)
+        run: |
+          git worktree add ../base "origin/${{ github.base_ref }}"
+          uvx --from 'noesis-lineage>=0.2.0' noesis-lineage scan-files ../base/db --dialect tsql -o base.json
+
+      - name: Scan the PR head
+        run: uvx --from 'noesis-lineage>=0.2.0' noesis-lineage scan-files db --dialect tsql -o head.json
+
+      - name: Diff (fails when a removed object or column still has dependents)
+        run: |
+          set +e
+          uvx --from 'noesis-lineage>=0.2.0' noesis-lineage diff base.json head.json --json \
+            --fail-on removed-dependents > diff.json
+          status=$?
+          {
+            echo "### Lineage diff"
+            echo
+            echo '```json'
+            cat diff.json
+            echo '```'
+            echo
+            echo "Exit code: ${status} (0 = clean, 1 = a removed object or column still has dependents, 2 = invalid input)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status

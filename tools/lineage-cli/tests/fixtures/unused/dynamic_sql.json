@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "toolVersion": "0.2.0",
+    "scannedAt": "2026-12-01T12:00:00+00:00",
+    "serverVersionHash": "b3eacd33433b31b5252351032c9b3e7a2e7aa7738d5decdf0dd6c62680853c06",
+    "databaseHash": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
+    "objectCounts": {
+      "tables": 6,
+      "views": 2,
+      "procedures": 6,
+      "functions": 2
+    },
+    "parseSummary": {
+      "ok": 7,
+      "partial": 2,
+      "failed": 1
+    },
+    "dialect": "tsql"
+  },
+  "nodes": [
+    {
+      "id": "[audit].[log]",
+      "type": "table",
+      "schema": "audit",
+      "name": "log"
+    },
+    {
+      "id": "[dbo].[customers]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "customers",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[dbo].[fn_total]",
+      "type": "function",
+      "schema": "dbo",
+      "name": "fn_total",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[dbo].[fn_unused]",
+      "type": "function",
+      "schema": "dbo",
+      "name": "fn_unused",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[dbo].[lookup_status]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "lookup_status"
+    },
+    {
+      "id": "[dbo].[old_codes]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "old_codes"
+    },
+    {
+      "id": "[dbo].[orders]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "orders",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[dbo].[stage_import]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "stage_import"
+    },
+    {
+      "id": "[dbo].[usp_broken]",
+      "type": "procedure",
+      "schema": "dbo",
+      "name": "usp_broken",
+      "parseStatus": "partial",
+      "parseIssues": [
+        {
+          "code": "unresolved_reference",
+          "message": "Object 'dbo.missing_tbl' was not found in the catalog"
+        }
+      ]
+    },
+    {
+      "id": "[dbo].[usp_enc]",
+      "type": "procedure",
+      "schema": "dbo",
+      "name": "usp_enc",
+      "parseStatus": "failed",
+      "parseIssues": [
+        {
+          "code": "encrypted",
+          "message": "Module is WITH ENCRYPTION"
+        }
+      ]
+    },
+    {
+      "id": "[dbo].[usp_helper]",
+      "type": "procedure",
+      "schema": "dbo",
+      "name": "usp_helper",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[dbo].[usp_load]",
+      "type": "procedure",
+      "schema": "dbo",
+      "name": "usp_load",
+      "parseStatus": "partial",
+      "parseIssues": [
+        {
+          "code": "dynamic_sql",
+          "message": "EXEC(...) builds SQL at run time"
+        }
+      ]
+    },
+    {
+      "id": "[dbo].[usp_ref]",
+      "type": "procedure",
+      "schema": "dbo",
+      "name": "usp_ref",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[dbo].[usp_report]",
+      "type": "procedure",
+      "schema": "dbo",
+      "name": "usp_report",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[dbo].[v_orders]",
+      "type": "view",
+      "schema": "dbo",
+      "name": "v_orders",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[dbo].[v_stale]",
+      "type": "view",
+      "schema": "dbo",
+      "name": "v_stale",
+      "parseStatus": "ok"
+    }
+  ],
+  "edges": [
+    {
+      "id": "calls:[dbo].[usp_report]->[dbo].[fn_total]",
+      "from": "[dbo].[usp_report]",
+      "to": "[dbo].[fn_total]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "calls:[dbo].[usp_report]->[dbo].[usp_broken]",
+      "from": "[dbo].[usp_report]",
+      "to": "[dbo].[usp_broken]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "calls:[dbo].[usp_report]->[dbo].[usp_helper]",
+      "from": "[dbo].[usp_report]",
+      "to": "[dbo].[usp_helper]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "fk:[dbo].[orders]->[dbo].[customers]",
+      "from": "[dbo].[orders]",
+      "to": "[dbo].[customers]",
+      "kind": "fk",
+      "columns": [
+        "customer_id"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[dbo].[orders]->[dbo].[lookup_status]",
+      "from": "[dbo].[orders]",
+      "to": "[dbo].[lookup_status]",
+      "kind": "fk",
+      "columns": [
+        "status_id"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "reads:[dbo].[customers]->[dbo].[usp_report]",
+      "from": "[dbo].[customers]",
+      "to": "[dbo].[usp_report]",
+      "kind": "reads",
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[dbo].[orders]->[dbo].[v_orders]",
+      "from": "[dbo].[orders]",
+      "to": "[dbo].[v_orders]",
+      "kind": "reads",
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[dbo].[orders]->[dbo].[v_stale]",
+      "from": "[dbo].[orders]",
+      "to": "[dbo].[v_stale]",
+      "kind": "reads",
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[dbo].[v_orders]->[dbo].[usp_report]",
+      "from": "[dbo].[v_orders]",
+      "to": "[dbo].[usp_report]",
+      "kind": "reads",
+      "source": "parsed"
+    },
+    {
+      "id": "references:[dbo].[usp_enc]->[dbo].[usp_ref]",
+      "from": "[dbo].[usp_enc]",
+      "to": "[dbo].[usp_ref]",
+      "kind": "references",
+      "source": "dependency"
+    },
+    {
+      "id": "writes:[dbo].[usp_load]->[dbo].[orders]",
+      "from": "[dbo].[usp_load]",
+      "to": "[dbo].[orders]",
+      "kind": "writes",
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[dbo].[usp_load]->[dbo].[stage_import]",
+      "from": "[dbo].[usp_load]",
+      "to": "[dbo].[stage_import]",
+      "kind": "writes",
+      "source": "parsed"
+    }
+  ],
+  "rules": []
+}

@@ -13,6 +13,8 @@ export interface LayoutEdgeInput {
 export interface LayoutRequest {
   nodes: LayoutNodeInput[];
   edges: LayoutEdgeInput[];
+  /** `layered` (default) follows edge direction; `rectpacking` packs boxes compactly and ignores edges. */
+  algorithm?: 'layered' | 'rectpacking';
 }
 
 export interface LayoutResult {
@@ -39,7 +41,7 @@ export class LayoutCancelled extends Error {
   }
 }
 
-export type WorkerRequest = { id: number; request: LayoutRequest };
+export type WorkerRequest = { kind: 'layout'; id: number; request: LayoutRequest };
 export type WorkerResponse =
-  | { id: number; ok: true; result: LayoutResult }
-  | { id: number; ok: false; error: string };
+  | { kind: 'layout'; id: number; ok: true; result: LayoutResult }
+  | { kind: 'layout'; id: number; ok: false; error: string };

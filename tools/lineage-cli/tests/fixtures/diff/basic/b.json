@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "toolVersion": "0.2.0",
+    "scannedAt": "2026-12-01T12:00:00+00:00",
+    "serverVersionHash": "b3eacd33433b31b5252351032c9b3e7a2e7aa7738d5decdf0dd6c62680853c06",
+    "databaseHash": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
+    "objectCounts": {
+      "tables": 2,
+      "views": 3,
+      "procedures": 2,
+      "functions": 0
+    },
+    "parseSummary": {
+      "ok": 4,
+      "partial": 0,
+      "failed": 1
+    },
+    "dialect": "tsql"
+  },
+  "nodes": [
+    {
+      "id": "[crmdb].[dbo].[ghost]",
+      "type": "external",
+      "schema": "dbo",
+      "name": "ghost"
+    },
+    {
+      "id": "[dbo].[customers]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "customers",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "dataType": "varchar",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[dbo].[orders]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "orders",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "customer_id",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "total",
+          "dataType": "decimal",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "id": "[dbo].[ref_data]",
+      "type": "view",
+      "schema": "dbo",
+      "name": "ref_data",
+      "parseStatus": "ok",
+      "sql": "CREATE VIEW dbo.ref_data AS SELECT 1 AS id"
+    },
+    {
+      "id": "[dbo].[usp_audit]",
+      "type": "procedure",
+      "schema": "dbo",
+      "name": "usp_audit",
+      "parseStatus": "failed",
+      "parseIssues": [
+        {
+          "code": "parse_error",
+          "message": "Could not parse the module"
+        }
+      ],
+      "sql": "CREATE PROCEDURE dbo.usp_audit AS EXEC (@dyn)"
+    },
+    {
+      "id": "[dbo].[usp_report]",
+      "type": "procedure",
+      "schema": "dbo",
+      "name": "usp_report",
+      "parseStatus": "ok",
+      "sql": "CREATE PROCEDURE dbo.usp_report AS SELECT * FROM dbo.v_orders",
+      "parameters": [
+        {
+          "name": "@from",
+          "dataType": "date",
+          "mode": "in"
+        },
+        {
+          "name": "@to",
+          "dataType": "date",
+          "mode": "in"
+        }
+      ]
+    },
+    {
+      "id": "[dbo].[v_new]",
+      "type": "view",
+      "schema": "dbo",
+      "name": "v_new",
+      "parseStatus": "ok",
+      "sql": "CREATE VIEW dbo.v_new AS SELECT id FROM dbo.customers"
+    },
+    {
+      "id": "[dbo].[v_orders]",
+      "type": "view",
+      "schema": "dbo",
+      "name": "v_orders",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "email",
+          "dataType": "varchar",
+          "nullable": true
+        },
+        {
+          "name": "customer_name",
+          "dataType": "varchar",
+          "nullable": false
+        }
+      ],
+      "parseStatus": "ok",
+      "sql": "CREATE VIEW dbo.v_orders AS SELECT o.id, c.email FROM dbo.orders o JOIN dbo.customers c ON c.id = o.customer_id"
+    }
+  ],
+  "edges": [
+    {
+      "id": "reads:[crmdb].[dbo].[ghost]->[dbo].[usp_report]",
+      "from": "[crmdb].[dbo].[ghost]",
+      "to": "[dbo].[usp_report]",
+      "kind": "reads",
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[dbo].[customers]->[dbo].[v_new]",
+      "from": "[dbo].[customers]",
+      "to": "[dbo].[v_new]",
+      "kind": "reads",
+      "columns": [
+        "id"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[dbo].[customers]->[dbo].[v_orders]",
+      "from": "[dbo].[customers]",
+      "to": "[dbo].[v_orders]",
+      "kind": "reads",
+      "columns": [
+        "email",
+        "id"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[dbo].[orders]->[dbo].[usp_audit]",
+      "from": "[dbo].[orders]",
+      "to": "[dbo].[usp_audit]",
+      "kind": "reads",
+      "columns": [
+        "id",
+        "total"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[dbo].[orders]->[dbo].[v_orders]",
+      "from": "[dbo].[orders]",
+      "to": "[dbo].[v_orders]",
+      "kind": "reads",
+      "columns": [
+        "customer_id",
+        "id"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "reads:[dbo].[v_orders]->[dbo].[usp_report]",
+      "from": "[dbo].[v_orders]",
+      "to": "[dbo].[usp_report]",
+      "kind": "reads",
+      "source": "parsed"
+    }
+  ],
+  "columnEdges": [
+    {
+      "fromNode": "[dbo].[customers]",
+      "fromColumn": "name",
+      "toNode": "[dbo].[v_orders]",
+      "toColumn": "customer_name",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[dbo].[orders]",
+      "fromColumn": "id",
+      "toNode": "[dbo].[v_orders]",
+      "toColumn": "id",
+      "kind": "direct"
+    }
+  ],
+  "rules": [
+    {
+      "nodeId": "[dbo].[v_orders]",
+      "kind": "join",
+      "sql": "o.customer_id = c.id",
+      "tables": [
+        "[dbo].[orders]",
+        "[dbo].[customers]"
+      ],
+      "columns": [
+        "customer_id",
+        "id"
+      ],
+      "statementIndex": 0
+    },
+    {
+      "nodeId": "[dbo].[v_orders]",
+      "kind": "filter",
+      "sql": "o.total > 0",
+      "tables": [
+        "[dbo].[orders]"
+      ],
+      "columns": [
+        "total"
+      ],
+      "statementIndex": 0
+    }
+  ]
+}

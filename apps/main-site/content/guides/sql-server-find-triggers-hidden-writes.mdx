@@ -1,0 +1,80 @@
+---
+slug: sql-server-find-triggers-hidden-writes
+title: "Find every trigger in SQL Server, and the hidden writes behind them"
+seoTitle: "SQL Server: Find All Triggers and Their Hidden Writes"
+description: "Triggers change data without appearing in any procedure. Catalog queries to list every trigger in SQL Server and PostgreSQL, and what to do with the list."
+keyword: sql server find triggers
+topic: schema-change
+product: lineage
+date: 2026-12-22
+---
+
+A procedure inserts one row into `orders`. Somehow `audit_log`, `inventory` and `customer_stats` also change. No line in the procedure writes to them. A trigger on `orders` does, and the person who wrote it left years ago.
+
+## Why triggers surprise people
+
+- They run **implicitly**, so reading the calling code never shows them.
+- They can cascade: a trigger's write fires another trigger.
+- They affect bulk operations in ways row-by-row tests miss.
+
+## Inventory them (SQL Server)
+
+```sql
+SELECT OBJECT_SCHEMA_NAME(t.parent_id) AS schema_name,
+       OBJECT_NAME(t.parent_id)        AS table_name,
+       t.name AS trigger_name, t.is_disabled, t.is_instead_of_trigger,
+       OBJECT_DEFINITION(t.object_id)  AS definition
+FROM sys.triggers t
+WHERE t.parent_class = 1;
+```
+
+PostgreSQL: query `pg_trigger` (exclude internal triggers with `NOT tgisinternal`) and read the trigger function with `pg_get_functiondef`.
+
+## See what each trigger writes
+
+A list of triggers does not tell you where the data goes. From version 0.3.0, [Lineage by Noesis](/products/lineage) reads table and view triggers in SQL Server and PostgreSQL and adds them to the map: which table fires each one, when, whether it is enabled, and what it writes.
+
+You can try it without a database. Save this as a `.sql` file in a folder called `db`:
+
+```sql
+CREATE TABLE dbo.orders (id int, total money, status varchar(20));
+GO
+CREATE TABLE dbo.audit_log (order_id int, old_total money, new_total money);
+GO
+CREATE TRIGGER dbo.trg_orders_audit ON dbo.orders AFTER UPDATE AS
+IF UPDATE(total)
+  INSERT INTO dbo.audit_log (order_id, old_total, new_total)
+  SELECT i.id, d.total, i.total
+  FROM inserted i JOIN deleted d ON d.id = i.id;
+GO
+```
+
+```bash
+uvx noesis-lineage@latest scan-files db --dialect tsql -o lineage.json
+uvx noesis-lineage@latest impact dbo.orders --column total --direction down
+```
+
+```
+Impact (down) from [dbo].[orders].total: 2 hop(s)
+  [1] (direct) [dbo].[orders].total -> [dbo].[audit_log].new_total
+  [1] (direct) [dbo].[orders].total -> [dbo].[audit_log].old_total
+```
+
+`inserted` and `deleted` are traced back to `orders`, the table the trigger is on. In PostgreSQL, `NEW` and `OLD` in the trigger function work the same way.
+
+What it does not cover:
+
+- DDL, logon and server triggers, and triggers in MySQL or Oracle.
+- The body of a trigger created `WITH ENCRYPTION`. The trigger still appears, without its column lineage.
+- SQL that a trigger builds at run time.
+
+## What to do with the list
+
+1. Read each one. Document what it does and why.
+2. Disable-test in a non-production copy: what breaks?
+3. Decide: keep and document, or move the logic into explicit application or procedure code.
+4. Add the trigger list to your onboarding notes.
+
+## Takeaway
+
+Implicit behaviour is where legacy systems hide. Make it explicit.

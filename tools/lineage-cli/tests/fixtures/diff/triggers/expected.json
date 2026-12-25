@@ -1,0 +1,84 @@
+{
+  "diffVersion": 1,
+  "a": {
+    "databaseHash": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
+    "scannedAt": "2026-01-02T00:00:00+00:00",
+    "toolVersion": "0.0.0-fixture"
+  },
+  "b": {
+    "databaseHash": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
+    "scannedAt": "2026-01-02T00:00:00+00:00",
+    "toolVersion": "0.0.0-fixture"
+  },
+  "summary": {
+    "nodesAdded": 0,
+    "nodesRemoved": 1,
+    "nodesChanged": 1,
+    "edgesAdded": 0,
+    "edgesRemoved": 1,
+    "edgesChanged": 0,
+    "columnEdgesAdded": 0,
+    "columnEdgesRemoved": 3,
+    "rulesAdded": 0,
+    "rulesRemoved": 0,
+    "findings": 1
+  },
+  "nodes": {
+    "added": [],
+    "removed": [
+      "[dbo].[audit_log]"
+    ],
+    "changed": [
+      {
+        "id": "[dbo].[trg_orders]",
+        "fields": [
+          "parseStatus",
+          "trigger"
+        ]
+      }
+    ]
+  },
+  "edges": {
+    "added": [],
+    "removed": [
+      "writes:[dbo].[trg_orders]->[dbo].[audit_log]"
+    ],
+    "changed": []
+  },
+  "columnEdges": {
+    "added": [],
+    "removed": [
+      {
+        "fromNode": "[dbo].[orders]",
+        "fromColumn": "id",
+        "toNode": "[dbo].[audit_log]",
+        "toColumn": "order_id"
+      },
+      {
+        "fromNode": "[dbo].[orders]",
+        "fromColumn": "total",
+        "toNode": "[dbo].[audit_log]",
+        "toColumn": "new_total"
+      },
+      {
+        "fromNode": "[dbo].[orders]",
+        "fromColumn": "total",
+        "toNode": "[dbo].[audit_log]",
+        "toColumn": "old_total"
+      }
+    ]
+  },
+  "rules": {
+    "added": [],
+    "removed": []
+  },
+  "findings": [
+    {
+      "code": "removed_with_dependents",
+      "id": "[dbo].[audit_log]",
+      "dependents": [
+        "[dbo].[trg_orders]"
+      ]
+    }
+  ]
+}

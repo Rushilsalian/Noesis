@@ -2,6 +2,7 @@ import { ButtonLink, CtaBand, PageHero, Section } from '../../components/blocks'
 import { LAB_DESCRIPTION } from '../../components/lab';
 import { ProductCard } from '../../components/product-card';
 import { pageMetadata } from '../../components/seo';
+import { labRules } from '../../content/pages';
 import { getLabProducts } from '../../lib/registry';
 
 export const dynamic = 'force-static';
@@ -11,32 +12,12 @@ export const metadata = pageMetadata(
   'Research and development projects at Noesis: Atlas, Terra, Nook, Patchwire and Tandem. Not for production use.',
 );
 
-const LAB_RULES = [
-  {
-    title: 'Stage comes from the repository',
-    body: 'Each project shows the stage its own codebase is at (design, prototype or research preview), not a launch date.',
-  },
-  {
-    title: 'Deployed does not mean ready',
-    body: 'Some Lab projects run a public preview so we can learn from real use. Previews can change, lose data or be switched off.',
-  },
-  {
-    title: 'Same principles as the core',
-    body: 'Lab work follows the studio rules: your data stays yours, provenance by default, and people approve what agents propose.',
-  },
-  {
-    title: 'Graduation is earned',
-    body: 'A project leaves the Lab when it is hardened, reviewed for security and in use with design partners.',
-  },
-] as const;
-
 export default function LabPage() {
   const products = getLabProducts();
 
   return (
     <>
       <PageHero
-        eyebrow="Noesis Lab"
         title="Research and development, in the open."
         lead={LAB_DESCRIPTION}
         actions={
@@ -53,7 +34,6 @@ export default function LabPage() {
 
       <Section
         id="lab-projects"
-        eyebrow={`${products.length} projects in R&D`}
         title="What we are building next."
         lead="Follow a project to get an email when it moves out of the Lab. We send nothing else."
       >
@@ -66,18 +46,15 @@ export default function LabPage() {
         </ul>
       </Section>
 
-      <Section id="how-the-lab-works" tone="muted" eyebrow="How the Lab works" title="Honest about what is ready.">
-        <ol className="grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2">
-          {LAB_RULES.map((rule, i) => (
-            <li key={rule.title} className="flex flex-col gap-2 bg-card p-6 sm:p-7">
-              <span aria-hidden="true" className="font-mono text-caption text-primary">
-                {String(i + 1).padStart(2, '0')}
-              </span>
+      <Section id="how-the-lab-works" tone="muted" title="Honest about what is ready.">
+        <ul className="grid gap-x-16 md:grid-cols-2">
+          {labRules.map((rule) => (
+            <li key={rule.title} className="border-t border-input py-6">
               <h3 className="text-h3 font-semibold">{rule.title}</h3>
-              <p className="text-sm text-pretty text-muted-foreground">{rule.body}</p>
+              <p className="mt-1.5 text-pretty text-muted-foreground">{rule.body}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       </Section>
 
       <CtaBand

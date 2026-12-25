@@ -4,11 +4,13 @@ import matter from 'gray-matter';
 import {
   ChangelogFrontmatterSchema,
   FamilyFrontmatterSchema,
+  GuideFrontmatterSchema,
   isLabProduct,
   ProductFrontmatterSchema,
   validateBrandRegistry,
   type ChangelogFrontmatter,
   type FamilyFrontmatter,
+  type GuideFrontmatter,
   type ProductFrontmatter,
 } from '@noesis/shared';
 
@@ -24,10 +26,15 @@ export interface ChangelogEntry extends ChangelogFrontmatter {
   readonly body: string;
 }
 
+export interface GuideEntry extends GuideFrontmatter {
+  readonly body: string;
+}
+
 export interface BrandRegistry {
   readonly families: readonly FamilyEntry[];
   readonly products: readonly ProductEntry[];
   readonly changelog: readonly ChangelogEntry[];
+  readonly guides: readonly GuideEntry[];
 }
 
 export interface FamilyWithProducts {
@@ -94,10 +101,24 @@ export function loadBrandRegistry(contentDir = DEFAULT_CONTENT_DIR): BrandRegist
     })
     .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 
+  const guides: GuideEntry[] = readMdxDir(join(contentDir, 'guides'))
+    .map((doc) => {
+      const parsed = GuideFrontmatterSchema.parse(doc.data);
+      if (parsed.slug !== doc.slug) {
+        throw new Error(`Guide file "${doc.slug}.mdx" has mismatched frontmatter slug "${parsed.slug}"`);
+      }
+      if (!productSlugs.has(parsed.product)) {
+        throw new Error(`Guide "${doc.slug}.mdx" references unknown product "${parsed.product}"`);
+      }
+      return { ...parsed, body: doc.content };
+    })
+    .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+
   return {
     families: validated.families,
     products: validated.products,
     changelog,
+    guides,
   };
 }
 
@@ -157,6 +178,29 @@ export function getRelatedProducts(
     .filter((p): p is ProductEntry => Boolean(p));
 }
 
+export function getGuideBySlug(slug: string, registry: BrandRegistry = getBrandRegistry()): GuideEntry | undefined {
+  return registry.guides.find((g) => g.slug === slug);
+}
+
+export function getGuidesForProduct(
+  productSlug: string,
+  registry: BrandRegistry = getBrandRegistry(),
+): GuideEntry[] {
+  return registry.guides.filter((g) => g.product === productSlug);
+}
+
+/** Guides to read next: same topic first, then same product. */
+export function getRelatedGuides(
+  guide: GuideEntry,
+  registry: BrandRegistry = getBrandRegistry(),
+  limit = 3,
+): GuideEntry[] {
+  const others = registry.guides.filter((g) => g.slug !== guide.slug);
+  const sameTopic = others.filter((g) => g.topic === guide.topic);
+  const sameProduct = others.filter((g) => g.topic !== guide.topic && g.product === guide.product);
+  return [...sameTopic, ...sameProduct].slice(0, limit);
+}
+
 export const STATIC_MARKETING_PATHS = [
   '/',
   '/products',
@@ -164,6 +208,7 @@ export const STATIC_MARKETING_PATHS = [
   '/pricing',
   '/about',
   '/open-source',
+  '/guides',
   '/case-study',
   '/changelog',
   '/contact',
@@ -179,5 +224,6 @@ export function getAllMarketingPaths(registry: BrandRegistry = getBrandRegistry(
     ...STATIC_MARKETING_PATHS,
     ...registry.families.map((f) => `/families/${f.slug}`),
     ...registry.products.map((p) => `/products/${p.slug}`),
+    ...registry.guides.map((g) => `/guides/${g.slug}`),
   ];
 }

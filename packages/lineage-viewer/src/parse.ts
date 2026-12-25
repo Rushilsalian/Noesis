@@ -9,15 +9,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Parses and validates lineage JSON text. Never throws; returns readable errors. */
-export function parseLineageGraph(text: string): ParseOutcome {
-  let data: unknown;
+/** JSON.parse step of parseLineageGraph, split out so a worker can report progress between the steps. */
+export function parseLineageJson(text: string): { ok: true; data: unknown } | { ok: false; errors: string[] } {
   try {
-    data = JSON.parse(text);
+    return { ok: true, data: JSON.parse(text) as unknown };
   } catch (error) {
     const detail = error instanceof Error ? ` (${error.message})` : '';
     return { ok: false, errors: [`This file is not valid JSON${detail}.`] };
   }
+}
+
+/** Parses and validates lineage JSON text. Never throws; returns readable errors. */
+export function parseLineageGraph(text: string): ParseOutcome {
+  const json = parseLineageJson(text);
+  if (!json.ok) return json;
+  return validateLineageData(json.data);
+}
+
+/** Version check + Zod validation of already parsed JSON. Never throws. */
+export function validateLineageData(data: unknown): ParseOutcome {
   if (!isRecord(data)) {
     return { ok: false, errors: ['This file is not a lineage graph: expected a JSON object at the top level.'] };
   }

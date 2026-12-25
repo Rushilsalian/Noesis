@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "columns": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "dataType": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nullable": {
+            "type": "boolean"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "table",
+          "name",
+          "dataType",
+          "nullable"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "databaseName": {
+      "type": "string"
+    },
+    "dependencies": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "referencedDatabase": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "referencedName": {
+            "type": "string"
+          },
+          "referencedSchema": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "referencedServer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "referencingName": {
+            "type": "string"
+          },
+          "referencingSchema": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "referencingSchema",
+          "referencingName",
+          "referencedName"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "dialect": {
+      "enum": [
+        "tsql",
+        "postgres",
+        "mysql",
+        "oracle",
+        "snowflake",
+        "ansi"
+      ],
+      "type": "string"
+    },
+    "foreignKeys": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parentSchema": {
+            "type": "string"
+          },
+          "parentTable": {
+            "type": "string"
+          },
+          "refSchema": {
+            "type": "string"
+          },
+          "refTable": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "parentSchema",
+          "parentTable",
+          "refSchema",
+          "refTable",
+          "columns"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "formatVersion": {
+      "const": 2,
+      "type": "number"
+    },
+    "modules": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "definition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "name"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "objects": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "type": {
+            "maxLength": 8,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "name",
+          "type"
+        ],
+        "type": "object"
+      },
+      "maxItems": 100000,
+      "type": "array"
+    },
+    "rowCounts": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "rows": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "schema": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "name",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "serverVersion": {
+      "type": "string"
+    },
+    "synonyms": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "baseObjectName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "name",
+          "baseObjectName"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "dialect",
+    "objects",
+    "columns",
+    "modules",
+    "dependencies",
+    "foreignKeys",
+    "synonyms",
+    "rowCounts"
+  ],
+  "type": "object"
+}

@@ -15,6 +15,7 @@ import { PoolCache } from './pool-cache';
 import { buildPgPool, createPgConnector, demoTargetFromUrl, openPgSession } from './postgres';
 import type { PgTarget } from './postgres';
 import { createSnowflakeConnector, openSnowflakeSession, type SnowflakeTarget } from './snowflake';
+import { createPinnedFetch } from './pinned-fetch';
 import type { PooledConnector, TestSession } from './session';
 
 export { DatasourceError, mapDriverError, withDeadline } from './errors';
@@ -52,7 +53,7 @@ type Target =
   | { kind: 'mysql'; target: MysqlTarget }
   | { kind: 'mssql'; target: MssqlTarget }
   | { kind: 'bigquery'; target: BigQueryTarget }
-  | { kind: 'snowflake'; target: SnowflakeTarget }
+  | { kind: 'snowflake'; target: SnowflakeTarget; fetchImpl: typeof fetch }
   | { kind: 'clickhouse'; target: ClickHouseTarget };
 
 /** Decrypts the secret and resolves the host to a pinned IP. Plaintext stays in this scope. */
@@ -111,6 +112,8 @@ async function buildTarget(ds: LoadedDatasource, deps: ConnectorDeps): Promise<T
   if (cfg.type === 'snowflake') {
     return {
       kind: 'snowflake',
+      // Connects only to the address that passed the SSRF check; never follows redirects.
+      fetchImpl: createPinnedFetch(cfg.host, pinned),
       target: {
         host: cfg.host,
         database: cfg.database,
@@ -213,7 +216,7 @@ function makeConnector(t: Target): PooledConnector {
     case 'bigquery':
       return createBigQueryConnector(t.target);
     case 'snowflake':
-      return createSnowflakeConnector(t.target);
+      return createSnowflakeConnector(t.target, t.fetchImpl);
     case 'clickhouse':
       return createClickHouseConnector(t.target);
   }
@@ -271,7 +274,7 @@ export async function openTestSession(ds: LoadedDatasource, deps: ConnectorDeps 
     case 'bigquery':
       return openBigQuerySession(t.target);
     case 'snowflake':
-      return openSnowflakeSession(t.target);
+      return openSnowflakeSession(t.target, t.fetchImpl);
     case 'clickhouse':
       return openClickHouseSession(t.target);
   }

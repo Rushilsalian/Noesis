@@ -24,8 +24,10 @@ export async function getWorkspacePlan(db: Db, workspaceId: string): Promise<Pla
   const [subRes, wsRes] = await Promise.all([
     db
       .from('noesis_subscriptions')
-      .select('plan, target_plan, status')
+      .select('plan, target_plan, status, product_slug')
       .eq('workspace_id', workspaceId)
+      // Filter Lineage rows in the query, before the limit, so they can never crowd out Embed rows.
+      .neq('product_slug', 'lineage')
       .order('updated_at', { ascending: false })
       .limit(10),
     db
@@ -35,7 +37,8 @@ export async function getWorkspacePlan(db: Db, workspaceId: string): Promise<Pla
       .maybeSingle(),
   ]);
 
-  const subs = subRes.data ?? [];
+  // Lineage subscriptions are not workspace plans: they never grant or remove Embed limits.
+  const subs = (subRes.data ?? []).filter((s) => s.product_slug !== 'lineage');
   const activeSubs = subs.filter((s) => s.status === 'active' || s.status === 'grace');
   if (activeSubs.length > 0) {
     let best: PlanSlug = 'free';

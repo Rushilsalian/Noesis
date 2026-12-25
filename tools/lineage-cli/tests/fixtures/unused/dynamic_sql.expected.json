@@ -1,0 +1,73 @@
+{
+  "reportVersion": 1,
+  "items": [
+    {
+      "id": "[audit].[log]",
+      "category": "table_unread",
+      "confidence": "low",
+      "reason": "Never read or written; not referenced by database code; apps may still use it Some module builds SQL at run time, so reads and calls may be missed."
+    },
+    {
+      "id": "[dbo].[old_codes]",
+      "category": "table_unread",
+      "confidence": "low",
+      "reason": "Never read or written; not referenced by database code; apps may still use it Some module builds SQL at run time, so reads and calls may be missed."
+    },
+    {
+      "id": "[dbo].[stage_import]",
+      "category": "table_write_only",
+      "confidence": "low",
+      "reason": "Written but never read; not referenced by database code; apps may still use it Some module builds SQL at run time, so reads and calls may be missed."
+    },
+    {
+      "id": "[dbo].[v_stale]",
+      "category": "view_unread",
+      "confidence": "low",
+      "reason": "Never read; not referenced by database code; apps may still use it Some module builds SQL at run time, so reads and calls may be missed."
+    },
+    {
+      "id": "[dbo].[usp_enc]",
+      "category": "procedure_uncalled",
+      "confidence": "low",
+      "reason": "Never called; not referenced by database code; apps may still use it Some module builds SQL at run time, so reads and calls may be missed."
+    },
+    {
+      "id": "[dbo].[usp_load]",
+      "category": "procedure_uncalled",
+      "confidence": "low",
+      "reason": "Never called; not referenced by database code; apps may still use it Some module builds SQL at run time, so reads and calls may be missed."
+    },
+    {
+      "id": "[dbo].[usp_report]",
+      "category": "procedure_uncalled",
+      "confidence": "low",
+      "reason": "Never called; not referenced by database code; apps may still use it Some module builds SQL at run time, so reads and calls may be missed."
+    },
+    {
+      "id": "[dbo].[fn_unused]",
+      "category": "function_uncalled",
+      "confidence": "low",
+      "reason": "Never called; not referenced by database code; apps may still use it Some module builds SQL at run time, so reads and calls may be missed."
+    },
+    {
+      "id": "[dbo].[usp_broken]",
+      "category": "broken_reference",
+      "missing": "[dbo].[missing_tbl]",
+      "confidence": "low",
+      "reason": "References [dbo].[missing_tbl], which is not in the scanned database Some module builds SQL at run time, so reads and calls may be missed."
+    }
+  ],
+  "summary": {
+    "total": 9,
+    "byCategory": {
+      "table_unread": 2,
+      "table_write_only": 1,
+      "view_unread": 1,
+      "procedure_uncalled": 3,
+      "function_uncalled": 1,
+      "broken_reference": 1
+    },
+    "high": 0,
+    "low": 9
+  }
+}

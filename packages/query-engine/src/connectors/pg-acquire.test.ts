@@ -12,7 +12,7 @@ function okClient(failOn?: (t: string) => boolean): { client: PgClientLike; rele
     async query(qq) {
       const text = typeof qq === 'string' ? qq : qq.text;
       if (failOn?.(text)) throw Object.assign(new Error('boom'), { code: '57014' });
-      if (text.startsWith('FETCH')) return { rows: [{ n: 1 }], fields: [{ name: 'n' }] };
+      if (text.startsWith('FETCH')) return { rows: [[1]], fields: [{ name: 'n' }] };
       return { rows: [], fields: [] };
     },
     release: (d) => void released.push(d === true),

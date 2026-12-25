@@ -1,0 +1,68 @@
+---
+slug: open-source-data-lineage-tools-sql-server
+title: "Open-source data lineage tools for SQL Server, compared"
+seoTitle: "Open-Source Data Lineage Tools for SQL Server Compared"
+description: "Four open-source SQL lineage tools compared for SQL Server: Lineage by Noesis, SQLLineage, InfoTracker and sql-server-lineage. What each reads and when to pick it."
+keyword: open source data lineage tools
+topic: lineage
+product: lineage
+date: 2026-12-22
+---
+
+We build one of the tools on this page, so read it with that in mind. The facts about the other three come from their public PyPI pages, checked on 22 December 2026. If something is out of date, [tell us](/contact) and we will fix it.
+
+## The short answer
+
+- **You have a live SQL Server and need to map it:** Lineage by Noesis or sql-server-lineage.
+- **You have T-SQL files and want OpenLineage output:** InfoTracker.
+- **You have individual queries or scripts in many dialects:** SQLLineage.
+
+## Comparison
+
+| | Lineage by Noesis | SQLLineage | InfoTracker | sql-server-lineage |
+|---|---|---|---|---|
+| Input | Live database catalog, `.sql` files, dbt project | SQL string or file | `.sql` files, compiled dbt models | Procedure definitions from SQL Server or files |
+| Dialects | SQL Server, PostgreSQL, MySQL, Oracle, Snowflake | Many, chosen with `--dialect` | T-SQL first | SQL Server only |
+| Column level | Yes | Yes (`-l column`) | Yes | Described at table level |
+| Impact command | `impact` | Not described | `impact` | Not described |
+| Compare two versions | `diff` | Not described | `diff` | Not described |
+| Visual output | Offline HTML file | Web visualisation | HTML file | HTML file |
+| Interface | CLI, MCP server | CLI, Python | CLI | Python and Go library |
+| Licence | Apache-2.0 | MIT | MIT | MIT |
+
+"Not described" means the PyPI page does not mention it, not that it is impossible.
+
+## Lineage by Noesis
+
+[Lineage](/products/lineage) connects to the database with a read-only login, reads the catalog views and parses every view, procedure, function and table trigger. It links reads, writes, calls, foreign keys and columns, and extracts the filters and joins inside each procedure. Each module is marked `ok`, `partial` or `failed`, so you can see where the map has gaps.
+
+**Choose it when** you inherited a database and need the whole picture. **Look elsewhere when** you need OpenLineage events or lineage across orchestration tools.
+
+## SQLLineage
+
+[SQLLineage](https://pypi.org/project/sqllineage/) takes a SQL statement or file and reports source, target and intermediate tables. It supports a long list of dialects and is easy to call from Python.
+
+**Choose it when** your logic lives in scripts, especially in a warehouse. It analyses the SQL you give it, so extracting procedures from a database is your job.
+
+## InfoTracker
+
+[InfoTracker](https://pypi.org/project/InfoTracker/) focuses on T-SQL files. It writes column lineage in OpenLineage format and has impact analysis, breaking-change detection and an HTML graph.
+
+**Choose it when** your schema is already in files and you want output that other OpenLineage tools can read.
+
+## sql-server-lineage
+
+[sql-server-lineage](https://pypi.org/project/sql-server-lineage/) maps each table to the procedures that fill it and their source tables, as a Python dictionary or HTML. Its latest PyPI release was in May 2024.
+
+**Choose it when** you want a small Python library for table-level lineage of stored procedures.
+
+## What about full data catalogs?
+
+Platforms such as OpenMetadata and DataHub also include lineage, along with search, ownership and governance. They run as services that you host yourself or pay for. If you need a catalog for a whole company, start there. If you need to know what a procedure touches this afternoon, a command-line tool is quicker.
+
+## How to test any of them
+
+1. Pick a procedure you know well, with a temp table and at least one join.
+2. Write down the columns it reads and writes.
+3. Run the tool and compare.
+4. Try a procedure with [dynamic SQL](/guides/dynamic-sql-dependencies). A good tool says it could not resolve it. A poor one says nothing.

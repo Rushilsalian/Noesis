@@ -12,6 +12,9 @@ export const DEFAULT_WEB_APP_URL = 'https://app.usenoesis.dev';
 /** Atlas app (apps/atlas) default origin. Override with NEXT_PUBLIC_ATLAS_APP_URL (https only). */
 export const DEFAULT_ATLAS_APP_URL = 'https://atlas.usenoesis.dev';
 
+/** Lineage app (apps/lineage) default origin. Override with NEXT_PUBLIC_LINEAGE_APP_URL (https only). */
+export const DEFAULT_LINEAGE_APP_URL = 'https://lineage.usenoesis.dev';
+
 const emailSchema = z.string().trim().email();
 const formUrlSchema = z
   .string()
@@ -40,6 +43,7 @@ export type SiteConfig = {
   readonly githubUrl: string;
   readonly webAppUrl: string;
   readonly atlasAppUrl: string;
+  readonly lineageAppUrl: string;
   /** Exactly one contact method: form, else email, else GitHub issues. Never a placeholder. */
   readonly contact: ContactMethod;
 };
@@ -58,6 +62,7 @@ export function parseSiteConfig(env: Record<string, string | undefined>): SiteCo
     githubUrl: GITHUB_URL,
     webAppUrl: parseHttpsUrl(env.NEXT_PUBLIC_WEB_APP_URL, DEFAULT_WEB_APP_URL),
     atlasAppUrl: parseHttpsUrl(env.NEXT_PUBLIC_ATLAS_APP_URL, DEFAULT_ATLAS_APP_URL),
+    lineageAppUrl: parseHttpsUrl(env.NEXT_PUBLIC_LINEAGE_APP_URL, DEFAULT_LINEAGE_APP_URL),
     contact,
   };
 }
@@ -69,6 +74,7 @@ export const siteConfig: SiteConfig = parseSiteConfig({
   NEXT_PUBLIC_CONTACT_FORM_URL: process.env.NEXT_PUBLIC_CONTACT_FORM_URL,
   NEXT_PUBLIC_WEB_APP_URL: process.env.NEXT_PUBLIC_WEB_APP_URL,
   NEXT_PUBLIC_ATLAS_APP_URL: process.env.NEXT_PUBLIC_ATLAS_APP_URL,
+  NEXT_PUBLIC_LINEAGE_APP_URL: process.env.NEXT_PUBLIC_LINEAGE_APP_URL,
 });
 
 export const SITE_URL = siteConfig.siteUrl;
@@ -86,16 +92,20 @@ export function resolveProductHref(href: string): string {
   if (href.startsWith(DEFAULT_ATLAS_APP_URL)) {
     return `${siteConfig.atlasAppUrl}${href.slice(DEFAULT_ATLAS_APP_URL.length)}`;
   }
+  if (href.startsWith(DEFAULT_LINEAGE_APP_URL)) {
+    return `${siteConfig.lineageAppUrl}${href.slice(DEFAULT_LINEAGE_APP_URL.length)}`;
+  }
   return href;
 }
 
 /** Single source for shared links into the product apps (console, docs, lineage viewer, atlas). */
 export const WEB_APP_URL = siteConfig.webAppUrl;
 export const ATLAS_APP_URL = siteConfig.atlasAppUrl;
+export const LINEAGE_APP_URL = siteConfig.lineageAppUrl;
 export const webAppLinks = {
   console: `${WEB_APP_URL}/app`,
   signIn: `${WEB_APP_URL}/sign-in`,
-  lineageViewer: `${WEB_APP_URL}/lineage`,
+  lineageViewer: LINEAGE_APP_URL,
   embedDocs: `${WEB_APP_URL}/docs/embed`,
   atlasDocs: `${WEB_APP_URL}/docs/atlas`,
   atlasApp: ATLAS_APP_URL,
