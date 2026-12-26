@@ -112,3 +112,5 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 ## 2026-12-25 · Reel Rundown artifact updated (v1798175971-d7ec)
 
 - Added the 66 automatic q-reels (video preview, hook, keyword, batch status, caption, voiceover/cards) and a "90-day plan" section. Removed C5, R7, C6, C7 from the automatic list.
+
+- 2026-12-26: R6 published 18:30 IST, https://www.instagram.com/reel/DhaaOJpieA4/ (m17czm96a6kabbeztf9eg3yqds8kghpq).
