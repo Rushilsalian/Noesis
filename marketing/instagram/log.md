@@ -114,3 +114,19 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 - Added the 66 automatic q-reels (video preview, hook, keyword, batch status, caption, voiceover/cards) and a "90-day plan" section. Removed C5, R7, C6, C7 from the automatic list.
 
 - 2026-12-26: R6 published 18:30 IST, https://www.instagram.com/reel/DhaaOJpieA4/ (m17czm96a6kabbeztf9eg3yqds8kghpq).
+
+## 2026-12-27 · Week 3 review (§9)
+
+| Post | Date | Reach | Views | Likes | Shares | Saves | Comments | 3s skip | Avg watch |
+|---|---|---|---|---|---|---|---|---|---|
+| R4 reel | 12-18 | 35 | 44 | 3 | 0 | 0 | 0 | 84.8% | 3.8 s |
+| C3 carousel | 12-20 | 8 | 23 | 2 | 0 | 1 | 0 | – | – |
+| R5 reel | 12-21 | 83 | 92 | 3 | 0 | 1 | 0 | 72.0% | 3.8 s |
+| C4 carousel | 12-23 | 52 | 110 | 3 | 1 | 0 | 0 | – | – |
+| R6 reel | 12-26 | 72 | 98 | 4 | 2 | 1 | 0 | 84.6% | 3.9 s |
+
+- Followers 13 (+2 since 11). LINEAGE automation: 2 DMs total, both on R1 (one is our own test). No new keyword comments.
+- Baseline (median reach, last 6: C2 11, R4 35, C3 8, R5 83, C4 52, R6 72) = 43.5. Keep ≥ 56.6, drop < 30.5.
+- Lineage reels: 2 of last 3 (R5, R6) ≥ 1.3x → keep. Carousels: 0 of 3 ≥ 1.3x (C4 best at 1.2x); already dropped from the Q1 plan.
+- 3 s hold, last 6 reels: R2 38.5%, R1 29.5%, R5 28.0%, R3 18.4%, R6 15.4%, R4 15.2%. Bottom third = R4, R6 (statement/feature hooks). Top = R2, R1 (problem/question hooks). Rule: change the hook, not the topic.
+- Q1 action: none applied. Recommendation sent to the user (q02 hook).
