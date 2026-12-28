@@ -1,0 +1,152 @@
+---
+slug: saas-custom-report-requests
+title: "Every customer wants a different report: what to build instead"
+seoTitle: "Custom Reports for SaaS Customers Without a Report Builder"
+description: "Customers keep asking your SaaS product for custom reports. How to sort the requests, and a small tested pattern that answers most of them from one safe query."
+keyword: custom reports for saas customers
+topic: embedded-analytics
+product: embed
+date: 2026-12-28
+---
+
+**Most custom report requests are the same report with a different grouping, filter or date range.** Build one flexible report over a fixed list of fields before you build a report per customer, or a full report builder.
+
+The usual path is slower. One customer asks for revenue by doctor, so someone writes a page. The next wants it by branch, so someone copies the page. A year later there are thirty near-identical queries, and a schema change breaks some of them.
+
+## Sort the requests first
+
+Take the last 20 report requests from support and sales. Put each one in a row of this table.
+
+| What they asked for | What it really is | What to build |
+|---|---|---|
+| "The same report, by branch" | A different grouping | A group-by choice |
+| "Only my region" or "last quarter" | A filter | A filter |
+| "Send it to me on Monday" | Delivery | A scheduled email |
+| "I need it in Excel for my accountant" | An export | A CSV download |
+| "Our margin is calculated differently" | A different definition | A named measure, agreed in writing |
+| "A layout for our auditor" | A true one-off | A paid service, or a clear no |
+
+Count the rows. If most of them are groupings, filters and delivery, you do not need a report builder.
+
+## The pattern: a report is data, not code
+
+Store each report as a small object: what to group by, what to measure, and which filters apply. The server keeps the only list of fields a report may use.
+
+```js
+{ groupBy: 'month', measure: 'visits', filters: { branch: 'North' } }
+```
+
+A saved report is that object with a name. Adding a report for a customer becomes a new row, not a release.
+
+## A working example
+
+This is a complete script. Save it as `reports.mjs` and run `node reports.mjs`. It uses the SQLite module built into Node.js, so there is nothing to install. We ran it on Node.js 24.
+
+```js
+import { DatabaseSync } from 'node:sqlite';
+
+const db = new DatabaseSync(':memory:');
+db.exec(`
+  CREATE TABLE visits (tenant_id INT, doctor TEXT, branch TEXT, visited_on TEXT, fee INT);
+  INSERT INTO visits VALUES
+    (1, 'Rao',  'North', '2026-10-05', 500),
+    (1, 'Rao',  'South', '2026-11-09', 700),
+    (1, 'Iyer', 'North', '2026-11-20', 400),
+    (2, 'Khan', 'Main',  '2026-11-02', 900);
+`);
+
+const DIMENSIONS = new Map([
+  ['doctor', 'doctor'],
+  ['branch', 'branch'],
+  ['month', "strftime('%Y-%m', visited_on)"],
+]);
+const MEASURES = new Map([
+  ['visits', 'COUNT(*)'],
+  ['revenue', 'SUM(fee)'],
+]);
+
+function pick(map, name) {
+  const sql = map.get(name);
+  if (!sql) throw new Error(`Unknown field: ${name}`);
+  return sql;
+}
+
+function runReport(tenantId, spec) {
+  const dim = pick(DIMENSIONS, spec.groupBy);
+  const measure = pick(MEASURES, spec.measure);
+  const where = ['tenant_id = ?'];
+  const values = [tenantId];
+  for (const [name, value] of Object.entries(spec.filters ?? {})) {
+    where.push(`${pick(DIMENSIONS, name)} = ?`);
+    values.push(value);
+  }
+  return db
+    .prepare(
+      `SELECT ${dim} AS label, ${measure} AS value FROM visits
+       WHERE ${where.join(' AND ')} GROUP BY 1 ORDER BY 1 LIMIT 500`,
+    )
+    .all(...values)
+    .map((row) => ({ ...row }));
+}
+
+console.log(runReport(1, { groupBy: 'doctor', measure: 'revenue' }));
+console.log(runReport(1, { groupBy: 'month', measure: 'visits', filters: { branch: 'North' } }));
+console.log(runReport(2, { groupBy: 'doctor', measure: 'revenue' }));
+for (const groupBy of ['fee; DROP TABLE visits', 'tenant_id']) {
+  try {
+    runReport(1, { groupBy, measure: 'revenue' });
+  } catch (error) {
+    console.log(error.message);
+  }
+}
+```
+
+It prints:
+
+```
+[ { label: 'Iyer', value: 400 }, { label: 'Rao', value: 1200 } ]
+[ { label: '2026-10', value: 1 }, { label: '2026-11', value: 1 } ]
+[ { label: 'Khan', value: 900 } ]
+Unknown field: fee; DROP TABLE visits
+Unknown field: tenant_id
+```
+
+Three things make this safe to expose:
+
+- **Field names come from your list, never from the request.** Database parameters protect values, not column names. OWASP's advice is to [map the user's selection to values your application owns](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html) and reject anything else.
+- **Values are always bound.** The filter value `North` reaches the database as a parameter.
+- **The tenant is a separate argument.** It comes from your verified session. It is not in the report object, so a customer cannot save or send a report for someone else's data.
+
+## Do not block bad words instead
+
+It is tempting to accept a piece of SQL and reject words such as `DROP`. That fails. In May 2026 the Pimcore project published [a SQL injection advisory for its custom reports feature](https://github.com/pimcore/pimcore/security/advisories/GHSA-3234-gxc3-pq6f), rated high. The code filtered some keywords, but `SELECT` and `UNION` queries still got through. A list of what is allowed is shorter and safer than a list of what is not.
+
+## Before you ship it
+
+- Run reports with a read-only login, a query timeout and a row limit. The example has only the row limit.
+- Send exports and scheduled emails through the same function, so they get the same tenant filter.
+- Put the tenant in the cache key.
+- Index the tenant column together with the date column.
+- Write a test that runs each report as two tenants and compares the results.
+
+[Seven multi-tenant analytics mistakes](/guides/multi-tenant-analytics-mistakes) covers what happens when one of these is missed.
+
+## When you do need a report builder
+
+Build or buy one if customers often combine fields you did not expect, if they have their own analysts, or if reporting is what they pay you for. Expect to support it: people will build slow reports and wrong reports, and ask you why the numbers differ.
+
+## Where Embed by Noesis fits
+
+[Embed by Noesis](/products/embed) covers the middle of the table above, without you writing the query layer:
+
+- You define the dimensions and measures once, and build the dashboards.
+- Viewers can change the filters you allow: select, multi-select and date range.
+- Your server can also fix a filter for one viewer, for example a branch manager who should see one branch.
+- The tenant filter comes from a token your server signs, and is applied to every query.
+- Dashboards can go out as scheduled emails.
+
+It does not let your customers build their own reports from scratch. If that is what most of your requests need, choose a tool with a self-service builder. If you are still weighing it up, read [embedded analytics: build vs buy](/guides/embedded-analytics-build-vs-buy).
+
+## Start this week
+
+Sort 20 requests with the table. Then ship one report with a group-by choice and two filters, and see which requests stop.
