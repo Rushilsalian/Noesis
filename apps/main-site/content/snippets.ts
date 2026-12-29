@@ -103,13 +103,14 @@ uvx noesis-lineage scan --dialect postgres --server "db.internal" --database "ap
   {
     id: 'view',
     title: '4. View the map',
-    body: 'Render a single offline HTML file, or drop the JSON onto the hosted viewer. Neither uploads anything. Zoom in to read names, hover a block to see it while zoomed out, and click any object for what it reads, writes and calls.',
+    body: 'Render a single offline HTML file, or drop the JSON onto the hosted viewer. Neither uploads anything. Zoom in to read names, hover a block to see it while zoomed out, and click any object for what it reads, writes and calls. For tables and their keys, open the JSON in the hosted viewer and choose ER diagram.',
     label: 'Open the interactive map',
     code: `# Self-contained HTML: works offline, makes no network requests
 uvx noesis-lineage render -i sales.json -o sales.html
 
 # Then open sales.html in your browser, or drag sales.json onto
-# https://lineage.usenoesis.dev (the file stays in your browser)`,
+# https://lineage.usenoesis.dev (the file stays in your browser).
+# There, click "ER diagram" for tables, keys and relationships.`,
   },
   {
     id: 'impact',

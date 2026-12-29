@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: 'Install and run the open-source Lineage CLI: map SQL Server schemas, views and stored procedures locally with a read-only login.',
 };
 
-const SCAN_CMD = `noesis-lineage scan --server localhost --database AdventureWorks --out lineage.json`;
+const SCAN_CMD = `uvx --from "noesis-lineage[mssql]" noesis-lineage scan --server "localhost" --database "AdventureWorks" --user "report_reader" -o lineage.json`;
 
 export default function LineageDocsPage() {
   return (
@@ -26,8 +26,8 @@ export default function LineageDocsPage() {
       <Ul>
         <li>Reads catalog metadata (<C>sys.objects</C>, <C>sys.sql_modules</C>, <C>sys.columns</C>) read-only.</li>
         <li>Detects table reads, writes, dynamic SQL markers, temp tables, and procedure-to-procedure calls.</li>
-        <li>Switch the viewer to <strong>ER diagram</strong> to see tables with their primary and foreign keys.</li>
-        <li>Export views directly as SVG, CSV edge lists, or Mermaid diagrams inside the viewer.</li>
+        <li>Switch the viewer to <strong>ER diagram</strong> to see tables and their foreign keys. Scans from CLI 0.4.0 or later also show primary keys.</li>
+        <li>Export the diagram on screen as PNG or SVG inside the viewer.</li>
       </Ul>
       <H2 id="sharing">Optional workspace sharing</H2>
       <P>

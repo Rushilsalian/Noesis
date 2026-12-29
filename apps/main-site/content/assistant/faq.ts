@@ -116,6 +116,20 @@ export const faqEntries: readonly FaqEntry[] = [
     product: 'lineage',
   },
   {
+    id: 'lineage-er-diagram',
+    questions: [
+      'How do I see an ER diagram of my database?',
+      'Does Lineage make entity-relationship diagrams?',
+      'Can I get an ERD from SQL Server or PostgreSQL?',
+      'Can Lineage show primary keys and foreign keys?',
+      'Why does my ER diagram have no relationships or primary keys?',
+    ],
+    answer:
+      'Scan your database, open lineage.json in the hosted viewer at lineage.usenoesis.dev and click ER diagram. The file stays in your browser. If no foreign keys are declared, dashed links are inferred from column names and types. Primary keys need a scan from CLI 0.4.0 or later, which also adds the ER diagram to the offline HTML file.',
+    source: lineage(feature('ER diagram from an existing database'), 'ER diagram from an existing database'),
+    product: 'lineage',
+  },
+  {
     id: 'lineage-hosted-viewer',
     questions: [
       'What is the hosted Lineage viewer?',
