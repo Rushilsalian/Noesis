@@ -8,6 +8,7 @@ import {
   type ProductFrontmatter,
   type SellablePlan,
 } from '@noesis/shared';
+import { SOCIAL_PROFILES } from '../content/media';
 import { absoluteUrl, GITHUB_URL, SITE_NAME, SITE_URL } from '../lib/site-config';
 
 /** Per-page metadata: title, description, canonical, Open Graph and Twitter. */
@@ -81,7 +82,7 @@ export function organizationJsonLd(): Record<string, unknown> {
         logo: absoluteUrl('/icon.svg'),
         description: STUDIO_DESCRIPTION,
         disambiguatingDescription: DISAMBIGUATION,
-        sameAs: [GITHUB_URL],
+        sameAs: [GITHUB_URL, ...Object.values(SOCIAL_PROFILES).map((p) => p.href)],
       },
       {
         '@type': 'WebSite',

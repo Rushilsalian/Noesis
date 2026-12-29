@@ -27,6 +27,7 @@ const ROUTES = [
   ...GUIDE_ROUTES,
   '/case-study',
   '/changelog',
+  '/media',
   '/contact',
   '/legal/terms',
   '/legal/privacy',
@@ -162,6 +163,19 @@ test('301 redirects preserve all legacy marketing URLs', async ({ request }) => 
     const loc = res.headers()['location'];
     expect(loc).toBeTruthy();
     expect(new URL(loc!, 'https://www.usenoesis.dev').pathname).toBe(newPath);
+  }
+});
+
+test('/play and /playnoesis redirect to PlayNoesis', async ({ request }) => {
+  for (const [path, target] of [
+    ['/play', '/'],
+    ['/playnoesis', '/'],
+    ['/play/lineage', '/lineage'],
+    ['/playnoesis/embed', '/embed'],
+  ] as const) {
+    const res = await request.get(path, { maxRedirects: 0 });
+    expect(res.status(), path).toBe(307);
+    expect(new URL(res.headers()['location']!).href).toBe(`https://play.usenoesis.dev${target}`);
   }
 });
 

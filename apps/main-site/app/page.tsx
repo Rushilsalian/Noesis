@@ -16,6 +16,7 @@ import {
 import { LAB_DESCRIPTION, LabList } from '../components/lab';
 import { getLineColour } from '../components/line-colour';
 import { Plans } from '../components/plans';
+import { PlayNoesisSection } from '../components/play-noesis';
 import { homeMetadata } from '../components/seo';
 import { ColumnTrace, LineageViewerShot } from '../components/visuals/lineage-viewer';
 import { RouteMap } from '../components/visuals/route-map';
@@ -148,6 +149,8 @@ export default function HomePage() {
           </div>
         </Section>
       ) : null}
+
+      <PlayNoesisSection />
 
       <Section
         id="plans"

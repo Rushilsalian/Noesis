@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
       { source: '/embed', destination: '/products/embed', statusCode: 301 },
       { source: '/atlas', destination: '/products/atlas', statusCode: 301 },
       { source: '/gitql', destination: '/products/gitql', statusCode: 301 },
+      // PlayNoesis has its own host. Temporary, so the path can change later.
+      { source: '/play/:path*', destination: 'https://play.usenoesis.dev/:path*', permanent: false },
+      { source: '/playnoesis/:path*', destination: 'https://play.usenoesis.dev/:path*', permanent: false },
     ];
   },
   async headers() {
