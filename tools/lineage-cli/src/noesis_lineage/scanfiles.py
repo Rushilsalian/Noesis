@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 from sqlglot import exp
 from sqlglot.tokenizer_core import Token
@@ -23,6 +24,7 @@ from noesis_lineage.catalog.source import (
     ModuleRow,
     NodeNote,
     ObjectRow,
+    PrimaryKeyRow,
     ScriptRow,
     ScriptStatement,
     TriggerRow,
@@ -102,6 +104,7 @@ class _Def:
     line: int
     definition: str | None = None
     columns: list[ColumnRow] = field(default_factory=list)
+    primary_key: tuple[str, ...] = ()
     issues: list[Issue] = field(default_factory=list)
     trigger: TriggerRow | None = None
 
@@ -127,10 +130,27 @@ def _name_schema(parts: tuple[str, ...], default_schema: str) -> tuple[str, str]
     return schema or default_schema, parts[-1]
 
 
+def _table_key(member: exp.Expr) -> list[str]:
+    """Columns of a table-level ``PRIMARY KEY`` in key order; empty for any other member.
+
+    T-SQL's ``PRIMARY KEY CLUSTERED (a, b)`` parses as a bare key constraint next to a
+    clustered constraint that holds the columns."""
+    items: list[Any] = []
+    if (pk := member.find(exp.PrimaryKey)) is not None:
+        items = pk.expressions
+    elif member.find(exp.PrimaryKeyColumnConstraint) is not None:
+        clustered = member.find(exp.ClusteredColumnConstraint, exp.NonClusteredColumnConstraint)
+        if clustered is not None and isinstance(clustered.this, list):
+            items = clustered.this
+    names = [found.name for i in items if (found := i.find(exp.Column, exp.Identifier))]
+    return names if len(names) == len(items) else []
+
+
 def _column_rows(
     tree: exp.Expr, dialect: str
-) -> tuple[tuple[str, ...], list[tuple[str, str, bool]], bool]:
-    """Table name parts, (name, type, nullable) per column, and whether it is ``AS SELECT``."""
+) -> tuple[tuple[str, ...], list[tuple[str, str, bool]], tuple[str, ...], bool]:
+    """Table name parts, (name, type, nullable) per column, the primary key, and
+    whether it is ``AS SELECT``."""
     target = tree.this if isinstance(tree, exp.Create) else None
     members: list[exp.Expr] = []
     if isinstance(target, exp.Schema):
@@ -139,11 +159,11 @@ def _column_rows(
     parts = table_parts(target) if isinstance(target, exp.Table) else None
     if parts is None:
         raise StatementParseError("CREATE TABLE target is not a table name")
-    key_columns: set[str] = set()
+    primary_key: list[str] = []  # in key order
     for member in members:
         if not isinstance(member, exp.ColumnDef):
-            for pk in member.find_all(exp.PrimaryKey):
-                key_columns.update(c.name.lower() for c in pk.find_all(exp.Column))
+            primary_key += _table_key(member)
+    key_columns = {name.lower() for name in primary_key}
     columns: list[tuple[str, str, bool]] = []
     for member in members:
         if not isinstance(member, exp.ColumnDef):
@@ -156,6 +176,8 @@ def _column_rows(
                 isinstance(body, exp.NotNullColumnConstraint) and not body.args.get("allow_null")
             ):
                 nullable = False
+            if isinstance(body, exp.PrimaryKeyColumnConstraint) and not key_columns:
+                primary_key.append(member.name)
         columns.append(
             (
                 member.name,
@@ -163,7 +185,7 @@ def _column_rows(
                 nullable,
             )
         )
-    return parts, columns, tree.args.get("expression") is not None
+    return parts, columns, tuple(primary_key), tree.args.get("expression") is not None
 
 
 def _table_def(
@@ -181,20 +203,21 @@ def _table_def(
     variables) and whether the statement also reads other tables (``AS SELECT``)."""
     ctas = False
     try:
-        parts, cols, ctas = _column_rows(parse_statement(text, dialect=dialect), dialect)
+        parts, cols, key, ctas = _column_rows(parse_statement(text, dialect=dialect), dialect)
         issue: Issue | None = None
     except StatementParseError as exc:
         i = name_at
         while i + 2 < len(tokens) and upper(tokens[i]) in {"IF", "NOT", "EXISTS"}:
             i += 1
         parts, _ = read_name(tokens, i)
-        cols = []
+        cols, key = [], ()
         issue = ("parse_error", f"Could not read the column list ({exc})", line)
     if temp or not parts or parts[-1][:1] in {"#", "@"}:
         return None, ctas
     schema, name = _name_schema(parts, default_schema)
     table = _Def(schema, name, "U", file, line)
     table.columns = [ColumnRow(schema, name, c, t, n) for c, t, n in cols]
+    table.primary_key = key
     if issue is not None:
         table.issues.append(issue)
     return table, ctas
@@ -516,6 +539,9 @@ def collect_files(
     data.columns = [
         c for c in data.columns if (c.schema.lower(), c.table.lower()) not in overridden
     ]
+    data.primary_keys = [
+        p for p in data.primary_keys if (p.schema.lower(), p.table.lower()) not in overridden
+    ]
     data.modules = [m for m in data.modules if (m.schema.lower(), m.name.lower()) not in overridden]
     data.dependencies = [
         d
@@ -531,6 +557,8 @@ def collect_files(
         d = defs[key]
         data.objects.append(ObjectRow(d.schema, d.name, d.type_code))
         data.columns += d.columns
+        if d.primary_key:
+            data.primary_keys.append(PrimaryKeyRow(d.schema, d.name, d.primary_key))
         if d.type_code != "U":
             data.modules.append(ModuleRow(d.schema, d.name, d.definition))
         data.notes[key] = NodeNote(origin="ddl", file=d.file, line=d.line, issues=tuple(d.issues))

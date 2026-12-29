@@ -1,5 +1,4 @@
-import { CatalogSnapshotV2 } from '@noesis/shared';
-import { CatalogReadError, assertWithinCaps, int, placeholders, str, text, type CatalogReader } from './types';
+import { assertWithinCaps, foreignKeysOf, int, parseSnapshot, placeholders, primaryKeysOf, runOptional, str, text, type CatalogReader, type Row } from './types';
 
 /**
  * Mirrors tools/lineage-cli/src/noesis_lineage/catalog/snowflake_queries.py and snowflake.py. Nothing is
@@ -13,6 +12,7 @@ const inList = (col: string, count: number): string =>
 export const SNOWFLAKE_VERSION = 'SELECT CURRENT_VERSION()';
 export const SNOWFLAKE_DB_NAME = 'SELECT CURRENT_DATABASE()';
 export const SNOWFLAKE_FOREIGN_KEYS = 'SHOW IMPORTED KEYS IN DATABASE';
+export const SNOWFLAKE_PRIMARY_KEYS = 'SHOW PRIMARY KEYS IN DATABASE';
 
 // no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const snowflakeObjects = (n: number): string =>
@@ -100,31 +100,22 @@ export const readSnowflakeCatalog: CatalogReader = async (db, opts) => {
     nullable: str(r[7]).toUpperCase() === 'YES',
   }));
 
-  // SHOW IMPORTED KEYS: pk_schema(2), pk_table(3), fk_schema(6), fk_table(7), fk_column(8), key_sequence(9), fk_name(12).
+  // SHOW IMPORTED KEYS: pk_schema(2), pk_table(3), pk_column(4), fk_schema(6), fk_table(7), fk_column(8), key_sequence(9), fk_name(12).
   // A failure is not fatal (foreign keys are optional).
-  const fk = new Map<string, { name: string; parentSchema: string; parentTable: string; refSchema: string; refTable: string; columns: string[] }>();
-  try {
-    const rows = [...(await db.run(SNOWFLAKE_FOREIGN_KEYS))].sort(
-      (a, b) => str(a[12]).localeCompare(str(b[12])) || int(a[9]) - int(b[9]),
-    );
-    for (const r of rows) {
-      if (wanted.length > 0 && !wanted.includes(str(r[6]).toUpperCase())) continue;
-      const key = [r[12], r[6], r[7], r[2], r[3]].map(str).join('\u0000');
-      const entry = fk.get(key) ?? {
-        name: str(r[12]),
-        parentSchema: str(r[6]),
-        parentTable: str(r[7]),
-        refSchema: str(r[2]),
-        refTable: str(r[3]),
-        columns: [],
-      };
-      entry.columns.push(str(r[8]));
-      fk.set(key, entry);
-    }
-  } catch (e) {
-    // Budget errors must still stop the scan; only a failed SHOW is tolerated.
-    if (e instanceof CatalogReadError && (e.code === 'catalog_too_large' || e.code === 'catalog_timeout')) throw e;
-  }
+  const inScope = (schema: unknown): boolean => wanted.length === 0 || wanted.includes(str(schema).toUpperCase());
+  const foreignKeys = foreignKeysOf(
+    (await runOptional(db, 'foreign_keys', SNOWFLAKE_FOREIGN_KEYS))
+      .filter((r) => inScope(r[6]))
+      .sort((a, b) => str(a[12]).localeCompare(str(b[12])) || int(a[9]) - int(b[9]))
+      .map((r): Row => [r[12], r[6], r[7], r[2], r[3], r[8], r[4]]),
+  );
+  // SHOW PRIMARY KEYS: schema(2), table(3), column(4), key_sequence(5).
+  const primaryKeys = primaryKeysOf(
+    (await runOptional(db, 'primary_keys', SNOWFLAKE_PRIMARY_KEYS))
+      .filter((r) => inScope(r[2]))
+      .sort((a, b) => str(a[2]).localeCompare(str(b[2])) || str(a[3]).localeCompare(str(b[3])) || int(a[5]) - int(b[5]))
+      .map((r): Row => [r[2], r[3], r[4]]),
+  );
 
   const modules: { schema: string; name: string; definition: string | null }[] = [];
   for (const r of await db.run(snowflakeViews(n), wanted)) {
@@ -156,8 +147,7 @@ export const readSnowflakeCatalog: CatalogReader = async (db, opts) => {
     rows: int(r[2]),
   }));
 
-  return CatalogSnapshotV2.parse({
-    formatVersion: 2,
+  return parseSnapshot({
     dialect: 'snowflake',
     serverVersion: version,
     databaseName: dbName,
@@ -165,7 +155,9 @@ export const readSnowflakeCatalog: CatalogReader = async (db, opts) => {
     columns,
     modules,
     dependencies: [],
-    foreignKeys: [...fk.values()],
+    foreignKeys,
+    primaryKeys,
+    triggers: [],
     synonyms: [],
     rowCounts,
   });

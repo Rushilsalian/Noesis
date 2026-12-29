@@ -5,6 +5,7 @@ import { Button } from '@noesis/ui/components/button';
 import { MAX_HOPS, type FocusDirection } from '../clustering';
 import { describeRelations } from '../detail';
 import { listImpactColumns, traceColumnImpact, type ColumnImpactDirection } from '../impact';
+import type { ErRelationship } from '../er/model';
 import type { GraphIndex } from '../model';
 import { XIcon } from './icons';
 import { STATUS_BADGE, TYPE_DOT } from './nodes';
@@ -15,6 +16,8 @@ const selectClass =
 interface DetailPanelProps {
   index: GraphIndex;
   node: LineageNode;
+  /** ER view: this table's relationships, listed key by key instead of as foreign key edges. */
+  relationships?: readonly ErRelationship[];
   selectedImpactColumn?: string | null;
   impactDirection?: ColumnImpactDirection;
   onInspectColumnImpact?: (column: string | null, direction?: ColumnImpactDirection) => void;
@@ -31,6 +34,51 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       </h3>
       {children}
     </section>
+  );
+}
+
+/** `(a, b) → (x, y)`, or just the child columns when the referenced ones are not known. */
+function keyColumns(r: ErRelationship): string {
+  const list = (names: readonly string[]): string => (names.length === 1 ? (names[0] as string) : `(${names.join(', ')})`);
+  return r.refColumns ? `${list(r.columns)} → ${list(r.refColumns)}` : list(r.columns);
+}
+
+function KeyList({
+  title,
+  items,
+  other,
+  index,
+  onSelect,
+}: {
+  title: string;
+  items: readonly ErRelationship[];
+  other: 'child' | 'parent';
+  index: GraphIndex;
+  onSelect(nodeId: string): void;
+}) {
+  if (items.length === 0) return null;
+  return (
+    <Section title={`${title} (${items.length})`}>
+      <LongList items={items} className="space-y-1.5">
+        {(r) => {
+          const table = index.nodeById.get(r[other]);
+          return (
+            <li key={r.id} className="text-caption">
+              <button
+                type="button"
+                onClick={() => onSelect(r[other])}
+                className="inline-flex min-h-6 items-center text-left font-mono text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {table ? `${table.schema}.${table.name}` : r[other]}
+              </button>
+              <div className="break-words font-mono text-muted-foreground">{keyColumns(r)}</div>
+              {r.name !== null ? <div className="break-words text-muted-foreground">{r.name}</div> : null}
+              {r.inferred ? <div className="text-muted-foreground">Inferred, not declared in the database</div> : null}
+            </li>
+          );
+        }}
+      </LongList>
+    </Section>
   );
 }
 
@@ -61,6 +109,7 @@ const TIMING_LABEL: Record<LineageTriggerTiming, string> = {
 export function DetailPanel({
   index,
   node,
+  relationships,
   selectedImpactColumn = null,
   impactDirection = 'down',
   onInspectColumnImpact,
@@ -70,7 +119,10 @@ export function DetailPanel({
 }: DetailPanelProps) {
   const [hops, setHops] = useState(2);
   const [direction, setDirection] = useState<FocusDirection>('both');
-  const sections = useMemo(() => describeRelations(index, node.id), [index, node.id]);
+  const sections = useMemo(
+    () => describeRelations(index, node.id).filter((s) => relationships === undefined || !s.key.startsWith('fk-')),
+    [index, node.id, relationships],
+  );
   const rules = index.rulesByNode.get(node.id) ?? [];
   const issues = node.parseIssues ?? [];
   const impactColumns = useMemo(() => listImpactColumns(index.graph, node.id), [index.graph, node.id]);
@@ -165,6 +217,32 @@ export function DetailPanel({
           </Button>
         </div>
       </Section>
+
+      {node.primaryKey !== undefined ? (
+        <Section title="Primary key">
+          <p className="break-words font-mono text-caption">{node.primaryKey.join(', ')}</p>
+        </Section>
+      ) : null}
+      {relationships !== undefined ? (
+        <>
+          <KeyList
+            key={`out:${node.id}`}
+            title="Foreign keys"
+            items={relationships.filter((r) => r.child === node.id)}
+            other="parent"
+            index={index}
+            onSelect={onSelect}
+          />
+          <KeyList
+            key={`in:${node.id}`}
+            title="Referenced by"
+            items={relationships.filter((r) => r.parent === node.id)}
+            other="child"
+            index={index}
+            onSelect={onSelect}
+          />
+        </>
+      ) : null}
 
       {sections.map((section) => (
         <Section key={section.key} title={`${section.label} (${section.items.length})`}>

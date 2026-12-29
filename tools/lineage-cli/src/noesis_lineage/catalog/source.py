@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -77,6 +77,42 @@ class ForeignKeyRow:
     ref_schema: str
     ref_table: str
     columns: tuple[str, ...]  # child (parent-side) column names
+    ref_columns: tuple[str, ...] = ()  # referenced columns, same order; empty when not read
+
+
+@dataclass(frozen=True, slots=True)
+class PrimaryKeyRow:
+    schema: str
+    table: str
+    columns: tuple[str, ...]  # in key order
+
+
+def foreign_key_rows(rows: Iterable[Sequence[str]]) -> list[ForeignKeyRow]:
+    """Group ``(name, schema, table, ref schema, ref table, column, ref column)`` rows, which come
+    in key order. The referenced columns are kept only when every one of them is known."""
+    keys: dict[tuple[str, str, str, str, str], list[tuple[str, str]]] = {}
+    for name, schema, table, ref_schema, ref_table, column, ref_column in rows:
+        key = (name, schema, table, ref_schema, ref_table)
+        keys.setdefault(key, []).append((column, ref_column))
+    return [
+        ForeignKeyRow(
+            *key,
+            tuple(c for c, _ in pairs),
+            tuple(r for _, r in pairs) if all(r for _, r in pairs) else (),
+        )
+        for key, pairs in keys.items()
+    ]
+
+
+def primary_key_rows(rows: Iterable[Sequence[str]]) -> list[PrimaryKeyRow]:
+    """Group ``(schema, table, column)`` rows, which come in key order."""
+    keys: dict[tuple[str, str], list[str]] = {}
+    for schema, table, column in rows:
+        keys.setdefault((schema, table), []).append(column)
+    return [PrimaryKeyRow(*key, tuple(columns)) for key, columns in keys.items()]
+
+
+PRIMARY_KEYS_UNREAD = "primary keys could not be read; the ER diagram will not mark them"
 
 
 @dataclass(frozen=True, slots=True)
@@ -148,6 +184,7 @@ class CatalogData:
     modules: list[ModuleRow] = field(default_factory=list)
     dependencies: list[DependencyRow] = field(default_factory=list)
     foreign_keys: list[ForeignKeyRow] = field(default_factory=list)
+    primary_keys: list[PrimaryKeyRow] = field(default_factory=list)
     synonyms: list[SynonymRow] = field(default_factory=list)
     row_counts: list[RowCountRow] = field(default_factory=list)
     triggers: list[TriggerRow] = field(default_factory=list)

@@ -20,6 +20,7 @@ from noesis_lineage.catalog.source import (
     ForeignKeyRow,
     ModuleRow,
     ObjectRow,
+    PrimaryKeyRow,
     RowCountRow,
     SynonymRow,
     TriggerRow,
@@ -28,7 +29,7 @@ from noesis_lineage.catalog.source import (
 from noesis_lineage.parse.splitter import extract_script_modules
 
 SNAPSHOT_FORMAT = 1
-READABLE_FORMATS = frozenset({1, 2, 3})  # v2 adds `dialect`, v3 adds `triggers`
+READABLE_FORMATS = frozenset({1, 2, 3, 4})  # v2: `dialect`, v3: `triggers`, v4: `primaryKeys`
 SNAPSHOT_FILE_NAME = "catalog.json"
 
 
@@ -64,6 +65,8 @@ def snapshot_to_dict(data: CatalogData) -> dict[str, Any]:
         versioned = {"formatVersion": 2, "dialect": data.dialect}
     if data.triggers:
         versioned["formatVersion"] = 3
+    if data.primary_keys or any(f.ref_columns for f in data.foreign_keys):
+        versioned["formatVersion"] = 4
     return {
         **versioned,
         "serverVersion": data.server_version,
@@ -103,6 +106,7 @@ def snapshot_to_dict(data: CatalogData) -> dict[str, Any]:
                 "refSchema": f.ref_schema,
                 "refTable": f.ref_table,
                 "columns": list(f.columns),
+                **({"refColumns": list(f.ref_columns)} if f.ref_columns else {}),
             }
             for f in data.foreign_keys
         ],
@@ -114,6 +118,16 @@ def snapshot_to_dict(data: CatalogData) -> dict[str, Any]:
             {"schema": r.schema, "name": r.name, "rows": r.rows} for r in data.row_counts
         ],
         **({"triggers": [_trigger_dict(t) for t in data.triggers]} if data.triggers else {}),
+        **(
+            {
+                "primaryKeys": [
+                    {"schema": p.schema, "table": p.table, "columns": list(p.columns)}
+                    for p in data.primary_keys
+                ]
+            }
+            if data.primary_keys
+            else {}
+        ),
     }
 
 
@@ -157,8 +171,13 @@ def _merge_dict(data: CatalogData, raw: dict[str, Any]) -> None:
                 f["refSchema"],
                 f["refTable"],
                 tuple(f["columns"]),
+                tuple(f.get("refColumns", ())),
             )
             for f in raw.get("foreignKeys", [])
+        ]
+        data.primary_keys += [
+            PrimaryKeyRow(p["schema"], p["table"], tuple(p["columns"]))
+            for p in raw.get("primaryKeys", [])
         ]
         data.synonyms += [
             SynonymRow(s["schema"], s["name"], s["baseObjectName"]) for s in raw.get("synonyms", [])

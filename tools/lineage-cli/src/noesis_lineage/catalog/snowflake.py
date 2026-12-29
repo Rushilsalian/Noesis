@@ -23,12 +23,13 @@ from noesis_lineage.catalog.source import (
     CatalogData,
     CatalogError,
     ColumnRow,
-    ForeignKeyRow,
     ModuleRow,
     NodeNote,
     ObjectRow,
     RowCountRow,
     check_object_limit,
+    foreign_key_rows,
+    primary_key_rows,
 )
 
 CONNECT_TIMEOUT_SECONDS = 15
@@ -165,6 +166,7 @@ class SnowflakeCatalogSource:
                 for r in fetch(q.COLUMNS)
             ]
             self._read_foreign_keys(data, cur)
+            self._read_primary_keys(data, cur)
 
             wanted = [s.upper() for s in schemas]
             for r in fetch(q.views(len(wanted)), wanted):
@@ -207,16 +209,25 @@ class SnowflakeCatalogSource:
             conn.close()
 
     def _read_foreign_keys(self, data: CatalogData, cur: Any) -> None:
-        """``SHOW IMPORTED KEYS``: pk_schema(2), pk_table(3), fk_schema(6), fk_table(7),
-        fk_column(8), key_sequence(9), fk_name(12). A failure is reported, not fatal."""
+        """``SHOW IMPORTED KEYS``: pk_schema(2), pk_table(3), pk_column(4), fk_schema(6),
+        fk_table(7), fk_column(8), key_sequence(9), fk_name(12).
+        A failure is reported, not fatal."""
         try:
             cur.execute(q.FOREIGN_KEYS)
             rows = sorted(cur.fetchall(), key=lambda r: (_s(r[12]), int(r[9] or 0)))
         except Exception as exc:
             self._warn(f"warning: foreign keys were not read ({type(exc).__name__})")
             return
-        fk: dict[tuple[str, str, str, str, str], list[str]] = {}
-        for r in rows:
-            key = (_s(r[12]), _s(r[6]), _s(r[7]), _s(r[2]), _s(r[3]))
-            fk.setdefault(key, []).append(_s(r[8]))
-        data.foreign_keys = [ForeignKeyRow(*k, tuple(cols)) for k, cols in fk.items()]
+        data.foreign_keys = foreign_key_rows(
+            [_s(r[i]) for i in (12, 6, 7, 2, 3, 8, 4)] for r in rows
+        )
+
+    def _read_primary_keys(self, data: CatalogData, cur: Any) -> None:
+        """``SHOW PRIMARY KEYS``: schema(2), table(3), column(4), key_sequence(5)."""
+        try:
+            cur.execute(q.PRIMARY_KEYS)
+            rows = sorted(cur.fetchall(), key=lambda r: (_s(r[2]), _s(r[3]), int(r[5] or 0)))
+        except Exception as exc:
+            self._warn(f"warning: primary keys were not read ({type(exc).__name__})")
+            return
+        data.primary_keys = primary_key_rows([_s(r[i]) for i in (2, 3, 4)] for r in rows)

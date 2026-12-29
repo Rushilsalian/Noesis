@@ -14,13 +14,14 @@ from noesis_lineage.catalog.source import (
     CatalogError,
     ColumnRow,
     DependencyRow,
-    ForeignKeyRow,
     ModuleRow,
     ObjectRow,
     RowCountRow,
     SynonymRow,
     TriggerRow,
     check_object_limit,
+    foreign_key_rows,
+    primary_key_rows,
 )
 from noesis_lineage.parse.triggers import pg_trigger_flags
 
@@ -237,16 +238,13 @@ class PostgresCatalogSource:
                     SynonymRow(child[0], child[1], ".".join(_bracket(p) for p in root))
                 )
 
-            fk_cols: dict[tuple[str, str, str, str, str], list[str]] = {}
-            for r in fetch(pg_queries.FOREIGN_KEYS):
-                fk_cols.setdefault(
-                    (str(r[0]), str(r[1]), str(r[2]), str(r[3]), str(r[4])),
-                    [],
-                ).append(str(r[5]))
-            data.foreign_keys = [
-                ForeignKeyRow(k[0], k[1], k[2], k[3], k[4], tuple(cols))
-                for k, cols in fk_cols.items()
-            ]
+            data.foreign_keys = foreign_key_rows(
+                [str(v) for v in r] for r in fetch(pg_queries.FOREIGN_KEYS)
+            )
+            # Same catalog table as the foreign keys, so no separate failure to tolerate.
+            data.primary_keys = primary_key_rows(
+                [str(v) for v in r] for r in fetch(pg_queries.PRIMARY_KEYS)
+            )
 
             if schemas:
                 norm_schemas = [s.lower() for s in schemas]

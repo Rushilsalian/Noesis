@@ -69,6 +69,9 @@
           "dataType": "nvarchar(4000)",
           "nullable": false
         }
+      ],
+      "primaryKey": [
+        "ErrorLogID"
       ]
     },
     {
@@ -118,6 +121,9 @@
           "dataType": "datetime",
           "nullable": false
         }
+      ],
+      "primaryKey": [
+        "DepartmentID"
       ]
     },
     {
@@ -206,6 +212,9 @@
           "dataType": "datetime",
           "nullable": false
         }
+      ],
+      "primaryKey": [
+        "BusinessEntityID"
       ]
     },
     {
@@ -244,6 +253,12 @@
           "dataType": "datetime",
           "nullable": false
         }
+      ],
+      "primaryKey": [
+        "BusinessEntityID",
+        "StartDate",
+        "DepartmentID",
+        "ShiftID"
       ]
     },
     {
@@ -714,6 +729,9 @@
           "dataType": "datetime",
           "nullable": false
         }
+      ],
+      "primaryKey": [
+        "BusinessEntityID"
       ]
     },
     {
@@ -847,6 +865,9 @@
           "dataType": "datetime",
           "nullable": false
         }
+      ],
+      "primaryKey": [
+        "ProductID"
       ]
     },
     {
@@ -875,6 +896,9 @@
           "dataType": "datetime",
           "nullable": false
         }
+      ],
+      "primaryKey": [
+        "ProductCategoryID"
       ]
     },
     {
@@ -908,6 +932,9 @@
           "dataType": "datetime",
           "nullable": false
         }
+      ],
+      "primaryKey": [
+        "ProductSubcategoryID"
       ]
     },
     {
@@ -981,6 +1008,9 @@
           "dataType": "datetime",
           "nullable": false
         }
+      ],
+      "primaryKey": [
+        "PurchaseOrderID"
       ]
     },
     {
@@ -1024,6 +1054,9 @@
           "dataType": "datetime",
           "nullable": false
         }
+      ],
+      "primaryKey": [
+        "CustomerID"
       ]
     },
     {
@@ -1087,6 +1120,10 @@
           "dataType": "datetime",
           "nullable": false
         }
+      ],
+      "primaryKey": [
+        "SalesOrderID",
+        "SalesOrderDetailID"
       ]
     },
     {
@@ -1225,6 +1262,9 @@
           "dataType": "datetime",
           "nullable": false
         }
+      ],
+      "primaryKey": [
+        "SalesOrderID"
       ]
     },
     {
@@ -1278,6 +1318,9 @@
           "dataType": "datetime",
           "nullable": false
         }
+      ],
+      "primaryKey": [
+        "BusinessEntityID"
       ]
     },
     {
@@ -1336,6 +1379,9 @@
           "dataType": "datetime",
           "nullable": false
         }
+      ],
+      "primaryKey": [
+        "TerritoryID"
       ]
     },
     {
@@ -1424,7 +1470,18 @@
       "columns": [
         "BusinessEntityID"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "FK_Employee_Person_BusinessEntityID",
+          "columns": [
+            "BusinessEntityID"
+          ],
+          "refColumns": [
+            "BusinessEntityID"
+          ]
+        }
+      ]
     },
     {
       "id": "fk:[humanresources].[employeedepartmenthistory]->[humanresources].[department]",
@@ -1434,7 +1491,18 @@
       "columns": [
         "DepartmentID"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "FK_EmployeeDepartmentHistory_Department_DepartmentID",
+          "columns": [
+            "DepartmentID"
+          ],
+          "refColumns": [
+            "DepartmentID"
+          ]
+        }
+      ]
     },
     {
       "id": "fk:[humanresources].[employeedepartmenthistory]->[humanresources].[employee]",
@@ -1444,7 +1512,18 @@
       "columns": [
         "BusinessEntityID"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "FK_EmployeeDepartmentHistory_Employee_BusinessEntityID",
+          "columns": [
+            "BusinessEntityID"
+          ],
+          "refColumns": [
+            "BusinessEntityID"
+          ]
+        }
+      ]
     },
     {
       "id": "fk:[production].[product]->[production].[productsubcategory]",
@@ -1454,7 +1533,18 @@
       "columns": [
         "ProductSubcategoryID"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "FK_Product_ProductSubcategory_ProductSubcategoryID",
+          "columns": [
+            "ProductSubcategoryID"
+          ],
+          "refColumns": [
+            "ProductSubcategoryID"
+          ]
+        }
+      ]
     },
     {
       "id": "fk:[production].[productsubcategory]->[production].[productcategory]",
@@ -1464,7 +1554,18 @@
       "columns": [
         "ProductCategoryID"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "FK_ProductSubcategory_ProductCategory_ProductCategoryID",
+          "columns": [
+            "ProductCategoryID"
+          ],
+          "refColumns": [
+            "ProductCategoryID"
+          ]
+        }
+      ]
     },
     {
       "id": "fk:[purchasing].[purchaseorderheader]->[humanresources].[employee]",
@@ -1474,7 +1575,18 @@
       "columns": [
         "EmployeeID"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "FK_PurchaseOrderHeader_Employee_EmployeeID",
+          "columns": [
+            "EmployeeID"
+          ],
+          "refColumns": [
+            "BusinessEntityID"
+          ]
+        }
+      ]
     },
     {
       "id": "fk:[sales].[customer]->[person].[person]",
@@ -1484,7 +1596,18 @@
       "columns": [
         "PersonID"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "FK_Customer_Person_PersonID",
+          "columns": [
+            "PersonID"
+          ],
+          "refColumns": [
+            "BusinessEntityID"
+          ]
+        }
+      ]
     },
     {
       "id": "fk:[sales].[customer]->[sales].[salesterritory]",
@@ -1494,7 +1617,18 @@
       "columns": [
         "TerritoryID"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "FK_Customer_SalesTerritory_TerritoryID",
+          "columns": [
+            "TerritoryID"
+          ],
+          "refColumns": [
+            "TerritoryID"
+          ]
+        }
+      ]
     },
     {
       "id": "fk:[sales].[salesorderdetail]->[sales].[salesorderheader]",
@@ -1504,7 +1638,18 @@
       "columns": [
         "SalesOrderID"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "FK_SalesOrderDetail_SalesOrderHeader_SalesOrderID",
+          "columns": [
+            "SalesOrderID"
+          ],
+          "refColumns": [
+            "SalesOrderID"
+          ]
+        }
+      ]
     },
     {
       "id": "fk:[sales].[salesorderheader]->[sales].[customer]",
@@ -1514,7 +1659,18 @@
       "columns": [
         "CustomerID"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "FK_SalesOrderHeader_Customer_CustomerID",
+          "columns": [
+            "CustomerID"
+          ],
+          "refColumns": [
+            "CustomerID"
+          ]
+        }
+      ]
     },
     {
       "id": "fk:[sales].[salesorderheader]->[sales].[salesperson]",
@@ -1524,7 +1680,18 @@
       "columns": [
         "SalesPersonID"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "FK_SalesOrderHeader_SalesPerson_SalesPersonID",
+          "columns": [
+            "SalesPersonID"
+          ],
+          "refColumns": [
+            "BusinessEntityID"
+          ]
+        }
+      ]
     },
     {
       "id": "fk:[sales].[salesorderheader]->[sales].[salesterritory]",
@@ -1534,7 +1701,18 @@
       "columns": [
         "TerritoryID"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "FK_SalesOrderHeader_SalesTerritory_TerritoryID",
+          "columns": [
+            "TerritoryID"
+          ],
+          "refColumns": [
+            "TerritoryID"
+          ]
+        }
+      ]
     },
     {
       "id": "fk:[sales].[salesperson]->[humanresources].[employee]",
@@ -1544,7 +1722,18 @@
       "columns": [
         "BusinessEntityID"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "FK_SalesPerson_Employee_BusinessEntityID",
+          "columns": [
+            "BusinessEntityID"
+          ],
+          "refColumns": [
+            "BusinessEntityID"
+          ]
+        }
+      ]
     },
     {
       "id": "fk:[sales].[salesperson]->[sales].[salesterritory]",
@@ -1554,7 +1743,18 @@
       "columns": [
         "TerritoryID"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "FK_SalesPerson_SalesTerritory_TerritoryID",
+          "columns": [
+            "TerritoryID"
+          ],
+          "refColumns": [
+            "TerritoryID"
+          ]
+        }
+      ]
     },
     {
       "id": "reads:[humanresources].[department]->[legacy].[usp_tvar_emp]",

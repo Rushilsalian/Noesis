@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "toolVersion": "0.0.0-fixture",
+    "scannedAt": "2026-01-02T00:00:00+00:00",
+    "serverVersionHash": "db282e430ff5dd58f85f18e53330720d145c2bd6d1c187dab876acec59c60f22",
+    "databaseHash": "8cacc144106c5df83e57f10cc71920a11b20a8269c69241d7b04d7fa4511dc52",
+    "objectCounts": {
+      "tables": 8,
+      "views": 0,
+      "procedures": 0,
+      "functions": 0
+    },
+    "parseSummary": {
+      "ok": 0,
+      "partial": 0,
+      "failed": 0
+    },
+    "dialect": "tsql",
+    "inputKind": "merge",
+    "sources": [
+      {
+        "alias": "one",
+        "dialect": "tsql",
+        "databaseHash": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
+        "toolVersion": "0.0.0-fixture",
+        "scannedAt": "2026-01-02T00:00:00+00:00",
+        "objectCount": 4
+      },
+      {
+        "alias": "two",
+        "dialect": "tsql",
+        "databaseHash": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
+        "toolVersion": "0.0.0-fixture",
+        "scannedAt": "2026-01-02T00:00:00+00:00",
+        "objectCount": 4
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "[one].[dbo].[customer]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "customer",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false
+        }
+      ],
+      "database": "one"
+    },
+    {
+      "id": "[one].[dbo].[item]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "item",
+      "columns": [
+        {
+          "name": "order_id",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "line",
+          "dataType": "int",
+          "nullable": false
+        }
+      ],
+      "primaryKey": [
+        "order_id",
+        "line"
+      ],
+      "database": "one"
+    },
+    {
+      "id": "[one].[dbo].[orders]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "orders",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "bill_to",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "ship_to",
+          "dataType": "int",
+          "nullable": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "database": "one"
+    },
+    {
+      "id": "[one].[dbo].[region]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "region",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "database": "one"
+    },
+    {
+      "id": "[two].[dbo].[customer]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "customer",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false
+        }
+      ],
+      "database": "two"
+    },
+    {
+      "id": "[two].[dbo].[item]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "item",
+      "columns": [
+        {
+          "name": "order_id",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "line",
+          "dataType": "int",
+          "nullable": false
+        }
+      ],
+      "primaryKey": [
+        "order_id",
+        "line"
+      ],
+      "database": "two"
+    },
+    {
+      "id": "[two].[dbo].[orders]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "orders",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "bill_to",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "ship_to",
+          "dataType": "int",
+          "nullable": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "database": "two"
+    },
+    {
+      "id": "[two].[dbo].[region]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "region",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "database": "two"
+    }
+  ],
+  "edges": [
+    {
+      "id": "fk:[one].[dbo].[customer]->[one].[dbo].[region]",
+      "from": "[one].[dbo].[customer]",
+      "to": "[one].[dbo].[region]",
+      "kind": "fk",
+      "columns": [
+        "id"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[one].[dbo].[item]->[one].[dbo].[orders]",
+      "from": "[one].[dbo].[item]",
+      "to": "[one].[dbo].[orders]",
+      "kind": "fk",
+      "columns": [
+        "order_id"
+      ],
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "fk_i",
+          "columns": [
+            "order_id"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fk:[one].[dbo].[orders]->[one].[dbo].[customer]",
+      "from": "[one].[dbo].[orders]",
+      "to": "[one].[dbo].[customer]",
+      "kind": "fk",
+      "columns": [
+        "bill_to",
+        "ship_to"
+      ],
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "fk_b",
+          "columns": [
+            "bill_to"
+          ],
+          "refColumns": [
+            "id"
+          ]
+        },
+        {
+          "name": "fk_s",
+          "columns": [
+            "ship_to"
+          ],
+          "refColumns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fk:[two].[dbo].[customer]->[two].[dbo].[region]",
+      "from": "[two].[dbo].[customer]",
+      "to": "[two].[dbo].[region]",
+      "kind": "fk",
+      "columns": [
+        "id"
+      ],
+      "source": "catalog"
+    },
+    {
+      "id": "fk:[two].[dbo].[item]->[two].[dbo].[orders]",
+      "from": "[two].[dbo].[item]",
+      "to": "[two].[dbo].[orders]",
+      "kind": "fk",
+      "columns": [
+        "order_id"
+      ],
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "fk_i",
+          "columns": [
+            "order_id"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fk:[two].[dbo].[orders]->[two].[dbo].[customer]",
+      "from": "[two].[dbo].[orders]",
+      "to": "[two].[dbo].[customer]",
+      "kind": "fk",
+      "columns": [
+        "bill_to",
+        "ship_to"
+      ],
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "fk_b",
+          "columns": [
+            "bill_to"
+          ],
+          "refColumns": [
+            "id"
+          ]
+        },
+        {
+          "name": "fk_s",
+          "columns": [
+            "ship_to"
+          ],
+          "refColumns": [
+            "id"
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": []
+}

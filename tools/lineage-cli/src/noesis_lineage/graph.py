@@ -37,7 +37,7 @@ from noesis_lineage.parse.resolve import (
     split_object_name,
 )
 from noesis_lineage.triggers import TriggerNode, plan_triggers
-from noesis_lineage.validate import max_items
+from noesis_lineage.validate import MAX_FOREIGN_KEYS, foreign_key_sort_key, max_items
 
 _ROUTINE_RE = re.compile(
     r"\s*CREATE\s+(?:OR\s+(?:REPLACE|ALTER)\s+)?(?:FUNCTION|PROC(?:EDURE)?)\b", re.I
@@ -47,6 +47,8 @@ SCHEMA_VERSION = 1
 # A parse issue with one of these codes means the module was only partly read.
 PER_MODULE_SCHEMA = frozenset({"mysql", "oracle", "snowflake"})
 NEW_DIALECTS = PER_MODULE_SCHEMA | {"ansi"}
+MAX_KEY_COLUMNS = 64  # LINEAGE_MAX_KEY_COLUMNS in packages/shared
+MAX_KEY_NAME = 256
 PARTIAL_CODES = frozenset({"truncated", "jinja_unrendered"})
 
 
@@ -177,6 +179,11 @@ def _analyze_trigger(
     if out.issues and out.status == "ok":
         out.status = "partial"
     return out
+
+
+def _key_fits(columns: Sequence[str]) -> bool:
+    """Whether the graph schema can hold this key; one that cannot is left out, not fatal."""
+    return 0 < len(columns) <= MAX_KEY_COLUMNS and all(0 < len(c) <= MAX_KEY_NAME for c in columns)
 
 
 def build_graph(
@@ -358,12 +365,25 @@ def build_graph(
         by_node = resolver.lookup(dep.referencing_schema, dep.referencing_name)
         if ref_node is not None and by_node is not None and ref_node.id != by_node.id:
             add_edge("reads", ref_node.id, by_node.id, "dependency")
-    fk_edges: list[tuple[str, str, str, set[str]]] = []
+    fk_edges: list[tuple[str, str, set[str]]] = []
+    fk_details: dict[str, list[dict[str, Any]]] = {}  # edge id -> every key it stands for
     for fk in data.foreign_keys:
         child = resolver.lookup(fk.parent_schema, fk.parent_table)
         parent = resolver.lookup(fk.ref_schema, fk.ref_table)
         if child is not None and parent is not None:
-            fk_edges.append(("fk", child.id, parent.id, set(fk.columns)))
+            fk_edges.append((child.id, parent.id, set(fk.columns)))
+            if _key_fits(fk.columns):
+                named = 0 < len(fk.name) <= MAX_KEY_NAME
+                detail: dict[str, Any] = {"name": fk.name} if named else {}
+                detail["columns"] = list(fk.columns)
+                if len(fk.ref_columns) == len(fk.columns) and _key_fits(fk.ref_columns):
+                    detail["refColumns"] = list(fk.ref_columns)
+                fk_details.setdefault(f"fk:{child.id}->{parent.id}", []).append(detail)
+    primary_keys = {
+        (p.schema.lower(), p.table.lower()): list(p.columns)
+        for p in data.primary_keys
+        if _key_fits(p.columns)
+    }
 
     # Nodes.
     candidates: dict[str, NodeInfo] = {}
@@ -383,9 +403,9 @@ def build_graph(
         for e in edges.values():
             keep.add(e["from"])
             keep.add(e["to"])
-    for kind, src, dst, cols in fk_edges:
+    for src, dst, cols in fk_edges:
         if src in keep and dst in keep:
-            add_edge(kind, src, dst, "catalog", cols)
+            add_edge("fk", src, dst, "catalog", cols)
 
     nodes: list[dict[str, Any]] = []
     forced: set[str] = set()  # modules given a status without being parsed (dbt, no SQL)
@@ -402,6 +422,8 @@ def build_graph(
         lk = (info.schema.lower(), info.name.lower())
         if info.type in {"table", "view"} and lk in columns and info.id in candidates:
             node["columns"] = columns[lk]
+        if info.type == "table" and lk in primary_keys:
+            node["primaryKey"] = primary_keys[lk]
         if info.type == "table" and options.row_counts and lk in row_counts:
             node["rowCount"] = row_counts[lk]
         note = notes.get(lk)
@@ -459,6 +481,9 @@ def build_graph(
         if edge_cols[eid]:
             e = {**e, "columns": sorted(edge_cols[eid], key=str.lower)}
             e = {k: e[k] for k in ("id", "from", "to", "kind", "columns", "source")}
+        if eid in fk_details:
+            details = sorted(fk_details[eid], key=foreign_key_sort_key)
+            e = {**e, "foreignKeys": details[:MAX_FOREIGN_KEYS]}
         edge_list.append(e)
 
     kind_rank = {"direct": 1, "transform": 2, "aggregate": 3}

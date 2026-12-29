@@ -57,6 +57,34 @@
         }
       ],
       "expected": "triggers.expected.json"
+    },
+    {
+      "name": "keys",
+      "inputs": [
+        {
+          "file": "keys.json",
+          "alias": "one"
+        },
+        {
+          "file": "keys.json",
+          "alias": "two"
+        }
+      ],
+      "expected": "keys.expected.json"
+    },
+    {
+      "name": "shared_keys",
+      "inputs": [
+        {
+          "file": "shared_keys_a.json",
+          "alias": "one"
+        },
+        {
+          "file": "shared_keys_b.json",
+          "alias": "two"
+        }
+      ],
+      "expected": "shared_keys.expected.json"
     }
   ]
 }

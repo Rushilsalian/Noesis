@@ -1,5 +1,5 @@
 {
-  "formatVersion": 1,
+  "formatVersion": 4,
   "serverVersion": "Microsoft SQL Server 2025 (fixture snapshot, AdventureWorks2022 subset)",
   "databaseName": "AdventureWorks2022",
   "objects": [
@@ -1231,6 +1231,9 @@
       "refTable": "Person",
       "columns": [
         "PersonID"
+      ],
+      "refColumns": [
+        "BusinessEntityID"
       ]
     },
     {
@@ -1240,6 +1243,9 @@
       "refSchema": "Sales",
       "refTable": "SalesTerritory",
       "columns": [
+        "TerritoryID"
+      ],
+      "refColumns": [
         "TerritoryID"
       ]
     },
@@ -1251,6 +1257,9 @@
       "refTable": "Customer",
       "columns": [
         "CustomerID"
+      ],
+      "refColumns": [
+        "CustomerID"
       ]
     },
     {
@@ -1261,6 +1270,9 @@
       "refTable": "SalesPerson",
       "columns": [
         "SalesPersonID"
+      ],
+      "refColumns": [
+        "BusinessEntityID"
       ]
     },
     {
@@ -1270,6 +1282,9 @@
       "refSchema": "Sales",
       "refTable": "SalesTerritory",
       "columns": [
+        "TerritoryID"
+      ],
+      "refColumns": [
         "TerritoryID"
       ]
     },
@@ -1281,6 +1296,9 @@
       "refTable": "SalesOrderHeader",
       "columns": [
         "SalesOrderID"
+      ],
+      "refColumns": [
+        "SalesOrderID"
       ]
     },
     {
@@ -1290,6 +1308,9 @@
       "refSchema": "HumanResources",
       "refTable": "Employee",
       "columns": [
+        "BusinessEntityID"
+      ],
+      "refColumns": [
         "BusinessEntityID"
       ]
     },
@@ -1301,6 +1322,9 @@
       "refTable": "SalesTerritory",
       "columns": [
         "TerritoryID"
+      ],
+      "refColumns": [
+        "TerritoryID"
       ]
     },
     {
@@ -1310,6 +1334,9 @@
       "refSchema": "Person",
       "refTable": "Person",
       "columns": [
+        "BusinessEntityID"
+      ],
+      "refColumns": [
         "BusinessEntityID"
       ]
     },
@@ -1321,6 +1348,9 @@
       "refTable": "Employee",
       "columns": [
         "BusinessEntityID"
+      ],
+      "refColumns": [
+        "BusinessEntityID"
       ]
     },
     {
@@ -1330,6 +1360,9 @@
       "refSchema": "HumanResources",
       "refTable": "Department",
       "columns": [
+        "DepartmentID"
+      ],
+      "refColumns": [
         "DepartmentID"
       ]
     },
@@ -1341,6 +1374,9 @@
       "refTable": "ProductSubcategory",
       "columns": [
         "ProductSubcategoryID"
+      ],
+      "refColumns": [
+        "ProductSubcategoryID"
       ]
     },
     {
@@ -1350,6 +1386,9 @@
       "refSchema": "Production",
       "refTable": "ProductCategory",
       "columns": [
+        "ProductCategoryID"
+      ],
+      "refColumns": [
         "ProductCategoryID"
       ]
     },
@@ -1361,6 +1400,9 @@
       "refTable": "Employee",
       "columns": [
         "EmployeeID"
+      ],
+      "refColumns": [
+        "BusinessEntityID"
       ]
     }
   ],
@@ -1435,6 +1477,110 @@
       "schema": "dbo",
       "name": "ErrorLog",
       "rows": 0
+    }
+  ],
+  "primaryKeys": [
+    {
+      "schema": "dbo",
+      "table": "ErrorLog",
+      "columns": [
+        "ErrorLogID"
+      ]
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Department",
+      "columns": [
+        "DepartmentID"
+      ]
+    },
+    {
+      "schema": "HumanResources",
+      "table": "Employee",
+      "columns": [
+        "BusinessEntityID"
+      ]
+    },
+    {
+      "schema": "HumanResources",
+      "table": "EmployeeDepartmentHistory",
+      "columns": [
+        "BusinessEntityID",
+        "StartDate",
+        "DepartmentID",
+        "ShiftID"
+      ]
+    },
+    {
+      "schema": "Person",
+      "table": "Person",
+      "columns": [
+        "BusinessEntityID"
+      ]
+    },
+    {
+      "schema": "Production",
+      "table": "Product",
+      "columns": [
+        "ProductID"
+      ]
+    },
+    {
+      "schema": "Production",
+      "table": "ProductCategory",
+      "columns": [
+        "ProductCategoryID"
+      ]
+    },
+    {
+      "schema": "Production",
+      "table": "ProductSubcategory",
+      "columns": [
+        "ProductSubcategoryID"
+      ]
+    },
+    {
+      "schema": "Purchasing",
+      "table": "PurchaseOrderHeader",
+      "columns": [
+        "PurchaseOrderID"
+      ]
+    },
+    {
+      "schema": "Sales",
+      "table": "Customer",
+      "columns": [
+        "CustomerID"
+      ]
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderDetail",
+      "columns": [
+        "SalesOrderID",
+        "SalesOrderDetailID"
+      ]
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesOrderHeader",
+      "columns": [
+        "SalesOrderID"
+      ]
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesPerson",
+      "columns": [
+        "BusinessEntityID"
+      ]
+    },
+    {
+      "schema": "Sales",
+      "table": "SalesTerritory",
+      "columns": [
+        "TerritoryID"
+      ]
     }
   ]
 }

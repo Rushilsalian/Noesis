@@ -4,7 +4,8 @@ import { LineageDialect, LineageTriggerEvent, LineageTriggerTiming } from './lin
 /**
  * Offline catalog snapshot (`catalog.json`). Zod mirror of
  * tools/lineage-cli/src/noesis_lineage/catalog/snapshot.py.
- * formatVersion 2 adds `dialect` and 3 adds `triggers`; older versions are still accepted.
+ * formatVersion 2 adds `dialect` and 3 adds `triggers`,
+ * 4 adds `primaryKeys` and the foreign keys' `refColumns`; older versions are still accepted.
  */
 
 export const CATALOG_MAX_OBJECTS = 100_000;
@@ -54,6 +55,20 @@ export const CatalogForeignKey = z.strictObject({
   columns: z.array(z.string()),
 });
 export type CatalogForeignKey = z.infer<typeof CatalogForeignKey>;
+
+/** Version 4: `refColumns` pairs with `columns` by position. */
+export const CatalogForeignKeyV4 = CatalogForeignKey.extend({
+  refColumns: z.array(z.string()).optional(),
+});
+export type CatalogForeignKeyV4 = z.infer<typeof CatalogForeignKeyV4>;
+
+export const CatalogPrimaryKey = z.strictObject({
+  schema: Name,
+  table: Name,
+  /** In key order. */
+  columns: z.array(z.string()),
+});
+export type CatalogPrimaryKey = z.infer<typeof CatalogPrimaryKey>;
 
 export const CatalogSynonym = z.strictObject({
   schema: Name,
@@ -119,9 +134,20 @@ export const CatalogSnapshotV3 = z.strictObject({
 });
 export type CatalogSnapshotV3 = z.infer<typeof CatalogSnapshotV3>;
 
+export const CatalogSnapshotV4 = z.strictObject({
+  formatVersion: z.literal(4),
+  dialect: LineageDialect.optional(),
+  ...snapshotBody,
+  foreignKeys: z.array(CatalogForeignKeyV4).default([]),
+  triggers: z.array(CatalogTrigger).max(CATALOG_MAX_OBJECTS).default([]),
+  primaryKeys: z.array(CatalogPrimaryKey).max(CATALOG_MAX_OBJECTS).default([]),
+});
+export type CatalogSnapshotV4 = z.infer<typeof CatalogSnapshotV4>;
+
 export const CatalogSnapshot = z.discriminatedUnion('formatVersion', [
   CatalogSnapshotV1,
   CatalogSnapshotV2,
   CatalogSnapshotV3,
+  CatalogSnapshotV4,
 ]);
 export type CatalogSnapshot = z.infer<typeof CatalogSnapshot>;

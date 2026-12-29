@@ -60,6 +60,22 @@ export type LineageColumn = z.infer<typeof LineageColumn>;
 
 const MODULE_TYPES: ReadonlySet<string> = new Set(['view', 'procedure', 'function', 'trigger']);
 
+/** Columns in one primary or foreign key. */
+export const LINEAGE_MAX_KEY_COLUMNS = 64;
+
+/** Foreign keys listed on one edge, so between one pair of tables. Writers drop the rest. */
+export const LINEAGE_MAX_FOREIGN_KEYS = 256;
+
+const KeyColumns = z.array(z.string().min(1).max(256)).min(1).max(LINEAGE_MAX_KEY_COLUMNS);
+
+/** One declared foreign key. `refColumns` pairs with `columns` by position; absent when it was not read. */
+export const LineageForeignKey = z.strictObject({
+  name: z.string().max(256).optional(),
+  columns: KeyColumns,
+  refColumns: KeyColumns.optional(),
+});
+export type LineageForeignKey = z.infer<typeof LineageForeignKey>;
+
 export const LineageNodeOrigin = z.enum(['catalog', 'ddl', 'inferred', 'dbt']);
 export type LineageNodeOrigin = z.infer<typeof LineageNodeOrigin>;
 
@@ -112,6 +128,8 @@ export const LineageNode = z
     parameters: z.array(LineageParameter).max(LINEAGE_MAX_PARAMETERS).optional(),
     /** Trigger nodes only. */
     trigger: LineageTrigger.optional(),
+    /** Table nodes only, in key order. */
+    primaryKey: KeyColumns.optional(),
   })
   .superRefine((node, ctx) => {
     const isModule = MODULE_TYPES.has(node.type);
@@ -127,6 +145,13 @@ export const LineageNode = z
         code: 'custom',
         path: ['trigger'],
         message: 'trigger is required for trigger nodes and must be absent for others',
+      });
+    }
+    if (node.primaryKey !== undefined && node.type !== 'table') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['primaryKey'],
+        message: 'primaryKey is only allowed on table nodes',
       });
     }
     if (!isModule && node.parseStatus !== undefined) {
@@ -154,6 +179,8 @@ export const LineageEdge = z.strictObject({
   kind: LineageEdgeKind,
   columns: z.array(z.string()).optional(),
   source: LineageEdgeSource,
+  /** `fk` edges only: every foreign key between the two tables. */
+  foreignKeys: z.array(LineageForeignKey).min(1).max(LINEAGE_MAX_FOREIGN_KEYS).optional(),
 });
 export type LineageEdge = z.infer<typeof LineageEdge>;
 
@@ -268,6 +295,22 @@ export const LineageGraph = z
           message: 'Edge id must be <kind>:<from>-><to>',
         });
       }
+      if (e.foreignKeys !== undefined && e.kind !== 'fk') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['edges', i, 'foreignKeys'],
+          message: 'foreignKeys is only allowed on fk edges',
+        });
+      }
+      e.foreignKeys?.forEach((fk, j) => {
+        if (fk.refColumns !== undefined && fk.refColumns.length !== fk.columns.length) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['edges', i, 'foreignKeys', j, 'refColumns'],
+            message: 'refColumns must have as many columns as columns',
+          });
+        }
+      });
       if (!nodeIds.has(e.from)) {
         ctx.addIssue({ code: 'custom', path: ['edges', i, 'from'], message: 'Unknown node id' });
       }

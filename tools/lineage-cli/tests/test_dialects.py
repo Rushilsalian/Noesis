@@ -306,8 +306,8 @@ def test_mysql_reader_is_read_only_bounded_and_parameterised() -> None:
         mq.OBJECTS: [("shop", "t", "U"), ("shop", "p", "P")],
         mq.COLUMNS: [("shop", "t", "id", "int", "NO")],
         mq.FOREIGN_KEYS: [
-            ("fk", "shop", "t", "shop", "t", "a"),
-            ("fk", "shop", "t", "shop", "t", "b"),
+            ("fk", "shop", "t", "shop", "t", "a", "ra"),
+            ("fk", "shop", "t", "shop", "t", "b", "rb"),
         ],
         mq.views(2): [("shop", "v", "select 1 from `shop`.`t`")],
         mq.routines(2): [
@@ -334,6 +334,7 @@ def test_mysql_reader_is_read_only_bounded_and_parameterised() -> None:
     assert isinstance(kwargs["ssl"], ssl.SSLContext) and kwargs["ssl"].check_hostname
     assert kwargs["autocommit"] is True and kwargs["connect_timeout"] == 15
     assert data.foreign_keys[0].columns == ("a", "b")
+    assert data.foreign_keys[0].ref_columns == ("ra", "rb")
     assert data.modules[0].definition == "CREATE VIEW `shop`.`v` AS select 1 from `shop`.`t`"
     assert data.modules[1].definition is not None
     assert data.modules[2].definition is None  # NULL routine body: definition_unavailable

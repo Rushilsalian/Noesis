@@ -30,6 +30,8 @@ MAX_EDGES_PER_SIDE = 200
 MAX_FIND = 100
 MAX_TEXT = 500
 MAX_LIST = 200
+MAX_ER_HOPS = 3
+MAX_ER_RELATIONSHIPS = 500
 MAX_UNUSED = 500
 MAX_MERGE_INPUTS = 20
 MAX_SQL_FILES = 5000
@@ -114,6 +116,87 @@ def load_graph(sandbox: Sandbox, path: str) -> dict[str, Any]:
             f"{path} is not a valid lineage graph: {'; '.join(exc.errors[:5])}"
         ) from None
     return data
+
+
+def er(
+    sandbox: Sandbox,
+    path: str,
+    schemas: list[str] | None = None,
+    node_ref: str | None = None,
+    hops: int = 1,
+    limit: int = 50,
+) -> dict[str, Any]:
+    """Tables with their keys, and the declared foreign keys between them."""
+    if not 1 <= hops <= MAX_ER_HOPS:
+        raise ToolError(f"hops must be between 1 and {MAX_ER_HOPS}")
+    limit = max(1, min(limit, MAX_LIST))
+    graph = load_graph(sandbox, path)
+    wanted = {s.lower() for s in schemas or []}
+    tables = {
+        n["id"]: n
+        for n in graph["nodes"]
+        if n["type"] == "table" and (not wanted or n["schema"].lower() in wanted)
+    }
+    links = [
+        e for e in graph["edges"] if e["kind"] == "fk" and e["from"] in tables and e["to"] in tables
+    ]
+    near: dict[str, set[str]] = {}
+    for e in links:
+        near.setdefault(e["from"], set()).add(e["to"])
+        near.setdefault(e["to"], set()).add(e["from"])
+    if node_ref is None:
+        ids = sorted(tables, key=lambda t: (-len(near.get(t, ())), t))
+    else:
+        try:
+            start = resolve_node_id(graph, node_ref)
+        except ValueError as exc:
+            raise ToolError(str(exc)[:MAX_TEXT]) from None
+        if start not in tables:
+            raise ToolError(f"{start[:MAX_TEXT]} is not a table in the selected schemas")
+        ids, seen, frontier = [start], {start}, [start]
+        for _ in range(hops):
+            frontier = sorted({o for t in frontier for o in near.get(t, ())} - seen)
+            seen.update(frontier)
+            ids += frontier
+    shown = set(ids[:limit])
+    relationships: list[dict[str, Any]] = []
+    total = 0
+    for e in links:
+        if e["from"] not in shown or e["to"] not in shown:
+            continue
+        # Scans older than CLI 0.4.0 have one edge per pair of tables and no key details.
+        keys = e.get("foreignKeys") or [{"columns": e.get("columns", [])}]
+        total += len(keys)
+        room = MAX_ER_RELATIONSHIPS - len(relationships)
+        relationships += [{"from": e["from"], "to": e["to"], **fk} for fk in keys[:room]]
+    key_columns: dict[str, set[str]] = {}
+    for r in relationships:
+        key_columns.setdefault(r["from"], set()).update(c.lower() for c in r["columns"])
+        key_columns.setdefault(r["to"], set()).update(c.lower() for c in r.get("refColumns", []))
+    out: list[dict[str, Any]] = []
+    for tid in ids[:limit]:
+        t = tables[tid]
+        primary = t.get("primaryKey", [])
+        keep = key_columns.get(tid, set()) | {c.lower() for c in primary}
+        columns = t.get("columns", [])
+        out.append(
+            {
+                "id": tid,
+                "primaryKey": primary,
+                "columnCount": len(columns),
+                "keyColumns": [c for c in columns if c["name"].lower() in keep],
+            }
+        )
+    return _clip_dict(
+        {
+            "tables": out,
+            "totalTables": len(ids),
+            "relationships": relationships,
+            "totalRelationships": total,
+            "truncated": len(ids) > len(out) or total > len(relationships),
+            "hasPrimaryKeys": any("primaryKey" in t for t in tables.values()),
+        }
+    )
 
 
 def _writable(out: Path, *, kind: str) -> None:

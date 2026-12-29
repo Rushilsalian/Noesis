@@ -127,19 +127,34 @@ SELECT
   sc.relname AS parent_table,
   rn.nspname AS ref_schema,
   rc.relname AS ref_table,
-  sa.attname AS col_name
+  sa.attname AS col_name,
+  ra.attname AS ref_col_name
 FROM pg_catalog.pg_constraint con
 JOIN pg_catalog.pg_class sc ON sc.oid = con.conrelid
 JOIN pg_catalog.pg_namespace sn ON sn.oid = sc.relnamespace
 JOIN pg_catalog.pg_class rc ON rc.oid = con.confrelid
 JOIN pg_catalog.pg_namespace rn ON rn.oid = rc.relnamespace
-JOIN LATERAL unnest(con.conkey) WITH ORDINALITY AS k(attnum, ord) ON true
+JOIN LATERAL unnest(con.conkey, con.confkey) WITH ORDINALITY AS k(attnum, ref_attnum, ord) ON true
 JOIN pg_catalog.pg_attribute sa ON sa.attrelid = sc.oid AND sa.attnum = k.attnum
+JOIN pg_catalog.pg_attribute ra ON ra.attrelid = rc.oid AND ra.attnum = k.ref_attnum
 WHERE con.contype = 'f'
   AND NOT sc.relispartition
   AND NOT rc.relispartition
   AND {_SYS_FILTER.replace("n.nspname", "sn.nspname")}
 ORDER BY con.conname, k.ord
+"""
+
+PRIMARY_KEYS = f"""
+SELECT n.nspname AS schema_name, c.relname AS table_name, a.attname AS col_name
+FROM pg_catalog.pg_constraint con
+JOIN pg_catalog.pg_class c ON c.oid = con.conrelid
+JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+JOIN LATERAL unnest(con.conkey) WITH ORDINALITY AS k(attnum, ord) ON true
+JOIN pg_catalog.pg_attribute a ON a.attrelid = c.oid AND a.attnum = k.attnum
+WHERE con.contype = 'p'
+  AND NOT c.relispartition
+  AND {_SYS_FILTER}
+ORDER BY n.nspname, c.relname, k.ord
 """
 
 MODULES_ALL = f"""

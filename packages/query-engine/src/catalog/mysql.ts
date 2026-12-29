@@ -1,5 +1,4 @@
-import { CatalogSnapshotV2 } from '@noesis/shared';
-import { assertWithinCaps, int, placeholders, str, text, type CatalogReader } from './types';
+import { assertWithinCaps, foreignKeysOf, int, parseSnapshot, primaryKeysOf, runOptional, placeholders, str, text, type CatalogReader } from './types';
 
 /**
  * Mirrors tools/lineage-cli/src/noesis_lineage/catalog/mysql_queries.py and mysql.py (information_schema
@@ -27,9 +26,14 @@ export const mysqlColumns = (n: number): string =>
 
 // no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mysqlForeignKeys = (n: number): string =>
-  'SELECT CONSTRAINT_NAME, TABLE_SCHEMA, TABLE_NAME, REFERENCED_TABLE_SCHEMA, REFERENCED_TABLE_NAME, COLUMN_NAME ' +
+  'SELECT CONSTRAINT_NAME, TABLE_SCHEMA, TABLE_NAME, REFERENCED_TABLE_SCHEMA, REFERENCED_TABLE_NAME, COLUMN_NAME, REFERENCED_COLUMN_NAME ' +
   'FROM information_schema.KEY_COLUMN_USAGE WHERE REFERENCED_TABLE_NAME IS NOT NULL ' +
   `AND TABLE_SCHEMA NOT IN ${SYSTEM}${inList('TABLE_SCHEMA', n)} ORDER BY TABLE_SCHEMA, TABLE_NAME, CONSTRAINT_NAME, ORDINAL_POSITION`;
+
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
+export const mysqlPrimaryKeys = (n: number): string =>
+  "SELECT TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE CONSTRAINT_NAME = 'PRIMARY' " +
+  `AND TABLE_SCHEMA NOT IN ${SYSTEM}${inList('TABLE_SCHEMA', n)} ORDER BY TABLE_SCHEMA, TABLE_NAME, ORDINAL_POSITION`;
 
 // no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mysqlRowCounts = (n: number): string =>
@@ -93,20 +97,8 @@ export const readMysqlCatalog: CatalogReader = async (db, opts) => {
     nullable: str(r[4]).toUpperCase() === 'YES',
   }));
 
-  const fk = new Map<string, { name: string; parentSchema: string; parentTable: string; refSchema: string; refTable: string; columns: string[] }>();
-  for (const r of await db.run(mysqlForeignKeys(n), wanted)) {
-    const key = [r[0], r[1], r[2], r[3], r[4]].map(str).join('\u0000');
-    const entry = fk.get(key) ?? {
-      name: str(r[0]),
-      parentSchema: str(r[1]),
-      parentTable: str(r[2]),
-      refSchema: str(r[3]),
-      refTable: str(r[4]),
-      columns: [],
-    };
-    entry.columns.push(str(r[5]));
-    fk.set(key, entry);
-  }
+  const foreignKeys = foreignKeysOf(await db.run(mysqlForeignKeys(n), wanted));
+  const primaryKeys = primaryKeysOf(await runOptional(db, 'primary_keys', mysqlPrimaryKeys(n), wanted));
 
   const modules: { schema: string; name: string; definition: string | null }[] = [];
   for (const r of await db.run(mysqlViews(n), wanted)) {
@@ -143,8 +135,7 @@ export const readMysqlCatalog: CatalogReader = async (db, opts) => {
     rows: int(r[2]),
   }));
 
-  return CatalogSnapshotV2.parse({
-    formatVersion: 2,
+  return parseSnapshot({
     dialect: 'mysql',
     serverVersion: version,
     databaseName: dbName,
@@ -152,7 +143,9 @@ export const readMysqlCatalog: CatalogReader = async (db, opts) => {
     columns,
     modules,
     dependencies: [],
-    foreignKeys: [...fk.values()],
+    foreignKeys,
+    primaryKeys,
+    triggers: [],
     synonyms: [],
     rowCounts,
   });
