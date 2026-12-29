@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "toolVersion": "0.0.0-fixture",
+    "scannedAt": "2026-01-02T00:00:00+00:00",
+    "serverVersionHash": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "databaseHash": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
+    "objectCounts": {
+      "tables": 0,
+      "views": 0,
+      "procedures": 0,
+      "functions": 0
+    },
+    "parseSummary": {
+      "ok": 0,
+      "partial": 0,
+      "failed": 0
+    }
+  },
+  "nodes": [
+    {
+      "id": "[ext].[a]",
+      "type": "external",
+      "schema": "ext",
+      "name": "a"
+    },
+    {
+      "id": "[ext].[b]",
+      "type": "external",
+      "schema": "ext",
+      "name": "b"
+    }
+  ],
+  "edges": [
+    {
+      "id": "fk:[ext].[a]->[ext].[b]",
+      "from": "[ext].[a]",
+      "to": "[ext].[b]",
+      "kind": "fk",
+      "columns": [
+        "x",
+        "y"
+      ],
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "columns": [
+            "y"
+          ],
+          "refColumns": [
+            "id"
+          ]
+        },
+        {
+          "name": "fk_a",
+          "columns": [
+            "x"
+          ],
+          "refColumns": [
+            "id"
+          ]
+        },
+        {
+          "name": "fk_same",
+          "columns": [
+            "x"
+          ]
+        },
+        {
+          "name": "fk_same",
+          "columns": [
+            "x"
+          ],
+          "refColumns": [
+            "id"
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": []
+}

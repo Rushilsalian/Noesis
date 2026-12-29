@@ -9,12 +9,13 @@ node when their id equals a rewritten id; every other stub stays ``external``.
 from __future__ import annotations
 
 import copy
+import json
 from datetime import datetime
 from typing import Any
 
 from noesis_lineage.analysis import AnalysisInputError, graph_dialect, sha256_hex
 from noesis_lineage.parse.resolve import node_id, split_object_name
-from noesis_lineage.validate import validate_graph
+from noesis_lineage.validate import MAX_FOREIGN_KEYS, foreign_key_sort_key, validate_graph
 
 MAX_SOURCES = 64
 MAX_ALIAS_LENGTH = 120
@@ -116,6 +117,12 @@ def merge_graphs(inputs: list[tuple[dict[str, Any], str]]) -> dict[str, Any]:
             elif e.get("columns"):
                 union = set(existing.get("columns") or []) | set(e["columns"])
                 existing["columns"] = sorted(union, key=lambda c: (c.lower(), c))
+            if existing is not None and e.get("foreignKeys"):
+                keys: dict[str, dict[str, Any]] = {}
+                for fk in [*(existing.get("foreignKeys") or []), *e["foreignKeys"]]:
+                    keys.setdefault(json.dumps(fk, sort_keys=True), fk)
+                ordered = sorted(keys.values(), key=foreign_key_sort_key)
+                existing["foreignKeys"] = ordered[:MAX_FOREIGN_KEYS]
         for ce in graph.get("columnEdges") or []:
             new_ce = {**ce, "fromNode": id_map[ce["fromNode"]], "toNode": id_map[ce["toNode"]]}
             if "via" in new_ce:

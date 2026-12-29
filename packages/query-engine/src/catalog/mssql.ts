@@ -1,5 +1,16 @@
 import type { CatalogTrigger, LineageTriggerEvent } from '@noesis/shared';
-import { assertWithinCaps, int, parseSnapshot, placeholders, runTriggers, str, text, type CatalogReader } from './types';
+import {
+  assertWithinCaps,
+  foreignKeysOf,
+  int,
+  parseSnapshot,
+  placeholders,
+  primaryKeysOf,
+  runOptional,
+  str,
+  text,
+  type CatalogReader,
+} from './types';
 
 /**
  * Mirrors tools/lineage-cli/src/noesis_lineage/catalog/queries.py. The connector wraps every batch in a
@@ -35,12 +46,21 @@ export const mssqlSynonyms = (n: number): string =>
 
 // no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mssqlForeignKeys = (n: number): string =>
-  `${LOCK}SELECT fk.name AS fk_name, ps.name AS parent_schema, po.name AS parent_table, rs.name AS ref_schema, ro.name AS ref_table, pc.name AS column_name FROM sys.foreign_keys AS fk ` +
+  `${LOCK}SELECT fk.name AS fk_name, ps.name AS parent_schema, po.name AS parent_table, rs.name AS ref_schema, ro.name AS ref_table, pc.name AS column_name, rc.name AS ref_column_name FROM sys.foreign_keys AS fk ` +
   'JOIN sys.foreign_key_columns AS fkc ON fkc.constraint_object_id = fk.object_id ' +
   'JOIN sys.objects AS po ON po.object_id = fk.parent_object_id JOIN sys.schemas AS ps ON ps.schema_id = po.schema_id ' +
   'JOIN sys.objects AS ro ON ro.object_id = fk.referenced_object_id JOIN sys.schemas AS rs ON rs.schema_id = ro.schema_id ' +
   'JOIN sys.columns AS pc ON pc.object_id = fkc.parent_object_id AND pc.column_id = fkc.parent_column_id ' +
+  'JOIN sys.columns AS rc ON rc.object_id = fkc.referenced_object_id AND rc.column_id = fkc.referenced_column_id ' +
   `WHERE 1 = 1${inList('ps.name', n)} ORDER BY fk.name, fkc.constraint_column_id`;
+
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
+export const mssqlPrimaryKeys = (n: number): string =>
+  `${LOCK}SELECT s.name AS schema_name, o.name AS obj_name, c.name AS column_name FROM sys.key_constraints AS kc ` +
+  'JOIN sys.objects AS o ON o.object_id = kc.parent_object_id JOIN sys.schemas AS s ON s.schema_id = o.schema_id ' +
+  'JOIN sys.index_columns AS ic ON ic.object_id = kc.parent_object_id AND ic.index_id = kc.unique_index_id ' +
+  'JOIN sys.columns AS c ON c.object_id = ic.object_id AND c.column_id = ic.column_id ' +
+  `WHERE kc.type = 'PK' AND o.type = 'U' AND o.is_ms_shipped = 0 AND ic.key_ordinal > 0${inList('s.name', n)} ORDER BY s.name, o.name, ic.key_ordinal`;
 
 // no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mssqlRowCounts = (n: number): string =>
@@ -119,20 +139,8 @@ export const readMssqlCatalog: CatalogReader = async (db, opts) => {
     baseObjectName: str(r[2]),
   }));
 
-  const fk = new Map<string, { name: string; parentSchema: string; parentTable: string; refSchema: string; refTable: string; columns: string[] }>();
-  for (const r of await db.run(mssqlForeignKeys(n), params)) {
-    const key = [r[0], r[1], r[2], r[3], r[4]].map(str).join('\u0000');
-    const entry = fk.get(key) ?? {
-      name: str(r[0]),
-      parentSchema: str(r[1]),
-      parentTable: str(r[2]),
-      refSchema: str(r[3]),
-      refTable: str(r[4]),
-      columns: [],
-    };
-    entry.columns.push(str(r[5]));
-    fk.set(key, entry);
-  }
+  const foreignKeys = foreignKeysOf(await db.run(mssqlForeignKeys(n), params));
+  const primaryKeys = primaryKeysOf(await runOptional(db, 'primary_keys', mssqlPrimaryKeys(n), params));
 
   const modules = (await db.run(mssqlModules(n), params)).map((r) => ({
     schema: str(r[0]),
@@ -147,7 +155,7 @@ export const readMssqlCatalog: CatalogReader = async (db, opts) => {
     referencedSchema: text(r[4]),
     referencedName: str(r[5]),
   }));
-  const triggers = (await runTriggers(db, mssqlTriggers(n), params)).map((r): CatalogTrigger => {
+  const triggers = (await runOptional(db, 'triggers', mssqlTriggers(n), params)).map((r): CatalogTrigger => {
     const events: LineageTriggerEvent[] = [];
     if (num(r[6]) > 0) events.push('insert');
     if (num(r[7]) > 0) events.push('update');
@@ -178,7 +186,8 @@ export const readMssqlCatalog: CatalogReader = async (db, opts) => {
     columns,
     modules,
     dependencies,
-    foreignKeys: [...fk.values()],
+    foreignKeys,
+    primaryKeys,
     synonyms,
     rowCounts,
     triggers,

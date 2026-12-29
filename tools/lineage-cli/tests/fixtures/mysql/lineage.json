@@ -45,6 +45,9 @@
           "dataType": "datetime",
           "nullable": true
         }
+      ],
+      "primaryKey": [
+        "id"
       ]
     },
     {
@@ -68,6 +71,9 @@
           "dataType": "datetime",
           "nullable": true
         }
+      ],
+      "primaryKey": [
+        "id"
       ]
     },
     {
@@ -86,6 +92,9 @@
           "dataType": "varchar(60)",
           "nullable": true
         }
+      ],
+      "primaryKey": [
+        "id"
       ]
     },
     {
@@ -119,6 +128,9 @@
           "dataType": "datetime",
           "nullable": true
         }
+      ],
+      "primaryKey": [
+        "id"
       ]
     },
     {
@@ -217,6 +229,9 @@
           "dataType": "decimal(12,2)",
           "nullable": true
         }
+      ],
+      "primaryKey": [
+        "id"
       ]
     },
     {
@@ -250,6 +265,9 @@
           "dataType": "datetime",
           "nullable": true
         }
+      ],
+      "primaryKey": [
+        "id"
       ]
     },
     {
@@ -283,6 +301,9 @@
           "dataType": "int",
           "nullable": true
         }
+      ],
+      "primaryKey": [
+        "id"
       ]
     },
     {
@@ -455,7 +476,18 @@
       "columns": [
         "order_id"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "fk_items_order",
+          "columns": [
+            "order_id"
+          ],
+          "refColumns": [
+            "id"
+          ]
+        }
+      ]
     },
     {
       "id": "fk:[shop].[order_items]->[shop].[products]",
@@ -465,7 +497,18 @@
       "columns": [
         "product_id"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "fk_items_product",
+          "columns": [
+            "product_id"
+          ],
+          "refColumns": [
+            "id"
+          ]
+        }
+      ]
     },
     {
       "id": "fk:[shop].[orders]->[shop].[customers]",
@@ -475,7 +518,18 @@
       "columns": [
         "customer_id"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "fk_orders_customer",
+          "columns": [
+            "customer_id"
+          ],
+          "refColumns": [
+            "id"
+          ]
+        }
+      ]
     },
     {
       "id": "reads:[shop].[categories]->[shop].[v_category_sales]",

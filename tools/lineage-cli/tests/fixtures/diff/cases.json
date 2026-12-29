@@ -224,6 +224,18 @@
           "exitCode": 1
         }
       ]
+    },
+    {
+      "name": "keys",
+      "a": "keys/a.json",
+      "b": "keys/b.json",
+      "expected": "keys/expected.json",
+      "runs": [
+        {
+          "failOn": [],
+          "exitCode": 0
+        }
+      ]
     }
   ]
 }

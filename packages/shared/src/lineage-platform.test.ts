@@ -240,7 +240,9 @@ describe('CatalogSnapshot', () => {
     expect(CatalogSnapshot.safeParse({ formatVersion: 2, objects: [] }).success).toBe(false);
     expect(CatalogSnapshot.safeParse({ formatVersion: 3, objects: [], triggers: [] }).success).toBe(true);
     expect(CatalogSnapshot.safeParse({ formatVersion: 2, dialect: 'tsql', triggers: [] }).success).toBe(false);
-    expect(CatalogSnapshot.safeParse({ formatVersion: 4, dialect: 'tsql' }).success).toBe(false);
+    expect(CatalogSnapshot.safeParse({ formatVersion: 4, dialect: 'tsql' }).success).toBe(true);
+    expect(CatalogSnapshot.safeParse({ formatVersion: 3, primaryKeys: [] }).success).toBe(false);
+    expect(CatalogSnapshot.safeParse({ formatVersion: 5, dialect: 'tsql' }).success).toBe(false);
     expect(
       CatalogSnapshot.safeParse({ formatVersion: 2, dialect: 'mssql', objects: [] }).success,
     ).toBe(false);

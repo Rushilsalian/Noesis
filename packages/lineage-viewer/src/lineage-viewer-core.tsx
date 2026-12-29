@@ -12,8 +12,9 @@ import {
   useReactFlow,
   type OnNodesChange,
   type NodeMouseHandler,
+  type Rect,
 } from '@xyflow/react';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { LineageGraph } from '@noesis/shared';
 import { findUnused, type DiffNodeStatus } from './analysis';
 import { buttonVariants } from '@noesis/ui/components/button';
@@ -22,6 +23,7 @@ import { FilterPanel } from './components/filter-panel';
 import { CompactHoverLabel, hoverAnchor, type HoverTarget } from './components/hover-label';
 import { NodeActionsContext, nodeTypes, type NodeActions } from './components/nodes';
 import { SearchBox } from './components/search-box';
+import { StatePanel } from './components/state-panel';
 import { UnusedPanel, type UnusedState } from './components/unused-panel';
 import {
   DEFAULT_PROGRESSIVE_HOPS,
@@ -40,6 +42,7 @@ import {
   type DetailTarget,
 } from './detail-target';
 import { DETAIL_MAX_NODES, OVERVIEW_THRESHOLD } from './overview/model';
+import { useErState } from './er/use-er-state';
 import { exportViewport, type ExportFormat } from './export-image';
 import { applyFilters, createDefaultFilters, type Filters } from './filters';
 import { EDGE_STYLES, connectedNodeIds, toFlowEdges, toFlowNodes, type LineageFlowNode } from './flow';
@@ -71,6 +74,8 @@ export interface LineageViewerCoreProps {
   exportName?: string;
   /** When comparing two graphs: each node's status, drawn as a coloured frame. */
   diffStatus?: ReadonlyMap<string, DiffNodeStatus>;
+  /** Offers the ER diagram view. On unless the host turns it off, as the VS Code extension does. */
+  erDiagram?: boolean;
 }
 
 const DIRECTION_LABEL: Record<FocusDirection, string> = {
@@ -105,31 +110,18 @@ const LEGEND_TYPES = [
   ['script', 'bg-chart-6'],
 ] as const;
 
-function StatePanel({
-  title,
-  children,
-  role,
-}: {
-  title: string;
-  children?: ReactNode;
-  role?: 'alert' | 'status';
-}) {
-  return (
-    <div
-      role={role}
-      className="absolute inset-0 z-10 flex items-center justify-center bg-background/80 p-6 text-center"
-    >
-      <div className="max-w-md rounded-lg border bg-card p-6 shadow-md">
-        <p className="text-h3 text-foreground">{title}</p>
-        {children ? <div className="mt-2 text-small text-muted-foreground">{children}</div> : null}
-      </div>
-    </div>
-  );
-}
-
 // sigma touches WebGL globals when it is imported, so the overview is only loaded in the browser,
 // when a large graph is actually opened (it is never rendered during server rendering).
 const OverviewCanvas = lazy(() => import('./components/overview-canvas').then((m) => ({ default: m.OverviewCanvas })));
+
+// Separate chunk in the web app: most visits never open the ER view.
+const ErCanvas = lazy(() => import('./components/er-canvas').then((m) => ({ default: m.ErCanvas })));
+
+const VIEW_MODES = [
+  ['lineage', 'Lineage'],
+  ['er', 'ER diagram'],
+] as const;
+type ViewMode = (typeof VIEW_MODES)[number][0];
 
 const DEFAULT_DETAIL_HOPS = 2;
 const fmtNumber = (n: number): string => n.toLocaleString('en-US');
@@ -204,6 +196,7 @@ function Viewer({
   createForceRunner,
   exportName,
   diffStatus,
+  erDiagram,
 }: {
   index: GraphIndex;
   cacheSha: string;
@@ -211,8 +204,13 @@ function Viewer({
   createForceRunner: (() => ForceRunner) | undefined;
   exportName: string;
   diffStatus: ReadonlyMap<string, DiffNodeStatus> | undefined;
+  erDiagram: boolean;
 }) {
   const [filters, setFilters] = useState<Filters>(() => createDefaultFilters(index));
+  const [mode, setMode] = useState<ViewMode>('lineage');
+  const er = useErState(index, mode === 'er', filters.schemas);
+  const [erBounds, setErBounds] = useState<Rect | null>(null);
+  const [erJump, setErJump] = useState<{ id: string; n: number } | null>(null);
   const [toggles, setToggles] = useState<ReadonlyMap<string, boolean>>(() => new Map());
   const [focus, setFocus] = useState<FocusState | null>(null);
   const [anchorId, setAnchorId] = useState<string | null>(null);
@@ -369,7 +367,7 @@ function Viewer({
 
   // Fit the viewport after a layout lands, when something asked for it.
   useEffect(() => {
-    if (layoutState.status !== 'ready') return;
+    if (mode !== 'lineage' || layoutState.status !== 'ready') return;
     const target = pendingFit.current;
     if (target === null && !needsFit.current) return;
     pendingFit.current = null;
@@ -381,7 +379,7 @@ function Viewer({
           : { duration: 0, padding: 0.1 },
       );
     });
-  }, [layoutState.status, shown, fitView]);
+  }, [layoutState.status, shown, fitView, mode]);
 
   const expandedNow = useMemo(
     () => new Map(view.clusters.map((c) => [c.key, c.expanded])),
@@ -431,10 +429,26 @@ function Viewer({
     setDetailTarget(null);
   }, []);
 
+  const changeMode = useCallback((next: ViewMode) => {
+    setMode(next);
+    setUnusedOpen(false);
+    setImpactQuery(null);
+    needsFit.current = true; // the lineage canvas is mounted afresh when it comes back
+  }, []);
+
   const goTo = useCallback(
     (id: string) => {
       const node = index.nodeById.get(id);
       if (!node) return;
+      if (er !== null) {
+        if (node.type === 'table') {
+          setSelectedId(id);
+          setErJump({ id, n: Date.now() });
+          if (!er.selection.tables.some((t) => t.id === id)) er.setScope({ kind: 'table', id, hops: 1 });
+          return;
+        }
+        changeMode('lineage'); // only tables exist in the ER view
+      }
       if (kind === 'overview') {
         setSelectedId(id);
         setJump({ id, n: Date.now() });
@@ -455,11 +469,12 @@ function Viewer({
       setFocus((prev) => (prev !== null && !view.objects.some((o) => o.id === id) ? { ...prev, nodeId: id } : prev));
       pendingFit.current = id;
     },
-    [index, view.objects, kind, detail, detailTarget, openNeighbourhood],
+    [index, view.objects, kind, detail, detailTarget, openNeighbourhood, er, changeMode],
   );
 
   const startFocus = useCallback(
     (nodeId: string, hops: number, direction: FocusDirection) => {
+      if (mode === 'er') changeMode('lineage');
       if (kind !== 'standard') {
         openNeighbourhood(nodeId, hops, direction);
         return;
@@ -468,7 +483,7 @@ function Viewer({
       setAnchorId(nodeId);
       pendingFit.current = nodeId;
     },
-    [kind, openNeighbourhood],
+    [kind, openNeighbourhood, mode, changeMode],
   );
 
   const changeFilters = useCallback((next: Filters) => {
@@ -508,17 +523,19 @@ function Viewer({
   const doExport = useCallback(
     async (format: ExportFormat) => {
       const viewportEl = rootRef.current?.querySelector<HTMLElement>('.react-flow__viewport') ?? null;
-      const bounds = shown ? layoutBounds(shown.layout) : null;
+      const bounds = mode === 'er' ? erBounds : shown ? layoutBounds(shown.layout) : null;
       if (!viewportEl || !bounds) return;
       setExportState('working');
       try {
-        await exportViewport(viewportEl, bounds, format, exportName);
+        // Two frames: the ER cards first redraw with every column, whatever the zoom.
+        if (mode === 'er') await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        await exportViewport(viewportEl, bounds, format, mode === 'er' ? `${exportName}-er` : exportName);
         setExportState('idle');
       } catch (error) {
         setExportState({ error: error instanceof Error ? error.message : 'Export failed' });
       }
     },
-    [shown, exportName],
+    [shown, exportName, mode, erBounds],
   );
 
   // Shortcuts are page-wide while the viewer is mounted: / or Ctrl+K searches, Escape clears.
@@ -564,6 +581,16 @@ function Viewer({
     kind === 'overview'
       ? `${fmtNumber(filtered.nodeIds.size)} of ${fmtNumber(index.graph.nodes.length)} objects, ${fmtNumber(filtered.edges.length)} of ${fmtNumber(index.graph.edges.length)} edges (overview)`
       : formatStats(view, index.graph.nodes.length, index.graph.edges.length);
+  const canExport = mode === 'er' ? erBounds !== null : shown !== null && kind !== 'overview';
+  const exportHint = mode === 'lineage' && kind === 'overview' ? 'Open a schema or neighbourhood to export it' : undefined;
+  const erTableIds = useMemo(
+    () => (er ? new Set(er.model.tables.filter((t) => filters.schemas.has(t.schema)).map((t) => t.id)) : null),
+    [er, filters.schemas],
+  );
+  const selectedKeys = useMemo(
+    () => er?.relationships.filter((r) => r.child === selectedId || r.parent === selectedId),
+    [er, selectedId],
+  );
   const detailFocusNode = detailTarget?.kind === 'neighbourhood' ? index.nodeById.get(detailTarget.nodeId) : undefined;
 
   return (
@@ -573,14 +600,31 @@ function Viewer({
         className="flex h-full min-h-96 w-full flex-col bg-background text-foreground"
       >
         <section aria-label="Lineage tools" className="flex flex-wrap items-center gap-2 border-b bg-card p-2">
-          <SearchBox ref={searchRef} index={index} allowed={filtered.nodeIds} onSelect={goTo} />
+          {erDiagram ? (
+          <div role="group" aria-label="View" className="inline-flex rounded-md border border-input bg-card p-0.5">
+            {VIEW_MODES.map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={mode === value}
+                onClick={() => changeMode(value)}
+                className="h-7 rounded-sm px-2.5 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          ) : null}
+          <SearchBox ref={searchRef} index={index} allowed={erTableIds ?? filtered.nodeIds} onSelect={goTo} />
           <FilterPanel
             index={index}
             filters={filters}
             onChange={changeFilters}
             expanded={expandedNow}
             onToggleCluster={toggleByView}
+            schemasOnly={mode === 'er'}
           />
+          {mode === 'lineage' ? (
           <button
             type="button"
             className={buttonClass}
@@ -590,7 +634,8 @@ function Viewer({
           >
             Unused
           </button>
-          {kind === 'standard' && view.mode !== 'focus' ? (
+          ) : null}
+          {mode === 'lineage' && kind === 'standard' && view.mode !== 'focus' ? (
             <>
               <button type="button" className={buttonClass} onClick={() => setAllClusters(true)}>
                 Expand all
@@ -601,12 +646,14 @@ function Viewer({
             </>
           ) : null}
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden text-small text-muted-foreground tabular-nums lg:inline">{stats}</span>
+            {mode === 'lineage' ? (
+              <span className="hidden text-small text-muted-foreground tabular-nums lg:inline">{stats}</span>
+            ) : null}
             <button
               type="button"
               className={buttonClass}
-              disabled={!shown || kind === 'overview' || exportState === 'working'}
-              title={kind === 'overview' ? 'Open a schema or neighbourhood to export it' : undefined}
+              disabled={!canExport || exportState === 'working'}
+              title={exportHint}
               onClick={() => void doExport('png')}
             >
               Export PNG
@@ -614,8 +661,8 @@ function Viewer({
             <button
               type="button"
               className={buttonClass}
-              disabled={!shown || kind === 'overview' || exportState === 'working'}
-              title={kind === 'overview' ? 'Open a schema or neighbourhood to export it' : undefined}
+              disabled={!canExport || exportState === 'working'}
+              title={exportHint}
               onClick={() => void doExport('svg')}
             >
               Export SVG
@@ -623,7 +670,7 @@ function Viewer({
           </div>
         </section>
 
-        {kind === 'detail' && detailTarget ? (
+        {mode === 'lineage' && kind === 'detail' && detailTarget ? (
           <div
             role="status"
             className="flex flex-wrap items-center gap-2 border-b border-primary/30 bg-primary/10 px-3 py-1.5 text-small text-foreground"
@@ -656,7 +703,7 @@ function Viewer({
           </div>
         ) : null}
 
-        {kind === 'standard' && view.mode !== 'clustered' && view.focus ? (
+        {mode === 'lineage' && kind === 'standard' && view.mode !== 'clustered' && view.focus ? (
           <div
             role="status"
             className="flex flex-wrap items-center gap-2 border-b border-primary/30 bg-primary/10 px-3 py-1.5 text-small text-foreground"
@@ -694,6 +741,23 @@ function Viewer({
             />
           ) : null}
           <div role="region" aria-label="Diagram" className="relative min-h-72 flex-1">
+            {er !== null ? (
+              <Suspense fallback={<StatePanel title="Preparing the ER diagram..." role="status" />}>
+                <ErCanvas
+                  er={er}
+                  sha={cacheSha}
+                  createEngine={createEngine}
+                  selectedId={selectedId}
+                  onSelect={setSelectedId}
+                  jump={erJump}
+                  exporting={exportState === 'working'}
+                  onBounds={setErBounds}
+                  onResetFilters={() => changeFilters(createDefaultFilters(index))}
+                  diffStatus={diffStatus}
+                />
+              </Suspense>
+            ) : (
+            <>
             {kind === 'overview' && !noMatches && overviewStore ? (
               <Suspense fallback={<StatePanel title="Preparing the overview..." role="status" />}>
               <OverviewCanvas
@@ -809,6 +873,8 @@ function Viewer({
                 Updating layout...
               </div>
             ) : null}
+            </>
+            )}
             <div aria-live="polite" className="sr-only">
               {exportState === 'working' ? 'Exporting image' : ''}
               {typeof exportState === 'object' ? `Export failed: ${exportState.error}` : ''}
@@ -826,6 +892,7 @@ function Viewer({
             <DetailPanel
               index={index}
               node={selectedNode}
+              {...(selectedKeys !== undefined ? { relationships: selectedKeys } : {})}
               selectedImpactColumn={
                 impactQuery && impactQuery.nodeId === selectedNode.id ? impactQuery.column : null
               }
@@ -857,6 +924,7 @@ export function LineageViewerCore({
   className,
   exportName,
   diffStatus,
+  erDiagram = true,
 }: LineageViewerCoreProps) {
   const index = useMemo(() => buildIndex(graph), [graph]);
   // Fallback only: hosts mark `lineage:open` before parsing (see markLineageOpen).
@@ -874,6 +942,7 @@ export function LineageViewerCore({
           createForceRunner={createForceRunner}
           exportName={exportName ?? 'lineage'}
           diffStatus={diffStatus}
+          erDiagram={erDiagram}
         />
       </ReactFlowProvider>
     </div>

@@ -45,6 +45,9 @@
           "dataType": "datetime",
           "nullable": true
         }
+      ],
+      "primaryKey": [
+        "ID"
       ]
     },
     {
@@ -68,6 +71,9 @@
           "dataType": "datetime",
           "nullable": true
         }
+      ],
+      "primaryKey": [
+        "ID"
       ]
     },
     {
@@ -86,6 +92,9 @@
           "dataType": "varchar(60)",
           "nullable": true
         }
+      ],
+      "primaryKey": [
+        "ID"
       ]
     },
     {
@@ -119,6 +128,9 @@
           "dataType": "datetime",
           "nullable": true
         }
+      ],
+      "primaryKey": [
+        "ID"
       ]
     },
     {
@@ -210,6 +222,9 @@
           "dataType": "decimal(12,2)",
           "nullable": true
         }
+      ],
+      "primaryKey": [
+        "ID"
       ]
     },
     {
@@ -243,6 +258,9 @@
           "dataType": "datetime",
           "nullable": true
         }
+      ],
+      "primaryKey": [
+        "ID"
       ]
     },
     {
@@ -276,6 +294,9 @@
           "dataType": "int",
           "nullable": true
         }
+      ],
+      "primaryKey": [
+        "ID"
       ]
     },
     {
@@ -455,7 +476,18 @@
       "columns": [
         "ORDER_ID"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "FK_ITEMS_ORDER",
+          "columns": [
+            "ORDER_ID"
+          ],
+          "refColumns": [
+            "ID"
+          ]
+        }
+      ]
     },
     {
       "id": "fk:[sales].[order_items]->[sales].[products]",
@@ -465,7 +497,18 @@
       "columns": [
         "PRODUCT_ID"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "FK_ITEMS_PRODUCT",
+          "columns": [
+            "PRODUCT_ID"
+          ],
+          "refColumns": [
+            "ID"
+          ]
+        }
+      ]
     },
     {
       "id": "fk:[sales].[orders]->[sales].[customers]",
@@ -475,7 +518,18 @@
       "columns": [
         "CUSTOMER_ID"
       ],
-      "source": "catalog"
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "name": "FK_ORDERS_CUSTOMER",
+          "columns": [
+            "CUSTOMER_ID"
+          ],
+          "refColumns": [
+            "ID"
+          ]
+        }
+      ]
     },
     {
       "id": "reads:[sales].[customers]->[sales].[fn_vip_ids]",

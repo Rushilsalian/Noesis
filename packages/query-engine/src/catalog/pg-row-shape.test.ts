@@ -55,12 +55,12 @@ describe('postgres catalog through the pg connector', () => {
           if (fetched) return { rows: [], fields: [] };
           fetched = true;
           // Fields come from the SELECT list's aliases, exactly as the server would name them.
-          if (/pg_constraint/.test(current)) {
+          if (/contype = 'f'/.test(current)) {
             expect(current).toMatch(/AS parent_schema/);
             expect(current).toMatch(/AS ref_schema/);
             return {
-              rows: [['fk_o', 'public', 'orders', 'sales', 'cust', 'cust_id']],
-              fields: ['fk_name', 'parent_schema', 'parent_table', 'ref_schema', 'ref_table', 'column_name'].map((name) => ({ name })),
+              rows: [['fk_o', 'public', 'orders', 'sales', 'cust', 'cust_id', 'id']],
+              fields: ['fk_name', 'parent_schema', 'parent_table', 'ref_schema', 'ref_table', 'column_name', 'ref_column_name'].map((name) => ({ name })),
             };
           }
           if (/pg_depend/.test(current)) {
@@ -90,7 +90,7 @@ describe('postgres catalog through the pg connector', () => {
     };
     const runner = createCatalogRunner(createPgConnector(pool));
     const snap = await readPostgresCatalog(runner, { schemas: [], maxObjects: 100 });
-    expect(snap.foreignKeys[0]).toMatchObject({ parentSchema: 'public', parentTable: 'orders', refSchema: 'sales', refTable: 'cust' });
+    expect(snap.foreignKeys[0]).toMatchObject({ parentSchema: 'public', parentTable: 'orders', refSchema: 'sales', refTable: 'cust', columns: ['cust_id'], refColumns: ['id'] });
     expect(snap.dependencies[0]).toMatchObject({
       referencingSchema: 'public',
       referencingName: 'v_orders',

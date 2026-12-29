@@ -33,7 +33,7 @@ SYNONYMS = (
 )
 
 FOREIGN_KEYS = (
-    "SELECT fk.name, ps.name, po.name, rs.name, ro.name, pc.name "
+    "SELECT fk.name, ps.name, po.name, rs.name, ro.name, pc.name, rc.name "
     "FROM sys.foreign_keys AS fk "
     "JOIN sys.foreign_key_columns AS fkc ON fkc.constraint_object_id = fk.object_id "
     "JOIN sys.objects AS po ON po.object_id = fk.parent_object_id "
@@ -42,7 +42,21 @@ FOREIGN_KEYS = (
     "JOIN sys.schemas AS rs ON rs.schema_id = ro.schema_id "
     "JOIN sys.columns AS pc ON pc.object_id = fkc.parent_object_id "
     "AND pc.column_id = fkc.parent_column_id "
+    "JOIN sys.columns AS rc ON rc.object_id = fkc.referenced_object_id "
+    "AND rc.column_id = fkc.referenced_column_id "
     "ORDER BY fk.name, fkc.constraint_column_id"
+)
+
+PRIMARY_KEYS = (
+    "SELECT s.name, o.name, c.name "
+    "FROM sys.key_constraints AS kc "
+    "JOIN sys.objects AS o ON o.object_id = kc.parent_object_id "
+    "JOIN sys.schemas AS s ON s.schema_id = o.schema_id "
+    "JOIN sys.index_columns AS ic ON ic.object_id = kc.parent_object_id "
+    "AND ic.index_id = kc.unique_index_id "
+    "JOIN sys.columns AS c ON c.object_id = ic.object_id AND c.column_id = ic.column_id "
+    "WHERE kc.type = 'PK' AND o.type = 'U' AND o.is_ms_shipped = 0 AND ic.key_ordinal > 0 "
+    "ORDER BY s.name, o.name, ic.key_ordinal"
 )
 
 ROW_COUNTS = (

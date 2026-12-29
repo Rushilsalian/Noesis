@@ -285,8 +285,8 @@ class FakeCursor:
             self._rows = [("dbo", "t0", "c", "nvarchar", 100, 0, 0, 1)]
         elif sql == queries.FOREIGN_KEYS:
             self._rows = [
-                ("fk", "dbo", "t0", "dbo", "t0", "a"),
-                ("fk", "dbo", "t0", "dbo", "t0", "b"),
+                ("fk", "dbo", "t0", "dbo", "t0", "a", "ra"),
+                ("fk", "dbo", "t0", "dbo", "t0", "b", "rb"),
             ]
         else:
             self._rows = []

@@ -1,5 +1,5 @@
 import type { CatalogTrigger, LineageTriggerEvent, LineageTriggerTiming } from '@noesis/shared';
-import { assertWithinCaps, int, parseSnapshot, runTriggers, str, text, type CatalogReader } from './types';
+import { assertWithinCaps, foreignKeysOf, int, parseSnapshot, primaryKeysOf, runOptional, str, text, type CatalogReader } from './types';
 
 /** Mirrors tools/lineage-cli/src/noesis_lineage/catalog/pg_queries.py (constant SELECTs, bound filters). */
 const sys = (col: string): string =>
@@ -52,16 +52,30 @@ export function pgForeignKeys(scopedBy: boolean): string {
   // no-string-sql: allow -- only constant fragments (sys, scoped) are interpolated; the schema filter binds as $1
   return `
 SELECT con.conname AS fk_name, sn.nspname AS parent_schema, sc.relname AS parent_table,
-  rn.nspname AS ref_schema, rc.relname AS ref_table, sa.attname AS column_name
+  rn.nspname AS ref_schema, rc.relname AS ref_table, sa.attname AS column_name, ra.attname AS ref_column_name
 FROM pg_catalog.pg_constraint con
 JOIN pg_catalog.pg_class sc ON sc.oid = con.conrelid
 JOIN pg_catalog.pg_namespace sn ON sn.oid = sc.relnamespace
 JOIN pg_catalog.pg_class rc ON rc.oid = con.confrelid
 JOIN pg_catalog.pg_namespace rn ON rn.oid = rc.relnamespace
-JOIN LATERAL unnest(con.conkey) WITH ORDINALITY AS k(attnum, ord) ON true
+JOIN LATERAL unnest(con.conkey, con.confkey) WITH ORDINALITY AS k(attnum, ref_attnum, ord) ON true
 JOIN pg_catalog.pg_attribute sa ON sa.attrelid = sc.oid AND sa.attnum = k.attnum
+JOIN pg_catalog.pg_attribute ra ON ra.attrelid = rc.oid AND ra.attnum = k.ref_attnum
 WHERE con.contype = 'f' AND ${sys('sn.nspname')}${scoped('sn.nspname', scopedBy)}
 ORDER BY con.conname, k.ord`;
+}
+
+export function pgPrimaryKeys(scopedBy: boolean): string {
+  // no-string-sql: allow -- only constant fragments (sys, scoped) are interpolated; the schema filter binds as $1
+  return `
+SELECT n.nspname AS schema_name, c.relname AS table_name, a.attname AS column_name
+FROM pg_catalog.pg_constraint con
+JOIN pg_catalog.pg_class c ON c.oid = con.conrelid
+JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+JOIN LATERAL unnest(con.conkey) WITH ORDINALITY AS k(attnum, ord) ON true
+JOIN pg_catalog.pg_attribute a ON a.attrelid = c.oid AND a.attnum = k.attnum
+WHERE con.contype = 'p' AND ${sys('n.nspname')}${scoped('n.nspname', scopedBy)}
+ORDER BY n.nspname, c.relname, k.ord`;
 }
 
 export function pgModules(scopedBy: boolean): string {
@@ -157,20 +171,8 @@ export const readPostgresCatalog: CatalogReader = async (db, opts) => {
     nullable: r[4] === true || r[4] === 't' || r[4] === 'true',
   }));
 
-  const fk = new Map<string, { name: string; parentSchema: string; parentTable: string; refSchema: string; refTable: string; columns: string[] }>();
-  for (const r of await db.run(pgForeignKeys(on), params)) {
-    const key = [r[0], r[1], r[2], r[3], r[4]].map(str).join('\u0000');
-    const entry = fk.get(key) ?? {
-      name: str(r[0]),
-      parentSchema: str(r[1]),
-      parentTable: str(r[2]),
-      refSchema: str(r[3]),
-      refTable: str(r[4]),
-      columns: [],
-    };
-    entry.columns.push(str(r[5]));
-    fk.set(key, entry);
-  }
+  const foreignKeys = foreignKeysOf(await db.run(pgForeignKeys(on), params));
+  const primaryKeys = primaryKeysOf(await runOptional(db, 'primary_keys', pgPrimaryKeys(on), params));
 
   const modules = (await db.run(pgModules(on), params)).map((r) => ({
     schema: str(r[0]),
@@ -183,7 +185,7 @@ export const readPostgresCatalog: CatalogReader = async (db, opts) => {
     referencedSchema: text(r[2]),
     referencedName: str(r[3]),
   }));
-  const triggers = (await runTriggers(db, pgTriggers(on), params)).map((r): CatalogTrigger => {
+  const triggers = (await runOptional(db, 'triggers', pgTriggers(on), params)).map((r): CatalogTrigger => {
     const language = str(r[7]);
     return {
       schema: str(r[0]),
@@ -214,7 +216,8 @@ export const readPostgresCatalog: CatalogReader = async (db, opts) => {
     columns,
     modules,
     dependencies,
-    foreignKeys: [...fk.values()],
+    foreignKeys,
+    primaryKeys,
     synonyms: [],
     rowCounts,
     triggers,

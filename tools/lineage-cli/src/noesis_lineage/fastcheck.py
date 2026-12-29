@@ -15,7 +15,7 @@ Check = Callable[[Any], bool]
 _IGNORED = frozenset({"$schema", "format"})  # Draft202012Validator does not check formats either
 _KNOWN = _IGNORED | {
     "type", "const", "enum", "pattern", "minLength", "maxLength", "minimum", "maximum",
-    "items", "maxItems", "properties", "required", "additionalProperties",
+    "items", "minItems", "maxItems", "properties", "required", "additionalProperties",
 }  # fmt: skip
 
 
@@ -63,12 +63,12 @@ def _object(schema: dict[str, Any]) -> Check:
 
 def _array(schema: dict[str, Any]) -> Check:
     item = compile_schema(schema["items"])
-    limit = schema.get("maxItems")
+    low, limit = schema.get("minItems", 0), schema.get("maxItems")
 
     def check(value: Any) -> bool:
         if not isinstance(value, list) or (limit is not None and len(value) > limit):
             return False
-        return all(map(item, value))
+        return len(value) >= low and all(map(item, value))
 
     return check
 

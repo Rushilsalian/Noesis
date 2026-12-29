@@ -45,7 +45,7 @@ describe('postgres catalog reader', () => {
       ['public', 'orders', 'id', 'integer', false],
       ['public', 'orders', 'note', 'text', true],
     ]],
-    [/pg_constraint/, [
+    [/contype = 'f'/, [
       ['fk_o', 'public', 'orders', 'public', 'cust', 'cust_id'],
       ['fk_o', 'public', 'orders', 'public', 'cust', 'cust_id2'],
     ]],
@@ -418,5 +418,51 @@ describe('readCatalog caps', () => {
     await expect(readCatalog(connector(5, 5 * 1024 * 1024), 'postgres', { maxObjects: 100 })).rejects.toMatchObject({
       code: 'catalog_too_large',
     });
+  });
+});
+
+describe('primary and foreign keys', () => {
+  const head: Record<string, Rule[]> = {
+    postgres: [[/contype = 'p'/, [['s', 't', 'b'], ['s', 't', 'a']]], [/contype = 'f'/, [['fk', 's', 't', 's', 'p', 'a', 'x'], ['fk', 's', 't', 's', 'p', 'b', 'y']]]],
+    mssql: [[/sys\.key_constraints/, [['s', 't', 'b'], ['s', 't', 'a']]], [/sys\.foreign_keys/, [['fk', 's', 't', 's', 'p', 'a', 'x'], ['fk', 's', 't', 's', 'p', 'b', 'y']]]],
+    mysql: [[/CONSTRAINT_NAME = 'PRIMARY'/, [['s', 't', 'b'], ['s', 't', 'a']]], [/REFERENCED_COLUMN_NAME/, [['fk', 's', 't', 's', 'p', 'a', 'x'], ['fk', 's', 't', 's', 'p', 'b', 'y']]]],
+    // SHOW output is not in key order; the reader sorts by key_sequence.
+    snowflake: [
+      [/SHOW PRIMARY KEYS/, [['', 'db', 's', 't', 'a', '2'], ['', 'db', 's', 't', 'b', '1'], ['', 'db', 'other', 't', 'z', '1']]],
+      [/SHOW IMPORTED KEYS/, [
+        ['', 'db', 's', 'p', 'y', 'db', 's', 't', 'b', '2', '', '', 'fk'],
+        ['', 'db', 's', 'p', 'x', 'db', 's', 't', 'a', '1', '', '', 'fk'],
+      ]],
+    ],
+  };
+  const readers = { postgres: readPostgresCatalog, mssql: readMssqlCatalog, mysql: readMysqlCatalog, snowflake: readSnowflakeCatalog };
+
+  for (const [name, read] of Object.entries(readers)) {
+    it(`${name}: reads keys in order into a v4 snapshot`, async () => {
+      const r = replay([...(head[name] ?? []), [/./, []]]);
+      const s = await read(r, { schemas: ['s'], maxObjects: 10 });
+      expect(CatalogSnapshot.safeParse(s).success).toBe(true);
+      expect(s).toMatchObject({
+        formatVersion: 4,
+        primaryKeys: [{ schema: 's', table: 't', columns: ['b', 'a'] }],
+        foreignKeys: [{ name: 'fk', parentTable: 't', refTable: 'p', columns: ['a', 'b'], refColumns: ['x', 'y'] }],
+      });
+      for (const c of r.calls) expect(c.sql.trim()).toMatch(/^(SET LOCK_TIMEOUT 5000; )?(SELECT|SHOW)\b/);
+    });
+  }
+
+  it('goes on without primary keys when their query fails, but not past the time budget', async () => {
+    const failing = (error: Error) => {
+      const inner = replay([[/./, []]]);
+      return {
+        run: async (sql: string, params?: readonly unknown[]) => {
+          if (sql.includes('sys.key_constraints')) throw error;
+          return inner.run(sql, params);
+        },
+      };
+    };
+    const opts = { schemas: [], maxObjects: 10 };
+    expect((await readMssqlCatalog(failing(new Error('denied')), opts)).formatVersion).toBe(2);
+    await expect(readMssqlCatalog(failing(new CatalogReadError('catalog_timeout')), opts)).rejects.toMatchObject({ code: 'catalog_timeout' });
   });
 });

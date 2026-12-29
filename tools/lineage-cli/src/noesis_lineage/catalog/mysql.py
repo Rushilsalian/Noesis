@@ -16,14 +16,16 @@ from noesis_lineage.catalog import mysql_queries as q
 from noesis_lineage.catalog.drivers import load_driver
 from noesis_lineage.catalog.source import (
     DEFAULT_TIMEOUT_SECONDS,
+    PRIMARY_KEYS_UNREAD,
     CatalogData,
     CatalogError,
     ColumnRow,
-    ForeignKeyRow,
     ModuleRow,
     ObjectRow,
     RowCountRow,
     check_object_limit,
+    foreign_key_rows,
+    primary_key_rows,
 )
 
 CONNECT_TIMEOUT_SECONDS = 15
@@ -149,11 +151,13 @@ class MysqlCatalogSource:
                 ColumnRow(_s(r[0]), _s(r[1]), _s(r[2]), _s(r[3]), _s(r[4]).upper() == "YES")
                 for r in fetch(q.COLUMNS)
             ]
-            fk: dict[tuple[str, str, str, str, str], list[str]] = {}
-            for r in fetch(q.FOREIGN_KEYS):
-                key = (_s(r[0]), _s(r[1]), _s(r[2]), _s(r[3]), _s(r[4]))
-                fk.setdefault(key, []).append(_s(r[5]))
-            data.foreign_keys = [ForeignKeyRow(*k, tuple(cols)) for k, cols in fk.items()]
+            data.foreign_keys = foreign_key_rows([_s(v) for v in r] for r in fetch(q.FOREIGN_KEYS))
+            try:
+                data.primary_keys = primary_key_rows(
+                    [_s(v) for v in r] for r in fetch(q.PRIMARY_KEYS)
+                )
+            except CatalogError:
+                data.warnings.append(PRIMARY_KEYS_UNREAD)
 
             wanted = list(schemas)
             for r in fetch(q.views(len(wanted)), wanted):

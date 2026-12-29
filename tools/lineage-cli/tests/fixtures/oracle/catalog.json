@@ -1,5 +1,5 @@
 {
-  "formatVersion": 2,
+  "formatVersion": 4,
   "dialect": "oracle",
   "serverVersion": "19.0.0.0.0",
   "databaseName": "ORCLPDB1",
@@ -478,6 +478,9 @@
       "refTable": "CUSTOMERS",
       "columns": [
         "CUSTOMER_ID"
+      ],
+      "refColumns": [
+        "ID"
       ]
     },
     {
@@ -488,6 +491,9 @@
       "refTable": "ORDERS",
       "columns": [
         "ORDER_ID"
+      ],
+      "refColumns": [
+        "ID"
       ]
     },
     {
@@ -498,6 +504,9 @@
       "refTable": "PRODUCTS",
       "columns": [
         "PRODUCT_ID"
+      ],
+      "refColumns": [
+        "ID"
       ]
     }
   ],
@@ -508,5 +517,56 @@
       "baseObjectName": "[SALES].[ORDERS]"
     }
   ],
-  "rowCounts": []
+  "rowCounts": [],
+  "primaryKeys": [
+    {
+      "schema": "SALES",
+      "table": "CUSTOMERS",
+      "columns": [
+        "ID"
+      ]
+    },
+    {
+      "schema": "SALES",
+      "table": "ORDERS",
+      "columns": [
+        "ID"
+      ]
+    },
+    {
+      "schema": "SALES",
+      "table": "ORDER_ITEMS",
+      "columns": [
+        "ID"
+      ]
+    },
+    {
+      "schema": "SALES",
+      "table": "PRODUCTS",
+      "columns": [
+        "ID"
+      ]
+    },
+    {
+      "schema": "SALES",
+      "table": "CATEGORIES",
+      "columns": [
+        "ID"
+      ]
+    },
+    {
+      "schema": "SALES",
+      "table": "AUDIT_LOG",
+      "columns": [
+        "ID"
+      ]
+    },
+    {
+      "schema": "SALES",
+      "table": "ARCHIVED_ORDERS",
+      "columns": [
+        "ID"
+      ]
+    }
+  ]
 }

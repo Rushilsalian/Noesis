@@ -13,7 +13,7 @@ from typing import Any
 from noesis_lineage.analysis import graph_dialect, sha256_hex
 
 MAX_DEPENDENTS = 50
-NODE_FIELDS = ("type", "parseStatus", "columns", "sql", "parameters", "trigger")
+NODE_FIELDS = ("type", "parseStatus", "columns", "sql", "parameters", "trigger", "primaryKey")
 FAIL_ON_MODES = ("removed", "removed-dependents", "parse-regressions", "any")
 _STATUS_RANK = {"ok": 0, "partial": 1, "failed": 2}
 CODE_REMOVED = "removed_with_dependents"
@@ -60,7 +60,23 @@ def changed_fields(a: dict[str, Any], b: dict[str, Any]) -> list[str]:
         out.append("parameters")
     if a.get("trigger") != b.get("trigger"):
         out.append("trigger")
+    # Scans older than 0.4.0 carry no keys, so a key counts only when both sides have one.
+    if "primaryKey" in a and "primaryKey" in b and a["primaryKey"] != b["primaryKey"]:
+        out.append("primaryKey")
     return out
+
+
+def _foreign_keys_differ(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    """Only when both sides carry the keys; referenced columns likewise."""
+    a_keys, b_keys = a.get("foreignKeys"), b.get("foreignKeys")
+    if not a_keys or not b_keys:
+        return False
+    fields = ["name", "columns"]
+    if all("refColumns" in fk for fk in [*a_keys, *b_keys]):
+        fields.append("refColumns")
+    return [[fk.get(f) for f in fields] for fk in a_keys] != [
+        [fk.get(f) for f in fields] for fk in b_keys
+    ]
 
 
 def _edge_fields(a: dict[str, Any], b: dict[str, Any]) -> list[str]:
@@ -69,6 +85,8 @@ def _edge_fields(a: dict[str, Any], b: dict[str, Any]) -> list[str]:
         out.append("columns")
     if a.get("source") != b.get("source"):
         out.append("source")
+    if _foreign_keys_differ(a, b):
+        out.append("foreignKeys")
     return out
 
 

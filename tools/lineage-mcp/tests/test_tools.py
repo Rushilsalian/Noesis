@@ -76,6 +76,46 @@ def test_node_detail(sandbox: Sandbox) -> None:
         tools.node(sandbox, "lineage.json", "dbo.nope")
 
 
+def test_er_lists_keys_and_relationships(sandbox: Sandbox) -> None:
+    r = tools.er(sandbox, "lineage.json")
+    assert (r["totalTables"], r["totalRelationships"], r["truncated"]) == (19, 14, False)
+    near = tools.er(sandbox, "lineage.json", node_ref="sales.salesorderheader")
+    assert near["tables"][0]["id"] == "[sales].[salesorderheader]"
+    assert near["tables"][0]["primaryKey"] == ["SalesOrderID"]
+    assert {c["name"] for c in near["tables"][0]["keyColumns"]} == {
+        "SalesOrderID",
+        "CustomerID",
+        "SalesPersonID",
+        "TerritoryID",
+    }
+    assert (near["totalTables"], near["totalRelationships"]) == (5, 6)
+    assert {
+        "from": "[sales].[salesorderheader]",
+        "to": "[sales].[customer]",
+        "name": "FK_SalesOrderHeader_Customer_CustomerID",
+        "columns": ["CustomerID"],
+        "refColumns": ["CustomerID"],
+    } in near["relationships"]
+    cut = tools.er(sandbox, "lineage.json", schemas=["SALES"], limit=2)
+    assert (len(cut["tables"]), cut["totalTables"], cut["truncated"]) == (2, 5, True)
+
+
+def test_er_reads_old_scans_and_rejects_bad_requests(sandbox: Sandbox) -> None:
+    g = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    for n in g["nodes"]:
+        n.pop("primaryKey", None)
+    for e in g["edges"]:
+        e.pop("foreignKeys", None)
+    (sandbox.root / "old.json").write_text(json.dumps(g), encoding="utf-8")
+    old = tools.er(sandbox, "old.json")
+    assert old["hasPrimaryKeys"] is False
+    assert old["relationships"]
+    with pytest.raises(ToolError, match="not a table"):
+        tools.er(sandbox, "lineage.json", node_ref="dbo.usplogerror")
+    with pytest.raises(ToolError, match="hops"):
+        tools.er(sandbox, "lineage.json", hops=9)
+
+
 def test_impact_matches_cli_core(sandbox: Sandbox) -> None:
     r = tools.impact(sandbox, "lineage.json", "sales.salesorderheader", column="OrderDate")
     assert r["startNode"] == "[sales].[salesorderheader]"
@@ -354,6 +394,7 @@ def test_server_registers_tools() -> None:
         "lineage_diff",
         "lineage_merge",
         "lineage_unused",
+        "lineage_er",
         "lineage_scan_files",
     }
     files = next(t for t in asyncio.run(mcp.list_tools()) if t.name == "lineage_scan_files")

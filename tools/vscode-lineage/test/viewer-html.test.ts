@@ -17,6 +17,7 @@ describe('buildViewerHtml', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const data = /<script id="noesis-lineage-data"[^>]*>([\s\S]*?)<\/script>/.exec(result.html)?.[1] ?? '';
+    expect(result.html).toContain('data-er-diagram="off"');
     expect(data).not.toMatch(/[<>&\u2028]/);
     expect(JSON.parse(data).nodes[0].name).toContain('</script>');
     expect((result.html.match(/<script/g) ?? []).length).toBe(1);

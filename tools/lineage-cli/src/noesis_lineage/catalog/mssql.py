@@ -14,17 +14,19 @@ from noesis_lineage.catalog import queries
 from noesis_lineage.catalog.drivers import load_driver
 from noesis_lineage.catalog.source import (
     DEFAULT_TIMEOUT_SECONDS,
+    PRIMARY_KEYS_UNREAD,
     CatalogData,
     CatalogError,
     ColumnRow,
     DependencyRow,
-    ForeignKeyRow,
     ModuleRow,
     ObjectRow,
     RowCountRow,
     SynonymRow,
     TriggerRow,
     check_object_limit,
+    foreign_key_rows,
+    primary_key_rows,
 )
 
 CONNECT_TIMEOUT_SECONDS = 15
@@ -214,13 +216,11 @@ class MssqlCatalogSource:
             ]
             data.synonyms = [SynonymRow(r[0], r[1], r[2]) for r in fetch(queries.SYNONYMS)]
 
-            fk_columns: dict[tuple[str, str, str, str, str], list[str]] = {}
-            for r in fetch(queries.FOREIGN_KEYS):
-                fk_columns.setdefault((r[0], r[1], r[2], r[3], r[4]), []).append(r[5])
-            data.foreign_keys = [
-                ForeignKeyRow(k[0], k[1], k[2], k[3], k[4], tuple(cols))
-                for k, cols in fk_columns.items()
-            ]
+            data.foreign_keys = foreign_key_rows(fetch(queries.FOREIGN_KEYS))
+            try:
+                data.primary_keys = primary_key_rows(fetch(queries.PRIMARY_KEYS))
+            except CatalogError:
+                data.warnings.append(PRIMARY_KEYS_UNREAD)
 
             data.modules = [
                 ModuleRow(r[0], r[1], _text(r[2]))

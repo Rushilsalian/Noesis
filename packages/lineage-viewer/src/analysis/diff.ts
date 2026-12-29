@@ -77,13 +77,25 @@ export function changedFields(a: LineageNode, b: LineageNode): LineageDiffNodeFi
   if (a.sql !== undefined && b.sql !== undefined && a.sql !== b.sql) out.push('sql');
   if (!deepEqual(a.parameters ?? [], b.parameters ?? [])) out.push('parameters');
   if (!deepEqual(a.trigger, b.trigger)) out.push('trigger');
+  // Scans older than 0.4.0 carry no keys, so a key counts only when both sides have one.
+  if (a.primaryKey && b.primaryKey && !deepEqual(a.primaryKey, b.primaryKey)) out.push('primaryKey');
   return out;
+}
+
+/** Only when both sides carry the keys; referenced columns likewise. */
+function foreignKeysDiffer(a: LineageEdge, b: LineageEdge): boolean {
+  if (!a.foreignKeys?.length || !b.foreignKeys?.length) return false;
+  const withRef = [...a.foreignKeys, ...b.foreignKeys].every((fk) => fk.refColumns !== undefined);
+  const norm = (e: LineageEdge) =>
+    (e.foreignKeys ?? []).map((fk) => [fk.name ?? null, fk.columns, withRef ? (fk.refColumns ?? null) : null]);
+  return !deepEqual(norm(a), norm(b));
 }
 
 function edgeFields(a: LineageEdge, b: LineageEdge): string[] {
   const out: string[] = [];
   if (!deepEqual(sortedStrings(a.columns ?? []), sortedStrings(b.columns ?? []))) out.push('columns');
   if (a.source !== b.source) out.push('source');
+  if (foreignKeysDiffer(a, b)) out.push('foreignKeys');
   return out;
 }
 

@@ -15,6 +15,7 @@ Source of truth: `packages/shared/src/lineage.ts` and `tools/lineage-cli/src/noe
 | `type` | `table`, `view`, `procedure`, `function`, `trigger`, `external` |
 | `schema`, `name` | Original casing |
 | `columns?` | `{name, dataType, nullable}[]` |
+| `primaryKey?` | Tables only: column names in key order |
 | `rowCount?` | Only with `--row-counts` |
 | `parseStatus?` | Views, procedures, functions and triggers: `ok` / `partial` / `failed` |
 | `trigger?` | Triggers only: `{timing: before\|after\|instead_of, events[], enabled}` |
@@ -32,6 +33,7 @@ Source of truth: `packages/shared/src/lineage.ts` and `tools/lineage-cli/src/noe
 | `references` | module → object; **direction unknown** (dependency fallback) |
 
 `source`: `parsed` (from the SQL), `dependency` (from the catalog's dependency view), `catalog` (foreign keys, triggers). `columns?` lists the columns involved.
+`foreignKeys?` (`fk` edges only) lists every key between the two tables: `{name?, columns[], refColumns?[]}`; `refColumns` pairs with `columns` by position.
 
 ## Column edge
 `{fromNode, fromColumn, toNode, toColumn, kind: direct|transform|aggregate, expression?}`

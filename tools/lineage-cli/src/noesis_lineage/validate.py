@@ -43,6 +43,14 @@ def max_items(field: str) -> int:
     return int(_schema()["properties"][field]["maxItems"])
 
 
+# LINEAGE_MAX_FOREIGN_KEYS in packages/shared: keys listed on one edge.
+MAX_FOREIGN_KEYS = 256
+
+
+def foreign_key_sort_key(fk: dict[str, Any]) -> tuple[str, list[str], list[str]]:
+    return (fk.get("name", ""), fk["columns"], fk.get("refColumns", []))
+
+
 @lru_cache(maxsize=1)
 def _validator() -> Draft202012Validator:
     schema = _schema()
@@ -75,6 +83,8 @@ def check_references(graph: dict[str, Any]) -> list[str]:
             )
         if ("trigger" in n) != (n.get("type") == "trigger"):
             errors.append(f"nodes[{i}].trigger: required for triggers, absent for other nodes")
+        if "primaryKey" in n and n.get("type") != "table":
+            errors.append(f"nodes[{i}].primaryKey: only allowed on table nodes")
         if not is_module and has_status:
             errors.append(f"nodes[{i}].parseStatus: must be absent for table and external")
     edge_ids: set[str] = set()
@@ -85,6 +95,13 @@ def check_references(graph: dict[str, Any]) -> list[str]:
         edge_ids.add(eid)
         if eid != f"{e.get('kind')}:{e.get('from')}->{e.get('to')}":
             errors.append(f"edges[{i}].id: must be <kind>:<from>-><to>")
+        if "foreignKeys" in e and e.get("kind") != "fk":
+            errors.append(f"edges[{i}].foreignKeys: only allowed on fk edges")
+        for j, fk in enumerate(e.get("foreignKeys", [])):
+            if "refColumns" in fk and len(fk["refColumns"]) != len(fk["columns"]):
+                errors.append(
+                    f"edges[{i}].foreignKeys[{j}].refColumns: must have as many columns as columns"
+                )
         for end in ("from", "to"):
             if e.get(end) not in node_ids:
                 errors.append(f"edges[{i}].{end}: unknown node id")

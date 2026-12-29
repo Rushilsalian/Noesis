@@ -10,6 +10,7 @@ from __future__ import annotations
 VERSION = "SELECT CURRENT_VERSION()"
 DB_NAME = "SELECT CURRENT_DATABASE()"
 FOREIGN_KEYS = "SHOW IMPORTED KEYS IN DATABASE"  # metadata only; columns are positional
+PRIMARY_KEYS = "SHOW PRIMARY KEYS IN DATABASE"  # likewise
 
 
 def set_timeout(seconds: int) -> str:

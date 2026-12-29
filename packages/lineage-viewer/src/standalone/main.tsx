@@ -45,7 +45,7 @@ type Loaded =
   | { status: 'loading'; stage: ParseStage }
   | { status: 'done'; result: ParseResult };
 
-function App({ text }: { text: string }): ReactNode {
+function App({ text, erDiagram }: { text: string; erDiagram: boolean }): ReactNode {
   const empty = text.trim() === '';
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading', stage: 'reading' });
 
@@ -110,6 +110,7 @@ function App({ text }: { text: string }): ReactNode {
           createForceRunner={createForce}
           sha256={outcome.sha256}
           exportName="lineage"
+          erDiagram={erDiagram}
         />
       </main>
     </div>
@@ -122,10 +123,11 @@ if (container) {
   pool.prewarm(2);
   // Start of the open measurement: before JSON.parse and validation.
   markLineageOpen();
-  const text = document.getElementById('noesis-lineage-data')?.textContent ?? '';
+  const data = document.getElementById('noesis-lineage-data');
+  const text = data?.textContent ?? '';
   createRoot(container).render(
     <StrictMode>
-      <App text={text} />
+      <App text={text} erDiagram={data?.dataset.erDiagram !== 'off'} />
     </StrictMode>,
   );
 }
