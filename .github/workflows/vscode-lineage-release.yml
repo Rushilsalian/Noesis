@@ -3,8 +3,9 @@
 # Release: bump "version" in tools/vscode-lineage/package.json, then
 #   git tag vscode-lineage-v<version> && git push origin vscode-lineage-v<version>
 #
-# Publishing needs the GitHub environment "vscode-marketplace" (required reviewers) with the secret VSCE_PAT.
-# Open VSX is optional: add OVSX_PAT to the same environment and that job runs; without it the job is skipped.
+# Publishing uses Marketplace trusted publishing (OIDC, no tokens). The file name and the GitHub environment
+# "vscode-marketplace" (required reviewers) are registered in the Marketplace policy: do not rename.
+# Open VSX is optional: add OVSX_PAT to the same environment and that job publishes; without it the step is skipped.
 name: vscode-lineage-release
 
 on:
@@ -90,6 +91,7 @@ jobs:
     environment: vscode-marketplace
     permissions:
       contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -107,9 +109,8 @@ jobs:
           path: vsix/
       - name: Publish to the Visual Studio Marketplace
         env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
           VERSION: ${{ needs.build.outputs.version }}
-        run: pnpm -F noesis-lineage exec vsce publish --packagePath "$GITHUB_WORKSPACE/vsix/noesis-lineage-${VERSION}.vsix"
+        run: pnpm -F noesis-lineage exec vsce publish --oidc --packagePath "$GITHUB_WORKSPACE/vsix/noesis-lineage-${VERSION}.vsix"
 
   publish-openvsx:
     # Optional: skipped unless OVSX_PAT exists in the environment.

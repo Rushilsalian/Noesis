@@ -4,24 +4,29 @@ One-time setup, then a tag per release. Nothing here has been done yet.
 
 ## 1. Create the Marketplace publisher
 
-1. Sign in at https://marketplace.visualstudio.com/manage with a Microsoft account (an Azure DevOps organisation is created for you if you have none).
-2. Create a publisher with ID `noesis` (the `publisher` field in `package.json`). If `noesis` is taken, choose another ID and change `publisher` in `tools/vscode-lineage/package.json`.
+1. Sign in at https://marketplace.visualstudio.com/manage with a Microsoft account.
+2. Create a publisher with ID `usenoesis` (the `publisher` field in `package.json`; `noesis` belongs to someone else). The ID is permanent and is part of the extension's address.
 
-## 2. Create the token (`VSCE_PAT`)
-
-1. In Azure DevOps (https://dev.azure.com), open User settings, then Personal access tokens, then New token.
-2. Organization: **All accessible organizations**. Scope: Custom defined, then **Marketplace: Manage**. Expiry: up to one year; put a reminder in your calendar.
-3. Copy the token once. Do not paste it into the repo, a file or chat.
-
-## 3. Add it to GitHub
+## 2. Create the GitHub environment
 
 1. In the GitHub repo (Rushilsalian/Noesis), Settings, Environments, New environment: `vscode-marketplace`.
-2. Turn on **Required reviewers** and add yourself, so each publish needs your approval.
-3. Add the environment secret `VSCE_PAT`.
+2. Turn on **Required reviewers** and add yourself. Do this before the first tag: GitHub creates a missing environment by itself, without reviewers.
+
+## 3. Add the trusted publishing policy
+
+No token is stored. On the publisher page, open **Trusted Publishing**, then **Create**:
+
+| Field | Value |
+|---|---|
+| Policy name | `Release workflow` |
+| Repository owner | `Rushilsalian` |
+| Repository | `Noesis` |
+| Workflow | `vscode-lineage-release.yml` |
+| Environment | `vscode-marketplace` |
 
 ## 4. Optional: Open VSX
 
-For VSCodium and other editors. Create an account at https://open-vsx.org, claim the `noesis` namespace, create an access token, and add it as environment secret `OVSX_PAT` in `vscode-marketplace`. Without it that job is skipped.
+For VSCodium and other editors. Create an account at https://open-vsx.org, claim the `noesis` namespace, create an access token, and add it as environment secret `OVSX_PAT` in `vscode-marketplace`. Without it that job publishes nothing.
 
 ## 5. Release
 
@@ -47,4 +52,4 @@ Install the `.vsix` with **Extensions: Install from VSIX...** and open a folder 
 ## Notes
 
 - The standalone viewer in the package is copied from `tools/lineage-cli/src/noesis_lineage/viewer/` at build time and checked against its SHA-256. Sync the viewer first if it changed.
-- If the Marketplace publisher is not `noesis`, update the publisher in `package.json` and the README links.
+- If the publisher ID changes, update `publisher` in `package.json`.
