@@ -42,8 +42,9 @@ export function buildViewerHtml(viewerBytes: Uint8Array, expectedSha256: string,
   } catch {
     return { ok: false, error: 'lineage.json is not valid JSON.' };
   }
+  // The extension shows lineage only; the ER diagram stays in the CLI viewer and the web app.
   return {
     ok: true,
-    html: `${parts[0]}<script id="noesis-lineage-data" type="application/json">${payload}</script>${parts[1]}`,
+    html: `${parts[0]}<script id="noesis-lineage-data" type="application/json" data-er-diagram="off">${payload}</script>${parts[1]}`,
   };
 }

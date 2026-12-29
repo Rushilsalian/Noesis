@@ -235,7 +235,8 @@
                     "columns",
                     "sql",
                     "parameters",
-                    "trigger"
+                    "trigger",
+                    "primaryKey"
                   ],
                   "type": "string"
                 },

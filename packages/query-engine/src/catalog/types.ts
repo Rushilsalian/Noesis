@@ -1,4 +1,4 @@
-import { CatalogSnapshotV2, CatalogSnapshotV3 } from '@noesis/shared';
+import { CatalogSnapshotV2, CatalogSnapshotV3, CatalogSnapshotV4, type CatalogForeignKeyV4, type CatalogPrimaryKey } from '@noesis/shared';
 import type { DatasourceErrorCode } from '../connectors/errors';
 
 /** Spec section 5.3 caps. The row cap replaces the connectors' 5,000-row cap on this path only. */
@@ -40,7 +40,7 @@ export interface CatalogReadOptions {
   maxObjects: number;
 }
 
-export type HostedCatalogSnapshot = CatalogSnapshotV2 | CatalogSnapshotV3;
+export type HostedCatalogSnapshot = CatalogSnapshotV2 | CatalogSnapshotV3 | CatalogSnapshotV4;
 
 export type CatalogReader = (run: CatalogRunner, opts: CatalogReadOptions) => Promise<HostedCatalogSnapshot>;
 
@@ -72,22 +72,65 @@ export function placeholders(count: number, make: (i: number) => string): string
   return Array.from({ length: count }, (_, i) => make(i + 1)).join(', ');
 }
 
-/** Version 3 only when there are triggers, so readers that know version 2 keep working without them. */
+/** The lowest version that holds the data: 4 for keys, 3 for triggers, else 2. */
 export function parseSnapshot(
-  body: Omit<CatalogSnapshotV3, 'formatVersion'>,
+  body: Omit<CatalogSnapshotV4, 'formatVersion'>,
 ): HostedCatalogSnapshot {
-  const { triggers, ...rest } = body;
+  const { triggers, primaryKeys, ...rest } = body;
+  if (primaryKeys.length > 0 || rest.foreignKeys.some((f) => f.refColumns !== undefined)) {
+    return CatalogSnapshotV4.parse({ formatVersion: 4, ...body });
+  }
   if (triggers.length === 0) return CatalogSnapshotV2.parse({ formatVersion: 2, ...rest });
   return CatalogSnapshotV3.parse({ formatVersion: 3, ...rest, triggers });
 }
 
-/** Trigger rows, or none when the query fails: the rest of the graph is still worth having. Caps still apply. */
-export async function runTriggers(db: CatalogRunner, sql: string, params: readonly unknown[]): Promise<Row[]> {
+/** Groups `(name, schema, table, ref schema, ref table, column, ref column)` rows, which come in key order. */
+export function foreignKeysOf(rows: Iterable<Row>): CatalogForeignKeyV4[] {
+  const keys = new Map<string, { head: string[]; columns: string[]; refColumns: string[] }>();
+  for (const r of rows) {
+    const head = [r[0], r[1], r[2], r[3], r[4]].map(str);
+    const id = head.join('\u0000');
+    const entry = keys.get(id) ?? { head, columns: [], refColumns: [] };
+    entry.columns.push(str(r[5]));
+    entry.refColumns.push(str(r[6]));
+    keys.set(id, entry);
+  }
+  return [...keys.values()].map(({ head, columns, refColumns }) => ({
+    name: head[0] ?? '',
+    parentSchema: head[1] ?? '',
+    parentTable: head[2] ?? '',
+    refSchema: head[3] ?? '',
+    refTable: head[4] ?? '',
+    columns,
+    // Kept only when every referenced column is known, so the two lists always pair up.
+    ...(refColumns.every((c) => c !== '') ? { refColumns } : {}),
+  }));
+}
+
+/** Groups `(schema, table, column)` rows, which come in key order. */
+export function primaryKeysOf(rows: Iterable<Row>): CatalogPrimaryKey[] {
+  const keys = new Map<string, CatalogPrimaryKey>();
+  for (const r of rows) {
+    const id = `${str(r[0])}\u0000${str(r[1])}`;
+    const entry = keys.get(id) ?? { schema: str(r[0]), table: str(r[1]), columns: [] };
+    entry.columns.push(str(r[2]));
+    keys.set(id, entry);
+  }
+  return [...keys.values()];
+}
+
+/** Rows of an optional query, or none when it fails: the rest of the graph is still worth having. Caps still apply. */
+export async function runOptional(
+  db: CatalogRunner,
+  what: 'triggers' | 'primary_keys' | 'foreign_keys',
+  sql: string,
+  params: readonly unknown[] = [],
+): Promise<Row[]> {
   try {
     return await db.run(sql, params);
   } catch (e) {
     if (e instanceof CatalogReadError && (e.code === 'catalog_too_large' || e.code === 'catalog_timeout')) throw e;
-    console.warn(JSON.stringify({ event: 'catalog_triggers_unavailable' }));
+    console.warn(JSON.stringify({ event: `catalog_${what}_unavailable` }));
     return [];
   }
 }

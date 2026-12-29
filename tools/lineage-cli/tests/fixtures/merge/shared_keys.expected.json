@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "toolVersion": "0.0.0-fixture",
+    "scannedAt": "2026-01-02T00:00:00+00:00",
+    "serverVersionHash": "db282e430ff5dd58f85f18e53330720d145c2bd6d1c187dab876acec59c60f22",
+    "databaseHash": "8cacc144106c5df83e57f10cc71920a11b20a8269c69241d7b04d7fa4511dc52",
+    "objectCounts": {
+      "tables": 0,
+      "views": 0,
+      "procedures": 0,
+      "functions": 0
+    },
+    "parseSummary": {
+      "ok": 0,
+      "partial": 0,
+      "failed": 0
+    },
+    "dialect": "tsql",
+    "inputKind": "merge",
+    "sources": [
+      {
+        "alias": "one",
+        "dialect": "tsql",
+        "databaseHash": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
+        "toolVersion": "0.0.0-fixture",
+        "scannedAt": "2026-01-02T00:00:00+00:00",
+        "objectCount": 0
+      },
+      {
+        "alias": "two",
+        "dialect": "tsql",
+        "databaseHash": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
+        "toolVersion": "0.0.0-fixture",
+        "scannedAt": "2026-01-02T00:00:00+00:00",
+        "objectCount": 0
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "[ext].[a]",
+      "type": "external",
+      "schema": "ext",
+      "name": "a"
+    },
+    {
+      "id": "[ext].[b]",
+      "type": "external",
+      "schema": "ext",
+      "name": "b"
+    }
+  ],
+  "edges": [
+    {
+      "id": "fk:[ext].[a]->[ext].[b]",
+      "from": "[ext].[a]",
+      "to": "[ext].[b]",
+      "kind": "fk",
+      "columns": [
+        "x",
+        "y",
+        "z"
+      ],
+      "source": "catalog",
+      "foreignKeys": [
+        {
+          "columns": [
+            "y"
+          ],
+          "refColumns": [
+            "id"
+          ]
+        },
+        {
+          "name": "fk_a",
+          "columns": [
+            "x"
+          ],
+          "refColumns": [
+            "id"
+          ]
+        },
+        {
+          "name": "fk_same",
+          "columns": [
+            "x"
+          ]
+        },
+        {
+          "name": "fk_same",
+          "columns": [
+            "x"
+          ],
+          "refColumns": [
+            "id"
+          ]
+        },
+        {
+          "name": "fk_z",
+          "columns": [
+            "z"
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": []
+}

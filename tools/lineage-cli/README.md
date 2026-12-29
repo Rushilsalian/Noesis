@@ -96,11 +96,18 @@ uvx noesis-lineage login
 uvx noesis-lineage share -i lineage.json --title "Sales DB" --visibility unlisted
 ```
 
+The viewer has two views. **Lineage** shows how data flows. **ER diagram** shows tables with their
+primary and foreign keys; when a database declares no foreign keys it can guess links from column
+names and types, always drawn dashed and marked as inferred. Guesses are never written to
+`lineage.json`. Files that carry key details (`primaryKey`, `foreignKeys`) need a CLI, MCP server or
+VS Code extension of the same release or later; older ones reject them.
+
 You can also drop `lineage.json` onto the hosted viewer at
 <https://lineage.usenoesis.dev>; the file is read in your browser and never uploaded.
 
-Note: an older CLI may reject graphs that use newer fields: 0.1.x with graphs from 0.2.0, and 0.2.x with
-graphs from 0.3.0 that contain triggers. Upgrade the CLI to read them.
+Note: an older CLI may reject graphs that use newer fields: 0.1.x with graphs from 0.2.0, 0.2.x with
+graphs from 0.3.0 that contain triggers, and 0.3.x with graphs from 0.4.0 that contain primary or
+foreign key details. Upgrade the CLI to read them.
 
 Useful `scan` options: `--dialect tsql|postgres|mysql|oracle|snowflake`, `--auth sql|windows|entra` (SQL Server),
 `--port` and `--sslmode` (PostgreSQL, MySQL, Oracle), `--account`, `--warehouse` and `--role` (Snowflake), `--schema NAME` (repeatable; parse only these schemas), `--row-counts`,
@@ -255,7 +262,7 @@ issue. UTF-8 and UTF-16 (with BOM) files are read.
   `reads` and `writes` edges. A script has no `parseStatus`; problems appear as `parseIssues`.
 - Every node carries `source: {file, line}` (relative to the folder, never absolute). Inferred
   tables point at their first reference.
-- `--catalog` takes a snapshot written by `scan --dump-catalog` (v1, v2 or v3). Its objects load
+- `--catalog` takes a snapshot written by `scan --dump-catalog` (v1 to v4). Its objects load
   first (`origin: "catalog"`, no `source`) and DDL in the files overrides them.
 - `--default-schema` names unqualified objects (default `dbo` or `public`).
 - `meta.inputKind` is `files` and `meta.dialect` is set.

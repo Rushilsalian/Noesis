@@ -1,5 +1,5 @@
 {
-  "formatVersion": 2,
+  "formatVersion": 4,
   "dialect": "mysql",
   "serverVersion": "8.0.36",
   "databaseName": "shop",
@@ -453,6 +453,9 @@
       "refTable": "customers",
       "columns": [
         "customer_id"
+      ],
+      "refColumns": [
+        "id"
       ]
     },
     {
@@ -463,6 +466,9 @@
       "refTable": "orders",
       "columns": [
         "order_id"
+      ],
+      "refColumns": [
+        "id"
       ]
     },
     {
@@ -473,9 +479,63 @@
       "refTable": "products",
       "columns": [
         "product_id"
+      ],
+      "refColumns": [
+        "id"
       ]
     }
   ],
   "synonyms": [],
-  "rowCounts": []
+  "rowCounts": [],
+  "primaryKeys": [
+    {
+      "schema": "shop",
+      "table": "customers",
+      "columns": [
+        "id"
+      ]
+    },
+    {
+      "schema": "shop",
+      "table": "orders",
+      "columns": [
+        "id"
+      ]
+    },
+    {
+      "schema": "shop",
+      "table": "order_items",
+      "columns": [
+        "id"
+      ]
+    },
+    {
+      "schema": "shop",
+      "table": "products",
+      "columns": [
+        "id"
+      ]
+    },
+    {
+      "schema": "shop",
+      "table": "categories",
+      "columns": [
+        "id"
+      ]
+    },
+    {
+      "schema": "shop",
+      "table": "audit_log",
+      "columns": [
+        "id"
+      ]
+    },
+    {
+      "schema": "shop",
+      "table": "archived_orders",
+      "columns": [
+        "id"
+      ]
+    }
+  ]
 }

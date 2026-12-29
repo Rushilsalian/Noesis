@@ -82,6 +82,44 @@
             },
             "type": "array"
           },
+          "foreignKeys": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "columns": {
+                  "items": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "name": {
+                  "maxLength": 256,
+                  "type": "string"
+                },
+                "refColumns": {
+                  "items": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "columns"
+              ],
+              "type": "object"
+            },
+            "maxItems": 256,
+            "minItems": 1,
+            "type": "array"
+          },
           "from": {
             "pattern": "^(\\[([^\\]]|\\]\\])+\\]\\.){1,3}\\[([^\\]]|\\]\\])+\\]$",
             "type": "string"
@@ -420,6 +458,16 @@
               "failed"
             ],
             "type": "string"
+          },
+          "primaryKey": {
+            "items": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "type": "array"
           },
           "rowCount": {
             "maximum": 9007199254740991,

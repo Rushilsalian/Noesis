@@ -76,6 +76,76 @@ def test_node_detail(sandbox: Sandbox) -> None:
         tools.node(sandbox, "lineage.json", "dbo.nope")
 
 
+def test_er_lists_keys_and_relationships(sandbox: Sandbox) -> None:
+    r = tools.er(sandbox, "lineage.json")
+    assert (r["totalTables"], r["totalRelationships"], r["truncated"]) == (19, 14, False)
+    near = tools.er(sandbox, "lineage.json", node_ref="sales.salesorderheader")
+    assert near["tables"][0]["id"] == "[sales].[salesorderheader]"
+    assert near["tables"][0]["primaryKey"] == ["SalesOrderID"]
+    assert {c["name"] for c in near["tables"][0]["keyColumns"]} == {
+        "SalesOrderID",
+        "CustomerID",
+        "SalesPersonID",
+        "TerritoryID",
+    }
+    assert (near["totalTables"], near["totalRelationships"]) == (5, 6)
+    assert {
+        "from": "[sales].[salesorderheader]",
+        "to": "[sales].[customer]",
+        "name": "FK_SalesOrderHeader_Customer_CustomerID",
+        "columns": ["CustomerID"],
+        "refColumns": ["CustomerID"],
+    } in near["relationships"]
+    cut = tools.er(sandbox, "lineage.json", schemas=["SALES"], limit=2)
+    assert (len(cut["tables"]), cut["totalTables"], cut["truncated"]) == (2, 5, True)
+
+
+def test_er_reads_old_scans_and_rejects_bad_requests(sandbox: Sandbox) -> None:
+    g = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    for n in g["nodes"]:
+        n.pop("primaryKey", None)
+    for e in g["edges"]:
+        e.pop("foreignKeys", None)
+    (sandbox.root / "old.json").write_text(json.dumps(g), encoding="utf-8")
+    old = tools.er(sandbox, "old.json")
+    assert old["hasPrimaryKeys"] is False
+    assert old["relationships"]
+    with pytest.raises(ToolError, match="not a table"):
+        tools.er(sandbox, "lineage.json", node_ref="dbo.usplogerror")
+    with pytest.raises(ToolError, match="hops"):
+        tools.er(sandbox, "lineage.json", hops=9)
+
+
+def _er_graph(sandbox: Sandbox, columns: list[str], edge: dict[str, object]) -> dict[str, object]:
+    g = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    cols = [{"name": c, "dataType": "int", "nullable": False} for c in columns]
+    g["nodes"] = [
+        {"id": f"[s].[{t}]", "type": "table", "schema": "s", "name": t, "columns": cols}
+        for t in ("a", "b")
+    ]
+    ends = {"from": "[s].[a]", "to": "[s].[b]", "kind": "fk", "source": "catalog"}
+    g["edges"] = [{"id": "fk:[s].[a]->[s].[b]", **ends, **edge}]
+    g["rules"], g["columnEdges"] = [], []
+    (sandbox.root / "big.json").write_text(json.dumps(g), encoding="utf-8")
+    return tools.er(sandbox, "big.json")
+
+
+def test_er_output_stays_small_for_extreme_graphs(sandbox: Sandbox) -> None:
+    names = [f"{i:03}" + "c" * 250 for i in range(64)]
+    keys = [{"name": f"k{i}", "columns": names, "refColumns": names} for i in range(200)]
+    cases: list[tuple[list[str], dict[str, object]]] = [
+        (["id"] * 5000, {"foreignKeys": [{"columns": ["id"]}]}),
+        (["id"], {"columns": [f"c{i}" for i in range(5000)]}),
+        (names, {"foreignKeys": keys}),
+    ]
+    for columns, edge in cases:
+        r = _er_graph(sandbox, columns, edge)
+        assert r["truncated"] is True
+        assert len(json.dumps(r)) < 2 * tools.MAX_ER_CHARS + 1000
+        assert r["tables"]
+        assert r["relationships"]
+
+
 def test_impact_matches_cli_core(sandbox: Sandbox) -> None:
     r = tools.impact(sandbox, "lineage.json", "sales.salesorderheader", column="OrderDate")
     assert r["startNode"] == "[sales].[salesorderheader]"
@@ -354,6 +424,7 @@ def test_server_registers_tools() -> None:
         "lineage_diff",
         "lineage_merge",
         "lineage_unused",
+        "lineage_er",
         "lineage_scan_files",
     }
     files = next(t for t in asyncio.run(mcp.list_tools()) if t.name == "lineage_scan_files")

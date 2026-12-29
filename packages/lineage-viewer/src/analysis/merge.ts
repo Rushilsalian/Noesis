@@ -1,5 +1,6 @@
 import { LINEAGE_MAX_SOURCES, LineageGraph } from '@noesis/shared';
-import type { ColumnLineageEdge, LineageEdge, LineageMeta, LineageNode, LineageRule } from '@noesis/shared';
+import { LINEAGE_MAX_FOREIGN_KEYS } from '@noesis/shared';
+import type { ColumnLineageEdge, LineageEdge, LineageForeignKey, LineageMeta, LineageNode, LineageRule } from '@noesis/shared';
 import { AnalysisInputError, cmp, graphDialect, nodeIdOf, sha256Hex, sortedStrings, splitObjectName } from './common';
 
 /**
@@ -34,6 +35,23 @@ function remapVia(entry: string, idMap: ReadonlyMap<string, string>): string {
   const node = entry.slice(0, at);
   const mapped = idMap.get(node);
   return mapped !== undefined ? `${mapped}:@${entry.slice(at + 2)}` : entry;
+}
+
+function cmpList(a: readonly string[], b: readonly string[]): number {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    const d = cmp(a[i] as string, b[i] as string);
+    if (d !== 0) return d;
+  }
+  return a.length - b.length;
+}
+
+/** Same order as `foreign_key_sort_key` in the CLI. */
+function cmpForeignKey(a: LineageForeignKey, b: LineageForeignKey): number {
+  return (
+    cmp(a.name ?? '', b.name ?? '') ||
+    cmpList(a.columns, b.columns) ||
+    cmpList(a.refColumns ?? [], b.refColumns ?? [])
+  );
 }
 
 function countObjects(c: LineageMeta['objectCounts']): number {
@@ -126,6 +144,14 @@ export async function mergeGraphs(inputs: readonly MergeInput[]): Promise<Lineag
       } else if (e.columns !== undefined && e.columns.length > 0) {
         const union = new Set([...(existing.columns ?? []), ...e.columns]);
         existing.columns = [...union].sort((x, y) => cmp(x.toLowerCase(), y.toLowerCase()) || cmp(x, y));
+      }
+      if (existing !== undefined && e.foreignKeys !== undefined) {
+        const keys = new Map<string, LineageForeignKey>();
+        for (const fk of [...(existing.foreignKeys ?? []), ...e.foreignKeys]) {
+          const key = JSON.stringify([fk.name ?? null, fk.columns, fk.refColumns ?? null]);
+          if (!keys.has(key)) keys.set(key, structuredClone(fk));
+        }
+        existing.foreignKeys = [...keys.values()].sort(cmpForeignKey).slice(0, LINEAGE_MAX_FOREIGN_KEYS);
       }
     }
     for (const ce of graph.columnEdges ?? []) {

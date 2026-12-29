@@ -20,6 +20,8 @@ interface FilterPanelProps {
   /** Whether each schema is currently expanded in the graph (same action as the in-canvas button). */
   expanded: ReadonlyMap<string, boolean>;
   onToggleCluster(key: string): void;
+  /** ER view: it always shows tables and their keys, so only the schema filter applies. */
+  schemasOnly?: boolean;
 }
 
 function Group({ legend, children }: { legend: string; children: ReactNode }) {
@@ -55,8 +57,10 @@ function Check({
   );
 }
 
-export function FilterPanel({ index, filters, onChange, expanded, onToggleCluster }: FilterPanelProps) {
-  const active = activeFilterCount(index, filters);
+export function FilterPanel({ index, filters, onChange, expanded, onToggleCluster, schemasOnly = false }: FilterPanelProps) {
+  const active = schemasOnly
+    ? Number(filters.schemas.size !== index.schemas.length)
+    : activeFilterCount(index, filters);
   return (
     <details className="group relative">
       <summary className="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border border-input bg-card px-3 text-sm font-medium text-foreground shadow-sm outline-none hover:bg-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-open:bg-accent [&::-webkit-details-marker]:hidden">
@@ -64,6 +68,8 @@ export function FilterPanel({ index, filters, onChange, expanded, onToggleCluste
         {`Filters${active > 0 ? ` (${active})` : ''}`}
       </summary>
       <div className="fixed inset-x-2 z-20 mt-1 grid max-h-[70vh] grid-cols-1 gap-4 overflow-auto rounded-md border bg-popover p-3 text-popover-foreground shadow-lg sm:absolute sm:inset-x-auto sm:left-0 sm:w-[34rem] sm:grid-cols-2">
+        {schemasOnly ? null : (
+        <>
         <Group legend="Object type">
           {ALL_NODE_TYPES.map((t) => (
             <Check
@@ -94,6 +100,8 @@ export function FilterPanel({ index, filters, onChange, expanded, onToggleCluste
             />
           ))}
         </Group>
+        </>
+        )}
         <Group legend="Schema">
           <div className="mb-1 flex gap-2">
             <Button
@@ -117,7 +125,7 @@ export function FilterPanel({ index, filters, onChange, expanded, onToggleCluste
                   label={clusterLabel(s)}
                   checked={filters.schemas.has(s)}
                   onChange={() => onChange({ ...filters, schemas: toggleInSet(filters.schemas, s) })}
-                  trailing={
+                  trailing={schemasOnly ? undefined : (
                     <Button
                       type="button"
                       variant="ghost"
@@ -127,7 +135,7 @@ export function FilterPanel({ index, filters, onChange, expanded, onToggleCluste
                     >
                       {isExpanded ? 'Collapse' : 'Expand'}
                     </Button>
-                  }
+                  )}
                 />
               );
             })}

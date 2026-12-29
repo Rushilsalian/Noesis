@@ -17,6 +17,7 @@ from noesis_lineage.catalog.source import (
     ForeignKeyRow,
     ModuleRow,
     ObjectRow,
+    PrimaryKeyRow,
     SynonymRow,
 )
 
@@ -55,8 +56,17 @@ def _columns(schema: str, case: str = "lower") -> list[ColumnRow]:
 def _fks(schema: str, case: str = "lower") -> list[ForeignKeyRow]:
     f = str.upper if case == "upper" else str.lower
     return [
-        ForeignKeyRow(f(n), schema, f(c), schema, f(p), tuple(f(x) for x in cols))
+        ForeignKeyRow(f(n), schema, f(c), schema, f(p), tuple(f(x) for x in cols), (f("id"),))
         for n, c, p, cols in FKS
+    ]
+
+
+def _pks(schema: str, case: str = "lower") -> list[PrimaryKeyRow]:
+    f = str.upper if case == "upper" else str.lower
+    return [
+        PrimaryKeyRow(schema, f(t), (f("id"),))
+        for t, spec in TABLES.items()
+        if spec.startswith("id int NN")
     ]
 
 
@@ -181,6 +191,7 @@ END""",
     data.objects = [ObjectRow(s, n, t) for n, t in objs]
     data.columns = _columns(s)
     data.foreign_keys = _fks(s)
+    data.primary_keys = _pks(s)
     for v, body in views.items():
         data.modules.append(ModuleRow(s, v, f"CREATE VIEW {q(s)}.{q(v)} AS {body}"))
     params = {
@@ -337,6 +348,7 @@ def oracle_catalog() -> CatalogData:
             data.objects.append(ObjectRow(s, name, "FN"))
     data.columns = _columns(s, "upper")
     data.foreign_keys = _fks(s, "upper")
+    data.primary_keys = _pks(s, "upper")
     data.synonyms = [SynonymRow(s, "ORDERS_SYN", "[SALES].[ORDERS]")]
     for v, body in views.items():
         data.modules.append(
@@ -499,4 +511,5 @@ END;""",
         )
     data.columns = _columns(s, "upper")
     data.foreign_keys = _fks(s, "upper")
+    data.primary_keys = _pks(s, "upper")
     return data

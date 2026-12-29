@@ -12,7 +12,8 @@ It runs locally over stdio and **uploads nothing**. There is no `share` tool. Da
 | `lineage_find` | Find objects by name (optionally by type) |
 | `lineage_node` | One object: columns, in/out edges, rules |
 | `lineage_impact` | Downstream blast radius or upstream provenance, per object or column |
-| `lineage_render` | Write a self-contained `lineage.html` |
+| `lineage_er` | ER view: tables with primary keys and key columns, and the declared foreign keys between them; by schema or around one table |
+| `lineage_render` | Write a self-contained `lineage.html` with lineage and ER diagram views |
 | `lineage_diff` | Compare two `lineage.json` files: added, removed and changed objects plus findings; optional `fail_on` sets `failed` |
 | `lineage_merge` | Merge several `lineage.json` files (`{path, alias}`) into one output file |
 | `lineage_unused` | Objects nothing in the database references, and broken references (up to 500 items) |
@@ -41,7 +42,7 @@ Connection details are read only from this environment. The model can choose onl
 
 The server depends on `noesis-lineage[mssql]`, so `lineage_scan` works for SQL Server (it still needs the Microsoft ODBC driver) and PostgreSQL. Scanning MySQL, Oracle or Snowflake is a CLI job: `uvx --from 'noesis-lineage[mysql]' noesis-lineage scan --dialect mysql …` (extras `oracle` and `snowflake` likewise).
 
-Requires [uv](https://docs.astral.sh/uv/). The server needs `noesis-lineage` 0.3.0 or newer, which `uv` fetches for you.
+Requires [uv](https://docs.astral.sh/uv/). The server needs `noesis-lineage` 0.4.0 or newer, which `uv` fetches for you.
 
 ```bash
 uv tool install noesis-lineage-mcp

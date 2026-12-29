@@ -26,6 +26,7 @@ export default function LineageDocsPage() {
       <Ul>
         <li>Reads catalog metadata (<C>sys.objects</C>, <C>sys.sql_modules</C>, <C>sys.columns</C>) read-only.</li>
         <li>Detects table reads, writes, dynamic SQL markers, temp tables, and procedure-to-procedure calls.</li>
+        <li>Switch the viewer to <strong>ER diagram</strong> to see tables with their primary and foreign keys.</li>
         <li>Export views directly as SVG, CSV edge lists, or Mermaid diagrams inside the viewer.</li>
       </Ul>
       <H2 id="sharing">Optional workspace sharing</H2>
