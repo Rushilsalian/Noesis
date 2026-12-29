@@ -1,0 +1,59 @@
+---
+slug: indian-number-format-lakh-crore-javascript
+title: "Indian number format: lakhs and crores in JavaScript dashboards"
+seoTitle: "Indian Number Format in JavaScript: Lakh and Crore"
+description: "How Indian digit grouping works, how to format lakhs and crores with Intl.NumberFormat in JavaScript, and how to support both notations in a SaaS dashboard."
+keyword: indian number format
+topic: embedded-analytics
+product: embed
+date: 2026-12-22
+---
+
+A dashboard that shows `12,345,678` makes an Indian finance reader pause and mentally regroup. They read `1,23,45,678`: one crore, twenty-three lakh... The data is right. The format costs trust and time.
+
+## How Indian grouping works
+
+The last three digits form one group; every two digits after that form another.
+
+| International | Indian |
+|---|---|
+| 1,000 | 1,000 |
+| 100,000 | 1,00,000 (1 lakh) |
+| 10,000,000 | 1,00,00,000 (1 crore) |
+
+Compact forms: **K** (thousand), **L** (lakh), **Cr** (crore).
+
+## Doing it in JavaScript
+
+```js
+new Intl.NumberFormat('en-IN').format(12345678);
+// "1,23,45,678"
+
+new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
+  .format(12345678);
+// "₹1,23,45,678"
+```
+
+`Intl` handles grouping. It does **not** give you "L" and "Cr" compact notation in every environment, so write a small formatter for axis labels and KPI tiles:
+
+```js
+function compactInr(n) {
+  const abs = Math.abs(n);
+  if (abs >= 1e7) return (n / 1e7).toFixed(2).replace(/\.?0+$/, '') + ' Cr';
+  if (abs >= 1e5) return (n / 1e5).toFixed(2).replace(/\.?0+$/, '') + ' L';
+  if (abs >= 1e3) return (n / 1e3).toFixed(1).replace(/\.?0+$/, '') + ' K';
+  return String(n);
+}
+```
+
+## Design decisions
+
+- **Make it a setting, not a hard-code.** Your customers are not all Indian. Let the tenant or user choose Indian or international notation.
+- **Format at the edge.** Keep numbers numeric through the pipeline and format only at display time. Formatting early breaks sorting and exports.
+- **Be consistent** across charts, tables and tooltips. Mixed notation on one screen is worse than either.
+- **Say the unit** in axis titles (`₹ in Cr`) so a bare `4.2` is never ambiguous.
+- **Currency and rounding** are product decisions. Finance users may need exact paise in tables and compact values in tiles.
+
+## In Embed
+
+[Embed by Noesis](/products/embed) formats in lakh/crore alongside standard international notation, and defaults to INR with Indian grouping. If you build dashboards yourself, put this formatter in one shared module and test it with 0, negatives, and values just below each threshold.

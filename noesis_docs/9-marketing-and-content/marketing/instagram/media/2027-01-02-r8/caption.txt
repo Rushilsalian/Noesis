@@ -1,0 +1,11 @@
+Comment LINEAGE and I'll DM you the repo. If you never run share, nothing leaves your machine.
+
+Three Noesis Lineage commands matter here. scan reads your SQL Server catalog, and its only connection is the one the ODBC driver opens to your server. render writes an HTML file that blocks network requests. Neither one touches the internet.
+
+share is the only command that uploads. It prints the destination, title, visibility, object count and size first, then asks "Upload this file?" with No as the default. Run it in a script without --yes and it refuses. Visibility defaults to private.
+
+No telemetry. No update checks. Your stored procedure logic and data lineage file stay on your laptop until you decide otherwise.
+
+Open source, Apache-2.0.
+
+#sqlserver #dba #datalineage

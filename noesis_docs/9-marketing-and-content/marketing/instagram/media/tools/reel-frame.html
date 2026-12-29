@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:News;src:url("../../../../apps/main-site/app/_og/fonts/newsreader/Newsreader72pt-Medium.ttf")}
+:root{--bg:#0A0D12;--fg:#E6EBF2;--muted:#8B95A5;--surface:#11161E;--border:#242D39;--primary:#6F9BFF;--hl:#F0A24A}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;background:var(--bg);color:var(--fg);font-family:Inter,sans-serif;overflow:hidden}
+#top{height:500px;padding:150px 80px 0;display:flex;flex-direction:column;justify-content:flex-start;gap:22px}
+#kick{font-family:"DejaVu Sans Mono",monospace;font-size:30px;color:var(--primary);letter-spacing:.06em;text-transform:uppercase;min-height:36px}
+#line{font-family:News,serif;font-size:64px;line-height:1.1;letter-spacing:-.015em}
+#line .acc{color:var(--hl)}
+#mid{width:1080px;height:1080px;position:relative;border-top:2px solid var(--border);border-bottom:2px solid var(--border)}
+#mid{overflow:hidden}
+#mid iframe{width:720px;height:720px;border:0;display:block;transform:scale(1.5);transform-origin:0 0}
+.card{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;justify-content:center;gap:36px;padding:80px}
+.card.on{display:flex}
+.cmd{font-family:"DejaVu Sans Mono",monospace;background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:28px 30px;font-size:30px;line-height:1.5;color:var(--fg);white-space:pre;overflow:hidden}
+.cmd .p{color:var(--primary)}
+.cmd .o{color:var(--muted)}
+.lbl{font-family:"DejaVu Sans Mono",monospace;font-size:28px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.big{font-family:News,serif;font-size:84px;line-height:1.08}
+.big .acc{color:var(--hl)}
+.sub{font-size:40px;line-height:1.4;color:#C3CBD7}
+.kw{display:inline-block;border:3px solid var(--primary);border-radius:14px;padding:10px 26px;font-family:"DejaVu Sans Mono",monospace;color:var(--primary)}
+#bot{height:340px;padding:60px 80px;display:flex;justify-content:space-between;align-items:flex-start;font-family:"DejaVu Sans Mono",monospace;font-size:30px;color:var(--muted)}
+pre.src{font-family:"DejaVu Sans Mono",monospace;font-size:28px;line-height:1.5;color:#C3CBD7;background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:28px;white-space:pre-wrap}
+pre.src .hl{background:rgba(240,162,74,.18);color:var(--fg);display:inline-block;width:100%}
+</style></head><body>
+<div id="top"><div id="kick"></div><div id="line"></div></div>
+<div id="mid"><iframe id="v" src="about:blank"></iframe><div id="cards"></div></div>
+<div id="bot"><span>@noesis.18</span><span>Noesis Lineage</span></div>
+<script>
+window.setText=(k,l)=>{document.getElementById('kick').textContent=k||'';document.getElementById('line').innerHTML=l||''};
+window.showCard=(html)=>{const c=document.getElementById('cards');c.innerHTML=html?'<div class="card on">'+html+'</div>':''};
+</script>
+</body></html>

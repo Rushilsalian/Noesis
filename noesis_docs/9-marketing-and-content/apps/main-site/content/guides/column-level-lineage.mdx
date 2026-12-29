@@ -1,0 +1,108 @@
+---
+slug: column-level-lineage
+title: "Column-level lineage explained, with a SQL Server example"
+seoTitle: "Column-Level Lineage: What It Is, With SQL Examples"
+description: "What column-level lineage is, how it differs from table-level lineage, and a worked SQL Server example you can run locally with an open-source CLI."
+keyword: column level lineage
+topic: lineage
+product: lineage
+date: 2026-12-22
+---
+
+**Column-level lineage shows which source columns feed each target column, and how.** Table-level lineage says that `daily_revenue` is built from `orders`. Column-level lineage says that `daily_revenue.revenue` is `SUM(orders.amount)` and that `orders.notes` does not feed it.
+
+## Table-level vs column-level lineage
+
+| Question | Table level | Column level |
+|---|---|---|
+| Which procedures touch this table? | Yes | Yes |
+| What breaks if I rename this one column? | Lists everything that uses the table | Lists only what uses the column |
+| Where does this number in the report come from? | A list of source tables | The exact columns and expressions |
+| Is this column safe to drop? | Cannot say | Evidence for or against |
+
+Table-level lineage is easier to build and is enough for a first map. Column-level lineage is what you need before you change something.
+
+## A worked example
+
+Two tables, one view and two procedures:
+
+```sql
+CREATE TABLE dbo.orders (
+  order_id int, customer_id int, OrderDate date,
+  amount decimal(12,2), notes nvarchar(200)
+);
+GO
+CREATE TABLE dbo.daily_revenue (day date, revenue decimal(12,2));
+GO
+CREATE VIEW dbo.v_order_dates AS
+SELECT order_id, OrderDate AS placed_on FROM dbo.orders;
+GO
+CREATE PROCEDURE dbo.usp_build_daily_revenue AS
+BEGIN
+  INSERT INTO dbo.daily_revenue (day, revenue)
+  SELECT OrderDate, SUM(amount) FROM dbo.orders GROUP BY OrderDate;
+END
+GO
+CREATE PROCEDURE dbo.usp_purge_notes AS
+BEGIN
+  UPDATE dbo.orders SET notes = NULL WHERE order_id < 1000;
+END
+GO
+```
+
+Save it as a `.sql` file in a folder called `db`. You do not need a database: [Lineage by Noesis](/products/lineage) can build the graph from the file.
+
+```bash
+uvx noesis-lineage scan-files db --dialect tsql -o lineage.json
+uvx noesis-lineage impact dbo.orders --column OrderDate --direction down
+```
+
+This is the output from version 0.2.1:
+
+```
+Impact (down) from [dbo].[orders].OrderDate: 2 hop(s)
+  [1] (direct) [dbo].[orders].OrderDate -> [dbo].[daily_revenue].day
+  [1] (direct) [dbo].[orders].OrderDate -> [dbo].[v_order_dates].placed_on
+```
+
+Notice the second line. The view renamed the column to `placed_on`, so a text search for `OrderDate` in the reports that use the view finds nothing. Lineage follows the rename.
+
+## Tracing a number back to its source
+
+Run it the other way to answer "where does this figure come from?":
+
+```bash
+uvx noesis-lineage impact dbo.daily_revenue --column revenue --direction up
+```
+
+```
+Impact (up) from [dbo].[daily_revenue].revenue: 1 hop(s)
+  [1] (aggregate) [dbo].[daily_revenue].revenue -> [dbo].[orders].amount [SUM(amount)]
+```
+
+Each edge has a kind: `direct` (copied or renamed), `transform` (computed) or `aggregate`.
+
+## How column-level lineage is produced
+
+1. **Read the definitions** of views, procedures, functions and triggers from the database catalog, or from SQL files.
+2. **Parse the SQL** into a syntax tree. Text matching is not enough, because of aliases, subqueries and CTEs.
+3. **Resolve names** against the known columns, which is how `SELECT *` and unqualified columns are expanded.
+4. **Link each output column** to the input columns in its expression.
+
+## Does SQL Server have it built in?
+
+SQL Server records object dependencies in `sys.sql_expression_dependencies`, and `sys.dm_sql_referenced_entities` can report referenced columns for a module. Neither links a source column to the target column it feeds, so they do not answer "where does this value end up?".
+
+## Limits to expect from any tool
+
+- [Dynamic SQL built at run time](/guides/dynamic-sql-dependencies) cannot be resolved by reading code.
+- Encrypted modules cannot be read.
+- Logic outside the database, such as BI tools, application code and SSIS packages, needs its own check.
+
+A useful tool tells you which modules it could not fully parse. Treat those as unknown, not safe.
+
+## Next steps
+
+- [Map a legacy SQL Server database](/guides/map-legacy-sql-server-database) with a live, read-only scan
+- [Rename a SQL Server column safely](/guides/sql-server-rename-column-safely) using column impact
+- [Compare open-source SQL lineage tools](/guides/open-source-data-lineage-tools-sql-server)

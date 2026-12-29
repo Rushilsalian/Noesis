@@ -1,0 +1,8 @@
+Your laptop. Your file.
+scan and render never touch the network. The only connection scan opens is to your SQL Server.
+share is the only command that uploads. Only when you run it.
+Before it sends a byte, it shows you where it's going, the title, the object count and the size.
+Then it asks. The default answer is no.
+In a script without --yes, it refuses.
+No telemetry. No update checks.
+Comment LINEAGE and I'll send you the repo.

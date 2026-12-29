@@ -1,0 +1,11 @@
+Comment LINEAGE and I'll DM you the repo. Here's how to run Noesis Lineage on your own SQL Server in 3 steps.
+
+You need uv, Python 3.12+, and Microsoft's ODBC Driver 17 or 18 for SQL Server. The login needs VIEW DEFINITION, not sa.
+
+1. Install it from GitHub with uv tool install. It's not on PyPI yet.
+2. Scan: noesis-lineage scan --server myserver --database Sales --user report_reader -o lineage.json. Use --auth windows for Windows authentication.
+3. Render: noesis-lineage render -i lineage.json -o lineage.html. Open the file in a browser.
+
+You get a data lineage map of every stored procedure, view and function: what each one reads, writes and calls, plus its parse status. Nothing is uploaded.
+
+#sqlserver #storedprocedures #datalineage

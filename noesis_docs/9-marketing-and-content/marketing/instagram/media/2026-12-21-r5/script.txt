@@ -1,0 +1,7 @@
+Is your stored procedure the only documentation?
+This one calculates sales commission. So who actually gets paid?
+The rules are in the T-SQL. Current employees only, and only if they have a sales quota.
+And only past 250,000 in sales. That one is hiding in a HAVING.
+It reads 4 tables and calls 2 functions to get there.
+I didn't read the proc to find any of that. The scan pulled the rules out.
+Comment LINEAGE and I'll send you the repo.
