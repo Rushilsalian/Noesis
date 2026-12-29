@@ -16,6 +16,7 @@ import {
 } from '../../lib/lineage/spill';
 import type { LineageDataset, NodeKind } from '../../lib/lineage/types';
 import { GameButton } from '../game/fx';
+import { PauseButton } from '../game/pause-button';
 import { useAnimationFrame } from '../game/use-frame';
 import { KIND_META, splitName } from './lineage-graph';
 
@@ -104,6 +105,7 @@ export function SpillBoard({
   const [charges, setCharges] = useState(scanCharges);
   const [scan, setScan] = useState<{ from: string; until: number } | null>(null);
   const [reported, setReported] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   const frame = useCallback(
     (dt: number) => {
@@ -111,7 +113,7 @@ export function SpillBoard({
     },
     [cfg],
   );
-  useAnimationFrame(frame, sim.phase !== 'over' && (fog || revealed));
+  useAnimationFrame(frame, sim.phase !== 'over' && !paused && (fog || revealed));
 
   useEffect(() => {
     if (sim.phase !== 'over' || reported) return;
@@ -169,6 +171,7 @@ export function SpillBoard({
             <Crosshair className="size-4" aria-hidden /> Impact scan ×{charges}
           </GameButton>
         ) : null}
+        {sim.phase !== 'over' ? <PauseButton paused={paused} onToggle={() => setPaused((p) => !p)} /> : null}
         <span className="ml-auto font-mono text-small font-semibold">
           {sim.phase === 'prep' ? (
             <span className="text-warning">Deploy lands in {prepSeconds}s · place shields now</span>
@@ -182,11 +185,11 @@ export function SpillBoard({
 
       <div className="pn-panel relative overflow-hidden">
         {!fog ? (
-          <div className={cn('pointer-events-none absolute left-3 top-3 z-10 rounded-md border border-success/40 bg-background/85 px-3 py-2 font-mono text-caption text-success transition-opacity duration-700', sim.clock > 2.5 && 'opacity-0')}>
+          <div className={cn('pointer-events-none mx-3 mt-3 w-fit rounded-md border border-success/40 bg-background/85 px-3 py-2 font-mono text-caption text-success transition-opacity duration-700', sim.clock > 2.5 && 'opacity-0')}>
             $ noesis-lineage scan --database {dataset.database} → {dataset.nodes.length} objects · {dataset.edges.length} edges
           </div>
         ) : (
-          <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-md border border-danger/40 bg-background/85 px-3 py-2 font-mono text-caption text-danger">
+          <div className="pointer-events-none mx-3 mt-3 w-fit rounded-md border border-danger/40 bg-background/85 px-3 py-2 font-mono text-caption text-danger">
             Object Explorer · names only · no dependencies
           </div>
         )}
@@ -263,7 +266,8 @@ export function SpillBoard({
             const infected = sim.infectedAt[node.id] !== undefined;
             const shielded = !!sim.shielded[node.id];
             const isSource = node.id === cfg.source;
-            const isOutput = cfg.outputs.has(node.id);
+            // Which objects are reports is part of what you cannot know without the map.
+            const isOutput = !fog && cfg.outputs.has(node.id);
             const inScan = scanSet?.has(node.id);
             const canClick = sim.phase !== 'over' && !isSource && !infected;
             return (
@@ -352,7 +356,7 @@ export function SpillBoard({
       <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-caption text-muted-foreground">
         <span className="inline-flex items-center gap-1.5"><Shield className="size-3.5 text-success" aria-hidden /> Click a node to shield it</span>
         <span className="inline-flex items-center gap-1.5"><Skull className="size-3.5 text-danger" aria-hidden /> Corruption spreads down every arrow</span>
-        <span className="inline-flex items-center gap-1.5"><Target className="size-3.5 text-warning" aria-hidden /> Keep the RPT reports clean</span>
+        <span className="inline-flex items-center gap-1.5"><Target className="size-3.5 text-warning" aria-hidden /> {fog ? 'Keep the reports clean' : 'Keep the RPT reports clean'}</span>
       </p>
     </div>
   );

@@ -43,6 +43,8 @@ describe('lineage datasets', () => {
         expect(index.nodes.get(d.hunt.culprit)?.rules?.length).toBeGreaterThan(0);
         expect(d.hunt.rule.options).toContain(d.hunt.rule.correct);
         expect(d.hunt.rule.template).toContain('___');
+        const wrong = d.hunt.rule.options.filter((o) => o !== d.hunt.rule.correct);
+        expect(Object.keys(d.hunt.rule.reasons).sort()).toEqual(wrong.sort());
       });
     });
   }

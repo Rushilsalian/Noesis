@@ -3,6 +3,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useSaveProgress } from '../../lib/game/progress';
 import { starsFor } from '../../lib/game/scoring';
+import { nextLevel } from '../../lib/game/next-level';
+import { LINEAGE_DATASETS } from '../../lib/lineage/datasets';
 import { indexGraph, layoutGraph } from '../../lib/lineage/graph';
 import { makeSpillConfig } from '../../lib/lineage/spill';
 import type { LineageDataset } from '../../lib/lineage/types';
@@ -38,6 +40,7 @@ export function LineageGame({ dataset }: { dataset: LineageDataset }) {
 
   const [phase, setPhase] = useState<Phase>('intro');
   const [run, setRun] = useState(0);
+  const [attempt, setAttempt] = useState(0);
   const [results, setResults] = useState<RoundResult[]>([]);
   const [overlay, setOverlay] = useState<null | { kind: Phase; outcome: SpillOutcome | HuntOutcome }>(null);
 
@@ -81,6 +84,11 @@ export function LineageGame({ dataset }: { dataset: LineageDataset }) {
     }
   };
 
+  const retryRound = () => {
+    setOverlay(null);
+    setAttempt((a) => a + 1);
+  };
+
   const replay = () => {
     setResults([]);
     setOverlay(null);
@@ -119,8 +127,7 @@ export function LineageGame({ dataset }: { dataset: LineageDataset }) {
     const schemaFlags = dataset.schemas.map((s) => `--schema ${s}`).join(' ');
     return (
       <Debrief
-        modeHref="/lineage"
-        modeName="Lineage"
+        next={nextLevel('/lineage', LINEAGE_DATASETS, dataset.slug)}
         score={score}
         max={max}
         stars={starsFor(score, max)}
@@ -144,7 +151,7 @@ export function LineageGame({ dataset }: { dataset: LineageDataset }) {
               label="2 · scan locally (read-only, nothing uploaded)"
               code={`${LINEAGE_INSTALL} scan \\\n  --server <your-server> --database ${dataset.database} --user report_reader \\\n  ${schemaFlags} --row-counts -o lineage.json`}
             />
-            <CodeBlock label="3 · open the offline map" code="noesis-lineage render -i lineage.json -o lineage.html" />
+            <CodeBlock label="3 · open the offline map" code="uvx noesis-lineage render -i lineage.json -o lineage.html" />
             <p className="text-caption text-muted-foreground">
               Or drop lineage.json into the hosted viewer: it opens in your browser without uploading. Sharing is opt-in:
               <span className="font-mono"> noesis-lineage share</span> shows what it will upload and asks first.
@@ -198,12 +205,12 @@ export function LineageGame({ dataset }: { dataset: LineageDataset }) {
         {phase === 'fog' ? (
           <SpillBoard key={`${run}-fog`} dataset={dataset} index={index} cfg={fogCfg} layout={layout} fog scanCharges={0} onDone={onFog} />
         ) : phase === 'spill' ? (
-          <SpillBoard key={`${run}-spill`} dataset={dataset} index={index} cfg={fogCfg} layout={layout} fog={false} scanCharges={3} onDone={onSpill} />
+          <SpillBoard key={`${run}-${attempt}-spill`} dataset={dataset} index={index} cfg={fogCfg} layout={layout} fog={false} scanCharges={3} onDone={onSpill} />
         ) : (
-          <HuntBoard key={`${run}-hunt`} dataset={dataset} index={index} layout={layout} onDone={onHunt} />
+          <HuntBoard key={`${run}-${attempt}-hunt`} dataset={dataset} index={index} layout={layout} onDone={onHunt} />
         )}
 
-        {overlay ? <Overlay dataset={dataset} kind={overlay.kind} outcome={overlay.outcome} onNext={advance} /> : null}
+        {overlay ? <Overlay dataset={dataset} kind={overlay.kind} outcome={overlay.outcome} onNext={advance} onRetry={retryRound} /> : null}
       </div>
     </section>
   );
@@ -214,11 +221,13 @@ function Overlay({
   kind,
   outcome,
   onNext,
+  onRetry,
 }: {
   dataset: LineageDataset;
   kind: Phase;
   outcome: SpillOutcome | HuntOutcome;
   onNext: () => void;
+  onRetry: () => void;
 }) {
   if (kind === 'hunt') {
     const o = outcome as HuntOutcome;
@@ -233,8 +242,9 @@ function Overlay({
           { label: 'Time left', value: `${Math.round(o.timeLeft)}s` },
         ]}
         intel={o.fixed ? dataset.intel.hunt : `${dataset.intel.hunt} The culprit was ${dataset.hunt.culprit}.`}
-        action="Mission debrief"
-        onAction={onNext}
+        action={o.fixed ? 'Mission debrief' : 'Retry the hunt'}
+        onAction={o.fixed ? onNext : onRetry}
+        secondary={o.fixed ? undefined : { label: 'Mission debrief', onClick: onNext }}
       />
     );
   }
@@ -267,8 +277,9 @@ function Overlay({
         { label: 'Shields left', value: String(o.shieldsLeft) },
       ]}
       intel={dataset.intel.spill}
-      action="Hunt the root cause"
-      onAction={onNext}
+      action={clean ? 'Hunt the root cause' : 'Retry the spill'}
+      onAction={clean ? onNext : onRetry}
+      secondary={clean ? undefined : { label: 'Hunt the root cause', onClick: onNext }}
     />
   );
 }

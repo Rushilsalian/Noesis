@@ -14,6 +14,7 @@ export function RoundOverlay({
   intel,
   action,
   onAction,
+  secondary,
   children,
 }: {
   tone: 'win' | 'lose' | 'info';
@@ -23,6 +24,7 @@ export function RoundOverlay({
   intel?: string;
   action: string;
   onAction: () => void;
+  secondary?: { readonly label: string; readonly onClick: () => void } | undefined;
   children?: ReactNode;
 }) {
   return (
@@ -63,9 +65,16 @@ export function RoundOverlay({
             <p className="mt-1 text-small">{intel}</p>
           </div>
         ) : null}
-        <GameButton variant={tone === 'lose' ? 'primary' : 'success'} className="mt-6" onClick={onAction} autoFocus>
-          {action} <ChevronsRight className="size-4" aria-hidden />
-        </GameButton>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <GameButton variant={tone === 'lose' ? 'primary' : 'success'} onClick={onAction} autoFocus>
+            {action} <ChevronsRight className="size-4" aria-hidden />
+          </GameButton>
+          {secondary ? (
+            <GameButton variant="ghost" onClick={secondary.onClick}>
+              {secondary.label}
+            </GameButton>
+          ) : null}
+        </div>
       </div>
     </div>
   );

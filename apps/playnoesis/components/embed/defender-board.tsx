@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Ban, Clock, Filter, Globe, KeyRound, Lock, ShieldCheck, Swords, type LucideIcon } from 'lucide-react';
 import { cn } from '@noesis/ui/lib/cn';
 import {
@@ -19,7 +19,8 @@ import {
 } from '../../lib/embed/defender';
 import { formatInr } from '../../lib/embed/format';
 import type { EmbedDataset } from '../../lib/embed/types';
-import { Confetti, GameButton } from '../game/fx';
+import { GameButton } from '../game/fx';
+import { PauseButton } from '../game/pause-button';
 import { useAnimationFrame } from '../game/use-frame';
 
 const MODULE_ICON: Record<ModuleId, LucideIcon> = {
@@ -74,9 +75,24 @@ export interface DefenderOutcome {
   readonly blocked: number;
   readonly hits: number;
   readonly waves: number;
+  /** The board as it stood when the last wave started, for retrying that wave. */
+  readonly checkpoint: Checkpoint | null;
 }
 
-export function DefenderBoard({ dataset, onDone }: { dataset: EmbedDataset; onDone: (o: DefenderOutcome) => void }) {
+export interface Checkpoint {
+  readonly state: DefenderState;
+  readonly firstWaveLeaks: number | null;
+}
+
+export function DefenderBoard({
+  dataset,
+  checkpoint,
+  onDone,
+}: {
+  dataset: EmbedDataset;
+  checkpoint: Checkpoint | null;
+  onDone: (o: DefenderOutcome) => void;
+}) {
   const waves = useMemo(() => wavesFor(dataset.difficulty), [dataset.difficulty]);
   const slotCount = slotsFor(dataset.difficulty);
   const positions = slotPositions(slotCount);
@@ -84,13 +100,15 @@ export function DefenderBoard({ dataset, onDone }: { dataset: EmbedDataset; onDo
   const tenants = dataset.tenants.slice(0, 3);
   const max = waves.reduce((s, w) => s + w.rows * 5 + w.enemies.length * w.perEnemy * 15, 0) + 100;
 
-  const [sim, setSim] = useState<DefenderState>(() => initDefender(slotCount, tenants.length));
+  const [sim, setSim] = useState<DefenderState>(() => checkpoint?.state ?? initDefender(slotCount, tenants.length));
+  const [paused, setPaused] = useState(false);
+  const waveStart = useRef<Checkpoint | null>(null);
   const [selected, setSelected] = useState<ModuleId | null>(null);
-  const [firstWaveLeaks, setFirstWaveLeaks] = useState<number | null>(null);
+  const [firstWaveLeaks, setFirstWaveLeaks] = useState<number | null>(checkpoint?.firstWaveLeaks ?? null);
   const [reported, setReported] = useState(false);
 
   const frame = useCallback((dt: number) => setSim((s) => stepDefender(s, dt, waves.length)), [waves.length]);
-  useAnimationFrame(frame, sim.phase === 'live');
+  useAnimationFrame(frame, sim.phase === 'live' && !paused);
 
   // Remember how many rows leaked in wave 1, before any defences: the "what you're missing" number.
   if (firstWaveLeaks === null && sim.wave >= 1) setFirstWaveLeaks(sim.leaks);
@@ -109,6 +127,7 @@ export function DefenderBoard({ dataset, onDone }: { dataset: EmbedDataset; onDo
         blocked: sim.blocked,
         hits: sim.hits,
         waves: sim.phase === 'won' ? waves.length : sim.wave,
+        checkpoint: waveStart.current,
       });
     }, 800);
     return () => window.clearTimeout(t);
@@ -127,7 +146,12 @@ export function DefenderBoard({ dataset, onDone }: { dataset: EmbedDataset; onDo
     }
   };
 
-  const start = () => wave && setSim((s) => startWave(s, wave, amounts, tenants.length));
+  const start = () => {
+    if (!wave) return;
+    waveStart.current = { state: sim, firstWaveLeaks };
+    setPaused(false);
+    setSim((s) => startWave(s, wave, amounts, tenants.length));
+  };
   const maxDelivered = Math.max(1, ...sim.delivered);
 
   return (
@@ -159,6 +183,7 @@ export function DefenderBoard({ dataset, onDone }: { dataset: EmbedDataset; onDo
         <span className="font-mono text-caption text-muted-foreground">
           leaks <span className="font-bold text-danger">{sim.leaks}</span> · blocked <span className="font-bold text-success">{sim.blocked}</span>
         </span>
+        {sim.phase === 'live' ? <PauseButton paused={paused} onToggle={() => setPaused((p) => !p)} /> : null}
         <span className="flex flex-wrap items-center gap-1.5">
           <span className="pn-label text-muted-foreground">Incoming</span>
           <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-caption">rows ×{wave?.rows}</span>
@@ -415,13 +440,18 @@ function WaveBanner({
       ? `Rows landed on the wrong customer’s dashboard. Install the Tenant filter: Embed injects WHERE ${dataset.tenantColumn} = $1 on the server, from the verified token.`
       : enemies.map((e) => ENEMIES[e].intel).join(' ');
   return (
-    <div className={cn('pn-panel pn-pop relative flex flex-col gap-4 p-5 md:flex-row md:items-center', first ? 'pn-glow' : 'pn-glow-success')}>
-      {!first ? <Confetti pieces={24} /> : null}
+    <div className={cn('pn-panel pn-pop relative flex flex-col gap-4 p-5 md:flex-row md:items-center', first ? 'pn-glow' : state.leaks ? 'pn-glow-danger' : 'pn-glow-success')}>
       <div className="flex-1">
-        <p className={cn('pn-label', first ? 'text-primary' : 'text-success')}>
-          {first ? 'Wave 1 · before Embed' : `Wave ${waveIndex} cleared · trust ${state.trust} · leaks ${state.leaks} · blocked ${state.blocked}`}
+        <p className={cn('pn-label', first ? 'text-primary' : state.leaks ? 'text-danger' : 'text-success')}>
+          {first ? 'Wave 1 · before Embed' : `Wave ${waveIndex} over · trust ${state.trust} · leaks ${state.leaks} · blocked ${state.blocked}`}
         </p>
-        <h2 className="mt-1 text-h2 font-black">{first ? 'Ship the dashboard' : `Wave ${waveIndex + 1} incoming`}</h2>
+        <h2 className="mt-1 text-h2 font-black">
+          {first
+            ? 'Ship the dashboard'
+            : waveIndex === 1 && state.leaks
+              ? `${state.leaks} row${state.leaks === 1 ? '' : 's'} reached the wrong customer`
+              : `Wave ${waveIndex + 1} incoming`}
+        </h2>
         <p className="mt-1 max-w-3xl text-small text-muted-foreground">
           <span className="pn-label mr-1.5 text-primary">Intel</span>
           {intel}

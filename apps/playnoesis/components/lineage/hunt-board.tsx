@@ -6,6 +6,7 @@ import { cn } from '@noesis/ui/lib/cn';
 import { NODE_H, NODE_W, pathBetween, type GraphIndex, type LaidOutNode } from '../../lib/lineage/graph';
 import type { LineageDataset } from '../../lib/lineage/types';
 import { CountUp } from '../game/fx';
+import { PauseButton } from '../game/pause-button';
 import { useAnimationFrame } from '../game/use-frame';
 import { KIND_META, splitName } from './lineage-graph';
 import { bezier, edgePath, type Pos } from './spill-board';
@@ -44,6 +45,8 @@ export function HuntBoard({
   const [fixed, setFixed] = useState(false);
   const [done, setDone] = useState(false);
   const [flow, setFlow] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [rejected, setRejected] = useState<string | null>(null);
 
   const running = !fixed && timeLeft > 0;
   const frame = useCallback(
@@ -53,7 +56,7 @@ export function HuntBoard({
     },
     [running],
   );
-  useAnimationFrame(frame, !done);
+  useAnimationFrame(frame, !done && !paused);
 
   useEffect(() => {
     if (done || (!fixed && timeLeft > 0)) return;
@@ -85,6 +88,7 @@ export function HuntBoard({
     if (fixed) return;
     if (chip === hunt.rule.correct) setFixed(true);
     else {
+      setRejected(chip);
       setWrong((w) => w + 1);
       setTimeLeft((t) => Math.max(0, t - 8));
       setShake((n) => n + 1);
@@ -107,6 +111,7 @@ export function HuntBoard({
           <span className="pn-label text-muted-foreground">Hops</span>
           <span className="font-mono font-bold">{trail.length - 1}</span>
         </span>
+        {!fixed && timeLeft > 0 ? <PauseButton paused={paused} onToggle={() => setPaused((p) => !p)} /> : null}
         <span className="ml-auto text-small text-muted-foreground">Glowing nodes are one hop upstream. Walk the data back to its source.</span>
       </div>
 
@@ -248,6 +253,11 @@ export function HuntBoard({
                         {o}
                       </button>
                     ))}
+                    {rejected ? (
+                      <p role="status" className="rounded-md border border-warning/40 p-2 text-caption">
+                        <span className="font-mono font-bold text-warning">{rejected}</span>: {hunt.rule.reasons[rejected]}
+                      </p>
+                    ) : null}
                     <p className="text-caption text-muted-foreground">Wrong chip: −8 seconds.</p>
                   </div>
                 ) : (

@@ -57,6 +57,8 @@ export interface HuntMission {
     readonly template: string;
     readonly options: readonly string[];
     readonly correct: string;
+    /** Why each other option does not fix the incident. */
+    readonly reasons: Readonly<Record<string, string>>;
   };
   readonly win: string;
 }

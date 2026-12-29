@@ -1,8 +1,10 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import { EMBED_DATASETS } from '../../lib/embed/datasets';
 import { slotsFor, wavesFor } from '../../lib/embed/defender';
 import type { EmbedDataset } from '../../lib/embed/types';
+import { nextLevel } from '../../lib/game/next-level';
 import { useSaveProgress } from '../../lib/game/progress';
 import { starsFor } from '../../lib/game/scoring';
 import { EMBED_APP_URL, EMBED_DOCS_URL, EMBED_PRODUCT_URL } from '../../lib/site';
@@ -10,7 +12,7 @@ import { CodeBlock } from '../game/code-block';
 import { Debrief, type RoundResult } from '../game/debrief';
 import { Intro } from '../game/intro';
 import { RoundOverlay } from '../game/round-overlay';
-import { DefenderBoard, type DefenderOutcome } from './defender-board';
+import { DefenderBoard, type Checkpoint, type DefenderOutcome } from './defender-board';
 
 type Phase = 'intro' | 'play' | 'done';
 
@@ -18,6 +20,7 @@ export function EmbedGame({ dataset }: { dataset: EmbedDataset }) {
   const [phase, setPhase] = useState<Phase>('intro');
   const [run, setRun] = useState(0);
   const [outcome, setOutcome] = useState<DefenderOutcome | null>(null);
+  const [checkpoint, setCheckpoint] = useState<Checkpoint | null>(null);
   const [final, setFinal] = useState<DefenderOutcome | null>(null);
   const save = useSaveProgress();
   const waves = wavesFor(dataset.difficulty);
@@ -31,11 +34,18 @@ export function EmbedGame({ dataset }: { dataset: EmbedDataset }) {
     setOutcome(null);
     setPhase('done');
   };
-  const retry = () => {
+  const retryWave = () => {
+    setCheckpoint(outcome?.checkpoint ?? null);
+    setOutcome(null);
+    setRun((r) => r + 1);
+  };
+  const restart = () => {
+    setCheckpoint(null);
     setOutcome(null);
     setRun((r) => r + 1);
   };
   const replay = () => {
+    setCheckpoint(null);
     setFinal(null);
     setOutcome(null);
     setRun((r) => r + 1);
@@ -84,8 +94,7 @@ export function EmbedGame({ dataset }: { dataset: EmbedDataset }) {
     const idField = `${dataset.tenantNoun}Id`;
     return (
       <Debrief
-        modeHref="/embed"
-        modeName="Embed"
+        next={nextLevel('/embed', EMBED_DATASETS, dataset.slug)}
         score={final.score}
         max={final.max}
         stars={starsFor(final.score, final.max)}
@@ -163,7 +172,7 @@ import { NoesisDashboard } from 'noesis-embed/react';
         </div>
       </div>
       <div className="relative">
-        <DefenderBoard key={run} dataset={dataset} onDone={onDone} />
+        <DefenderBoard key={run} dataset={dataset} checkpoint={checkpoint} onDone={onDone} />
         {outcome ? (
           <RoundOverlay
             tone={outcome.won ? 'win' : 'lose'}
@@ -179,8 +188,9 @@ import { NoesisDashboard } from 'noesis-embed/react';
                 ? 'Every defence you slotted is a real Embed guarantee: signed short-lived tokens, a server-side tenant filter, allowed origins, a read-only user, timeouts and row caps.'
                 : 'Read the incoming attacks before each wave and slot the module that stops each one. The Tenant filter stops leaks; it does not stop attacks.'
             }
-            action={outcome.won ? 'Mission debrief' : 'Try again'}
-            onAction={outcome.won ? finish : retry}
+            action={outcome.won ? 'Mission debrief' : 'Retry this wave'}
+            onAction={outcome.won ? finish : retryWave}
+            secondary={outcome.won ? undefined : { label: 'Restart level', onClick: restart }}
           />
         ) : null}
       </div>

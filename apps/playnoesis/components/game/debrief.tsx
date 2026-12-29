@@ -22,8 +22,7 @@ export function trailingStreak(results: readonly { perfect?: boolean }[]): numbe
 }
 
 export function Debrief({
-  modeHref,
-  modeName,
+  next,
   score,
   max,
   stars,
@@ -33,8 +32,7 @@ export function Debrief({
   links,
   onReplay,
 }: {
-  modeHref: string;
-  modeName: string;
+  next: { readonly href: string; readonly label: string };
   score: number;
   max: number;
   stars: number;
@@ -117,8 +115,8 @@ export function Debrief({
         <GameButton onClick={onReplay}>
           <RotateCcw className="size-4" aria-hidden /> Play again
         </GameButton>
-        <Link href={modeHref} className="pn-btn pn-btn-ghost">
-          Next level · {modeName}
+        <Link href={next.href} className="pn-btn pn-btn-ghost">
+          {next.label}
         </Link>
         <Link href="/" className="pn-btn pn-btn-ghost">
           Switch mode
