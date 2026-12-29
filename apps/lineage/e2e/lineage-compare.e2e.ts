@@ -49,8 +49,15 @@ test.describe('/compare (signed out, local files)', () => {
     await expect(page.locator('.react-flow__node').first()).toBeVisible({ timeout: 20_000 });
     await page.screenshot({ path: 'test-results/compare-graph.png', fullPage: true });
 
-    // Next prefetches the header links (`?_rsc=`, GET, own origin); anything else would be a data request.
-    expect(dataRequests.filter((r) => !r.url().includes('_rsc=')).map((r) => r.url())).toEqual([]);
+    // Next prefetches the header links (`?_rsc=`, GET, own origin), and `/w` redirects signed-out visitors
+    // to sign-in, which drops that parameter. Anything else would be a data request.
+    const origin = new URL(page.url()).origin;
+    const isPrefetch = (r: Request): boolean => {
+      let first = r;
+      for (let from = r.redirectedFrom(); from; from = from.redirectedFrom()) first = from;
+      return [r, first].every((x) => x.method() === 'GET' && new URL(x.url()).origin === origin) && first.url().includes('_rsc=');
+    };
+    expect(dataRequests.filter((r) => !isPrefetch(r)).map((r) => r.url())).toEqual([]);
   });
 
   test('a file that is not a lineage graph shows an error', async ({ page }) => {
