@@ -30,12 +30,26 @@ export interface ErModel {
 
 const lowerSet = (names: readonly string[]): Set<string> => new Set(names.map((n) => n.toLowerCase()));
 
-function cardinality(child: LineageNode, columns: readonly string[]): Pick<ErRelationship, 'childOne' | 'parentOptional'> {
-  const used = lowerSet(columns);
-  const key = lowerSet(child.primaryKey ?? []);
-  return {
-    childOne: key.size > 0 && key.size === used.size && [...key].every((c) => used.has(c)),
-    parentOptional: (child.columns ?? []).some((c) => c.nullable && used.has(c.name.toLowerCase())),
+type Cardinality = Pick<ErRelationship, 'childOne' | 'parentOptional'>;
+
+/** Reads each table's columns once, however many keys it has. */
+function cardinalityReader(): (child: LineageNode, columns: readonly string[]) => Cardinality {
+  const facts = new Map<string, { key: Set<string>; nullable: Set<string> }>();
+  return (child, columns) => {
+    let table = facts.get(child.id);
+    if (!table) {
+      table = {
+        key: lowerSet(child.primaryKey ?? []),
+        nullable: lowerSet((child.columns ?? []).filter((c) => c.nullable).map((c) => c.name)),
+      };
+      facts.set(child.id, table);
+    }
+    const { key, nullable } = table;
+    const used = [...lowerSet(columns)];
+    return {
+      childOne: key.size > 0 && key.size === used.length && used.every((c) => key.has(c)),
+      parentOptional: used.some((c) => nullable.has(c)),
+    };
   };
 }
 
@@ -44,6 +58,7 @@ export function buildErModel(index: GraphIndex): ErModel {
   const tableById = new Map(tables.map((t) => [t.id, t]));
   const declared: ErRelationship[] = [];
   const declaredColumns = new Set<string>();
+  const cardinality = cardinalityReader();
   for (const edge of index.graph.edges) {
     if (edge.kind !== 'fk') continue;
     const child = tableById.get(edge.from);

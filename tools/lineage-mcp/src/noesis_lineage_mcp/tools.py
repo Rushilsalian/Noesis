@@ -32,6 +32,8 @@ MAX_TEXT = 500
 MAX_LIST = 200
 MAX_ER_HOPS = 3
 MAX_ER_RELATIONSHIPS = 500
+MAX_ER_COLUMNS = 64
+MAX_ER_CHARS = 100_000  # for the tables, and again for the relationships
 MAX_UNUSED = 500
 MAX_MERGE_INPUTS = 20
 MAX_SQL_FILES = 5000
@@ -161,14 +163,20 @@ def er(
     shown = set(ids[:limit])
     relationships: list[dict[str, Any]] = []
     total = 0
+    truncated = len(ids) > limit
     for e in links:
         if e["from"] not in shown or e["to"] not in shown:
             continue
         # Scans older than CLI 0.4.0 have one edge per pair of tables and no key details.
-        keys = e.get("foreignKeys") or [{"columns": e.get("columns", [])}]
+        keys = e.get("foreignKeys")
+        if not keys:
+            columns = e.get("columns", [])
+            truncated = truncated or len(columns) > MAX_ER_COLUMNS
+            keys = [{"columns": columns[:MAX_ER_COLUMNS]}]
         total += len(keys)
         room = MAX_ER_RELATIONSHIPS - len(relationships)
         relationships += [{"from": e["from"], "to": e["to"], **fk} for fk in keys[:room]]
+    relationships = _within_budget(relationships)
     key_columns: dict[str, set[str]] = {}
     for r in relationships:
         key_columns.setdefault(r["from"], set()).update(c.lower() for c in r["columns"])
@@ -179,24 +187,44 @@ def er(
         primary = t.get("primaryKey", [])
         keep = key_columns.get(tid, set()) | {c.lower() for c in primary}
         columns = t.get("columns", [])
+        key_cols = [c for c in columns if c["name"].lower() in keep]
+        truncated = truncated or len(key_cols) > MAX_ER_COLUMNS
         out.append(
             {
                 "id": tid,
                 "primaryKey": primary,
                 "columnCount": len(columns),
-                "keyColumns": [c for c in columns if c["name"].lower() in keep],
+                "keyColumns": key_cols[:MAX_ER_COLUMNS],
             }
         )
+    kept = _within_budget(out)
+    if len(kept) < len(out):  # never return a relationship to a table that was cut
+        truncated = True
+        listed = {t["id"] for t in out[: len(kept)]}
+        relationships = [r for r in relationships if r["from"] in listed and r["to"] in listed]
     return _clip_dict(
         {
-            "tables": out,
+            "tables": kept,
             "totalTables": len(ids),
             "relationships": relationships,
             "totalRelationships": total,
-            "truncated": len(ids) > len(out) or total > len(relationships),
+            "truncated": truncated or total > len(relationships),
             "hasPrimaryKeys": any("primaryKey" in t for t in tables.values()),
         }
     )
+
+
+def _within_budget(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The leading items, clipped, that together stay under ``MAX_ER_CHARS`` of JSON."""
+    out: list[dict[str, Any]] = []
+    used = 0
+    for item in items:
+        clipped = _clip_dict(item)
+        used += len(json.dumps(clipped))
+        if used > MAX_ER_CHARS:
+            break
+        out.append(clipped)
+    return out
 
 
 def _writable(out: Path, *, kind: str) -> None:

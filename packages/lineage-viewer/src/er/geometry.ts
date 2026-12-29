@@ -8,6 +8,9 @@ export const ROW_HEIGHT = 24;
 export const FOOTER_HEIGHT = 32;
 /** Tables up to this size are always shown whole; longer ones start with their key columns. */
 export const COLLAPSED_COLUMNS = 8;
+/** Every row is drawn, so a card has a limit: key columns when collapsed, any columns when expanded. */
+export const MAX_KEY_ROWS = 64;
+export const MAX_ROWS = 1000;
 
 export interface ErRow extends LineageColumn {
   primary: boolean;
@@ -44,10 +47,10 @@ export function buildCard(table: LineageNode, relationships: readonly ErRelation
     return { ...c, primary: primary.has(key), foreign: foreign.get(key) ?? null };
   });
   const expandable = all.length > COLLAPSED_COLUMNS;
-  let rows: readonly ErRow[] = all;
+  let rows: readonly ErRow[] = all.slice(0, MAX_ROWS);
   if (expandable && !expanded) {
     const keys = all.filter((c) => c.primary || c.foreign !== null || referenced.has(c.name.toLowerCase()));
-    rows = keys.length > 0 ? keys : all.slice(0, COLLAPSED_COLUMNS);
+    rows = keys.length > 0 ? keys.slice(0, MAX_KEY_ROWS) : all.slice(0, COLLAPSED_COLUMNS);
   }
   return {
     id: table.id,

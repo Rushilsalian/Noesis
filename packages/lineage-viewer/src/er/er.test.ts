@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { LineageEdge, LineageForeignKey, LineageGraph, LineageNode } from '@noesis/shared';
 import { validateLineageData } from '../parse';
 import { buildIndex } from '../model';
-import { CARD_WIDTH, COLLAPSED_COLUMNS, HEADER_HEIGHT, ROW_HEIGHT, buildCard, endMark, lineFor } from './geometry';
+import { CARD_WIDTH, COLLAPSED_COLUMNS, HEADER_HEIGHT, MAX_KEY_ROWS, MAX_ROWS, ROW_HEIGHT, buildCard, endMark, lineFor } from './geometry';
 import { inferLinks, normaliseType } from './infer';
 import { ER_MAX_RELATIONSHIPS, buildErModel, selectEr } from './model';
 import { erLayoutKey } from './use-er-layout';
@@ -244,5 +244,24 @@ describe('ER cards and lines', () => {
     const start = performance.now();
     normaliseType('('.repeat(200_000));
     expect(performance.now() - start).toBeLessThan(500);
+  });
+
+  it('reads a wide table once, however many keys it has', () => {
+    const wide = table('wide', Array.from({ length: 20_000 }, (_, i) => `c${i}?`).join(' '));
+    const keys = Array.from({ length: 256 }, (_, i) => ({ columns: [`c${i}`] }));
+    const parents = Array.from({ length: 100 }, (_, i) => table(`p${i}`, 'pk!'));
+    const edges = parents.map((p) => fk('wide', p.name, ['c0'], keys));
+    const start = performance.now();
+    const m = model([wide, ...parents], edges);
+    expect(performance.now() - start).toBeLessThan(2000);
+    expect(m.declared).toHaveLength(25_600);
+    expect(m.declared.every((r) => r.parentOptional && !r.childOne)).toBe(true);
+  });
+
+  it('limits the rows of one card', () => {
+    const wide = table('w', Array.from({ length: 5000 }, () => 'id!').join(' '), { primaryKey: ['id'] });
+    expect(buildCard(wide, [], false).rows).toHaveLength(MAX_KEY_ROWS);
+    const full = buildCard(wide, [], true);
+    expect([full.rows.length, full.total]).toEqual([MAX_ROWS, 5000]);
   });
 });

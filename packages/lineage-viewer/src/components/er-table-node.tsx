@@ -1,7 +1,7 @@
 import { createContext, memo, useContext, type CSSProperties } from 'react';
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
 import type { DiffNodeStatus } from '../analysis/union';
-import { CARD_WIDTH, FOOTER_HEIGHT, HEADER_HEIGHT, ROW_HEIGHT, type ErCard, type ErRow } from '../er/geometry';
+import { CARD_WIDTH, FOOTER_HEIGHT, HEADER_HEIGHT, MAX_ROWS, ROW_HEIGHT, type ErCard, type ErRow } from '../er/geometry';
 import { useZoomStep } from '../lod';
 import { DIFF_STYLE } from './nodes';
 
@@ -46,6 +46,12 @@ function KeyBadges({ row }: { row: ErRow }) {
   );
 }
 
+function footerText(card: ErCard): string {
+  const cut = card.total > MAX_ROWS;
+  if (card.expanded) return cut ? `First ${MAX_ROWS} of ${card.total}. Show fewer` : 'Show fewer columns';
+  return cut ? `Show first ${MAX_ROWS} of ${card.total} columns` : `Show all ${card.total} columns`;
+}
+
 function ErTableView({ id, data, selected }: NodeProps<ErTableNode>) {
   const zoom = useZoomStep();
   const { toggle, fullDetail } = useContext(ErCardContext);
@@ -72,8 +78,8 @@ function ErTableView({ id, data, selected }: NodeProps<ErTableNode>) {
             <span className="truncate text-xs leading-tight text-muted-foreground">{schema}</span>
           </div>
           <ul aria-label={`Columns of ${schema}.${name}`}>
-            {card.rows.map((row) => (
-              <li key={row.name} style={{ height: ROW_HEIGHT }} className="flex items-center gap-1.5 px-2 text-xs">
+            {card.rows.map((row, i) => (
+              <li key={i} style={{ height: ROW_HEIGHT }} className="flex items-center gap-1.5 px-2 text-xs">
                 <KeyBadges row={row} />
                 <span title={row.name} className="min-w-0 flex-1 truncate font-mono">
                   {row.name}
@@ -100,7 +106,7 @@ function ErTableView({ id, data, selected }: NodeProps<ErTableNode>) {
               onKeyDown={(e) => e.stopPropagation()}
               className="nodrag nopan w-full border-t px-2.5 text-left text-xs font-medium text-primary hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
             >
-              {card.expanded ? 'Show fewer columns' : `Show all ${card.total} columns`}
+              {footerText(card)}
             </button>
           ) : null}
         </>
