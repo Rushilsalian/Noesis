@@ -1,0 +1,13 @@
+ok, partial, failed. Here's how to read a Noesis Lineage scan before you trust it.
+
+Every SQL Server module gets one of three. ok means the stored procedure, view or function parsed with no issues. Its reads, writes and calls are on the map.
+
+partial means at least one statement parsed and something didn't. In my test database, usp_dyn_rpt_by_tbl builds SQL at run time, so it gets dynamic_sql at line 21, and the static parts stay on the map.
+
+failed means nothing could be parsed. usp_enc_stub is WITH ENCRYPTION. Edges then come from sys.sql_expression_dependencies as references, so the object isn't silently empty.
+
+There are 8 issue codes, from temp_table_unresolved to parse_error. That whole test run came out 22 ok, 2 partial, 1 failed. Read the issues before you sign off a data lineage map.
+
+Save this for your first scan.
+
+#sqlserver #tsql #datalineage

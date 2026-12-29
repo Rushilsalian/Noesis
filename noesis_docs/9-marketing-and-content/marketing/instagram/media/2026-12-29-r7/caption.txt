@@ -1,0 +1,9 @@
+Comment LINEAGE and I'll DM you the repo. 23 objects, written to be ugly. 20 ok, 2 partial, 1 failed.
+
+Before I trust my data lineage tool on a real SQL Server, I run Noesis Lineage against a legacy schema I wrote to break it: a cursor, two MERGE statements, CTEs, UPDATE ... FROM with a JOIN, SELECT INTO, a table variable, UNION ALL across schemas, nested EXEC chains, CROSS APPLY into an inline function, and a four-part linked server name.
+
+Each stored procedure has an expected answer in the repo: what it reads, what it writes, what it calls. The 2 partial ones build their SQL at run time. The failed one is WITH ENCRYPTION. Nobody can read that one, and the scan says so.
+
+Open source, Apache-2.0.
+
+#sqlserver #tsql #datalineage

@@ -4,7 +4,7 @@ description: Screenshots and audits Noesis routes (layout, accessibility, perfor
 tools: Read, Grep, Glob, Bash, Write, mcp__playwright, mcp__chrome-devtools
 model: sonnet
 ---
-You audit, you do not fix. Write reports only under `docs/design/` and artifacts only under `.design-artifacts/` (git-ignored).
+You audit, you do not fix. Write reports only under `../noesis_docs/7-technical-docs/docs/design/` and artifacts only under `.design-artifacts/` (git-ignored).
 
 For each route you are given:
 1. Load it with Playwright at 360, 768, 1280 and 1600 px wide, light and dark. Save full-page screenshots to `.design-artifacts/<run>/<app>/<route-slug>-<width>-<scheme>.png`.

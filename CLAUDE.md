@@ -13,7 +13,7 @@
 
 When a product's repo status changes, update its `lab` stage in `apps/main-site/content/products/<slug>.mdx`. A product leaves the Lab only by an explicit founder decision.
 
-Read before non-trivial work: `TechnicalArchitecture.md`, `Execution.md`, `docs/handoffs/INDEX.md` + latest handoff, and the relevant `docs/specs/` file.
+Read before non-trivial work: `../noesis_docs/7-technical-docs/TechnicalArchitecture.md`, `../noesis_docs/8-progress-and-handoffs/Execution.md`, `../noesis_docs/8-progress-and-handoffs/docs/handoffs/INDEX.md` + latest handoff, and the relevant `../noesis_docs/7-technical-docs/docs/specs/` file.
 
 ---
 
@@ -71,9 +71,9 @@ tools/lineage-cli     Python CLI (PyPI: noesis-lineage)
 tools/lineage-mcp     noesis-lineage-mcp (stdio MCP server over the CLI core)
 tools/claude-skills   Claude skills: noesis-lineage, noesis-embed
 supabase/migrations   SQL migrations (noesis_ only)
-docs/specs            feature specs
-docs/handoffs         phase handoffs + INDEX.md
-prompts               phase prompts
+../noesis_docs/7-technical-docs/docs/specs            feature specs
+../noesis_docs/8-progress-and-handoffs/docs/handoffs         phase handoffs + INDEX.md
+../noesis_docs        all project documents (outside the public repo; phase prompts in 10-ai-workflow/prompts)
 ```
 
 ---
@@ -115,7 +115,7 @@ vercel --prod                 # production (only from main, after gates)
 ## Conventions
 
 - Contracts first in `packages/shared` (Zod); infer TS types from schemas.
-- Migration file names: `<timestamp>_noesis_<change>.sql`. Object names per `TechnicalArchitecture.md` §7.1.
+- Migration file names: `<timestamp>_noesis_<change>.sql`. Object names per `../noesis_docs/7-technical-docs/TechnicalArchitecture.md` §7.1.
 - Route handlers: validate input with Zod, check auth and membership first, return typed errors.
 - Data access: `withUserRls(userId, fn)` (`noesis_app` role + `noesis.user_id`) for user-scoped queries, `createServiceSupabase()` strictly server-only for auth internals, cron, storage, and explicit platform-admin actions. Never ship a browser Supabase client.
 - TypeScript: no `any`, no default exports except Next.js pages/layouts.
@@ -138,8 +138,8 @@ Subagents in `.claude/agents/`: architect, db-engineer, fullstack, frontend, dat
 
 ## Phases and handoffs
 
-- Always read `docs/handoffs/INDEX.md` and the latest handoff at session start.
-- Never end a phase without a handoff from `handoff-writer` using `docs/handoffs/TEMPLATE.md`.
+- Always read `../noesis_docs/8-progress-and-handoffs/docs/handoffs/INDEX.md` and the latest handoff at session start.
+- Never end a phase without a handoff from `handoff-writer` using `../noesis_docs/8-progress-and-handoffs/docs/handoffs/TEMPLATE.md`.
 - Handoffs report only verified facts (commands run, outputs, commits).
 
 ---

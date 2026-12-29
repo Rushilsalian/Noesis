@@ -1,0 +1,11 @@
+Before you send lineage.json to anyone, here's what's in it. Including the part I'd want flagged.
+
+One SQL Server scan with Noesis Lineage writes one data lineage file. It holds your tables, views, stored procedures and functions, their columns, and the reads, writes, calls, foreign keys and references between them. Plus the rules it found in each module: filters, joins, aggregations.
+
+Those rules are real snippets of your T-SQL, so literals come along. A filter like p.PersonType = 'IN' lands in the file exactly as written.
+
+What stays out unless you ask: full module SQL (--include-sql), server and database names (--include-names; otherwise you get SHA-256 hashes), and row counts (--row-counts). Table data never goes in, because the scan only reads catalog views.
+
+Save this for the next time someone asks "is it safe to share?"
+
+#sqlserver #datalineage #dba

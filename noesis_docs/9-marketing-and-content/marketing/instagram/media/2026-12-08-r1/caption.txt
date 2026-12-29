@@ -1,0 +1,11 @@
+Comment LINEAGE and I'll DM you the repo, plus the one command I use to run it on SQL Server.
+
+That procedure lives in a synthetic legacy schema I built to test the parser. You've got your own version of it somewhere. The one nobody wants to open.
+
+Noesis Lineage scans a SQL Server database through the catalog views, read-only. It maps which stored procedures read and write which tables, who calls whom, and the joins, filters and aggregations inside each module. Data lineage without reading 400 lines of T-SQL.
+
+You get one HTML file that opens offline. Nothing leaves your machine unless you run the share command yourself.
+
+It's open source, Apache-2.0.
+
+#sqlserver #storedprocedures #datalineage

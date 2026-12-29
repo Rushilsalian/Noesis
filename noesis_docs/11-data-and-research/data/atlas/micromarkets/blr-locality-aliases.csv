@@ -1,0 +1,24 @@
+kind,district,taluka,name,slug
+locality,Bengaluru Urban,,Indiranagar,indiranagar
+locality,Bengaluru Urban,,Koramangala,koramangala
+locality,Bengaluru Urban,,Whitefield,whitefield-itpl
+locality,Bengaluru Urban,,ITPL,whitefield-itpl
+locality,Bengaluru Urban,,Marathahalli,marathahalli-orr
+locality,Bengaluru Urban,,Bellandur,bellandur-hsr
+locality,Bengaluru Urban,,HSR Layout,bellandur-hsr
+locality,Bengaluru Urban,,Sarjapur Road,sarjapur-road
+locality,Bengaluru Urban,,Electronic City,electronic-city-bannerghatta
+locality,Bengaluru Urban,,Jayanagar,jayanagar-jp-nagar
+locality,Bengaluru Urban,,JP Nagar,jayanagar-jp-nagar
+locality,Bengaluru Urban,,Yeshwanthpur,yeshwanthpur-malleshwaram
+locality,Bengaluru Urban,,Malleshwaram,yeshwanthpur-malleshwaram
+locality,Bengaluru Urban,,Hebbal,hebbal-nagawara
+locality,Bengaluru North,,Yelahanka,yelahanka
+locality,Bengaluru Rural,,Devanahalli,devanahalli-airport
+locality,Bengaluru Urban,,MG Road,cbd-mg-road
+pincode,Bengaluru Urban,,560038,indiranagar
+pincode,Bengaluru Urban,,560034,koramangala
+pincode,Bengaluru Urban,,560066,whitefield-itpl
+pincode,Bengaluru Urban,,560103,bellandur-hsr
+pincode,Bengaluru Urban,,560100,electronic-city-bannerghatta
+

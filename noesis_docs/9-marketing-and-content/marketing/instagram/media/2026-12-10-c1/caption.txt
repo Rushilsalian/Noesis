@@ -1,0 +1,11 @@
+The only permission my SQL Server lineage scan needs is VIEW DEFINITION. Not db_datareader. Not sa.
+
+I'd want to know what a tool runs before I let it near production, so here's what Noesis Lineage does when it scans your stored procedures.
+
+It runs SELECTs against catalog views and connects with ApplicationIntent=ReadOnly. You only need VIEW DATABASE STATE if you ask it for row counts.
+
+Your module SQL stays out of the data lineage file unless you pass --include-sql. Server and database names stay out unless you pass --include-names. And there's no telemetry, no update check.
+
+Save this for the next time someone asks for sa to "just look at the schema".
+
+#sqlserver #dba #datalineage

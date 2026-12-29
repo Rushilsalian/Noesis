@@ -108,11 +108,6 @@ supabase db push
 
 ## Documentation
 
-- [`Overview.md`](Overview.md): product overview
-- [`TechnicalArchitecture.md`](TechnicalArchitecture.md): system design
-- [`Execution.md`](Execution.md): phases and workflow
-- [`docs/specs/`](docs/specs): feature specs
-- [`docs/handoffs/`](docs/handoffs): phase handoffs
 - [`CLAUDE.md`](CLAUDE.md): rules for AI-assisted development
 
 ## Contributing

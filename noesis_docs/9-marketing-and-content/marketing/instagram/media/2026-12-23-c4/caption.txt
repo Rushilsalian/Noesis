@@ -1,0 +1,14 @@
+Just inherited a SQL Server nobody documented? Read it in this order.
+
+1. What's on it: databases and their files.
+2. What depends on what: a data lineage map of which stored procedures read and write which tables. This is the step I built Noesis Lineage for, and it runs read-only.
+3. What runs on a schedule: SQL Agent jobs in msdb.
+4. What fires on its own: triggers.
+5. What's actually used: index usage stats, which reset when the service restarts.
+6. Who can change what: logins, users and role members.
+
+Step 2 doesn't cover 3 and 4 yet. Agent jobs and triggers aren't in v1, so check those by hand.
+
+Save this for your first week on a new database.
+
+#sqlserver #dba #datalineage

@@ -1,0 +1,17 @@
+What Noesis Lineage can't see in your SQL Server yet. Read this before you trust any data lineage map, mine included.
+
+Triggers first. They aren't covered in v1, so a trigger that writes to an audit table won't show up as a write.
+
+SSIS packages and SQL Agent jobs aren't covered either. If a job step runs a stored procedure, the map shows the proc, not the job.
+
+Column-level lineage through expressions isn't tracked. Edges carry column lists, not "this column became that one".
+
+Full-text predicates like CONTAINS aren't understood by the parser. That module gets a parse_error instead of a silent gap.
+
+Dynamic SQL built at run time is marked partial. WITH ENCRYPTION is marked failed.
+
+All of it is written down in the README. I'd rather you know the gaps up front.
+
+Follow for updates as items come off the list.
+
+#sqlserver #datalineage #dba
