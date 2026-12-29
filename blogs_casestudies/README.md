@@ -8,6 +8,10 @@ Ready-to-edit drafts for usenoesis.dev, Medium, LinkedIn and dev.to. Built from 
 
 At 1-2 posts a week this is roughly 12-16 weeks of content. Blogs 15-18 are not in the calendar below: slot them into weeks 11-14 (15, 16, 17, 18 in order) or swap them in for any week you want more Lineage-only content.
 
+## Published
+
+All blogs except 14 are live as guides in `apps/main-site/content/guides/` (2026-12-22), corrected against CLI 0.2.1 and retitled for measured keywords. **Edit the guide, not the draft here.** Blog 14 waits for founder approval. The case studies stay unpublished: 02 to 06 are illustrative scenarios, not customer stories.
+
 ## Rules these drafts follow (from CLAUDE.md and the site compliance test)
 
 1. **No invented customers, quotes, metrics or percentages.** Case studies 02-06 are **illustrative scenarios** and say so in the first lines. Only `cs-01` is based on a real write-up already on the site (`apps/main-site/content/case-studies.ts`). When you have a real user, replace a scenario with their story (with permission) and delete the "illustrative" label.

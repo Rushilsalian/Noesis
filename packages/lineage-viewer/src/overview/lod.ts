@@ -45,6 +45,24 @@ export function visibleClusterLabels(
     .slice(0, max);
 }
 
+/**
+ * Sigma divides node sizes by this. Zoomed out, dots shrink in step with the distance between them
+ * so they never merge into a solid disc; zoomed in, they grow slower than the map, up to a limit.
+ * `fit` is the size factor that keeps neighbours apart when the whole graph is on screen.
+ */
+export function sizeDivisor(cameraRatio: number, fit: number): number {
+  return Math.max(cameraRatio / fit, Math.sqrt(cameraRatio), MIN_DIVISOR);
+}
+
+/** Factor for dots drawn `pitch` pixels apart when the whole graph fits the view. */
+export function fitFactor(pitch: number): number {
+  return Math.min(1, Math.max(MIN_DOT_RADIUS, pitch * 0.38) / TYPICAL_NODE_SIZE);
+}
+
+const TYPICAL_NODE_SIZE = 3.5;
+const MIN_DIVISOR = 0.25;
+const MIN_DOT_RADIUS = 0.6;
+
 /** Node radius in sigma size units: grows slowly with degree so hubs stand out. */
 export function nodeSize(degree: number): number {
   return 1.8 + Math.min(3.2, Math.log2(1 + degree) * 0.7);

@@ -14,3 +14,5 @@
 **/playwright-report
 **/*.tsbuildinfo
 .vercel
+# Fetched at build time by the main-site prebuild (sha256-locked); never upload local copies.
+apps/main-site/public/assistant/*/

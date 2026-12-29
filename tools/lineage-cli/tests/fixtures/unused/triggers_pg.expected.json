@@ -1,0 +1,36 @@
+{
+  "reportVersion": 1,
+  "items": [
+    {
+      "id": "[public].[orders]",
+      "category": "table_unread",
+      "confidence": "low",
+      "reason": "Never read or written; not referenced by database code; apps may still use it; writing to it runs 1 trigger(s)"
+    },
+    {
+      "id": "[public].[refunds]",
+      "category": "table_unread",
+      "confidence": "low",
+      "reason": "Never read or written; not referenced by database code; apps may still use it; writing to it runs 1 trigger(s)"
+    },
+    {
+      "id": "[public].[audit_log]",
+      "category": "table_write_only",
+      "confidence": "high",
+      "reason": "Written but never read; not referenced by database code; apps may still use it"
+    }
+  ],
+  "summary": {
+    "total": 3,
+    "byCategory": {
+      "table_unread": 2,
+      "table_write_only": 1,
+      "view_unread": 0,
+      "procedure_uncalled": 0,
+      "function_uncalled": 0,
+      "broken_reference": 0
+    },
+    "high": 1,
+    "low": 2
+  }
+}

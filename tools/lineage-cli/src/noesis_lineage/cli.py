@@ -24,6 +24,8 @@ from noesis_lineage.graph import GraphOptions, GraphResult
 from noesis_lineage.scan import ScanSettings, run_scan, write_graph
 from noesis_lineage.validate import GraphValidationError
 
+MAX_WARNINGS = 20
+
 app = typer.Typer(
     name="noesis-lineage",
     help=(
@@ -159,6 +161,12 @@ def _snowflake_source(
     )
 
 
+NO_TRIGGERS_WARNING = (
+    "triggers are read for SQL Server and PostgreSQL only; what the triggers of this database "
+    "write is missing from the graph"
+)
+
+
 @app.command()
 def scan(
     database: Annotated[
@@ -219,10 +227,10 @@ def scan(
         bool, typer.Option("--include-names", help="Store the server and database names.")
     ] = False,
     row_counts: Annotated[bool, typer.Option("--row-counts", help="Add table row counts.")] = False,
-    timeout: Annotated[int, typer.Option("--timeout", min=1, help="Per-statement seconds.")] = 30,
+    timeout: Annotated[int, typer.Option("--timeout", min=1, help="Per-statement seconds.")] = 120,
     max_objects: Annotated[
         int, typer.Option("--max-objects", min=1, help="Abort above this many objects.")
-    ] = 50_000,
+    ] = 200_000,
     trust_server_certificate: Annotated[
         bool,
         typer.Option(
@@ -331,7 +339,7 @@ def scan(
         dump_catalog=dump_catalog,
     )
     try:
-        result = run_scan(source, scan_settings)
+        result = run_scan(source, scan_settings, report=lambda line: typer.echo(line, err=True))
     except DriverMissingError as exc:  # code `driver_missing`: install the extra
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(2) from None
@@ -351,12 +359,15 @@ def scan(
         f"Wrote {output}: {len(result.graph['nodes'])} nodes, {len(result.graph['edges'])} edges, "
         f"{len(result.graph['rules'])} rules "
         f"({counts['tables']} tables, {counts['views']} views, {counts['procedures']} procedures, "
-        f"{counts['functions']} functions). "
+        f"{counts['functions']} functions"
+        + (f", {counts['triggers']} triggers" if "triggers" in counts else "")
+        + "). "
         f"Parse: {summary['ok']} ok, {summary['partial']} partial, {summary['failed']} failed.",
         err=True,
     )
-    for warning in result.warnings:
-        typer.echo(f"warning: {warning}", err=True)
+    if dialect in {DialectMode.mysql, DialectMode.oracle}:
+        result.warnings.insert(0, NO_TRIGGERS_WARNING)
+    _print_warnings(result)
     if dump_catalog is not None:
         typer.echo(f"Wrote catalog snapshot to {dump_catalog} (contains module SQL).", err=True)
     typer.echo("Nothing was uploaded.", err=True)
@@ -377,6 +388,13 @@ class DbtDialect(StrEnum):
     mysql = "mysql"
     oracle = "oracle"
     snowflake = "snowflake"
+
+
+def _print_warnings(result: GraphResult) -> None:
+    for warning in result.warnings[:MAX_WARNINGS]:
+        typer.echo(f"warning: {warning}", err=True)
+    if len(result.warnings) > MAX_WARNINGS:
+        typer.echo(f"warning: and {len(result.warnings) - MAX_WARNINGS} more", err=True)
 
 
 def _scan_failed(exc: Exception) -> typer.Exit:
@@ -401,8 +419,7 @@ def _report_offline_scan(result: GraphResult, output: Path) -> None:
         f"{summary['partial']} partial, {summary['failed']} failed.",
         err=True,
     )
-    for warning in result.warnings:
-        typer.echo(f"warning: {warning}", err=True)
+    _print_warnings(result)
     typer.echo("Nothing was uploaded.", err=True)
 
 
@@ -414,7 +431,7 @@ def scan_files_command(
     ] = FilesDialect.tsql,
     catalog: Annotated[
         Path | None,
-        typer.Option("--catalog", help="Catalog snapshot JSON (v1 or v2) to load first."),
+        typer.Option("--catalog", help="Catalog snapshot JSON (v1 to v3) to load first."),
     ] = None,
     default_schema: Annotated[
         str | None,

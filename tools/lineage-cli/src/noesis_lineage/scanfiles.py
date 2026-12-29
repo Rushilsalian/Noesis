@@ -25,6 +25,7 @@ from noesis_lineage.catalog.source import (
     ObjectRow,
     ScriptRow,
     ScriptStatement,
+    TriggerRow,
 )
 from noesis_lineage.fswalk import MAX_FILE_BYTES, read_source_text, walk_files
 from noesis_lineage.graph import GraphOptions, GraphResult
@@ -57,6 +58,12 @@ from noesis_lineage.parse.statements import (
     sqlglot_dialect,
     table_parts,
 )
+from noesis_lineage.parse.triggers import (
+    NotATableTrigger,
+    TriggerHeader,
+    parse_pg_trigger,
+    parse_tsql_trigger,
+)
 from noesis_lineage.scan import build_graph
 from noesis_lineage.validate import validate_graph
 
@@ -73,6 +80,7 @@ _PG_PREFIX = _PG_TEMP | {
     "GLOBAL",
     "LOCAL",
     "UNLOGGED",
+    "CONSTRAINT",
 }
 _SCRIPT_WORTHY = DML_KINDS | {"EXEC", "CALL"}
 _PROC_WORTHY = _SCRIPT_WORTHY | {"BEGIN", "DECLARE", "REPLACE", "EXECUTE"}
@@ -95,11 +103,13 @@ class _Def:
     definition: str | None = None
     columns: list[ColumnRow] = field(default_factory=list)
     issues: list[Issue] = field(default_factory=list)
+    trigger: TriggerRow | None = None
 
 
 @dataclass(slots=True)
 class _FileScan:
     defs: list[_Def] = field(default_factory=list)
+    triggers: list[_Def] = field(default_factory=list)
     statements: list[ScriptStatement] = field(default_factory=list)
     worthy: bool = False
     issues: list[Issue] = field(default_factory=list)
@@ -190,6 +200,35 @@ def _table_def(
     return table, ctas
 
 
+# -- CREATE TRIGGER ---------------------------------------------------------------------------
+def _trigger_def(
+    header: TriggerHeader, default_schema: str, file: str, line: int, definition: str | None
+) -> _Def:
+    schema, table = _name_schema(header.table, default_schema)
+    fn = _name_schema(header.function, default_schema) if header.function else None
+    name = f"{table}.{header.name[-1]}" if fn is not None else header.name[-1]
+    row = TriggerRow(
+        schema=schema,
+        name=name,
+        parent_schema=schema,
+        parent_name=table,
+        timing=header.timing,
+        events=header.events,
+        definition=definition if fn is None else None,
+        function_schema=fn[0] if fn is not None else None,
+        function_name=fn[1] if fn is not None else None,
+        old_table=header.old_table,
+        new_table=header.new_table,
+    )
+    return _Def(schema, name, "TR", file, line, trigger=row)
+
+
+def _trigger_issue(exc: SplitError, line: int) -> Issue:
+    if isinstance(exc, NotATableTrigger):
+        return ("unsupported_statement", "DDL and logon triggers are not analysed", line)
+    return ("parse_error", f"Could not read the TRIGGER header ({exc})", line)
+
+
 # -- per-dialect file discovery ---------------------------------------------------------------
 def _discover_tsql(text: str, file: str, default_schema: str, out: _FileScan) -> None:
     for batch in split_batches(text):
@@ -222,6 +261,16 @@ def _discover_tsql(text: str, file: str, default_schema: str, out: _FileScan) ->
                 module.definition = None if header.encrypted else batch.text[first.start :].rstrip()
                 out.defs.append(module)
                 continue
+            if word == "TRIGGER":
+                line = batch.first_line + first.line - 1
+                try:
+                    trigger = parse_tsql_trigger(tokens)
+                except SplitError as exc:
+                    out.issues.append(_trigger_issue(exc, line))
+                    continue
+                body = None if trigger.encrypted else batch.text[first.start :].rstrip()
+                out.triggers.append(_trigger_def(trigger, default_schema, file, line, body))
+                continue
         for stmt in split_statements(tokens, batch.text):
             line = batch.first_line + stmt.line - 1
             second = upper(stmt.tokens[1]) if len(stmt.tokens) > 1 else ""
@@ -231,7 +280,8 @@ def _discover_tsql(text: str, file: str, default_schema: str, out: _FileScan) ->
                     out.defs.append(table)
                 continue
             if stmt.kind in {"CREATE", "ALTER"} and second == "TRIGGER":
-                out.issues.append(("unsupported_statement", "Triggers are not analysed", line))
+                message = "A trigger must start its batch; put GO before it"
+                out.issues.append(("unsupported_statement", message, line))
             out.statements.append(ScriptStatement(stmt.text, line))
             out.worthy = out.worthy or stmt.kind in _SCRIPT_WORTHY
 
@@ -281,7 +331,13 @@ def _discover_pg(text: str, file: str, default_schema: str, out: _FileScan) -> N
                     continue
                 # CREATE TABLE ... AS SELECT also reads other tables: analyse it as a statement
             elif word == "TRIGGER":
-                out.issues.append(("unsupported_statement", "Triggers are not analysed", line))
+                try:
+                    trigger = parse_pg_trigger(tokens)
+                except SplitError as exc:
+                    out.issues.append(_trigger_issue(exc, line))
+                    continue
+                out.triggers.append(_trigger_def(trigger, default_schema, file, line, None))
+                continue
         out.statements.append(ScriptStatement(seg, line))
         out.worthy = out.worthy or ctas or words[0] in _SCRIPT_WORTHY
 
@@ -415,6 +471,7 @@ def collect_files(
     warnings += walk.warnings
 
     defs: dict[tuple[str, str], _Def] = {}
+    triggers: dict[tuple[str, str], _Def] = {}
     scripts: list[tuple[str, _FileScan]] = []
     for rel in walk.files:
         try:
@@ -433,9 +490,10 @@ def collect_files(
             _discover_proc(text, rel, schema_default, scan, dialect)
         else:
             _discover_tsql(text, rel, schema_default, scan)
-        for d in scan.defs:
+        for d in [*scan.defs, *scan.triggers]:
+            known = defs if d.trigger is None else triggers
             key = (d.schema.lower(), d.name.lower())
-            earlier = defs.get(key)
+            earlier = known.get(key)
             if earlier is not None:
                 d.issues = [
                     *earlier.issues,
@@ -448,9 +506,9 @@ def collect_files(
                 ]
             if truncated:
                 d.issues.append(scan.issues[0])
-            defs[key] = d
+            known[key] = d
         own_issues = any(code != "truncated" for code, _, _ in scan.issues)
-        if scan.worthy or own_issues or (truncated and not scan.defs):
+        if scan.worthy or own_issues or (truncated and not (scan.defs or scan.triggers)):
             scripts.append((rel, scan))
 
     overridden = set(defs)
@@ -464,6 +522,9 @@ def collect_files(
         for d in data.dependencies
         if (d.referencing_schema.lower(), d.referencing_name.lower()) not in overridden
     ]
+    data.triggers = [t for t in data.triggers if (t.schema.lower(), t.name.lower()) not in triggers]
+    for t in data.triggers:
+        data.notes[(t.schema.lower(), t.name.lower())] = NodeNote(origin="catalog")
     for o in data.objects:
         data.notes[(o.schema.lower(), o.name.lower())] = NodeNote(origin="catalog")
     for key in sorted(defs):
@@ -472,6 +533,12 @@ def collect_files(
         data.columns += d.columns
         if d.type_code != "U":
             data.modules.append(ModuleRow(d.schema, d.name, d.definition))
+        data.notes[key] = NodeNote(origin="ddl", file=d.file, line=d.line, issues=tuple(d.issues))
+
+    for key in sorted(triggers):
+        d = triggers[key]
+        if d.trigger is not None:
+            data.triggers.append(d.trigger)
         data.notes[key] = NodeNote(origin="ddl", file=d.file, line=d.line, issues=tuple(d.issues))
 
     seen_ids: set[str] = {node_id(o.schema, o.name) for o in data.objects}

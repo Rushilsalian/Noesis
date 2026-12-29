@@ -271,7 +271,7 @@ The device-start response returns the lineage host as `verificationUri`.
 | `maxObjectsPerScan` (hosted) | 2,000 | 20,000 | 20,000 |
 | `members` (allowed to use gated features) | 1 | 3 | 15 |
 | `storedCompare` | no | yes | yes |
-| **Monthly INR (proposed, founder to confirm before M8 ships)** | ₹0 | ₹1,499 | ₹4,999 |
+| **Monthly INR (set 2026-12-18, founder decision)** | ₹0 | ₹999 | ₹3,999 |
 
 Every plan keeps one active scan per workspace. The hard caps (5,000 modules, 20 MiB) send big databases to the CLI.
 
@@ -433,6 +433,8 @@ The founder adds a DNS record only if the domain's DNS is not managed in Vercel.
   - schema/database super-nodes laid out by ELK (≤ 500 clusters)
   - in-cluster positions from ForceAtlas2 in a worker
   - labels shown only above a zoom threshold
+  - a schema over 1,500 objects is split into connected parts of ≤ 1,000, so every object can be opened in detail
+  - zoomed in, only the edges of objects on screen are drawn (≤ 20,000)
 - **Detail mode** keeps React Flow + ELK for one cluster or an N-hop neighbourhood of ≤ 1,500 nodes.
 - Layouts are cached in IndexedDB by graph sha + cluster.
 - **Budget** (bench at 20,000 nodes / 60,000 edges / 40 schemas, production build, 4× CPU throttle, median of 5):

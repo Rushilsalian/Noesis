@@ -1,0 +1,72 @@
+---
+slug: white-label-analytics-for-saas
+title: "White-label analytics for SaaS: what to check before you embed it"
+seoTitle: "White-Label Analytics for SaaS: A Buyer Checklist"
+description: "What white-label, customer-facing analytics needs beyond a logo swap: theming, tenant isolation, pricing that scales and a clean way out. A checklist for SaaS teams."
+keyword: white label analytics
+topic: embedded-analytics
+product: embed
+date: 2026-12-22
+---
+
+**White-label analytics is a dashboard product that you embed in your own software under your own brand, so your customers never see the vendor.** It lets a SaaS team offer customer-facing analytics without building charts, filters and access control from scratch.
+
+Swapping a logo is the easy part. These are the checks that decide whether it works in production.
+
+## 1. Branding goes all the way down
+
+- Can you remove the "powered by" badge, and on which plan?
+- Can you set colours, fonts, spacing and dark mode, or only a logo?
+- Do error, empty and loading states match your product too?
+- Do scheduled emails carry your brand?
+
+An iframe that looks almost right is worse than a simple table that looks native.
+
+## 2. Each customer sees only their own data
+
+This is the check that matters most. Ask the vendor one question: **where does the tenant filter come from?**
+
+The right answer is a token your server signs, applied by their server to every query. If the browser can choose the tenant, a customer can choose someone else's. See [seven multi-tenant analytics mistakes](/guides/multi-tenant-analytics-mistakes) for what goes wrong and a ten-minute test.
+
+## 3. Your database stays safe
+
+- The connection should work with a read-only login.
+- Queries need timeouts and row limits, so one dashboard cannot slow your product.
+- Results should be cached per tenant.
+
+## 4. Pricing survives your growth
+
+Work out the cost for the customers you expect in two years, not today.
+
+| Model | Watch for |
+|---|---|
+| Per viewer | Cost rises with every customer login |
+| Monthly active viewers | Fair for occasional use; check what happens above the limit |
+| Flat fee | Predictable; check the caps on dashboards and data |
+| "Contact sales" | You cannot model your margin until you have a quote |
+
+## 5. Developers can integrate it in days
+
+- Is there a React component or web component, or only an iframe?
+- Is the client SDK open for you to inspect? It runs inside your app.
+- Can you create test tokens and try two tenants side by side before paying?
+
+## 6. You can leave
+
+Ask how dashboards and dataset definitions are exported. Definitions stored as data are easier to move than screens built by hand.
+
+## Where Embed by Noesis fits
+
+[Embed by Noesis](/products/embed) is built for small B2B SaaS teams:
+
+- **Branding:** themeable with CSS custom properties, and no "powered by" badge on paid plans. The free plan shows the badge.
+- **Isolation:** your server mints a short-lived signed token, and the tenant filter is injected server-side on every query. A dataset without a tenant column cannot be embedded.
+- **Database safety:** read-only connections to PostgreSQL, MySQL, SQL Server, BigQuery, Snowflake or ClickHouse, with timeouts and row caps.
+- **Integration:** an Apache-2.0 SDK with React and web components.
+- **Pricing:** [published monthly plans in INR](/pricing), with limits on published dashboards and monthly active viewers.
+
+It is not the right choice if your customers need to build their own reports from scratch, or if you need a full internal BI tool.
+
+## Still deciding whether to build?
+
+Read [embedded analytics: build vs buy](/guides/embedded-analytics-build-vs-buy). Build if analytics is your product. Buy if it is a feature your customers need so that they stay.

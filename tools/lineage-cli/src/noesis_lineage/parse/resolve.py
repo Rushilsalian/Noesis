@@ -20,6 +20,7 @@ _TYPE_BY_CODE = {
     "TF": "function",
     "SCRIPT": "script",  # a .sql file with statements (scan-files); never a database object code
 }
+_ROUTINES = frozenset({"procedure", "function"})
 MAX_SYNONYM_HOPS = 5
 DEFAULT_SCHEMAS = {
     "tsql": "dbo",
@@ -94,15 +95,25 @@ class Resolver:
         self._global_default = default_schema
         self._local: dict[tuple[str, str], NodeInfo] = {}
         self._synonyms: dict[tuple[str, str], str] = {}
+        self.collisions: list[str] = []  # ids shared by different objects; only one is kept
         for o in objects:
             if o.type_code in _TYPE_BY_CODE:
                 key = (o.schema.lower(), o.name.lower())
-                self._local.setdefault(
-                    key,
-                    NodeInfo(
-                        node_id(o.schema, o.name), _TYPE_BY_CODE[o.type_code], o.schema, o.name
-                    ),
+                info = NodeInfo(
+                    node_id(o.schema, o.name), _TYPE_BY_CODE[o.type_code], o.schema, o.name
                 )
+                known = self._local.get(key)
+                if known is None:
+                    self._local[key] = info
+                    continue
+                routine, relation = info.type in _ROUTINES, known.type not in _ROUTINES
+                if routine and not relation:
+                    continue  # overloads share one node
+                # Ids are case-insensitive and have no object kind: one node per name. A table or
+                # view wins over a routine, whatever order the catalog lists them in.
+                if not routine and not relation:
+                    self._local[key] = info
+                self.collisions.append(info.id)
         for s in synonyms:
             self._synonyms[(s.schema.lower(), s.name.lower())] = s.base_object_name
         self.extra_nodes: dict[str, NodeInfo] = {}  # external and synthesised nodes

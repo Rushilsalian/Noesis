@@ -13,34 +13,41 @@ export const MYSQL_VERSION = 'SELECT VERSION()';
 export const MYSQL_DB_NAME = 'SELECT DATABASE()';
 
 /** The schema filter appears once per UNION branch, so the parameters repeat. */
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mysqlObjects = (n: number): string =>
   "SELECT TABLE_SCHEMA, TABLE_NAME, CASE TABLE_TYPE WHEN 'VIEW' THEN 'V' ELSE 'U' END FROM information_schema.TABLES " +
   `WHERE TABLE_SCHEMA NOT IN ${SYSTEM}${inList('TABLE_SCHEMA', n)} UNION ALL ` +
   "SELECT ROUTINE_SCHEMA, ROUTINE_NAME, CASE ROUTINE_TYPE WHEN 'PROCEDURE' THEN 'P' ELSE 'FN' END FROM information_schema.ROUTINES " +
   `WHERE ROUTINE_SCHEMA NOT IN ${SYSTEM}${inList('ROUTINE_SCHEMA', n)} ORDER BY 1, 2`;
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mysqlColumns = (n: number): string =>
   'SELECT TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE FROM information_schema.COLUMNS ' +
   `WHERE TABLE_SCHEMA NOT IN ${SYSTEM}${inList('TABLE_SCHEMA', n)} ORDER BY TABLE_SCHEMA, TABLE_NAME, ORDINAL_POSITION`;
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mysqlForeignKeys = (n: number): string =>
   'SELECT CONSTRAINT_NAME, TABLE_SCHEMA, TABLE_NAME, REFERENCED_TABLE_SCHEMA, REFERENCED_TABLE_NAME, COLUMN_NAME ' +
   'FROM information_schema.KEY_COLUMN_USAGE WHERE REFERENCED_TABLE_NAME IS NOT NULL ' +
   `AND TABLE_SCHEMA NOT IN ${SYSTEM}${inList('TABLE_SCHEMA', n)} ORDER BY TABLE_SCHEMA, TABLE_NAME, CONSTRAINT_NAME, ORDINAL_POSITION`;
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mysqlRowCounts = (n: number): string =>
   'SELECT TABLE_SCHEMA, TABLE_NAME, COALESCE(TABLE_ROWS, 0) FROM information_schema.TABLES ' +
   `WHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_SCHEMA NOT IN ${SYSTEM}${inList('TABLE_SCHEMA', n)} ORDER BY TABLE_SCHEMA, TABLE_NAME`;
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mysqlParameters = (n: number): string =>
   "SELECT SPECIFIC_SCHEMA, SPECIFIC_NAME, COALESCE(PARAMETER_MODE, 'IN'), PARAMETER_NAME, DTD_IDENTIFIER " +
   'FROM information_schema.PARAMETERS ' +
   `WHERE PARAMETER_NAME IS NOT NULL AND SPECIFIC_SCHEMA NOT IN ${SYSTEM}${inList('SPECIFIC_SCHEMA', n)} ORDER BY SPECIFIC_SCHEMA, SPECIFIC_NAME, ORDINAL_POSITION`;
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mysqlViews = (n: number): string =>
   'SELECT TABLE_SCHEMA, TABLE_NAME, VIEW_DEFINITION FROM information_schema.VIEWS ' +
   `WHERE TABLE_SCHEMA NOT IN ${SYSTEM}${inList('TABLE_SCHEMA', n)} ORDER BY TABLE_SCHEMA, TABLE_NAME`;
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const mysqlRoutines = (n: number): string =>
   'SELECT ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE, DTD_IDENTIFIER, ROUTINE_DEFINITION FROM information_schema.ROUTINES ' +
   `WHERE ROUTINE_SCHEMA NOT IN ${SYSTEM}${inList('ROUTINE_SCHEMA', n)} ORDER BY ROUTINE_SCHEMA, ROUTINE_NAME`;
@@ -107,6 +114,7 @@ export const readMysqlCatalog: CatalogReader = async (db, opts) => {
     modules.push({
       schema: str(r[0]),
       name: str(r[1]),
+      // no-string-sql: allow -- CREATE text for the lineage parser, never executed; names quoted by quote()
       definition: body ? `CREATE VIEW ${quote(str(r[0]))}.${quote(str(r[1]))} AS ${body}` : null,
     });
   }

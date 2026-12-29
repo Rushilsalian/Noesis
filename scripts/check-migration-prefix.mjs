@@ -656,6 +656,11 @@ export const REVIEWED_EXCEPTIONS = {
     rules: ['drop-name', 'dynamic-sql'],
     reason: 'one-off drop of noesis_patchwire_* objects listed from pg_catalog with format(%I); security-reviewed, applied 2026-12-10',
   },
+  '20261211000100_noesis_lineage_billing_guard.sql': {
+    sha256: '0585236a96c01e6305715dcc1b2b5691ddf9a1f1eb2dbde423d75d166a20e200',
+    rules: ['dynamic-sql'],
+    reason: 'two execute statements that join fixed string literals with || (no identifiers or input in the SQL text; values bound with using $1/$2), guarded by to_regclass for a table created later; applied 2026-12-11',
+  },
 };
 
 export const contentSha256 = (text) => createHash('sha256').update(text.replace(/\r\n/g, '\n')).digest('hex');

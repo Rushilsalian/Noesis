@@ -173,7 +173,7 @@ export interface LineagePlanDefinition extends SellablePlan {
 }
 
 /**
- * PROPOSED prices (INR per month): the founder confirms them before M8 ships. Limits are the section 6 table.
+ * Prices (INR per month) set 2026-12-18 by founder decision. Limits are the section 6 table.
  * The CLI, MCP server and VS Code extension are free and open source regardless of plan.
  */
 export const LINEAGE_PLAN_DEFINITIONS: Readonly<Record<LineagePlanSlug, LineagePlanDefinition>> = {
@@ -203,8 +203,8 @@ export const LINEAGE_PLAN_DEFINITIONS: Readonly<Record<LineagePlanSlug, LineageP
     slug: 'lineage_pro',
     productSlug: 'lineage',
     name: 'Lineage Pro',
-    monthlyInr: 1499,
-    tagline: 'Scheduled-style hosted scans and history for a small data team.',
+    monthlyInr: 999,
+    tagline: 'More hosted scans, longer history and scan compare for a small data team.',
     features: [
       '50 hosted scans a month and 100 stored scans, kept 180 days',
       '5 datasources and 3 members',
@@ -226,7 +226,7 @@ export const LINEAGE_PLAN_DEFINITIONS: Readonly<Record<LineagePlanSlug, LineageP
     slug: 'lineage_team',
     productSlug: 'lineage',
     name: 'Lineage Team',
-    monthlyInr: 4999,
+    monthlyInr: 3999,
     tagline: 'Shared lineage history across a larger team and many databases.',
     features: [
       '200 hosted scans a month and 500 stored scans, kept 365 days',

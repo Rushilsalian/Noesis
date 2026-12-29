@@ -1,6 +1,7 @@
 import { Bullets, ButtonLink, CtaBand, PageHero, Section } from '../../components/blocks';
 import { ProductCard } from '../../components/product-card';
 import { pageMetadata } from '../../components/seo';
+import { openSourceCodeLocations, openSourceCommitments } from '../../content/pages';
 import { getBrandRegistry } from '../../lib/registry';
 import { GITHUB_URL, webAppLinks } from '../../lib/site-config';
 
@@ -11,13 +12,6 @@ export const metadata = pageMetadata(
   'Lineage by Noesis, the Embed SDK, and our commitment to open-source tooling.',
 );
 
-const COMMITMENTS = [
-  'Lineage CLI and local viewer are licensed under Apache-2.0 and never upload anything unless you run an explicit share command.',
-  'The Lineage MCP server is Apache-2.0 too. It runs locally over stdio and has no share tool, so an agent cannot upload your schema.',
-  'The noesis-embed React and web component SDK is open source under Apache-2.0 so you can inspect every token and request.',
-  'Future developer tools will ship open source wherever local execution and auditability help teams adopt them.',
-] as const;
-
 export default function OpenSourcePage() {
   const registry = getBrandRegistry();
   const openSourceProducts = registry.products.filter((p) => p.openSource);
@@ -25,7 +19,6 @@ export default function OpenSourcePage() {
   return (
     <>
       <PageHero
-        eyebrow="Open source"
         title="Built in the open where it matters."
         lead="Local-first CLI tools and client SDKs belong in the open so engineering teams can inspect, audit and run them without lock-in."
         actions={
@@ -42,7 +35,6 @@ export default function OpenSourcePage() {
 
       <Section
         id="projects"
-        eyebrow="Apache-2.0 repositories"
         title="Open-source products today."
         lead="Generated from the studio registry."
       >
@@ -55,8 +47,17 @@ export default function OpenSourcePage() {
         </ul>
       </Section>
 
-      <Section id="principles" tone="muted" eyebrow="Why open source" title="Inspectable by default.">
-        <Bullets items={COMMITMENTS} />
+      <Section id="code" title="Where the code lives.">
+        <Bullets items={openSourceCodeLocations} />
+        <div className="mt-6">
+          <ButtonLink href={GITHUB_URL} external arrow>
+            Open github.com/usenoesis/Noesis
+          </ButtonLink>
+        </div>
+      </Section>
+
+      <Section id="principles" tone="muted" title="Inspectable by default.">
+        <Bullets items={openSourceCommitments} />
       </Section>
 
       <CtaBand

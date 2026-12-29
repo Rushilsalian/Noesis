@@ -1,0 +1,10 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "outputs": ["$TURBO_EXTENDS$", "public/assistant/*/**"],
+      "env": ["$TURBO_EXTENDS$", "NEXT_PUBLIC_ASSISTANT"]
+    }
+  }
+}

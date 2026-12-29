@@ -3,7 +3,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { buildScanInvocation, DEFAULT_COMMAND, displayInvocation } from './cli';
 import type { GraphIndex } from './graph';
-import { columnsOf, summarise, summaryText } from './impact';
+import { columnsOf, MODULE_TYPES, summarise, summaryText } from './impact';
 import { matchDocument, nodeAtLine, QUALIFIED_NAME_PATTERN, resolveName, splitQualifiedName, type DocumentNode } from './match';
 import { CONFIG, GraphStore, workspaceRoot, type StoreState } from './store';
 import { ImpactTree } from './tree';
@@ -159,7 +159,7 @@ export function activate(context: vscode.ExtensionContext): void {
                 .join(', ') + (ids.length > 8 ? `, and ${ids.length - 8} more` : '');
         const md = new vscode.MarkdownString(undefined, false);
         md.appendMarkdown(`**${mdEscape(node.name)}** · ${node.type} in \`${node.schema.replaceAll('`', "'")}\`\n\n`);
-        if (node.type === 'view' || node.type === 'procedure' || node.type === 'function') {
+        if (MODULE_TYPES.has(node.type)) {
           md.appendMarkdown(`Reads: ${list(s.reads)}\n\nWrites: ${list(s.writes)}\n\n`);
         }
         md.appendMarkdown(`Readers: ${list(s.readers)}\n\nWriters: ${list(s.writers)}\n\nImpacts ${s.downstream} downstream, depends on ${s.upstream} upstream.`);

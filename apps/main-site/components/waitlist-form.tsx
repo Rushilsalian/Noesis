@@ -3,6 +3,7 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { WaitlistResponseSchema, type ProductStatus } from '@noesis/shared';
+import { trackEvent } from '../lib/analytics';
 
 export interface WaitlistFormProps {
   productSlug: string;
@@ -127,7 +128,9 @@ export function WaitlistForm({ productSlug, productName, status, source = 'produ
       }
 
       const parsed = WaitlistResponseSchema.safeParse(json);
-      setDone({ alreadyJoined: parsed.success ? parsed.data.alreadyJoined : false });
+      const alreadyJoined = parsed.success ? parsed.data.alreadyJoined : false;
+      if (!alreadyJoined) trackEvent('generate_lead', { product: productSlug });
+      setDone({ alreadyJoined });
     } catch {
       setErrors({ form: 'Network error while submitting. Your details were kept so you can retry.' });
       setTimeout(() => errorSummaryRef.current?.focus(), 0);

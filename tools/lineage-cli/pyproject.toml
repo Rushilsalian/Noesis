@@ -34,7 +34,9 @@ oracle = ["oracledb>=2.0"]  # thin mode only; no Oracle Client needed
 snowflake = ["snowflake-connector-python>=3.6"]
 
 [project.urls]
-Homepage = "https://github.com/usenoesis/Noesis/tree/main/tools/lineage-cli"
+Homepage = "https://www.usenoesis.dev/products/lineage"
+Documentation = "https://github.com/usenoesis/Noesis/tree/main/tools/lineage-cli"
+Guides = "https://www.usenoesis.dev/guides"
 Repository = "https://github.com/usenoesis/Noesis"
 Issues = "https://github.com/usenoesis/Noesis/issues"
 

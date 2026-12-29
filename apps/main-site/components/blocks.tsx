@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { cn } from '@noesis/ui/lib/cn';
 import type { ProductFeature } from '@noesis/shared';
+import type { MarketingBand } from '@noesis/ui/tokens/marketing';
+import { anchorSlug } from '../content/assistant/anchors';
 import { FeatureIcon } from './icons';
 
 export function Container({
@@ -15,124 +17,69 @@ export function Container({
   className?: string;
 }) {
   return (
-    <div className={cn('mx-auto w-full px-5 sm:px-8', narrow ? 'max-w-3xl' : 'max-w-6xl', className)}>
+    <div className={cn('mx-auto w-full px-5 sm:px-8', narrow ? 'max-w-3xl' : 'max-w-7xl', className)}>
       {children}
     </div>
   );
 }
 
-/** Mono uppercase label above a headline. */
-export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <p
-      className={cn(
-        'font-mono text-caption font-medium uppercase tracking-[0.14em] text-muted-foreground',
-        className,
-      )}
-    >
-      {children}
-    </p>
-  );
-}
+export type BandTone = MarketingBand | 'ink';
 
-/** Small status pill (Early access, Coming soon). Text, never colour alone. */
-export function StatusPill({ children }: { children: ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-0.5 font-mono text-caption font-medium text-muted-foreground">
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-highlight" />
-      {children}
-    </span>
-  );
-}
+const TRACKS: Record<MarketingBand, string> = {
+  lineage: 'bg-line-lineage',
+  embed: 'bg-line-embed',
+  gitql: 'bg-line-gitql',
+};
 
-/**
- * Decorative backdrop for dark bands: blueprint grid (marketing.css), a soft primary glow from the top
- * and a few grid cells that pulse only when motion is allowed. Absolutely positioned: no layout impact.
- */
-export function BlueprintBackdrop() {
-  const cells = [
-    [3, 2],
-    [7, 5],
-    [12, 1],
-    [19, 3],
-    [26, 2],
-    [31, 6],
-    [36, 1],
-    [41, 4],
-  ] as const;
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="mk-grid mk-grid-fade absolute inset-0" />
-      {cells.map(([x, y], i) => (
-        <span
-          key={`${x}-${y}`}
-          className="absolute size-[31px] bg-primary/10 motion-safe:animate-pulse"
-          style={{ left: x * 32, top: y * 32, animationDelay: `${i * 700}ms`, animationDuration: '4s' }}
-        />
-      ))}
-      <div className="absolute inset-x-0 top-0 h-[560px] bg-[radial-gradient(55%_60%_at_50%_0%,color-mix(in_srgb,var(--primary)_22%,transparent),transparent)]" />
-    </div>
-  );
-}
-
-/** Forced-dark band (`.dark` scope from @noesis/ui) with the blueprint backdrop. */
-export function DarkBand({
+/** Full-bleed dark band. Product tones tint it and end in a track of the line colour. */
+export function Band({
   children,
+  tone = 'ink',
   className,
   labelledBy,
-  style,
 }: {
   children: ReactNode;
+  tone?: BandTone;
   className?: string;
   labelledBy?: string;
-  style?: import('react').CSSProperties;
 }) {
   return (
     <section
       aria-labelledby={labelledBy}
-      style={style}
-      className={cn('dark relative isolate overflow-hidden border-b border-border bg-background text-foreground', className)}
+      className={cn(
+        tone === 'ink' ? 'dark' : `mk-band-${tone}`,
+        'border-b border-border bg-background text-foreground',
+        className,
+      )}
     >
-      <BlueprintBackdrop />
-      <div className="relative">{children}</div>
+      {children}
+      {tone === 'ink' ? null : <div aria-hidden="true" className={cn('h-1', TRACKS[tone])} />}
     </section>
   );
 }
 
 export function Section({
   id,
-  eyebrow,
   title,
   lead,
   children,
   tone = 'default',
-  center,
 }: {
   id?: string;
-  eyebrow?: string;
   title: string;
   lead?: string;
   children?: ReactNode;
   tone?: 'default' | 'muted';
-  center?: boolean;
 }) {
   const headingId = id ? `${id}-title` : undefined;
   return (
-    <section
-      id={id}
-      aria-labelledby={headingId}
-      className={cn('py-20 sm:py-28', tone === 'muted' && 'border-y border-border bg-card')}
-    >
+    <section id={id} aria-labelledby={headingId} className={cn('border-b border-border py-14 sm:py-20', tone === 'muted' && 'bg-muted')}>
       <Container>
-        <div className={cn('mb-12 max-w-2xl', center && 'mx-auto text-center')}>
-          {eyebrow ? <Eyebrow className="mb-4">{eyebrow}</Eyebrow> : null}
-          <h2
-            id={headingId}
-            className="font-display text-h1 font-medium tracking-tight text-balance sm:text-[length:calc(var(--text-display)*0.8)] sm:leading-[1.1]"
-          >
+        <div className="mb-9 grid gap-x-16 gap-y-3 lg:grid-cols-2 lg:items-start">
+          <h2 id={headingId} className="max-w-xl text-h1">
             {title}
           </h2>
-          {lead ? <p className="mt-4 text-lg text-pretty text-muted-foreground">{lead}</p> : null}
+          {lead ? <p className="max-w-xl text-pretty text-muted-foreground">{lead}</p> : null}
         </div>
         {children}
       </Container>
@@ -140,52 +87,49 @@ export function Section({
   );
 }
 
-/** Product and secondary page hero: a dark band, Newsreader headline, optional visual. */
+/** Lets long identifiers such as CONVERT_IMPLICIT wrap at underscores on narrow screens. */
+function breakable(title: string): ReactNode {
+  return title.split('_').flatMap((part, i) => (i === 0 ? [part] : ['_', <wbr key={i} />, part]));
+}
+
+/** Secondary page hero. */
 export function PageHero({
-  eyebrow,
   title,
   lead,
   actions,
-  visual,
   status,
+  tone = 'ink',
+  headingId = 'page-title',
 }: {
-  eyebrow?: string;
   title: string;
   lead: string;
   actions?: ReactNode;
-  visual?: ReactNode;
-  status?: ReactNode;
+  /** Factual state of the page, such as "Draft". */
+  status?: string;
+  tone?: BandTone;
+  /** Anchor the assistant links to; keep it stable. */
+  headingId?: string;
 }) {
   return (
-    <DarkBand labelledBy="page-title">
-      <Container
-        className={cn('py-16 sm:py-24', visual && 'grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16')}
-      >
-        <div className="max-w-2xl">
-          {eyebrow || status ? (
-            <div className="mb-6 flex flex-wrap items-center gap-3">
-              {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-              {status}
-            </div>
-          ) : null}
-          <h1 id="page-title" className="mk-display text-h1 text-balance sm:text-display">
-            {title}
-          </h1>
-          <p className="mt-6 text-lg text-pretty text-muted-foreground">{lead}</p>
-          {actions ? <div className="mt-9 flex flex-wrap gap-3">{actions}</div> : null}
-        </div>
-        {visual ? <div className="min-w-0">{visual}</div> : null}
+    <Band labelledBy={headingId} tone={tone}>
+      <Container className="py-12 sm:py-16">
+        {status ? <p className="mb-4 w-fit rounded-md border border-input px-2.5 text-small font-semibold">{status}</p> : null}
+        <h1 id={headingId} className="mk-display max-w-4xl">
+          {breakable(title)}
+        </h1>
+        <p className="mt-5 max-w-2xl text-pretty text-muted-foreground">{lead}</p>
+        {actions ? <div className="mt-8 flex flex-wrap gap-3">{actions}</div> : null}
       </Container>
-    </DarkBand>
+    </Band>
   );
 }
 
 const buttonBase =
-  'group inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 ease-standard';
+  'group inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-small font-semibold whitespace-nowrap transition-colors duration-150 ease-standard';
 
 const buttonVariants = {
-  primary: 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90',
-  secondary: 'border border-input/70 bg-card text-foreground hover:border-input hover:bg-muted',
+  primary: 'bg-primary text-primary-foreground hover:bg-primary/85',
+  secondary: 'border border-input text-foreground hover:border-foreground hover:bg-accent',
 } as const;
 
 function ArrowIcon({ external }: { external: boolean }) {
@@ -246,7 +190,7 @@ export function ArrowLink({
   className?: string;
 }) {
   const cls = cn(
-    'group inline-flex min-h-6 items-center gap-1.5 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline',
+    'group inline-flex min-h-6 items-center gap-1.5 rounded-sm font-semibold text-foreground underline underline-offset-[5px] decoration-foreground/30 hover:decoration-foreground',
     className,
   );
   const icon = <ArrowIcon external={Boolean(external)} />;
@@ -268,14 +212,14 @@ export function ArrowLink({
 
 export function Bullets({ items }: { items: readonly string[] }) {
   return (
-    <ul className="grid max-w-3xl gap-3.5">
+    <ul className="grid max-w-3xl gap-2.5">
       {items.map((t) => (
         <li key={t} className="flex gap-3">
           <span
             aria-hidden="true"
-            className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-sm bg-primary/12 text-primary"
+            className="mt-1 shrink-0 text-primary"
           >
-            <Check className="size-3.5" strokeWidth={2.5} />
+            <Check className="size-4" strokeWidth={2.5} />
           </span>
           <span className="text-pretty">{t}</span>
         </li>
@@ -284,81 +228,97 @@ export function Bullets({ items }: { items: readonly string[] }) {
   );
 }
 
-/** Icon feature grid with hairline dividers; cells are equal height. */
-export function FeatureGrid({ features, columns = 3 }: { features: readonly ProductFeature[]; columns?: 2 | 3 | 4 }) {
+/** Features as a ruled list, three across on wide screens. */
+export function FeatureGrid({ features }: { features: readonly ProductFeature[] }) {
   return (
-    <ul
-      className={cn(
-        'grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2',
-        columns === 3 && 'lg:grid-cols-3',
-        columns === 4 && 'lg:grid-cols-4',
-      )}
-    >
+    <ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
       {features.map((f) => (
-        <li key={f.title} className="flex flex-col gap-3 bg-card p-6 sm:p-7">
-          <span className="flex size-9 items-center justify-center rounded-md border border-border bg-background text-primary">
-            <FeatureIcon name={f.icon} className="size-[18px]" />
-          </span>
-          <h3 className="mt-1 text-h3 font-semibold">{f.title}</h3>
-          <p className="text-sm text-pretty text-muted-foreground">{f.body}</p>
+        <li
+          key={f.title}
+          id={`feature-${anchorSlug(f.title)}`}
+          className="grid grid-cols-[1.5rem_1fr] gap-x-3 border-t border-border py-5"
+        >
+          <FeatureIcon name={f.icon} className="mt-0.5 size-5 text-muted-foreground" />
+          <div>
+            <h3 className="text-h3">{f.title}</h3>
+            <p className="mt-1 text-small text-pretty text-muted-foreground">{f.body}</p>
+          </div>
         </li>
       ))}
     </ul>
   );
 }
 
-/** Numbered how-it-works steps on a hairline. */
-export function Steps({ steps }: { steps: readonly { title: string; body: string }[] }) {
+/** How-it-works steps as numbered stops on the product's line. */
+export function Steps({
+  steps,
+  lineClass = 'bg-foreground',
+  compact,
+}: {
+  steps: readonly { title: string; body: string }[];
+  /** Background utility that colours the line. */
+  lineClass?: string;
+  compact?: boolean;
+}) {
   return (
-    <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
+    <ol className="grid md:grid-cols-3">
       {steps.map((s, i) => (
-        <li key={s.title} className="relative border-t border-border pt-6">
-          <span aria-hidden="true" className="absolute -top-px left-0 h-px w-12 bg-primary" />
-          <p className="font-mono text-caption font-medium text-primary">
+        <li key={s.title} className="relative pb-9 pl-14 last:pb-0 md:pr-8 md:pb-0 md:pl-0">
+          <span
+            aria-hidden="true"
+            className={cn(
+              'absolute top-4 left-[13px] h-full w-1.5 md:top-[13px] md:left-4 md:h-1.5 md:w-full',
+              i === steps.length - 1 && 'hidden',
+              lineClass,
+            )}
+          />
+          <span className="absolute top-0 left-0 flex size-8 items-center justify-center rounded-full border-[3px] border-foreground bg-background text-small font-bold tabular-nums md:relative">
             <span className="sr-only">Step </span>
-            {String(i + 1).padStart(2, '0')}
-          </p>
-          <h3 className="mt-3 text-h3 font-semibold">{s.title}</h3>
-          <p className="mt-2 text-sm text-pretty text-muted-foreground">{s.body}</p>
+            {i + 1}
+          </span>
+          <h3 className="pt-1 text-h3 md:mt-4 md:pt-0">{s.title}</h3>
+          <p className={cn('mt-1.5 text-pretty text-muted-foreground', compact && 'text-small')}>{s.body}</p>
         </li>
       ))}
     </ol>
   );
 }
 
-/** Code sample in a window frame. Scrolls horizontally inside itself, never the page. */
+/** Code sample. Scrolls horizontally inside itself, never the page. */
 export function CodeBlock({ code, label }: { code: string; label: string }) {
   return (
-    <figure className="min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-md">
-      <figcaption className="flex items-center gap-3 border-b border-border bg-muted/60 px-4 py-2.5 font-mono text-caption text-muted-foreground">
-        <span aria-hidden="true" className="flex gap-1.5">
-          <span className="size-2 rounded-full bg-input/50" />
-          <span className="size-2 rounded-full bg-input/50" />
-          <span className="size-2 rounded-full bg-input/50" />
-        </span>
-        <span>{label}</span>
-      </figcaption>
-      <pre tabIndex={0} className="overflow-x-auto p-5 text-small leading-relaxed">
+    <figure className="dark min-w-0 overflow-hidden rounded-lg border border-border bg-card text-foreground">
+      <figcaption className="border-b border-border px-4 py-2.5 text-caption text-muted-foreground">{label}</figcaption>
+      <pre tabIndex={0} className="overflow-x-auto p-4 text-[0.75rem] leading-[1.75]">
         <code>{code}</code>
       </pre>
     </figure>
   );
 }
 
-/** Closing call-to-action band (dark). */
-export function CtaBand({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
+/** Closing call-to-action band. */
+export function CtaBand({
+  title,
+  lead,
+  children,
+  tone = 'ink',
+}: {
+  title: string;
+  lead: string;
+  children: ReactNode;
+  tone?: BandTone;
+}) {
   return (
-    <DarkBand className="border-b-0">
-      <Container className="py-20 text-center sm:py-28">
-        <h2
-          id="cta-title"
-          className="mx-auto max-w-3xl font-display text-h1 font-medium tracking-tight text-balance sm:text-[length:calc(var(--text-display)*0.86)] sm:leading-[1.08]"
-        >
-          {title}
-        </h2>
-        <p className="mx-auto mt-5 max-w-xl text-lg text-pretty text-muted-foreground">{lead}</p>
-        <div className="mt-9 flex flex-wrap justify-center gap-3">{children}</div>
+    <Band tone={tone} labelledBy="cta-title">
+      <Container className="grid gap-8 py-14 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+        <div>
+          <h2 id="cta-title" className="text-h1">
+            {title}
+          </h2>
+          <p className="mt-3 max-w-xl text-pretty text-muted-foreground">{lead}</p>
+        </div>
+        <div className="flex flex-wrap gap-3 lg:justify-end">{children}</div>
       </Container>
-    </DarkBand>
+    </Band>
   );
 }

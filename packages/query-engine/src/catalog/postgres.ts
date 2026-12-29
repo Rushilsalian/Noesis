@@ -1,5 +1,5 @@
-import { CatalogSnapshotV2 } from '@noesis/shared';
-import { assertWithinCaps, int, str, text, type CatalogReader } from './types';
+import type { CatalogTrigger, LineageTriggerEvent, LineageTriggerTiming } from '@noesis/shared';
+import { assertWithinCaps, int, parseSnapshot, runTriggers, str, text, type CatalogReader } from './types';
 
 /** Mirrors tools/lineage-cli/src/noesis_lineage/catalog/pg_queries.py (constant SELECTs, bound filters). */
 const sys = (col: string): string =>
@@ -10,6 +10,7 @@ export const PG_VERSION = 'SELECT version()';
 export const PG_DB_NAME = 'SELECT current_database()';
 
 export function pgObjects(scopedBy: boolean): string {
+  // no-string-sql: allow -- only constant fragments (sys, scoped) are interpolated; the schema filter binds as $1
   return `
 SELECT schema_name, obj_name, type_code FROM (
   SELECT n.nspname AS schema_name, c.relname AS obj_name,
@@ -26,6 +27,7 @@ SELECT schema_name, obj_name, type_code FROM (
 }
 
 export function pgColumns(scopedBy: boolean): string {
+  // no-string-sql: allow -- only constant fragments (sys, scoped) are interpolated; the schema filter binds as $1
   return `
 SELECT n.nspname AS schema_name, c.relname AS table_name, a.attname AS column_name,
   pg_catalog.format_type(a.atttypid, a.atttypmod) AS data_type, NOT a.attnotnull AS is_nullable
@@ -38,6 +40,7 @@ ORDER BY n.nspname, c.relname, a.attnum`;
 }
 
 export function pgRowCounts(scopedBy: boolean): string {
+  // no-string-sql: allow -- only constant fragments (sys, scoped) are interpolated; the schema filter binds as $1
   return `
 SELECT n.nspname AS schema_name, c.relname AS table_name, GREATEST(c.reltuples::bigint, 0) AS row_count
 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
@@ -46,6 +49,7 @@ ORDER BY n.nspname, c.relname`;
 }
 
 export function pgForeignKeys(scopedBy: boolean): string {
+  // no-string-sql: allow -- only constant fragments (sys, scoped) are interpolated; the schema filter binds as $1
   return `
 SELECT con.conname AS fk_name, sn.nspname AS parent_schema, sc.relname AS parent_table,
   rn.nspname AS ref_schema, rc.relname AS ref_table, sa.attname AS column_name
@@ -61,6 +65,7 @@ ORDER BY con.conname, k.ord`;
 }
 
 export function pgModules(scopedBy: boolean): string {
+  // no-string-sql: allow -- only constant fragments (sys, scoped) are interpolated; the schema filter binds as $1
   return `
 SELECT schema_name, obj_name, definition FROM (
   SELECT n.nspname AS schema_name, c.relname AS obj_name,
@@ -79,6 +84,7 @@ SELECT schema_name, obj_name, definition FROM (
 }
 
 export function pgDependencies(scopedBy: boolean): string {
+  // no-string-sql: allow -- only constant fragments (sys, scoped) are interpolated; the schema filter binds as $1
   return `
 SELECT DISTINCT sn.nspname AS referencing_schema, sc.relname AS referencing_name,
   rn.nspname AS referenced_schema, rc.relname AS referenced_name
@@ -91,6 +97,41 @@ JOIN pg_catalog.pg_namespace rn ON rn.oid = rc.relnamespace
 WHERE d.classid = 'pg_rewrite'::regclass AND d.refclassid = 'pg_class'::regclass AND sc.oid <> rc.oid
   AND ${sys('sn.nspname')}${scoped('sn.nspname', scopedBy)} AND ${sys('rn.nspname')}
 ORDER BY 1, 2, 3, 4`;
+}
+
+/** Partitions are separate tables here, so the triggers PostgreSQL clones onto them are left out. */
+export function pgTriggers(scopedBy: boolean): string {
+  // no-string-sql: allow -- only constant fragments (sys, scoped) are interpolated; the schema filter binds as $1
+  return `
+SELECT n.nspname AS schema_name, c.relname AS table_name, t.tgname AS trigger_name, t.tgtype::int AS trigger_type,
+  t.tgenabled::text AS enabled, fn.nspname AS function_schema, p.proname AS function_name, l.lanname AS function_language,
+  t.tgoldtable AS old_table, t.tgnewtable AS new_table
+FROM pg_catalog.pg_trigger t
+JOIN pg_catalog.pg_class c ON c.oid = t.tgrelid
+JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+JOIN pg_catalog.pg_proc p ON p.oid = t.tgfoid
+JOIN pg_catalog.pg_namespace fn ON fn.oid = p.pronamespace
+JOIN pg_catalog.pg_language l ON l.oid = p.prolang
+WHERE NOT t.tgisinternal AND COALESCE(to_jsonb(t) ->> 'tgparentid', '0') = '0'
+  AND ${sys('n.nspname')}${scoped('n.nspname', scopedBy)}
+ORDER BY n.nspname, c.relname, t.tgname`;
+}
+
+/** `pg_trigger.tgtype` bits (src/include/catalog/pg_trigger.h). */
+const PG_EVENT_BITS: readonly (readonly [LineageTriggerEvent, number])[] = [
+  ['insert', 1 << 2],
+  ['update', 1 << 4],
+  ['delete', 1 << 3],
+  ['truncate', 1 << 5],
+];
+const PG_BEFORE = 1 << 1;
+const PG_INSTEAD = 1 << 6;
+
+export function pgTriggerFlags(tgtype: number): { timing: LineageTriggerTiming; events: LineageTriggerEvent[] } {
+  return {
+    timing: tgtype & PG_BEFORE ? 'before' : tgtype & PG_INSTEAD ? 'instead_of' : 'after',
+    events: PG_EVENT_BITS.filter(([, bit]) => tgtype & bit).map(([event]) => event),
+  };
 }
 
 export const readPostgresCatalog: CatalogReader = async (db, opts) => {
@@ -142,14 +183,30 @@ export const readPostgresCatalog: CatalogReader = async (db, opts) => {
     referencedSchema: text(r[2]),
     referencedName: str(r[3]),
   }));
+  const triggers = (await runTriggers(db, pgTriggers(on), params)).map((r): CatalogTrigger => {
+    const language = str(r[7]);
+    return {
+      schema: str(r[0]),
+      name: `${str(r[1])}.${str(r[2])}`,
+      parentSchema: str(r[0]),
+      parentName: str(r[1]),
+      ...pgTriggerFlags(int(r[3])),
+      enabled: str(r[4]) !== 'D',
+      definition: null,
+      functionSchema: str(r[5]),
+      functionName: str(r[6]),
+      ...(language === 'sql' || language === 'plpgsql' ? {} : { language }),
+      ...(r[8] == null ? {} : { oldTable: str(r[8]) }),
+      ...(r[9] == null ? {} : { newTable: str(r[9]) }),
+    };
+  });
   const rowCounts = (await db.run(pgRowCounts(on), params)).map((r) => ({
     schema: str(r[0]),
     name: str(r[1]),
     rows: int(r[2]),
   }));
 
-  return CatalogSnapshotV2.parse({
-    formatVersion: 2,
+  return parseSnapshot({
     dialect: 'postgres',
     serverVersion: version,
     databaseName: dbName,
@@ -160,5 +217,6 @@ export const readPostgresCatalog: CatalogReader = async (db, opts) => {
     foreignKeys: [...fk.values()],
     synonyms: [],
     rowCounts,
+    triggers,
   });
 };

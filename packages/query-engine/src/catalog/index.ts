@@ -1,4 +1,3 @@
-import { CatalogSnapshotV2 } from '@noesis/shared';
 import { DatasourceError } from '../connectors/errors';
 import type { Connector } from '../types';
 import { readMssqlCatalog } from './mssql';
@@ -14,6 +13,7 @@ import {
   CatalogReadError,
   type CatalogReader,
   type CatalogRunner,
+  type HostedCatalogSnapshot,
   type Row,
 } from './types';
 
@@ -74,7 +74,7 @@ const READERS: Record<HostedCatalogDialect, CatalogReader> = {
 };
 
 export interface ReadCatalogResult {
-  snapshot: CatalogSnapshotV2;
+  snapshot: HostedCatalogSnapshot;
   /** Serialised snapshot (UTF-8), at most 20 MiB. */
   json: string;
   bytes: number;
@@ -90,9 +90,10 @@ export async function readCatalog(
 ): Promise<ReadCatalogResult> {
   const runner = opts.runner ?? createCatalogRunner(connector);
   const snapshot = await READERS[dialect](runner, { schemas: opts.schemas ?? [], maxObjects: opts.maxObjects });
-  if (snapshot.modules.length > CATALOG_MAX_MODULES) throw new CatalogReadError('catalog_too_large');
+  const moduleCount = snapshot.modules.length + ('triggers' in snapshot ? snapshot.triggers.length : 0);
+  if (moduleCount > CATALOG_MAX_MODULES) throw new CatalogReadError('catalog_too_large');
   const json = JSON.stringify(snapshot);
   const bytes = Buffer.byteLength(json, 'utf8');
   if (bytes > CATALOG_MAX_BYTES) throw new CatalogReadError('catalog_too_large');
-  return { snapshot, json, bytes, objectCount: snapshot.objects.length, moduleCount: snapshot.modules.length };
+  return { snapshot, json, bytes, objectCount: snapshot.objects.length, moduleCount };
 }

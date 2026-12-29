@@ -58,7 +58,10 @@ With `uv tool install` or `pip install` use `noesis-lineage[mssql]` and so on. W
 ## Quick start
 
 ```bash
-# SQL authentication (the password is prompted, or read from NOESIS_MSSQL_PASSWORD)
+# SQL authentication (the password is prompted, or read from NOESIS_MSSQL_PASSWORD).
+# On Windows, pasting into the hidden prompt can change the password and fail the login
+# (error 18456); set the variable first instead, e.g. in PowerShell:
+#   $env:NOESIS_MSSQL_PASSWORD = Read-Host "Password"
 uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --server myserver --database Sales --user report_reader -o lineage.json
 
 # Windows authentication
@@ -96,13 +99,25 @@ uvx noesis-lineage share -i lineage.json --title "Sales DB" --visibility unliste
 You can also drop `lineage.json` onto the hosted viewer at
 <https://lineage.usenoesis.dev>; the file is read in your browser and never uploaded.
 
-Note: `render` in CLI 0.1.x may reject graphs made by 0.2.0 that use new fields. Upgrade the CLI to render them.
+Note: an older CLI may reject graphs that use newer fields: 0.1.x with graphs from 0.2.0, and 0.2.x with
+graphs from 0.3.0 that contain triggers. Upgrade the CLI to read them.
 
 Useful `scan` options: `--dialect tsql|postgres|mysql|oracle|snowflake`, `--auth sql|windows|entra` (SQL Server),
 `--port` and `--sslmode` (PostgreSQL, MySQL, Oracle), `--account`, `--warehouse` and `--role` (Snowflake), `--schema NAME` (repeatable; parse only these schemas), `--row-counts`,
 `--include-sql`, `--include-names`, `--timeout SECONDS`, `--max-objects N`, and
 `--dump-catalog DIR` (also write the raw catalog snapshot, which contains module SQL, for offline
 debugging). Run `noesis-lineage scan --help` for the full list.
+
+### Large databases
+
+- `--timeout` is 120 seconds per catalog query and `--max-objects` is 200,000 by default. With
+  `--schema`, only the selected schemas count towards the limit.
+- A lineage file holds up to 200,000 objects, 1,000,000 edges and 1,000,000 column edges. Above the
+  column edge limit the longest call chains are left out and the scan prints a warning; above the
+  others the scan stops and asks you to use `--schema`.
+- Large graphs are written with one record per line instead of indented.
+- PostgreSQL partitions are part of their partitioned table: SQL that names a partition points at
+  the table. Overloaded functions share one node with the lineage of every overload.
 
 Useful `impact` options: `-c/--column`, `-d/--direction down|up|both`, `--max-depth N` (default
 20) and `--json`. Without `--column` it traces at object level.
@@ -231,6 +246,8 @@ issue. UTF-8 and UTF-16 (with BOM) files are read.
 - `CREATE` / `ALTER` / `CREATE OR ALTER` / `CREATE OR REPLACE` of a view, procedure or function
   gives a module, parsed like a module from `scan`. When a name is defined twice the later
   definition (in sorted file order) wins and the node gets a `redefined` issue.
+- `CREATE TRIGGER` gives a `trigger` with a `fires` edge from its table. DDL and logon triggers are
+  reported as `unsupported_statement`.
 - A name that is read or written but defined nowhere becomes a `table` node with
   `origin: "inferred"`.
 - Statements outside those definitions (`INSERT`, `UPDATE`, `SELECT`, `EXEC` ...) belong to the
@@ -238,13 +255,12 @@ issue. UTF-8 and UTF-16 (with BOM) files are read.
   `reads` and `writes` edges. A script has no `parseStatus`; problems appear as `parseIssues`.
 - Every node carries `source: {file, line}` (relative to the folder, never absolute). Inferred
   tables point at their first reference.
-- `--catalog` takes a snapshot written by `scan --dump-catalog` (v1 or v2). Its objects load
+- `--catalog` takes a snapshot written by `scan --dump-catalog` (v1, v2 or v3). Its objects load
   first (`origin: "catalog"`, no `source`) and DDL in the files overrides them.
 - `--default-schema` names unqualified objects (default `dbo` or `public`).
 - `meta.inputKind` is `files` and `meta.dialect` is set.
 
-Not covered: `ALTER TABLE` (columns come from `CREATE TABLE` only), triggers (reported as
-`unsupported_statement`), foreign keys declared in DDL, and column types are written in sqlglot's
+Not covered: `ALTER TABLE` (columns come from `CREATE TABLE` only), foreign keys declared in DDL, and column types are written in sqlglot's
 normalised spelling (`INT` becomes `INTEGER`).
 
 For CI, scan the base and head checkouts with the same command and compare them with
@@ -303,11 +319,27 @@ at
 [`packages/shared/schema/lineage-graph.v1.schema.json`](https://github.com/usenoesis/Noesis/blob/main/packages/shared/schema/lineage-graph.v1.schema.json).
 Every `scan` validates its output against it before writing the file.
 
-Nodes are tables, views, procedures, functions and `external` stubs (other databases or servers);
-edges are `reads`, `writes`, `calls`, `fk` and `references`. `columnEdges` link a source column
+Nodes are tables, views, procedures, functions, triggers and `external` stubs (other databases or
+servers); edges are `reads`, `writes`, `calls`, `fk`, `references` and `fires` (table to trigger). `columnEdges` link a source column
 to a target column with a kind of `direct`, `transform` or `aggregate` (plus the expression, when
-there is one); `impact --column` follows them. Every view, procedure and function
-carries a `parseStatus` of `ok`, `partial` or `failed`, with `parseIssues` explaining why.
+there is one); `impact --column` follows them. Every view, procedure, function
+and trigger carries a `parseStatus` of `ok`, `partial` or `failed`, with `parseIssues` explaining why.
+
+### Triggers
+
+SQL Server and PostgreSQL table and view triggers are nodes with
+`trigger: {timing, events, enabled}`. Disabled triggers stay in the graph with `enabled: false`.
+
+- **SQL Server:** the id is `[schema].[trigger]`. `inserted` and `deleted` in the body are the table
+  the trigger is on, so column lineage starts at that table.
+- **PostgreSQL:** the id is `[schema].[table.trigger]`, and the trigger `calls` its function. `NEW` and
+  `OLD` in the function are the rows of every table it is bound to. Above 50 tables, only object
+  edges are kept and the function gets a `truncated` issue.
+- `unused` does not count a trigger as a use of its own table. Such a table is reported with low
+  confidence, because writing to it runs code.
+
+Graphs with triggers use values that older versions reject: update the CLI, MCP server, extension
+and viewer together.
 
 ## Limitations
 
@@ -316,8 +348,9 @@ carries a `parseStatus` of `ok`, `partial` or `failed`, with `parseIssues` expla
   of the module are still reported. SQL is never executed.
 - **Encrypted modules** (SQL Server `WITH ENCRYPTION`) cannot be read: they are `failed`, and edges come only
   from `sys.sql_expression_dependencies` as `references`.
-- **Triggers**, SSIS packages and SQL Agent jobs are not covered in v1. On PostgreSQL, functions
-  in languages other than `sql` and `plpgsql` are not parsed.
+- DDL, logon and server **triggers**, and triggers in MySQL and Oracle, are not covered. A live MySQL
+  or Oracle scan prints a warning.
+- SSIS packages and SQL Agent jobs are not covered. On PostgreSQL, functions in languages other than `sql` and `plpgsql` are not parsed.
 - Column lineage comes from the parsed SQL of each statement. It is missing for `failed` modules
   and may be incomplete for `partial` ones.
 - Some T-SQL (for example full-text predicates such as `CONTAINS`) is not understood by the parser

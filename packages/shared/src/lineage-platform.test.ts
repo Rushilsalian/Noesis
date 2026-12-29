@@ -17,6 +17,7 @@ import {
   ParseJobResponse,
   ScanStepResponse,
   ScanSummary,
+  SCAN_CONSENT_VERSION,
 } from './index';
 
 const H = 'c'.repeat(64);
@@ -233,11 +234,13 @@ describe('LineageUnusedReport', () => {
 });
 
 describe('CatalogSnapshot', () => {
-  it('accepts v1 and v2, requires dialect on v2', () => {
+  it('accepts v1 to v3, requires dialect on v2', () => {
     expect(CatalogSnapshot.safeParse({ formatVersion: 1, objects: [] }).success).toBe(true);
     expect(CatalogSnapshot.safeParse({ formatVersion: 2, dialect: 'tsql', objects: [] }).success).toBe(true);
     expect(CatalogSnapshot.safeParse({ formatVersion: 2, objects: [] }).success).toBe(false);
-    expect(CatalogSnapshot.safeParse({ formatVersion: 3, dialect: 'tsql' }).success).toBe(false);
+    expect(CatalogSnapshot.safeParse({ formatVersion: 3, objects: [], triggers: [] }).success).toBe(true);
+    expect(CatalogSnapshot.safeParse({ formatVersion: 2, dialect: 'tsql', triggers: [] }).success).toBe(false);
+    expect(CatalogSnapshot.safeParse({ formatVersion: 4, dialect: 'tsql' }).success).toBe(false);
     expect(
       CatalogSnapshot.safeParse({ formatVersion: 2, dialect: 'mssql', objects: [] }).success,
     ).toBe(false);
@@ -249,7 +252,7 @@ describe('scan contracts', () => {
     workspaceId: UUID,
     datasourceId: UUID,
     label: 'Nightly',
-    consent: { hostedNotice: true, version: 1 },
+    consent: { hostedNotice: true, version: SCAN_CONSENT_VERSION },
   };
   it('validates CreateScanRequest', () => {
     expect(CreateScanRequest.safeParse(create).success).toBe(true);
@@ -263,10 +266,10 @@ describe('scan contracts', () => {
       CreateScanRequest.safeParse({ ...create, schemas: Array.from({ length: 51 }, () => 's') }).success,
     ).toBe(false);
     expect(
-      CreateScanRequest.safeParse({ ...create, consent: { hostedNotice: false, version: 1 } }).success,
+      CreateScanRequest.safeParse({ ...create, consent: { hostedNotice: false, version: SCAN_CONSENT_VERSION } }).success,
     ).toBe(false);
     expect(
-      CreateScanRequest.safeParse({ ...create, consent: { hostedNotice: true, version: 2 } }).success,
+      CreateScanRequest.safeParse({ ...create, consent: { hostedNotice: true, version: SCAN_CONSENT_VERSION - 1 } }).success,
     ).toBe(false);
   });
   const scan = {

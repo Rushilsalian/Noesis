@@ -14,7 +14,6 @@ export default function CaseStudyPage() {
   return (
     <>
       <PageHero
-        eyebrow="Case Study"
         title="Real-world engineering stories."
         lead="How teams catch hidden database dependencies, environment drift, and production risks before release."
       />

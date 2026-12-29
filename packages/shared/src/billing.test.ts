@@ -43,8 +43,8 @@ describe('billing contracts', () => {
     expect(LineagePlanLimits.safeParse({ ...LINEAGE_PLAN_DEFINITIONS.lineage_pro.limits, extra: 1 }).success).toBe(false);
     expect(LineagePlanSlug.options).toEqual(['lineage_free', 'lineage_pro', 'lineage_team']);
     expect(LINEAGE_PLAN_DEFINITIONS.lineage_free.monthlyInr).toBe(0);
-    expect(LINEAGE_PLAN_DEFINITIONS.lineage_pro.monthlyInr).toBe(1499);
-    expect(LINEAGE_PLAN_DEFINITIONS.lineage_team.monthlyInr).toBe(4999);
+    expect(LINEAGE_PLAN_DEFINITIONS.lineage_pro.monthlyInr).toBe(999);
+    expect(LINEAGE_PLAN_DEFINITIONS.lineage_team.monthlyInr).toBe(3999);
     expect(LINEAGE_PLAN_DEFINITIONS.lineage_free.limits.hostedScansPerMonth).toBe(3);
     expect(LINEAGE_PLAN_DEFINITIONS.lineage_team.limits.members).toBe(15);
     expect(getLineagePlanDefinition('nope').slug).toBe('lineage_free');

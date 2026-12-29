@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "toolVersion": "0.0.0-fixture",
+    "scannedAt": "2026-01-02T00:00:00+00:00",
+    "serverVersionHash": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "databaseHash": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
+    "objectCounts": {
+      "tables": 2,
+      "views": 0,
+      "procedures": 0,
+      "functions": 0,
+      "triggers": 1
+    },
+    "parseSummary": {
+      "ok": 1,
+      "partial": 0,
+      "failed": 0
+    }
+  },
+  "nodes": [
+    {
+      "id": "[dbo].[audit_log]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "audit_log",
+      "columns": [
+        {
+          "name": "order_id",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "old_total",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "new_total",
+          "dataType": "int",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "[dbo].[orders]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "orders",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "total",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "dataType": "int",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "[dbo].[trg_orders]",
+      "type": "trigger",
+      "schema": "dbo",
+      "name": "trg_orders",
+      "parseStatus": "ok",
+      "trigger": {
+        "timing": "after",
+        "events": [
+          "insert",
+          "update"
+        ],
+        "enabled": true
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "fires:[dbo].[orders]->[dbo].[trg_orders]",
+      "from": "[dbo].[orders]",
+      "to": "[dbo].[trg_orders]",
+      "kind": "fires",
+      "source": "catalog"
+    },
+    {
+      "id": "reads:[dbo].[orders]->[dbo].[trg_orders]",
+      "from": "[dbo].[orders]",
+      "to": "[dbo].[trg_orders]",
+      "kind": "reads",
+      "columns": [
+        "id",
+        "total"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[dbo].[trg_orders]->[dbo].[audit_log]",
+      "from": "[dbo].[trg_orders]",
+      "to": "[dbo].[audit_log]",
+      "kind": "writes",
+      "columns": [
+        "new_total",
+        "old_total",
+        "order_id"
+      ],
+      "source": "parsed"
+    }
+  ],
+  "columnEdges": [
+    {
+      "fromNode": "[dbo].[orders]",
+      "fromColumn": "total",
+      "toNode": "[dbo].[audit_log]",
+      "toColumn": "new_total",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[dbo].[orders]",
+      "fromColumn": "total",
+      "toNode": "[dbo].[audit_log]",
+      "toColumn": "old_total",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[dbo].[orders]",
+      "fromColumn": "id",
+      "toNode": "[dbo].[audit_log]",
+      "toColumn": "order_id",
+      "kind": "direct"
+    }
+  ],
+  "rules": [
+    {
+      "nodeId": "[dbo].[trg_orders]",
+      "kind": "join",
+      "sql": "d.id = i.id",
+      "tables": [
+        "[dbo].[orders]"
+      ],
+      "columns": [
+        "id"
+      ],
+      "statementIndex": 4
+    }
+  ]
+}

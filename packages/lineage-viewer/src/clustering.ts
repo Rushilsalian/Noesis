@@ -104,9 +104,10 @@ export function neighbourhood(
   for (let depth = 0; depth < hops && frontier.length > 0 && !truncated; depth++) {
     const next: string[] = [];
     for (const id of frontier) {
-      const neighbours: string[] = [];
-      if (focus.direction !== 'up') neighbours.push(...(filtered.down.get(id) ?? []));
-      if (focus.direction !== 'down') neighbours.push(...(filtered.up.get(id) ?? []));
+      const neighbours = [
+        ...(focus.direction !== 'up' ? (filtered.down.get(id) ?? []) : []),
+        ...(focus.direction !== 'down' ? (filtered.up.get(id) ?? []) : []),
+      ];
       for (const n of neighbours) {
         if (ids.has(n)) continue;
         if (ids.size >= cap) {

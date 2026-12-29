@@ -57,10 +57,10 @@ function baseTables() {
 
 describe('server-computed amounts for Lineage plans', () => {
   it.each([
-    ['lineage_pro', 1, 1499],
-    ['lineage_pro', 3, 4497],
-    ['lineage_team', 1, 4999],
-    ['lineage_team', 12, 59988],
+    ['lineage_pro', 1, 999],
+    ['lineage_pro', 3, 2997],
+    ['lineage_team', 1, 3999],
+    ['lineage_team', 12, 47988],
   ])('%s for %i month(s) is charged %i from the catalog', async (plan, months, amount) => {
     const { db, tables } = makeFakeBillingDb(baseTables());
     const res = await createPaymentRequest(
@@ -76,9 +76,9 @@ describe('server-computed amounts for Lineage plans', () => {
     expect(tables.noesis_payment_requests?.[0]).toMatchObject({ product_slug: 'lineage', plan, amount_inr: amount });
   });
 
-  it('catalog prices are the proposed 1499 and 4999', () => {
+  it('catalog prices are 999 and 3999', () => {
     expect(resolveServerPlan('lineage', 'lineage_pro')?.monthlyInr).toBe(LINEAGE_PLAN_DEFINITIONS.lineage_pro.monthlyInr);
-    expect(resolveServerPlan('lineage', 'LINEAGE_TEAM')?.monthlyInr).toBe(4999);
+    expect(resolveServerPlan('lineage', 'LINEAGE_TEAM')?.monthlyInr).toBe(3999);
   });
 
   it('the free plan cannot be bought and nothing is written', async () => {
@@ -161,7 +161,7 @@ describe('payment-request route handler', () => {
     const res = await h.createRequest(post({ workspaceId: WS, productSlug: 'lineage', plan: 'lineage_pro', periodMonths: 1 }));
     expect(res.status).toBe(201);
     const body = (await res.json()) as { request: { amountInr: number } };
-    expect(body.request.amountInr).toBe(1499);
+    expect(body.request.amountInr).toBe(999);
   });
 
   it('a client-sent price is rejected and never used', async () => {

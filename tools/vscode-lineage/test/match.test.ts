@@ -112,6 +112,11 @@ describe('matchDocument', () => {
     expect(entries[0]).toMatchObject({ via: 'header', line: 2 });
   });
 
+  it('never maps a trigger header to another object of the same name', () => {
+    const text = 'CREATE TRIGGER usp_report AFTER INSERT ON orders EXECUTE FUNCTION f()';
+    expect(matchDocument(index, { text, pathCandidates: ['x.sql'] })).toEqual([]);
+  });
+
   it('returns nothing for a file the graph does not know', () => {
     expect(matchDocument(index, { text: 'CREATE VIEW dbo.unknown AS SELECT 1', pathCandidates: ['x.sql'] })).toEqual([]);
   });

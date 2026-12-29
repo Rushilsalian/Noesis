@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "toolVersion": "0.0.0-fixture",
+    "scannedAt": "2026-01-02T00:00:00+00:00",
+    "serverVersionHash": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "databaseHash": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
+    "objectCounts": {
+      "tables": 3,
+      "views": 0,
+      "procedures": 0,
+      "functions": 1,
+      "triggers": 2
+    },
+    "parseSummary": {
+      "ok": 3,
+      "partial": 0,
+      "failed": 0
+    }
+  },
+  "nodes": [
+    {
+      "id": "[public].[audit_log]",
+      "type": "table",
+      "schema": "public",
+      "name": "audit_log",
+      "columns": [
+        {
+          "name": "order_id",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "old_total",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "new_total",
+          "dataType": "int",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "[public].[log_change]",
+      "type": "function",
+      "schema": "public",
+      "name": "log_change",
+      "parseStatus": "ok"
+    },
+    {
+      "id": "[public].[orders.audit]",
+      "type": "trigger",
+      "schema": "public",
+      "name": "orders.audit",
+      "parseStatus": "ok",
+      "trigger": {
+        "timing": "after",
+        "events": [
+          "insert",
+          "update"
+        ],
+        "enabled": true
+      }
+    },
+    {
+      "id": "[public].[orders]",
+      "type": "table",
+      "schema": "public",
+      "name": "orders",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "total",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "dataType": "int",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "[public].[refunds.audit]",
+      "type": "trigger",
+      "schema": "public",
+      "name": "refunds.audit",
+      "parseStatus": "ok",
+      "trigger": {
+        "timing": "after",
+        "events": [
+          "insert",
+          "update"
+        ],
+        "enabled": true
+      }
+    },
+    {
+      "id": "[public].[refunds]",
+      "type": "table",
+      "schema": "public",
+      "name": "refunds",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "total",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "reason",
+          "dataType": "int",
+          "nullable": true
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "calls:[public].[orders.audit]->[public].[log_change]",
+      "from": "[public].[orders.audit]",
+      "to": "[public].[log_change]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "calls:[public].[refunds.audit]->[public].[log_change]",
+      "from": "[public].[refunds.audit]",
+      "to": "[public].[log_change]",
+      "kind": "calls",
+      "source": "parsed"
+    },
+    {
+      "id": "fires:[public].[orders]->[public].[orders.audit]",
+      "from": "[public].[orders]",
+      "to": "[public].[orders.audit]",
+      "kind": "fires",
+      "source": "catalog"
+    },
+    {
+      "id": "fires:[public].[refunds]->[public].[refunds.audit]",
+      "from": "[public].[refunds]",
+      "to": "[public].[refunds.audit]",
+      "kind": "fires",
+      "source": "catalog"
+    },
+    {
+      "id": "writes:[public].[log_change]->[public].[audit_log]",
+      "from": "[public].[log_change]",
+      "to": "[public].[audit_log]",
+      "kind": "writes",
+      "columns": [
+        "new_total",
+        "old_total",
+        "order_id"
+      ],
+      "source": "parsed"
+    }
+  ],
+  "columnEdges": [
+    {
+      "fromNode": "[public].[orders]",
+      "fromColumn": "total",
+      "toNode": "[public].[audit_log]",
+      "toColumn": "new_total",
+      "kind": "direct",
+      "via": [
+        "[public].[log_change]:NEW"
+      ]
+    },
+    {
+      "fromNode": "[public].[refunds]",
+      "fromColumn": "total",
+      "toNode": "[public].[audit_log]",
+      "toColumn": "new_total",
+      "kind": "direct",
+      "via": [
+        "[public].[log_change]:NEW"
+      ]
+    },
+    {
+      "fromNode": "[public].[orders]",
+      "fromColumn": "total",
+      "toNode": "[public].[audit_log]",
+      "toColumn": "old_total",
+      "kind": "direct",
+      "via": [
+        "[public].[log_change]:OLD"
+      ]
+    },
+    {
+      "fromNode": "[public].[refunds]",
+      "fromColumn": "total",
+      "toNode": "[public].[audit_log]",
+      "toColumn": "old_total",
+      "kind": "direct",
+      "via": [
+        "[public].[log_change]:OLD"
+      ]
+    },
+    {
+      "fromNode": "[public].[orders]",
+      "fromColumn": "id",
+      "toNode": "[public].[audit_log]",
+      "toColumn": "order_id",
+      "kind": "direct",
+      "via": [
+        "[public].[log_change]:NEW"
+      ]
+    },
+    {
+      "fromNode": "[public].[refunds]",
+      "fromColumn": "id",
+      "toNode": "[public].[audit_log]",
+      "toColumn": "order_id",
+      "kind": "direct",
+      "via": [
+        "[public].[log_change]:NEW"
+      ]
+    }
+  ],
+  "rules": []
+}

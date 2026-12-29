@@ -89,7 +89,7 @@ describe('POST /scans: order, auth and consent', () => {
   it('400 consent_required when the notice was not accepted, before plan limits or any query', async () => {
     for (const consent of [
       undefined,
-      { hostedNotice: false, version: 1 },
+      { hostedNotice: false, version: SCAN_CONSENT_VERSION },
       { hostedNotice: true, version: 99 },
     ]) {
       const res = await handlers.collection.POST(req(BASE, 'POST', createBody({ consent })));
@@ -137,7 +137,7 @@ describe('POST /scans: order, auth and consent', () => {
       14 * 86_400_000,
     );
     expect(hx.world.audits).toEqual([
-      { action: 'lineage.scan.create', metadata: { consent_version: 1, dialect: 'postgres' } },
+      { action: 'lineage.scan.create', metadata: { consent_version: SCAN_CONSENT_VERSION, dialect: 'postgres' } },
     ]);
   });
 

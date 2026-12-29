@@ -81,7 +81,7 @@ export function summarise(index: GraphIndex, id: string, maxDepth: number): Node
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
-const MODULE_TYPES: ReadonlySet<string> = new Set(['view', 'procedure', 'function']);
+export const MODULE_TYPES: ReadonlySet<string> = new Set(['view', 'procedure', 'function', 'trigger']);
 
 /** CodeLens and status-bar text. Tables show readers and writers; modules show what they read and write. */
 export function summaryText(type: string, s: NodeSummary): string {

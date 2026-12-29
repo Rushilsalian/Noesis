@@ -1,8 +1,8 @@
 import type { LineageEdge, LineageEdgeKind, LineageNodeType, ParseStatus } from '@noesis/shared';
 import { clusterKeyOf, type GraphIndex } from './model';
 
-export const ALL_NODE_TYPES: readonly LineageNodeType[] = ['table', 'view', 'procedure', 'function', 'script', 'external'];
-export const ALL_EDGE_KINDS: readonly LineageEdgeKind[] = ['reads', 'writes', 'calls', 'fk', 'references'];
+export const ALL_NODE_TYPES: readonly LineageNodeType[] = ['table', 'view', 'procedure', 'function', 'trigger', 'script', 'external'];
+export const ALL_EDGE_KINDS: readonly LineageEdgeKind[] = ['reads', 'writes', 'calls', 'fk', 'references', 'fires'];
 export const ALL_PARSE_STATUSES: readonly ParseStatus[] = ['ok', 'partial', 'failed'];
 
 /** Each set lists what is shown (checked). Default = everything. */

@@ -17,7 +17,6 @@ export default function ChangelogPage() {
   return (
     <>
       <PageHero
-        eyebrow="Changelog"
         title="Studio releases and updates."
         lead="Product milestones, new capabilities, and platform updates tagged by product."
       />
@@ -45,7 +44,7 @@ export default function ChangelogPage() {
                     })}
                   </div>
                 </div>
-                <h2 className="mt-4 font-display text-h2 font-medium text-foreground">{entry.title}</h2>
+                <h2 className="mt-4 text-h2 text-foreground">{entry.title}</h2>
                 <p className="mt-2 text-base text-pretty text-muted-foreground">{entry.summary}</p>
                 {entry.body ? (
                   <div className="mt-6 border-t border-border pt-6">

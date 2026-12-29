@@ -10,6 +10,8 @@ export type ObjectNodeData = {
   objectType: LineageNodeType;
   status: ParseStatus | null;
   issueCount: number;
+  /** A trigger that is switched off. */
+  disabled?: boolean;
   /** Set only when comparing two graphs. */
   diff?: DiffNodeStatus;
 };
@@ -34,6 +36,7 @@ export const EDGE_STYLES: Record<LineageEdgeKind, { stroke: string; dash?: strin
   calls: { stroke: 'var(--chart-5)', dash: '6 3' },
   fk: { stroke: 'var(--chart-3)', dash: '2 3' },
   references: { stroke: 'var(--muted-foreground)', dash: '4 4' },
+  fires: { stroke: 'var(--chart-4)', dash: '8 3' },
 };
 
 const AGGREGATED_STROKE = 'var(--muted-foreground)';
@@ -97,13 +100,14 @@ export function toFlowNodes(
       height: OBJECT_SIZE.height,
       draggable: false,
       zIndex: 2,
-      ariaLabel: `${obj.node.type} ${obj.node.schema}.${obj.node.name}${statusSuffix(obj.node.parseStatus)}${diff !== undefined ? `, ${diff}` : ''}`,
+      ariaLabel: `${obj.node.type} ${obj.node.schema}.${obj.node.name}${obj.node.trigger?.enabled === false ? ', disabled' : ''}${statusSuffix(obj.node.parseStatus)}${diff !== undefined ? `, ${diff}` : ''}`,
       data: {
         label: obj.node.name,
         schema: obj.node.schema,
         objectType: obj.node.type,
         status: obj.node.parseStatus ?? null,
         issueCount: obj.node.parseIssues?.length ?? 0,
+        ...(obj.node.trigger?.enabled === false ? { disabled: true } : {}),
         ...(diff !== undefined ? { diff } : {}),
       },
     });

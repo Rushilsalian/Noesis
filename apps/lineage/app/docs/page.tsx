@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { C, CodeBlock, H1, H2, Lead, P, Ul } from '../../components/docs/blocks';
 
 export const metadata: Metadata = {
-  title: 'Lineage by Noesis CLI documentation',
-  description: 'Map legacy SQL Server schemas, views, and stored procedures locally.',
+  title: 'CLI documentation',
+  description: 'Install and run the open-source Lineage CLI: map SQL Server schemas, views and stored procedures locally with a read-only login.',
 };
 
 const SCAN_CMD = `noesis-lineage scan --server localhost --database AdventureWorks --out lineage.json`;

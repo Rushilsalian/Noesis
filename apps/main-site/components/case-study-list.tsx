@@ -180,7 +180,7 @@ export function CaseStudyList({ studies }: CaseStudyListProps) {
             </div>
           </div>
 
-          <h2 className="mt-4 font-display text-2xl font-medium text-foreground sm:text-3xl">
+          <h2 className="mt-4 text-h2 text-foreground sm:text-3xl">
             {selectedStudy.title}
           </h2>
           <p className="mt-3 text-lg font-medium text-foreground/90">{selectedStudy.challenge.headline}</p>
@@ -192,7 +192,7 @@ export function CaseStudyList({ studies }: CaseStudyListProps) {
           </div>
 
           <div className="mt-8 border-t border-border pt-8">
-            <h3 className="font-display text-xl font-medium text-foreground">Why did this happen?</h3>
+            <h3 className="text-h3 text-foreground">Why did this happen?</h3>
             <p className="mt-2 text-base text-muted-foreground">{selectedStudy.whyItHappened.intro}</p>
             <ul className="mt-4 space-y-3 text-base text-muted-foreground">
               {selectedStudy.whyItHappened.reasons.map((reason) => (
@@ -207,7 +207,7 @@ export function CaseStudyList({ studies }: CaseStudyListProps) {
           </div>
 
           <div className="mt-8 border-t border-border pt-8">
-            <h3 className="font-display text-xl font-medium text-foreground">{selectedStudy.solution.title}</h3>
+            <h3 className="text-h3 text-foreground">{selectedStudy.solution.title}</h3>
             <p className="mt-2 text-base text-muted-foreground">{selectedStudy.solution.intro}</p>
             <ol className="mt-4 space-y-3 text-base text-muted-foreground">
               {selectedStudy.solution.capabilities.map((cap, idx) => (
@@ -222,7 +222,7 @@ export function CaseStudyList({ studies }: CaseStudyListProps) {
           </div>
 
           <div className="mt-8 border-t border-border pt-8">
-            <h3 className="font-display text-xl font-medium text-foreground">The outcome</h3>
+            <h3 className="text-h3 text-foreground">The outcome</h3>
             <div className="mt-3 space-y-4 text-base leading-relaxed text-muted-foreground">
               {selectedStudy.outcome.paragraphs.map((p, idx) => (
                 <p key={idx}>{p}</p>
@@ -249,7 +249,7 @@ export function CaseStudyList({ studies }: CaseStudyListProps) {
           </div>
 
           <div className="mt-8 border-t border-border pt-8">
-            <h3 className="font-display text-lg font-medium text-foreground">
+            <h3 className="text-lg font-semibold text-foreground">
               Referenced backlinks &amp; platform posts
             </h3>
             <div className="mt-4 flex flex-wrap gap-3">
@@ -313,7 +313,7 @@ export function CaseStudyList({ studies }: CaseStudyListProps) {
 
           <div className="mt-4 grid gap-6 md:grid-cols-[1fr_280px] md:items-center">
             <div>
-              <h2 className="font-display text-xl font-medium text-foreground group-hover:text-primary sm:text-2xl">
+              <h2 className="text-h3 text-foreground group-hover:text-primary sm:text-2xl">
                 {study.title}
               </h2>
               <p className="mt-2 text-base text-muted-foreground">{study.summary}</p>

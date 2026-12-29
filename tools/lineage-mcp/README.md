@@ -1,6 +1,6 @@
 # noesis-lineage-mcp
 
-An MCP server for [Lineage by Noesis](../lineage-cli). Agents can summarise a `lineage.json`, find objects, trace column- or object-level impact, and render the offline viewer, compare two scans, merge databases, list unused objects and build a graph from a folder of `.sql` files. The hosted viewer is <https://lineage.usenoesis.dev>.
+An MCP server for [Lineage by Noesis](https://github.com/usenoesis/Noesis/tree/main/tools/lineage-cli). Agents can summarise a `lineage.json`, find objects, trace column- or object-level impact, and render the offline viewer, compare two scans, merge databases, list unused objects and build a graph from a folder of `.sql` files. The hosted viewer is <https://lineage.usenoesis.dev>.
 
 It runs locally over stdio and **uploads nothing**. There is no `share` tool. Database passwords are read from the server's environment, never from tool arguments.
 
@@ -35,18 +35,24 @@ It runs locally over stdio and **uploads nothing**. There is no `share` tool. Da
 
 Connection details are read only from this environment. The model can choose only the output file, the schemas and whether to include SQL, so a prompt-injected agent cannot send the password to another host.
 
-`lineage_render`, `lineage_merge`, `lineage_scan_files` and `lineage_scan` are the only tools that write, and only to the output path you give them. They refuse to overwrite a file that is not already a lineage file (so `package.json` or `docs/index.html` are safe). Every path must stay inside `NOESIS_LINEAGE_ROOT`, inputs are capped at 50 MiB, `lineage_scan_files` stops at 5,000 `.sql` files and does not follow symlinks or dot-folders, and result lists are capped. Graph text (names, rules, parse messages) is clipped to 500 characters and labelled as untrusted data. No tool makes a network request or uploads anything.
+`lineage_render`, `lineage_merge`, `lineage_scan_files` and `lineage_scan` are the only tools that write, and only to the output path you give them. They refuse to overwrite a file that is not already a lineage file (so `package.json` or `docs/index.html` are safe). Every path must stay inside `NOESIS_LINEAGE_ROOT`, inputs are capped at 512 MiB, `lineage_scan_files` stops at 5,000 `.sql` files and does not follow symlinks or dot-folders, and result lists are capped. Graph text (names, rules, parse messages) is clipped to 500 characters and labelled as untrusted data. No tool makes a network request or uploads anything.
 
 ## Install
 
 The server depends on `noesis-lineage[mssql]`, so `lineage_scan` works for SQL Server (it still needs the Microsoft ODBC driver) and PostgreSQL. Scanning MySQL, Oracle or Snowflake is a CLI job: `uvx --from 'noesis-lineage[mysql]' noesis-lineage scan --dialect mysql …` (extras `oracle` and `snowflake` likewise).
 
-Requires [uv](https://docs.astral.sh/uv/). The server needs `noesis-lineage` 0.2.0 or newer, which `uvx` fetches for you.
+Requires [uv](https://docs.astral.sh/uv/). The server needs `noesis-lineage` 0.3.0 or newer, which `uv` fetches for you.
+
+```bash
+uv tool install noesis-lineage-mcp
+```
+
+Upgrade later with `uv tool upgrade noesis-lineage-mcp`.
 
 Claude Code:
 
 ```bash
-claude mcp add noesis-lineage -e NOESIS_LINEAGE_ROOT="$PWD" -- uvx noesis-lineage-mcp
+claude mcp add noesis-lineage -e NOESIS_LINEAGE_ROOT="$PWD" "--" noesis-lineage-mcp
 ```
 
 Claude Desktop (`claude_desktop_config.json`):
@@ -55,8 +61,7 @@ Claude Desktop (`claude_desktop_config.json`):
 {
   "mcpServers": {
     "noesis-lineage": {
-      "command": "uvx",
-      "args": ["noesis-lineage-mcp"],
+      "command": "noesis-lineage-mcp",
       "env": { "NOESIS_LINEAGE_ROOT": "/path/to/project" }
     }
   }
@@ -70,8 +75,7 @@ VS Code (`.vscode/mcp.json`):
   "servers": {
     "noesis-lineage": {
       "type": "stdio",
-      "command": "uvx",
-      "args": ["noesis-lineage-mcp"],
+      "command": "noesis-lineage-mcp",
       "env": { "NOESIS_LINEAGE_ROOT": "${workspaceFolder}" }
     }
   }
@@ -92,4 +96,4 @@ cd tools/lineage-mcp && uv sync && uv run pytest
 uv run ruff check . && uv run ruff format --check . && uv run mypy --strict src
 ```
 
-Spec: [`docs/specs/mcp-and-skills.md`](../../docs/specs/mcp-and-skills.md).
+Spec: [`docs/specs/mcp-and-skills.md`](https://github.com/usenoesis/Noesis/blob/main/docs/specs/mcp-and-skills.md).

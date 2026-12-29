@@ -14,7 +14,7 @@
     "url": "https://github.com/Rushilsalian/Noesis.git",
     "directory": "tools/vscode-lineage"
   },
-  "homepage": "https://lineage.usenoesis.dev",
+  "homepage": "https://www.usenoesis.dev/products/lineage",
   "categories": ["Visualization", "Other"],
   "keywords": ["sql", "lineage", "impact analysis", "sql server", "postgresql", "t-sql", "dependencies"],
   "engines": {

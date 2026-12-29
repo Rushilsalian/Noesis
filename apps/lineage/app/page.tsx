@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { LineageFileViewer } from './lineage-file-viewer';
 
 export const metadata: Metadata = {
-  title: 'Lineage viewer',
-  description: 'Open a Lineage by Noesis file in your browser. The file never leaves your machine.',
+  title: 'SQL lineage viewer',
+  description: 'Explore SQL Server and PostgreSQL lineage in your browser: tables, views, procedures and column impact. Files you open never leave your machine.',
 };
 
 export default function LineagePage() {

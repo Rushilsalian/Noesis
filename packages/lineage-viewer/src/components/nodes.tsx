@@ -28,6 +28,7 @@ export const TYPE_DOT: Record<LineageNodeType, string> = {
   procedure: 'bg-chart-2',
   function: 'bg-chart-5',
   external: 'bg-muted-foreground',
+  trigger: 'bg-chart-4',
   script: 'bg-chart-6',
 };
 
@@ -68,7 +69,8 @@ function ObjectNodeView({ data, selected }: NodeProps<ObjectFlowNode>) {
   const frame = [
     'relative h-14 w-52 overflow-hidden rounded-sm border bg-card text-left shadow-sm',
     // Scripts are files, not catalog objects: a dashed frame sets them apart from tables and routines.
-    data.objectType === 'script' ? 'border-dashed' : '',
+    // The same frame marks a disabled trigger.
+    data.objectType === 'script' || data.disabled === true ? 'border-dashed' : '',
     selected ? SELECTED_FRAME : data.diff !== undefined ? DIFF_STYLE[data.diff].frame : 'border-input',
     data.diff === 'removed' ? 'border-dashed' : '',
   ].join(' ');
@@ -103,6 +105,7 @@ function ObjectNodeView({ data, selected }: NodeProps<ObjectFlowNode>) {
         {showSubtext(zoom) ? (
           <div style={subStyle} className="mt-0.5 truncate pl-4 leading-tight text-muted-foreground">
             {data.schema} · {data.objectType}
+            {data.disabled === true ? ' · disabled' : ''}
             {data.status !== null && data.status !== 'ok' ? ` · ${data.status}` : ''}
           </div>
         ) : null}

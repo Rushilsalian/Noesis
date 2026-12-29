@@ -72,6 +72,19 @@ _DEPENDENCIES_BASE = (
     "AND d.referenced_entity_name IS NOT NULL"
 )
 
+_TRIGGERS_BASE = (
+    "SELECT s.name, o.name, t.name, t.type, t.is_instead_of_trigger, t.is_disabled, "
+    "(SELECT COUNT(*) FROM sys.trigger_events AS e WHERE e.object_id = t.object_id AND e.type = 1),"
+    " (SELECT COUNT(*) FROM sys.trigger_events AS e WHERE e.object_id = t.object_id AND e.type = 2)"
+    ", (SELECT COUNT(*) FROM sys.trigger_events AS e "
+    "WHERE e.object_id = t.object_id AND e.type = 3), m.definition "
+    "FROM sys.triggers AS t "
+    "JOIN sys.objects AS o ON o.object_id = t.parent_id "
+    "JOIN sys.schemas AS s ON s.schema_id = o.schema_id "
+    "LEFT JOIN sys.sql_modules AS m ON m.object_id = t.object_id "
+    "WHERE t.parent_class = 1 AND t.is_ms_shipped = 0"
+)
+
 
 def _in_clause(column: str, count: int) -> str:
     """``AND column IN (?, ?, ...)``. Only the placeholder count is interpolated."""
@@ -82,6 +95,11 @@ def _in_clause(column: str, count: int) -> str:
 
 def modules(schema_count: int) -> str:
     return _MODULES_BASE + _in_clause("s.name", schema_count) + " ORDER BY s.name, o.name"
+
+
+def triggers(schema_count: int) -> str:
+    """DML triggers (``parent_class = 1``); DDL and logon triggers have no parent table."""
+    return _TRIGGERS_BASE + _in_clause("s.name", schema_count) + " ORDER BY s.name, t.name"
 
 
 def dependencies(schema_count: int) -> str:

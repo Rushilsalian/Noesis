@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "toolVersion": "0.2.0",
+    "scannedAt": "2026-12-01T12:00:00+00:00",
+    "serverVersionHash": "7910ebefa68d80e9fca35bd32f10b42137e74239bf3fb8563c8dbfc8b416ce0e",
+    "databaseHash": "da455e458a98aa2267dac49aaf620383f547187b0d4281bab4f6cf682b5e6ef2",
+    "objectCounts": {
+      "tables": 3,
+      "views": 1,
+      "procedures": 0,
+      "functions": 0,
+      "triggers": 1
+    },
+    "parseSummary": {
+      "ok": 2,
+      "partial": 0,
+      "failed": 0
+    },
+    "dialect": "tsql",
+    "inputKind": "merge",
+    "sources": [
+      {
+        "alias": "sales",
+        "dialect": "tsql",
+        "databaseHash": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
+        "toolVersion": "0.0.0-fixture",
+        "scannedAt": "2026-01-02T00:00:00+00:00",
+        "objectCount": 3
+      },
+      {
+        "alias": "crmdb",
+        "dialect": "tsql",
+        "databaseHash": "9261ceef0b969e70ac20f1510f07a1e0d8db05f20c75161a2ef43b4eba27a7aa",
+        "toolVersion": "0.2.0",
+        "scannedAt": "2026-12-01T12:00:00+00:00",
+        "objectCount": 2
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "[crmdb].[dbo].[customers]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "customers",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "dataType": "varchar",
+          "nullable": false
+        }
+      ],
+      "database": "crmdb"
+    },
+    {
+      "id": "[crmdb].[dbo].[v_cust]",
+      "type": "view",
+      "schema": "dbo",
+      "name": "v_cust",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false
+        }
+      ],
+      "parseStatus": "ok",
+      "database": "crmdb"
+    },
+    {
+      "id": "[sales].[dbo].[audit_log]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "audit_log",
+      "columns": [
+        {
+          "name": "order_id",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "old_total",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "new_total",
+          "dataType": "int",
+          "nullable": true
+        }
+      ],
+      "database": "sales"
+    },
+    {
+      "id": "[sales].[dbo].[orders]",
+      "type": "table",
+      "schema": "dbo",
+      "name": "orders",
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "total",
+          "dataType": "int",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "dataType": "int",
+          "nullable": true
+        }
+      ],
+      "database": "sales"
+    },
+    {
+      "id": "[sales].[dbo].[trg_orders]",
+      "type": "trigger",
+      "schema": "dbo",
+      "name": "trg_orders",
+      "parseStatus": "ok",
+      "trigger": {
+        "timing": "after",
+        "events": [
+          "insert",
+          "update"
+        ],
+        "enabled": true
+      },
+      "database": "sales"
+    }
+  ],
+  "edges": [
+    {
+      "id": "fires:[sales].[dbo].[orders]->[sales].[dbo].[trg_orders]",
+      "from": "[sales].[dbo].[orders]",
+      "to": "[sales].[dbo].[trg_orders]",
+      "kind": "fires",
+      "source": "catalog"
+    },
+    {
+      "id": "reads:[crmdb].[dbo].[customers]->[crmdb].[dbo].[v_cust]",
+      "from": "[crmdb].[dbo].[customers]",
+      "to": "[crmdb].[dbo].[v_cust]",
+      "kind": "reads",
+      "columns": [
+        "id"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "reads:[sales].[dbo].[orders]->[sales].[dbo].[trg_orders]",
+      "from": "[sales].[dbo].[orders]",
+      "to": "[sales].[dbo].[trg_orders]",
+      "kind": "reads",
+      "columns": [
+        "id",
+        "total"
+      ],
+      "source": "parsed"
+    },
+    {
+      "id": "writes:[sales].[dbo].[trg_orders]->[sales].[dbo].[audit_log]",
+      "from": "[sales].[dbo].[trg_orders]",
+      "to": "[sales].[dbo].[audit_log]",
+      "kind": "writes",
+      "columns": [
+        "new_total",
+        "old_total",
+        "order_id"
+      ],
+      "source": "parsed"
+    }
+  ],
+  "columnEdges": [
+    {
+      "fromNode": "[crmdb].[dbo].[customers]",
+      "fromColumn": "id",
+      "toNode": "[crmdb].[dbo].[v_cust]",
+      "toColumn": "id",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[dbo].[orders]",
+      "fromColumn": "total",
+      "toNode": "[sales].[dbo].[audit_log]",
+      "toColumn": "new_total",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[dbo].[orders]",
+      "fromColumn": "total",
+      "toNode": "[sales].[dbo].[audit_log]",
+      "toColumn": "old_total",
+      "kind": "direct"
+    },
+    {
+      "fromNode": "[sales].[dbo].[orders]",
+      "fromColumn": "id",
+      "toNode": "[sales].[dbo].[audit_log]",
+      "toColumn": "order_id",
+      "kind": "direct"
+    }
+  ],
+  "rules": [
+    {
+      "nodeId": "[sales].[dbo].[trg_orders]",
+      "kind": "join",
+      "sql": "d.id = i.id",
+      "tables": [
+        "[sales].[dbo].[orders]"
+      ],
+      "columns": [
+        "id"
+      ],
+      "statementIndex": 4
+    }
+  ]
+}

@@ -44,6 +44,10 @@
       "sharp",
       "unrs-resolver",
       "esbuild"
+    ],
+    "ignoredBuiltDependencies": [
+      "onnxruntime-node",
+      "protobufjs"
     ]
   },
   "version": "1.0.0",

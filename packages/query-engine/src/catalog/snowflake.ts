@@ -14,6 +14,7 @@ export const SNOWFLAKE_VERSION = 'SELECT CURRENT_VERSION()';
 export const SNOWFLAKE_DB_NAME = 'SELECT CURRENT_DATABASE()';
 export const SNOWFLAKE_FOREIGN_KEYS = 'SHOW IMPORTED KEYS IN DATABASE';
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const snowflakeObjects = (n: number): string =>
   "SELECT TABLE_SCHEMA, TABLE_NAME, CASE WHEN TABLE_TYPE IN ('VIEW', 'MATERIALIZED VIEW') THEN 'V' ELSE 'U' END " +
   `FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA <> 'INFORMATION_SCHEMA'${inList('TABLE_SCHEMA', n)} UNION ALL ` +
@@ -22,22 +23,27 @@ export const snowflakeObjects = (n: number): string =>
   "SELECT PROCEDURE_SCHEMA, PROCEDURE_NAME, 'P' FROM INFORMATION_SCHEMA.PROCEDURES " +
   `WHERE PROCEDURE_SCHEMA <> 'INFORMATION_SCHEMA'${inList('PROCEDURE_SCHEMA', n)} ORDER BY 1, 2`;
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const snowflakeColumns = (n: number): string =>
   'SELECT TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, NUMERIC_PRECISION, NUMERIC_SCALE, IS_NULLABLE ' +
   `FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA <> 'INFORMATION_SCHEMA'${inList('TABLE_SCHEMA', n)} ORDER BY TABLE_SCHEMA, TABLE_NAME, ORDINAL_POSITION`;
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const snowflakeRowCounts = (n: number): string =>
   'SELECT TABLE_SCHEMA, TABLE_NAME, COALESCE(ROW_COUNT, 0) FROM INFORMATION_SCHEMA.TABLES ' +
   `WHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_SCHEMA <> 'INFORMATION_SCHEMA'${inList('TABLE_SCHEMA', n)} ORDER BY TABLE_SCHEMA, TABLE_NAME`;
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const snowflakeViews = (n: number): string =>
   'SELECT TABLE_SCHEMA, TABLE_NAME, VIEW_DEFINITION FROM INFORMATION_SCHEMA.VIEWS ' +
   `WHERE TABLE_SCHEMA <> 'INFORMATION_SCHEMA'${inList('TABLE_SCHEMA', n)} ORDER BY TABLE_SCHEMA, TABLE_NAME`;
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const snowflakeFunctions = (n: number): string =>
   'SELECT FUNCTION_SCHEMA, FUNCTION_NAME, ARGUMENT_SIGNATURE, DATA_TYPE, FUNCTION_LANGUAGE, FUNCTION_DEFINITION FROM INFORMATION_SCHEMA.FUNCTIONS ' +
   `WHERE FUNCTION_SCHEMA <> 'INFORMATION_SCHEMA'${inList('FUNCTION_SCHEMA', n)} ORDER BY FUNCTION_SCHEMA, FUNCTION_NAME, ARGUMENT_SIGNATURE`;
 
+// no-string-sql: allow -- only constants, literal column names and bound-placeholder lists (inList) are interpolated; values bind as parameters
 export const snowflakeProcedures = (n: number): string =>
   'SELECT PROCEDURE_SCHEMA, PROCEDURE_NAME, ARGUMENT_SIGNATURE, DATA_TYPE, PROCEDURE_LANGUAGE, PROCEDURE_DEFINITION FROM INFORMATION_SCHEMA.PROCEDURES ' +
   `WHERE PROCEDURE_SCHEMA <> 'INFORMATION_SCHEMA'${inList('PROCEDURE_SCHEMA', n)} ORDER BY PROCEDURE_SCHEMA, PROCEDURE_NAME, ARGUMENT_SIGNATURE`;

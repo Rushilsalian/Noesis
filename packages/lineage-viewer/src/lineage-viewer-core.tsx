@@ -87,6 +87,7 @@ const MINIMAP_TYPE_COLOR: Record<string, string> = {
   view: 'var(--chart-3)',
   procedure: 'var(--chart-2)',
   function: 'var(--chart-5)',
+  trigger: 'var(--chart-4)',
   script: 'var(--chart-6)',
 };
 
@@ -100,6 +101,7 @@ const LEGEND_TYPES = [
   ['view', 'bg-chart-3'],
   ['procedure', 'bg-chart-2'],
   ['function', 'bg-chart-5'],
+  ['trigger', 'bg-chart-4'],
   ['script', 'bg-chart-6'],
 ] as const;
 
@@ -398,8 +400,22 @@ function Viewer({
     pendingClusterClick.current = true;
     needsFit.current = true;
     setToggles(new Map());
-    setDetailTarget({ kind: 'cluster', key: cluster.key, label: cluster.label, schemas: cluster.schemas });
-  }, []);
+    setDetailTarget({
+      kind: 'cluster',
+      key: cluster.key,
+      label: cluster.part
+        ? `${cluster.part.schema}, part ${cluster.part.number} of ${cluster.part.of}`
+        : cluster.label,
+      schemas: cluster.schemas,
+      ...(cluster.part
+        ? {
+            nodeIds: new Set(
+              Array.from(cluster.members, (at) => index.graph.nodes[at]?.id).filter((id) => id !== undefined),
+            ),
+          }
+        : {}),
+    });
+  }, [index]);
 
   const openNeighbourhood = useCallback((nodeId: string, hops: number = DEFAULT_DETAIL_HOPS, direction: FocusDirection = 'both') => {
     pendingClusterClick.current = true;

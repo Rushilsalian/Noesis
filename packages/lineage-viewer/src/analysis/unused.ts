@@ -11,7 +11,8 @@ import { cmp, isValidNodeId, MODULE_TYPES, nodeIdOf, splitObjectName } from './c
 /**
  * Port of `noesis_lineage/unused.py`. Everything is derived from the graph only: a hit means "not referenced by
  * database code; apps may still use it". Edges follow data flow: `reads` runs source -> reader, `writes` runs
- * writer -> target, `calls`/`references`/`fk` run dependant -> target. Self edges are ignored.
+ * writer -> target, `calls`/`references`/`fk` run dependant -> target. Self edges are ignored. `fires` (table ->
+ * trigger) and a trigger reading its own table are not uses, but they lower the confidence.
  */
 
 export const UNUSED_NOTICE = 'not referenced by database code; apps may still use it';
@@ -83,15 +84,23 @@ export function findUnused(graph: LineageGraph, options: UnusedOptions = {}): Li
   const readsOut = new Set<string>();
   const writesIn = new Set<string>();
   const usedIn = new Set<string>(); // calls/references in, fk in
+  const firesKey = (e: LineageEdge): string => `${e.from}->${e.to}`;
+  const fires = new Set<string>();
+  const triggersOn = new Map<string, number>();
+  for (const e of graph.edges) {
+    if (e.kind !== 'fires' || fires.has(firesKey(e))) continue;
+    fires.add(firesKey(e));
+    if (nodes.get(e.to)?.trigger?.enabled !== false) triggersOn.set(e.from, (triggersOn.get(e.from) ?? 0) + 1);
+  }
   for (const e of graph.edges as readonly LineageEdge[]) {
     if (e.from === e.to) continue;
+    if (e.kind === 'fires' || (e.kind === 'reads' && fires.has(firesKey(e)))) continue;
     if (e.kind === 'reads') readsOut.add(e.from);
     else if (e.kind === 'writes') writesIn.add(e.to);
     else usedIn.add(e.to);
   }
 
   const dynamic = graph.nodes.some((n) => (n.parseIssues ?? []).some((i) => i.code === 'dynamic_sql'));
-  const confidence = dynamic ? 'low' : 'high';
 
   const skip = (nid: string): boolean => {
     const node = nodes.get(nid) as LineageNode;
@@ -102,7 +111,9 @@ export function findUnused(graph: LineageGraph, options: UnusedOptions = {}): Li
 
   const items: LineageUnusedItem[] = [];
   const add = (id: string, category: LineageUnusedCategory, reason: string, missing?: string): void => {
-    const full = reason + (dynamic ? LOW_NOTE : '');
+    const fired = missing === undefined ? (triggersOn.get(id) ?? 0) : 0;
+    const confidence = dynamic || fired > 0 ? 'low' : 'high';
+    const full = reason + (fired > 0 ? `; writing to it runs ${fired} trigger(s)` : '') + (dynamic ? LOW_NOTE : '');
     items.push(
       missing !== undefined
         ? { id, category, missing, confidence, reason: full }

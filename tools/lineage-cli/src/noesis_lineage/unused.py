@@ -15,6 +15,10 @@ How edges count (edges follow data flow, see ``graph.py``):
   counts as used, because dropping it would break the constraint. The child side does not
   count. Self edges (recursion, self-referencing keys) are ignored everywhere.
 
+* ``fires`` runs table -> trigger and is never a use of the table; neither is a trigger reading
+  the table it is on (``inserted`` / ``deleted``). Such a table is still reported, but with low
+  confidence, because writing to it runs code. Triggers are never reported as uncalled.
+
 Categories are mutually exclusive: a table that is written but never read is
 ``table_write_only``; one that is neither read nor written nor otherwise used is
 ``table_unread``. The output contract is ``packages/shared/src/lineage-unused.ts``.
@@ -101,10 +105,17 @@ def find_unused(
     reads_out: set[str] = set()
     writes_in: set[str] = set()
     used_in: set[str] = set()  # calls/references in, fk in
+    fires = {(e["from"], e["to"]) for e in graph["edges"] if e["kind"] == "fires"}
+    triggers_on: dict[str, int] = {}
+    for table, trigger in fires:
+        if (nodes[trigger].get("trigger") or {}).get("enabled", True):
+            triggers_on[table] = triggers_on.get(table, 0) + 1
     for e in graph["edges"]:
         if e["from"] == e["to"]:
             continue
         kind = e["kind"]
+        if kind == "fires" or (kind == "reads" and (e["from"], e["to"]) in fires):
+            continue
         if kind == "reads":
             reads_out.add(e["from"])
         elif kind == "writes":
@@ -133,8 +144,10 @@ def find_unused(
         item: dict[str, Any] = {"id": nid, "category": category}
         if missing is not None:
             item["missing"] = missing
-        item["confidence"] = confidence
-        item["reason"] = reason + (low_note if dynamic else "")
+        fired = triggers_on.get(nid, 0) if missing is None else 0
+        item["confidence"] = "low" if fired else confidence
+        fired_note = f"; writing to it runs {fired} trigger(s)" if fired else ""
+        item["reason"] = reason + fired_note + (low_note if dynamic else "")
         items.append(item)
 
     for nid, n in nodes.items():

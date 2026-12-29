@@ -1,2 +1,6 @@
 .vercel
 .env*
+
+# Ask Noesis model + runtime, fetched at build time (scripts/fetch-assistant-model.mjs).
+# index.json stays committed.
+/public/assistant/*/

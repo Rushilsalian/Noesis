@@ -5,7 +5,7 @@ import { SCAN_CONSENT_VERSION } from '@noesis/shared';
 import { Button } from '@noesis/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@noesis/ui/components/dialog';
 
-/** Version 1 of the hosted-scan notice (spec section 5.3). Bumping SCAN_CONSENT_VERSION asks everyone again. */
+/** Version 2 of the hosted-scan notice names triggers (docs/specs/lineage-next.md section 3). Bumping SCAN_CONSENT_VERSION asks everyone again. */
 export const CONSENT_STORAGE_KEY = 'noesis.lineage.hostedScanConsent';
 export const CLI_COMMAND = "uvx --from 'noesis-lineage[mssql]' noesis-lineage scan --help";
 
@@ -46,8 +46,8 @@ export function ConsentDialog({
         </DialogHeader>
         <ul className="list-disc space-y-2 pl-5 text-small text-foreground">
           <li>
-            Object names, column names and module definitions (the SQL of views, procedures and functions) are sent to
-            Noesis servers in Sydney. Table data is never read.
+            Object names, column names and module definitions (the SQL of views, procedures, functions and triggers) are
+            sent to Noesis servers in Sydney. Table data is never read.
           </li>
           <li>The catalog is deleted as soon as the scan finishes, and within two days if a scan is abandoned.</li>
           <li>

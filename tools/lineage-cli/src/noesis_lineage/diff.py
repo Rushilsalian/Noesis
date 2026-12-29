@@ -13,7 +13,7 @@ from typing import Any
 from noesis_lineage.analysis import graph_dialect, sha256_hex
 
 MAX_DEPENDENTS = 50
-NODE_FIELDS = ("type", "parseStatus", "columns", "sql", "parameters")
+NODE_FIELDS = ("type", "parseStatus", "columns", "sql", "parameters", "trigger")
 FAIL_ON_MODES = ("removed", "removed-dependents", "parse-regressions", "any")
 _STATUS_RANK = {"ok": 0, "partial": 1, "failed": 2}
 CODE_REMOVED = "removed_with_dependents"
@@ -58,6 +58,8 @@ def changed_fields(a: dict[str, Any], b: dict[str, Any]) -> list[str]:
         out.append("sql")
     if (a.get("parameters") or []) != (b.get("parameters") or []):
         out.append("parameters")
+    if a.get("trigger") != b.get("trigger"):
+        out.append("trigger")
     return out
 
 
@@ -89,10 +91,10 @@ def _rule_key_dict(k: RuleKey) -> dict[str, str]:
 def _dependents_of_edge(edge: dict[str, Any], target: str) -> str | None:
     """The node that depends on ``target`` through ``edge``, if the edge expresses a dependency.
 
-    Edges follow data flow: ``reads`` runs source -> reader; ``writes``, ``calls``,
-    ``references`` and ``fk`` run dependant -> target.
+    Edges follow data flow: ``reads`` runs source -> reader and ``fires`` table -> trigger;
+    ``writes``, ``calls``, ``references`` and ``fk`` run dependant -> target.
     """
-    if edge["kind"] == "reads":
+    if edge["kind"] in {"reads", "fires"}:
         return edge["to"] if edge["from"] == target else None
     return edge["from"] if edge["to"] == target else None
 

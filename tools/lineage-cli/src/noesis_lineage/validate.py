@@ -10,11 +10,14 @@ from __future__ import annotations
 import json
 from functools import lru_cache
 from importlib import resources
-from typing import Any
+from typing import Any, cast
 
 from jsonschema import Draft202012Validator
+from jsonschema.exceptions import ValidationError
 
-MODULE_TYPES = frozenset({"view", "procedure", "function"})
+from noesis_lineage.fastcheck import compile_schema
+
+MODULE_TYPES = frozenset({"view", "procedure", "function", "trigger"})
 MAX_ERRORS = 20
 
 
@@ -25,15 +28,33 @@ class GraphValidationError(Exception):
 
 
 @lru_cache(maxsize=1)
-def _validator() -> Draft202012Validator:
+def _schema() -> dict[str, Any]:
     text = (
         resources.files("noesis_lineage")
         .joinpath("schema", "lineage-graph.v1.schema.json")
         .read_text(encoding="utf-8")
     )
-    schema = json.loads(text)
+    schema: dict[str, Any] = json.loads(text)
+    return schema
+
+
+def max_items(field: str) -> int:
+    """How many ``nodes``, ``edges`` or ``columnEdges`` a graph may hold."""
+    return int(_schema()["properties"][field]["maxItems"])
+
+
+@lru_cache(maxsize=1)
+def _validator() -> Draft202012Validator:
+    schema = _schema()
     Draft202012Validator.check_schema(schema)
     return Draft202012Validator(schema)
+
+
+def _message(err: ValidationError) -> str:
+    if err.validator == "maxItems":  # the stock message prints the whole array
+        count = len(cast(list[Any], err.instance))
+        return f"has {count} items, more than the limit of {err.validator_value}"
+    return str(err.message)[:200]
 
 
 def check_references(graph: dict[str, Any]) -> list[str]:
@@ -49,7 +70,11 @@ def check_references(graph: dict[str, Any]) -> list[str]:
         is_module = n.get("type") in MODULE_TYPES
         has_status = "parseStatus" in n
         if is_module and not has_status:
-            errors.append(f"nodes[{i}].parseStatus: required for view, procedure and function")
+            errors.append(
+                f"nodes[{i}].parseStatus: required for view, procedure, function and trigger"
+            )
+        if ("trigger" in n) != (n.get("type") == "trigger"):
+            errors.append(f"nodes[{i}].trigger: required for triggers, absent for other nodes")
         if not is_module and has_status:
             errors.append(f"nodes[{i}].parseStatus: must be absent for table and external")
     edge_ids: set[str] = set()
@@ -78,11 +103,12 @@ def check_references(graph: dict[str, Any]) -> list[str]:
 
 def validate_graph(graph: dict[str, Any]) -> None:
     errors: list[str] = []
-    for err in sorted(_validator().iter_errors(graph), key=lambda e: list(e.absolute_path)):
-        path = "/".join(str(p) for p in err.absolute_path) or "(root)"
-        errors.append(f"{path}: {err.message[:200]}")
-        if len(errors) >= MAX_ERRORS:
-            break
+    if not compile_schema(_schema())(graph):
+        for err in sorted(_validator().iter_errors(graph), key=lambda e: list(e.absolute_path)):
+            path = "/".join(str(p) for p in err.absolute_path) or "(root)"
+            errors.append(f"{path}: {_message(err)}")
+            if len(errors) >= MAX_ERRORS:
+                break
     if not errors:
         errors = check_references(graph)[:MAX_ERRORS]
     if errors:

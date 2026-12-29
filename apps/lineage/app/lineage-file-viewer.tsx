@@ -12,7 +12,7 @@ import { LineageViewer, markLineageOpen, parseGraphFile, type ParseStage } from 
 import { LineageHeader, LineageNav } from './lineage-header';
 
 /** Files larger than this are refused before reading (the schema caps nodes and edges anyway). */
-const MAX_FILE_BYTES = 200 * 1024 * 1024;
+const MAX_FILE_BYTES = 512 * 1024 * 1024;
 
 type State =
   | { status: 'idle' }
@@ -41,7 +41,7 @@ export function LineageFileViewer() {
       setState({
         status: 'error',
         fileName: file.name,
-        errors: [`This file is ${Math.round(file.size / 1048576)} MB; the viewer opens files up to 200 MB.`],
+        errors: [`This file is ${Math.round(file.size / 1048576)} MB; the viewer opens files up to 512 MB.`],
       });
       return;
     }

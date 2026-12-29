@@ -1,7 +1,7 @@
 import type { LineageEdge, LineageGraph, LineageNode } from '@noesis/shared';
 
-/** The extension reads files up to this size; the CLI caps its own output well below it. */
-export const MAX_GRAPH_BYTES = 50 * 1024 * 1024;
+/** The extension reads files up to this size: the longest string V8 can hold. */
+export const MAX_GRAPH_BYTES = 512 * 1024 * 1024;
 
 export interface GraphIndex {
   graph: LineageGraph;

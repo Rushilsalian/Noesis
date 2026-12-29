@@ -23,6 +23,16 @@
       "name": "merged_stub",
       "input": "../merge/stubs.expected.json",
       "expected": "merged_stub.expected.json"
+    },
+    {
+      "name": "triggers",
+      "input": "triggers.json",
+      "expected": "triggers.expected.json"
+    },
+    {
+      "name": "triggers_pg",
+      "input": "triggers_pg.json",
+      "expected": "triggers_pg.expected.json"
     }
   ]
 }

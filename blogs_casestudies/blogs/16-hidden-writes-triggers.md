@@ -34,7 +34,7 @@ PostgreSQL: query `pg_trigger` (exclude internal triggers with `NOT tgisinternal
 
 ## What our tool does and does not cover
 
-Be clear about this: **Lineage by Noesis v1 does not cover triggers.** Its procedure, function and view lineage is useful, but a table's "who writes here?" answer can be incomplete if a trigger is involved. Use the catalog query above alongside it, and treat trigger inventory as a manual step.
+From version 0.3.0, [Lineage by Noesis](/products/lineage) maps table and view triggers in SQL Server and PostgreSQL: which table fires each one, whether it is enabled, and what it writes. DDL and logon triggers, and triggers in MySQL or Oracle, are not covered, so keep the catalog query above for those.
 
 ## What to do with the list
 

@@ -5,7 +5,7 @@ import { DETAIL_MAX_NODES, OVERVIEW_THRESHOLD } from './overview/model';
 
 /** What detail mode shows for a large graph: one super-node (schema group) or a neighbourhood. */
 export type DetailTarget =
-  | { kind: 'cluster'; key: string; label: string; schemas: readonly string[] }
+  | { kind: 'cluster'; key: string; label: string; schemas: readonly string[]; /** Only these objects: one part of a large schema. */ nodeIds?: ReadonlySet<string> }
   | { kind: 'neighbourhood'; nodeId: string; hops: number; direction: FocusDirection };
 
 export type ViewKind = 'standard' | 'overview' | 'detail';
@@ -49,6 +49,10 @@ export function selectDetail(
   const schemas = new Set(target.schemas);
   const members: string[] = [];
   for (const id of filtered.nodeIds) {
+    if (target.nodeIds) {
+      if (target.nodeIds.has(id)) members.push(id);
+      continue;
+    }
     const node = index.nodeById.get(id);
     if (node && schemas.has(clusterKeyOf(node))) members.push(id);
   }

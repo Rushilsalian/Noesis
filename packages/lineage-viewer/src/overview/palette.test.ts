@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PALETTE_TOKENS, normaliseRgb, resolvePalette, withAlpha, type PaletteToken } from './palette';
+import { PALETTE_TOKENS, normaliseRgb, resolvePalette, mixRgb, type PaletteToken } from './palette';
 
 describe('overview palette', () => {
   it('reads every slot through the resolver with the token names of the type palette', () => {
@@ -33,10 +33,10 @@ describe('overview palette', () => {
     expect(normaliseRgb('oklch(0.5 0.1 200)')).toBeNull();
   });
 
-  it('adds alpha to an rgb colour', () => {
-    expect(withAlpha('rgb(1, 2, 3)', 0.25)).toBe('rgba(1, 2, 3, 0.25)');
-    expect(withAlpha('rgb(1, 2, 3)', 7)).toBe('rgba(1, 2, 3, 1)');
-    expect(withAlpha('not a colour', 0.5)).toBe('not a colour');
+  it('mixes a colour over its backdrop without leaving any transparency', () => {
+    expect(mixRgb('rgb(0, 100, 200)', 'rgb(200, 100, 0)', 0.25)).toBe('rgb(150, 100, 50)');
+    expect(mixRgb('rgb(1, 2, 3)', 'rgb(9, 9, 9)', 7)).toBe('rgb(1, 2, 3)');
+    expect(mixRgb('not a colour', 'rgb(9, 9, 9)', 0.5)).toBe('not a colour');
   });
 
   it('contains no colour literals (colours come from CSS tokens)', () => {
