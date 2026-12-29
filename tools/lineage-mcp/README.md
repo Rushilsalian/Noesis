@@ -42,7 +42,7 @@ Connection details are read only from this environment. The model can choose onl
 
 The server depends on `noesis-lineage[mssql]`, so `lineage_scan` works for SQL Server (it still needs the Microsoft ODBC driver) and PostgreSQL. Scanning MySQL, Oracle or Snowflake is a CLI job: `uvx --from 'noesis-lineage[mysql]' noesis-lineage scan --dialect mysql …` (extras `oracle` and `snowflake` likewise).
 
-Requires [uv](https://docs.astral.sh/uv/). The server needs `noesis-lineage` 0.3.0 or newer, which `uv` fetches for you.
+Requires [uv](https://docs.astral.sh/uv/). The server needs `noesis-lineage` 0.4.0 or newer, which `uv` fetches for you.
 
 ```bash
 uv tool install noesis-lineage-mcp

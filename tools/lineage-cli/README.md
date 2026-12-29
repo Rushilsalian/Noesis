@@ -105,8 +105,9 @@ VS Code extension of the same release or later; older ones reject them.
 You can also drop `lineage.json` onto the hosted viewer at
 <https://lineage.usenoesis.dev>; the file is read in your browser and never uploaded.
 
-Note: an older CLI may reject graphs that use newer fields: 0.1.x with graphs from 0.2.0, and 0.2.x with
-graphs from 0.3.0 that contain triggers. Upgrade the CLI to read them.
+Note: an older CLI may reject graphs that use newer fields: 0.1.x with graphs from 0.2.0, 0.2.x with
+graphs from 0.3.0 that contain triggers, and 0.3.x with graphs from 0.4.0 that contain primary or
+foreign key details. Upgrade the CLI to read them.
 
 Useful `scan` options: `--dialect tsql|postgres|mysql|oracle|snowflake`, `--auth sql|windows|entra` (SQL Server),
 `--port` and `--sslmode` (PostgreSQL, MySQL, Oracle), `--account`, `--warehouse` and `--role` (Snowflake), `--schema NAME` (repeatable; parse only these schemas), `--row-counts`,

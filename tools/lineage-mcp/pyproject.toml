@@ -25,8 +25,8 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
-  # Released after the CLI: reads graphs with triggers (CLI 0.3.0).
-  "noesis-lineage[mssql]>=0.3.0,<0.4",
+  # Released after the CLI: reads graphs with key details (CLI 0.4.0).
+  "noesis-lineage[mssql]>=0.4.0,<0.5",
   # Official MCP Python SDK (FastMCP + stdio transport). New dependency: the MCP protocol itself.
   "mcp>=1.20,<2",
 ]
