@@ -9,7 +9,6 @@ related_content: series/legacy-ka-bhoot, reels/04-lineage-2000-line-procedure
 status: draft
 verify_before_publish: install command and PyPI package state
 ---
-
 # How to map a legacy SQL Server database in one command
 
 You inherit a database. There are hundreds of tables, a few hundred procedures, and nobody who wrote them is around. Where do you start?

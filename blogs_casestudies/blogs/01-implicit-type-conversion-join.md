@@ -8,7 +8,6 @@ meta_description: Both columns are indexed, yet the JOIN scans. How CONVERT_IMPL
 related_content: series/join-kahan-atka-s1/ep01
 status: draft
 ---
-
 # Same JOIN, three orders of magnitude slower: the implicit type conversion trap
 
 You have an index on both join columns. The query is still slow. The execution plan shows an **Index Scan** where you expected a **Seek**. Nothing in the SQL looks wrong.
@@ -53,6 +52,7 @@ In the actual execution plan this appears as `CONVERT_IMPLICIT`, often with a ye
    ```sql
    ON u.user_id = CAST(o.user_id AS varchar(20))
    ```
+
    Be careful: casting an int to text changes meaning if the text values have leading zeros (`'042'`).
 3. **Check stored procedure and application parameters.** A parameter declared with the wrong type causes the same conversion against an otherwise correct column. In SQL Server, an `nvarchar` parameter compared with an indexed `varchar` column under a SQL collation can convert the column and lose the seek.
 
