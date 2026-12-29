@@ -8,6 +8,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/',
     '/lineage',
     '/embed',
+    '/lineage/install',
+    '/embed/install',
     ...LINEAGE_DATASETS.map((d) => `/lineage/${d.slug}`),
     ...EMBED_DATASETS.map((d) => `/embed/${d.slug}`),
   ];

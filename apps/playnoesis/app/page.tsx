@@ -1,15 +1,17 @@
 import Link from 'next/link';
-import { BookOpen, ChevronsRight, Gamepad2, Rocket } from 'lucide-react';
+import { BookOpen, ChevronsRight, Gamepad2, Rocket, TerminalSquare } from 'lucide-react';
 import { HeroDashboard, HeroGraph } from '../components/game/hero-art';
 import { PlayerCard } from '../components/game/player';
 import { ModeProgress } from '../components/game/stars';
 import { wavesFor } from '../lib/embed/defender';
 import { EMBED_DATASETS } from '../lib/embed/datasets';
+import { LEVELS } from '../lib/game/levels';
 import { LINEAGE_DATASETS } from '../lib/lineage/datasets';
 
 const LOOP = [
-  { Icon: Gamepad2, title: 'Play blind', body: 'Every level opens the way most teams work today: names only, a deadline, no map.' },
-  { Icon: BookOpen, title: 'Learn the move', body: 'Then you get the tool. Each cleared mission unlocks the intel behind the answer.' },
+  { Icon: TerminalSquare, title: 'Install it', body: 'Level 1 sets up the product: in a guided terminal, by clicking through, or for real.' },
+  { Icon: Gamepad2, title: 'Play blind', body: 'Each company starts the way most teams work today: names only, a deadline, no map.' },
+  { Icon: BookOpen, title: 'Learn the move', body: 'Then you use the tool: short tasks with real commands, and the intel behind each answer.' },
   { Icon: Rocket, title: 'Execute for real', body: 'Finish with the commands and code to do the same on your own database.' },
 ] as const;
 
@@ -22,7 +24,7 @@ const MODES = [
     tagline: 'Stop a data spill live, then hunt down the rule that caused it.',
     Art: HeroGraph,
     powers: ['Shields', 'Impact scan', 'Detective trail', 'Rule repair'],
-    slugs: LINEAGE_DATASETS.map((d) => d.slug),
+    slugs: LEVELS.lineage.map((l) => l.slug),
     missions: LINEAGE_DATASETS.length * 3,
   },
   {
@@ -33,21 +35,21 @@ const MODES = [
     tagline: 'Defend customer dashboards from leaks and attacks, wave by wave.',
     Art: HeroDashboard,
     powers: ['Tenant filter', 'Signed tokens', 'Allowed origins', 'Read-only guard'],
-    slugs: EMBED_DATASETS.map((d) => d.slug),
+    slugs: LEVELS.embed.map((l) => l.slug),
     missions: EMBED_DATASETS.reduce((s, d) => s + wavesFor(d.difficulty).length, 0),
   },
 ];
 
 export default function HomePage() {
-  const levels = LINEAGE_DATASETS.length + EMBED_DATASETS.length;
+  const levels = LEVELS.lineage.length + LEVELS.embed.length;
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
       <section className="grid items-center gap-10 py-14 lg:grid-cols-[1.1fr_1fr] lg:py-20">
         <div>
           <p className="pn-label inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-primary">
-            <span className="pn-pulse size-1.5 rounded-full bg-primary" /> 6 levels · 2 modes · free
+            <span className="pn-pulse size-1.5 rounded-full bg-primary" /> {levels} levels · 2 modes · free
           </p>
-          <h1 className="pn-glow-text mt-6 font-mono text-[clamp(2.6rem,7vw,5.2rem)] font-black leading-[0.95] tracking-tight">
+          <h1 className="mt-6 font-mono text-[clamp(2.6rem,7vw,5.2rem)] font-black leading-[0.95] tracking-tight">
             PLAY
             <br />
             NOESIS
@@ -64,12 +66,12 @@ export default function HomePage() {
             <a href="#modes" className="pn-btn text-body">
               <span className="pn-blink">▶</span> Press start
             </a>
-            <Link href="/lineage/kirana-mart" className="pn-btn pn-btn-ghost">
+            <Link href="/lineage/install" className="pn-btn pn-btn-ghost">
               Quick play · level 1 <ChevronsRight className="size-4" aria-hidden />
             </Link>
           </div>
         </div>
-        <div className="pn-panel pn-glow relative p-4">
+        <div className="pn-panel pn-ring relative p-4">
           <p className="pn-label mb-2 flex items-center gap-2 text-danger">
             <span className="pn-pulse size-2 rounded-full bg-danger" /> Live incident · sev-1
           </p>
@@ -110,7 +112,7 @@ export default function HomePage() {
               </ul>
               <div className="mt-6 flex items-center justify-between border-t border-border/60 pt-4">
                 <span className="font-mono text-caption text-muted-foreground">
-                  3 levels · {m.missions} rounds · <ModeProgress mode={m.slug} slugs={m.slugs} />
+                  {m.slugs.length} levels · {m.missions} rounds · <ModeProgress mode={m.slug} slugs={m.slugs} />
                 </span>
                 <span className="pn-btn px-4 py-2 text-caption">
                   Play <ChevronsRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
@@ -123,11 +125,11 @@ export default function HomePage() {
 
       <section aria-labelledby="loop" className="pt-16">
         <p className="pn-label text-primary">The game loop</p>
-        <h2 id="loop" className="mt-1 text-h2 font-bold">How every level plays</h2>
-        <ol className="mt-6 grid gap-4 sm:grid-cols-3">
+        <h2 id="loop" className="mt-1 text-h2 font-bold">How a mode plays</h2>
+        <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {LOOP.map(({ Icon, title, body }, i) => (
             <li key={title} className="pn-panel relative p-5">
-              <span className="absolute right-4 top-3 font-mono text-h1 font-black text-muted-foreground/20">0{i + 1}</span>
+              <span className="absolute right-4 top-3 font-mono text-h1 font-black text-muted-foreground">0{i + 1}</span>
               <Icon className="size-7 text-primary" aria-hidden />
               <h3 className="mt-3 text-h3 font-bold">{title}</h3>
               <p className="mt-1 text-small text-muted-foreground">{body}</p>

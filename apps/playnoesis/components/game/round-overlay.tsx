@@ -5,7 +5,7 @@ import { ChevronsRight, ShieldAlert, Trophy } from 'lucide-react';
 import { cn } from '@noesis/ui/lib/cn';
 import { Confetti, GameButton } from './fx';
 
-/** Full-board overlay between rounds and waves. */
+/** Full-screen overlay between rounds and waves. */
 export function RoundOverlay({
   tone,
   kicker,
@@ -28,14 +28,14 @@ export function RoundOverlay({
   children?: ReactNode;
 }) {
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/75 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex overflow-y-auto bg-background/85 p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'pn-panel pn-pop relative w-full max-w-lg p-6 text-center',
-          tone === 'win' ? 'pn-glow-success' : tone === 'lose' ? 'pn-glow-danger' : 'pn-glow',
+          'pn-panel pn-pop relative m-auto w-full max-w-lg p-5 sm:p-6 text-center',
+          tone === 'win' ? 'pn-ring-success' : tone === 'lose' ? 'pn-ring-danger' : 'pn-ring',
         )}
       >
         {tone === 'win' ? <Confetti pieces={34} /> : null}

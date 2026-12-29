@@ -1,12 +1,17 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
 import { EMBED_PRODUCT_URL, GITHUB_URL, LINEAGE_PRODUCT_URL, STUDIO_URL } from '../lib/site';
 
+/** Hidden inside a level, so the game keeps the whole screen. */
 export function SiteFooter() {
+  if (usePathname().split('/').length > 2) return null;
   return (
     <footer className="border-t">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-small text-muted-foreground sm:flex-row sm:items-center sm:px-6">
         <p>
           PlayNoesis is a game by{' '}
-          <a href={STUDIO_URL} className="text-foreground underline-offset-4 hover:underline">
+          <a href={STUDIO_URL} className="text-foreground underline underline-offset-4">
             Noesis
           </a>
           . Every company and record in it is fictional. Progress stays in your browser.

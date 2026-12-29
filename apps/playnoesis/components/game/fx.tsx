@@ -35,7 +35,7 @@ export function Confetti({ pieces = 28 }: { pieces?: number }) {
 
 export function FloatingPoints({ points }: { points: number }) {
   return (
-    <span aria-hidden className="pn-float-up pointer-events-none absolute left-1/2 top-0 z-20 font-mono text-h2 font-bold text-success pn-glow-text">
+    <span aria-hidden className="pn-float-up pointer-events-none absolute left-1/2 top-0 z-20 font-mono text-h2 font-bold text-success">
       +{points} XP
     </span>
   );

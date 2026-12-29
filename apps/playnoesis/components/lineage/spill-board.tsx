@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Crosshair, Shield, Skull, Target } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Crosshair, Play, Shield, Skull, Target } from 'lucide-react';
 import { cn } from '@noesis/ui/lib/cn';
-import { downstream, NODE_H, NODE_W, PAD, type GraphIndex, type LaidOutNode } from '../../lib/lineage/graph';
+import { downstream, NODE_H, PAD, type GraphIndex, type GraphLayout } from '../../lib/lineage/graph';
 import {
   BURST_LIFE,
   initSpill,
@@ -17,6 +17,7 @@ import {
 import type { LineageDataset, NodeKind } from '../../lib/lineage/types';
 import { GameButton } from '../game/fx';
 import { PauseButton } from '../game/pause-button';
+import { scrollBehavior } from '../game/use-compact';
 import { useAnimationFrame } from '../game/use-frame';
 import { KIND_META, splitName } from './lineage-graph';
 
@@ -28,20 +29,20 @@ export interface Pos {
 const KIND_ORDER: NodeKind[] = ['external', 'table', 'function', 'procedure', 'view'];
 
 /** "Names only": every object in a tidy grid, no structure. What a team without lineage sees. */
-export function gridPositions(nodes: readonly LaidOutNode[], width: number): Map<string, Pos> {
-  const cols = Math.max(1, Math.floor((width - PAD * 2 + 22) / (NODE_W + 22)));
+export function gridPositions({ nodes, width, nodeW, colGap, padX }: GraphLayout): Map<string, Pos> {
+  const cols = Math.max(1, Math.floor((width - padX * 2 + colGap) / (nodeW + colGap)));
   const sorted = [...nodes].sort(
     (a, b) => KIND_ORDER.indexOf(a.node.kind) - KIND_ORDER.indexOf(b.node.kind) || a.node.id.localeCompare(b.node.id),
   );
   const map = new Map<string, Pos>();
-  sorted.forEach((n, i) => map.set(n.node.id, { x: PAD + (i % cols) * (NODE_W + 22), y: PAD + Math.floor(i / cols) * (NODE_H + 40) }));
+  sorted.forEach((n, i) => map.set(n.node.id, { x: padX + (i % cols) * (nodeW + colGap), y: PAD + Math.floor(i / cols) * (NODE_H + 40) }));
   return map;
 }
 
-export function bezier(a: Pos, b: Pos, t: number): Pos {
-  const x1 = a.x + NODE_W / 2;
+export function bezier(a: Pos, b: Pos, t: number, nodeW: number): Pos {
+  const x1 = a.x + nodeW / 2;
   const y1 = a.y + NODE_H;
-  const x2 = b.x + NODE_W / 2;
+  const x2 = b.x + nodeW / 2;
   const y2 = b.y;
   const dy = Math.max(30, Math.abs(y2 - y1) / 2);
   const c1 = { x: x1, y: y1 + dy };
@@ -53,10 +54,10 @@ export function bezier(a: Pos, b: Pos, t: number): Pos {
   };
 }
 
-export function edgePath(a: Pos, b: Pos): string {
-  const x1 = a.x + NODE_W / 2;
+export function edgePath(a: Pos, b: Pos, nodeW: number): string {
+  const x1 = a.x + nodeW / 2;
   const y1 = a.y + NODE_H;
-  const x2 = b.x + NODE_W / 2;
+  const x2 = b.x + nodeW / 2;
   const y2 = b.y;
   const dy = Math.max(30, Math.abs(y2 - y1) / 2);
   return `M${x1},${y1} C${x1},${y1 + dy} ${x2},${y2 - dy} ${x2},${y2}`;
@@ -81,15 +82,17 @@ export function SpillBoard({
   dataset: LineageDataset;
   index: GraphIndex;
   cfg: SpillConfig;
-  layout: { nodes: LaidOutNode[]; width: number; height: number };
+  layout: GraphLayout;
   fog: boolean;
   scanCharges: number;
   onDone: (o: SpillOutcome) => void;
 }) {
-  const grid = useMemo(() => gridPositions(layout.nodes, layout.width), [layout]);
+  const { nodeW } = layout;
+  const board = useRef<HTMLDivElement>(null);
+  const grid = useMemo(() => gridPositions(layout), [layout]);
   const mapPos = useMemo(() => new Map(layout.nodes.map((n) => [n.node.id, { x: n.x, y: n.y }] as const)), [layout]);
   const gridHeight = Math.max(...[...grid.values()].map((p) => p.y)) + NODE_H + PAD;
-  const height = Math.max(layout.height, gridHeight);
+  const height = fog ? gridHeight : Math.max(layout.height, gridHeight);
 
   // The map round opens on the grid and glides into the lineage layout: the "scan" moment.
   const [revealed, setRevealed] = useState(fog);
@@ -105,7 +108,13 @@ export function SpillBoard({
   const [charges, setCharges] = useState(scanCharges);
   const [scan, setScan] = useState<{ from: string; until: number } | null>(null);
   const [reported, setReported] = useState(false);
+  // The round waits for the player, so the countdown never runs while the board is off screen.
+  const [started, setStarted] = useState(false);
   const [paused, setPaused] = useState(false);
+  const start = () => {
+    setStarted(true);
+    board.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+  };
 
   const frame = useCallback(
     (dt: number) => {
@@ -113,7 +122,7 @@ export function SpillBoard({
     },
     [cfg],
   );
-  useAnimationFrame(frame, sim.phase !== 'over' && !paused && (fog || revealed));
+  useAnimationFrame(frame, started && sim.phase !== 'over' && !paused && (fog || revealed));
 
   useEffect(() => {
     if (sim.phase !== 'over' || reported) return;
@@ -143,11 +152,11 @@ export function SpillBoard({
   const prepSeconds = Math.ceil(sim.prepLeft);
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* Round HUD */}
-      <div className="pn-panel flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
+    <div ref={board} className="flex scroll-mt-2 flex-col gap-3 lg:scroll-mt-20">
+      {/* Round HUD: stays in view while a tall board scrolls */}
+      <div className="pn-panel sticky top-2 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 lg:static lg:gap-x-6 lg:px-4 lg:py-2.5">
         <span className="flex items-center gap-2">
-          <span className="pn-label text-muted-foreground">Shields</span>
+          <span className="pn-label hidden text-muted-foreground sm:inline">Shields</span>
           <span className="flex gap-1" role="img" aria-label={`${cfg.budget - used} of ${cfg.budget} shields left`}>
             {Array.from({ length: cfg.budget }, (_, i) => (
               <Shield key={i} aria-hidden className={cn('size-5 transition-all', i < cfg.budget - used ? 'fill-success/30 text-success' : 'scale-75 text-border')} />
@@ -155,7 +164,7 @@ export function SpillBoard({
           </span>
         </span>
         <span className="flex items-center gap-2">
-          <span className="pn-label text-muted-foreground">Reports safe</span>
+          <span className="pn-label text-muted-foreground"><span className="hidden sm:inline">Reports </span>safe</span>
           <span className="font-mono text-body font-bold tabular-nums">
             <span className={result.lost ? 'text-danger' : 'text-success'}>{result.safe}</span>/{result.total}
           </span>
@@ -171,10 +180,18 @@ export function SpillBoard({
             <Crosshair className="size-4" aria-hidden /> Impact scan ×{charges}
           </GameButton>
         ) : null}
-        {sim.phase !== 'over' ? <PauseButton paused={paused} onToggle={() => setPaused((p) => !p)} /> : null}
+        {!started ? (
+          <GameButton variant="success" className="px-3 py-1.5 text-caption" onClick={start}>
+            <Play className="size-4 fill-current" aria-hidden /> Start round
+          </GameButton>
+        ) : sim.phase !== 'over' ? (
+          <PauseButton paused={paused} onToggle={() => setPaused((p) => !p)} />
+        ) : null}
         <span className="ml-auto font-mono text-small font-semibold">
-          {sim.phase === 'prep' ? (
-            <span className="text-warning">Deploy lands in {prepSeconds}s · place shields now</span>
+          {!started ? (
+            <span className="text-muted-foreground">Look around, then start</span>
+          ) : sim.phase === 'prep' ? (
+            <span className="text-warning">Deploy lands in {prepSeconds}s<span className="hidden sm:inline"> · place shields now</span></span>
           ) : sim.phase === 'live' ? (
             <span className="pn-blink text-danger">● Spill live</span>
           ) : (
@@ -193,29 +210,20 @@ export function SpillBoard({
             Object Explorer · names only · no dependencies
           </div>
         )}
-        {sim.phase === 'prep' && (fog || revealed) ? (
-          <div className="pointer-events-none absolute inset-x-0 top-14 z-10 flex justify-center">
-            <span key={prepSeconds} className="pn-pop font-mono text-[64px] font-black leading-none text-warning pn-glow-text">
+        {started && sim.phase === 'prep' && (fog || revealed) ? (
+          <div className="pointer-events-none absolute inset-x-0 top-14 z-10 hidden justify-center lg:flex">
+            <span key={prepSeconds} className="pn-pop font-mono text-[64px] font-black leading-none text-warning">
               {prepSeconds}
             </span>
           </div>
         ) : null}
         {scanMode ? (
-          <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center">
-            <span className="rounded-full bg-primary px-3 py-1 font-mono text-caption font-bold text-primary-foreground">Click a node to scan its impact</span>
+          <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex lg:bottom-3 lg:top-auto justify-center">
+            <span className="rounded-full bg-primary px-3 py-1 font-mono text-caption font-bold text-primary-foreground">Tap a node to scan its impact</span>
           </div>
         ) : null}
 
-        <svg viewBox={`0 0 ${layout.width} ${height}`} className="block w-full select-none" role="group" aria-label="Lineage board. Click a node to place a shield.">
-          <defs>
-            <filter id="pn-blur" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="3.5" result="b" />
-              <feMerge>
-                <feMergeNode in="b" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
+        <svg viewBox={`0 0 ${layout.width} ${height}`} className="mx-auto block w-full max-w-[30rem] touch-manipulation select-none lg:max-w-none" role="group" aria-label="Lineage board. Select a node to place a shield.">
 
           {/* Edges */}
           {revealed || fog
@@ -229,12 +237,12 @@ export function SpillBoard({
                 return (
                   <path
                     key={`${e.from}>${e.to}`}
-                    d={edgePath(a, b)}
+                    d={edgePath(a, b, nodeW)}
                     fill="none"
                     strokeWidth={hot || scanned ? 2.5 : 1.4}
                     className={cn(
                       !fog && 'mk-draw',
-                      hot ? 'stroke-danger' : scanned ? 'pn-edge-flow stroke-primary' : 'stroke-border',
+                      hot ? 'stroke-danger' : scanned ? 'pn-edge-flow stroke-primary' : 'stroke-input',
                     )}
                     style={{ ['--mk-dash' as string]: '900', animationDelay: '0.9s' }}
                   />
@@ -251,9 +259,9 @@ export function SpillBoard({
             const a = positions.get(e.from);
             const b = positions.get(e.to);
             if (!a || !b) return null;
-            const pt = bezier(a, b, p.t);
+            const pt = bezier(a, b, p.t, nodeW);
             return p.bad ? (
-              <circle key={p.id} cx={pt.x} cy={pt.y} r={6} className="fill-danger" filter="url(#pn-blur)" />
+              <circle key={p.id} cx={pt.x} cy={pt.y} r={6} className="fill-danger" />
             ) : (
               <circle key={p.id} cx={pt.x} cy={pt.y} r={3} className="fill-primary" opacity={0.85} />
             );
@@ -288,10 +296,10 @@ export function SpillBoard({
               >
                 <title>{node.id}</title>
                 {isSource && sim.phase !== 'over' ? (
-                  <rect x={-6} y={-6} width={NODE_W + 12} height={NODE_H + 12} rx={10} className="pn-pulse fill-none stroke-danger" strokeWidth={2} />
+                  <rect x={-6} y={-6} width={nodeW + 12} height={NODE_H + 12} rx={10} className="pn-pulse fill-none stroke-danger" strokeWidth={2} />
                 ) : null}
                 <rect
-                  width={NODE_W}
+                  width={nodeW}
                   height={NODE_H}
                   rx={7}
                   className={cn(
@@ -299,17 +307,16 @@ export function SpillBoard({
                     infected ? 'fill-danger/25 stroke-danger' : shielded ? 'fill-success/15 stroke-success' : inScan ? 'fill-primary/15 stroke-primary' : 'fill-card stroke-border',
                   )}
                   strokeWidth={infected || shielded || inScan ? 2.2 : 1.2}
-                  filter={infected ? 'url(#pn-blur)' : undefined}
                 />
                 <rect width={5} height={NODE_H} rx={2} className={KIND_META[node.kind].bar} />
                 <text x={14} y={17} className="fill-muted-foreground font-mono text-[10px]">
                   {schema ? `${schema}.`.slice(0, 26) : KIND_META[node.kind].label.toLowerCase()}
                 </text>
-                <text x={14} y={34} className={cn('font-mono text-[12.5px] font-semibold', infected ? 'fill-danger' : 'fill-foreground')}>
+                <text x={14} y={34} className={cn('font-mono text-[11px] font-semibold lg:text-[12.5px]', infected ? 'fill-danger' : 'fill-foreground')}>
                   {name.length > 21 ? `${name.slice(0, 20)}…` : name}
                 </text>
                 {isOutput ? (
-                  <g transform={`translate(${NODE_W - 22},-9)`}>
+                  <g transform={`translate(${nodeW - 22},-9)`}>
                     <rect width={30} height={16} rx={8} className={infected ? 'fill-danger' : 'fill-warning'} />
                     <text x={15} y={11.5} textAnchor="middle" className="fill-background font-mono text-[8.5px] font-bold">
                       RPT
@@ -317,18 +324,18 @@ export function SpillBoard({
                   </g>
                 ) : null}
                 {isSource ? (
-                  <text x={NODE_W / 2} y={-12} textAnchor="middle" className="fill-danger font-mono text-[10px] font-bold">
+                  <text x={nodeW / 2} y={-12} textAnchor="middle" className="fill-danger font-mono text-[10px] font-bold">
                     BAD DEPLOY
                   </text>
                 ) : null}
                 {shielded ? (
-                  <g transform={`translate(${NODE_W - 14},${NODE_H / 2})`}>
+                  <g transform={`translate(${nodeW - 14},${NODE_H / 2})`}>
                     <path d="M0,-11 L9,-7 L9,1 C9,7 4,10 0,12 C-4,10 -9,7 -9,1 L-9,-7 Z" className="fill-success" />
                     <path d="M-4,0 L-1,3 L4,-3" fill="none" strokeWidth={2} className="stroke-success-foreground" />
                   </g>
                 ) : null}
                 {infected && !isSource ? (
-                  <text x={NODE_W - 12} y={30} textAnchor="middle" className="fill-danger text-[16px]">
+                  <text x={nodeW - 12} y={30} textAnchor="middle" className="fill-danger text-[16px]">
                     ☠
                   </text>
                 ) : null}
@@ -342,7 +349,7 @@ export function SpillBoard({
             if (!pos) return null;
             const k = b.age / BURST_LIFE;
             return (
-              <g key={b.id} transform={`translate(${pos.x + NODE_W / 2},${pos.y + NODE_H / 2})`} opacity={1 - k}>
+              <g key={b.id} transform={`translate(${pos.x + nodeW / 2},${pos.y + NODE_H / 2})`} opacity={1 - k}>
                 <circle r={20 + k * 70} fill="none" strokeWidth={3} className={b.tone === 'block' ? 'stroke-success' : 'stroke-danger'} />
                 <text y={-30 - k * 30} textAnchor="middle" className={cn('font-mono text-[13px] font-black', b.tone === 'block' ? 'fill-success' : 'fill-danger')}>
                   {b.tone === 'block' ? 'BLOCKED' : 'CORRUPTED'}
@@ -354,7 +361,7 @@ export function SpillBoard({
       </div>
 
       <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-caption text-muted-foreground">
-        <span className="inline-flex items-center gap-1.5"><Shield className="size-3.5 text-success" aria-hidden /> Click a node to shield it</span>
+        <span className="inline-flex items-center gap-1.5"><Shield className="size-3.5 text-success" aria-hidden /> Tap a node to shield it</span>
         <span className="inline-flex items-center gap-1.5"><Skull className="size-3.5 text-danger" aria-hidden /> Corruption spreads down every arrow</span>
         <span className="inline-flex items-center gap-1.5"><Target className="size-3.5 text-warning" aria-hidden /> {fog ? 'Keep the reports clean' : 'Keep the RPT reports clean'}</span>
       </p>

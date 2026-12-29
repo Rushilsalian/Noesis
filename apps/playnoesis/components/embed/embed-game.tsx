@@ -12,9 +12,11 @@ import { CodeBlock } from '../game/code-block';
 import { Debrief, type RoundResult } from '../game/debrief';
 import { Intro } from '../game/intro';
 import { RoundOverlay } from '../game/round-overlay';
+import { EMBED_TASK_XP, embedTasks } from '../../lib/sandbox/tasks';
+import { TaskPanel } from '../sandbox/task-panel';
 import { DefenderBoard, type Checkpoint, type DefenderOutcome } from './defender-board';
 
-type Phase = 'intro' | 'play' | 'done';
+type Phase = 'intro' | 'task' | 'play' | 'done';
 
 export function EmbedGame({ dataset }: { dataset: EmbedDataset }) {
   const [phase, setPhase] = useState<Phase>('intro');
@@ -22,6 +24,7 @@ export function EmbedGame({ dataset }: { dataset: EmbedDataset }) {
   const [outcome, setOutcome] = useState<DefenderOutcome | null>(null);
   const [checkpoint, setCheckpoint] = useState<Checkpoint | null>(null);
   const [final, setFinal] = useState<DefenderOutcome | null>(null);
+  const [task, setTask] = useState<RoundResult | null>(null);
   const save = useSaveProgress();
   const waves = wavesFor(dataset.difficulty);
 
@@ -29,7 +32,9 @@ export function EmbedGame({ dataset }: { dataset: EmbedDataset }) {
 
   const finish = () => {
     if (!outcome) return;
-    save('embed', dataset.slug, { best: outcome.score, max: outcome.max, stars: starsFor(outcome.score, outcome.max) });
+    const total = outcome.score + (task?.points ?? 0);
+    const max = outcome.max + EMBED_TASK_XP;
+    save('embed', dataset.slug, { best: total, max, stars: starsFor(total, max) });
     setFinal(outcome);
     setOutcome(null);
     setPhase('done');
@@ -46,6 +51,7 @@ export function EmbedGame({ dataset }: { dataset: EmbedDataset }) {
   };
   const replay = () => {
     setCheckpoint(null);
+    setTask(null);
     setFinal(null);
     setOutcome(null);
     setRun((r) => r + 1);
@@ -67,11 +73,14 @@ export function EmbedGame({ dataset }: { dataset: EmbedDataset }) {
           { label: 'Waves', value: String(waves.length) },
           { label: 'Gateway slots', value: String(slotsFor(dataset.difficulty)) },
         ]}
-        missions={waves.map((w, i) => ({
-          title: i === 0 ? 'Wave 1 · ship it with no defences' : `Wave ${i + 1} · ${w.enemies.length} attack type${w.enemies.length === 1 ? '' : 's'}`,
-          blind: i === 0,
-        }))}
-        onStart={() => setPhase('play')}
+        missions={[
+          { title: 'Task · prepare the embed' },
+          ...waves.map((w, i) => ({
+            title: i === 0 ? 'Wave 1 · ship it with no defences' : `Wave ${i + 1} · ${w.enemies.length} attack type${w.enemies.length === 1 ? '' : 's'}`,
+            blind: i === 0,
+          })),
+        ]}
+        onStart={() => setPhase('task')}
       >
         <p className="mt-5 border-t border-danger/20 pt-4 text-small text-muted-foreground">
           Customer rows stream through the Noesis gateway to each customer’s dashboard. Attacks ride the same pipe. Slot the
@@ -81,8 +90,27 @@ export function EmbedGame({ dataset }: { dataset: EmbedDataset }) {
     );
   }
 
+  if (phase === 'task') {
+    return (
+      <TaskPanel
+        title="Prepare the embed"
+        intro={`Set up ${dataset.name}’s dashboard first. Then see what happens to live traffic before the gateway’s defences are in place.`}
+        steps={embedTasks(dataset.slug)}
+        max={EMBED_TASK_XP}
+        action="Go live"
+        onDone={(r) => {
+          setTask(r);
+          setPhase('play');
+        }}
+      />
+    );
+  }
+
   if (phase === 'done' && final) {
+    const score = final.score + (task?.points ?? 0);
+    const max = final.max + EMBED_TASK_XP;
     const results: RoundResult[] = [
+      ...(task ? [task] : []),
       { title: 'Wave 1 · before Embed', points: 0, note: `${final.firstWaveLeaks} rows leaked to the wrong customer` },
       {
         title: `Waves 2–${waves.length} · defended`,
@@ -95,9 +123,9 @@ export function EmbedGame({ dataset }: { dataset: EmbedDataset }) {
     return (
       <Debrief
         next={nextLevel('/embed', EMBED_DATASETS, dataset.slug)}
-        score={final.score}
-        max={final.max}
-        stars={starsFor(final.score, final.max)}
+        score={score}
+        max={max}
+        stars={starsFor(score, max)}
         results={results}
         missingSummary={
           <>

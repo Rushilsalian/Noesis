@@ -4,49 +4,52 @@
 @source "../../../packages/ui/src";
 
 /*
- * PlayNoesis game layer. Every colour is a @noesis/ui token variable (no literals); depth and glow
- * come from color-mix over those tokens. The app always renders the dark token set.
+ * PlayNoesis game layer. Every colour is a @noesis/ui token variable (no literals). Surfaces are flat:
+ * no gradients, glows or blur. Depth comes from solid borders and the hard lower edge of things you press.
+ * Dark by default; the player can switch to the light token set.
  */
 
+:root {
+  --pn-stage: var(--background);
+  /* Mixed into the hard lower edge of buttons, so the edge is darker than the face in both themes. */
+  --pn-edge: var(--background);
+}
+:root.light {
+  --pn-stage: var(--muted);
+  --pn-edge: var(--foreground);
+}
+
 @layer components {
-  /* The arcade stage: token grid + a soft primary glow from the top. */
   .pn-stage {
-    background-color: var(--background);
-    background-image:
-      radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in oklab, var(--primary) 28%, transparent), transparent 70%),
-      linear-gradient(to right, color-mix(in oklab, var(--border) 45%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in oklab, var(--border) 45%, transparent) 1px, transparent 1px);
-    background-size: 100% 100%, 40px 40px, 40px 40px;
-    background-attachment: fixed;
+    background: var(--pn-stage);
   }
 
-  /* Game panel: translucent card with an inner highlight. */
   .pn-panel {
-    background: color-mix(in oklab, var(--card) 88%, transparent);
-    border: 1px solid color-mix(in oklab, var(--border) 90%, var(--primary));
-    border-radius: 14px;
-    box-shadow:
-      inset 0 1px 0 color-mix(in oklab, var(--foreground) 8%, transparent),
-      0 10px 30px -12px color-mix(in oklab, var(--background) 80%, transparent);
-    backdrop-filter: blur(6px);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
   }
 
-  .pn-glow-text {
-    text-shadow:
-      0 0 18px color-mix(in oklab, var(--primary) 70%, transparent),
-      0 0 42px color-mix(in oklab, var(--primary) 40%, transparent);
+  /* HUD piece: a solid control with the same hard lower edge as the buttons. */
+  .pn-hud {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 4px 0 var(--border);
   }
-  .pn-glow {
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 60%, transparent),
-      0 0 24px -2px color-mix(in oklab, var(--primary) 55%, transparent);
+
+  /* Solid outline for the thing that matters now. */
+  .pn-ring {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary);
   }
-  .pn-glow-success {
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--success) 60%, transparent),
-      0 0 28px -2px color-mix(in oklab, var(--success) 50%, transparent);
+  .pn-ring-success {
+    border-color: var(--success);
+    box-shadow: 0 0 0 1px var(--success);
   }
-  .pn-glow-danger {
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--danger) 60%, transparent),
-      0 0 28px -2px color-mix(in oklab, var(--danger) 50%, transparent);
+  .pn-ring-danger {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 1px var(--danger);
   }
 
   /* Chunky 3D game button. */
@@ -63,8 +66,7 @@
     font-size: 0.85rem;
     color: var(--primary-foreground);
     background: var(--primary);
-    box-shadow: 0 4px 0 color-mix(in oklab, var(--primary) 55%, var(--background)),
-      0 8px 24px -8px color-mix(in oklab, var(--primary) 70%, transparent);
+    box-shadow: 0 4px 0 color-mix(in oklab, var(--primary) 55%, var(--pn-edge));
     transition: transform 80ms ease, box-shadow 80ms ease, filter 120ms ease;
   }
   .pn-btn:hover:not(:disabled) {
@@ -72,7 +74,7 @@
   }
   .pn-btn:active:not(:disabled) {
     transform: translateY(3px);
-    box-shadow: 0 1px 0 color-mix(in oklab, var(--primary) 55%, var(--background));
+    box-shadow: 0 1px 0 color-mix(in oklab, var(--primary) 55%, var(--pn-edge));
   }
   .pn-btn:disabled {
     opacity: 0.45;
@@ -85,13 +87,13 @@
   .pn-btn-success {
     color: var(--success-foreground);
     background: var(--success);
-    box-shadow: 0 4px 0 color-mix(in oklab, var(--success) 55%, var(--background)),
-      0 8px 24px -8px color-mix(in oklab, var(--success) 70%, transparent);
+    box-shadow: 0 4px 0 color-mix(in oklab, var(--success) 55%, var(--pn-edge));
   }
   .pn-btn-ghost {
     color: var(--foreground);
-    background: color-mix(in oklab, var(--muted) 80%, transparent);
-    box-shadow: 0 4px 0 color-mix(in oklab, var(--muted) 50%, var(--background));
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 0 var(--border);
   }
 
   .pn-label {
@@ -144,6 +146,17 @@
     height: 12px;
     border-radius: 2px;
     animation: pn-confetti 1100ms cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+  }
+}
+
+/* Fingers need a bigger target than a mouse. */
+@media (pointer: coarse) {
+  @layer base {
+    button,
+    .pn-btn {
+      min-height: 44px;
+      touch-action: manipulation;
+    }
   }
 }
 

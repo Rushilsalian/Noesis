@@ -14,10 +14,13 @@ import { Debrief, type RoundResult } from '../game/debrief';
 import { MissionPips, XpChip } from '../game/fx';
 import { Intro } from '../game/intro';
 import { RoundOverlay } from '../game/round-overlay';
+import { useCompact } from '../game/use-compact';
+import { PREP_XP, prepTasks, SCAN_XP, scanTasks } from '../../lib/sandbox/tasks';
+import { TaskPanel } from '../sandbox/task-panel';
 import { HUNT_SECONDS, HuntBoard, type HuntOutcome } from './hunt-board';
 import { SpillBoard, type SpillOutcome } from './spill-board';
 
-type Phase = 'intro' | 'fog' | 'spill' | 'hunt' | 'done';
+type Phase = 'intro' | 'prep' | 'fog' | 'scan' | 'spill' | 'hunt' | 'done';
 const ROUNDS: { phase: Phase; title: string; kicker: string }[] = [
   { phase: 'fog', title: 'Lights out', kicker: 'Round 1 · without Lineage' },
   { phase: 'spill', title: 'Contain the spill', kicker: 'Round 2 · with the map' },
@@ -34,7 +37,8 @@ function huntPoints(o: HuntOutcome): number {
 
 export function LineageGame({ dataset }: { dataset: LineageDataset }) {
   const index = useMemo(() => indexGraph(dataset.nodes, dataset.edges), [dataset]);
-  const layout = useMemo(() => layoutGraph(index), [index]);
+  const compact = useCompact();
+  const layout = useMemo(() => layoutGraph(index, compact), [index, compact]);
   const fogCfg = useMemo(() => makeSpillConfig(index, dataset.edges, dataset.spill.source, dataset.spill.slack), [index, dataset]);
   const save = useSaveProgress();
 
@@ -42,10 +46,11 @@ export function LineageGame({ dataset }: { dataset: LineageDataset }) {
   const [run, setRun] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [results, setResults] = useState<RoundResult[]>([]);
+  const [tasks, setTasks] = useState<RoundResult[]>([]);
   const [overlay, setOverlay] = useState<null | { kind: Phase; outcome: SpillOutcome | HuntOutcome }>(null);
 
-  const score = results.reduce((s, r) => s + r.points, 0);
-  const max = 120 + dataset.spill.slack * 15 + HUNT_MAX;
+  const score = [...tasks, ...results].reduce((s, r) => s + r.points, 0);
+  const max = 120 + dataset.spill.slack * 15 + HUNT_MAX + PREP_XP + SCAN_XP;
   const roundIndex = Math.max(0, ROUNDS.findIndex((r) => r.phase === phase));
 
   const onFog = useCallback((o: SpillOutcome) => setOverlay({ kind: 'fog', outcome: o }), []);
@@ -75,10 +80,10 @@ export function LineageGame({ dataset }: { dataset: LineageDataset }) {
     const next = [...results, r];
     setResults(next);
     setOverlay(null);
-    if (overlay.kind === 'fog') setPhase('spill');
+    if (overlay.kind === 'fog') setPhase('scan');
     else if (overlay.kind === 'spill') setPhase('hunt');
     else {
-      const total = next.reduce((s, x) => s + x.points, 0);
+      const total = [...tasks, ...next].reduce((s, x) => s + x.points, 0);
       save('lineage', dataset.slug, { best: total, max, stars: starsFor(total, max) });
       setPhase('done');
     }
@@ -91,6 +96,7 @@ export function LineageGame({ dataset }: { dataset: LineageDataset }) {
 
   const replay = () => {
     setResults([]);
+    setTasks([]);
     setOverlay(null);
     setRun((x) => x + 1);
     setPhase('intro');
@@ -111,14 +117,52 @@ export function LineageGame({ dataset }: { dataset: LineageDataset }) {
           { label: 'Dependencies', value: String(dataset.edges.length) },
           { label: 'Shields', value: String(fogCfg.budget) },
         ]}
-        missions={ROUNDS.map((r, i) => ({ title: `${r.title}`, blind: i === 0 }))}
-        onStart={() => setPhase('fog')}
+        missions={[
+          { title: 'Task · get access' },
+          { title: 'Lights out', blind: true },
+          { title: 'Task · scan and trace' },
+          { title: 'Contain the spill' },
+          { title: 'Find and fix' },
+        ]}
+        onStart={() => setPhase('prep')}
       >
         <p className="mt-5 border-t border-danger/20 pt-4 text-small text-muted-foreground">
           A bad deploy is about to hit <span className="font-mono text-foreground">{dataset.spill.source}</span>. Corruption will
           flow down every dependency. Your job: shield the right objects before it reaches the reports.
         </p>
       </Intro>
+    );
+  }
+
+  if (phase === 'prep') {
+    return (
+      <TaskPanel
+        title="Get access"
+        intro={`Before the incident starts, make sure you can reach ${dataset.database}.`}
+        steps={prepTasks(dataset.slug)}
+        max={PREP_XP}
+        action="Lights out"
+        onDone={(r) => {
+          setTasks([r]);
+          setPhase('fog');
+        }}
+      />
+    );
+  }
+
+  if (phase === 'scan') {
+    return (
+      <TaskPanel
+        title="Scan and trace"
+        intro="No more guessing. Build the map, then practise reading it before the same deploy hits again."
+        steps={scanTasks(dataset.slug)}
+        max={SCAN_XP}
+        action="Contain the spill"
+        onDone={(r) => {
+          setTasks((t) => [...t, r]);
+          setPhase('spill');
+        }}
+      />
     );
   }
 
@@ -131,7 +175,7 @@ export function LineageGame({ dataset }: { dataset: LineageDataset }) {
         score={score}
         max={max}
         stars={starsFor(score, max)}
-        results={results}
+        results={[...tasks.slice(0, 1), ...results.slice(0, 1), ...tasks.slice(1), ...results.slice(1)]}
         missingSummary={
           <>
             <p className="font-medium text-danger">What you were missing</p>

@@ -89,17 +89,28 @@ export interface LaidOutNode {
 
 export const NODE_W = 196;
 export const NODE_H = 46;
-/** Horizontal gap between nodes in one layer. */
-const COL_GAP = 22;
-/** Vertical gap between layers. */
-const LAYER_GAP = 58;
+/** Space above and below the board. */
 export const PAD = 24;
+
+/** Wide: one row per layer. Compact: at most two nodes per row, so text stays readable on a phone. */
+const WIDE = { nodeW: NODE_W, colGap: 22, layerGap: 58, padX: 24, perRow: Infinity } as const;
+const COMPACT = { nodeW: 164, colGap: 10, layerGap: 34, padX: 10, perRow: 2 } as const;
+
+export interface GraphLayout {
+  readonly nodes: LaidOutNode[];
+  readonly width: number;
+  readonly height: number;
+  readonly nodeW: number;
+  readonly colGap: number;
+  readonly padX: number;
+}
 
 /**
  * Layered top-to-bottom layout: layer = longest dependency path from a source. Rows within a layer
  * are ordered by the average position of their upstream neighbours to reduce crossings.
  */
-export function layoutGraph(index: GraphIndex): { nodes: LaidOutNode[]; width: number; height: number } {
+export function layoutGraph(index: GraphIndex, compact = false): GraphLayout {
+  const { nodeW, colGap, layerGap, padX, perRow } = compact ? COMPACT : WIDE;
   const layer = new Map<string, number>();
   const visiting = new Set<string>();
   const depth = (id: string): number => {
@@ -129,23 +140,32 @@ export function layoutGraph(index: GraphIndex): { nodes: LaidOutNode[]; width: n
     col.forEach((id, r) => rowOf.set(id, r));
   });
 
-  const maxCols = Math.max(...columns.map((c) => c.length));
+  const lines = columns.flatMap((col, l) =>
+    Array.from({ length: Math.ceil(col.length / Math.min(perRow, col.length)) }, (_, i) => ({
+      layer: l,
+      ids: perRow === Infinity ? col : col.slice(i * perRow, (i + 1) * perRow),
+    })),
+  );
+  const maxCols = Math.max(...lines.map((line) => line.ids.length));
   const laid: LaidOutNode[] = [];
-  columns.forEach((col, l) => {
-    const offset = ((maxCols - col.length) * (NODE_W + COL_GAP)) / 2;
-    col.forEach((id, r) => {
+  lines.forEach((line, lineIndex) => {
+    const offset = ((maxCols - line.ids.length) * (nodeW + colGap)) / 2;
+    line.ids.forEach((id, c) => {
       laid.push({
         node: index.nodes.get(id) as LineageNode,
-        layer: l,
-        row: r,
-        x: PAD + offset + r * (NODE_W + COL_GAP),
-        y: PAD + l * (NODE_H + LAYER_GAP),
+        layer: line.layer,
+        row: rowOf.get(id) as number,
+        x: padX + offset + c * (nodeW + colGap),
+        y: PAD + lineIndex * (NODE_H + layerGap),
       });
     });
   });
   return {
     nodes: laid,
-    width: PAD * 2 + maxCols * NODE_W + (maxCols - 1) * COL_GAP,
-    height: PAD * 2 + columns.length * NODE_H + (columns.length - 1) * LAYER_GAP,
+    width: padX * 2 + maxCols * nodeW + (maxCols - 1) * colGap,
+    height: PAD * 2 + lines.length * NODE_H + (lines.length - 1) * layerGap,
+    nodeW,
+    colGap,
+    padX,
   };
 }

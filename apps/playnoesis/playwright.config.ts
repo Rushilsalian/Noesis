@@ -13,6 +13,14 @@ export default defineConfig({
   timeout: 240_000,
   reporter: [['list']],
   use: { baseURL, viewport: { width: 1366, height: 768 }, trace: 'retain-on-failure' },
+  projects: [
+    { name: 'desktop', testIgnore: '**/mobile.e2e.ts' },
+    {
+      name: 'phone',
+      testMatch: ['**/mobile.e2e.ts', '**/full-run.e2e.ts'],
+      use: { viewport: { width: 390, height: 760 }, isMobile: true, hasTouch: true, contextOptions: { reducedMotion: 'reduce' } },
+    },
+  ],
   ...(isLocal
     ? { webServer: { command: 'pnpm start', url: baseURL, reuseExistingServer: true, timeout: 120_000 } }
     : {}),
