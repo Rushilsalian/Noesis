@@ -2,7 +2,7 @@
 
 import { Star, Trophy } from 'lucide-react';
 import { useProgress } from '../../lib/game/progress';
-import { XpChip } from './fx';
+import { rankFor } from '../../lib/game/rank';
 
 export function usePlayerStats() {
   const all = useProgress();
@@ -14,18 +14,13 @@ export function usePlayerStats() {
   };
 }
 
-export function PlayerXp() {
-  const { xp } = usePlayerStats();
-  return <XpChip value={xp} />;
-}
-
 /** Player card for the title screen. */
 export function PlayerCard({ levels }: { levels: number }) {
   const { xp, stars, cleared } = usePlayerStats();
   const rank = rankFor(stars, levels * 3);
   return (
-    <div className="pn-panel flex items-center gap-4 px-5 py-4">
-      <div className="flex size-12 items-center justify-center rounded-xl bg-primary/20 pn-glow">
+    <div className="pn-panel flex flex-wrap items-center gap-4 px-5 py-4">
+      <div className="flex size-12 items-center justify-center rounded-xl bg-primary/20 pn-ring">
         <Trophy className="size-6 text-warning" aria-hidden />
       </div>
       <div className="flex-1">
@@ -53,13 +48,4 @@ export function PlayerCard({ levels }: { levels: number }) {
       </dl>
     </div>
   );
-}
-
-export function rankFor(stars: number, maxStars: number): string {
-  const r = maxStars ? stars / maxStars : 0;
-  if (r >= 0.9) return 'Clarity Legend';
-  if (r >= 0.6) return 'Principal Detective';
-  if (r >= 0.3) return 'Data Detective';
-  if (stars > 0) return 'Analyst';
-  return 'Rookie';
 }

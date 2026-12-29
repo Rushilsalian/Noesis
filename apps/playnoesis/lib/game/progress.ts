@@ -53,6 +53,13 @@ export function useProgress(): ProgressMap {
   return useSyncExternalStore(subscribe, read, () => EMPTY);
 }
 
+const noop = () => () => {};
+
+/** False on the server and during hydration, when saved progress is not known yet. */
+export function useProgressReady(): boolean {
+  return useSyncExternalStore(noop, () => true, () => false);
+}
+
 export function useSaveProgress(): (mode: Mode, slug: string, result: Omit<DatasetProgress, 'completedAt'>) => void {
   return useCallback((mode, slug, result) => {
     const current = read();

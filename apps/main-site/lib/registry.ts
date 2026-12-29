@@ -211,6 +211,7 @@ export const STATIC_MARKETING_PATHS = [
   '/guides',
   '/case-study',
   '/changelog',
+  '/media',
   '/contact',
   '/legal/terms',
   '/legal/privacy',

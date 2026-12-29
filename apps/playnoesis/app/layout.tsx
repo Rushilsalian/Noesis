@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { THEME_STORAGE_KEY } from '@noesis/ui/lib/theme';
 import { darkColors } from '@noesis/ui/tokens';
 import { SiteFooter } from '../components/site-footer';
-import { SiteHeader } from '../components/site-header';
+import { GameHud } from '../components/game/game-hud';
+import { LEVELS } from '../lib/game/levels';
 import { SITE_URL } from '../lib/site';
 import { newsreader, plexMono, plexSans } from './fonts';
 import './globals.css';
@@ -20,12 +22,17 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: darkColors.background,
-  colorScheme: 'dark',
 };
+
+/** The game is dark unless the player chose light. Runs before first paint. */
+const THEME_INIT = `try{if(localStorage.getItem('${THEME_STORAGE_KEY}')==='light')document.documentElement.classList.replace('dark','light')}catch(e){}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`dark ${plexSans.variable} ${plexMono.variable} ${newsreader.variable}`}>
+    <html lang="en" className={`dark ${plexSans.variable} ${plexMono.variable} ${newsreader.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
       <body className="pn-stage flex min-h-screen flex-col text-foreground antialiased">
         <a
           href="#main"
@@ -33,7 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         >
           Skip to content
         </a>
-        <SiteHeader />
+        <GameHud levels={LEVELS} />
         <main id="main" className="flex-1">
           {children}
         </main>

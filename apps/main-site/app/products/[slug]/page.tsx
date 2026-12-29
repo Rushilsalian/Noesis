@@ -28,6 +28,7 @@ import { LabNotice } from '../../../components/lab';
 import { MdxBody } from '../../../components/mdx-content';
 import { anchorSlug } from '../../../content/assistant/anchors';
 import { gitqlQuickstartSnippet, lineageGuide } from '../../../content/snippets';
+import { PlayProductSection } from '../../../components/play-noesis';
 import { ProductCard } from '../../../components/product-card';
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata, softwareApplicationJsonLd } from '../../../components/seo';
 import { WaitlistForm } from '../../../components/waitlist-form';
@@ -227,6 +228,8 @@ export default async function ProductDetailPage({
       <Section id="how-it-works" tone="muted" title="Three clear steps.">
         <Steps steps={product.steps} lineClass={line.bg} />
       </Section>
+
+      {product.slug === 'lineage' || product.slug === 'embed' ? <PlayProductSection mode={product.slug} /> : null}
 
       {product.slug === 'gitql' ? (
         <Section id="quickstart" title="Eight commands to a versioned schema.">

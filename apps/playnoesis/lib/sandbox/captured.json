@@ -1,0 +1,213 @@
+{
+  "cliVersion": "0.4.0",
+  "sets": {
+    "kirana-mart": {
+      "scanFiles": [
+        "Wrote lineage.json: 13 nodes, 12 edges, 10 rules. Parse: 6 ok, 0 partial, 0 failed.",
+        "Nothing was uploaded."
+      ],
+      "impact": [
+        "Impact (down) from [dbo].[products]: 2 hop(s)",
+        "  [1] (aggregate) [dbo].[products].CostPrice -> [dbo].[vw_productmargin].Margin [SUM(s.NetAmount - p.CostPrice)]",
+        "  [1] (direct) [dbo].[products].Sku -> [dbo].[vw_productmargin].Sku"
+      ],
+      "nodes": [
+        "[dbo].[fn_gstrate]",
+        "[dbo].[products]",
+        "[dbo].[promocodes_old]",
+        "[dbo].[sales]",
+        "[dbo].[sales_backup_2019]",
+        "[dbo].[stores]",
+        "[dbo].[vw_productmargin]",
+        "[etl].[usp_loadpossales]",
+        "[pos01].[posdb].[pos].[transactions]",
+        "[rpt].[dailyrevenue]",
+        "[rpt].[usp_builddailyrevenue]",
+        "[rpt].[usp_emaildailydigest]",
+        "[rpt].[vw_regionrevenue]"
+      ],
+      "edges": [
+        [
+          "calls",
+          "[etl].[usp_loadpossales]",
+          "[dbo].[fn_gstrate]"
+        ],
+        [
+          "reads",
+          "[dbo].[products]",
+          "[dbo].[fn_gstrate]"
+        ],
+        [
+          "reads",
+          "[dbo].[products]",
+          "[dbo].[vw_productmargin]"
+        ],
+        [
+          "reads",
+          "[dbo].[products]",
+          "[etl].[usp_loadpossales]"
+        ],
+        [
+          "reads",
+          "[dbo].[sales]",
+          "[dbo].[vw_productmargin]"
+        ],
+        [
+          "reads",
+          "[dbo].[sales]",
+          "[rpt].[usp_builddailyrevenue]"
+        ],
+        [
+          "reads",
+          "[dbo].[stores]",
+          "[rpt].[usp_builddailyrevenue]"
+        ],
+        [
+          "reads",
+          "[pos01].[posdb].[pos].[transactions]",
+          "[etl].[usp_loadpossales]"
+        ],
+        [
+          "reads",
+          "[rpt].[dailyrevenue]",
+          "[rpt].[usp_emaildailydigest]"
+        ],
+        [
+          "reads",
+          "[rpt].[dailyrevenue]",
+          "[rpt].[vw_regionrevenue]"
+        ],
+        [
+          "writes",
+          "[etl].[usp_loadpossales]",
+          "[dbo].[sales]"
+        ],
+        [
+          "writes",
+          "[rpt].[usp_builddailyrevenue]",
+          "[rpt].[dailyrevenue]"
+        ]
+      ]
+    },
+    "citycare-billing": {
+      "scanFiles": [
+        "Wrote lineage.json: 8 nodes, 8 edges, 7 rules. Parse: 3 ok, 0 partial, 0 failed.",
+        "Nothing was uploaded."
+      ],
+      "impact": [
+        "Impact (down) from [dbo].[bills]: 5 hop(s)",
+        "  [1] (direct) [dbo].[bills].BillId -> [dbo].[insuranceclaims].BillId",
+        "  [1] (aggregate) [dbo].[bills].PaidAmount -> [rpt].[vw_dailycollections].Collected [SUM(b.PaidAmount)]",
+        "  [1] (direct) [dbo].[bills].Counter -> [rpt].[vw_dailycollections].Counter",
+        "  [1] (transform) [dbo].[bills].PaidAt -> [rpt].[vw_dailycollections].PaidOn [CAST(b.PaidAt AS DATE)]",
+        "  [2] (direct) [dbo].[insuranceclaims].BillId -> [rpt].[vw_claimaging].BillId"
+      ],
+      "nodes": [
+        "[claims].[usp_submitclaims]",
+        "[dbo].[billlines]",
+        "[dbo].[bills]",
+        "[dbo].[insuranceclaims]",
+        "[dbo].[insurers]",
+        "[dbo].[patients]",
+        "[rpt].[vw_claimaging]",
+        "[rpt].[vw_dailycollections]"
+      ],
+      "edges": [
+        [
+          "reads",
+          "[dbo].[billlines]",
+          "[claims].[usp_submitclaims]"
+        ],
+        [
+          "reads",
+          "[dbo].[bills]",
+          "[claims].[usp_submitclaims]"
+        ],
+        [
+          "reads",
+          "[dbo].[bills]",
+          "[rpt].[vw_dailycollections]"
+        ],
+        [
+          "reads",
+          "[dbo].[insuranceclaims]",
+          "[rpt].[vw_claimaging]"
+        ],
+        [
+          "reads",
+          "[dbo].[insurers]",
+          "[claims].[usp_submitclaims]"
+        ],
+        [
+          "reads",
+          "[dbo].[insurers]",
+          "[rpt].[vw_claimaging]"
+        ],
+        [
+          "reads",
+          "[dbo].[patients]",
+          "[claims].[usp_submitclaims]"
+        ],
+        [
+          "writes",
+          "[claims].[usp_submitclaims]",
+          "[dbo].[insuranceclaims]"
+        ]
+      ]
+    },
+    "finledger-core": {
+      "scanFiles": [
+        "Wrote lineage.json: 6 nodes, 6 edges, 4 rules. Parse: 2 ok, 0 partial, 0 failed.",
+        "Nothing was uploaded."
+      ],
+      "impact": [
+        "Impact (up) from [rpt].[vw_branchbalances]: 5 hop(s)",
+        "  [1] (direct) [rpt].[vw_branchbalances].BranchName -> [core].[branches].BranchName",
+        "  [1] (direct) [rpt].[vw_branchbalances].Balance -> [rpt].[monthendbalances].Balance",
+        "  [1] (direct) [rpt].[vw_branchbalances].ProductCode -> [rpt].[monthendbalances].ProductCode",
+        "  [2] (direct) [rpt].[monthendbalances].ProductCode -> [core].[accounts].ProductCode",
+        "  [2] (aggregate) [rpt].[monthendbalances].Balance -> [core].[transactions].Amount [SUM(t.Amount)]"
+      ],
+      "nodes": [
+        "[core].[accounts]",
+        "[core].[branches]",
+        "[core].[transactions]",
+        "[rpt].[monthendbalances]",
+        "[rpt].[usp_monthend]",
+        "[rpt].[vw_branchbalances]"
+      ],
+      "edges": [
+        [
+          "reads",
+          "[core].[accounts]",
+          "[rpt].[usp_monthend]"
+        ],
+        [
+          "reads",
+          "[core].[branches]",
+          "[rpt].[usp_monthend]"
+        ],
+        [
+          "reads",
+          "[core].[branches]",
+          "[rpt].[vw_branchbalances]"
+        ],
+        [
+          "reads",
+          "[core].[transactions]",
+          "[rpt].[usp_monthend]"
+        ],
+        [
+          "reads",
+          "[rpt].[monthendbalances]",
+          "[rpt].[vw_branchbalances]"
+        ],
+        [
+          "writes",
+          "[rpt].[usp_monthend]",
+          "[rpt].[monthendbalances]"
+        ]
+      ]
+    }
+  }
+}

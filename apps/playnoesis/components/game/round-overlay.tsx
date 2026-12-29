@@ -5,7 +5,7 @@ import { ChevronsRight, ShieldAlert, Trophy } from 'lucide-react';
 import { cn } from '@noesis/ui/lib/cn';
 import { Confetti, GameButton } from './fx';
 
-/** Full-board overlay between rounds and waves. */
+/** Full-screen overlay between rounds and waves. */
 export function RoundOverlay({
   tone,
   kicker,
@@ -14,6 +14,7 @@ export function RoundOverlay({
   intel,
   action,
   onAction,
+  secondary,
   children,
 }: {
   tone: 'win' | 'lose' | 'info';
@@ -23,17 +24,18 @@ export function RoundOverlay({
   intel?: string;
   action: string;
   onAction: () => void;
+  secondary?: { readonly label: string; readonly onClick: () => void } | undefined;
   children?: ReactNode;
 }) {
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/75 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex overflow-y-auto bg-background/85 p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'pn-panel pn-pop relative w-full max-w-lg p-6 text-center',
-          tone === 'win' ? 'pn-glow-success' : tone === 'lose' ? 'pn-glow-danger' : 'pn-glow',
+          'pn-panel pn-pop relative m-auto w-full max-w-lg p-5 sm:p-6 text-center',
+          tone === 'win' ? 'pn-ring-success' : tone === 'lose' ? 'pn-ring-danger' : 'pn-ring',
         )}
       >
         {tone === 'win' ? <Confetti pieces={34} /> : null}
@@ -63,9 +65,16 @@ export function RoundOverlay({
             <p className="mt-1 text-small">{intel}</p>
           </div>
         ) : null}
-        <GameButton variant={tone === 'lose' ? 'primary' : 'success'} className="mt-6" onClick={onAction} autoFocus>
-          {action} <ChevronsRight className="size-4" aria-hidden />
-        </GameButton>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <GameButton variant={tone === 'lose' ? 'primary' : 'success'} onClick={onAction} autoFocus>
+            {action} <ChevronsRight className="size-4" aria-hidden />
+          </GameButton>
+          {secondary ? (
+            <GameButton variant="ghost" onClick={secondary.onClick}>
+              {secondary.label}
+            </GameButton>
+          ) : null}
+        </div>
       </div>
     </div>
   );

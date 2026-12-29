@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { STUDIO_TAGLINE } from '@noesis/shared';
 import { NoesisWordmark } from '@noesis/ui/brand/noesis-mark';
 import { getCoreProducts, getLabProducts } from '../lib/registry';
-import { GITHUB_URL, webAppLinks } from '../lib/site-config';
+import { GITHUB_URL, PLAY_URL, webAppLinks } from '../lib/site-config';
 import { SignInLink } from './sign-in-link';
 
 const STUDIO_COLUMNS = [
@@ -16,6 +16,7 @@ const STUDIO_COLUMNS = [
       { href: '/open-source', label: 'Open source' },
       { href: '/case-study', label: 'Case study' },
       { href: '/changelog', label: 'Changelog' },
+      { href: '/media', label: 'Media' },
       { href: '/contact', label: 'Contact' },
     ],
   },
@@ -23,6 +24,7 @@ const STUDIO_COLUMNS = [
     title: 'Resources',
     links: [
       { href: '/guides', label: 'Guides' },
+      { href: PLAY_URL, label: 'PlayNoesis' },
       { href: webAppLinks.embedDocs, label: 'Embed docs' },
       { href: webAppLinks.lineageViewer, label: 'Lineage viewer' },
       { href: GITHUB_URL, label: 'GitHub', external: true },

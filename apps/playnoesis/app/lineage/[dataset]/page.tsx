@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChevronLeft } from 'lucide-react';
+import { LevelGate } from '../../../components/game/level-gate';
 import { LineageGame } from '../../../components/lineage/lineage-game';
+import { LEVELS } from '../../../lib/game/levels';
 import { getLineageDataset, LINEAGE_DATASETS } from '../../../lib/lineage/datasets';
 
 export const dynamicParams = false;
@@ -21,10 +21,9 @@ export default async function LineageDatasetPage({ params }: PageProps<'/lineage
   if (!dataset) notFound();
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <Link href="/lineage" className="mb-6 inline-flex items-center gap-1 text-small text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4" aria-hidden /> Lineage datasets
-      </Link>
-      <LineageGame dataset={dataset} />
+      <LevelGate mode="lineage" slug={dataset.slug} levels={LEVELS.lineage}>
+        <LineageGame dataset={dataset} />
+      </LevelGate>
     </div>
   );
 }

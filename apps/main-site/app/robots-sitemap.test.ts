@@ -33,6 +33,7 @@ describe('sitemap', () => {
       'https://www.usenoesis.dev/guides',
       'https://www.usenoesis.dev/case-study',
       'https://www.usenoesis.dev/changelog',
+      'https://www.usenoesis.dev/media',
       'https://www.usenoesis.dev/contact',
       'https://www.usenoesis.dev/legal/terms',
       'https://www.usenoesis.dev/legal/privacy',

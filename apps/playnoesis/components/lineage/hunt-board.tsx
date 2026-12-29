@@ -1,11 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Footprints, Search, Timer, Wrench } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Footprints, Play, Search, Timer, Wrench } from 'lucide-react';
 import { cn } from '@noesis/ui/lib/cn';
-import { NODE_H, NODE_W, pathBetween, type GraphIndex, type LaidOutNode } from '../../lib/lineage/graph';
+import { NODE_H, pathBetween, type GraphIndex, type GraphLayout } from '../../lib/lineage/graph';
 import type { LineageDataset } from '../../lib/lineage/types';
-import { CountUp } from '../game/fx';
+import { CountUp, GameButton } from '../game/fx';
+import { PauseButton } from '../game/pause-button';
+import { scrollBehavior, useCompact } from '../game/use-compact';
 import { useAnimationFrame } from '../game/use-frame';
 import { KIND_META, splitName } from './lineage-graph';
 import { bezier, edgePath, type Pos } from './spill-board';
@@ -31,10 +33,13 @@ export function HuntBoard({
 }: {
   dataset: LineageDataset;
   index: GraphIndex;
-  layout: { nodes: LaidOutNode[]; width: number; height: number };
+  layout: GraphLayout;
   onDone: (o: HuntOutcome) => void;
 }) {
   const hunt = dataset.hunt;
+  const { nodeW } = layout;
+  const compact = useCompact();
+  const map = useRef<SVGSVGElement>(null);
   const pos = useMemo(() => new Map(layout.nodes.map((n) => [n.node.id, { x: n.x, y: n.y }] as const)), [layout]);
   const [at, setAt] = useState(hunt.start);
   const [trail, setTrail] = useState<string[]>([hunt.start]);
@@ -44,8 +49,12 @@ export function HuntBoard({
   const [fixed, setFixed] = useState(false);
   const [done, setDone] = useState(false);
   const [flow, setFlow] = useState(0);
+  // The clock starts with the Start button or the first move.
+  const [started, setStarted] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [rejected, setRejected] = useState<string | null>(null);
 
-  const running = !fixed && timeLeft > 0;
+  const running = started && !fixed && timeLeft > 0;
   const frame = useCallback(
     (dt: number) => {
       if (running) setTimeLeft((t) => Math.max(0, t - dt));
@@ -53,7 +62,7 @@ export function HuntBoard({
     },
     [running],
   );
-  useAnimationFrame(frame, !done);
+  useAnimationFrame(frame, !done && !paused);
 
   useEffect(() => {
     if (done || (!fixed && timeLeft > 0)) return;
@@ -64,6 +73,15 @@ export function HuntBoard({
     return () => window.clearTimeout(t);
   }, [fixed, timeLeft, done, onDone, trail.length, wrong]);
 
+  // The portrait map is taller than a phone: keep the detective in view, above the evidence sheet.
+  useEffect(() => {
+    const y = layout.nodes.find((n) => n.node.id === at)?.y;
+    if (!started || !compact || y === undefined || !map.current) return;
+    const box = map.current.getBoundingClientRect();
+    const node = window.scrollY + box.top + (y / layout.height) * box.height;
+    window.scrollTo({ top: node - window.innerHeight * 0.4, behavior: scrollBehavior() });
+  }, [at, compact, layout, started]);
+
   // Moves: one hop upstream, or one step back along the trail.
   const upstreamOf = (id: string) => (index.in.get(id) ?? []).filter((e) => e.kind !== 'fk').map((e) => e.from);
   const moves = new Set(upstreamOf(at));
@@ -72,6 +90,7 @@ export function HuntBoard({
 
   const move = (id: string) => {
     if (!moves.has(id) || fixed || timeLeft <= 0) return;
+    setStarted(true);
     setAt(id);
     setTrail((t) => (id === back ? t.slice(0, -1) : [...t, id]));
   };
@@ -85,6 +104,7 @@ export function HuntBoard({
     if (fixed) return;
     if (chip === hunt.rule.correct) setFixed(true);
     else {
+      setRejected(chip);
       setWrong((w) => w + 1);
       setTimeLeft((t) => Math.max(0, t - 8));
       setShake((n) => n + 1);
@@ -97,7 +117,7 @@ export function HuntBoard({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="pn-panel flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
+      <div className="pn-panel sticky top-2 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 lg:static lg:gap-x-6 lg:px-4 lg:py-2.5">
         <span className="flex items-center gap-2 font-mono text-body font-bold tabular-nums">
           <Timer className={cn('size-5', timeLeft < 15 && !fixed ? 'pn-blink text-danger' : 'text-warning')} aria-hidden />
           {Math.ceil(timeLeft)}s
@@ -107,12 +127,18 @@ export function HuntBoard({
           <span className="pn-label text-muted-foreground">Hops</span>
           <span className="font-mono font-bold">{trail.length - 1}</span>
         </span>
-        <span className="ml-auto text-small text-muted-foreground">Glowing nodes are one hop upstream. Walk the data back to its source.</span>
+        {!started ? (
+          <GameButton variant="success" className="px-3 py-1.5 text-caption" onClick={() => setStarted(true)}>
+            <Play className="size-4 fill-current" aria-hidden /> Start round
+          </GameButton>
+        ) : null}
+        {running ? <PauseButton paused={paused} onToggle={() => setPaused((p) => !p)} /> : null}
+        <span className="text-caption text-muted-foreground lg:ml-auto lg:text-small">{started ? 'Pulsing nodes are one hop away.' : 'Read the brief, then start the clock.'}<span className="hidden lg:inline"> Walk the data back to its source.</span></span>
       </div>
 
-      <div className="grid gap-3 xl:grid-cols-[1fr_340px]">
+      <div className="flex flex-col gap-3 xl:grid xl:grid-cols-[1fr_340px]">
         <div className="pn-panel relative overflow-hidden">
-          <svg viewBox={`0 0 ${layout.width} ${layout.height}`} className="block w-full select-none" role="group" aria-label="Detective map">
+          <svg viewBox={`0 0 ${layout.width} ${layout.height}`} ref={map} className="mx-auto block w-full max-w-[30rem] touch-manipulation select-none lg:max-w-none" role="group" aria-label="Detective map">
             {dataset.edges
               .filter((e) => e.kind !== 'fk')
               .map((e) => {
@@ -125,14 +151,14 @@ export function HuntBoard({
                 return (
                   <g key={key}>
                     <path
-                      d={edgePath(a, b)}
+                      d={edgePath(a, b, nodeW)}
                       fill="none"
                       strokeWidth={healed || onTrail ? 2.6 : 1.3}
-                      className={healed ? 'pn-edge-flow stroke-success' : onTrail ? 'stroke-warning' : 'stroke-border'}
+                      className={healed ? 'pn-edge-flow stroke-success' : onTrail ? 'stroke-warning' : 'stroke-input'}
                     />
                     {healed
                       ? [0, 0.33, 0.66].map((o) => {
-                          const p = bezier(a, b, (flow + o) % 1);
+                          const p = bezier(a, b, (flow + o) % 1, nodeW);
                           return <circle key={o} cx={p.x} cy={p.y} r={4.5} className="fill-success" />;
                         })
                       : null}
@@ -162,9 +188,9 @@ export function HuntBoard({
                   className={cn(canMove ? 'cursor-pointer' : 'cursor-default', !canMove && !visited && 'opacity-45')}
                 >
                   <title>{n.id}</title>
-                  {canMove ? <rect x={-5} y={-5} width={NODE_W + 10} height={NODE_H + 10} rx={10} className="pn-pulse fill-none stroke-primary" strokeWidth={2} /> : null}
+                  {canMove ? <rect x={-5} y={-5} width={nodeW + 10} height={NODE_H + 10} rx={10} className="pn-pulse fill-none stroke-primary" strokeWidth={2} /> : null}
                   <rect
-                    width={NODE_W}
+                    width={nodeW}
                     height={NODE_H}
                     rx={7}
                     strokeWidth={visited ? 2 : 1.2}
@@ -176,11 +202,11 @@ export function HuntBoard({
                   <text x={14} y={17} className="fill-muted-foreground font-mono text-[10px]">
                     {schema ? `${schema}.` : ''}
                   </text>
-                  <text x={14} y={34} className="fill-foreground font-mono text-[12.5px] font-semibold">
+                  <text x={14} y={34} className="fill-foreground font-mono text-[11px] font-semibold lg:text-[12.5px]">
                     {name.length > 21 ? `${name.slice(0, 20)}…` : name}
                   </text>
                   {isStart ? (
-                    <text x={NODE_W / 2} y={-10} textAnchor="middle" className={cn('font-mono text-[10px] font-bold', fixed ? 'fill-success' : 'fill-danger')}>
+                    <text x={nodeW / 2} y={-10} textAnchor="middle" className={cn('font-mono text-[10px] font-bold', fixed ? 'fill-success' : 'fill-danger')}>
                       {fixed ? 'NUMBERS FIXED' : 'WRONG NUMBERS'}
                     </text>
                   ) : null}
@@ -189,9 +215,9 @@ export function HuntBoard({
             })}
 
             {/* The detective */}
-            <g style={{ transform: `translate(${det.x + NODE_W - 4}px, ${det.y - 4}px)`, transition: 'transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1)' }}>
+            <g style={{ transform: `translate(${det.x + nodeW - (compact ? 14 : 4)}px, ${det.y - 4}px)`, transition: 'transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1)' }}>
               <g className="pn-bob">
-                <circle r={16} className="fill-warning" filter="drop-shadow(0 0 6px currentColor)" />
+                <circle r={16} className="fill-warning" />
                 <circle cx={-2} cy={-2} r={6} fill="none" strokeWidth={2.5} className="stroke-background" />
                 <path d="M2.5,2.5 L8,8" strokeWidth={3} strokeLinecap="round" className="stroke-background" />
               </g>
@@ -199,9 +225,9 @@ export function HuntBoard({
           </svg>
         </div>
 
-        <aside className="flex flex-col gap-3">
+        <div className="contents xl:flex xl:flex-col xl:gap-3">
           {/* The broken dashboard */}
-          <div className={cn('pn-panel p-4', fixed ? 'pn-glow-success' : 'pn-glow-danger')}>
+          <div className={cn('pn-panel order-first p-4 xl:order-none', fixed ? 'pn-ring-success' : 'pn-ring-danger')}>
             <p className="pn-label text-muted-foreground">Dashboard · {hunt.start}</p>
             <p className="mt-1 text-small font-semibold">{hunt.kpi}</p>
             <p className={cn('mt-1 font-mono text-[40px] font-black leading-none', fixed ? 'text-success' : 'pn-blink text-danger')}>
@@ -213,7 +239,7 @@ export function HuntBoard({
           </div>
 
           {/* Evidence */}
-          <div key={shake} className={cn('pn-panel p-4', shake > 0 && 'pn-shake')}>
+          <div key={shake} className={cn('pn-panel sticky bottom-2 z-10 overflow-y-auto p-4 xl:static xl:max-h-none', atCulprit ? 'max-h-[60svh]' : 'max-h-[38svh]', shake > 0 && 'pn-shake')}>
             <p className="pn-label flex items-center gap-1.5 text-primary">
               <Search className="size-3.5" aria-hidden /> Evidence · {node ? KIND_META[node.kind].label : ''}
             </p>
@@ -248,6 +274,11 @@ export function HuntBoard({
                         {o}
                       </button>
                     ))}
+                    {rejected ? (
+                      <p role="status" className="rounded-md border border-warning/40 p-2 text-caption">
+                        <span className="font-mono font-bold text-warning">{rejected}</span>: {hunt.rule.reasons[rejected]}
+                      </p>
+                    ) : null}
                     <p className="text-caption text-muted-foreground">Wrong chip: −8 seconds.</p>
                   </div>
                 ) : (
@@ -268,7 +299,7 @@ export function HuntBoard({
               <p className="mt-3 text-caption text-muted-foreground">A table holds data but no logic. Keep walking upstream.</p>
             )}
           </div>
-        </aside>
+        </div>
       </div>
     </div>
   );

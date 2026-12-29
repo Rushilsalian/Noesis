@@ -33,12 +33,12 @@ export function Intro({
 }) {
   return (
     <section className="pn-pop grid gap-6 lg:grid-cols-[1.25fr_1fr]">
-      <div className="pn-panel relative overflow-hidden p-6 sm:p-8">
-        <span aria-hidden className="absolute -right-6 top-6 rotate-12 rounded-md border-2 border-danger/50 px-3 py-1 font-mono text-small font-black uppercase tracking-[0.3em] text-danger/60">
+      <div className="pn-panel relative overflow-hidden p-5 sm:p-8">
+        <span aria-hidden className="absolute right-3 top-6 hidden rotate-12 md:block rounded-md border-2 border-danger/50 px-3 py-1 font-mono text-small font-black uppercase tracking-[0.3em] text-danger/60">
           Classified
         </span>
         <p className="pn-label text-primary">{eyebrow} · Mission briefing</p>
-        <h1 className="pn-glow-text mt-2 text-[clamp(2rem,4.5vw,3.25rem)] font-black leading-tight tracking-tight">{name}</h1>
+        <h1 className="mt-2 text-[clamp(1.75rem,4.5vw,3.25rem)] font-black leading-tight tracking-tight">{name}</h1>
         <p className="font-mono text-small text-muted-foreground">{industry}</p>
         <p className="mt-4 max-w-2xl">{summary}</p>
         <div className="mt-5 flex items-center gap-2">
@@ -59,13 +59,13 @@ export function Intro({
             </div>
           ))}
         </dl>
-        <GameButton className="mt-8 px-7 py-3.5 text-body" onClick={onStart} autoFocus>
+        <GameButton className="mt-8 w-full px-7 py-3.5 text-body sm:w-auto" onClick={onStart} autoFocus>
           <Play className="size-5 fill-current" aria-hidden /> Accept mission
         </GameButton>
       </div>
 
       <div className="flex flex-col gap-6">
-        <div className="pn-panel pn-glow-danger p-5">
+        <div className="pn-panel pn-ring-danger p-5">
           <p className="pn-label flex items-center gap-2 text-danger">
             <AlertTriangle className="size-4" aria-hidden /> Threats today
           </p>

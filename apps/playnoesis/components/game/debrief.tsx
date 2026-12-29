@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { ExternalLink, Rocket, RotateCcw, Star } from 'lucide-react';
 import { cn } from '@noesis/ui/lib/cn';
 import { Confetti, CountUp, GameButton } from './fx';
-import { rankFor } from './player';
+import { rankFor } from '../../lib/game/rank';
 
 export interface RoundResult {
   readonly title: string;
@@ -22,8 +22,7 @@ export function trailingStreak(results: readonly { perfect?: boolean }[]): numbe
 }
 
 export function Debrief({
-  modeHref,
-  modeName,
+  next,
   score,
   max,
   stars,
@@ -33,8 +32,7 @@ export function Debrief({
   links,
   onReplay,
 }: {
-  modeHref: string;
-  modeName: string;
+  next: { readonly href: string; readonly label: string };
   score: number;
   max: number;
   stars: number;
@@ -46,7 +44,7 @@ export function Debrief({
 }) {
   return (
     <section className="flex flex-col gap-6">
-      <div className="pn-panel pn-glow pn-pop relative overflow-hidden px-6 py-10 text-center">
+      <div className="pn-panel pn-ring pn-pop relative overflow-hidden px-6 py-10 text-center">
         {stars > 0 ? <Confetti pieces={40} /> : null}
         <p className="pn-label text-primary">Mission complete</p>
         <div className="mt-4 flex items-end justify-center gap-3" role="img" aria-label={`${stars} of 3 stars`}>
@@ -58,12 +56,12 @@ export function Debrief({
               className={cn(
                 'pn-star-in',
                 i === 1 ? 'size-20' : 'size-14',
-                i < stars ? 'fill-warning text-warning drop-shadow-[0_0_18px_var(--warning)]' : 'text-border',
+                i < stars ? 'fill-warning text-warning' : 'text-border',
               )}
             />
           ))}
         </div>
-        <h1 className="pn-glow-text mt-4 text-[clamp(2rem,5vw,3.5rem)] font-black uppercase tracking-tight">
+        <h1 className="mt-4 text-[clamp(2rem,5vw,3.5rem)] font-black uppercase tracking-tight">
           {rankFor(stars, 3)}
         </h1>
         <p className="mt-2 font-mono text-h3 font-bold">
@@ -95,7 +93,7 @@ export function Debrief({
               ))}
             </ol>
           </div>
-          <div className="pn-panel pn-glow-danger p-5 text-small">{missingSummary}</div>
+          <div className="pn-panel pn-ring-danger p-5 text-small">{missingSummary}</div>
         </div>
         <div className="pn-panel border-success/50 p-5">
           <p className="pn-label flex items-center gap-2 text-success">
@@ -117,8 +115,8 @@ export function Debrief({
         <GameButton onClick={onReplay}>
           <RotateCcw className="size-4" aria-hidden /> Play again
         </GameButton>
-        <Link href={modeHref} className="pn-btn pn-btn-ghost">
-          Next level · {modeName}
+        <Link href={next.href} className="pn-btn pn-btn-ghost">
+          {next.label}
         </Link>
         <Link href="/" className="pn-btn pn-btn-ghost">
           Switch mode

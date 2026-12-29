@@ -15,6 +15,14 @@ export const DEFAULT_ATLAS_APP_URL = 'https://atlas.usenoesis.dev';
 /** Lineage app (apps/lineage) default origin. Override with NEXT_PUBLIC_LINEAGE_APP_URL (https only). */
 export const DEFAULT_LINEAGE_APP_URL = 'https://lineage.usenoesis.dev';
 
+/** PlayNoesis (apps/playnoesis), the visual learning platform for Lineage and Embed. */
+export const PLAY_URL = 'https://play.usenoesis.dev';
+export const playLinks = {
+  home: PLAY_URL,
+  lineage: `${PLAY_URL}/lineage`,
+  embed: `${PLAY_URL}/embed`,
+} as const;
+
 const emailSchema = z.string().trim().email();
 const formUrlSchema = z
   .string()
