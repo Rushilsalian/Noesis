@@ -27,13 +27,14 @@ The [Lineage by Noesis](/products/lineage) MCP server includes these tools:
 | `lineage_find` | Find objects by name |
 | `lineage_node` | One object: columns, edges, rules |
 | `lineage_impact` | Downstream blast radius or upstream provenance, per object or column |
+| `lineage_er` | Tables, primary keys and the foreign keys between them, for a schema or around one table |
 | `lineage_diff` | Compare two scans and report removed objects that still have dependents |
 | `lineage_unused` | Objects nothing in the database references |
 | `lineage_scan_files` | Build the graph from a folder of `.sql` files, with no database |
-| `lineage_render` | Write the offline HTML viewer |
+| `lineage_render` | Write the offline HTML viewer, with lineage and ER diagram views |
 | `lineage_scan` | Read-only scan (off unless explicitly enabled) |
 
-A good prompt becomes: "Before changing `orders.OrderDate`, call `lineage_impact` and list the procedures I need to update."
+A good prompt becomes: "Before changing `orders.OrderDate`, call `lineage_impact` and list the procedures I need to update." For the data model, try: "Use `lineage_er` to show the tables related to `orders`."
 
 ## Skill vs MCP: which one
 
@@ -62,5 +63,7 @@ Install the server from [PyPI](https://pypi.org/project/noesis-lineage-mcp/) wit
 uv tool install noesis-lineage-mcp
 claude mcp add noesis-lineage "--" noesis-lineage-mcp
 ```
+
+`lineage_er` needs version 0.3.0 or newer. If you installed the server earlier, run `uv tool upgrade noesis-lineage-mcp`. Primary keys appear in scans made with Lineage CLI 0.4.0 or newer.
 
 For other clients and the environment settings, see the [Lineage MCP README](https://github.com/usenoesis/Noesis/tree/main/tools/lineage-mcp).
