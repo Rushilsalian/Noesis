@@ -2,7 +2,7 @@
 
 import { Star, Trophy } from 'lucide-react';
 import { useProgress } from '../../lib/game/progress';
-import { rankFor } from '../../lib/game/rank';
+import { rankProgress } from '../../lib/game/rank';
 
 export function usePlayerStats() {
   const all = useProgress();
@@ -17,17 +17,26 @@ export function usePlayerStats() {
 /** Player card for the title screen. */
 export function PlayerCard({ levels }: { levels: number }) {
   const { xp, stars, cleared } = usePlayerStats();
-  const rank = rankFor(stars, levels * 3);
+  const maxStars = levels * 3;
+  const { name, next, share } = rankProgress(stars, maxStars);
   return (
-    <div className="pn-panel flex flex-wrap items-center gap-4 px-5 py-4">
-      <div className="flex size-12 items-center justify-center rounded-xl bg-primary/20 pn-ring">
-        <Trophy className="size-6 text-warning" aria-hidden />
+    <div className="pn-panel flex flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+      <div className="flex flex-1 items-center gap-3.5">
+        <div className="pn-ring flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/20">
+          <Trophy className="size-6 text-warning" aria-hidden />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="pn-label text-muted-foreground">Your rank</p>
+            {next ? <p className="font-mono text-caption text-muted-foreground">{next.stars}★ to {next.name}</p> : null}
+          </div>
+          <p className="truncate text-h3 font-bold">{name}</p>
+          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
+            <div className="h-full rounded-full bg-warning transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${Math.max(4, share * 100)}%` }} />
+          </div>
+        </div>
       </div>
-      <div className="flex-1">
-        <p className="pn-label text-muted-foreground">Your rank</p>
-        <p className="text-h3 font-bold">{rank}</p>
-      </div>
-      <dl className="grid grid-cols-3 gap-5 text-center">
+      <dl className="grid grid-cols-3 gap-3 border-t border-border/60 pt-3 text-center sm:gap-6 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
         <div>
           <dt className="pn-label text-muted-foreground">XP</dt>
           <dd className="font-mono text-h3 font-bold tabular-nums">{xp}</dd>

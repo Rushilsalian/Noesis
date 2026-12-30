@@ -29,8 +29,8 @@ export function DatasetList({ mode, datasets }: { mode: Mode; datasets: readonly
   const slugs = datasets.map((d) => d.slug);
   const nextIndex = datasets.findIndex((d) => !progress[progressKey(mode, d.slug)]);
   return (
-    <ol className="relative flex flex-col gap-6">
-      <span aria-hidden className="absolute bottom-10 left-[23px] top-10 sm:left-[31px] w-0.5 bg-border" />
+    <ol className="relative flex flex-col gap-6 pt-2">
+      <span aria-hidden className="absolute bottom-10 left-[23px] top-12 sm:left-[31px] w-0.5 bg-border" />
       {datasets.map((d, i) => {
         const p = progress[progressKey(mode, d.slug)];
         const isNext = i === nextIndex;
@@ -42,8 +42,8 @@ export function DatasetList({ mode, datasets }: { mode: Mode; datasets: readonly
         );
         const body = (
           <>
-            <div className="flex-1">
-              <div className="flex flex-wrap items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="pn-label text-muted-foreground">Level {i + 1}</span>
                 <span className={cn('pn-label inline-flex items-center gap-1.5', THREAT_TEXT[d.difficulty])}>
                   <Skull className="size-3.5" aria-hidden /> Threat
@@ -66,8 +66,8 @@ export function DatasetList({ mode, datasets }: { mode: Mode; datasets: readonly
                 ))}
               </p>
             </div>
-            <div className="flex shrink-0 flex-row items-center justify-between gap-4 md:w-44 md:flex-col md:items-end">
-              <div className="text-right">
+            <div className="flex shrink-0 flex-row items-center justify-between gap-4 border-t border-border/50 pt-3 md:w-44 md:flex-col md:items-end md:border-t-0 md:pt-0">
+              <div className="text-left md:text-right">
                 <Stars count={p?.stars ?? 0} className="[&_svg]:size-5" />
                 <p className="mt-1 font-mono text-caption text-muted-foreground">
                   {p ? `Best ${p.best} XP` : d.length}

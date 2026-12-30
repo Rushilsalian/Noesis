@@ -112,13 +112,13 @@ export function Debrief({
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <GameButton onClick={onReplay}>
+        <GameButton onClick={onReplay} className="w-full sm:w-auto">
           <RotateCcw className="size-4" aria-hidden /> Play again
         </GameButton>
-        <Link href={next.href} className="pn-btn pn-btn-ghost">
+        <Link href={next.href} className="pn-btn pn-btn-ghost w-full sm:w-auto">
           {next.label}
         </Link>
-        <Link href="/" className="pn-btn pn-btn-ghost">
+        <Link href="/" className="pn-btn pn-btn-ghost w-full sm:w-auto">
           Switch mode
         </Link>
       </div>

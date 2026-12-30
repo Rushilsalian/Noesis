@@ -32,16 +32,16 @@ export function Intro({
   children?: ReactNode;
 }) {
   return (
-    <section className="pn-pop grid gap-6 lg:grid-cols-[1.25fr_1fr]">
-      <div className="pn-panel relative overflow-hidden p-5 sm:p-8">
+    <section className="pn-pop grid gap-5 lg:grid-cols-[1.25fr_1fr] lg:gap-6">
+      <div className="pn-panel relative overflow-hidden p-4 sm:p-7">
         <span aria-hidden className="absolute right-3 top-6 hidden rotate-12 md:block rounded-md border-2 border-danger/50 px-3 py-1 font-mono text-small font-black uppercase tracking-[0.3em] text-danger/60">
           Classified
         </span>
         <p className="pn-label text-primary">{eyebrow} · Mission briefing</p>
-        <h1 className="mt-2 text-[clamp(1.75rem,4.5vw,3.25rem)] font-black leading-tight tracking-tight">{name}</h1>
+        <h1 className="mt-2 text-[clamp(1.65rem,4.5vw,3.1rem)] font-black leading-tight tracking-tight">{name}</h1>
         <p className="font-mono text-small text-muted-foreground">{industry}</p>
-        <p className="mt-4 max-w-2xl">{summary}</p>
-        <div className="mt-5 flex items-center gap-2">
+        <p className="mt-3 max-w-2xl text-small sm:mt-4 sm:text-body">{summary}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-5">
           <span className="pn-label text-muted-foreground">Threat level</span>
           {[1, 2, 3].map((n) => (
             <span
@@ -51,21 +51,21 @@ export function Intro({
           ))}
           <span className="font-mono text-caption font-bold uppercase">{difficulty}</span>
         </div>
-        <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-6 sm:grid-cols-4 sm:gap-3">
           {facts.map((f) => (
-            <div key={f.label} className="rounded-xl border border-border/70 bg-background/50 p-3">
+            <div key={f.label} className="min-w-0 rounded-xl border border-border/70 bg-background/50 p-2.5 sm:p-3">
               <dt className="pn-label text-muted-foreground">{f.label}</dt>
-              <dd className="mt-1 truncate font-mono text-body font-bold">{f.value}</dd>
+              <dd className="mt-1 break-words font-mono text-small font-bold sm:text-body">{f.value}</dd>
             </div>
           ))}
         </dl>
-        <GameButton className="mt-8 w-full px-7 py-3.5 text-body sm:w-auto" onClick={onStart} autoFocus>
+        <GameButton className="mt-6 w-full px-7 py-3.5 text-body sm:mt-8 sm:w-auto" onClick={onStart} autoFocus>
           <Play className="size-5 fill-current" aria-hidden /> Accept mission
         </GameButton>
       </div>
 
-      <div className="flex flex-col gap-6">
-        <div className="pn-panel pn-ring-danger p-5">
+      <div className="flex flex-col gap-5 lg:gap-6">
+        <div className="pn-panel pn-ring-danger p-4 sm:p-5">
           <p className="pn-label flex items-center gap-2 text-danger">
             <AlertTriangle className="size-4" aria-hidden /> Threats today
           </p>

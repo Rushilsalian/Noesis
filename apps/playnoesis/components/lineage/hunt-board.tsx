@@ -136,9 +136,9 @@ export function HuntBoard({
         <span className="text-caption text-muted-foreground lg:ml-auto lg:text-small">{started ? 'Pulsing nodes are one hop away.' : 'Read the brief, then start the clock.'}<span className="hidden lg:inline"> Walk the data back to its source.</span></span>
       </div>
 
-      <div className="flex flex-col gap-3 xl:grid xl:grid-cols-[1fr_340px]">
-        <div className="pn-panel relative overflow-hidden">
-          <svg viewBox={`0 0 ${layout.width} ${layout.height}`} ref={map} className="mx-auto block w-full max-w-[30rem] touch-manipulation select-none lg:max-w-none" role="group" aria-label="Detective map">
+      <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="pn-panel relative overflow-hidden p-1 sm:p-2">
+          <svg viewBox={`0 0 ${layout.width} ${layout.height}`} ref={map} className="mx-auto block w-full max-w-[30rem] overflow-visible touch-manipulation select-none lg:max-w-none" role="group" aria-label="Detective map">
             {dataset.edges
               .filter((e) => e.kind !== 'fk')
               .map((e) => {
@@ -225,21 +225,25 @@ export function HuntBoard({
           </svg>
         </div>
 
-        <div className="contents xl:flex xl:flex-col xl:gap-3">
+        <div className="contents lg:flex lg:flex-col lg:gap-3">
           {/* The broken dashboard */}
-          <div className={cn('pn-panel order-first p-4 xl:order-none', fixed ? 'pn-ring-success' : 'pn-ring-danger')}>
-            <p className="pn-label text-muted-foreground">Dashboard · {hunt.start}</p>
-            <p className="mt-1 text-small font-semibold">{hunt.kpi}</p>
-            <p className={cn('mt-1 font-mono text-[40px] font-black leading-none', fixed ? 'text-success' : 'pn-blink text-danger')}>
-              <CountUp value={pct} />%
-            </p>
-            <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted">
-              <div className={cn('h-full rounded-full transition-all duration-1000', fixed ? 'bg-success' : 'bg-danger')} style={{ width: `${pct}%` }} />
+          <div className={cn('pn-panel order-first flex items-center justify-between gap-4 p-3.5 lg:order-none lg:block lg:p-4', fixed ? 'pn-ring-success' : 'pn-ring-danger')}>
+            <div className="min-w-0">
+              <p className="pn-label truncate text-muted-foreground">Dashboard · {hunt.start}</p>
+              <p className="mt-0.5 text-small font-semibold lg:mt-1">{hunt.kpi}</p>
+            </div>
+            <div className="shrink-0 text-right lg:text-left">
+              <p className={cn('font-mono text-[32px] font-black leading-none lg:mt-1 lg:text-[40px]', fixed ? 'text-success' : 'pn-blink text-danger')}>
+                <CountUp value={pct} />%
+              </p>
+              <div className="mt-1.5 h-2 w-24 overflow-hidden rounded-full bg-muted lg:mt-2 lg:h-2.5 lg:w-full">
+                <div className={cn('h-full rounded-full transition-all duration-1000', fixed ? 'bg-success' : 'bg-danger')} style={{ width: `${pct}%` }} />
+              </div>
             </div>
           </div>
 
           {/* Evidence */}
-          <div key={shake} className={cn('pn-panel sticky bottom-2 z-10 overflow-y-auto p-4 xl:static xl:max-h-none', atCulprit ? 'max-h-[60svh]' : 'max-h-[38svh]', shake > 0 && 'pn-shake')}>
+          <div key={shake} className={cn('pn-panel p-4', shake > 0 && 'pn-shake')}>
             <p className="pn-label flex items-center gap-1.5 text-primary">
               <Search className="size-3.5" aria-hidden /> Evidence · {node ? KIND_META[node.kind].label : ''}
             </p>

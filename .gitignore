@@ -56,3 +56,5 @@ playwright-report/
 
 .vercel
 .env*
+
+noesis_docs/

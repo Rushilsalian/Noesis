@@ -69,7 +69,18 @@ export function StepBoard({
       </ol>
 
       <div className="flex min-w-0 flex-col gap-4">
-        <div className="pn-panel p-5">
+        <div className="pn-panel flex items-center gap-1.5 p-2.5 lg:hidden" aria-label={`Step ${Math.min(state.index + 1, steps.length)} of ${steps.length}`}>
+          {steps.map((s, i) => (
+            <span
+              key={s.id}
+              className={cn(
+                'h-2 flex-1 rounded-full transition-colors',
+                i < state.index ? 'bg-success' : i === state.index ? 'bg-primary' : 'bg-muted',
+              )}
+            />
+          ))}
+        </div>
+        <div className="pn-panel p-4 sm:p-5">
           <p className="pn-label text-primary">{step ? `Step ${state.index + 1} of ${steps.length}` : 'All steps done'}</p>
           <h2 ref={goal} tabIndex={-1} className="mt-1 text-h2 font-bold outline-none">
             {step ? step.title : 'Everything works'}

@@ -16,10 +16,10 @@ export function SiteFooter() {
           </a>
           . Every company and record in it is fictional. Progress stays in your browser.
         </p>
-        <nav aria-label="Products" className="flex gap-4 sm:ml-auto">
-          <a href={LINEAGE_PRODUCT_URL} className="hover:text-foreground">Lineage</a>
-          <a href={EMBED_PRODUCT_URL} className="hover:text-foreground">Embed</a>
-          <a href={GITHUB_URL} className="hover:text-foreground">GitHub</a>
+        <nav aria-label="Products" className="flex flex-wrap gap-2 sm:ml-auto sm:gap-4">
+          <a href={LINEAGE_PRODUCT_URL} className="inline-flex min-h-[44px] items-center px-1 hover:text-foreground">Lineage</a>
+          <a href={EMBED_PRODUCT_URL} className="inline-flex min-h-[44px] items-center px-1 hover:text-foreground">Embed</a>
+          <a href={GITHUB_URL} className="inline-flex min-h-[44px] items-center px-1 hover:text-foreground">GitHub</a>
         </nav>
       </div>
     </footer>

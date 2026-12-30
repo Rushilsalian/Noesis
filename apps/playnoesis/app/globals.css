@@ -21,13 +21,18 @@
 
 @layer components {
   .pn-stage {
-    background: var(--pn-stage);
+    background-color: var(--pn-stage);
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--border) 28%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--border) 28%, transparent) 1px, transparent 1px);
+    background-size: 32px 32px;
   }
 
   .pn-panel {
     background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 3px 0 color-mix(in oklab, var(--border) 55%, var(--pn-edge));
   }
 
   /* HUD piece: a solid control with the same hard lower edge as the buttons. */
@@ -36,6 +41,13 @@
     border: 2px solid var(--border);
     border-radius: 12px;
     box-shadow: 0 4px 0 var(--border);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 
   /* Solid outline for the thing that matters now. */

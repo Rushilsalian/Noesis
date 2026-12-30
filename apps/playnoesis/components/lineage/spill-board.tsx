@@ -154,7 +154,7 @@ export function SpillBoard({
   return (
     <div ref={board} className="flex scroll-mt-2 flex-col gap-3 lg:scroll-mt-20">
       {/* Round HUD: stays in view while a tall board scrolls */}
-      <div className="pn-panel sticky top-2 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 lg:static lg:gap-x-6 lg:px-4 lg:py-2.5">
+      <div className="pn-panel sticky top-2 z-20 flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 lg:static lg:gap-x-6 lg:px-4 lg:py-2.5">
         <span className="flex items-center gap-2">
           <span className="pn-label hidden text-muted-foreground sm:inline">Shields</span>
           <span className="flex gap-1" role="img" aria-label={`${cfg.budget - used} of ${cfg.budget} shields left`}>
@@ -187,7 +187,7 @@ export function SpillBoard({
         ) : sim.phase !== 'over' ? (
           <PauseButton paused={paused} onToggle={() => setPaused((p) => !p)} />
         ) : null}
-        <span className="ml-auto font-mono text-small font-semibold">
+        <span className="w-full font-mono text-caption font-semibold sm:ml-auto sm:w-auto sm:text-small">
           {!started ? (
             <span className="text-muted-foreground">Look around, then start</span>
           ) : sim.phase === 'prep' ? (
@@ -202,28 +202,29 @@ export function SpillBoard({
 
       <div className="pn-panel relative overflow-hidden">
         {!fog ? (
-          <div className={cn('pointer-events-none mx-3 mt-3 w-fit rounded-md border border-success/40 bg-background/85 px-3 py-2 font-mono text-caption text-success transition-opacity duration-700', sim.clock > 2.5 && 'opacity-0')}>
+          <div className={cn('pointer-events-none border-b border-success/30 bg-success/5 px-3 py-2 font-mono text-caption text-success transition-opacity duration-700', sim.clock > 2.5 && 'opacity-60')}>
             $ noesis-lineage scan --database {dataset.database} → {dataset.nodes.length} objects · {dataset.edges.length} edges
           </div>
         ) : (
-          <div className="pointer-events-none mx-3 mt-3 w-fit rounded-md border border-danger/40 bg-background/85 px-3 py-2 font-mono text-caption text-danger">
+          <div className="pointer-events-none border-b border-danger/30 bg-danger/5 px-3 py-2 font-mono text-caption text-danger">
             Object Explorer · names only · no dependencies
           </div>
         )}
         {started && sim.phase === 'prep' && (fog || revealed) ? (
-          <div className="pointer-events-none absolute inset-x-0 top-14 z-10 hidden justify-center lg:flex">
-            <span key={prepSeconds} className="pn-pop font-mono text-[64px] font-black leading-none text-warning">
+          <div className="pointer-events-none absolute right-3 top-12 z-10 flex justify-center lg:inset-x-0 lg:right-auto lg:top-14">
+            <span key={prepSeconds} className="pn-pop font-mono text-[44px] font-black leading-none text-warning lg:text-[64px]">
               {prepSeconds}
             </span>
           </div>
         ) : null}
         {scanMode ? (
-          <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex lg:bottom-3 lg:top-auto justify-center">
+          <div className="pointer-events-none absolute inset-x-0 top-12 z-10 flex justify-center lg:bottom-3 lg:top-auto">
             <span className="rounded-full bg-primary px-3 py-1 font-mono text-caption font-bold text-primary-foreground">Tap a node to scan its impact</span>
           </div>
         ) : null}
 
-        <svg viewBox={`0 0 ${layout.width} ${height}`} className="mx-auto block w-full max-w-[30rem] touch-manipulation select-none lg:max-w-none" role="group" aria-label="Lineage board. Select a node to place a shield.">
+        <div className="p-1 sm:p-2">
+          <svg viewBox={`0 0 ${layout.width} ${height}`} className="mx-auto block w-full max-w-[30rem] overflow-visible touch-manipulation select-none lg:max-w-none" role="group" aria-label="Lineage board. Select a node to place a shield.">
 
           {/* Edges */}
           {revealed || fog
@@ -358,6 +359,7 @@ export function SpillBoard({
             );
           })}
         </svg>
+        </div>
       </div>
 
       <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-caption text-muted-foreground">

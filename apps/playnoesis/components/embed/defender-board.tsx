@@ -69,12 +69,12 @@ const WIDE: Geometry = {
 /** Phones and portrait tablets: the same pipe, top to bottom. */
 const PORTRAIT: Geometry = {
   compact: true,
-  w: 360,
+  w: 380,
   h: 672,
-  pipe: [{ x: 180, y: 122 }, { x: 180, y: 522 }],
+  pipe: [{ x: 190, y: 122 }, { x: 190, y: 522 }],
   slot: 52,
-  dash: { w: 112, h: 92, at: [6, 124, 242].map((x) => ({ x, y: 572 })) },
-  cloud: { x: 298, y: 44, rx: 54 },
+  dash: { w: 118, h: 92, at: [8, 131, 254].map((x) => ({ x, y: 572 })) },
+  cloud: { x: 312, y: 44, rx: 54 },
   bend: { x: 0, y: 26 },
 };
 
@@ -398,7 +398,7 @@ export function DefenderBoard({
           'Pick a module, then tap a slot on the gateway. Tap a filled slot to empty it.'
         )}
       </p>
-      <div className="mt-3 grid grid-cols-3 gap-2">
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {MODULE_ORDER.map((id) => {
           const m = MODULES[id];
           const Icon = MODULE_ICON[id];
@@ -410,19 +410,22 @@ export function DefenderBoard({
               onClick={() => setSelected((s) => (s === id ? null : id))}
               aria-pressed={selected === id}
               className={cn(
-                'flex flex-col items-center gap-1.5 rounded-xl border px-1.5 py-2.5 text-center transition-all hover:-translate-y-0.5 lg:flex-row lg:items-start lg:gap-3 lg:p-3 lg:text-left',
+                'flex flex-col items-start gap-1.5 rounded-xl border p-2.5 text-left transition-all hover:-translate-y-0.5 lg:flex-row lg:items-start lg:gap-3 lg:p-3',
                 selected === id ? 'pn-ring border-primary bg-primary/15' : on ? 'border-success/50 bg-success/10' : 'border-border bg-background/40 hover:border-primary/60',
               )}
             >
-              <Icon className={cn('mt-0.5 size-6 shrink-0', on ? 'text-success' : 'text-primary')} aria-hidden />
-              <span>
-                <span className="flex flex-col items-center gap-x-2 text-caption font-bold lg:flex-row lg:text-small">
+              <div className="flex w-full items-center justify-between gap-2 lg:w-auto">
+                <Icon className={cn('size-5 shrink-0 lg:mt-0.5 lg:size-6', on ? 'text-success' : 'text-primary')} aria-hidden />
+                {on ? <span className="pn-label text-[9px] text-success lg:hidden">on</span> : null}
+              </div>
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-x-2 text-caption font-bold lg:text-small">
                   {m.name}
-                  {on ? <span className="pn-label text-[9px] text-success">installed</span> : null}
+                  {on ? <span className="pn-label hidden text-[9px] text-success lg:inline">installed</span> : null}
                 </span>
                 <span className="hidden text-caption text-muted-foreground lg:block">{m.what}</span>
-                <span className="mt-1 hidden font-mono text-[10px] text-muted-foreground lg:block">
-                  {m.blocks ? `stops: ${ENEMIES[m.blocks].name}` : 'routes rows to their own tenant'}
+                <span className="mt-0.5 block font-mono text-[10px] text-muted-foreground lg:mt-1">
+                  {m.blocks ? `stops: ${ENEMIES[m.blocks].name}` : 'routes rows to tenant'}
                 </span>
               </span>
             </button>
@@ -439,7 +442,7 @@ export function DefenderBoard({
       ) : null}
 
       {/* HUD */}
-      <div className="pn-panel sticky top-2 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 lg:static lg:gap-x-6 lg:px-4 lg:py-2.5">
+      <div className="pn-panel sticky top-2 z-20 flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 lg:static lg:gap-x-6 lg:px-4 lg:py-2.5">
         <span className="flex items-center gap-2">
           <Swords className="size-4 text-danger" aria-hidden />
           <span className="pn-label text-muted-foreground">Wave</span>
@@ -447,9 +450,9 @@ export function DefenderBoard({
             {Math.min(sim.wave + 1, waves.length)}/{waves.length}
           </span>
         </span>
-        <span className="flex min-w-40 flex-1 items-center gap-2">
-          <ShieldCheck className="size-4 text-success" aria-hidden />
-          <span className="pn-label text-muted-foreground">Trust</span>
+        <span className="flex min-w-[7.5rem] flex-1 items-center gap-2">
+          <ShieldCheck className="size-4 shrink-0 text-success" aria-hidden />
+          <span className="pn-label hidden text-muted-foreground sm:inline">Trust</span>
           <span className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
             <span
               className={cn('block h-full rounded-full transition-all duration-300', sim.trust > 60 ? 'bg-success' : sim.trust > 30 ? 'bg-warning' : 'bg-danger')}
@@ -462,7 +465,7 @@ export function DefenderBoard({
           leaks <span className="font-bold text-danger">{sim.leaks}</span> · blocked <span className="font-bold text-success">{sim.blocked}</span>
         </span>
         {sim.phase === 'live' ? <PauseButton paused={paused} onToggle={() => setPaused((p) => !p)} /> : null}
-        <span className="hidden flex-wrap items-center gap-1.5 lg:flex">
+        <span className="flex w-full flex-wrap items-center gap-1.5 lg:w-auto">
           <span className="pn-label text-muted-foreground">Incoming</span>
           <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-caption">rows ×{wave?.rows}</span>
           {wave?.enemies.map((e) => (
@@ -513,7 +516,7 @@ function WaveBanner({
       ? `Rows landed on the wrong customer’s dashboard. Install the Tenant filter: Embed injects WHERE ${dataset.tenantColumn} = $1 on the server, from the verified token.`
       : enemies.map((e) => ENEMIES[e].intel).join(' ');
   return (
-    <div className={cn('pn-panel pn-pop relative flex flex-col gap-4 p-5 md:flex-row md:items-center', first ? 'pn-ring' : state.leaks ? 'pn-ring-danger' : 'pn-ring-success')}>
+    <div className={cn('pn-panel pn-pop relative flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-center', first ? 'pn-ring' : state.leaks ? 'pn-ring-danger' : 'pn-ring-success')}>
       <div className="flex-1">
         <p className={cn('pn-label', first ? 'text-primary' : state.leaks ? 'text-danger' : 'text-success')}>
           {first ? 'Wave 1 · before Embed' : `Wave ${waveIndex} over · trust ${state.trust} · leaks ${state.leaks} · blocked ${state.blocked}`}
@@ -540,7 +543,7 @@ function WaveBanner({
         ) : null}
         {!first ? <p className="mt-2 text-caption text-muted-foreground">Set up your gateway below, then start the wave.</p> : null}
       </div>
-      <GameButton className="shrink-0 px-6 py-3" onClick={onStart} autoFocus>
+      <GameButton className="w-full shrink-0 px-6 py-3 md:w-auto" onClick={onStart} autoFocus>
         <Swords className="size-4" aria-hidden /> Start wave {waveIndex + 1}
       </GameButton>
     </div>
