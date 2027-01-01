@@ -33,13 +33,13 @@ P = [
         ("use NOT EXISTS", "Use NOT EXISTS instead. It ignores the NULL and returns what you meant."),
         ("Save it", "Save this before NOT IN returns zero rows again."),
     ], body="NOT IN with a subquery returns nothing as soon as the subquery holds one NULL. SQL uses three-valued logic: x <> NULL is unknown, and WHERE only keeps rows that are true.\n\nNOT EXISTS doesn't have the trap. Same rule in SQL Server and PostgreSQL. The full walkthrough is in our guide."),
-    dict(id="q02", tag="lineage", kw="LINEAGE", hook="Lineage 0.3.0 maps your hidden trigger writes.", beats=[
-        ("Triggers: now on the map", "Lineage 0.3.0 maps your hidden trigger writes."),
+    dict(id="q02", tag="lineage", kw="LINEAGE", hook="One trigger silently wrote to 3 tables. Your lineage map missed it.", beats=[
+        ("1 trigger, 3 hidden writes", "One trigger silently wrote to 3 tables. Your lineage map missed it."),
         ("A hidden write", "A trigger changes data without appearing in any stored procedure."),
         ("table → fires → trigger", "Lineage 0.3.0 adds triggers as nodes, with a fires edge from their table."),
         ("SQL Server + PostgreSQL", "SQL Server and PostgreSQL. Disabled triggers stay on the map, marked disabled."),
-        ("Comment LINEAGE", "Comment LINEAGE and see every trigger on the map."),
-    ], body="Until now the map showed what procedures read and write. Triggers write too, and nobody sees them until an audit table fills up.\n\nLineage 0.3.0 scans SQL Server and PostgreSQL table and view triggers. Each one is a node with its timing and events, a fires edge from its table, and column lineage from inserted and deleted (or NEW and OLD). Disabled triggers stay in the graph with enabled: false.\n\nDDL, logon and server triggers aren't covered yet."),
+        ("Comment LINEAGE", "Comment LINEAGE, and no trigger slips past your lineage map again."),
+    ], body="Until now the map showed what procedures read and write. Triggers write too, and nobody sees them until an audit table fills up.\n\nLineage 0.3.0 scans SQL Server and PostgreSQL table and view triggers. Each one is a node with its timing and events, a fires edge from its table, and column lineage from inserted and deleted (or NEW and OLD). Disabled triggers stay in the graph with enabled: false.\n\nDDL, logon and server triggers aren't covered yet. The 3 tables are illustrative."),
     dict(id="q03", tag="embed", kw="EMBED", hook="Tenant 42 becomes 43 in your URL. No hack needed.", beats=[
         ("tenant_id from the browser", "Tenant 42 becomes 43 in your URL. No hack needed."),
         ("?tenant=42 → 43", "Change one number in the request, and you're reading someone else's rows."),
