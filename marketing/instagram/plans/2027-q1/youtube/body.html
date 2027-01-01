@@ -8,6 +8,12 @@
 <main class="band"><div class="wrap" id="list"></div></main>
 
 <section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+<h2 class="sec">Channel kit</h2>
+<p class="note">Set these once in YouTube Studio: <b>Customization</b> &gt; <b>Profile</b> for the pictures, name, handle and description; <b>Settings</b> &gt; <b>Channel</b> for keywords; <b>Customization</b> &gt; <b>Branding</b> for the watermark. The handle may be taken: if so, try a close variant.</p>
+<div id="kitimgs" style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;margin:12px 0"></div>
+<div id="kitfields"></div>
+</div></section>
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
 <h2 class="sec">How to schedule a week in 20 minutes</h2>
 <ol class="how">
 <li>Community posts need the channel's <b>Posts</b> tab. YouTube may not offer it to a brand-new channel yet; if it's missing, skip them until it appears.</li>
@@ -150,6 +156,16 @@ async function saveBundle(label, dayList){
     await saveBlob(`noesis-shorts-${label}.zip`, zip(files));
   } catch { toast('Could not pack the videos. Try again.'); }
 }
+
+function renderKit(){
+  const k = D.kit; if (!k) return;
+  const imgs = [['banner.jpg','Banner · 2560×1440'],['banner-safe-area-preview.jpg','Banner safe area (reference only)'],['profile-picture.jpg','Profile picture · 800×800'],['watermark.png','Video watermark · 150×150']];
+  document.getElementById('kitimgs').innerHTML = imgs.map(([f,l]) => `<figure style="margin:0;width:${f.includes('banner') ? 300 : 150}px"><img src="kit/${f}" alt="${esc(l)}" style="width:100%;border-radius:8px;border:1px solid var(--line);background:#333"><figcaption class="note">${esc(l)}</figcaption><button type="button" data-dl="kit/${f}">Download</button></figure>`).join('');
+  const f = [['Channel name', k.name], ['Handle', k.handle], ['Description', k.description], ['Keywords', k.keywords], ...k.links.map(([l,u]) => ['Link: ' + l, u]), ['Channel trailer', k.trailer]];
+  kitVals = f.map(x => x[1]);
+  document.getElementById('kitfields').innerHTML = f.map(([l,v],i) => `<div class="row" style="grid-template-columns:1fr auto;gap:12px"><div><b>${esc(l)}</b><pre class="cap" style="white-space:pre-wrap;margin:4px 0 0">${esc(v)}</pre></div><div><button type="button" data-kit="${i}">Copy</button></div></div>`).join('');
+}
+let kitVals = [];
 async function copy(text){ try { await navigator.clipboard.writeText(text); toast('Copied.'); } catch { toast('Copy blocked. Open “Description and tags” and copy by hand.'); } }
 async function toggle(id){
   if (!db) { toast('Scheduled status needs you to be signed in with edit access.'); return; }
@@ -160,6 +176,7 @@ async function toggle(id){
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.day) { sel = t.dataset.day; render(); return; }
+  if (t.dataset.kit) { copy(kitVals[+t.dataset.kit]); return; }
   if (t.dataset.zip) { const k = t.dataset.zip, i0 = days.indexOf(sel);
     const wk = d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0, 10); };
     const list = k === 'day' ? [sel] : k === 'week' ? days.filter(d => wk(d) === wk(sel)) : days.filter(d => d.slice(0, 7) === sel.slice(0, 7));
@@ -178,7 +195,7 @@ document.addEventListener('click', e => {
 function closePlayer(){ const v = document.getElementById('vid'); v.pause(); v.removeAttribute('src'); v.load(); document.getElementById('player').classList.remove('show'); }
 document.getElementById('player').addEventListener('click', e => { if (e.target.id === 'player') closePlayer(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(); });
-render();
+render(); renderKit();
 if (window.claude && claude.use) {
   claude.use('downloads').then(x => { dl = x; }).catch(() => {});
   claude.use('db').then(x => {

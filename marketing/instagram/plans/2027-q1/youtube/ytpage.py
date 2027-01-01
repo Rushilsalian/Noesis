@@ -39,6 +39,8 @@ for i in items:
     i.pop("n")
 shutil.copy(REPO / "shorts.csv", SITE / "shorts.csv")
 shutil.copy(REPO / "community.md", SITE / "community.md")
+shutil.copytree(SCR / "yt/kit", SITE / "kit")
+KIT = json.load(open(REPO / "kit.json"))
 tpl = (SCR / "studio/page.html").read_text()
 head = tpl[:tpl.index("</style>")]
 head = head.replace("<title>Noesis Reel Rundown</title>", "<title>Noesis Shorts Rundown</title>")
@@ -47,6 +49,6 @@ body = (SCR / "yt/body.html").read_text()
 C_ = json.load(open(REPO / "community.json"))
 for c in C_:
     c["id"] = "c-" + c["day"]
-data = json.dumps({"items": items, "community": C_}).replace("<", "\\u003c")
+data = json.dumps({"items": items, "community": C_, "kit": KIT}).replace("<", "\\u003c")
 (SITE / "index.html").write_text(head + ".meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut);margin:6px 0}\n</style>\n</head>\n" + body.replace("/*DATA*/null", data))
 print(len(items), "missing", len(missing), missing[:5], sum(1 for _ in SITE.rglob("*") if _.is_file()))

@@ -1,0 +1,29 @@
+{
+ "name": "Noesis",
+ "handle": "@usenoesis",
+ "description": "Short, sharp lessons for engineers who work with data.\n\nNew Shorts every day: code puzzles in Python, JavaScript and SQL, how big systems handle scale, database internals, Git tricks and engineering craft. Guess the answer before the reveal.\n\nWe build focused tools for the databases teams already run:\n- Lineage: map what your SQL Server and PostgreSQL procedures read, write and call. Free and open source.\n- Embed: multi-tenant dashboards inside your SaaS.\n- GitQL: Git-style version control for database schemas (beta).\n\nSubscribe for a new puzzle every day.",
+ "keywords": "SQL, PostgreSQL, SQL Server, Python, JavaScript, system design, databases, coding puzzles, data lineage, software engineering",
+ "links": [
+  [
+   "Website",
+   "https://www.usenoesis.dev"
+  ],
+  [
+   "Lineage",
+   "https://www.usenoesis.dev/products/lineage"
+  ],
+  [
+   "Embed",
+   "https://www.usenoesis.dev/products/embed"
+  ],
+  [
+   "GitQL beta",
+   "https://www.usenoesis.dev/products/gitql"
+  ],
+  [
+   "Instagram",
+   "https://www.instagram.com/noesis.18"
+  ]
+ ],
+ "trailer": "Pin the best-performing Short from week 1 as the channel trailer for non-subscribers (Customize channel > Layout)."
+}
