@@ -141,3 +141,4 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 
 2027-01-01  YT    Created artifact "Noesis Shorts Rundown" (private, 478 files): 356 Shorts (yt cut) with 1080x1920 thumbnails, titles/descriptions/tags/pins, 119 community posts, day/week/month zip downloads. Scheduled by hand in YouTube Studio.
 2027-01-01  YT    "Noesis Shorts Rundown" shared publicly (anyone with the link).
+2027-01-01  IG    Both reel rundowns (now both public): by-hand reels get full-size 1080x1920 covers, a text file (caption, answer comment, keyword DM, steps), Copy keyword DM, and day/week/month zips of by-hand reels + story frames. Builder sources saved under plans/2027-q1/site/.

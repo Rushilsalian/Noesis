@@ -1,0 +1,128 @@
+"""Spoken voiceover, one line per scene, same order as reels.REELS scenes."""
+
+VO = {
+    "t1": [
+        "We're not one product anymore.",
+        "Noesis is Greek for grasping something directly, and clearly.",
+        "So we build in four families. Data. Geo. Developer and AI. And Cloud.",
+        "Seven products. Three live today, four in early access.",
+        "One promise: make something complex clear, traceable, and trustworthy.",
+        "All seven are linked in bio. Follow along.",
+    ],
+    "t2": [
+        "Nobody wants to open that stored procedure.",
+        "Years of business logic, zero docs. Every change is a risk.",
+        "So scan your SQL Server from your own machine, open the map, and click any proc to see what it reads, writes, and the rules inside.",
+        "Nothing leaves your machine unless you run share.",
+        "It's open source. Comment LINEAGE and I'll send you the repo.",
+    ],
+    "t3": [
+        "An API you depend on just shipped a breaking change.",
+        "Usually you find out from production errors, then lose days to the migration.",
+        "Patchwire watches the vendor's spec, finds every call site it breaks, writes the patch, runs your tests, and opens a PR.",
+        "Pull requests only. It never pushes to your branches.",
+        "It's in early access. Comment PATCHWIRE for the waitlist.",
+    ],
+    "w1": [
+        "Your customers want dashboards inside your product.",
+        "Building them yourself takes months.",
+        "With Embed, connect your database with a read-only user, build in a visual editor, and drop in one component.",
+        "Each customer only ever sees their own data. That's enforced on the server, on every query.",
+        "Start free. Link in bio.",
+    ],
+    "w2": [
+        "AI agent work is single-player.",
+        "So teams paste transcripts into chat and explain everything again.",
+        "In Tandem, you share one live session. Everyone sees the messages and tool calls, and the driver can hand off in one click.",
+        "Afterwards, replay the whole run and comment on any step.",
+        "Early access. Comment TANDEM for the waitlist.",
+    ],
+    "w3": [
+        "One rule every Noesis product follows.",
+        "Your data stays yours.",
+        "Lineage scans locally. Embed connects read-only. Nook apps never even see database credentials.",
+        "And we don't train on customer data.",
+        "Three more principles to go. Follow for them.",
+    ],
+    "h1": [
+        "Still pricing a launch from spreadsheets and broker opinions?",
+        "Atlas puts the market on a map: projects, launches, supply and price trends, side by side, ready to export.",
+        "Every figure shows its source and its as-of date.",
+        "Mumbai first. Request access from the link in bio.",
+    ],
+    "h2": [
+        "You built an app for six people. Now you have to wire up five services to host it.",
+        "With Nook, describe the app in a short manifest, run one command, and get tables, login, cron and email. Then it's live.",
+        "Your app never gets database credentials, and you can export everything, anytime.",
+        "Early access. Comment NOOK for the waitlist.",
+    ],
+    "f1": [
+        "Where did that number come from?",
+        "Unknown licences. Stale versions. No audit trail.",
+        "Terra records the source, licence and version of every dataset, and every site score cites exactly which versions it used.",
+        "If the licence says no, it never gets published.",
+        "Terra powers Atlas. Comment TERRA for the waitlist.",
+    ],
+    "f2": [
+        "Agents propose. People approve.",
+        "Patchwire opens pull requests and never pushes. In Tandem, only the driver approves tool actions.",
+        "And every AI call is logged.",
+        "That's principle three. Follow for the last one.",
+    ],
+    "f3": [
+        "Day one on a legacy SQL Server team.",
+        "First question: which proc writes this table?",
+        "With Lineage, search the table and see every proc that reads or writes it.",
+        "Then export one HTML file and send it to the next new hire.",
+        "Comment LINEAGE and I'll send you the repo.",
+    ],
+    "s1": [
+        "Here's how Noesis is organised.",
+        "Data: Lineage and Embed.",
+        "Geo: Atlas and Terra.",
+        "Developer and AI: Patchwire and Tandem.",
+        "And Cloud: Nook.",
+        "Seven products. All linked in bio.",
+    ],
+    "s2": [
+        "Your users read ten lakh.",
+        "Your dashboard says one million.",
+        "Embed shows lakh and crore formats, built in.",
+        "Fully themeable, with a React and web component SDK.",
+        "Start free. Link in bio.",
+    ],
+    "u1": [
+        "Every number should link back to its source.",
+        "Atlas shows the source and date on every figure. Terra versions every layer. Patchwire links the changelog in every PR.",
+        "That's provenance by default. Follow for the next principle.",
+    ],
+    "u2": [
+        "Taking over a teammate's agent run?",
+        "With Tandem, no transcript pasting, no re-explaining.",
+        "Handoff is one click, with the full history.",
+        "Interrupt it mid-task, redirect it, and replay it later.",
+        "Early access. Comment TANDEM for the waitlist.",
+    ],
+    "u3": [
+        "Four products in early access. Which one should we ship first?",
+        "Patchwire fixes API breaks with a pull request. Tandem runs agents as a team. Nook hosts small apps in one command. Terra is location data you can cite.",
+        "Comment the name and I'll send you that waitlist.",
+    ],
+    "m1": [
+        "Find and replace won't fix an API migration.",
+        "Patchwire maps every call site from the syntax tree, not a text search.",
+        "Before it opens a PR, it type-checks and runs your test suite.",
+        "You choose which repos it can see. Nothing more.",
+        "Comment PATCHWIRE for the waitlist.",
+    ],
+    "m2": [
+        "A small app's whole life, in four commands.",
+        "Init. Provision. Deploy. Destroy.",
+        "Login, cron jobs and email are built in.",
+        "The dashboard shows status, usage and backups, and you can export anytime.",
+        "Comment NOOK for the waitlist.",
+    ],
+}
+
+KEYWORD_END = {"patchwire": "Comment PATCHWIRE for the waitlist", "tandem": "Comment TANDEM for the waitlist",
+               "nook": "Comment NOOK for the waitlist", "terra": "Comment TERRA for the waitlist"}

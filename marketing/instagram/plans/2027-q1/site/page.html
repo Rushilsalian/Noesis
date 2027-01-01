@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noesis Reel Rundown</title>
+<meta name="claude:search" content="A posting rundown for the Noesis Instagram account: each day's reels with their time, a preview, the caption to copy, audio guidance and buttons to download the video and cover. Team members mark reels as posted so nobody posts twice. Also holds the profile kit: name, bio, links, profile picture and highlight covers. Works like a broadcast rundown or content calendar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for a small social team, calm and exact
+   IDEA a broadcast rundown sheet: slots, hanging times, what airs, who aired it
+   PICTURE the rundown itself: big hanging times with 9:16 reel covers, today first
+   COLOUR ink night #0A0D12 / paper white, Noesis blue for action, family hues as dots, green for posted
+   TYPE Newsreader for titles and times + Inter for everything else
+   LAYOUT title strip, day row, rundown full width; bio kit and how-to below; phone stacks cover over text */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0A0D12);--ink:light-dark(#0D1522,#E6EBF2);--mut:light-dark(#566173,#8B95A5);--line:light-dark(#E3E7EE,#222A35);--card:light-dark(#F6F8FB,#11161E);--blue:light-dark(#1F4FD1,#6F9BFF);--on:light-dark(#fff,#06101F);--ok:light-dark(#0D6B5B,#4FBFA4);--strip:#0A0D12}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--strip);color:#E6EBF2}
+.strip h1{font:600 clamp(32px,5vw,52px)/1.05 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0 0 10px}
+.strip p{margin:0;color:#AEB7C4;max-width:70ch}
+.sum{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:22px;color:#AEB7C4;font-size:15px}
+.sum b{color:#fff;font:600 28px/1 Newsreader,serif;display:block}
+.days{display:flex;gap:8px;overflow-x:auto;padding:16px max(5vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.days button{flex:none}
+button,.btn{font:500 15px/1 Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+button:hover{border-color:var(--blue)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.on{background:var(--blue);color:var(--on);border-color:var(--blue)}
+button.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.day{margin:28px 0 8px;display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.day h2{font:600 28px/1.1 Newsreader,serif;margin:0}
+.day span{color:var(--mut);font-size:15px}
+.row{display:grid;grid-template-columns:110px 132px minmax(0,1fr);gap:20px;padding:20px 0;border-bottom:1px solid var(--line)}
+.row.next{background:linear-gradient(90deg,color-mix(in srgb,var(--blue) 10%,transparent),transparent 60%)}
+.time{font:600 34px/1 Newsreader,serif;white-space:nowrap}
+.time small{display:block;font:500 13px/1.4 Inter,sans-serif;color:var(--mut);margin-top:6px}
+.cov{position:relative;width:132px;aspect-ratio:9/16;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0A0D12;cursor:pointer;padding:0}
+.cov .spr{display:block;width:100%;height:100%;background-repeat:no-repeat}
+.cov img{width:100%;height:100%;object-fit:cover;display:block}
+.cov i{position:absolute;inset:auto 8px 8px auto;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.cov i::after{content:"";border-left:12px solid #0A0D12;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.info h3{font:600 22px/1.2 Newsreader,serif;margin:0 0 6px}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin-right:14px}
+.tag i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.aud{margin:10px 0;font-size:15px}
+.aud b{font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--blue);font-weight:500;min-height:32px}
+pre.cap{white-space:pre-wrap;font:15px/1.55 Inter,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:8px 0 0;max-width:70ch}
+.auto{grid-template-columns:110px minmax(0,1fr);color:var(--mut)}
+.story .cov{width:88px;margin-left:22px}
+.story .info h3{font-size:19px}
+.story .time{font-size:26px}
+.ph{width:88px;margin-left:22px;aspect-ratio:9/16;border-radius:12px;border:1px dashed var(--line);display:grid;place-items:center;color:var(--mut);font-size:13px;text-align:center;padding:6px}
+.cam{display:grid;place-items:center;text-align:center;aspect-ratio:9/16;font-weight:600}
+.tw{overflow-x:auto}small.en{display:block;font-size:13px;opacity:.6;margin-top:2px}table.beats{border-collapse:collapse;font-size:15px;margin-top:8px;min-width:640px}table.beats th,table.beats td{text-align:left;vertical-align:top;padding:6px 10px;border-bottom:1px solid var(--line)}table.beats th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,inherit)}
+.say{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0 0;max-width:60ch}
+.kind{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin-right:10px}
+.filt{display:flex;gap:8px;margin:14px 0 0}
+.auto h3{color:var(--ink)}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+.posted{color:var(--ok);border-color:var(--ok)}
+h2.sec{font:600 clamp(28px,3.5vw,40px)/1.1 Newsreader,serif;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 22px;max-width:70ch}
+.kit{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
+.field{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:var(--card)}
+.field label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.field .v{white-space:pre-wrap;font-size:17px}
+.field .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px}
+.imgs figure{margin:0;text-align:center;font-size:14px}
+.imgs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:1px solid var(--line);background:#0A0D12}
+.imgs button{margin-top:8px;width:100%;justify-content:center;font-size:14px}
+ol.how{padding-left:22px;max-width:75ch}
+ol.how li{margin-bottom:10px}
+.note{font-size:14px;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
+#toast.show{opacity:1}
+#player{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;place-items:center;z-index:30;padding:16px}
+#player.show{display:grid}
+#player video{max-height:88vh;max-width:100%;aspect-ratio:9/16;border-radius:14px;background:#000}
+#player button{position:absolute;top:16px;right:16px}
+@media(max-width:700px){.kit{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row{grid-template-columns:96px minmax(0,1fr);gap:14px}.row .time{grid-column:1/-1;font-size:28px}.time small{display:inline;margin-left:8px}.cov{width:96px}.auto{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="strip band"><div class="wrap">
+<h1>Noesis reel rundown</h1>
+<p>Every reel and story to post by hand. Until 10 Dec the reels are ready-made videos. From 11 Dec the two of us are on camera: each “Founders” card has the script in Hinglish (English meaning underneath), who says what, the on-screen text and the shot list. On-screen text and captions stay in English so they read clearly and show up in search. We now market only Lineage, Embed and GitQL. Posts marked “Automatic” go out through PostZen on their own: don't post those. From 2 Jan to 30 Apr there are three reels a day: see the daily plan below. Cards marked “By hand” are ready-made videos for you to post. All times are IST.</p>
+<div class="sum" id="sum"></div>
+</div></header>
+<nav class="days" id="days" aria-label="Days"></nav>
+<div class="band" style="padding-bottom:0"><div class="wrap filt" id="filt"></div></div>
+<main class="band"><div class="wrap" id="list"></div></main>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+<h2 class="sec">Daily plan: 3 reels a day, 2 Jan to 30 Apr 2027</h2>
+<p class="lead">357 reels in 119 days. PostZen's free plan now posts 10 a month for us (47 automatic in total). The other 310 are ready-made videos to post by hand, marked “By hand”. Each by-hand card has the video, a full-size cover, the caption, the answer comment and a text file with all of it; each day has a zip of that day's, week's or month's by-hand reels plus the story frames.</p>
+<ul class="how">
+<li><b>Why the change:</b> 22 posts got about 3.5k views in total and no new followers. Viewers skipped 70 to 90% of our reels in the first 3 seconds, and average watch time was under 4 seconds on 15 to 30 second videos. The old reels spoke to a narrow audience of SQL Server DBAs, in a slow format.</li>
+<li><b>New formats, for any developer:</b> 166 daily code puzzles (“What does this print?” in Python, JavaScript and PostgreSQL), about 10 seconds each, with a 3-2-1 countdown and the answer at the end. Every answer was checked by running the code. Plus 124 explainers of 10 to 15 seconds on how big tech builds and runs systems: system design, databases, engineering teams, Git and numbers every engineer should know.</li>
+<li><b>Why these work:</b> the question is on screen from the first frame, so people stop scrolling. A countdown keeps them watching, and short reels get watched again. Puzzles get comments because people post their guess, and explainers get saves and shares. All of those push a reel out to new people.</li>
+<li><b>Times:</b> 09:30, 13:30 and 19:30 IST every day. Puzzles at 13:30, explainers in the evening, and PostZen's automatic reels at 09:30.</li>
+<li><b>Our products stay in:</b> the 66 Lineage, Embed and GitQL reels are spread through the plan with their keyword DMs. Every caption says who we are, so new followers find the tools.</li>
+<li><b>Posting by hand:</b> (1) add a trending sound at 5 to 10% and keep the original audio; (2) turn on <b>Trial</b> where Instagram offers it, so non-followers see the reel first; (3) about an hour after a puzzle goes up, comment the answer with <b>Copy answer comment</b> and pin it; (4) reply to every comment in the first hour.</li>
+<li><b>Review every Sunday:</b> keep the formats with the best 3-second hold and the most shares, and drop the weakest topic. New reels get made from what's working.</li>
+</ul>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+<h2 class="sec">Profile kit</h2>
+<p class="lead">The profile now leads with the three tools we market: Lineage, Embed and GitQL. Atlas, Nook, Terra, Patchwire and Tandem are in Noesis Lab, so they're out of the bio and highlights. Copy each field into Edit profile.</p>
+<div class="kit">
+<div id="fields"></div>
+<div>
+<div class="imgs" id="imgs"></div>
+<p class="note" style="margin-top:16px">Highlight order: Founders, Lineage, Embed, GitQL, Read-only. Archive the old Atlas and Early access highlights. Once they're live, pin three reels: “Meet the founders” (11 Dec), the Lineage reel from 8 Dec and “We already use Flyway” (12 Dec).</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+<h2 class="sec">How to post a reel</h2>
+<ol class="how">
+<li>Download the video and cover for the slot, then open Instagram and tap <b>+</b>, then <b>Reel</b>, and pick the video. <b>Download video</b> already has a voiceover and music, ready to post as is.</li>
+<li>To ride a trending sound, download <b>Voice only</b> instead, tap the music note and pick a sound that matches the mood note (↗ means trending). Set the sound to about 15 to 25% and keep the original audio at 100% so the voice stays clear.</li>
+<li>Tap <b>Edit cover</b> and choose “Add from camera roll” with the downloaded cover.</li>
+<li>Paste the caption with <b>Copy caption</b>. Keep “Also share to Feed” on.</li>
+<li>Share, then tap <b>Mark posted</b> here so the rest of the team sees it.</li>
+<li><b>Stories:</b> download the frame, post it at its time, and add the sticker named on the card in the empty space under the text (tap <b>Copy text</b> for the question or poll options). “Share” cards mean: open the live post, tap share, then Add to story, and type the text shown. After any sticker, reply by DM to everyone who answered or voted.</li>
+<li><b>Founders reels (from 11 Dec):</b> shoot vertical at 1080x1920, phone at eye level, about half a metre away, light in front of you. Shoot each line as its own clip and cut on every line; one beat on screen should never run past four seconds. Record your screen separately for the “Screen:” shots, using a demo or dev database you own, never a customer one. Add the “On screen” text as captions in Instagram's editor, kept in the middle of the frame. Turn on auto captions too: most people watch muted.</li>
+<li>Start talking at frame one, with no hello and no intro. Your own voice is the audio. If you add a trending sound, keep it at 10 to 15% so the voice stays clear.</li>
+<li>Keyword DMs run automatically: <b>LINEAGE</b> sends the repo, <b>GITQL</b> the beta page and <b>EMBED</b> the start-free page. Old lab keywords (PATCHWIRE, TANDEM, NOOK, TERRA) stay on for older reels; they say the product is in R&amp;D in Noesis Lab and link to www.usenoesis.dev/lab. Any other question is answered by hand.</li>
+</ol>
+<p class="note">Audio notes describe a mood; trends change daily, so pick what's trending on the day. Business accounts only see Meta's licensed sound library; if a trending song is missing, the account type is the reason. Voiceover is an open-source AI voice (Kokoro) and the music is original, so both are safe to post with no copyright claims.</p>
+</div></section>
+
+<div id="player" role="dialog" aria-modal="true" aria-label="Reel preview"><button type="button" id="close">Close</button><video id="vid" controls playsinline></video><img id="pimg" alt="Story frame" style="display:none;max-height:88vh;max-width:100%;border-radius:14px"></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const D = /*DATA*/null;
+const items = D.items;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const days = [...new Set(items.map(i => i.day))];
+const fmtDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'});
+const ist = () => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value])); return {day:`${p.year}-${p.month}-${p.day}`, time:`${p.hour==='24'?'00':p.hour}:${p.minute}`}; };
+const now = ist();
+let sel = days.includes(now.day) ? now.day : 'all';
+let posted = {};
+let dl = null, db = null;
+const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); };
+const manual = items.filter(i => i.kind === 'manual' || i.kind === 'shoot' || i.kind === 'ready');
+const stories = items.filter(i => i.kind === 'story');
+let show = 'all';
+let nextId = null;
+const findNext = () => (manual.find(i => !posted[i.id] && (i.day > now.day || (i.day === now.day && i.time >= now.time))) || {}).id;
+
+function renderSum(){
+  const done = manual.filter(i => posted[i.id]).length;
+  const today = manual.filter(i => i.day === now.day);
+  document.getElementById('sum').innerHTML =
+    `<div><b>${manual.length}</b>reels to post by hand</div><div><b>${stories.length}</b>story frames</div><div><b>${items.filter(i=>i.kind==='auto').length}</b>automatic posts</div><div><b>${today.length + stories.filter(i => i.day === now.day).length}</b>to post today</div><div><b>${done + stories.filter(i => posted[i.id]).length}</b>marked posted</div>`;
+  document.getElementById('filt').innerHTML = [['all','Reels + stories'],['reels','Reels only'],['stories','Stories only']].map(([k,l]) => `<button type="button" data-show="${k}" class="${k===show?'on':''}">${l}</button>`).join('');
+}
+function renderDays(){
+  document.getElementById('days').innerHTML = ['all', ...days].map(d =>
+    `<button type="button" data-day="${d}" class="${d===sel?'on':''}">${d==='all'?'All days':(d===now.day?'Today · ':'')+esc(fmtDay(d))}</button>`).join('');
+}
+function storyRow(i){
+  const p = posted[i.id];
+  const when = (i.after ? 'after ' : '') + i.time;
+  const what = i.share ? `Share “${i.share}” to your story` : i.sticker ? `Frame + ${i.sticker} sticker` : 'Story frame';
+  const vis = i.thumb ? `<button type="button" class="cov" ${i.file && i.file.endsWith('.mp4') ? `data-play="${esc(i.file)}"` : `data-view="${esc(i.thumb)}"`} aria-label="Preview story">${pic(i.thumb)}${i.file && i.file.endsWith('.mp4') ? '<i></i>' : ''}</button>` : (i.share ? `<div class="ph">Open the live post, then share</div>` : `<div class="ph">Question frame</div>`);
+  const txt = i.text ? `<div class="say">${i.sticker ? '<b>' + esc(i.sticker) + ':</b> ' : i.share ? '<b>Type:</b> ' : ''}${esc(i.text)}</div>` : '';
+  return `<div class="row story" id="r-${esc(i.id)}">
+  <div class="time">${esc(when)}</div>${vis}
+  <div class="info"><h3><span class="kind">Story</span>${esc(what)}</h3>${i.highlight ? `<span class="tag">Add to highlight: ${esc(i.highlight)}</span>` : ''}${p ? '<span class="pill posted">Posted</span>' : ''}
+   ${txt}${i.note ? `<p class="note">${esc(i.note)}</p>` : ''}
+   <div class="acts">
+    ${i.file ? `<button type="button" data-dl="${esc(i.file)}">Download ${i.file.endsWith('.mp4') ? 'video' : 'image'}</button>` : ''}
+    ${i.text ? `<button type="button" data-copys="${esc(i.id)}">Copy text</button>` : ''}
+    <button type="button" data-post="${esc(i.id)}" class="${p?'done':''}">${p?'Posted ✓':'Mark posted'}</button>
+   </div></div></div>`;
+}
+function shootRow(i){
+  const p = posted[i.id];
+  const beats = i.beats.map(([who, line, card, shot, en], k) => `<tr><td>${k+1}</td><td><b>${esc(who)}</b></td><td>${esc(line)}${en ? `<small class="en">${esc(en)}</small>` : ''}</td><td>${card ? '“' + esc(card) + '”' : '–'}</td><td>${esc(shot)}</td></tr>`).join('');
+  return `<div class="row ${i.id===nextId?'next':''}" id="r-${esc(i.id)}">
+  <div class="time">${esc(i.time)}<small>${i.id===nextId?'Next up':'~'+esc(i.length)+' s'}</small></div>
+  <div class="ph cam">On camera<br>A + B</div>
+  <div class="info"><h3><span class="kind">Founders</span>${esc(i.title)}</h3>
+   <span class="tag"><i style="background:${esc(i.color)}"></i>${esc(i.product)} · ${esc(i.status)}</span>${i.keyword ? `<span class="tag">Keyword: ${esc(i.keyword)}</span>` : ''}${p?`<span class="pill posted">Posted ${esc(new Date(p).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span>`:''}
+   <div class="aud"><b>Set-up:</b> ${esc(i.setup)}</div>
+   <div class="aud"><b>Hook:</b> ${esc(i.hook)}. <b>Audio:</b> your own voice. Add a trending sound at 10 to 15% if you like.</div>
+   <div class="acts">
+    <button type="button" data-copyscript="${esc(i.id)}">Copy script</button>
+    ${i.broll ? `<button type="button" data-dl="${esc(i.broll)}">Download b-roll</button>` : ''}
+    <button type="button" data-copy="${esc(i.id)}">Copy caption</button>
+    <button type="button" data-post="${esc(i.id)}" class="${p?'done':''}">${p?'Posted ✓':'Mark posted'}</button>
+   </div>
+   <details open><summary>Script and shot list</summary><div class="tw"><table class="beats"><thead><tr><th>#</th><th>Who</th><th>Say (Hinglish)</th><th>On screen</th><th>Shot</th></tr></thead><tbody>${beats}</tbody></table></div></details>
+   <details><summary>Show caption</summary><pre class="cap">${esc(i.caption)}</pre></details>
+  </div></div>`;
+}
+function pic(s){
+  if (!s || !s.startsWith('spr:')) return `<img src="${esc(s)}" alt="" loading="lazy">`;
+  const [, f, c, r, x, y] = s.split(':');
+  return `<span class="spr" style="background-image:url('${esc(f)}');background-size:${c*100}% ${r*100}%;background-position:${x/(c-1)*100}% ${y/(r-1)*100}%"></span>`;
+}
+function row(i){
+  if (i.kind === 'story') return storyRow(i);
+  if (i.kind === 'shoot') return shootRow(i);
+  if (i.kind === 'ready') { const p = posted[i.id]; return `<div class="row ${i.id===nextId?'next':''}" id="r-${esc(i.id)}">
+  <div class="time">${esc(i.time)}<small>${i.id===nextId?'Next up':esc(i.code)}</small></div>
+  <button type="button" class="cov" data-play="${esc(i.file)}" aria-label="Preview ${esc(i.title)}">${pic(i.cover)}<i></i></button>
+  <div class="info"><h3><span class="kind">By hand</span>${esc(i.title)}</h3>
+   <span class="tag"><i style="background:${esc(i.color)}"></i>${esc(i.product)}</span>${i.keyword ? `<span class="tag">Keyword: ${esc(i.keyword)}</span>` : ''}${p?`<span class="pill posted">Posted ${esc(new Date(p).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span>`:''}
+   <p class="note">Ready to post. Turn on <b>Trial</b> if Instagram offers it, so non-followers see it first.${i.pin ? ' After an hour, pin the answer comment.' : ''}${i.dm ? ` The keyword auto-DM isn't set up for by-hand reels: reply by DM to each ${esc(i.keyword)} comment with <b>Copy keyword DM</b>.` : ''}</p>
+   <div class="acts">
+    <button type="button" data-dl="${esc(i.file)}">Download video</button>
+    ${i.full ? `<button type="button" data-cover="${esc(i.id)}">Download cover</button>` : ''}
+    <button type="button" data-txt="${esc(i.id)}">Download text</button>
+    <button type="button" data-copy="${esc(i.id)}">Copy caption</button>
+    ${i.pin ? `<button type="button" data-copypin="${esc(i.id)}">Copy answer comment</button>` : ''}
+    ${i.dm ? `<button type="button" data-copydm="${esc(i.id)}">Copy keyword DM</button>` : ''}
+    <button type="button" data-post="${esc(i.id)}" class="${p?'done':''}">${p?'Posted ✓':'Mark posted'}</button>
+   </div>
+   <details><summary>Show caption</summary><pre class="cap">${esc(i.caption)}</pre></details>
+   <details><summary>${i.pin ? 'Code, answer and why' : 'Voiceover and on-screen cards'}</summary><pre class="cap">${esc(i.script)}</pre></details>
+  </div></div>`; }
+  if (i.kind === 'auto' && i.file) return `<div class="row" id="r-${esc(i.id)}">
+  <div class="time">${esc(i.time)}<small>${esc(i.code)}</small></div>
+  <button type="button" class="cov" data-play="${esc(i.file)}" aria-label="Preview ${esc(i.title)}">${pic(i.cover)}<i></i></button>
+  <div class="info"><h3><span class="kind">Automatic</span>${esc(i.title)}</h3>
+   <span class="tag"><i style="background:${esc(i.color)}"></i>${esc(i.product)}</span><span class="tag">Keyword: ${esc(i.keyword)}</span><span class="pill">${esc(i.status)}</span>
+   <p class="note">PostZen posts this. Once it's live, share it to your story and reply to comments that aren't the keyword.</p>
+   <div class="acts">
+    <button type="button" data-dl="${esc(i.file)}">Download video</button>
+    ${i.full ? `<button type="button" data-cover="${esc(i.id)}">Download cover</button>` : ''}
+    <button type="button" data-copy="${esc(i.id)}">Copy caption</button>
+   </div>
+   <details><summary>Show caption</summary><pre class="cap">${esc(i.caption)}</pre></details>
+   <details><summary>Voiceover and on-screen cards</summary><pre class="cap">${esc(i.script)}</pre></details>
+  </div></div>`;
+  if (i.kind === 'auto') return `<div class="row auto"><div class="time">${esc(i.time)}</div><div class="info"><h3>${esc(i.title)}</h3><span class="pill">Automatic · ${esc(i.status)}</span> <span class="note">PostZen posts this. Only share it to your story after it goes live.</span></div></div>`;
+  const p = posted[i.id];
+  return `<div class="row ${i.id===nextId?'next':''}" id="r-${i.id}">
+  <div class="time">${esc(i.time)}<small>${i.id===nextId?'Next up':esc(i.dur+' s · '+i.mb+' MB')}</small></div>
+  <button type="button" class="cov" data-play="${esc(i.file)}" aria-label="Preview ${esc(i.title)}">${pic(i.cover)}<i></i></button>
+  <div class="info"><h3>${esc(i.title)}</h3>
+   <span class="tag"><i style="background:${esc(i.color)}"></i>${esc(i.product)} · ${esc(i.status)}</span>${p?`<span class="pill posted">Posted ${esc(new Date(p).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span>`:''}
+   <div class="aud"><b>Audio:</b> voiceover + original music built in. Trending-sound mood: ${esc(i.audio)}</div>
+   <div class="acts">
+    <button type="button" data-dl="${esc(i.file)}">Download video</button>
+    <button type="button" data-dl="${esc(i.voice)}">Voice only</button>
+    ${i.cover.startsWith('spr:')?'':`<button type="button" data-dl="${esc(i.cover)}">Download cover</button>`}
+    <button type="button" data-copy="${esc(i.id)}">Copy caption</button>
+    <button type="button" data-post="${esc(i.id)}" class="${p?'done':''}">${p?'Posted ✓':'Mark posted'}</button>
+   </div>
+   <details><summary>Show caption</summary><pre class="cap">${esc(i.caption)}</pre></details>
+   <details><summary>Voiceover script</summary><pre class="cap">${esc(i.script)}</pre></details>
+  </div></div>`;
+}
+function renderList(){
+  const ds = sel === 'all' ? days : [sel];
+  document.getElementById('list').innerHTML = ds.map(d => {
+    const rs = items.filter(i => i.day === d && (show === 'all' || (show === 'stories' ? i.kind === 'story' : i.kind !== 'story')));
+    const n = rs.filter(i => i.kind === 'manual' || i.kind === 'shoot' || i.kind === 'ready').length, s = rs.filter(i => i.kind === 'story').length, a = rs.filter(i => i.kind === 'auto').length;
+    const bits = [n && `${n} reel${n===1?'':'s'} by hand`, s && `${s} stor${s===1?'y':'ies'}`, a && `${a} automatic`].filter(Boolean).join(' · ');
+    const zb = (n && show !== 'stories') ? `<div class="acts" style="margin:0 0 8px"><button type="button" data-zip="day" data-zd="${d}">Download day's by-hand reels (zip)</button><button type="button" data-zip="week" data-zd="${d}">Week (zip)</button><button type="button" data-zip="month" data-zd="${d}">Month (zip)</button></div>` : '';
+    return `<div class="day"><h2>${esc(fmtDay(d))}${d===now.day?' · today':''}</h2><span>${bits}</span></div>` + zb + rs.map(row).join('');
+  }).join('');
+}
+function renderKit(){
+  const b = D.bio;
+  const f = [['Name field', b.name], ['Category', b.category], ['Bio', b.bio], ...b.links.map(([l,u]) => ['Link: ' + l, u])];
+  document.getElementById('fields').innerHTML = f.map(([l,v],k) => `<div class="field"><div class="top"><div><label>${esc(l)}</label><div class="v">${esc(v)}</div></div><button type="button" data-copytext="${k}">Copy</button></div></div>`).join('');
+  document.getElementById('fields')._vals = f.map(x => x[1]);
+  const imgs = [['profile-picture','Profile picture'],['highlight-founders','Founders'],['highlight-lineage','Lineage'],['highlight-embed','Embed'],['highlight-gitql','GitQL'],['highlight-readonly','Read-only']];
+  document.getElementById('imgs').innerHTML = imgs.map(([k,l]) => `<figure><img src="bio/${k}.jpg" alt="${esc(l)} cover" loading="lazy"><figcaption>${esc(l)}</figcaption><button type="button" data-dl="bio/${k}.jpg">Download</button></figure>`).join('');
+}
+function render(){ nextId = findNext(); renderSum(); renderDays(); renderList(); }
+
+async function save(path){
+  const name = path.split('/').pop();
+  if (!dl) { toast('Downloads are not available in this view. Open the page in a browser on a computer.'); return; }
+  try {
+    const r = await fetch(path); if (!r.ok) throw new Error('fetch');
+    await dl.save({filename: 'noesis-' + name, data: await r.blob()});
+  } catch (e) {
+    const c = e && e.code;
+    toast(c === 'declined' ? 'Download cancelled.' : c === 'host_unavailable' ? 'This app cannot save files. Open the page in a browser.' : 'Could not download. Try again.');
+  }
+}
+
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(files){
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), data = f.data, crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+    parts.push(h.buffer, name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    cen.push(c.buffer, name);
+    off += 30 + name.length + data.length;
+  }
+  const size = cen.reduce((s, b) => s + (b.byteLength ?? b.length), 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, e.buffer], {type: 'application/zip'});
+}
+const isHand = i => (i.kind === 'ready' || i.kind === 'manual') && i.file;
+const base = i => `${i.day}_${i.time.replace(':', '')}_${(i.code || i.id).toLowerCase()}`;
+function meta(i){
+  let t = `Reel ${(i.code || i.id).toUpperCase()} · post by hand\nPost on: ${i.day} at ${i.time} IST\nTitle: ${i.title}\n\nCAPTION\n${i.caption}\n`;
+  if (i.pin) t += `\nANSWER COMMENT (post about an hour after the reel, then pin it)\n${i.pin}\n`;
+  if (i.dm) t += `\nKEYWORD ${i.keyword}\nThe keyword auto-DM isn't set up for reels posted by hand. Reply by DM to everyone who comments ${i.keyword}:\n${i.dm}\n`;
+  t += `\nSTEPS\n1. Upload the video as a reel; pick the cover image as the cover.\n2. Paste the caption. Add a trending sound at 5 to 10% and keep the original audio.\n3. Turn on Trial if Instagram offers it.\n4. Reply to every comment in the first hour.\n`;
+  if (i.script) t += `\nVOICEOVER AND ON-SCREEN CARDS\n${i.script}\n`;
+  return t;
+}
+function storyMeta(d){
+  const ss = items.filter(i => i.day === d && i.kind === 'story').sort((a, b) => a.time.localeCompare(b.time));
+  if (!ss.length) return null;
+  return `Stories for ${d} (post by hand; stickers can't be scheduled)\n\n` + ss.map(s => `${s.time} IST\n${s.share ? 'Share: ' + s.share + '\n' : ''}${s.sticker ? 'Sticker: ' + s.sticker + '\n' : ''}Text: ${s.text}\n${s.note ? s.note + '\n' : ''}${s.highlight ? 'Add to highlight: ' + s.highlight + '\n' : ''}`).join('\n');
+}
+function coverBlob(f){ return new Promise((res, rej) => { const [p, k] = f, im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; c.getContext('2d').drawImage(im, k * 1080, 0, 1080, 1920, 0, 0, 1080, 1920); c.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/jpeg', 0.92); }; im.onerror = rej; im.src = p; }); }
+async function saveBlob(name, blob){
+  if (!dl) { toast('Downloads are not available in this view. Open the page in a browser on a computer.'); return; }
+  try { await dl.save({filename: name, data: blob}); }
+  catch (e) { const c = e && e.code; toast(c === 'declined' ? 'Download cancelled.' : c === 'host_unavailable' ? 'This app cannot save files. Open the page in a browser.' : 'Could not download. Try again.'); }
+}
+const wk = d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0, 10); };
+async function saveBundle(label, dayList){
+  if (!dl) { toast('Downloads are not available in this view. Open the page in a browser on a computer.'); return; }
+  const enc = new TextEncoder(), sel2 = items.filter(i => dayList.includes(i.day) && isHand(i)), files = [];
+  if (!sel2.length) { toast('No reels to post by hand in this range.'); return; }
+  let n = 0;
+  try {
+    for (const i of sel2) {
+      toast(`Packing ${++n} of ${sel2.length}…`);
+      const r = await fetch(i.file); if (!r.ok) throw new Error('fetch');
+      files.push({name: base(i) + '.mp4', data: new Uint8Array(await r.arrayBuffer())});
+      if (i.full) files.push({name: base(i) + '_cover.jpg', data: new Uint8Array(await (await coverBlob(i.full)).arrayBuffer())});
+      files.push({name: base(i) + '.txt', data: enc.encode(meta(i))});
+    }
+    for (const d of dayList) { const s = storyMeta(d); if (s) files.push({name: `${d}_stories.txt`, data: enc.encode(s)}); }
+    await saveBlob(`noesis-reels-by-hand-${label}.zip`, zip(files));
+  } catch { toast('Could not pack the videos. Try again.'); }
+}
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); toast('Copied.'); }
+  catch { toast('Copy blocked. Open “Show caption” and copy by hand.'); }
+}
+async function togglePosted(id){
+  if (!db) { toast('Posted status needs you to be signed in with edit access.'); return; }
+  const ref = db.collection('posted').doc(id);
+  try { if (posted[id]) await ref.delete(); else await ref.set({at: Date.now()}); }
+  catch (e) { toast(e && e.code === 'invalid_argument' ? 'You have view-only access. Ask the owner for Contributor access.' : 'Could not save. Try again.'); }
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.day) { sel = t.dataset.day; render(); return; }
+  if (t.dataset.show) { show = t.dataset.show; render(); return; }
+  if (t.dataset.copys) { copy(items.find(i => i.id === t.dataset.copys).text); return; }
+  if (t.dataset.view) { const im = document.getElementById('pimg'); im.src = t.dataset.view; im.style.display = 'block'; document.getElementById('vid').style.display = 'none'; document.getElementById('player').classList.add('show'); return; }
+  if (t.dataset.zip) { const k = t.dataset.zip, d0 = t.dataset.zd, list = k === 'day' ? [d0] : k === 'week' ? days.filter(d => wk(d) === wk(d0)) : days.filter(d => d.slice(0, 7) === d0.slice(0, 7));
+    saveBundle(k === 'day' ? d0 : k === 'week' ? 'week-of-' + wk(d0) : d0.slice(0, 7), list); return; }
+  if (t.dataset.cover) { const i = items.find(x => x.id === t.dataset.cover); coverBlob(i.full).then(bl => saveBlob(base(i) + '_cover.jpg', bl)).catch(() => toast('Could not make the cover. Try again.')); return; }
+  if (t.dataset.txt) { const i = items.find(x => x.id === t.dataset.txt); saveBlob(base(i) + '.txt', new Blob([meta(i)], {type: 'text/plain'})); return; }
+  if (t.dataset.copydm) { copy(items.find(i => i.id === t.dataset.copydm).dm); return; }
+  if (t.dataset.dl) { save(t.dataset.dl); return; }
+  if (t.dataset.copypin) { copy(items.find(i => i.id === t.dataset.copypin).pin); return; }
+  if (t.dataset.copyscript) { copy(items.find(i => i.id === t.dataset.copyscript).script); return; }
+  if (t.dataset.copy) { copy(items.find(i => i.id === t.dataset.copy).caption); return; }
+  if (t.dataset.copytext) { copy(document.getElementById('fields')._vals[+t.dataset.copytext]); return; }
+  if (t.dataset.post) { togglePosted(t.dataset.post); return; }
+  if (t.dataset.play) { const v = document.getElementById('vid'); v.style.display = ''; document.getElementById('pimg').style.display = 'none'; v.src = t.dataset.play; document.getElementById('player').classList.add('show'); v.play().catch(() => {}); return; }
+  if (t.id === 'close') closePlayer();
+});
+function closePlayer(){ const v = document.getElementById('vid'); v.pause(); v.removeAttribute('src'); v.load(); document.getElementById('player').classList.remove('show'); }
+document.getElementById('player').addEventListener('click', e => { if (e.target.id === 'player') closePlayer(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(); });
+
+render(); renderKit();
+if (sel !== 'all') setTimeout(() => { const el = document.querySelector('.row.next'); if (el) el.scrollIntoView({block:'center'}); }, 300);
+
+if (window.claude && claude.use) {
+  claude.use('downloads').then(x => { dl = x; }).catch(() => {});
+  claude.use('db').then(x => {
+    db = x; if (!db) return;
+    db.collection('posted').onSnapshot(s => { posted = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.at === 'number') posted[d.id] = v.at; }); render(); },
+      () => toast('Posted status could not be loaded.'));
+  }).catch(() => {});
+}
+}
+</script>
+</body>
+</html>
