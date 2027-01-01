@@ -130,3 +130,7 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 - Lineage reels: 2 of last 3 (R5, R6) ≥ 1.3x → keep. Carousels: 0 of 3 ≥ 1.3x (C4 best at 1.2x); already dropped from the Q1 plan.
 - 3 s hold, last 6 reels: R2 38.5%, R1 29.5%, R5 28.0%, R3 18.4%, R6 15.4%, R4 15.2%. Bottom third = R4, R6 (statement/feature hooks). Top = R2, R1 (problem/question hooks). Rule: change the hook, not the topic.
 - Q1 action: none applied. Recommendation sent to the user (q02 hook).
+
+## 2027-01-01 · Batch 2 scheduled (q08-q17)
+
+- PostZen Free cap is now 10 posts/month (was 20). Scheduled q08-q17 (17 Jan-2 Feb), 10/10 used; ids in plans/2027-q1/scheduled.json. q18-q27 not scheduled: needs a paid plan or a reshaped plan. q02 hook swap still awaiting the user's answer.

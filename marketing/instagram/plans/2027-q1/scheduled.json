@@ -1,6 +1,6 @@
 {
   "account": "j97cbnqxca8svxmzzg02j928xx8kh9hb",
-  "note": "PostZen Free counts posts by creation month (20). Batches: 2026-12-25 q01-q07, 2027-01-01 q08-q27, 2027-02-01 q28-q47, 2027-03-01 q48-q66.",
+  "note": "PostZen Free counts posts by creation month. Cap was 20 in Dec 2026, 10 from Jan 2027. Created: 2026-12-25 q01-q07, 2027-01-01 q08-q17. q18-q66 pending (cap decision).",
   "posts": {
     "q01": "m174g97wwtjjvrgnf37zad45s18mrqt1",
     "q02": "m177cdga1qy5b4dc4zajj6hpk58mstke",
@@ -8,6 +8,16 @@
     "q04": "m171e15gfsx7srkw5zw5eq93nn8msmzr",
     "q05": "m17000r1jpxgk71r4kzd1dsfkd8mrbvh",
     "q06": "m17aw5vb1cf0fr1t7egevjpc3h8mrzxs",
-    "q07": "m175pmez4cjy318xa1m573fmss8mrex7"
+    "q07": "m175pmez4cjy318xa1m573fmss8mrex7",
+    "q08": "m17b3shnqtw2kesws39fmq5kbx8n7xpn",
+    "q09": "m17bpfn2tbcve3e10baqm8yk1n8n7cbg",
+    "q10": "m179hcqt9mfkqfgcz65vkb7a098n675g",
+    "q11": "m173qd0mj4v9fnr93wfe758e1h8n78hh",
+    "q12": "m17e6hs9v7fbytsgav8av084358n6sy8",
+    "q13": "m1745z89tzrev1t1fz01z5mh3d8n7xhj",
+    "q14": "m17251n98bq0pt1wac51aghzfx8n6d71",
+    "q15": "m172atj2m2zpsps2qnw5q3dgy18n7t50",
+    "q16": "m17f8afg7t2yyhr17qjkd4d3zh8n68b4",
+    "q17": "m171qf0y65qptmrvcxep5fw86h8n78yj"
   }
 }
