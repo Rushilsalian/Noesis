@@ -136,3 +136,5 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 - PostZen Free cap is now 10 posts/month (was 20). Scheduled q08-q17 (17 Jan-2 Feb), 10/10 used; ids in plans/2027-q1/scheduled.json. q18-q27 not scheduled: needs a paid plan or a reshaped plan. q02 hook swap still awaiting the user's answer.
 
 - 2027-01-01: q02 hook swapped (user approved) to "One trigger silently wrote to 3 tables. Your lineage map missed it." Re-rendered; PostZen post m177cdga1qy5b4dc4zajj6hpk58mstke updated in place, still 7 Jan 19:30 IST.
+
+- 2027-01-01: Artifact split in two (512-file cap per artifact). Part 1 "Noesis Reel Rundown" (public) = Dec 2026 to 28 Feb 2027 + profile kit, 281 files. Part 2 "Noesis Reel Rundown · Mar–Apr" (private until shared) = 1 Mar to 30 Apr, 195 files. Reel covers merged into sprite sheets. All 290 v-reels rendered; 468 story frames from 4 Jan.
