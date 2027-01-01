@@ -1,0 +1,3202 @@
+day,time,id,title,description,tags,pin,file
+2027-01-02,10:30,v001,Python quiz: what does print(0.1 + 0.2 == 0.3) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(0.1 + 0.2 == 0.3)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: False. 0.1 and 0.2 have no exact binary form. The sum is 0.30000000000000004.,yt/v/noesis-v001-2027-01-02.mp4
+2027-01-02,14:30,v002,JavaScript quiz: what does console.log(0.1 + 0.2) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(0.1 + 0.2)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 0.30000000000000004. Binary floating point can't store 0.1 or 0.2 exactly.,yt/v/noesis-v002-2027-01-02.mp4
+2027-01-03,10:30,v003,SQL quiz: what does SELECT NULL = NULL; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT NULL = NULL;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql","Answer: NULL. Comparing with NULL gives NULL (unknown), not true. Use IS NULL.",yt/v/noesis-v003-2027-01-03.mp4
+2027-01-03,14:30,v004,Python quiz: what does print(round(2.5)) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(round(2.5))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: 2. Python rounds halves to the nearest even number: banker's rounding.,yt/v/noesis-v004-2027-01-03.mp4
+2027-01-03,20:30,v005,You retry a payment request and the customer gets charged twice.,"You retry a payment request and the customer gets charged twice.
+
+Networks fail after the server has done the work but before you get the response. An idempotency key lets the server recognise a retry and return the stored result instead of charging again.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v005-2027-01-03.mp4
+2027-01-04,10:30,v006,You added an index and the query still scans. Why?,"You added an index and the query still scans. Why?
+
+Functions on indexed columns make predicates non-sargable. Rewrite as a range, or create an expression index.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v006-2027-01-04.mp4
+2027-01-04,14:30,v007,JavaScript quiz: what does console.log([] + {}) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log([] + {})
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: [object Object]. Both are converted to strings: '' plus '[object Object]'.,yt/v/noesis-v007-2027-01-04.mp4
+2027-01-04,20:30,v008,"After an outage, good teams don't ask who. They ask how.","After an outage, good teams don't ask who. They ask how.
+
+Blame makes people hide mistakes. Blameless reviews surface the real contributing factors, so the same outage doesn't happen twice.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v008-2027-01-04.mp4
+2027-01-05,10:30,q01,NOT IN returned zero rows. One NULL did it.,"NOT IN returned zero rows. One NULL did it.
+
+NOT IN with a subquery returns nothing as soon as the subquery holds one NULL. SQL uses three-valued logic: x ＜＞ NULL is unknown, and WHERE only keeps rows that are true.
+
+NOT EXISTS doesn't have the trap. Same rule in SQL Server and PostgreSQL. The full walkthrough is in our guide.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q01-2027-01-05.mp4
+2027-01-05,14:30,v009,SQL quiz: what does SELECT 1 / 2; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 1 / 2;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: 0. Integer divided by integer stays integer.,yt/v/noesis-v009-2027-01-05.mp4
+2027-01-05,20:30,v010,Your retries can take your own service down.,"Your retries can take your own service down.
+
+Retry storms turn a blip into an outage. Exponential backoff with jitter spreads retries over time. The 4x is illustrative: one request plus three retries.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v010-2027-01-05.mp4
+2027-01-06,10:30,v011,Python quiz: what does this print?,"What does this Python code print? Answer in the comments before the reveal.
+
+a = [1, 2, 3]
+b = a
+b.append(4)
+print(a)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: [1, 2, 3, 4]. b = a copies the reference, not the list. Both names point at one list.",yt/v/noesis-v011-2027-01-06.mp4
+2027-01-06,14:30,v012,JavaScript quiz: what does console.log(typeof null) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(typeof null)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: object. A bug from the first JavaScript engine, kept for compatibility.",yt/v/noesis-v012-2027-01-06.mp4
+2027-01-06,20:30,v013,Undo your last commit without losing the work.,"Undo your last commit without losing the work.
+
+reset rewrites history, so only use it on commits you haven't shared. revert adds a new commit that undoes the old one.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #git #programming","git,terminal,command line,developer tools,programming tips,linux",,yt/v/noesis-v013-2027-01-06.mp4
+2027-01-07,10:30,v014,Senior engineers delete more code than you think.,"Senior engineers delete more code than you think.
+
+The best change is often a smaller one. Simple systems fail in simple ways.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #programming","software engineering,programming,developer,tech careers,coding",,yt/v/noesis-v014-2027-01-07.mp4
+2027-01-07,14:30,v015,SQL quiz: what does SELECT 'a' || NULL; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 'a' || NULL;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: NULL. One NULL makes the whole string NULL.,yt/v/noesis-v015-2027-01-07.mp4
+2027-01-07,20:30,q02,One trigger silently wrote to 3 tables. Your lineage map missed it.,"One trigger silently wrote to 3 tables. Your lineage map missed it.
+
+Until now the map showed what procedures read and write. Triggers write too, and nobody sees them until an audit table fills up.
+
+Lineage 0.3.0 scans SQL Server and PostgreSQL table and view triggers. Each one is a node with its timing and events, a fires edge from its table, and column lineage from inserted and deleted (or NEW and OLD). Disabled triggers stay in the graph with enabled: false.
+
+DDL, logon and server triggers aren't covered yet. The 3 tables are illustrative.
+
+Lineage by Noesis. Open source, Apache-2.0.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #datalineage","data lineage,sql server,postgresql,dba,database,open source",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q02-2027-01-07.mp4
+2027-01-08,10:30,v016,"Some computers think time ends on January 19, 2038.","Some computers think time ends on January 19, 2038.
+
+The Year 2038 problem: 2^31 - 1 seconds after 1970-01-01 is 2038-01-19 03:14:07 UTC. Most modern systems use 64-bit time_t; old embedded systems and file formats don't.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #programming #computerscience","computer science,programming,performance,latency,software engineering",,yt/v/noesis-v016-2027-01-08.mp4
+2027-01-08,14:30,v017,Python quiz: what does this print?,"What does this Python code print? Answer in the comments before the reveal.
+
+def f(x=[]):
+    x.append(1)
+    return x
+
+f()
+print(f())
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: [1, 1]. Default arguments are created once, when the function is defined, and then shared.",yt/v/noesis-v017-2027-01-08.mp4
+2027-01-08,20:30,v018,A composite index on A then B doesn't help a query on B.,"A composite index on A then B doesn't help a query on B.
+
+A B-tree on (a, b) serves a, or a and b, but not b alone. Order columns by how queries filter.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v018-2027-01-08.mp4
+2027-01-09,10:30,q03,Tenant 42 becomes 43 in your URL. No hack needed.,"Tenant 42 becomes 43 in your URL. No hack needed.
+
+The most common multi-tenant dashboard leak: the tenant id travels from the browser, and the server believes it.
+
+Embed by Noesis never takes it from the client. Your backend mints a short-lived signed token, and the tenant filter is injected server-side on every query. Every embeddable dataset must name its tenant column, or it can't be embedded.
+
+Embed by Noesis.
+Link: https://www.usenoesis.dev/products/embed
+
+Subscribe for a short on databases every day.
+
+#shorts #saas #dashboards","embedded analytics,saas,dashboards,multi-tenant,analytics",Link: https://www.usenoesis.dev/products/embed,yt/q/noesis-q03-2027-01-09.mp4
+2027-01-09,14:30,v019,JavaScript quiz: what does console.log(typeof NaN) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(typeof NaN)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: number. NaN is a value of the number type.,yt/v/noesis-v019-2027-01-09.mp4
+2027-01-09,20:30,v020,Why keep calling a service that's already down?,"Why keep calling a service that's already down?
+
+A circuit breaker protects both sides: callers fail fast instead of hanging, and the failing service gets room to recover.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v020-2027-01-09.mp4
+2027-01-10,10:30,v021,"SQL quiz: what does SELECT concat('a', NULL); return?","What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT concat('a', NULL);
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: a. concat() treats NULL as an empty string.,yt/v/noesis-v021-2027-01-10.mp4
+2027-01-10,14:30,v022,"Python quiz: what does print(bool(""False"")) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(bool(""False""))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: True. Any non-empty string is truthy, including the word False.",yt/v/noesis-v022-2027-01-10.mp4
+2027-01-10,20:30,q04,sp_rename renamed the column. Your views didn't hear.,"sp_rename renamed the column. Your views didn't hear.
+
+sp_rename changes the column name and nothing else. Views, stored procedures, functions and reports that use the old name break the next time they run, and SQL Server only gives you a warning.
+
+List the dependants before you rename. noesis-lineage impact -c ColumnName walks views, procedures, variables and parameters downstream. Full steps in our rename guide.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q04-2027-01-10.mp4
+2027-01-11,10:30,v023,JavaScript quiz: what does console.log(NaN === NaN) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(NaN === NaN)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: false. NaN is the only value not equal to itself.,yt/v/noesis-v023-2027-01-11.mp4
+2027-01-11,14:30,v024,SQL quiz: what does this return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT COUNT(*), COUNT(x)
+FROM (VALUES (1), (NULL))
+  AS t(x);
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: 2 | 1. COUNT(*) counts rows. COUNT(x) skips NULLs.,yt/v/noesis-v024-2027-01-11.mp4
+2027-01-11,20:30,v025,SELECT star is slower than you think.,"SELECT star is slower than you think.
+
+Covering indexes let a query skip the table entirely. SELECT * also breaks when columns are added or reordered.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v025-2027-01-11.mp4
+2027-01-12,10:30,q05,Your JOIN returned 4x the rows. Your SUM believed it.,"Your JOIN returned 4x the rows. Your SUM believed it.
+
+Join fan-out: two one-to-many joins on the same key multiply rows, and SUM() counts the same amount again and again.
+
+Aggregate each child table first, then join the results. And compare COUNT(*) before and after any join you don't trust. Illustrative 4x: the real factor is payments times shipments.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q05-2027-01-12.mp4
+2027-01-12,14:30,v026,"Python quiz: what does print({True: 'a', 1: 'b'}) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print({True: 'a', 1: 'b'})
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: {True: 'b'}. True == 1 and they hash the same, so they are one key. The first key stays, the last value wins.",yt/v/noesis-v026-2027-01-12.mp4
+2027-01-12,20:30,v027,"At big tech, big changes start with a document, not code.","At big tech, big changes start with a document, not code.
+
+Design docs or RFCs force trade-offs into the open early. Keep them short and include the alternatives you rejected.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v027-2027-01-12.mp4
+2027-01-13,10:30,v028,How does an API tell a million clients to slow down?,"How does an API tell a million clients to slow down?
+
+Token buckets allow short bursts while holding a long-run rate. HTTP 429 means Too Many Requests, often with a Retry-After header.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v028-2027-01-13.mp4
+2027-01-13,14:30,v029,"JavaScript quiz: what does console.log([10, 9, 100].sort()) print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log([10, 9, 100].sort())
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: [ 10, 100, 9 ]. sort() compares as strings by default. Pass (a, b) => a - b.",yt/v/noesis-v029-2027-01-13.mp4
+2027-01-13,20:30,v030,Find the exact commit that broke your build.,"Find the exact commit that broke your build.
+
+bisect is a binary search over history. git bisect run with a test script automates it. log2(1000) is about 10.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #git #programming","git,terminal,command line,developer tools,programming tips,linux",,yt/v/noesis-v030-2027-01-13.mp4
+2027-01-14,10:30,v031,"SQL quiz: what does SELECT 1 NOT IN (2, NULL); return?","What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 1 NOT IN (2, NULL);
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql","Answer: NULL. 1 <> NULL is unknown, so NOT IN can never be true.",yt/v/noesis-v031-2027-01-14.mp4
+2027-01-14,14:30,v032,Python quiz: what does print([] == False) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print([] == False)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: False. An empty list is falsy, but it is not equal to False.",yt/v/noesis-v032-2027-01-14.mp4
+2027-01-14,20:30,q06,Your diff shows 400 changed lines. Three of them matter.,"Your diff shows 400 changed lines. Three of them matter.
+
+Text diffs of SQL scripts drown real changes in formatting. GitQL diffs the schema itself: tables, columns, indexes, views and procedures as objects.
+
+PostgreSQL, MySQL, SQL Server and Oracle, same commands on each. The 400 and 3 are illustrative.
+
+GitQL by Noesis. Free during the beta.
+Link: https://www.usenoesis.dev/products/gitql
+
+Subscribe for a short on databases every day.
+
+#shorts #database #devops","database schema,schema migration,version control,devops,database",Link: https://www.usenoesis.dev/products/gitql,yt/q/noesis-q06-2027-01-14.mp4
+2027-01-15,10:30,v033,"JavaScript quiz: what does console.log(""5"" - 3) print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(""5"" - 3)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: 2. - only works on numbers, so '5' is converted.",yt/v/noesis-v033-2027-01-15.mp4
+2027-01-15,14:30,v034,"SQL quiz: what does SELECT 1 IN (1, NULL); return?","What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 1 IN (1, NULL);
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql","Answer: true. A match makes IN true, even with a NULL in the list.",yt/v/noesis-v034-2027-01-15.mp4
+2027-01-15,20:30,v035,Junior engineers estimate the happy path.,"Junior engineers estimate the happy path.
+
+Estimates fail on the work nobody listed. Break tasks down and include the boring parts.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #programming","software engineering,programming,developer,tech careers,coding",,yt/v/noesis-v035-2027-01-15.mp4
+2027-01-16,10:30,q07,Both columns are indexed. The JOIN still scans.,"Both columns are indexed. The JOIN still scans.
+
+A join between varchar and nvarchar makes SQL Server convert one side, often the indexed column, so it can't seek. Look for CONVERT_IMPLICIT in the execution plan.
+
+Fix the column types, or cast the parameter side, so the indexed column stays untouched. MySQL has the same trap with mismatched collations.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q07-2027-01-16.mp4
+2027-01-16,14:30,v036,"Python quiz: what does print(len(""héllo"")) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(len(""héllo""))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: 5. len counts characters, not bytes.",yt/v/noesis-v036-2027-01-16.mp4
+2027-01-16,20:30,v037,IPv4 has only about 4.3 billion addresses.,"IPv4 has only about 4.3 billion addresses.
+
+2^32 is 4,294,967,296. NAT stretched IPv4; IPv6's 128-bit space is large enough to never run out in practice.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #programming #computerscience","computer science,programming,performance,latency,software engineering",,yt/v/noesis-v037-2027-01-16.mp4
+2027-01-17,10:30,v038,Two users buy the last ticket at the same time.,"Two users buy the last ticket at the same time.
+
+Read committed doesn't prevent this lost update. Row locks, atomic UPDATE ... WHERE stock ＞ 0, or SERIALIZABLE with retries do.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v038-2027-01-17.mp4
+2027-01-17,14:30,v039,"JavaScript quiz: what does console.log(""5"" + 3) print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(""5"" + 3)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 53. + with a string concatenates.,yt/v/noesis-v039-2027-01-17.mp4
+2027-01-17,20:30,q08,Exit code 1: you just deleted something still in use.,"Exit code 1: you just deleted something still in use.
+
+noesis-lineage diff compares two lineage.json files. It reports removed objects that something still depends on, new parse failures and new unresolved references.
+
+Add --fail-on removed-dependents and it exits 1, so CI fails. There's a GitHub Actions example in the repo. It reads files only: no network, no database connection.
+
+Lineage by Noesis. Open source, Apache-2.0.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #datalineage","data lineage,sql server,postgresql,dba,database,open source",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q08-2027-01-17.mp4
+2027-01-18,10:30,v040,Add one cache server and almost every key moves.,"Add one cache server and almost every key moves.
+
+With modulo hashing, changing the server count remaps most keys and empties your cache. Consistent hashing moves only the keys next to the new server, roughly 1/N on average.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v040-2027-01-18.mp4
+2027-01-18,14:30,v041,SQL quiz: what does this return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT SUM(x)
+FROM (VALUES (NULL::int))
+  AS t(x);
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql","Answer: NULL. SUM of only NULLs is NULL, not 0. Wrap it in COALESCE.",yt/v/noesis-v041-2027-01-18.mp4
+2027-01-18,20:30,v042,"In PostgreSQL, readers don't block writers. How?","In PostgreSQL, readers don't block writers. How?
+
+MVCC gives each transaction a consistent snapshot. Dead tuples pile up if VACUUM can't keep up, which is why autovacuum tuning matters.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v042-2027-01-18.mp4
+2027-01-19,10:30,q09,"Query hangs at 0% CPU? It's not working, it's waiting.","Query hangs at 0% CPU? It's not working, it's waiting.
+
+A query that hangs with idle CPU is usually waiting, not working. Find the head blocker: the session at the top of the chain that nobody is blocking.
+
+SQL Server: sys.dm_exec_requests.blocking_session_id. PostgreSQL: pg_blocking_pids(pid) with pg_stat_activity. Then fix what it holds open, usually a long transaction.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q09-2027-01-19.mp4
+2027-01-19,14:30,v043,"Python quiz: what does print(len(""héllo"".encode())) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(len(""héllo"".encode()))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: 6. In UTF-8, é takes two bytes.",yt/v/noesis-v043-2027-01-19.mp4
+2027-01-19,20:30,v044,How reliable does your service need to be?,"How reliable does your service need to be?
+
+Error budgets turn reliability into a shared number between product and engineering. 99.9% per month is about 43 minutes of downtime.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v044-2027-01-19.mp4
+2027-01-20,10:30,v045,JavaScript quiz: what does this print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(3 ＞ 2 ＞ 1)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: false. 3 > 2 is true, and true > 1 is 1 > 1.",yt/v/noesis-v045-2027-01-20.mp4
+2027-01-20,14:30,v046,SQL quiz: what does this return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT round(2.5),
+       round(2.5::float8);
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: 3 | 2. numeric rounds halves away from zero; float8 rounds to even.,yt/v/noesis-v046-2027-01-20.mp4
+2027-01-20,20:30,v047,The CAP theorem isn't pick any two.,"The CAP theorem isn't pick any two.
+
+CAP is about behaviour during a network partition: consistency or availability. The usual 'pick two of three' framing is misleading, because partition tolerance isn't something you can opt out of.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v047-2027-01-20.mp4
+2027-01-21,10:30,v048,Deleted a branch? Your commits aren't gone.,"Deleted a branch? Your commits aren't gone.
+
+Reflog entries expire after a while, 90 days by default for reachable entries, so recover soon.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #git #programming","git,terminal,command line,developer tools,programming tips,linux",,yt/v/noesis-v048-2027-01-21.mp4
+2027-01-21,14:30,v049,"Python quiz: what does print(sorted([""10"", ""9"", ""100""])) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(sorted([""10"", ""9"", ""100""]))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: ['10', '100', '9']. Strings sort character by character, so '100' comes before '9'.",yt/v/noesis-v049-2027-01-21.mp4
+2027-01-21,20:30,q10,"12,34,567. Your dashboard says 1,234,567.","12,34,567. Your dashboard says 1,234,567.
+
+Indian digit grouping puts commas after the first three digits, then every two: 12,34,567. Intl.NumberFormat('en-IN') does it in one line.
+
+Embed by Noesis ships lakh and crore formatting alongside standard notation, so your Indian customers read numbers the way they write them.
+
+Embed by Noesis.
+Link: https://www.usenoesis.dev/products/embed
+
+Subscribe for a short on databases every day.
+
+#shorts #saas #dashboards","embedded analytics,saas,dashboards,multi-tenant,analytics",Link: https://www.usenoesis.dev/products/embed,yt/q/noesis-q10-2027-01-21.mp4
+2027-01-22,10:30,v050,Half of debugging is reading the error message.,"Half of debugging is reading the error message.
+
+A reliable reproduction turns a mystery into a test. The first line of a stack trace is where it surfaced, not always where it started.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #programming","software engineering,programming,developer,tech careers,coding",,yt/v/noesis-v050-2027-01-22.mp4
+2027-01-22,14:30,v051,"JavaScript quiz: what does console.log(0 == """") print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(0 == """")
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: true. == converts '' to the number 0.,yt/v/noesis-v051-2027-01-22.mp4
+2027-01-22,20:30,v052,Why does 0.1 plus 0.2 not equal 0.3?,"Why does 0.1 plus 0.2 not equal 0.3?
+
+IEEE 754 doubles have 53 bits of precision. 0.1 + 0.2 gives 0.30000000000000004 in Python, JavaScript and most languages.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #programming #computerscience","computer science,programming,performance,latency,software engineering",,yt/v/noesis-v052-2027-01-22.mp4
+2027-01-23,10:30,q11,"Same query, 10x slower today, and you didn't change it.","Same query, 10x slower today, and you didn't change it.
+
+When a query slows down overnight with no deployment, check statistics first. STATS_DATE() shows when each one was last updated.
+
+UPDATE STATISTICS fixes stale estimates. It won't fix a missing index or parameter sniffing, so compare the plan before and after. The 10x is illustrative.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q11-2027-01-23.mp4
+2027-01-23,14:30,v053,SQL quiz: what does SELECT 0.1 + 0.2 = 0.3; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 0.1 + 0.2 = 0.3;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql","Answer: true. Decimal literals are numeric in PostgreSQL: exact, unlike floats.",yt/v/noesis-v053-2027-01-23.mp4
+2027-01-23,20:30,v054,Your page runs 101 queries. Here's why.,"Your page runs 101 queries. Here's why.
+
+N+1 is the most common ORM performance bug. Eager loading or a single IN query fixes it.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v054-2027-01-23.mp4
+2027-01-24,10:30,v055,Python quiz: what does this print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(""a"" ＜ ""B"")
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: False. Comparison uses code points: 'a' is 97, 'B' is 66.",yt/v/noesis-v055-2027-01-24.mp4
+2027-01-24,14:30,v056,JavaScript quiz: what does console.log(null == undefined) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(null == undefined)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: true. == treats null and undefined as equal to each other only.,yt/v/noesis-v056-2027-01-24.mp4
+2027-01-24,20:30,q12,"No database connection? You still get lineage, in 6 dialects.","No database connection? You still get lineage, in 6 dialects.
+
+No credentials? No problem. noesis-lineage scan-files builds lineage.json from the .sql files in a folder, with --dialect tsql, postgres, mysql, oracle, snowflake or ansi.
+
+Good for code review, for repos you can't connect to, and for CI. It also reads dbt projects with scan-dbt.
+
+Lineage by Noesis. Open source, Apache-2.0.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #datalineage","data lineage,sql server,postgresql,dba,database,open source",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q12-2027-01-24.mp4
+2027-01-25,10:30,v057,SQL quiz: what does this return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 0.1::float8 + 0.2::float8
+     = 0.3::float8;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: false. Cast to float8 and you get binary rounding again.,yt/v/noesis-v057-2027-01-25.mp4
+2027-01-25,14:30,v058,Python quiz: what does print(9 // -2) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(9 // -2)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: -5. Floor division rounds toward minus infinity, not toward zero.",yt/v/noesis-v058-2027-01-25.mp4
+2027-01-25,20:30,v059,Your average latency is lying to you.,"Your average latency is lying to you.
+
+Tail latency compounds: a page that fans out to many backend calls is only as fast as the slowest one. Percentiles show what averages hide.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v059-2027-01-25.mp4
+2027-01-26,10:30,q13,A varchar with no length stores 1 character. Yours too.,"A varchar with no length stores 1 character. Yours too.
+
+varchar with no length is varchar(1) in DECLARE and in column definitions, and varchar(30) in CAST and CONVERT. Either way, SQL Server truncates without an error.
+
+Always write the length.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q13-2027-01-26.mp4
+2027-01-26,14:30,v060,JavaScript quiz: what does console.log([] == false) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log([] == false)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: true. Both sides become the number 0.,yt/v/noesis-v060-2027-01-26.mp4
+2027-01-26,20:30,v061,A deadlock takes just two transactions.,"A deadlock takes just two transactions.
+
+Databases detect deadlocks and kill one transaction. Consistent lock ordering and short transactions prevent most of them.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v061-2027-01-26.mp4
+2027-01-27,10:30,v062,Want faster code reviews? Send smaller pull requests.,"Want faster code reviews? Send smaller pull requests.
+
+Review quality drops as diff size grows. Small, focused changes merge faster and break less. The line counts are illustrative.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v062-2027-01-27.mp4
+2027-01-27,14:30,v063,SQL quiz: what does SELECT length('abc  '::char(5)); return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT length('abc  '::char(5));
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: 3. char(n) ignores trailing spaces when you measure or compare it.,yt/v/noesis-v063-2027-01-27.mp4
+2027-01-27,20:30,v064,The queue is full. Now what?,"The queue is full. Now what?
+
+Unbounded queues hide overload until you run out of memory. Bounded queues plus backpressure make overload visible and survivable.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v064-2027-01-27.mp4
+2027-01-28,10:30,v065,Python quiz: what does print(-7 % 3) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(-7 % 3)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: 2. In Python the result of % takes the sign of the divisor.,yt/v/noesis-v065-2027-01-28.mp4
+2027-01-28,14:30,v066,JavaScript quiz: what does console.log(!![]) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(!![])
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: true. Every object, including an empty array, is truthy.",yt/v/noesis-v066-2027-01-28.mp4
+2027-01-28,20:30,q14,Prod schema changed at 2am. Nobody reviewed it. Did you?,"Prod schema changed at 2am. Nobody reviewed it. Did you?
+
+Schema drift is when production no longer matches what you reviewed: a hand edit, a hotfix, an index someone forgot to script.
+
+gitql drift compares a live database with the committed schema and can fail the build when they differ. Works on PostgreSQL, MySQL, SQL Server and Oracle.
+
+GitQL by Noesis. Free during the beta.
+Link: https://www.usenoesis.dev/products/gitql
+
+Subscribe for a short on databases every day.
+
+#shorts #database #devops","database schema,schema migration,version control,devops,database",Link: https://www.usenoesis.dev/products/gitql,yt/q/noesis-q14-2027-01-28.mp4
+2027-01-29,10:30,v067,SQL quiz: what does SELECT '2027-02-29'::date; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT '2027-02-29'::date;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql","Answer: ERROR: date/time field value out of range: ""2027-02-29"". 2027 isn't a leap year.",yt/v/noesis-v067-2027-01-29.mp4
+2027-01-29,14:30,v068,Python quiz: what does print(2 ** 3 ** 2) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(2 ** 3 ** 2)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: 512. ** is right-associative: 3 ** 2 runs first, then 2 ** 9.",yt/v/noesis-v068-2027-01-29.mp4
+2027-01-29,20:30,v069,Stop pushing commits called fix.,"Stop pushing commits called fix.
+
+--fixup plus rebase -i --autosquash keeps a branch's history clean before review. Don't rewrite shared branches.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #git #programming","git,terminal,command line,developer tools,programming tips,linux",,yt/v/noesis-v069-2027-01-29.mp4
+2027-01-30,10:30,q15,SELECT 1/2 returns 0. Your percentages are wrong.,"SELECT 1/2 returns 0. Your percentages are wrong.
+
+SELECT 1/2 is 0 in SQL Server and PostgreSQL, because integer divided by integer stays integer. Conversion rates and percentages quietly become zero.
+
+Cast one operand to decimal (or numeric) before dividing.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q15-2027-01-30.mp4
+2027-01-30,14:30,v070,JavaScript quiz: what does console.log(Math.max()) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(Math.max())
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: -Infinity. max of nothing starts from -Infinity.,yt/v/noesis-v070-2027-01-30.mp4
+2027-01-30,20:30,v071,The engineer who writes things down gets promoted.,"The engineer who writes things down gets promoted.
+
+Writing scales your influence beyond the meetings you attend. Short design notes and clear PR descriptions count.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #programming","software engineering,programming,developer,tech careers,coding",,yt/v/noesis-v071-2027-01-30.mp4
+2027-01-31,10:30,v072,Could two random UUIDs ever collide?,"Could two random UUIDs ever collide?
+
+Six bits of a v4 UUID are fixed for version and variant. Collisions become likely only after around 2^61 ids, far beyond real workloads, if the randomness is good.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #programming #computerscience","computer science,programming,performance,latency,software engineering",,yt/v/noesis-v072-2027-01-31.mp4
+2027-01-31,14:30,v073,SQL quiz: what does this return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT DATE '2027-01-31'
+     + INTERVAL '1 month';
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: 2027-02-28 00:00:00. Adding a month clamps to the last day of February.,yt/v/noesis-v073-2027-01-31.mp4
+2027-01-31,20:30,q16,Find tables nobody uses in your SQL Server. One command.,"Find tables nobody uses in your SQL Server. One command.
+
+noesis-lineage unused reads your lineage.json and lists objects nothing in the database references, plus broken references. A table with triggers is reported with low confidence, because writing to it runs code.
+
+It can't see application code, so treat it as a shortlist. Confirm with usage stats and retire reversibly.
+
+Lineage by Noesis. Open source, Apache-2.0.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #datalineage","data lineage,sql server,postgresql,dba,database,open source",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q16-2027-01-31.mp4
+2027-02-01,10:30,v074,Soft deletes look safe. They bite back.,"Soft deletes look safe. They bite back.
+
+Soft deletes leak into every query and constraint. A partial unique index on rows where deleted_at IS NULL keeps uniqueness sane.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v074-2027-02-01.mp4
+2027-02-01,14:30,v075,Python quiz: what does this print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(3 ＞ 2 ＞ 1)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: True. Python chains comparisons: 3 > 2 and 2 > 1.,yt/v/noesis-v075-2027-02-01.mp4
+2027-02-01,20:30,v076,One cache key expires and ten thousand requests hit the database at once.,"One cache key expires and ten thousand requests hit the database at once.
+
+Stampedes happen when a hot key expires. Request coalescing, stale-while-revalidate and early refresh keep the database from being flattened. The 10,000 is illustrative.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v076-2027-02-01.mp4
+2027-02-02,10:30,q17,"'Ann' + NULL is NULL, not 'Ann'. Check your names.","'Ann' + NULL is NULL, not 'Ann'. Check your names.
+
+With + in SQL Server or || in PostgreSQL, one NULL makes the whole string NULL. Customers without a middle name get a blank full name.
+
+CONCAT() and CONCAT_WS() treat NULL as empty. Use them for anything built from optional parts.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q17-2027-02-02.mp4
+2027-02-02,14:30,v077,JavaScript quiz: what does console.log(parseInt(0.0000005)) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(parseInt(0.0000005))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: 5. The number prints as '5e-7', and parseInt stops at 'e'.",yt/v/noesis-v077-2027-02-02.mp4
+2027-02-02,20:30,v078,Never store money as a float.,"Never store money as a float.
+
+Use NUMERIC/DECIMAL or integer minor units for money. Floats are for measurements, not ledgers.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v078-2027-02-02.mp4
+2027-02-03,10:30,q18,Rename one column. 7 objects break. Know which first.,"Rename one column. 7 objects break. Know which first.
+
+Column-level lineage answers the question table-level maps can't: if this column changes, which objects use it?
+
+noesis-lineage impact -c follows column edges downstream, or upstream with -d up, with --max-depth to bound it. The 7 is illustrative: run it on your own database.
+
+Lineage by Noesis. Open source, Apache-2.0.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #datalineage","data lineage,sql server,postgresql,dba,database,open source",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q18-2027-02-04.mp4
+2027-02-03,14:30,v079,SQL quiz: what does this return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT DATE '2027-03-01'
+     - DATE '2027-02-01';
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: 28. Date minus date gives whole days.,yt/v/noesis-v079-2027-02-03.mp4
+2027-02-03,20:30,v080,Many big teams merge to main every day.,"Many big teams merge to main every day.
+
+Long-lived branches create painful merges. Trunk-based development plus flags and strong CI keeps integration continuous.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v080-2027-02-03.mp4
+2027-02-04,10:30,q19,"2 customers, 1 cache key: you served the wrong chart.","2 customers, 1 cache key: you served the wrong chart.
+
+A shared cache key is one of the seven multi-tenant mistakes in our guide. If the tenant isn't part of the key, two customers with the same dashboard can get each other's results.
+
+In Embed, the tenant filter is injected server-side from a verified token, before the query and its cache entry exist.
+
+Embed by Noesis.
+Link: https://www.usenoesis.dev/products/embed
+
+Subscribe for a short on databases every day.
+
+#shorts #saas #dashboards","embedded analytics,saas,dashboards,multi-tenant,analytics",Link: https://www.usenoesis.dev/products/embed,yt/q/noesis-q19-2027-02-06.mp4
+2027-02-04,14:30,v081,Python quiz: what does this print?,"What does this Python code print? Answer in the comments before the reveal.
+
+t = (1)
+print(type(t).__name__)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: int. Parentheses alone don't make a tuple. The comma does.,yt/v/noesis-v081-2027-02-04.mp4
+2027-02-04,20:30,v082,Why is cache invalidation called one of the hard problems?,"Why is cache invalidation called one of the hard problems?
+
+Every cache trades freshness for speed. Deleting the key on write plus a TTL as a safety net is the common pattern. It still has race windows, so keep TTLs honest.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v082-2027-02-04.mp4
+2027-02-05,10:30,v083,"JavaScript quiz: what does console.log(parseInt(""42px"")) print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(parseInt(""42px""))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 42. parseInt reads digits until it hits something else.,yt/v/noesis-v083-2027-02-05.mp4
+2027-02-05,14:30,v084,"SQL quiz: what does SELECT LEAST(1, NULL, 3); return?","What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT LEAST(1, NULL, 3);
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: 1. PostgreSQL's LEAST and GREATEST ignore NULLs.,yt/v/noesis-v084-2027-02-05.mp4
+2027-02-05,20:30,v085,"Who changed this line, and why?","Who changed this line, and why?
+
+blame -w ignores whitespace; --ignore-rev skips mass reformat commits. Good commit messages make blame useful.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #git #programming","git,terminal,command line,developer tools,programming tips,linux",,yt/v/noesis-v085-2027-02-05.mp4
+2027-02-06,10:30,q20,WHERE YEAR(OrderDate) = 2026 skips your index.,"WHERE YEAR(OrderDate) = 2026 skips your index.
+
+A function on an indexed column makes the predicate non-sargable: the index can't seek, so the database scans.
+
+Rewrite as a range: OrderDate ＞= '2026-01-01' AND OrderDate ＜ '2027-01-01'. Works in SQL Server, PostgreSQL and MySQL.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q20-2027-02-07.mp4
+2027-02-06,14:30,v086,Python quiz: what does this print?,"What does this Python code print? Answer in the comments before the reveal.
+
+a = [[0] * 2] * 2
+a[0][0] = 1
+print(a)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: [[1, 0], [1, 0]]. * 2 repeats the reference to the same inner list.",yt/v/noesis-v086-2027-02-06.mp4
+2027-02-06,20:30,v087,Explain your bug to a rubber duck.,"Explain your bug to a rubber duck.
+
+Explaining forces you to state assumptions you skipped. It works with a duck, a teammate or a blank message.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #programming","software engineering,programming,developer,tech careers,coding",,yt/v/noesis-v087-2027-02-06.mp4
+2027-02-07,10:30,v088,"Is a kilobyte 1,000 bytes or 1,024?","Is a kilobyte 1,000 bytes or 1,024?
+
+1 TB = 10^12 bytes = about 931 GiB. Drive makers use decimal; some operating systems show binary units with decimal names.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #programming #computerscience","computer science,programming,performance,latency,software engineering",,yt/v/noesis-v088-2027-02-07.mp4
+2027-02-07,14:30,v089,"JavaScript quiz: what does console.log(Number(""42px"")) print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(Number(""42px""))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: NaN. Number() needs the whole string to be numeric.,yt/v/noesis-v089-2027-02-07.mp4
+2027-02-07,20:30,v090,Store timestamps in UTC.,"Store timestamps in UTC.
+
+timestamptz stores an absolute instant. Store the user's time zone separately if you need their local wall time.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v090-2027-02-07.mp4
+2027-02-08,10:30,q21,"Before you drop 1 column, GitQL warns you.","Before you drop 1 column, GitQL warns you.
+
+gitql plan turns your schema changes into dependency-ordered SQL in a file you can review, with warnings on destructive steps like dropped columns.
+
+gitql apply --dry-run shows what would run. Nothing touches the database until you apply a plan you've read.
+
+GitQL by Noesis. Free during the beta.
+Link: https://www.usenoesis.dev/products/gitql
+
+Subscribe for a short on databases every day.
+
+#shorts #database #devops","database schema,schema migration,version control,devops,database",Link: https://www.usenoesis.dev/products/gitql,yt/q/noesis-q21-2027-02-09.mp4
+2027-02-08,14:30,v091,"SQL quiz: what does SELECT 10 / NULLIF(0, 0); return?","What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 10 / NULLIF(0, 0);
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql","Answer: NULL. NULLIF turns 0 into NULL, so there's no division-by-zero error.",yt/v/noesis-v091-2027-02-08.mp4
+2027-02-08,20:30,v092,Big teams don't deploy to everyone at once.,"Big teams don't deploy to everyone at once.
+
+Canary releases limit the blast radius of a bad deploy. The percentages vary by team; the idea is to watch real traffic before it's all traffic.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v092-2027-02-08.mp4
+2027-02-09,10:30,v093,Python quiz: what does this print?,"What does this Python code print? Answer in the comments before the reveal.
+
+d = {}
+d[[1]] = 2
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: TypeError. Lists are mutable, so they can't be hashed or used as dict keys.",yt/v/noesis-v093-2027-02-09.mp4
+2027-02-09,14:30,v094,"JavaScript quiz: what does console.log([""1"", ""2"", ""3""].map(parseInt)) print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log([""1"", ""2"", ""3""].map(parseInt))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: [ 1, NaN, NaN ]. map passes the index as parseInt's radix: base 1 and base 2 fail.",yt/v/noesis-v094-2027-02-09.mp4
+2027-02-09,20:30,v095,Don't guess why a query is slow.,"Don't guess why a query is slow.
+
+EXPLAIN ANALYZE runs the query and shows real timings per node. Row estimate mismatches are the first thing to look for. Careful: it really executes writes.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v095-2027-02-09.mp4
+2027-02-10,10:30,q22,"COUNT(email) said 900. You have 1,000 customers.","COUNT(email) said 900. You have 1,000 customers.
+
+COUNT(column) ignores NULLs, COUNT(*) doesn't. 100 customers without an email and the two numbers differ by 100 (illustrative numbers).
+
+Both are right. Just make sure the report asks the question you meant.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q22-2027-02-11.mp4
+2027-02-10,14:30,v096,SQL quiz: what does SELECT 2 ^ 3 ^ 2; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 2 ^ 3 ^ 2;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: 64. In PostgreSQL ^ is left-associative: (2^3)^2. Python gives 512.,yt/v/noesis-v096-2027-02-10.mp4
+2027-02-10,20:30,v097,Why do some big tech companies keep code in one repository?,"Why do some big tech companies keep code in one repository?
+
+Monorepos make cross-project refactors atomic and dependencies visible. They need build caching and selective testing at scale.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v097-2027-02-10.mp4
+2027-02-11,10:30,q23,AI wrote your migration in 30 seconds. It never checked what breaks.,"AI wrote your migration in 30 seconds. It never checked what breaks.
+
+Coding agents write migrations without knowing what depends on what. noesis-lineage-mcp lets them summarise lineage.json, find objects and trace column or object impact.
+
+It's on PyPI, runs locally over stdio, makes no network requests and has no share tool. Database passwords come from the server's environment, never from tool arguments. The 30 seconds is illustrative.
+
+Lineage by Noesis. Open source, Apache-2.0.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #datalineage","data lineage,sql server,postgresql,dba,database,open source",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q23-2027-02-13.mp4
+2027-02-11,14:30,v098,"Python quiz: what does print(""5"" + 3) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(""5"" + 3)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: TypeError. Python doesn't convert between str and int for you.,yt/v/noesis-v098-2027-02-11.mp4
+2027-02-11,20:30,v099,Big teams ship code that's switched off.,"Big teams ship code that's switched off.
+
+Flags let you merge unfinished work safely, test in production and kill a broken feature fast. Clean up old flags, or they turn into dead code.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v099-2027-02-11.mp4
+2027-02-12,10:30,v100,Work on two branches at once without stashing.,"Work on two branches at once without stashing.
+
+Worktrees share the object store, so they're cheap. Useful for reviewing a PR while your own work stays untouched.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #git #programming","git,terminal,command line,developer tools,programming tips,linux",,yt/v/noesis-v100-2027-02-12.mp4
+2027-02-12,14:30,v101,"JavaScript quiz: what does console.log([1, 2, 3] + [4]) print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log([1, 2, 3] + [4])
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: 1,2,34. Arrays become strings '1,2,3' and '4', then join.",yt/v/noesis-v101-2027-02-12.mp4
+2027-02-12,20:30,v102,"Make it work, make it right, make it fast.","Make it work, make it right, make it fast.
+
+Premature optimisation wastes time on code that may change. Measure before you optimise.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #programming","software engineering,programming,developer,tech careers,coding",,yt/v/noesis-v102-2027-02-12.mp4
+2027-02-13,10:30,q24,Add 1 column. SELECT * in your view still won't show it.,"Add 1 column. SELECT * in your view still won't show it.
+
+In SQL Server a non-schemabound view stores its column list when it's created. Add or reorder table columns and SELECT * in the view can return the old shape, or the wrong columns.
+
+Name the columns. If you inherited SELECT * views, sp_refreshview updates them.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q24-2027-02-14.mp4
+2027-02-13,14:30,v103,SQL quiz: what does SELECT 5 / 2 * 2; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 5 / 2 * 2;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql","Answer: 4. 5 / 2 is 2 with integers, then times 2.",yt/v/noesis-v103-2027-02-13.mp4
+2027-02-13,20:30,v104,Some latency numbers every engineer should know.,"Some latency numbers every engineer should know.
+
+Orders of magnitude, not exact figures: they vary by hardware and distance. The point is the gaps: memory is about a thousand times faster than an SSD read, and the network is slower again.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #programming #computerscience","computer science,programming,performance,latency,software engineering",,yt/v/noesis-v104-2027-02-13.mp4
+2027-02-14,10:30,v105,Python quiz: what does print(True + True) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(True + True)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: 2. bool is a subclass of int. True is 1.,yt/v/noesis-v105-2027-02-14.mp4
+2027-02-14,14:30,v106,"JavaScript quiz: what does console.log([, ,].length) print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log([, ,].length)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 2. A trailing comma doesn't add an element.,yt/v/noesis-v106-2027-02-14.mp4
+2027-02-14,20:30,v107,Too many connections can take a database down.,"Too many connections can take a database down.
+
+Serverless apps are especially prone to connection storms. A pooler in transaction mode keeps the connection count bounded.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v107-2027-02-14.mp4
+2027-02-15,10:30,q25,Building dashboards in-house? Charts aren't what costs you.,"Building dashboards in-house? Charts aren't what costs you.
+
+Build vs buy for customer-facing analytics: the chart library is the small part. Tenant isolation, query limits, caching, theming, scheduled reports and the next customer's custom request are the months.
+
+Embed by Noesis covers those, with a React and web component SDK and a free development workspace. Our build-vs-buy guide has the checklist.
+
+Embed by Noesis.
+Link: https://www.usenoesis.dev/products/embed
+
+Subscribe for a short on databases every day.
+
+#shorts #saas #dashboards","embedded analytics,saas,dashboards,multi-tenant,analytics",Link: https://www.usenoesis.dev/products/embed,yt/q/noesis-q25-2027-02-16.mp4
+2027-02-15,14:30,v108,SQL quiz: what does SELECT -7 % 3; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT -7 % 3;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: -1. PostgreSQL keeps the sign of the dividend. Python says 2.,yt/v/noesis-v108-2027-02-15.mp4
+2027-02-15,20:30,v109,Run two versions and flip one switch.,"Run two versions and flip one switch.
+
+Blue-green needs double capacity for a while, and database changes must work with both versions. In return, rollback is a routing change.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v109-2027-02-15.mp4
+2027-02-16,10:30,v110,ORDER BY random is fine on small tables and slow on big ones.,"ORDER BY random is fine on small tables and slow on big ones.
+
+TABLESAMPLE SYSTEM is fast but samples pages, so it's less uniform. For one random row, a random key lookup is often enough.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v110-2027-02-16.mp4
+2027-02-16,14:30,v111,Python quiz: what does print(sum([0.1] * 10) == 1) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(sum([0.1] * 10) == 1)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: True. Each 0.1 carries a tiny binary error, and ten of them add up.",yt/v/noesis-v111-2027-02-16.mp4
+2027-02-16,20:30,v112,On-call shouldn't mean no sleep.,"On-call shouldn't mean no sleep.
+
+Alert fatigue makes people ignore the page that matters. Symptom-based alerts and runbooks keep on-call humane.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v112-2027-02-16.mp4
+2027-02-17,10:30,q26,BETWEEN missed 1 full day of your orders. The 31st.,"BETWEEN missed 1 full day of your orders. The 31st.
+
+With a datetime column, BETWEEN '2026-01-01' AND '2026-01-31' ends at 2026-01-31 00:00:00. Everything later that day is excluded.
+
+Use a half-open range: ＞= '2026-01-01' AND ＜ '2026-02-01'.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q26-2027-02-18.mp4
+2027-02-17,14:30,v113,JavaScript quiz: what does this print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(9007199254740992 ===
+  9007199254740993)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: true. Above 2^53, doubles can't represent every integer.",yt/v/noesis-v113-2027-02-17.mp4
+2027-02-17,20:30,v114,How do you drop a column without downtime?,"How do you drop a column without downtime?
+
+Old and new app versions run side by side during a deploy. Schema changes must work with both, so split them into backward-compatible steps.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v114-2027-02-17.mp4
+2027-02-18,10:30,q27,"Who added this index? 1 command shows you, not Slack.","Who added this index? 1 command shows you, not Slack.
+
+When a schema change surprises you, the first question is who made it and why. gitql log and gitql blame answer it for tables, columns, indexes, views and procedures, and gitql revert undoes it.
+
+The history is stored in your own Git repo.
+
+GitQL by Noesis. Free during the beta.
+Link: https://www.usenoesis.dev/products/gitql
+
+Subscribe for a short on databases every day.
+
+#shorts #database #devops","database schema,schema migration,version control,devops,database",Link: https://www.usenoesis.dev/products/gitql,yt/q/noesis-q27-2027-02-20.mp4
+2027-02-18,14:30,v115,SQL quiz: what does SELECT 'abc' LIKE 'ABC'; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 'abc' LIKE 'ABC';
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: false. LIKE is case-sensitive. ILIKE isn't.,yt/v/noesis-v115-2027-02-18.mp4
+2027-02-18,20:30,v116,"If you must force push, don't use plain force.","If you must force push, don't use plain force.
+
+--force-with-lease checks the remote ref matches what you expect. Pair it with --force-if-includes for extra safety.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #git #programming","git,terminal,command line,developer tools,programming tips,linux",,yt/v/noesis-v116-2027-02-18.mp4
+2027-02-19,10:30,v117,"Python quiz: what does print(f""{0.1 + 0.2:.2f}"") print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(f""{0.1 + 0.2:.2f}"")
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: 0.30. Format for display. Don't compare floats with ==.,yt/v/noesis-v117-2027-02-19.mp4
+2027-02-19,14:30,v118,JavaScript quiz: what does console.log((0.1 * 3).toFixed(2)) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log((0.1 * 3).toFixed(2))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 0.30. toFixed formats for display and returns a string.,yt/v/noesis-v118-2027-02-19.mp4
+2027-02-19,20:30,v119,Naming things is genuinely hard.,"Naming things is genuinely hard.
+
+Good names are the cheapest documentation. Refactoring tools make renaming low-risk.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #programming","software engineering,programming,developer,tech careers,coding",,yt/v/noesis-v119-2027-02-19.mp4
+2027-02-20,10:30,v120,Light is too slow for the internet.,"Light is too slow for the internet.
+
+Light in glass travels at about two thirds of its speed in vacuum. Real routes are longer than the great-circle distance, so real latency is higher still.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #programming #computerscience","computer science,programming,performance,latency,software engineering",,yt/v/noesis-v120-2027-02-20.mp4
+2027-02-20,14:30,q28,"200,000 objects. One scan. Bounded time.","200,000 objects. One scan. Bounded time.
+
+Lineage scans very large databases completely, in bounded time. --timeout is 120 seconds per catalog query and --max-objects is 200,000 by default. A lineage file holds up to 200,000 objects and 1,000,000 edges.
+
+The viewer was rebuilt to keep very large graphs readable.
+
+Lineage by Noesis. Open source, Apache-2.0.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #datalineage","data lineage,sql server,postgresql,dba,database,open source",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q28-2027-02-21.mp4
+2027-02-20,20:30,v121,Where do NULLs go when you sort?,"Where do NULLs go when you sort?
+
+Default NULL ordering differs between databases. PostgreSQL and Oracle support NULLS FIRST/LAST; SQL Server needs a CASE expression.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v121-2027-02-20.mp4
+2027-02-21,10:30,v122,Your health check says 200 OK while users see errors.,"Your health check says 200 OK while users see errors.
+
+Kubernetes restarts containers that fail liveness and stops routing to ones that fail readiness. Don't make liveness depend on downstream services, or one outage restarts everything.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v122-2027-02-21.mp4
+2027-02-21,14:30,v123,"SQL quiz: what does SELECT (ARRAY[1, 2, 3])[0]; return?","What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT (ARRAY[1, 2, 3])[0];
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: NULL. PostgreSQL arrays start at 1. Index 0 is just NULL.,yt/v/noesis-v123-2027-02-21.mp4
+2027-02-21,20:30,v124,Why is COUNT star slow on a big PostgreSQL table?,"Why is COUNT star slow on a big PostgreSQL table?
+
+PostgreSQL doesn't keep an exact row count per table. Index-only scans help; estimates from the statistics are instant.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v124-2027-02-21.mp4
+2027-02-22,10:30,v125,Python quiz: what does this print?,"What does this Python code print? Answer in the comments before the reveal.
+
+x = [1, 2, 3]
+for i in x:
+    x.remove(i)
+print(x)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: [2]. Removing items while iterating shifts the list under the loop, so it skips.",yt/v/noesis-v125-2027-02-22.mp4
+2027-02-22,14:30,q29,NOLOCK counted your rows twice. Still want it fast?,"NOLOCK counted your rows twice. Still want it fast?
+
+NOLOCK (READ UNCOMMITTED) can return rows that get rolled back, and can skip or double-read rows while pages move. Fine for a rough count, wrong for totals.
+
+If readers are blocked by writers, read committed snapshot isolation is the usual fix.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q29-2027-02-23.mp4
+2027-02-22,20:30,v126,What do senior engineers look for in code review?,"What do senior engineers look for in code review?
+
+Automate formatting and style so humans spend review time on logic, risk and design.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v126-2027-02-22.mp4
+2027-02-23,10:30,v127,JavaScript quiz: what does console.log(1 / 0) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(1 / 0)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: Infinity. Division by zero gives Infinity, not an error.",yt/v/noesis-v127-2027-02-23.mp4
+2027-02-23,14:30,v128,SQL quiz: what does this return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT array_length(
+  ARRAY[]::int[], 1);
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql","Answer: NULL. An empty array has no dimension, so the length is NULL. cardinality() gives 0.",yt/v/noesis-v128-2027-02-23.mp4
+2027-02-23,20:30,v129,One database can't handle all the reads.,"One database can't handle all the reads.
+
+Replicas scale reads, not writes. Replication lag means a user may not see their own update, so route read-after-write to the primary.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v129-2027-02-23.mp4
+2027-02-24,10:30,v130,Stash only one file.,"Stash only one file.
+
+git stash push -- ＜path＞ stashes specific files; -m adds a message so you can find it in git stash list.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #git #programming","git,terminal,command line,developer tools,programming tips,linux",,yt/v/noesis-v130-2027-02-24.mp4
+2027-02-24,14:30,q30,"Send the dashboard every Monday, without writing a cron.","Send the dashboard every Monday, without writing a cron.
+
+Some customers won't log in. Send them the dashboard instead: Embed by Noesis schedules email reports to up to 20 recipients, with every delivery logged.
+
+Embed by Noesis.
+Link: https://www.usenoesis.dev/products/embed
+
+Subscribe for a short on databases every day.
+
+#shorts #saas #dashboards","embedded analytics,saas,dashboards,multi-tenant,analytics",Link: https://www.usenoesis.dev/products/embed,yt/q/noesis-q30-2027-02-25.mp4
+2027-02-24,20:30,v131,A log line that says error is useless.,"A log line that says error is useless.
+
+Structured logs with correlation ids let you follow one request across services. Keep secrets and personal data out.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #programming","software engineering,programming,developer,tech careers,coding",,yt/v/noesis-v131-2027-02-24.mp4
+2027-02-25,10:30,v132,Why do computers count time from 1970?,"Why do computers count time from 1970?
+
+The epoch was a convenient recent date when Unix time was standardised. Unix time ignores leap seconds.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #programming #computerscience","computer science,programming,performance,latency,software engineering",,yt/v/noesis-v132-2027-02-25.mp4
+2027-02-25,14:30,v133,Python quiz: what does print(all([])) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(all([]))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: True. all() of nothing is True: there is no item that fails.,yt/v/noesis-v133-2027-02-25.mp4
+2027-02-25,20:30,v134,One migration can lock your busiest table.,"One migration can lock your busiest table.
+
+A DDL statement waiting for a lock also blocks everything queued behind it. lock_timeout plus retries keeps migrations from causing outages.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v134-2027-02-25.mp4
+2027-02-26,10:30,v135,"JavaScript quiz: what does console.log(Object.is(-0, 0)) print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(Object.is(-0, 0))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: false. === says -0 equals 0. Object.is tells them apart.,yt/v/noesis-v135-2027-02-26.mp4
+2027-02-26,14:30,q31,ISNULL cut your text to two characters.,"ISNULL cut your text to two characters.
+
+In SQL Server, ISNULL(a, b) returns a's data type, so a longer fallback b is truncated to fit. COALESCE picks the highest-precedence type across all arguments.
+
+PostgreSQL has COALESCE only.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q31-2027-02-27.mp4
+2027-02-26,20:30,v136,Your table is too big for one server.,"Your table is too big for one server.
+
+Sharding is hard to undo. Tenant id is a common key for SaaS. Hot keys and cross-shard queries are the usual pain.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v136-2027-02-26.mp4
+2027-02-27,10:30,v137,SQL quiz: what does this return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT COUNT(DISTINCT x)
+FROM (VALUES (1), (1), (NULL))
+  AS t(x);
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: 1. DISTINCT counts unique non-NULL values.,yt/v/noesis-v137-2027-02-27.mp4
+2027-02-27,14:30,q32,Lineage now has an app. Free tier included.,"Lineage now has an app. Free tier included.
+
+The Lineage app at lineage.usenoesis.dev adds hosted scans, stored history and team features. The free tier covers 3 hosted scans a month on 1 datasource; paid plans are in INR.
+
+The CLI, local viewer and MCP server stay Apache-2.0 and free. Local scans still upload nothing.
+
+Lineage by Noesis. Open source, Apache-2.0.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #datalineage","data lineage,sql server,postgresql,dba,database,open source",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q32-2027-02-28.mp4
+2027-02-27,20:30,v138,Should that go in a JSON column?,"Should that go in a JSON column?
+
+PostgreSQL jsonb with GIN indexes works well for semi-structured data. Core fields belong in typed columns.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v138-2027-02-27.mp4
+2027-02-28,10:30,v139,Python quiz: what does print(None == False) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(None == False)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: False. None is falsy, but it only equals None.",yt/v/noesis-v139-2027-02-28.mp4
+2027-02-28,14:30,v140,JavaScript quiz: what does this print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+const a = [1, 2, 3]
+a.length = 0
+console.log(a)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: []. Setting length to 0 empties the array in place.,yt/v/noesis-v140-2027-02-28.mp4
+2027-02-28,20:30,v141,Tech debt isn't always bad. It's a loan.,"Tech debt isn't always bad. It's a loan.
+
+Debt in code nobody touches costs little. Debt in hot paths compounds. Prioritise by how often the code changes.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v141-2027-02-28.mp4
+2027-03-01,10:30,v142,"What data structure answers: maybe, or definitely not?","What data structure answers: maybe, or definitely not?
+
+A Bloom filter is a bit array plus several hash functions. It can report false positives but never false negatives, and it uses very little memory.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v142-2027-03-01.mp4
+2027-03-01,14:30,q33,NULL = NULL isn't true. Your join just lost 2 rows.,"NULL = NULL isn't true. Your join just lost 2 rows.
+
+Any comparison with NULL is unknown, including NULL = NULL. WHERE col = NULL returns nothing, and joins on nullable keys drop the NULL rows.
+
+Use IS NULL. PostgreSQL (and SQL Server 2022) have IS NOT DISTINCT FROM for NULL-safe equality. The 2 rows are illustrative.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q33-2027-03-02.mp4
+2027-03-01,20:30,v143,Find when a string was added or removed anywhere in history.,"Find when a string was added or removed anywhere in history.
+
+-S finds commits that add or remove occurrences of a string; -G matches a regex in changed lines.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #git #programming","git,terminal,command line,developer tools,programming tips,linux",,yt/v/noesis-v143-2027-03-01.mp4
+2027-03-02,10:30,v144,A test that can't fail proves nothing.,"A test that can't fail proves nothing.
+
+Mutation testing changes your code slightly and checks that tests catch it. It's a better signal than coverage alone.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #programming","software engineering,programming,developer,tech careers,coding",,yt/v/noesis-v144-2027-03-02.mp4
+2027-03-02,14:30,v145,SQL quiz: what does SELECT FALSE AND NULL; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT FALSE AND NULL;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql","Answer: false. false AND anything is false, so NULL doesn't matter.",yt/v/noesis-v145-2027-03-02.mp4
+2027-03-02,20:30,v146,How many bytes is one character?,"How many bytes is one character?
+
+UTF-8 is variable-width: 1 to 4 bytes per code point. Database column limits may count bytes or characters depending on the type.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #programming #computerscience","computer science,programming,performance,latency,software engineering",,yt/v/noesis-v146-2027-03-02.mp4
+2027-03-03,10:30,q34,Oracle schema diff. No Instant Client install.,"Oracle schema diff. No Instant Client install.
+
+GitQL ships as one static binary. No Oracle Instant Client and no ODBC runtime, so it runs on a fresh laptop or CI runner.
+
+The same init, snapshot, diff, plan and drift commands work on all four engines.
+
+GitQL by Noesis. Free during the beta.
+Link: https://www.usenoesis.dev/products/gitql
+
+Subscribe for a short on databases every day.
+
+#shorts #database #devops","database schema,schema migration,version control,devops,database",Link: https://www.usenoesis.dev/products/gitql,yt/q/noesis-q34-2027-03-04.mp4
+2027-03-03,14:30,v147,"Python quiz: what does print(bool(""0"")) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(bool(""0""))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: True. The string '0' is non-empty, so it is truthy.",yt/v/noesis-v147-2027-03-03.mp4
+2027-03-03,20:30,v148,What if the database enforced tenant isolation for you?,"What if the database enforced tenant isolation for you?
+
+PostgreSQL RLS policies apply automatically to the roles they cover. Table owners and superusers bypass them unless you force it.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v148-2027-03-03.mp4
+2027-03-04,10:30,v149,"JavaScript quiz: what does console.log(0 ?? ""default"") print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(0 ?? ""default"")
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 0. ?? only falls back on null or undefined. 0 stays.,yt/v/noesis-v149-2027-03-04.mp4
+2027-03-04,14:30,v150,SQL quiz: what does SELECT TRUE AND NULL; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT TRUE AND NULL;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: NULL. true AND unknown is unknown.,yt/v/noesis-v150-2027-03-04.mp4
+2027-03-04,20:30,v151,How does a database survive a crash mid-write?,"How does a database survive a crash mid-write?
+
+Sequential log writes are fast and durable. PostgreSQL's WAL also powers replication and point-in-time recovery.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v151-2027-03-04.mp4
+2027-03-05,10:30,q35,Who earns commission? 1 HAVING clause you never documented.,"Who earns commission? 1 HAVING clause you never documented.
+
+Business logic lives in WHERE and HAVING clauses nobody documented. Lineage extracts the rules in each stored procedure: filters, joins and aggregations, with the SQL they came from.
+
+SQL Server and PostgreSQL. Not a replacement for docs; what you read when there aren't any.
+
+Lineage by Noesis. Open source, Apache-2.0.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #datalineage","data lineage,sql server,postgresql,dba,database,open source",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q35-2027-03-06.mp4
+2027-03-05,14:30,v152,"Python quiz: what does print(len(set(""mississippi""))) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(len(set(""mississippi"")))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: 4. A set keeps unique characters: m, i, s, p.",yt/v/noesis-v152-2027-03-05.mp4
+2027-03-05,20:30,v153,"A backup you've never restored is a hope, not a backup.","A backup you've never restored is a hope, not a backup.
+
+RPO is how much data you can lose; RTO is how long recovery takes. Only a tested restore tells you either.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v153-2027-03-05.mp4
+2027-03-06,10:30,q36,ORDER BY in your view? SQL Server won't keep it.,"ORDER BY in your view? SQL Server won't keep it.
+
+SQL Server allows ORDER BY in a view only with TOP (or OFFSET), and the optimizer is free to ignore it for TOP 100 PERCENT. A view is a set; it has no order.
+
+Sort in the final query.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q36-2027-03-07.mp4
+2027-03-06,14:30,v154,"JavaScript quiz: what does console.log(0 || ""default"") print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(0 || ""default"")
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: default. || falls back on any falsy value, including 0.",yt/v/noesis-v154-2027-03-06.mp4
+2027-03-06,20:30,v155,"At 3 a.m., nobody remembers the fix.","At 3 a.m., nobody remembers the fix.
+
+A good runbook turns tribal knowledge into steps anyone on call can follow, and shows you what to automate next.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v155-2027-03-06.mp4
+2027-03-07,10:30,v156,"Some systems store every change, not just the current state.","Some systems store every change, not just the current state.
+
+Event sourcing suits domains that need history, like ledgers. It adds complexity: projections, versioned events and eventual consistency.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v156-2027-03-07.mp4
+2027-03-07,14:30,v157,SQL quiz: what does SELECT 2147483647 + 1; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 2147483647 + 1;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: ERROR: integer out of range. Integer literals are int4 and overflow raises an error.,yt/v/noesis-v157-2027-03-07.mp4
+2027-03-07,20:30,v158,Why is your git clone so big?,"Why is your git clone so big?
+
+Removing a file in a new commit doesn't shrink history. git clone --filter=blob:none fetches file contents on demand.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #git #programming","git,terminal,command line,developer tools,programming tips,linux",,yt/v/noesis-v158-2027-03-07.mp4
+2027-03-08,10:30,q37,Describe your dashboard in 1 sentence. Edit the draft.,"Describe your dashboard in 1 sentence. Edit the draft.
+
+Start a customer dashboard by describing it. Embed drafts charts, filters and metrics from the datasets you've defined, and you edit the draft visually.
+
+Queries stay read-only, with timeouts, row limits and the server-side tenant filter.
+
+Embed by Noesis.
+Link: https://www.usenoesis.dev/products/embed
+
+Subscribe for a short on databases every day.
+
+#shorts #saas #dashboards","embedded analytics,saas,dashboards,multi-tenant,analytics",Link: https://www.usenoesis.dev/products/embed,yt/q/noesis-q37-2027-03-09.mp4
+2027-03-08,14:30,v159,"Python quiz: what does print(""Hello""[1:100]) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(""Hello""[1:100])
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: ello. Slices clamp to the length. No IndexError.,yt/v/noesis-v159-2027-03-08.mp4
+2027-03-08,20:30,v160,100 percent test coverage doesn't mean no bugs.,"100 percent test coverage doesn't mean no bugs.
+
+Coverage is a useful map of untested code and a poor target. Assertions and edge cases matter more.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #programming","software engineering,programming,developer,tech careers,coding",,yt/v/noesis-v160-2027-03-08.mp4
+2027-03-09,10:30,v161,"JavaScript quiz: what does console.log(""b"" + ""a"" + +""a"" + ""a"") print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(""b"" + ""a"" + +""a"" + ""a"")
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: baNaNa. +'a' is NaN, which becomes the string 'NaN'.",yt/v/noesis-v161-2027-03-09.mp4
+2027-03-09,14:30,v162,SQL quiz: what does SELECT '1' + 1; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT '1' + 1;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: 2. An untyped literal is resolved as an integer here.,yt/v/noesis-v162-2027-03-09.mp4
+2027-03-09,20:30,v163,What's the difference between three nines and four nines?,"What's the difference between three nines and four nines?
+
+One year is 8,760 hours. 0.1% of that is 8.76 hours; 0.01% is about 52.6 minutes.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #programming #computerscience","computer science,programming,performance,latency,software engineering",,yt/v/noesis-v163-2027-03-09.mp4
+2027-03-10,10:30,q38,sp_depends is deprecated. Here's what replaced it.,"sp_depends is deprecated. Here's what replaced it.
+
+sp_depends is deprecated. sys.sql_expression_dependencies and sys.dm_sql_referencing_entities replace it, but they record references, not whether a procedure reads or writes, and they can't see dynamic SQL.
+
+Lineage parses each module for reads, writes and calls, and falls back to these references when a module can't be parsed.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q38-2027-03-11.mp4
+2027-03-10,14:30,v164,"Python quiz: what does print([1, 2, 3][5]) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print([1, 2, 3][5])
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: IndexError. Indexing past the end raises, even though slicing doesn't.",yt/v/noesis-v164-2027-03-10.mp4
+2027-03-10,20:30,v165,Why are analytics databases so fast at sums?,"Why are analytics databases so fast at sums?
+
+Columnar formats compress similar values well and skip unused columns. That's why warehouses are columnar and OLTP databases are row-based.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v165-2027-03-10.mp4
+2027-03-11,10:30,v166,Stream every database change without touching app code.,"Stream every database change without touching app code.
+
+CDC tools read the transaction log, such as PostgreSQL logical replication or the MySQL binlog, instead of polling tables.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v166-2027-03-11.mp4
+2027-03-11,14:30,v167,JavaScript quiz: what does console.log(typeof typeof 1) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(typeof typeof 1)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: string. typeof always returns a string.,yt/v/noesis-v167-2027-03-11.mp4
+2027-03-11,20:30,v168,Should email be the primary key?,"Should email be the primary key?
+
+Natural keys change. A surrogate key keeps references stable; a unique index still enforces the business rule.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v168-2027-03-11.mp4
+2027-03-12,10:30,q39,"3 databases, 1 map. No more guessing cross-database calls.","3 databases, 1 map. No more guessing cross-database calls.
+
+Estates span databases. noesis-lineage merge combines several lineage.json files, each given an alias, so ids become [alias].[schema].[name] and cross-database references connect.
+
+It reads files only. No network, no database connection.
+
+Lineage by Noesis. Open source, Apache-2.0.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #datalineage","data lineage,sql server,postgresql,dba,database,open source",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q39-2027-03-13.mp4
+2027-03-12,14:30,v169,SQL quiz: what does SELECT 'abc'::varchar(2); return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 'abc'::varchar(2);
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: ab. An explicit cast truncates silently.,yt/v/noesis-v169-2027-03-12.mp4
+2027-03-12,20:30,v170,Some teams break production on purpose.,"Some teams break production on purpose.
+
+Chaos engineering tests assumptions about resilience. Netflix popularised it with Chaos Monkey.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v170-2027-03-12.mp4
+2027-03-13,10:30,v171,"Python quiz: what does print(isinstance(True, int)) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(isinstance(True, int))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: True. bool inherits from int.,yt/v/noesis-v171-2027-03-13.mp4
+2027-03-13,14:30,v172,JavaScript quiz: what does this print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+for (var i = 0; i ＜ 3; i++)
+  setTimeout(() =＞ console.log(i))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 3 3 3. var is function-scoped: every callback sees the final i.,yt/v/noesis-v172-2027-03-13.mp4
+2027-03-13,20:30,v173,Save to the database and publish an event. What if one fails?,"Save to the database and publish an event. What if one fails?
+
+Dual writes to a database and a message broker can't be atomic. The transactional outbox makes the event part of the database transaction.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v173-2027-03-13.mp4
+2027-03-14,10:30,q40,Branch your schema like code. 0 hand-written migration scripts.,"Branch your schema like code. 0 hand-written migration scripts.
+
+init, snapshot, commit, branch, merge, log, blame, revert: the Git workflow you know, applied to schema objects. Then gitql plan writes the migration from the result.
+
+In beta and free on PostgreSQL, MySQL, SQL Server and Oracle.
+
+GitQL by Noesis. Free during the beta.
+Link: https://www.usenoesis.dev/products/gitql
+
+Subscribe for a short on databases every day.
+
+#shorts #database #devops","database schema,schema migration,version control,devops,database",Link: https://www.usenoesis.dev/products/gitql,yt/q/noesis-q40-2027-03-14.mp4
+2027-03-14,14:30,v174,SQL quiz: what does this return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+CREATE TEMP TABLE t
+  (v varchar(2));
+INSERT INTO t VALUES ('abc');
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: ERROR: value too long for type character varying(2). Inserting too long a value raises an error. Casting doesn't.,yt/v/noesis-v174-2027-03-14.mp4
+2027-03-14,20:30,v175,Forgot sudo? Don't retype the command.,"Forgot sudo? Don't retype the command.
+
+History expansion works in bash and zsh. Set histverify in bash to review the expansion before it runs.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #git #programming","git,terminal,command line,developer tools,programming tips,linux",,yt/v/noesis-v175-2027-03-14.mp4
+2027-03-15,10:30,q41,DISTINCT hid your duplicates. Your SUM is still 2x wrong.,"DISTINCT hid your duplicates. Your SUM is still 2x wrong.
+
+A DISTINCT added to make duplicates go away usually hides a join fan-out. The listing looks right, but aggregates computed over the same join stay wrong.
+
+Find the join that multiplies rows and fix the key. It's on our SQL code review checklist.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q41-2027-03-16.mp4
+2027-03-15,14:30,v176,Python quiz: what does this print?,"What does this Python code print? Answer in the comments before the reveal.
+
+a = 1, 2, 3
+print(type(a).__name__)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: tuple. The commas make a tuple, no parentheses needed.",yt/v/noesis-v176-2027-03-15.mp4
+2027-03-15,20:30,v177,The most underrated skill for any engineer: SQL.,"The most underrated skill for any engineer: SQL.
+
+SQL dates from the 1970s and is still how most business data is queried. Window functions and EXPLAIN are the two skills that pay off fastest.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #programming","software engineering,programming,developer,tech careers,coding",,yt/v/noesis-v177-2027-03-15.mp4
+2027-03-16,10:30,v178,Base64 makes your data a third bigger.,"Base64 makes your data a third bigger.
+
+Base64 adds about 33% overhead. It makes binary safe for text channels; it provides no secrecy.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #programming #computerscience","computer science,programming,performance,latency,software engineering",,yt/v/noesis-v178-2027-03-16.mp4
+2027-03-16,14:30,v179,JavaScript quiz: what does this print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+for (let i = 0; i ＜ 3; i++)
+  setTimeout(() =＞ console.log(i))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 0 1 2. let creates a fresh i for each iteration.,yt/v/noesis-v179-2027-03-16.mp4
+2027-03-16,20:30,v180,LIKE with a leading wildcard can't use a normal index.,"LIKE with a leading wildcard can't use a normal index.
+
+LIKE 'abc%' can use a B-tree (with the right operator class); '%abc' can't. pg_trgm GIN or GiST indexes handle substring search.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v180-2027-03-16.mp4
+2027-03-17,10:30,q42,Server names in your lineage file? Not unless you ask.,"Server names in your lineage file? Not unless you ask.
+
+A default lineage.json carries objects, columns, edges and extracted rules. Server and database names are SHA-256 hashes unless you pass --include-names, and full module SQL is left out unless you pass --include-sql.
+
+Rules are real snippets of your SQL, so literals in filters come along. Read the file before you share it.
+
+Lineage by Noesis. Open source, Apache-2.0.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #datalineage","data lineage,sql server,postgresql,dba,database,open source",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q42-2027-03-18.mp4
+2027-03-17,14:30,v181,SQL quiz: what does this return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT substring('noesis'
+  FROM 0 FOR 3);
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql","Answer: no. Position 0 is before the first character, so only 2 characters come back.",yt/v/noesis-v181-2027-03-17.mp4
+2027-03-17,20:30,v182,Exactly-once delivery is mostly a myth.,"Exactly-once delivery is mostly a myth.
+
+Over a network a message can always be duplicated by a retry. Idempotent processing, with stored message ids, gives exactly-once effects.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v182-2027-03-17.mp4
+2027-03-18,10:30,v183,"Python quiz: what does print(float(""nan"") == float(""nan"")) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(float(""nan"") == float(""nan""))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: False. NaN is not equal to anything, itself included.",yt/v/noesis-v183-2027-03-18.mp4
+2027-03-18,14:30,v184,JavaScript quiz: what does this print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(""10"" ＞ ""9"")
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: false. Two strings compare character by character.,yt/v/noesis-v184-2027-03-18.mp4
+2027-03-18,20:30,v185,TRUNCATE or DELETE?,"TRUNCATE or DELETE?
+
+TRUNCATE takes a stronger lock and doesn't fire ON DELETE triggers. In PostgreSQL it's transactional; not every database behaves the same.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",,yt/v/noesis-v185-2027-03-18.mp4
+2027-03-19,10:30,q43,Your procs don't write this table. It still changes.,"Your procs don't write this table. It still changes.
+
+Triggers change data without appearing in any procedure. In SQL Server, sys.triggers plus OBJECT_DEFINITION lists them all; in PostgreSQL, pg_trigger and the trigger function.
+
+Lineage 0.3.0 puts them on the map, with a fires edge from each table. Our guide has the catalog queries.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q43-2027-03-20.mp4
+2027-03-19,14:30,v186,SQL quiz: what does this return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT EXTRACT(DOW FROM
+  DATE '2027-01-03');
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: 0. DOW counts Sunday as 0. ISODOW gives 7.,yt/v/noesis-v186-2027-03-19.mp4
+2027-03-19,20:30,v187,Big launches often run in secret first.,"Big launches often run in secret first.
+
+Dark launches validate performance and correctness under production load without user-visible risk.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v187-2027-03-19.mp4
+2027-03-20,10:30,v188,Why does every big API paginate?,"Why does every big API paginate?
+
+Keyset (cursor) pagination uses an index seek from the last key. Offset gets slower the deeper you go and can skip or repeat rows when data changes.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v188-2027-03-20.mp4
+2027-03-20,14:30,v189,Python quiz: what does print(10 / 5) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(10 / 5)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: 2.0. / always returns a float in Python 3.,yt/v/noesis-v189-2027-03-20.mp4
+2027-03-20,20:30,v190,Port already in use? Find out what's using it.,"Port already in use? Find out what's using it.
+
+lsof -i :PORT works on macOS and Linux; ss -ltnp is the modern Linux tool. Kill by PID once you know what it is.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #git #programming","git,terminal,command line,developer tools,programming tips,linux",,yt/v/noesis-v190-2027-03-20.mp4
+2027-03-21,10:30,v191,JavaScript quiz: what does this print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(10 ＞ ""9"")
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: true. One number means both sides are compared as numbers.,yt/v/noesis-v191-2027-03-21.mp4
+2027-03-21,14:30,q44,Claude writes your embed token route. You review 1 file.,"Claude writes your embed token route. You review 1 file.
+
+The Embed Claude skill and MCP server let coding agents wire Embed into your app: the server route that signs tokens, the client component, short-lived test tokens and the go-live checklist.
+
+Embed by Noesis.
+Link: https://www.usenoesis.dev/products/embed
+
+Subscribe for a short on databases every day.
+
+#shorts #saas #dashboards","embedded analytics,saas,dashboards,multi-tenant,analytics",Link: https://www.usenoesis.dev/products/embed,yt/q/noesis-q44-2027-03-21.mp4
+2027-03-21,20:30,v192,How you ask for help decides how fast you get it.,"How you ask for help decides how fast you get it.
+
+A minimal reproducible example often solves the problem before you send it.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #programming","software engineering,programming,developer,tech careers,coding",,yt/v/noesis-v192-2027-03-21.mp4
+2027-03-22,10:30,v193,SQL quiz: what does this return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT CASE WHEN NULL
+  THEN 'a' ELSE 'b' END;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: b. WHEN needs true. NULL isn't.,yt/v/noesis-v193-2027-03-22.mp4
+2027-03-22,14:30,q45,Dynamic SQL is 1 blind spot no static tool sees. Not even ours.,"Dynamic SQL is 1 blind spot no static tool sees. Not even ours.
+
+EXEC and sp_executesql run SQL that only exists at run time, so every static dependency tool goes blind there.
+
+Lineage parses literal strings and marks modules that build SQL as partial with a dynamic_sql issue and the line number, so you review the gap instead of trusting it.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q45-2027-03-23.mp4
+2027-03-22,20:30,v194,"MD5 is broken, so why is it still everywhere?","MD5 is broken, so why is it still everywhere?
+
+MD5 collisions have been practical since the mid-2000s. For integrity against attackers use SHA-256; for passwords use Argon2 or bcrypt.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #programming #computerscience","computer science,programming,performance,latency,software engineering",,yt/v/noesis-v194-2027-03-22.mp4
+2027-03-23,10:30,v195,"Python quiz: what does print(7 / 2, 7 // 2) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(7 / 2, 7 // 2)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: 3.5 3. / is true division, // is floor division.",yt/v/noesis-v195-2027-03-23.mp4
+2027-03-23,14:30,v196,JavaScript quiz: what does console.log([NaN].indexOf(NaN)) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log([NaN].indexOf(NaN))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: -1. indexOf uses ===, and NaN never equals NaN. includes() would find it.",yt/v/noesis-v196-2027-03-23.mp4
+2027-03-23,20:30,v197,In many companies the real business rules live in stored procedures.,"In many companies the real business rules live in stored procedures.
+
+This is why we built Lineage by Noesis: an open-source CLI that maps SQL Server and PostgreSQL dependencies read-only. The link is in the description: https://www.usenoesis.dev/products/lineage
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #database #sql","database,sql,postgresql,sql server,data engineering,backend",Link: https://www.usenoesis.dev/products/lineage,yt/v/noesis-v197-2027-03-23.mp4
+2027-03-24,10:30,v198,Every network call needs a timeout.,"Every network call needs a timeout.
+
+Many client libraries default to very long or infinite timeouts. Propagating deadlines, as gRPC does, stops work for requests the caller has already given up on.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v198-2027-03-24.mp4
+2027-03-24,14:30,q46,Nothing runs until you type apply.,"Nothing runs until you type apply.
+
+GitQL separates looking from changing. snapshot, diff, plan and drift read; gitql apply is the only command that executes, and it runs the plan file you reviewed. --dry-run shows it first.
+
+GitQL by Noesis. Free during the beta.
+Link: https://www.usenoesis.dev/products/gitql
+
+Subscribe for a short on databases every day.
+
+#shorts #database #devops","database schema,schema migration,version control,devops,database",Link: https://www.usenoesis.dev/products/gitql,yt/q/noesis-q46-2027-03-25.mp4
+2027-03-24,20:30,v199,It worked in staging. Then production broke.,"It worked in staging. Then production broke.
+
+Staging can't fully reproduce production scale, data shape or traffic. Progressive delivery catches what staging misses.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v199-2027-03-24.mp4
+2027-03-25,10:30,v200,How do servers agree on a leader?,"How do servers agree on a leader?
+
+A majority quorum means two partitions can't both elect a leader. Three nodes tolerate one failure, five tolerate two.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v200-2027-03-25.mp4
+2027-03-25,14:30,v201,SQL quiz: what does this return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT NULL IS DISTINCT
+  FROM NULL;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: false. IS DISTINCT FROM treats two NULLs as the same.,yt/v/noesis-v201-2027-03-25.mp4
+2027-03-25,20:30,v202,Stop pasting JSON into websites to read it.,"Stop pasting JSON into websites to read it.
+
+jq formats, filters and transforms JSON locally. Pasting API responses into online formatters can leak tokens and customer data.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #git #programming","git,terminal,command line,developer tools,programming tips,linux",,yt/v/noesis-v202-2027-03-25.mp4
+2027-03-26,10:30,v203,Python quiz: what does this print?,"What does this Python code print? Answer in the comments before the reveal.
+
+x = ""abc""
+x[0] = ""z""
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: TypeError. Strings are immutable. Build a new one instead.,yt/v/noesis-v203-2027-03-26.mp4
+2027-03-26,14:30,q47,Never trust 'unused' stats after a restart. Yours reset Tuesday.,"Never trust 'unused' stats after a restart. Yours reset Tuesday.
+
+Index and table usage stats in SQL Server are cleared on restart. Unused since the last reboot isn't unused.
+
+Check sys.dm_os_sys_info.sqlserver_start_time, wait past month-end and quarter-end, and retire reversibly: rename or revoke before you drop.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q47-2027-03-27.mp4
+2027-03-26,20:30,v204,"Copy-paste once is fine. The third time, refactor.","Copy-paste once is fine. The third time, refactor.
+
+Premature abstraction couples code that only looked similar. Duplication is cheaper than the wrong abstraction.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #programming","software engineering,programming,developer,tech careers,coding",,yt/v/noesis-v204-2027-03-26.mp4
+2027-03-27,10:30,v205,JavaScript quiz: what does console.log([NaN].includes(NaN)) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log([NaN].includes(NaN))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: true. includes uses SameValueZero, which treats NaN as equal.",yt/v/noesis-v205-2027-03-27.mp4
+2027-03-27,14:30,v206,SQL quiz: what does SELECT EXISTS (SELECT NULL); return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT EXISTS (SELECT NULL);
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql","Answer: true. EXISTS checks for a row, and a row of NULL is still a row.",yt/v/noesis-v206-2027-03-27.mp4
+2027-03-27,20:30,v207,UUID or auto-increment for primary keys?,"UUID or auto-increment for primary keys?
+
+UUIDv7 puts a millisecond timestamp first, so inserts land at the end of the index like a sequence, without a central counter.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v207-2027-03-27.mp4
+2027-03-28,10:30,v208,Why do big companies keep teams small?,"Why do big companies keep teams small?
+
+Pairwise communication lines grow as n(n-1)/2. Amazon's two-pizza rule is one way to cap team size.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v208-2027-03-28.mp4
+2027-03-28,14:30,q48,Open your lineage map with 0 network access. Still works.,"Open your lineage map with 0 network access. Still works.
+
+noesis-lineage render writes the whole map into one HTML file with connect-src 'none', so it can't make network requests. Open it on a plane, attach it to a ticket, hand it to an auditor.
+
+The hosted viewer at lineage.usenoesis.dev also opens files in your browser without uploading them.
+
+Lineage by Noesis. Open source, Apache-2.0.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #datalineage","data lineage,sql server,postgresql,dba,database,open source",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q48-2027-03-28.mp4
+2027-03-28,20:30,v209,"Logs, metrics or traces: which do you need?","Logs, metrics or traces: which do you need?
+
+Metrics are cheap aggregates for alerting, traces follow one request across services, logs carry the detail. OpenTelemetry covers all three.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v209-2027-03-28.mp4
+2027-03-29,10:30,v210,Rerun a command every two seconds without a loop.,"Rerun a command every two seconds without a loop.
+
+watch runs a command repeatedly (every 2 s by default) and redraws the output. Available on Linux; install it with Homebrew on macOS.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #git #programming","git,terminal,command line,developer tools,programming tips,linux",,yt/v/noesis-v210-2027-03-29.mp4
+2027-03-29,14:30,v211,"Python quiz: what does print(""a,b,,c"".split("","")) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(""a,b,,c"".split("",""))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: ['a', 'b', '', 'c']. split with a separator keeps empty fields.",yt/v/noesis-v211-2027-03-29.mp4
+2027-03-29,20:30,v212,The fastest way to get better: read other people's code.,"The fastest way to get better: read other people's code.
+
+Code review threads in mature projects show how experienced engineers reason about trade-offs.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #programming","software engineering,programming,developer,tech careers,coding",,yt/v/noesis-v212-2027-03-29.mp4
+2027-03-30,10:30,v213,JavaScript quiz: what does this print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(JSON.stringify(
+  { a: undefined, b: 1 }))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: {""b"":1}. JSON has no undefined, so the key is dropped.",yt/v/noesis-v213-2027-03-30.mp4
+2027-03-30,14:30,q49,OR in your JOIN turned 1 seek into a scan.,"OR in your JOIN turned 1 seek into a scan.
+
+An OR between two join conditions usually stops index seeks. Rewrite as two queries, one per condition, combined with UNION ALL (excluding rows that match both), and compare the plans.
+
+One of six red flags in our SQL code review checklist.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q49-2027-03-30.mp4
+2027-03-30,20:30,v214,Why is the first request to a serverless function slow?,"Why is the first request to a serverless function slow?
+
+Cold starts depend on runtime, bundle size and initialisation work. Lazy-load heavy dependencies and keep startup code small.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v214-2027-03-30.mp4
+2027-03-31,10:30,v215,"SQL quiz: what does SELECT 2 = ANY('{1,NULL}'::int[]); return?","What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 2 = ANY('{1,NULL}'::int[]);
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: NULL. No match plus a NULL means unknown.,yt/v/noesis-v215-2027-03-31.mp4
+2027-03-31,14:30,q50,Every embeddable dataset needs 1 column. No exceptions.,"Every embeddable dataset needs 1 column. No exceptions.
+
+Embed refuses to embed a dataset that doesn't name its tenant column. That column is where the server-side filter from the signed token is applied, on every query.
+
+No tenant column, no embedding. That's the point.
+
+Embed by Noesis.
+Link: https://www.usenoesis.dev/products/embed
+
+Subscribe for a short on databases every day.
+
+#shorts #saas #dashboards","embedded analytics,saas,dashboards,multi-tenant,analytics",Link: https://www.usenoesis.dev/products/embed,yt/q/noesis-q50-2027-04-01.mp4
+2027-03-31,20:30,v216,"You build it, you run it.","You build it, you run it.
+
+Owning production closes the feedback loop between writing code and its failures.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v216-2027-03-31.mp4
+2027-04-01,10:30,v217,"Python quiz: what does print("" a  b "".split()) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print("" a  b "".split())
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: ['a', 'b']. split() with no argument collapses whitespace and drops empty fields.",yt/v/noesis-v217-2027-04-01.mp4
+2027-04-01,14:30,v218,JavaScript quiz: what does console.log(JSON.stringify([undefined])) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(JSON.stringify([undefined]))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: [null]. In arrays, undefined becomes null.",yt/v/noesis-v218-2027-04-01.mp4
+2027-04-01,20:30,v219,Your rate limiter works on one server and fails on ten.,"Your rate limiter works on one server and fails on ten.
+
+Distributed rate limiting needs shared state or a gateway in front. Atomic increments with expiry are the simple version.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v219-2027-04-01.mp4
+2027-04-02,10:30,q51,Inherited a database nobody documented? Start here.,"Inherited a database nobody documented? Start here.
+
+Our guide to mapping a legacy SQL Server or PostgreSQL database: scan the catalog locally, explore reads, writes and calls, check triggers and scheduled jobs, then trace impact before your first change.
+
+Lineage now covers the triggers step. SQL Agent jobs are still a manual check.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q51-2027-04-03.mp4
+2027-04-02,14:30,v220,SQL quiz: what does this return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 'NaN'::float8
+     = 'NaN'::float8;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql","Answer: true. PostgreSQL treats NaN as equal to itself, so it can sort and index it.",yt/v/noesis-v220-2027-04-02.mp4
+2027-04-02,20:30,v221,Search a codebase faster than grep.,"Search a codebase faster than grep.
+
+ripgrep honours .gitignore by default and searches in parallel. rg -t py 'pattern' limits to Python files.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #git #programming","git,terminal,command line,developer tools,programming tips,linux",,yt/v/noesis-v221-2027-04-02.mp4
+2027-04-03,10:30,v222,Why does a big site load fast on the other side of the world?,"Why does a big site load fast on the other side of the world?
+
+Light in fibre covers roughly 200 km per millisecond, so distance sets a floor on latency. CDNs move content closer; Cache-Control decides what's cacheable.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v222-2027-04-03.mp4
+2027-04-03,14:30,v223,"Python quiz: what does print(list(zip([1, 2, 3], ""ab""))) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(list(zip([1, 2, 3], ""ab"")))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: [(1, 'a'), (2, 'b')]. zip stops at the shortest input, silently.",yt/v/noesis-v223-2027-04-03.mp4
+2027-04-03,20:30,v224,Six months later: why did we choose this database?,"Six months later: why did we choose this database?
+
+ADRs are short, versioned with the code and never edited after the fact; a new ADR supersedes an old one.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v224-2027-04-03.mp4
+2027-04-04,10:30,q52,2 statuses you should never ignore: partial and failed.,"2 statuses you should never ignore: partial and failed.
+
+Every view, procedure, function and trigger in a Lineage scan carries a parseStatus of ok, partial or failed, with parseIssues saying why. Failed modules fall back to catalog references so they aren't silently empty.
+
+Read the issues before you trust the map.
+
+Lineage by Noesis. Open source, Apache-2.0.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #datalineage","data lineage,sql server,postgresql,dba,database,open source",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q52-2027-04-04.mp4
+2027-04-04,14:30,v225,JavaScript quiz: what does this print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(new Date(2027, 1, 31)
+  .getDate())
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 3. 31 February rolls over into March. Months are zero-based.,yt/v/noesis-v225-2027-04-04.mp4
+2027-04-04,20:30,v226,"Before HTTPS sends your data, it does a handshake.","Before HTTPS sends your data, it does a handshake.
+
+TLS 1.2 needed two round trips for a full handshake; TLS 1.3 needs one, and resumed sessions can send data immediately.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v226-2027-04-04.mp4
+2027-04-05,10:30,v227,SQL quiz: what does SELECT 1 WHERE NULL; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 1 WHERE NULL;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: (no rows). WHERE keeps rows that are true. NULL filters everything out.,yt/v/noesis-v227-2027-04-05.mp4
+2027-04-05,14:30,v228,Python quiz: what does print(1_000_000 + 1) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(1_000_000 + 1)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: 1000001. Underscores in numbers are only for readability.,yt/v/noesis-v228-2027-04-05.mp4
+2027-04-05,20:30,v229,It's always DNS. Why?,"It's always DNS. Why?
+
+Caching makes DNS fast and makes mistakes sticky. Dropping the TTL a day ahead keeps rollbacks quick.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v229-2027-04-05.mp4
+2027-04-06,10:30,q53,Never send us your schema history. It stays in your Git repo.,"Never send us your schema history. It stays in your Git repo.
+
+GitQL keeps schema history in your own Git repo, so schema changes are reviewed in the same pull requests as the code that needs them. Nothing is sent to us.
+
+GitQL by Noesis. Free during the beta.
+Link: https://www.usenoesis.dev/products/gitql
+
+Subscribe for a short on databases every day.
+
+#shorts #database #devops","database schema,schema migration,version control,devops,database",Link: https://www.usenoesis.dev/products/gitql,yt/q/noesis-q53-2027-04-06.mp4
+2027-04-06,14:30,v230,JavaScript quiz: what does console.log(Math.round(-2.5)) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(Math.round(-2.5))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: -2. Math.round rounds halves toward +Infinity.,yt/v/noesis-v230-2027-04-06.mp4
+2027-04-06,20:30,v231,"Done means deployed, not merged.","Done means deployed, not merged.
+
+Counting work as done only when it's running in production makes integration problems visible early.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v231-2027-04-06.mp4
+2027-04-07,10:30,q54,This procedure is WITH ENCRYPTION. Nobody can read it.,"This procedure is WITH ENCRYPTION. Nobody can read it.
+
+Modules created WITH ENCRYPTION hide their definition: OBJECT_DEFINITION returns NULL, so no tool can parse them. List them early in any migration: sys.sql_modules where definition IS NULL.
+
+Lineage reports them as failed and falls back to catalog references.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q54-2027-04-08.mp4
+2027-04-07,14:30,v232,SQL quiz: what does SELECT 10 / 3::numeric; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 10 / 3::numeric;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: 3.3333333333333333. One numeric operand gives decimal division.,yt/v/noesis-v232-2027-04-07.mp4
+2027-04-07,20:30,v233,"Polling every second, or a websocket?","Polling every second, or a websocket?
+
+Websockets are two-way and stateful, which complicates load balancing. SSE is one-way over plain HTTP and reconnects on its own.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v233-2027-04-07.mp4
+2027-04-08,10:30,v234,Most teams should start with a monolith.,"Most teams should start with a monolith.
+
+A modular monolith gives clean boundaries without the operational cost. Extract services when team size or scaling needs justify it.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v234-2027-04-08.mp4
+2027-04-08,14:30,v235,Python quiz: what does print(0o10 + 0x10) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(0o10 + 0x10)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: 24. 0o10 is octal 8, 0x10 is hex 16.",yt/v/noesis-v235-2027-04-08.mp4
+2027-04-08,20:30,v236,What's your team's bus factor?,"What's your team's bus factor?
+
+Knowledge silos are a reliability risk. Rotation, pairing and docs spread it.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v236-2027-04-08.mp4
+2027-04-09,10:30,q55,Stop guessing where report numbers come from. Trace 1 column up.,"Stop guessing where report numbers come from. Trace 1 column up.
+
+Column edges carry a kind: direct, transform or aggregate, plus the expression when there is one. noesis-lineage impact -c Total -d up follows a report column back to its source tables.
+
+Use --max-depth to keep it short.
+
+Lineage by Noesis. Open source, Apache-2.0.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #datalineage","data lineage,sql server,postgresql,dba,database,open source",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q55-2027-04-10.mp4
+2027-04-09,14:30,v237,JavaScript quiz: what does console.log(Math.round(2.5)) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(Math.round(2.5))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 3. Halves round up toward +Infinity.,yt/v/noesis-v237-2027-04-09.mp4
+2027-04-09,20:30,v238,Round robin load balancing ignores how busy a server is.,"Round robin load balancing ignores how busy a server is.
+
+The power of two random choices gets most of the benefit of checking every server at a fraction of the cost.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v238-2027-04-09.mp4
+2027-04-10,10:30,v239,"SQL quiz: what does SELECT COALESCE(NULL, 0) + 1; return?","What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT COALESCE(NULL, 0) + 1;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: 1. COALESCE returns the first non-NULL value.,yt/v/noesis-v239-2027-04-10.mp4
+2027-04-10,14:30,v240,"Python quiz: what does print(int(""1e3"")) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(int(""1e3""))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: ValueError. int() doesn't parse scientific notation. float() does.,yt/v/noesis-v240-2027-04-10.mp4
+2027-04-10,20:30,v241,Are environment variables a safe place for secrets?,"Are environment variables a safe place for secrets?
+
+Env vars beat committed secrets, but they're readable by anything in the process. Secret managers add access control, audit and rotation.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v241-2027-04-10.mp4
+2027-04-11,10:30,q56,"6 databases, read-only by default. Writes never persist.","6 databases, read-only by default. Writes never persist.
+
+Embed connects to PostgreSQL, MySQL, SQL Server, BigQuery, Snowflake and ClickHouse with a read-only login by default. Every query has a timeout and a row cap, results are cached, and workspace actions are audit-logged.
+
+If an admin explicitly accepts a write-capable login, queries still run in a transaction that can't persist.
+
+Embed by Noesis.
+Link: https://www.usenoesis.dev/products/embed
+
+Subscribe for a short on databases every day.
+
+#shorts #saas #dashboards","embedded analytics,saas,dashboards,multi-tenant,analytics",Link: https://www.usenoesis.dev/products/embed,yt/q/noesis-q56-2027-04-11.mp4
+2027-04-11,14:30,v242,"JavaScript quiz: what does console.log(""abc"".at(-1)) print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(""abc"".at(-1))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: c. at() accepts negative indexes from the end.,yt/v/noesis-v242-2027-04-11.mp4
+2027-04-11,20:30,v243,"During a big outage, one person runs the call.","During a big outage, one person runs the call.
+
+Incident command borrows from emergency services. Separating coordination from debugging shortens outages.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v243-2027-04-11.mp4
+2027-04-12,10:30,v244,Your password hash should be slow on purpose.,"Your password hash should be slow on purpose.
+
+Password hashing should be deliberately expensive and salted per user. Argon2id is the current OWASP recommendation.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v244-2027-04-12.mp4
+2027-04-12,14:30,v245,SQL quiz: what does this return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT AVG(x)::int
+FROM (VALUES (1), (2), (NULL))
+  AS t(x);
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql","Answer: 2. AVG skips NULLs: (1 + 2) / 2, then rounded to int.",yt/v/noesis-v245-2027-04-12.mp4
+2027-04-12,20:30,v246,Here's the catch with JWTs: you can't easily revoke them.,"Here's the catch with JWTs: you can't easily revoke them.
+
+Stateless tokens trade revocation for scale. Short lifetimes, refresh tokens and a denylist for emergencies cover most needs.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #systemdesign #softwareengineering","system design,software engineering,backend,distributed systems,scalability,tech",,yt/v/noesis-v246-2027-04-12.mp4
+2027-04-13,10:30,q57,Six SQL red flags you can spot in seconds.,"Six SQL red flags you can spot in seconds.
+
+Our SQL code review checklist: SELECT * in views, NOLOCK everywhere, functions on indexed columns, DISTINCT hiding duplicates, OR in joins and ORDER BY in views.
+
+Each one is a reel on this account. Save this one for your next review.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q57-2027-04-13.mp4
+2027-04-13,14:30,v247,Python quiz: what does this print?,"What does this Python code print? Answer in the comments before the reveal.
+
+fs = [lambda: i for i in range(3)]
+print([f() for f in fs])
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: [2, 2, 2]. The lambdas look up i when they run, after the loop has finished.",yt/v/noesis-v247-2027-04-13.mp4
+2027-04-13,20:30,v248,How do you know a team ships well?,"How do you know a team ships well?
+
+The four DORA metrics come from the DevOps Research and Assessment program. High performers do well on all four at once.
+
+Subscribe for daily engineering, from the team building Noesis (https://www.usenoesis.dev).
+
+#shorts #softwareengineering #tech","software engineering,engineering teams,big tech,developer productivity,tech careers",,yt/v/noesis-v248-2027-04-13.mp4
+2027-04-14,10:30,v249,JavaScript quiz: what does console.log(typeof class {}) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(typeof class {})
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: function. Classes are functions underneath.,yt/v/noesis-v249-2027-04-14.mp4
+2027-04-14,14:30,v250,SQL quiz: what does SELECT 7 / 0; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 7 / 0;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: ERROR: division by zero. Integer division by zero raises an error.,yt/v/noesis-v250-2027-04-14.mp4
+2027-04-14,20:30,v251,Python quiz: what does print(-0.0 == 0.0) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(-0.0 == 0.0)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: True. Negative zero exists in floats, but it compares equal to zero.",yt/v/noesis-v251-2027-04-14.mp4
+2027-04-15,10:30,q58,"Got a dbt project? You get lineage for it too, free.","Got a dbt project? You get lineage for it too, free.
+
+noesis-lineage scan-dbt reads a dbt project and writes the same lineage.json, so impact, diff, unused and the viewer work on it. Merge it with a database scan to see dbt models and stored procedures in one graph.
+
+Lineage by Noesis. Open source, Apache-2.0.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #datalineage","data lineage,sql server,postgresql,dba,database,open source",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q58-2027-04-15.mp4
+2027-04-15,14:30,v252,JavaScript quiz: what does console.log(+[]) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(+[])
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 0. An empty array becomes '' and then 0.,yt/v/noesis-v252-2027-04-15.mp4
+2027-04-15,20:30,v253,SQL quiz: what does SELECT 7 / 0.0::float8; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 7 / 0.0::float8;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: ERROR: division by zero. Even float8 division by zero raises in PostgreSQL.,yt/v/noesis-v253-2027-04-15.mp4
+2027-04-16,10:30,q59,"Same commands on 4 databases. Learn 1 tool, not 4.","Same commands on 4 databases. Learn 1 tool, not 4.
+
+Mixed estates usually mean a different migration tool per engine. GitQL runs the same workflow on PostgreSQL, MySQL, SQL Server and Oracle, from one binary. Free during the beta.
+
+GitQL by Noesis. Free during the beta.
+Link: https://www.usenoesis.dev/products/gitql
+
+Subscribe for a short on databases every day.
+
+#shorts #database #devops","database schema,schema migration,version control,devops,database",Link: https://www.usenoesis.dev/products/gitql,yt/q/noesis-q59-2027-04-17.mp4
+2027-04-16,14:30,v254,"Python quiz: what does print(round(0.125, 2)) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(round(0.125, 2))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: 0.12. 0.125 is exact in binary, so the tie goes to the even digit.",yt/v/noesis-v254-2027-04-16.mp4
+2027-04-16,20:30,v255,"JavaScript quiz: what does console.log("""" || null || 0) print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log("""" || null || 0)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 0. || returns the last value when none is truthy.,yt/v/noesis-v255-2027-04-16.mp4
+2027-04-17,10:30,v256,SQL quiz: what does SELECT 'a' = 'a '; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 'a' = 'a ';
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql","Answer: false. text keeps trailing spaces, so these differ.",yt/v/noesis-v256-2027-04-17.mp4
+2027-04-17,14:30,v257,Python quiz: what does print(2 ** 0.5 * 2 ** 0.5 == 2) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(2 ** 0.5 * 2 ** 0.5 == 2)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: False. The square root of 2 is rounded, so squaring it misses by a hair.",yt/v/noesis-v257-2027-04-17.mp4
+2027-04-17,20:30,v258,JavaScript quiz: what does this print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+let x = 1
+{ let x = 2 }
+console.log(x)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 1. let is block-scoped. The inner x is a different variable.,yt/v/noesis-v258-2027-04-17.mp4
+2027-04-18,10:30,q60,Edit 1 PostgreSQL trigger function. You just changed 50 tables.,"Edit 1 PostgreSQL trigger function. You just changed 50 tables.
+
+In PostgreSQL one trigger function can be bound to many tables, and NEW and OLD refer to whichever fired it. Changing the function changes all of them.
+
+List bindings with pg_trigger joined to pg_proc. Lineage maps each binding as its own trigger node that calls the function. The 50 is illustrative.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q60-2027-04-18.mp4
+2027-04-18,14:30,v259,SQL quiz: what does SELECT 3 BETWEEN 5 AND 1; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 3 BETWEEN 5 AND 1;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: false. BETWEEN needs the low bound first. BETWEEN SYMMETRIC doesn't.,yt/v/noesis-v259-2027-04-18.mp4
+2027-04-18,20:30,v260,Python quiz: what does this print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(""10"" ＞ ""9"")
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: False. String comparison: '1' sorts before '9'.,yt/v/noesis-v260-2027-04-18.mp4
+2027-04-19,10:30,v261,"JavaScript quiz: what does console.log(Boolean(""false"")) print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(Boolean(""false""))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: true. Any non-empty string is truthy.,yt/v/noesis-v261-2027-04-19.mp4
+2027-04-19,14:30,v262,SQL quiz: what does SELECT upper(NULL) IS NULL; return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT upper(NULL) IS NULL;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: true. Almost every function returns NULL for NULL input.,yt/v/noesis-v262-2027-04-19.mp4
+2027-04-19,20:30,v263,"Python quiz: what does print(max([], default=0)) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(max([], default=0))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: 0. max() of an empty list raises unless you give default.,yt/v/noesis-v263-2027-04-19.mp4
+2027-04-20,10:30,v264,JavaScript quiz: what does this print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log([1, 2, 3]
+  .map(n =＞ { n * 2 }))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: [ undefined, undefined, undefined ]. Braces make a function body. Without return, it returns undefined.",yt/v/noesis-v264-2027-04-20.mp4
+2027-04-20,14:30,q61,A logo isn't white-label. 3 things your customers actually notice.,"A logo isn't white-label. 3 things your customers actually notice.
+
+White-label analytics needs more than a logo swap: theming that matches your product, tenant isolation you can explain to a customer's security team, and a way out.
+
+The noesis-embed SDK (React and web component, Apache-2.0) themes with CSS custom properties. White-label delivery is on paid plans. Checklist in our white-label guide.
+
+Embed by Noesis.
+Link: https://www.usenoesis.dev/products/embed
+
+Subscribe for a short on databases every day.
+
+#shorts #saas #dashboards","embedded analytics,saas,dashboards,multi-tenant,analytics",Link: https://www.usenoesis.dev/products/embed,yt/q/noesis-q61-2027-04-20.mp4
+2027-04-20,20:30,v265,SQL quiz: what does this return?,"What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT '2027-03-14'::date
+  = '14/03/2027'::date;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql","Answer: ERROR: date/time field value out of range: ""14/03/2027"". With DateStyle ISO, MDY, 14 can't be a month.",yt/v/noesis-v265-2027-04-20.mp4
+2027-04-21,10:30,v266,Python quiz: what does print(int(-3.9)) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(int(-3.9))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: -3. int() truncates toward zero. math.floor would give -4.,yt/v/noesis-v266-2027-04-21.mp4
+2027-04-21,14:30,v267,"JavaScript quiz: what does console.log(new Set([1, ""1"", 1]).size) print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(new Set([1, ""1"", 1]).size)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 2. Sets use strict equality: 1 and '1' are different.,yt/v/noesis-v267-2027-04-21.mp4
+2027-04-21,20:30,v268,"SQL quiz: what does SELECT 0.5::int, 1.5::int; return?","What does this SQL code return? Answer in the comments before the reveal.
+
+SELECT 0.5::int, 1.5::int;
+
+The answer and why are in the pinned comment.
+
+A new SQL puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #sql #postgresql","sql,postgresql,sql quiz,database,sql interview,data engineering,learn sql",Answer: 1 | 2. Casting numeric to int rounds halves away from zero.,yt/v/noesis-v268-2027-04-21.mp4
+2027-04-22,10:30,v269,"Python quiz: what does print(""abc"".find(""z"")) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(""abc"".find(""z""))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: -1. find returns -1. index would raise ValueError.,yt/v/noesis-v269-2027-04-22.mp4
+2027-04-22,14:30,q62,We compared 4 open-source lineage tools. Including ours.,"We compared 4 open-source lineage tools. Including ours.
+
+Our comparison of open-source SQL lineage tools for SQL Server: Lineage by Noesis, SQLLineage, InfoTracker and sql-server-lineage. What each reads and when to pick it, including when ours isn't the right one.
+
+Lineage by Noesis. Open source, Apache-2.0.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #datalineage","data lineage,sql server,postgresql,dba,database,open source",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q62-2027-04-22.mp4
+2027-04-22,20:30,v270,JavaScript quiz: what does console.log(0.1 + 0.7) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(0.1 + 0.7)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 0.7999999999999999. Another float rounding error.,yt/v/noesis-v270-2027-04-22.mp4
+2027-04-23,10:30,v271,Python quiz: what does this print?,"What does this Python code print? Answer in the comments before the reveal.
+
+x = 10
+def f():
+    x += 1
+f()
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: UnboundLocalError. Assigning to x makes it local, so x += 1 reads it before it exists.",yt/v/noesis-v271-2027-04-23.mp4
+2027-04-23,14:30,q63,1 open transaction blocked your whole app.,"1 open transaction blocked your whole app.
+
+An open transaction holds its locks until it ends. A forgotten BEGIN TRAN in a query window can block an entire app.
+
+SQL Server: DBCC OPENTRAN and sys.dm_tran_active_transactions. PostgreSQL: state = 'idle in transaction' in pg_stat_activity, and idle_in_transaction_session_timeout to cap it.
+
+From the free guides at usenoesis.dev.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #sql","sql server,sql,t-sql,database,dba,sql tips",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q63-2027-04-24.mp4
+2027-04-23,20:30,v272,JavaScript quiz: what does this print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(1)
+setTimeout(() =＞ console.log(2))
+Promise.resolve()
+  .then(() =＞ console.log(3))
+console.log(4)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: 1 4 3 2. Sync code first, then microtasks (promises), then timers.",yt/v/noesis-v272-2027-04-23.mp4
+2027-04-24,10:30,v273,"Python quiz: what does print([1, 2] * 2) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print([1, 2] * 2)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: [1, 2, 1, 2]. * repeats a list; it doesn't multiply the numbers.",yt/v/noesis-v273-2027-04-24.mp4
+2027-04-24,14:30,v274,JavaScript quiz: what does console.log(2 ** 53 + 1) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(2 ** 53 + 1)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: 9007199254740992. 2^53 + 1 can't be stored, so it rounds back to 2^53.",yt/v/noesis-v274-2027-04-24.mp4
+2027-04-24,20:30,v275,"Python quiz: what does print(list(range(10, 0, -3))) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(list(range(10, 0, -3)))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: [10, 7, 4, 1]. range stops before the end value, stepping down by 3.",yt/v/noesis-v275-2027-04-24.mp4
+2027-04-25,10:30,v276,JavaScript quiz: what does this print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(typeof []
+  === typeof {})
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: true. Arrays are objects. Use Array.isArray.,yt/v/noesis-v276-2027-04-25.mp4
+2027-04-25,14:30,q64,Undo 1 schema change without writing the rollback yourself.,"Undo 1 schema change without writing the rollback yourself.
+
+gitql revert creates the inverse of a schema commit, and it goes through the same plan and review as any other change, with destructive-step warnings. Nothing runs until gitql apply.
+
+GitQL by Noesis. Free during the beta.
+Link: https://www.usenoesis.dev/products/gitql
+
+Subscribe for a short on databases every day.
+
+#shorts #database #devops","database schema,schema migration,version control,devops,database",Link: https://www.usenoesis.dev/products/gitql,yt/q/noesis-q64-2027-04-25.mp4
+2027-04-25,20:30,v277,"Python quiz: what does print("""".join(sorted(""banana""))) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print("""".join(sorted(""banana"")))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: aaabnn. sorted on a string returns a list of characters.,yt/v/noesis-v277-2027-04-25.mp4
+2027-04-26,10:30,v278,"JavaScript quiz: what does console.log([1, 2, 3].join()) print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log([1, 2, 3].join())
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: 1,2,3. join() defaults to a comma.",yt/v/noesis-v278-2027-04-26.mp4
+2027-04-26,14:30,v279,Python quiz: what does this print?,"What does this Python code print? Answer in the comments before the reveal.
+
+a = {1, 2, 3}
+b = {3, 4}
+print(a & b)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: {3}. & on sets is intersection.,yt/v/noesis-v279-2027-04-26.mp4
+2027-04-26,20:30,v280,JavaScript quiz: what does this print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log([3, 20, 100]
+  .sort((a, b) =＞ a - b))
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview","Answer: [ 3, 20, 100 ]. A compare function makes sort numeric.",yt/v/noesis-v280-2027-04-26.mp4
+2027-04-27,10:30,v281,"Python quiz: what does print(""Python""[::-1]) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(""Python""[::-1])
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: nohtyP. A step of -1 walks the string backwards.,yt/v/noesis-v281-2027-04-27.mp4
+2027-04-27,14:30,q65,"It uploads nothing. Don't trust us, check the 1 command that can.","It uploads nothing. Don't trust us, check the 1 command that can.
+
+Local-first claims should be checkable. The Lineage CLI is open source: scan only opens a connection to your database, render writes an HTML file that can't make requests, and share, the only upload command, shows what it will send and defaults to No.
+
+No telemetry. Our privacy guide walks through how to verify it.
+
+Lineage by Noesis. Open source, Apache-2.0.
+Link: https://www.usenoesis.dev/products/lineage
+
+Subscribe for a short on databases every day.
+
+#shorts #sqlserver #datalineage","data lineage,sql server,postgresql,dba,database,open source",Link: https://www.usenoesis.dev/products/lineage,yt/q/noesis-q65-2027-04-27.mp4
+2027-04-27,20:30,v282,JavaScript quiz: what does console.log(null + 1) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(null + 1)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 1. null becomes 0 in arithmetic.,yt/v/noesis-v282-2027-04-27.mp4
+2027-04-28,10:30,v283,Python quiz: what does print(1 if [] else 2) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(1 if [] else 2)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: 2. An empty list is falsy.,yt/v/noesis-v283-2027-04-28.mp4
+2027-04-28,14:30,v284,JavaScript quiz: what does console.log(undefined + 1) print?,"What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(undefined + 1)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: NaN. undefined becomes NaN in arithmetic.,yt/v/noesis-v284-2027-04-28.mp4
+2027-04-28,20:30,v285,Python quiz: what does this print?,"What does this Python code print? Answer in the comments before the reveal.
+
+d = {'a': 1}
+print(d.get('b', 0))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: 0. get returns the default instead of raising KeyError.,yt/v/noesis-v285-2027-04-28.mp4
+2027-04-29,10:30,v286,"JavaScript quiz: what does console.log(""3"" * ""4"") print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log(""3"" * ""4"")
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 12. * converts both strings to numbers.,yt/v/noesis-v286-2027-04-29.mp4
+2027-04-29,14:30,q66,Customer dashboards inside your SaaS. Start free.,"Customer dashboards inside your SaaS. Start free.
+
+Embed by Noesis in four steps: connect read-only, define datasets with a tenant column, build the dashboard, drop in noesis-embed with a token your server signs.
+
+A free development workspace to start, then monthly INR plans paid via UPI.
+
+Embed by Noesis.
+Link: https://www.usenoesis.dev/products/embed
+
+Subscribe for a short on databases every day.
+
+#shorts #saas #dashboards","embedded analytics,saas,dashboards,multi-tenant,analytics",Link: https://www.usenoesis.dev/products/embed,yt/q/noesis-q66-2027-04-29.mp4
+2027-04-29,20:30,v287,Python quiz: what does print(type(1 / 1).__name__) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(type(1 / 1).__name__)
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: float. / always returns a float, even when it divides evenly.",yt/v/noesis-v287-2027-04-29.mp4
+2027-04-30,10:30,v288,"JavaScript quiz: what does console.log([...""hello""].length) print?","What does this JavaScript code print? Answer in the comments before the reveal.
+
+console.log([...""hello""].length)
+
+The answer and why are in the pinned comment.
+
+A new JavaScript puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #javascript #coding","javascript,javascript quiz,js tricks,coding quiz,web development,frontend,javascript interview",Answer: 5. Spreading a string gives one element per character.,yt/v/noesis-v288-2027-04-30.mp4
+2027-04-30,14:30,v289,Python quiz: what does print(len([[]])) print?,"What does this Python code print? Answer in the comments before the reveal.
+
+print(len([[]]))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview",Answer: 1. A list holding one empty list has one element.,yt/v/noesis-v289-2027-04-30.mp4
+2027-04-30,20:30,v290,"Python quiz: what does print(round(1.005, 2)) print?","What does this Python code print? Answer in the comments before the reveal.
+
+print(round(1.005, 2))
+
+The answer and why are in the pinned comment.
+
+A new Python puzzle every day. Subscribe so you don't miss tomorrow's.
+
+#shorts #python #coding","python,python quiz,python tricks,coding quiz,programming,learn python,python interview","Answer: 1.0. 1.005 is stored as 1.00499999..., so it rounds down.",yt/v/noesis-v290-2027-04-30.mp4

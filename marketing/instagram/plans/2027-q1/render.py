@@ -14,8 +14,10 @@ HERE = Path(__file__).parent
 SCR = HERE.parent
 sys.path.insert(0, "/home/user/Noesis/marketing/instagram/plans/2027-q1")
 from posts import schedule  # noqa: E402
+sys.path.insert(0, "/home/user/Noesis/marketing/instagram/plans/2027-q1/youtube")
+from ytcopy import card as ycard, say  # noqa: E402
 
-OUT = HERE / "out"
+OUT = Path(__import__("os").environ.get("QOUT", HERE / "out"))
 OUT.mkdir(exist_ok=True)
 W, H, FPS = 1080, 1920, 30
 BG = (8, 9, 12)
@@ -128,6 +130,7 @@ def render(p, kokoro):
     vo, segs, t = [], [], LEAD
     vo.append(np.zeros(int(LEAD * sr), dtype=np.float32))
     for i, (card, line) in enumerate(p["beats"]):
+        card, line = ycard(card), say(line)
         audio, sr = kokoro.create(spoken(line), voice="af_heart", speed=1.12 if i else 1.18, lang="en-us")
         audio = audio.astype(np.float32)
         dur = len(audio) / sr

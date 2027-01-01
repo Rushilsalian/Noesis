@@ -1,0 +1,112 @@
+<body>
+<header class="strip band"><div class="wrap">
+<h1>Noesis Shorts rundown</h1>
+<p>Every YouTube Short from 2 Jan to 30 Apr 2027: three a day, one hour after the matching Instagram reel. They're the same videos in a YouTube cut: no Instagram handle, “Subscribe” instead of “Follow”, and “link in the description” instead of keyword DMs. Schedule them in YouTube Studio, which is free and doesn't use PostZen's 10 posts a month. All times are IST.</p>
+<div class="sum" id="sum"></div>
+</div></header>
+<nav class="days" id="days" aria-label="Days"></nav>
+<main class="band"><div class="wrap" id="list"></div></main>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+<h2 class="sec">How to schedule a week in 20 minutes</h2>
+<ol class="how">
+<li>Download the week's videos (each card has a button), or grab all the metadata at once: <button type="button" data-dl="shorts.csv">Download shorts.csv</button></li>
+<li>YouTube Studio → <b>Create</b> → <b>Upload videos</b>. Select up to 15 at a time.</li>
+<li>For each one: <b>Copy title</b>, <b>Copy description</b> and <b>Copy tags</b> into Studio (tags are under “Show more”). Set “No, it's not made for kids”.</li>
+<li>Altered or synthetic content: the voice is synthetic but shows no real person or event, so choose <b>No</b>.</li>
+<li><b>Visibility → Schedule</b> at the card's date and time (IST), then tap <b>Mark scheduled</b> here.</li>
+<li>After it goes live: post the <b>pinned comment</b> (answer or link) and pin it, then reply to the first comments within the hour. Replies push a Short to more people.</li>
+</ol>
+<h2 class="sec" style="margin-top:28px">Why this should get views</h2>
+<ul class="how">
+<li><b>Built for any developer, not only our niche:</b> 166 code puzzles and 124 engineering explainers, plus the 66 Lineage, Embed and GitQL Shorts with the link in the description.</li>
+<li><b>The first frame is the question,</b> and the title repeats it, so people stop scrolling and it shows up when they search the code.</li>
+<li><b>Short and rewatchable:</b> about 10 seconds with a countdown, so people watch again and average viewed goes past 100%.</li>
+<li><b>Review every Monday</b> in Studio → Analytics → Shorts: where “viewed vs swiped away” is under 60%, change the hook; make more of anything above 100% average viewed. New channels usually take 2 to 4 weeks to move.</li>
+</ul>
+</div></section>
+
+<div id="player" role="dialog" aria-modal="true" aria-label="Short preview"><button type="button" id="close">Close</button><video id="vid" controls playsinline></video></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const D = /*DATA*/null;
+const items = D.items;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const days = [...new Set(items.map(i => i.day))];
+const fmtDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'});
+const ist = () => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value])); return {day:`${p.year}-${p.month}-${p.day}`, time:`${p.hour}:${p.minute}`}; };
+const now = ist();
+let sel = days.includes(now.day) ? now.day : days[0];
+let done = {}, dl = null, db = null;
+const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); };
+function pic(s){ const [, f, c, r, x, y] = s.split(':'); return `<span class="spr" style="background-image:url('${esc(f)}');background-size:${c*100}% ${r*100}%;background-position:${x/(c-1)*100}% ${y/(r-1)*100}%"></span>`; }
+function renderSum(){
+  const n = items.filter(i => done[i.id]).length, left = days.filter(d => d >= now.day);
+  const firstOpen = items.find(i => !done[i.id]);
+  document.getElementById('sum').innerHTML = `<div><b>${items.length}</b>Shorts</div><div><b>${n}</b>scheduled</div><div><b>${items.length - n}</b>to schedule</div><div><b>${firstOpen ? esc(fmtDay(firstOpen.day)) : '—'}</b>first unscheduled day</div>`;
+}
+function renderDays(){
+  document.getElementById('days').innerHTML = days.map(d => { const all = items.filter(i => i.day === d).every(i => done[i.id]); return `<button type="button" data-day="${d}" class="${d===sel?'on':''}" aria-pressed="${d===sel}">${esc(fmtDay(d))}${all?' ✓':''}</button>`; }).join('');
+  const b = document.querySelector('.days .on'); if (b) b.scrollIntoView({inline:'center', block:'nearest'});
+}
+function row(i){
+  const p = done[i.id];
+  return `<div class="row" id="r-${esc(i.id)}">
+  <div class="time">${esc(i.time)}<small>${esc(i.id.toUpperCase())}</small></div>
+  <button type="button" class="cov" data-play="${esc(i.file)}" aria-label="Preview ${esc(i.title)}">${pic(i.cover)}<i></i></button>
+  <div class="info"><h3>${esc(i.title)}</h3>
+   <span class="tag"><i style="background:${esc(i.color)}"></i>${esc(i.product)}</span>${p?`<span class="pill posted">Scheduled ✓</span>`:''}
+   <div class="acts">
+    <button type="button" data-dl="${esc(i.file)}">Download video</button>
+    <button type="button" data-c="title" data-id="${esc(i.id)}">Copy title</button>
+    <button type="button" data-c="description" data-id="${esc(i.id)}">Copy description</button>
+    <button type="button" data-c="tags" data-id="${esc(i.id)}">Copy tags</button>
+    ${i.pin ? `<button type="button" data-c="pin" data-id="${esc(i.id)}">Copy pinned comment</button>` : ''}
+    <button type="button" data-done="${esc(i.id)}" class="${p?'done':''}">${p?'Scheduled ✓':'Mark scheduled'}</button>
+   </div>
+   <details><summary>Description and tags</summary><pre class="cap">${esc(i.description)}</pre><p class="note">Tags: ${esc(i.tags)}</p>${i.pin?`<p class="note">Pinned comment: ${esc(i.pin)}</p>`:''}</details>
+  </div></div>`;
+}
+function renderList(){
+  const day = items.filter(i => i.day === sel);
+  document.getElementById('list').innerHTML = `<div class="day"><h2>${esc(fmtDay(sel))}</h2><span>${day.length} Shorts</span></div>` + day.map(row).join('');
+}
+function render(){ renderSum(); renderDays(); renderList(); }
+async function save(path){
+  const name = path.split('/').pop();
+  if (!dl) { toast('Downloads are not available in this view. Open the page in a browser on a computer.'); return; }
+  try { const r = await fetch(path); if (!r.ok) throw new Error('fetch'); await dl.save({filename: name, data: await r.blob()}); }
+  catch (e) { const c = e && e.code; toast(c === 'declined' ? 'Download cancelled.' : c === 'host_unavailable' ? 'This app cannot save files. Open the page in a browser.' : 'Could not download. Try again.'); }
+}
+async function copy(text){ try { await navigator.clipboard.writeText(text); toast('Copied.'); } catch { toast('Copy blocked. Open “Description and tags” and copy by hand.'); } }
+async function toggle(id){
+  if (!db) { toast('Scheduled status needs you to be signed in with edit access.'); return; }
+  const ref = db.collection('scheduled').doc(id);
+  try { if (done[id]) await ref.delete(); else await ref.set({at: Date.now()}); }
+  catch (e) { toast(e && e.code === 'invalid_argument' ? 'You have view-only access. Ask the owner for Contributor access.' : 'Could not save. Try again.'); }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.day) { sel = t.dataset.day; render(); return; }
+  if (t.dataset.dl) { save(t.dataset.dl); return; }
+  if (t.dataset.c) { copy(items.find(i => i.id === t.dataset.id)[t.dataset.c]); return; }
+  if (t.dataset.done) { toggle(t.dataset.done); return; }
+  if (t.dataset.play) { const v = document.getElementById('vid'); v.src = t.dataset.play; document.getElementById('player').classList.add('show'); v.play().catch(() => {}); return; }
+  if (t.id === 'close') closePlayer();
+});
+function closePlayer(){ const v = document.getElementById('vid'); v.pause(); v.removeAttribute('src'); v.load(); document.getElementById('player').classList.remove('show'); }
+document.getElementById('player').addEventListener('click', e => { if (e.target.id === 'player') closePlayer(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(); });
+render();
+if (window.claude && claude.use) {
+  claude.use('downloads').then(x => { dl = x; }).catch(() => {});
+  claude.use('db').then(x => {
+    db = x; if (!db) return;
+    db.collection('scheduled').onSnapshot(s => { done = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.at === 'number') done[d.id] = v.at; }); render(); }, () => toast('Scheduled status could not be loaded.'));
+  }).catch(() => {});
+}
+}
+</script>
+</body>
+</html>

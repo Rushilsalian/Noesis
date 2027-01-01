@@ -14,6 +14,8 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 from plan import build  # noqa: E402
+sys.path.insert(0, str(HERE.parent / "youtube"))
+from ytcopy import HANDLE, card as ycard, say  # noqa: E402
 
 SCR = Path(os.environ.get("NOESIS_STUDIO", "/tmp/claude-0/s/027621450225/scratchpad"))
 OUT = Path(os.environ.get("VOUT", SCR / "v/out"))
@@ -88,7 +90,7 @@ def base(tag):
     a = ACC[tag]
     d.rectangle([X0, 262, X0 + 18, 280], fill=a)
     d.text((X0 + 34, 254), LABEL[tag], font=font(MONO, 30), fill=a)
-    d.text((X0, 1470), "@noesis.18", font=font(MONO, 30), fill=MUT)
+    d.text((X0, 1470), HANDLE, font=font(MONO, 30), fill=MUT)
     return im
 
 
@@ -144,7 +146,7 @@ def render_quiz(it):
     tag, a = it["lang"], ACC[it["lang"]]
     q = "What does this return?" if tag == "sql" else "What does this print?"
     v1 = tts(q + " Comment before the reveal.", 1.18)
-    v2 = tts("Did you get it? Follow for a new one every day.", 1.15)
+    v2 = tts(say("Did you get it? Follow for a new one every day."), 1.15)
     t1 = 0.15 + len(v1) / SR
     cd0, cd1 = t1 + 0.1, t1 + 0.1 + 2.4
     rev = cd1
@@ -202,6 +204,7 @@ def render_expl(it):
     tag, a = it["tag"], ACC[it["tag"]]
     segs, parts, t = [], [np.zeros(int(0.1 * SR), np.float32)], 0.1
     for i, (card, line) in enumerate(it["beats"]):
+        card, line = ycard(card), say(line)
         au = tts(line, 1.24 if i == 0 else 1.2)
         segs.append((t, len(au) / SR, card, line))
         parts += [au, np.zeros(int(0.16 * SR), np.float32)]
