@@ -1,7 +1,7 @@
 <body>
 <header class="strip band"><div class="wrap">
 <h1>Noesis Shorts rundown</h1>
-<p>Every YouTube Short from 2 Jan to 30 Apr 2027: three a day, one hour after the matching Instagram reel. They're the same videos in a YouTube cut: no Instagram handle, “Subscribe” instead of “Follow”, and “link in the description” instead of keyword DMs. Schedule them in YouTube Studio, which is free and doesn't use PostZen's 10 posts a month. All times are IST.</p>
+<p>Every YouTube Short from 2 Jan to 30 Apr 2027: three a day, one hour after the matching Instagram reel. They're the same videos in a YouTube cut: no Instagram handle, “Subscribe” instead of “Follow”, and “link in the description” instead of keyword DMs. Each day also has one community post (a puzzle teaser, a product link or a poll). Schedule them in YouTube Studio, which is free and doesn't use PostZen's 10 posts a month. All times are IST.</p>
 <div class="sum" id="sum"></div>
 </div></header>
 <nav class="days" id="days" aria-label="Days"></nav>
@@ -10,6 +10,7 @@
 <section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
 <h2 class="sec">How to schedule a week in 20 minutes</h2>
 <ol class="how">
+<li>Community posts need the channel's <b>Posts</b> tab. YouTube may not offer it to a brand-new channel yet; if it's missing, skip them until it appears. All 119 are also in <button type="button" data-dl="community.md">community.md</button></li>
 <li>Download the week's videos (each card has a button), or grab all the metadata at once: <button type="button" data-dl="shorts.csv">Download shorts.csv</button></li>
 <li>YouTube Studio → <b>Create</b> → <b>Upload videos</b>. Select up to 15 at a time.</li>
 <li>For each one: <b>Copy title</b>, <b>Copy description</b> and <b>Copy tags</b> into Studio (tags are under “Show more”). Set “No, it's not made for kids”.</li>
@@ -32,6 +33,7 @@
 {
 const D = /*DATA*/null;
 const items = D.items;
+const comm = Object.fromEntries((D.community || []).map(c => [c.day, c]));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const days = [...new Set(items.map(i => i.day))];
 const fmtDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'});
@@ -44,10 +46,10 @@ function pic(s){ const [, f, c, r, x, y] = s.split(':'); return `<span class="sp
 function renderSum(){
   const n = items.filter(i => done[i.id]).length, left = days.filter(d => d >= now.day);
   const firstOpen = items.find(i => !done[i.id]);
-  document.getElementById('sum').innerHTML = `<div><b>${items.length}</b>Shorts</div><div><b>${n}</b>scheduled</div><div><b>${items.length - n}</b>to schedule</div><div><b>${firstOpen ? esc(fmtDay(firstOpen.day)) : '—'}</b>first unscheduled day</div>`;
+  document.getElementById('sum').innerHTML = `<div><b>${items.length}</b>Shorts</div><div><b>${Object.keys(comm).length}</b>community posts</div><div><b>${n}</b>scheduled</div><div><b>${items.length - n}</b>to schedule</div><div><b>${firstOpen ? esc(fmtDay(firstOpen.day)) : '—'}</b>first unscheduled day</div>`;
 }
 function renderDays(){
-  document.getElementById('days').innerHTML = days.map(d => { const all = items.filter(i => i.day === d).every(i => done[i.id]); return `<button type="button" data-day="${d}" class="${d===sel?'on':''}" aria-pressed="${d===sel}">${esc(fmtDay(d))}${all?' ✓':''}</button>`; }).join('');
+  document.getElementById('days').innerHTML = days.map(d => { const all = items.filter(i => i.day === d).every(i => done[i.id]) && (!comm[d] || done[comm[d].id]); return `<button type="button" data-day="${d}" class="${d===sel?'on':''}" aria-pressed="${d===sel}">${esc(fmtDay(d))}${all?' ✓':''}</button>`; }).join('');
   const b = document.querySelector('.days .on'); if (b) b.scrollIntoView({inline:'center', block:'nearest'});
 }
 function row(i){
@@ -68,10 +70,30 @@ function row(i){
    <details><summary>Description and tags</summary><pre class="cap">${esc(i.description)}</pre><p class="note">Tags: ${esc(i.tags)}</p>${i.pin?`<p class="note">Pinned comment: ${esc(i.pin)}</p>`:''}</details>
   </div></div>`;
 }
-function renderList(){
-  const day = items.filter(i => i.day === sel);
-  document.getElementById('list').innerHTML = `<div class="day"><h2>${esc(fmtDay(sel))}</h2><span>${day.length} Shorts</span></div>` + day.map(row).join('');
+function crow(c){
+  const p = done[c.id];
+  const opts = c.options ? '\n\n' + c.options.map(o => '○ ' + o).join('\n') : '';
+  return `<div class="row story" id="r-${esc(c.id)}">
+  <div class="time">${esc(c.time)}<small>Community</small></div>
+  <div class="ph">${esc(c.type)} post</div>
+  <div class="info"><h3><span class="kind">Community</span>${c.type === 'Poll' ? 'Poll' : 'Text post'}</h3>${p?`<span class="pill posted">Scheduled ✓</span>`:''}
+   <pre class="cap">${esc(c.text + opts)}</pre>
+   <div class="acts">
+    <button type="button" data-ctext="${esc(c.day)}">Copy text</button>
+    ${c.options ? `<button type="button" data-copts="${esc(c.day)}">Copy poll options</button>` : ''}
+    <button type="button" data-done="${esc(c.id)}" class="${p?'done':''}">${p?'Scheduled ✓':'Mark scheduled'}</button>
+   </div>
+   <p class="note">Channel → Create → Create post${c.type === 'Poll' ? ' → Poll (one option per line)' : ''}, then schedule it for ${esc(c.time)} IST.</p>
+  </div></div>`;
 }
+function renderList(){
+  const day = items.filter(i => i.day === sel), c = comm[sel];
+  const rows = day.map(i => ({t: i.time, h: row(i)}));
+  if (c) rows.push({t: c.time, h: crow(c)});
+  rows.sort((a, b) => a.t.localeCompare(b.t));
+  document.getElementById('list').innerHTML = `<div class="day"><h2>${esc(fmtDay(sel))}</h2><span>${day.length} Shorts${c ? ' · 1 community post' : ''}</span></div>` + rows.map(r => r.h).join('');
+}
+
 function render(){ renderSum(); renderDays(); renderList(); }
 async function save(path){
   const name = path.split('/').pop();
@@ -91,6 +113,8 @@ document.addEventListener('click', e => {
   if (t.dataset.day) { sel = t.dataset.day; render(); return; }
   if (t.dataset.dl) { save(t.dataset.dl); return; }
   if (t.dataset.c) { copy(items.find(i => i.id === t.dataset.id)[t.dataset.c]); return; }
+  if (t.dataset.ctext) { copy(comm[t.dataset.ctext].text); return; }
+  if (t.dataset.copts) { copy(comm[t.dataset.copts].options.join('\n')); return; }
   if (t.dataset.done) { toggle(t.dataset.done); return; }
   if (t.dataset.play) { const v = document.getElementById('vid'); v.src = t.dataset.play; document.getElementById('player').classList.add('show'); v.play().catch(() => {}); return; }
   if (t.id === 'close') closePlayer();

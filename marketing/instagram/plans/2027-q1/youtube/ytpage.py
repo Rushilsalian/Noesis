@@ -16,7 +16,7 @@ NAME = {"py": "Python quiz", "js": "JavaScript quiz", "sql": "SQL quiz", "sys": 
 items, missing, thumbs = [], [], []
 for s in S:
     src = SCR / s["file"]
-    if not src.exists():
+    if not src.exists() or (s["file"].startswith("yt/v/") and not src.with_suffix(".jpg").exists()):
         missing.append(s["id"]); continue
     dst = SITE / "v" / src.name
     shutil.copy(src, dst)
@@ -34,11 +34,15 @@ for k in range(0, len(thumbs), C * R):
 for i in items:
     k = i.pop("n"); i["cover"] = f"spr:sprite{k // (C * R)}.jpg:{C}:{R}:{k % C}:{(k % (C * R)) // C}"
 shutil.copy(REPO / "shorts.csv", SITE / "shorts.csv")
+shutil.copy(REPO / "community.md", SITE / "community.md")
 tpl = (SCR / "studio/page.html").read_text()
 head = tpl[:tpl.index("</style>")]
 head = head.replace("<title>Noesis Reel Rundown</title>", "<title>Noesis Shorts Rundown</title>")
 head = re.sub(r'<meta name="claude:search" content="[^"]*">', '<meta name="claude:search" content="A scheduling rundown for the Noesis YouTube Shorts channel: each day\'s Shorts with their time, a preview, the title, description, tags and pinned comment to copy, and a button to download the video. Team members mark Shorts as scheduled so nobody uploads twice.">', head)
 body = (SCR / "yt/body.html").read_text()
-data = json.dumps({"items": items}).replace("<", "\\u003c")
+C_ = json.load(open(REPO / "community.json"))
+for c in C_:
+    c["id"] = "c-" + c["day"]
+data = json.dumps({"items": items, "community": C_}).replace("<", "\\u003c")
 (SITE / "index.html").write_text(head + ".meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut);margin:6px 0}\n</style>\n</head>\n" + body.replace("/*DATA*/null", data))
 print(len(items), "missing", len(missing), missing[:5], sum(1 for _ in SITE.rglob("*") if _.is_file()))

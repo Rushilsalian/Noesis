@@ -1,0 +1,1041 @@
+[
+ {
+  "day": "2027-01-02",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v001",
+  "text": "Today's Python puzzle. What does this print?\n\nprint(0.1 + 0.2 == 0.3)\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-03",
+  "time": "12:00",
+  "type": "Poll",
+  "text": "Which puzzle this week got you? Be honest.",
+  "options": [
+   "Python: print(0.1 + 0.2 == 0.3)",
+   "SQL: SELECT NULL = NULL;"
+  ],
+  "short": null
+ },
+ {
+  "day": "2027-01-04",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v007",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log([] + {})\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-05",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v009",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT 1 / 2;\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-06",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v011",
+  "text": "Today's Python puzzle. What does this print?\n\na = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-07",
+  "time": "12:00",
+  "type": "Text",
+  "short": "q02",
+  "text": "One trigger silently wrote to 3 tables. Your lineage map missed it.\n\nToday's Short at 20:30 shows how Lineage by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/lineage",
+  "options": null
+ },
+ {
+  "day": "2027-01-08",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v017",
+  "text": "Today's Python puzzle. What does this print?\n\ndef f(x=[]):\n    x.append(1)\n    return x\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-09",
+  "time": "09:30",
+  "type": "Text",
+  "short": "q03",
+  "text": "Tenant 42 becomes 43 in your URL. No hack needed.\n\nToday's Short at 10:30 shows how Embed by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/embed",
+  "options": null
+ },
+ {
+  "day": "2027-01-10",
+  "time": "12:00",
+  "type": "Poll",
+  "text": "Which puzzle this week got you? Be honest.",
+  "options": [
+   "SQL: SELECT 'a' || NULL;",
+   "Python: def f(x=[]):",
+   "JavaScript: console.log(typeof NaN)",
+   "SQL: SELECT concat('a', NULL);"
+  ],
+  "short": null
+ },
+ {
+  "day": "2027-01-11",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v023",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log(NaN === NaN)\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-12",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v026",
+  "text": "Today's Python puzzle. What does this print?\n\nprint({True: 'a', 1: 'b'})\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-13",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v029",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log([10, 9, 100].sort())\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-14",
+  "time": "12:00",
+  "type": "Text",
+  "short": "q06",
+  "text": "Your diff shows 400 changed lines. Three of them matter.\n\nToday's Short at 20:30 shows how GitQL by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/gitql",
+  "options": null
+ },
+ {
+  "day": "2027-01-15",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v033",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log(\"5\" - 3)\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-16",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v036",
+  "text": "Today's Python puzzle. What does this print?\n\nprint(len(\"héllo\"))\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-17",
+  "time": "12:00",
+  "type": "Poll",
+  "text": "Which puzzle this week got you? Be honest.",
+  "options": [
+   "SQL: SELECT 1 NOT IN (2, NULL);",
+   "JavaScript: console.log(\"5\" - 3)",
+   "Python: print(len(\"héllo\"))",
+   "JavaScript: console.log(\"5\" + 3)"
+  ],
+  "short": null
+ },
+ {
+  "day": "2027-01-18",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v041",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT SUM(x)\nFROM (VALUES (NULL::int))\n  AS t(x);\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-19",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v043",
+  "text": "Today's Python puzzle. What does this print?\n\nprint(len(\"héllo\".encode()))\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-20",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v045",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log(3 > 2 > 1)\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-21",
+  "time": "12:00",
+  "type": "Text",
+  "short": "q10",
+  "text": "12,34,567. Your dashboard says 1,234,567.\n\nToday's Short at 20:30 shows how Embed by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/embed",
+  "options": null
+ },
+ {
+  "day": "2027-01-22",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v051",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log(0 == \"\")\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-23",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v053",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT 0.1 + 0.2 = 0.3;\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-24",
+  "time": "12:00",
+  "type": "Poll",
+  "text": "Which puzzle this week got you? Be honest.",
+  "options": [
+   "Python: print(sorted([\"10\", \"9\", \"100\"]))",
+   "JavaScript: console.log(0 == \"\")",
+   "SQL: SELECT 0.1 + 0.2 = 0.3;",
+   "Python: print(\"a\" < \"B\")"
+  ],
+  "short": null
+ },
+ {
+  "day": "2027-01-25",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v057",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT 0.1::float8 + 0.2::float8\n     = 0.3::float8;\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-26",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v060",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log([] == false)\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-27",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v063",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT length('abc  '::char(5));\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-28",
+  "time": "12:00",
+  "type": "Text",
+  "short": "q14",
+  "text": "Prod schema changed at 2am. Nobody reviewed it. Did you?\n\nToday's Short at 20:30 shows how GitQL by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/gitql",
+  "options": null
+ },
+ {
+  "day": "2027-01-29",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v067",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT '2027-02-29'::date;\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-30",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v070",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log(Math.max())\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-01-31",
+  "time": "12:00",
+  "type": "Poll",
+  "text": "Which puzzle this week got you? Be honest.",
+  "options": [
+   "Python: print(-7 % 3)",
+   "SQL: SELECT '2027-02-29'::date;",
+   "JavaScript: console.log(Math.max())",
+   "SQL: SELECT DATE '2027-01-31'"
+  ],
+  "short": null
+ },
+ {
+  "day": "2027-02-01",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v075",
+  "text": "Today's Python puzzle. What does this print?\n\nprint(3 > 2 > 1)\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-02-02",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v077",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log(parseInt(0.0000005))\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-02-03",
+  "time": "09:30",
+  "type": "Text",
+  "short": "q18",
+  "text": "Rename one column. 7 objects break. Know which first.\n\nToday's Short at 10:30 shows how Lineage by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/lineage",
+  "options": null
+ },
+ {
+  "day": "2027-02-04",
+  "time": "09:30",
+  "type": "Text",
+  "short": "q19",
+  "text": "2 customers, 1 cache key: you served the wrong chart.\n\nToday's Short at 10:30 shows how Embed by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/embed",
+  "options": null
+ },
+ {
+  "day": "2027-02-05",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v083",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log(parseInt(\"42px\"))\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-02-06",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v086",
+  "text": "Today's Python puzzle. What does this print?\n\na = [[0] * 2] * 2\na[0][0] = 1\nprint(a)\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-02-07",
+  "time": "12:00",
+  "type": "Poll",
+  "text": "Which puzzle this week got you? Be honest.",
+  "options": [
+   "Python: t = (1)",
+   "JavaScript: console.log(parseInt(\"42px\"))",
+   "Python: a = [[0] * 2] * 2",
+   "JavaScript: console.log(Number(\"42px\"))"
+  ],
+  "short": null
+ },
+ {
+  "day": "2027-02-08",
+  "time": "09:30",
+  "type": "Text",
+  "short": "q21",
+  "text": "Before you drop 1 column, GitQL warns you.\n\nToday's Short at 10:30 shows how GitQL by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/gitql",
+  "options": null
+ },
+ {
+  "day": "2027-02-09",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v093",
+  "text": "Today's Python puzzle. What does this print?\n\nd = {}\nd[[1]] = 2\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-02-10",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v096",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT 2 ^ 3 ^ 2;\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-02-11",
+  "time": "09:30",
+  "type": "Text",
+  "short": "q23",
+  "text": "AI wrote your migration in 30 seconds. It never checked what breaks.\n\nToday's Short at 10:30 shows how Lineage by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/lineage",
+  "options": null
+ },
+ {
+  "day": "2027-02-12",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v101",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log([1, 2, 3] + [4])\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-02-13",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v103",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT 5 / 2 * 2;\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-02-14",
+  "time": "12:00",
+  "type": "Poll",
+  "text": "Which puzzle this week got you? Be honest.",
+  "options": [
+   "Python: print(\"5\" + 3)",
+   "JavaScript: console.log([1, 2, 3] + [4])",
+   "SQL: SELECT 5 / 2 * 2;",
+   "Python: print(True + True)"
+  ],
+  "short": null
+ },
+ {
+  "day": "2027-02-15",
+  "time": "09:30",
+  "type": "Text",
+  "short": "q25",
+  "text": "Building dashboards in-house? Charts aren't what costs you.\n\nToday's Short at 10:30 shows how Embed by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/embed",
+  "options": null
+ },
+ {
+  "day": "2027-02-16",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v111",
+  "text": "Today's Python puzzle. What does this print?\n\nprint(sum([0.1] * 10) == 1)\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-02-17",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v113",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log(9007199254740992 ===\n  9007199254740993)\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-02-18",
+  "time": "09:30",
+  "type": "Text",
+  "short": "q27",
+  "text": "Who added this index? 1 command shows you, not Slack.\n\nToday's Short at 10:30 shows how GitQL by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/gitql",
+  "options": null
+ },
+ {
+  "day": "2027-02-19",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v117",
+  "text": "Today's Python puzzle. What does this print?\n\nprint(f\"{0.1 + 0.2:.2f}\")\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-02-20",
+  "time": "12:00",
+  "type": "Text",
+  "short": "q28",
+  "text": "200,000 objects. One scan. Bounded time.\n\nToday's Short at 14:30 shows how Lineage by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/lineage",
+  "options": null
+ },
+ {
+  "day": "2027-02-21",
+  "time": "12:00",
+  "type": "Poll",
+  "text": "Which puzzle this week got you? Be honest.",
+  "options": [
+   "JavaScript: console.log(9007199254740992 ===",
+   "SQL: SELECT 'abc' LIKE 'ABC';",
+   "Python: print(f\"{0.1 + 0.2:.2f}\")",
+   "SQL: SELECT (ARRAY[1, 2, 3])[0];"
+  ],
+  "short": null
+ },
+ {
+  "day": "2027-02-22",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v125",
+  "text": "Today's Python puzzle. What does this print?\n\nx = [1, 2, 3]\nfor i in x:\n    x.remove(i)\nprint(x)\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-02-23",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v127",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log(1 / 0)\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-02-24",
+  "time": "12:00",
+  "type": "Text",
+  "short": "q30",
+  "text": "Send the dashboard every Monday, without writing a cron.\n\nToday's Short at 14:30 shows how Embed by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/embed",
+  "options": null
+ },
+ {
+  "day": "2027-02-25",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v133",
+  "text": "Today's Python puzzle. What does this print?\n\nprint(all([]))\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-02-26",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v135",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log(Object.is(-0, 0))\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-02-27",
+  "time": "12:00",
+  "type": "Text",
+  "short": "q32",
+  "text": "Lineage now has an app. Free tier included.\n\nToday's Short at 14:30 shows how Lineage by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/lineage",
+  "options": null
+ },
+ {
+  "day": "2027-02-28",
+  "time": "12:00",
+  "type": "Poll",
+  "text": "Which puzzle this week got you? Be honest.",
+  "options": [
+   "Python: print(all([]))",
+   "JavaScript: console.log(Object.is(-0, 0))",
+   "SQL: SELECT COUNT(DISTINCT x)",
+   "Python: print(None == False)"
+  ],
+  "short": null
+ },
+ {
+  "day": "2027-03-01",
+  "time": "12:00",
+  "type": "Poll",
+  "short": "v143",
+  "text": "Find when a string was added or removed anywhere in history.\n\nSeen this happen at work?",
+  "options": [
+   "Yes, sadly",
+   "Not yet",
+   "What's that?"
+  ]
+ },
+ {
+  "day": "2027-03-02",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v145",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT FALSE AND NULL;\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-03",
+  "time": "09:30",
+  "type": "Text",
+  "short": "q34",
+  "text": "Oracle schema diff. No Instant Client install.\n\nToday's Short at 10:30 shows how GitQL by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/gitql",
+  "options": null
+ },
+ {
+  "day": "2027-03-04",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v149",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log(0 ?? \"default\")\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-05",
+  "time": "09:30",
+  "type": "Text",
+  "short": "q35",
+  "text": "Who earns commission? 1 HAVING clause you never documented.\n\nToday's Short at 10:30 shows how Lineage by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/lineage",
+  "options": null
+ },
+ {
+  "day": "2027-03-06",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v154",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log(0 || \"default\")\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-07",
+  "time": "12:00",
+  "type": "Poll",
+  "text": "Which puzzle this week got you? Be honest.",
+  "options": [
+   "JavaScript: console.log(0 ?? \"default\")",
+   "Python: print(len(set(\"mississippi\")))",
+   "JavaScript: console.log(0 || \"default\")",
+   "SQL: SELECT 2147483647 + 1;"
+  ],
+  "short": null
+ },
+ {
+  "day": "2027-03-08",
+  "time": "09:30",
+  "type": "Text",
+  "short": "q37",
+  "text": "Describe your dashboard in 1 sentence. Edit the draft.\n\nToday's Short at 10:30 shows how Embed by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/embed",
+  "options": null
+ },
+ {
+  "day": "2027-03-09",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v161",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log(\"b\" + \"a\" + +\"a\" + \"a\")\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-10",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v164",
+  "text": "Today's Python puzzle. What does this print?\n\nprint([1, 2, 3][5])\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-11",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v167",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log(typeof typeof 1)\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-12",
+  "time": "09:30",
+  "type": "Text",
+  "short": "q39",
+  "text": "3 databases, 1 map. No more guessing cross-database calls.\n\nToday's Short at 10:30 shows how Lineage by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/lineage",
+  "options": null
+ },
+ {
+  "day": "2027-03-13",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v171",
+  "text": "Today's Python puzzle. What does this print?\n\nprint(isinstance(True, int))\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-14",
+  "time": "12:00",
+  "type": "Poll",
+  "text": "Which puzzle this week got you? Be honest.",
+  "options": [
+   "JavaScript: console.log(typeof typeof 1)",
+   "SQL: SELECT 'abc'::varchar(2);",
+   "Python: print(isinstance(True, int))",
+   "SQL: CREATE TEMP TABLE t"
+  ],
+  "short": null
+ },
+ {
+  "day": "2027-03-15",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v176",
+  "text": "Today's Python puzzle. What does this print?\n\na = 1, 2, 3\nprint(type(a).__name__)\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-16",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v179",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nfor (let i = 0; i < 3; i++)\n  setTimeout(() => console.log(i))\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-17",
+  "time": "09:30",
+  "type": "Text",
+  "short": "q42",
+  "text": "Server names in your lineage file? Not unless you ask.\n\nToday's Short at 10:30 shows how Lineage by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/lineage",
+  "options": null
+ },
+ {
+  "day": "2027-03-18",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v183",
+  "text": "Today's Python puzzle. What does this print?\n\nprint(float(\"nan\") == float(\"nan\"))\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-19",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v186",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT EXTRACT(DOW FROM\n  DATE '2027-01-03');\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-20",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v189",
+  "text": "Today's Python puzzle. What does this print?\n\nprint(10 / 5)\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-21",
+  "time": "12:00",
+  "type": "Poll",
+  "text": "Which puzzle this week got you? Be honest.",
+  "options": [
+   "Python: print(float(\"nan\") == float(\"nan\"))",
+   "SQL: SELECT EXTRACT(DOW FROM",
+   "Python: print(10 / 5)",
+   "JavaScript: console.log(10 > \"9\")"
+  ],
+  "short": null
+ },
+ {
+  "day": "2027-03-22",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v193",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT CASE WHEN NULL\n  THEN 'a' ELSE 'b' END;\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-23",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v195",
+  "text": "Today's Python puzzle. What does this print?\n\nprint(7 / 2, 7 // 2)\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-24",
+  "time": "12:00",
+  "type": "Text",
+  "short": "q46",
+  "text": "Nothing runs until you type apply.\n\nToday's Short at 14:30 shows how GitQL by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/gitql",
+  "options": null
+ },
+ {
+  "day": "2027-03-25",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v201",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT NULL IS DISTINCT\n  FROM NULL;\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-26",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v203",
+  "text": "Today's Python puzzle. What does this print?\n\nx = \"abc\"\nx[0] = \"z\"\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-27",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v205",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log([NaN].includes(NaN))\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-28",
+  "time": "12:00",
+  "type": "Poll",
+  "text": "Which puzzle this week got you? Be honest.",
+  "options": [
+   "Python: print(7 / 2, 7 // 2)",
+   "SQL: SELECT NULL IS DISTINCT",
+   "Python: x = \"abc\"",
+   "JavaScript: console.log([NaN].includes(NaN))"
+  ],
+  "short": null
+ },
+ {
+  "day": "2027-03-29",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v211",
+  "text": "Today's Python puzzle. What does this print?\n\nprint(\"a,b,,c\".split(\",\"))\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-30",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v213",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log(JSON.stringify(\n  { a: undefined, b: 1 }))\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-03-31",
+  "time": "12:00",
+  "type": "Text",
+  "short": "q50",
+  "text": "Every embeddable dataset needs 1 column. No exceptions.\n\nToday's Short at 14:30 shows how Embed by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/embed",
+  "options": null
+ },
+ {
+  "day": "2027-04-01",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v217",
+  "text": "Today's Python puzzle. What does this print?\n\nprint(\" a  b \".split())\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-04-02",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v220",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT 'NaN'::float8\n     = 'NaN'::float8;\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-04-03",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v223",
+  "text": "Today's Python puzzle. What does this print?\n\nprint(list(zip([1, 2, 3], \"ab\")))\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-04-04",
+  "time": "12:00",
+  "type": "Poll",
+  "text": "Which puzzle this week got you? Be honest.",
+  "options": [
+   "Python: print(\" a  b \".split())",
+   "SQL: SELECT 'NaN'::float8",
+   "Python: print(list(zip([1, 2, 3], \"ab\")))",
+   "JavaScript: console.log(new Date(2027, 1, 31)"
+  ],
+  "short": null
+ },
+ {
+  "day": "2027-04-05",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v227",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT 1 WHERE NULL;\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-04-06",
+  "time": "09:30",
+  "type": "Text",
+  "short": "q53",
+  "text": "Never send us your schema history. It stays in your Git repo.\n\nToday's Short at 10:30 shows how GitQL by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/gitql",
+  "options": null
+ },
+ {
+  "day": "2027-04-07",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v232",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT 10 / 3::numeric;\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-04-08",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v235",
+  "text": "Today's Python puzzle. What does this print?\n\nprint(0o10 + 0x10)\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-04-09",
+  "time": "09:30",
+  "type": "Text",
+  "short": "q55",
+  "text": "Stop guessing where report numbers come from. Trace 1 column up.\n\nToday's Short at 10:30 shows how Lineage by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/lineage",
+  "options": null
+ },
+ {
+  "day": "2027-04-10",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v239",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT COALESCE(NULL, 0) + 1;\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-04-11",
+  "time": "12:00",
+  "type": "Poll",
+  "text": "Which puzzle this week got you? Be honest.",
+  "options": [
+   "Python: print(0o10 + 0x10)",
+   "JavaScript: console.log(Math.round(2.5))",
+   "SQL: SELECT COALESCE(NULL, 0) + 1;",
+   "JavaScript: console.log(\"abc\".at(-1))"
+  ],
+  "short": null
+ },
+ {
+  "day": "2027-04-12",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v245",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT AVG(x)::int\nFROM (VALUES (1), (2), (NULL))\n  AS t(x);\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-04-13",
+  "time": "12:00",
+  "type": "Text",
+  "short": "v247",
+  "text": "Today's Python puzzle. What does this print?\n\nfs = [lambda: i for i in range(3)]\nprint([f() for f in fs])\n\nReply with your answer. The reveal is in today's Short at 14:30.",
+  "options": null
+ },
+ {
+  "day": "2027-04-14",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v249",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log(typeof class {})\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-04-15",
+  "time": "09:30",
+  "type": "Text",
+  "short": "q58",
+  "text": "Got a dbt project? You get lineage for it too, free.\n\nToday's Short at 10:30 shows how Lineage by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/lineage",
+  "options": null
+ },
+ {
+  "day": "2027-04-16",
+  "time": "09:30",
+  "type": "Text",
+  "short": "q59",
+  "text": "Same commands on 4 databases. Learn 1 tool, not 4.\n\nToday's Short at 10:30 shows how GitQL by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/gitql",
+  "options": null
+ },
+ {
+  "day": "2027-04-17",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v256",
+  "text": "Today's SQL puzzle. What does this return?\n\nSELECT 'a' = 'a ';\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-04-18",
+  "time": "12:00",
+  "type": "Poll",
+  "text": "Which puzzle this week got you? Be honest.",
+  "options": [
+   "JavaScript: console.log(+[])",
+   "Python: print(round(0.125, 2))",
+   "SQL: SELECT 'a' = 'a ';",
+   "SQL: SELECT 3 BETWEEN 5 AND 1;"
+  ],
+  "short": null
+ },
+ {
+  "day": "2027-04-19",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v261",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log(Boolean(\"false\"))\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-04-20",
+  "time": "12:00",
+  "type": "Text",
+  "short": "q61",
+  "text": "A logo isn't white-label. 3 things your customers actually notice.\n\nToday's Short at 14:30 shows how Embed by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/embed",
+  "options": null
+ },
+ {
+  "day": "2027-04-21",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v266",
+  "text": "Today's Python puzzle. What does this print?\n\nprint(int(-3.9))\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-04-22",
+  "time": "12:00",
+  "type": "Text",
+  "short": "q62",
+  "text": "We compared 4 open-source lineage tools. Including ours.\n\nToday's Short at 14:30 shows how Lineage by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/lineage",
+  "options": null
+ },
+ {
+  "day": "2027-04-23",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v271",
+  "text": "Today's Python puzzle. What does this print?\n\nx = 10\ndef f():\n    x += 1\nf()\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-04-24",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v273",
+  "text": "Today's Python puzzle. What does this print?\n\nprint([1, 2] * 2)\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-04-25",
+  "time": "12:00",
+  "type": "Poll",
+  "text": "Which puzzle this week got you? Be honest.",
+  "options": [
+   "Python: print(\"abc\".find(\"z\"))",
+   "Python: x = 10",
+   "Python: print([1, 2] * 2)",
+   "JavaScript: console.log(typeof []"
+  ],
+  "short": null
+ },
+ {
+  "day": "2027-04-26",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v278",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log([1, 2, 3].join())\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-04-27",
+  "time": "12:00",
+  "type": "Text",
+  "short": "q65",
+  "text": "It uploads nothing. Don't trust us, check the 1 command that can.\n\nToday's Short at 14:30 shows how Lineage by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/lineage",
+  "options": null
+ },
+ {
+  "day": "2027-04-28",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v283",
+  "text": "Today's Python puzzle. What does this print?\n\nprint(1 if [] else 2)\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ },
+ {
+  "day": "2027-04-29",
+  "time": "12:00",
+  "type": "Text",
+  "short": "q66",
+  "text": "Customer dashboards inside your SaaS. Start free.\n\nToday's Short at 14:30 shows how Embed by Noesis handles it.\n\nTry it: https://www.usenoesis.dev/products/embed",
+  "options": null
+ },
+ {
+  "day": "2027-04-30",
+  "time": "09:30",
+  "type": "Text",
+  "short": "v288",
+  "text": "Today's JavaScript puzzle. What does this print?\n\nconsole.log([...\"hello\"].length)\n\nReply with your answer. The reveal is in today's Short at 10:30.",
+  "options": null
+ }
+]
