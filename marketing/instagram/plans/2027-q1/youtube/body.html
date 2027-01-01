@@ -10,8 +10,8 @@
 <section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
 <h2 class="sec">How to schedule a week in 20 minutes</h2>
 <ol class="how">
-<li>Community posts need the channel's <b>Posts</b> tab. YouTube may not offer it to a brand-new channel yet; if it's missing, skip them until it appears. All 119 are also in <button type="button" data-dl="community.md">community.md</button></li>
-<li>Download the week's videos (each card has a button), or grab all the metadata at once: <button type="button" data-dl="shorts.csv">Download shorts.csv</button></li>
+<li>Community posts need the channel's <b>Posts</b> tab. YouTube may not offer it to a brand-new channel yet; if it's missing, skip them until it appears.</li>
+<li>Download a day, week or month as one zip (buttons above each day), or single videos and text files from each card. Everything at once: <button type="button" data-dl="shorts.csv">shorts.csv</button> (all titles, descriptions, tags and pinned comments) and <button type="button" data-dl="community.md">community.md</button>.</li>
 <li>YouTube Studio → <b>Create</b> → <b>Upload videos</b>. Select up to 15 at a time.</li>
 <li>For each one: <b>Copy title</b>, <b>Copy description</b> and <b>Copy tags</b> into Studio (tags are under “Show more”). Set “No, it's not made for kids”.</li>
 <li>Altered or synthetic content: the voice is synthetic but shows no real person or event, so choose <b>No</b>.</li>
@@ -61,6 +61,7 @@ function row(i){
    <span class="tag"><i style="background:${esc(i.color)}"></i>${esc(i.product)}</span>${p?`<span class="pill posted">Scheduled ✓</span>`:''}
    <div class="acts">
     <button type="button" data-dl="${esc(i.file)}">Download video</button>
+    <button type="button" data-txt="${esc(i.id)}">Download text</button>
     <button type="button" data-c="title" data-id="${esc(i.id)}">Copy title</button>
     <button type="button" data-c="description" data-id="${esc(i.id)}">Copy description</button>
     <button type="button" data-c="tags" data-id="${esc(i.id)}">Copy tags</button>
@@ -80,6 +81,7 @@ function crow(c){
    <pre class="cap">${esc(c.text + opts)}</pre>
    <div class="acts">
     <button type="button" data-ctext="${esc(c.day)}">Copy text</button>
+    <button type="button" data-ctxt="${esc(c.day)}">Download text</button>
     ${c.options ? `<button type="button" data-copts="${esc(c.day)}">Copy poll options</button>` : ''}
     <button type="button" data-done="${esc(c.id)}" class="${p?'done':''}">${p?'Scheduled ✓':'Mark scheduled'}</button>
    </div>
@@ -91,7 +93,8 @@ function renderList(){
   const rows = day.map(i => ({t: i.time, h: row(i)}));
   if (c) rows.push({t: c.time, h: crow(c)});
   rows.sort((a, b) => a.t.localeCompare(b.t));
-  document.getElementById('list').innerHTML = `<div class="day"><h2>${esc(fmtDay(sel))}</h2><span>${day.length} Shorts${c ? ' · 1 community post' : ''}</span></div>` + rows.map(r => r.h).join('');
+  const bar = `<div class="acts" style="margin:0 0 8px"><button type="button" data-zip="day">Download day (zip)</button><button type="button" data-zip="week">Download week (zip)</button><button type="button" data-zip="month">Download month (zip)</button></div><p class="note" style="margin:0 0 8px">Each zip has the videos, a text file per Short (time, title, description, tags, pinned comment) and the community posts.</p>`;
+  document.getElementById('list').innerHTML = `<div class="day"><h2>${esc(fmtDay(sel))}</h2><span>${day.length} Shorts${c ? ' · 1 community post' : ''}</span></div>` + bar + rows.map(r => r.h).join('');
 }
 
 function render(){ renderSum(); renderDays(); renderList(); }
@@ -100,6 +103,49 @@ async function save(path){
   if (!dl) { toast('Downloads are not available in this view. Open the page in a browser on a computer.'); return; }
   try { const r = await fetch(path); if (!r.ok) throw new Error('fetch'); await dl.save({filename: name, data: await r.blob()}); }
   catch (e) { const c = e && e.code; toast(c === 'declined' ? 'Download cancelled.' : c === 'host_unavailable' ? 'This app cannot save files. Open the page in a browser.' : 'Could not download. Try again.'); }
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(files){
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), data = f.data, crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+    parts.push(h.buffer, name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    cen.push(c.buffer, name);
+    off += 30 + name.length + data.length;
+  }
+  const size = cen.reduce((s, b) => s + (b.byteLength ?? b.length), 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, e.buffer], {type: 'application/zip'});
+}
+const meta = i => `Short ${i.id.toUpperCase()}\nSchedule: ${i.day} ${i.time} IST\n\nTITLE\n${i.title}\n\nDESCRIPTION\n${i.description}\n\nTAGS\n${i.tags}\n` + (i.pin ? `\nPINNED COMMENT\n${i.pin}\n` : '');
+const cmeta = c => `Community post\nSchedule: ${c.day} ${c.time} IST\nType: ${c.type}\n\n${c.text}\n` + (c.options ? `\nPOLL OPTIONS\n${c.options.join('\n')}\n` : '');
+async function saveBlob(name, blob){
+  if (!dl) { toast('Downloads are not available in this view. Open the page in a browser on a computer.'); return; }
+  try { await dl.save({filename: name, data: blob}); }
+  catch (e) { const c = e && e.code; toast(c === 'declined' ? 'Download cancelled.' : c === 'host_unavailable' ? 'This app cannot save files. Open the page in a browser.' : 'Could not download. Try again.'); }
+}
+async function saveBundle(label, dayList){
+  if (!dl) { toast('Downloads are not available in this view. Open the page in a browser on a computer.'); return; }
+  const enc = new TextEncoder(), sel2 = items.filter(i => dayList.includes(i.day)), files = [];
+  let n = 0;
+  try {
+    for (const i of sel2) {
+      toast(`Packing ${++n} of ${sel2.length}…`);
+      const r = await fetch(i.file); if (!r.ok) throw new Error('fetch');
+      const base = `${i.day}_${i.time.replace(':', '')}_${i.id}`;
+      files.push({name: base + '.mp4', data: new Uint8Array(await r.arrayBuffer())}, {name: base + '.txt', data: enc.encode(meta(i))});
+    }
+    for (const d of dayList) if (comm[d]) files.push({name: `${d}_${comm[d].time.replace(':', '')}_community.txt`, data: enc.encode(cmeta(comm[d]))});
+    await saveBlob(`noesis-shorts-${label}.zip`, zip(files));
+  } catch { toast('Could not pack the videos. Try again.'); }
 }
 async function copy(text){ try { await navigator.clipboard.writeText(text); toast('Copied.'); } catch { toast('Copy blocked. Open “Description and tags” and copy by hand.'); } }
 async function toggle(id){
@@ -111,6 +157,12 @@ async function toggle(id){
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.day) { sel = t.dataset.day; render(); return; }
+  if (t.dataset.zip) { const k = t.dataset.zip, i0 = days.indexOf(sel);
+    const wk = d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0, 10); };
+    const list = k === 'day' ? [sel] : k === 'week' ? days.filter(d => wk(d) === wk(sel)) : days.filter(d => d.slice(0, 7) === sel.slice(0, 7));
+    saveBundle(k === 'day' ? sel : k === 'week' ? 'week-of-' + wk(sel) : sel.slice(0, 7), list); return; }
+  if (t.dataset.txt) { const i = items.find(x => x.id === t.dataset.txt); saveBlob(`${i.day}_${i.time.replace(':', '')}_${i.id}.txt`, new Blob([meta(i)], {type: 'text/plain'})); return; }
+  if (t.dataset.ctxt) { const c = comm[t.dataset.ctxt]; saveBlob(`${c.day}_community.txt`, new Blob([cmeta(c)], {type: 'text/plain'})); return; }
   if (t.dataset.dl) { save(t.dataset.dl); return; }
   if (t.dataset.c) { copy(items.find(i => i.id === t.dataset.id)[t.dataset.c]); return; }
   if (t.dataset.ctext) { copy(comm[t.dataset.ctext].text); return; }
