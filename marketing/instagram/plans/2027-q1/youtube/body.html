@@ -14,6 +14,7 @@
 <li>Download a day, week or month as one zip (buttons above each day), or single videos and text files from each card. Everything at once: <button type="button" data-dl="shorts.csv">shorts.csv</button> (all titles, descriptions, tags and pinned comments) and <button type="button" data-dl="community.md">community.md</button>.</li>
 <li>YouTube Studio → <b>Create</b> → <b>Upload videos</b>. Select up to 15 at a time.</li>
 <li>For each one: <b>Copy title</b>, <b>Copy description</b> and <b>Copy tags</b> into Studio (tags are under “Show more”). Set “No, it's not made for kids”.</li>
+<li><b>Thumbnail:</b> each card has a 1080×1920 thumbnail (also in the zips). Set it from the YouTube app while uploading the Short, if your app offers a custom thumbnail. If it only lets you pick a frame, choose the first frame: it shows the same question.</li>
 <li>Altered or synthetic content: the voice is synthetic but shows no real person or event, so choose <b>No</b>.</li>
 <li><b>Visibility → Schedule</b> at the card's date and time (IST), then tap <b>Mark scheduled</b> here.</li>
 <li>After it goes live: post the <b>pinned comment</b> (answer or link) and pin it, then reply to the first comments within the hour. Replies push a Short to more people.</li>
@@ -42,7 +43,8 @@ const now = ist();
 let sel = days.includes(now.day) ? now.day : days[0];
 let done = {}, dl = null, db = null;
 const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); };
-function pic(s){ const [, f, c, r, x, y] = s.split(':'); return `<span class="spr" style="background-image:url('${esc(f)}');background-size:${c*100}% ${r*100}%;background-position:${x/(c-1)*100}% ${y/(r-1)*100}%"></span>`; }
+function pic(t){ const [f, k, n] = t; return `<span class="spr" style="background-image:url('${esc(f)}');background-size:${n*100}% 100%;background-position:${n > 1 ? k/(n-1)*100 : 0}% 0%"></span>`; }
+function thumbBlob(t){ return new Promise((res, rej) => { const [f, k] = t, im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; c.getContext('2d').drawImage(im, k * 1080, 0, 1080, 1920, 0, 0, 1080, 1920); c.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/jpeg', 0.92); }; im.onerror = rej; im.src = f; }); }
 function renderSum(){
   const n = items.filter(i => done[i.id]).length, left = days.filter(d => d >= now.day);
   const firstOpen = items.find(i => !done[i.id]);
@@ -56,11 +58,12 @@ function row(i){
   const p = done[i.id];
   return `<div class="row" id="r-${esc(i.id)}">
   <div class="time">${esc(i.time)}<small>${esc(i.id.toUpperCase())}</small></div>
-  <button type="button" class="cov" data-play="${esc(i.file)}" aria-label="Preview ${esc(i.title)}">${pic(i.cover)}<i></i></button>
+  <button type="button" class="cov" data-play="${esc(i.file)}" aria-label="Preview ${esc(i.title)}">${pic(i.thumb)}<i></i></button>
   <div class="info"><h3>${esc(i.title)}</h3>
    <span class="tag"><i style="background:${esc(i.color)}"></i>${esc(i.product)}</span>${p?`<span class="pill posted">Scheduled ✓</span>`:''}
    <div class="acts">
     <button type="button" data-dl="${esc(i.file)}">Download video</button>
+    <button type="button" data-thumb="${esc(i.id)}">Download thumbnail</button>
     <button type="button" data-txt="${esc(i.id)}">Download text</button>
     <button type="button" data-c="title" data-id="${esc(i.id)}">Copy title</button>
     <button type="button" data-c="description" data-id="${esc(i.id)}">Copy description</button>
@@ -93,7 +96,7 @@ function renderList(){
   const rows = day.map(i => ({t: i.time, h: row(i)}));
   if (c) rows.push({t: c.time, h: crow(c)});
   rows.sort((a, b) => a.t.localeCompare(b.t));
-  const bar = `<div class="acts" style="margin:0 0 8px"><button type="button" data-zip="day">Download day (zip)</button><button type="button" data-zip="week">Download week (zip)</button><button type="button" data-zip="month">Download month (zip)</button></div><p class="note" style="margin:0 0 8px">Each zip has the videos, a text file per Short (time, title, description, tags, pinned comment) and the community posts.</p>`;
+  const bar = `<div class="acts" style="margin:0 0 8px"><button type="button" data-zip="day">Download day (zip)</button><button type="button" data-zip="week">Download week (zip)</button><button type="button" data-zip="month">Download month (zip)</button></div><p class="note" style="margin:0 0 8px">Each zip has the videos, their thumbnails, a text file per Short (time, title, description, tags, pinned comment) and the community posts.</p>`;
   document.getElementById('list').innerHTML = `<div class="day"><h2>${esc(fmtDay(sel))}</h2><span>${day.length} Shorts${c ? ' · 1 community post' : ''}</span></div>` + bar + rows.map(r => r.h).join('');
 }
 
@@ -141,7 +144,7 @@ async function saveBundle(label, dayList){
       toast(`Packing ${++n} of ${sel2.length}…`);
       const r = await fetch(i.file); if (!r.ok) throw new Error('fetch');
       const base = `${i.day}_${i.time.replace(':', '')}_${i.id}`;
-      files.push({name: base + '.mp4', data: new Uint8Array(await r.arrayBuffer())}, {name: base + '.txt', data: enc.encode(meta(i))});
+      files.push({name: base + '.mp4', data: new Uint8Array(await r.arrayBuffer())}, {name: base + '_thumbnail.jpg', data: new Uint8Array(await (await thumbBlob(i.thumb)).arrayBuffer())}, {name: base + '.txt', data: enc.encode(meta(i))});
     }
     for (const d of dayList) if (comm[d]) files.push({name: `${d}_${comm[d].time.replace(':', '')}_community.txt`, data: enc.encode(cmeta(comm[d]))});
     await saveBlob(`noesis-shorts-${label}.zip`, zip(files));
@@ -161,6 +164,7 @@ document.addEventListener('click', e => {
     const wk = d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0, 10); };
     const list = k === 'day' ? [sel] : k === 'week' ? days.filter(d => wk(d) === wk(sel)) : days.filter(d => d.slice(0, 7) === sel.slice(0, 7));
     saveBundle(k === 'day' ? sel : k === 'week' ? 'week-of-' + wk(sel) : sel.slice(0, 7), list); return; }
+  if (t.dataset.thumb) { const i = items.find(x => x.id === t.dataset.thumb); thumbBlob(i.thumb).then(bl => saveBlob(`${i.day}_${i.time.replace(':', '')}_${i.id}_thumbnail.jpg`, bl)).catch(() => toast('Could not make the thumbnail. Try again.')); return; }
   if (t.dataset.txt) { const i = items.find(x => x.id === t.dataset.txt); saveBlob(`${i.day}_${i.time.replace(':', '')}_${i.id}.txt`, new Blob([meta(i)], {type: 'text/plain'})); return; }
   if (t.dataset.ctxt) { const c = comm[t.dataset.ctxt]; saveBlob(`${c.day}_community.txt`, new Blob([cmeta(c)], {type: 'text/plain'})); return; }
   if (t.dataset.dl) { save(t.dataset.dl); return; }

@@ -25,14 +25,18 @@ for s in S:
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "0.2", "-i", str(src), "-frames:v", "1", "-vf", "scale=270:-1", "-q:v", "4", str(th)], check=True)
     thumbs.append(th)
     items.append(dict(s, file="v/" + src.name, product=NAME[s["topic"]], color=COL[s["topic"]], n=len(thumbs) - 1))
+TH = json.load(open(REPO / "thumbs.json"))
+shutil.copytree(SCR / "yt/thumbs", SITE / "thumbs")
+for i in items:
+    i["thumb"] = TH[i["id"]]
 C, R, Wt, Ht = 10, 6, 270, 480
-for k in range(0, len(thumbs), C * R):
+for k in range(0, 0):
     sheet = Image.new("RGB", (C * Wt, R * Ht), (10, 13, 18))
     for j, th in enumerate(thumbs[k:k + C * R]):
         sheet.paste(Image.open(th).convert("RGB").resize((Wt, Ht)), ((j % C) * Wt, (j // C) * Ht))
     sheet.save(SITE / f"sprite{k // (C * R)}.jpg", quality=80, optimize=True)
 for i in items:
-    k = i.pop("n"); i["cover"] = f"spr:sprite{k // (C * R)}.jpg:{C}:{R}:{k % C}:{(k % (C * R)) // C}"
+    i.pop("n")
 shutil.copy(REPO / "shorts.csv", SITE / "shorts.csv")
 shutil.copy(REPO / "community.md", SITE / "community.md")
 tpl = (SCR / "studio/page.html").read_text()
