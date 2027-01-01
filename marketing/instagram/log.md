@@ -138,3 +138,5 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 - 2027-01-01: q02 hook swapped (user approved) to "One trigger silently wrote to 3 tables. Your lineage map missed it." Re-rendered; PostZen post m177cdga1qy5b4dc4zajj6hpk58mstke updated in place, still 7 Jan 19:30 IST.
 
 - 2027-01-01: Artifact split in two (512-file cap per artifact). Part 1 "Noesis Reel Rundown" (public) = Dec 2026 to 28 Feb 2027 + profile kit, 281 files. Part 2 "Noesis Reel Rundown · Mar–Apr" (private until shared) = 1 Mar to 30 Apr, 195 files. Reel covers merged into sprite sheets. All 290 v-reels rendered; 468 story frames from 4 Jan.
+
+2027-01-01  YT    Created artifact "Noesis Shorts Rundown" (private, 478 files): 356 Shorts (yt cut) with 1080x1920 thumbnails, titles/descriptions/tags/pins, 119 community posts, day/week/month zip downloads. Scheduled by hand in YouTube Studio.
