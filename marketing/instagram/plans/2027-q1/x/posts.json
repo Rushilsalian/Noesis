@@ -10,7 +10,8 @@
    "Answer: False. 0.1 and 0.2 have no exact binary form. The sum is 0.30000000000000004.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-v001-2027-01-02.mp4",
-  "chars": 110
+  "chars": 110,
+  "threads": "Python quiz: what does this print?\n\nprint(0.1 + 0.2 == 0.3)\n\nReply with your answer before you watch.\n\n#Python"
  },
  {
   "id": "v002",
@@ -23,7 +24,8 @@
    "Answer: 0.30000000000000004. Binary floating point can't store 0.1 or 0.2 exactly.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-v002-2027-01-02.mp4",
-  "chars": 117
+  "chars": 117,
+  "threads": "JavaScript quiz: what does this print?\n\nconsole.log(0.1 + 0.2)\n\nReply with your answer before you watch.\n\n#JavaScript"
  },
  {
   "id": "i001",
@@ -36,7 +38,8 @@
    "Answer: NULL. Comparing with NULL gives NULL (unknown), not true. Use IS NULL.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i001-2027-01-03.mp4",
-  "chars": 131
+  "chars": 131,
+  "threads": "SQL interview question: what does this return?\n\nSELECT NULL = NULL;\n\nMost people say true. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h001",
@@ -54,7 +57,8 @@
    "Warning: Don't restart first. A restart throws away pg_stat_activity, the one place that shows what went wrong."
   ],
   "file": "v/noesis-h001-2027-01-03.mp4",
-  "chars": 278
+  "chars": 278,
+  "threads": "Your Postgres is slow. Don't restart it. Run these first.\n\n1. See what's running right now\n2. Check who is waiting, and on what\n3. Find the blockers\n4. Look for idle transactions holding locks\n5. Cancel the worst query, don't kill the server\n\nQueries in the thread.\n\n#PostgreSQL"
  },
  {
   "id": "q02",
@@ -67,7 +71,8 @@
    "The 3 tables are illustrative.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-q02-2027-01-07.mp4",
-  "chars": 222
+  "chars": 222,
+  "threads": "One trigger silently wrote to 3 tables. Your lineage map missed it.\n\nUntil now the map showed what procedures read and write. Triggers write too, and nobody sees them until an audit table fills up.\n\nThe 3 tables are illustrative.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i002",
@@ -80,7 +85,8 @@
    "Answer: False. 0.1 and 0.2 have no exact binary form. The sum is 0.30000000000000004.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i002-2027-01-04.mp4",
-  "chars": 140
+  "chars": 140,
+  "threads": "Python interview question: what does this print?\n\nprint(0.1 + 0.2 == 0.3)\n\nMost people say True. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h002",
@@ -98,7 +104,8 @@
    "Warning: If log_statement was 'none', the past is gone. Turn DDL logging on today so the next change has a name on it.\n\nWe're building GitQL by Noesis (free beta) so every schema change lands in Git, with a name on it. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-h002-2027-01-04.mp4",
-  "chars": 137
+  "chars": 137,
+  "threads": "Someone changed a table in prod. Find who, before the standup.\n\nThe queries are in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "q03",
@@ -111,7 +118,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-q03-2027-01-09.mp4",
-  "chars": 181
+  "chars": 181,
+  "threads": "Tenant 42 becomes 43 in your URL. No hack needed.\n\nThe most common multi-tenant dashboard leak: the tenant id travels from the browser, and the server believes it.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i003",
@@ -124,7 +132,8 @@
    "Answer: 0.30000000000000004. Binary floating point can't store 0.1 or 0.2 exactly.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i003-2027-01-05.mp4",
-  "chars": 146
+  "chars": 146,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(0.1 + 0.2)\n\nMost people say 0.3. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h003",
@@ -142,7 +151,8 @@
    "Warning: The slowest query is often not the problem. The one that runs 50,000 times a minute is. Sort by total time, not mean."
   ],
   "file": "v/noesis-h003-2027-01-05.mp4",
-  "chars": 262
+  "chars": 262,
+  "threads": "One query is eating your database. Find it in 30 seconds.\n\n1. Turn on pg_stat_statements\n2. Rank by total time\n3. Rank by rows read\n4. Explain the top one\n5. Reset and measure again after the fix\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "q06",
@@ -155,7 +165,8 @@
    "The 400 and 3 are illustrative.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-q06-2027-01-14.mp4",
-  "chars": 226
+  "chars": 226,
+  "threads": "Your diff shows 400 changed lines. Three of them matter.\n\nText diffs of SQL scripts drown real changes in formatting. GitQL diffs the schema itself: tables, columns, indexes, views and procedures as objects.\n\nThe 400 and 3 are illustrative.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i004",
@@ -168,7 +179,8 @@
    "Answer: 0. Integer divided by integer stays integer.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i004-2027-01-06.mp4",
-  "chars": 124
+  "chars": 124,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 1 / 2;\n\nMost people say 0.5. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h004",
@@ -186,7 +198,8 @@
    "Warning: Never delete files inside pg_wal by hand. You will corrupt the database. Fix what's holding the WAL instead."
   ],
   "file": "v/noesis-h004-2027-01-06.mp4",
-  "chars": 279
+  "chars": 279,
+  "threads": "Disk full at 2am. Postgres is about to stop. Do this, in order.\n\n1. Check the biggest databases\n2. Find the biggest tables\n3. Check if WAL is piling up\n4. Check the log folder size\n5. Drop a dead replication slot\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p001",
@@ -199,7 +212,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p001-2027-01-06.mp4",
-  "chars": 251
+  "chars": 251,
+  "threads": "Map a Postgres database in one command.\n\nThe CLI reads pg_catalog from a read-only session with a statement timeout and writes lineage.json on your machine. Any login that can connect works; it needs no SELECT on your tables.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#PostgreSQL"
  },
  {
   "id": "i005",
@@ -212,7 +226,8 @@
    "Answer: 2. Python rounds halves to the nearest even number: banker's rounding.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i005-2027-01-07.mp4",
-  "chars": 131
+  "chars": 131,
+  "threads": "Python interview question: what does this print?\n\nprint(round(2.5))\n\nMost people say 3. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h005",
@@ -230,7 +245,8 @@
    "Warning: Terminating rolls back that session's work. Check what it was doing before you end it."
   ],
   "file": "v/noesis-h005-2027-01-07.mp4",
-  "chars": 150
+  "chars": 150,
+  "threads": "Everything is stuck. Find the one session blocking the rest, in 30 seconds.\n\nThe queries are in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p002",
@@ -243,7 +259,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p002-2027-01-07.mp4",
-  "chars": 207
+  "chars": 207,
+  "threads": "Embed a dashboard with one web component.\n\nnoesis-embed ships a <noesis-dashboard> web component and a NoesisDashboard React component from the same source. Both render inside a Shadow DOM.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i006",
@@ -256,7 +273,8 @@
    "Answer: [object Object]. Both are converted to strings: '' plus '[object Object]'.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i006-2027-01-08.mp4",
-  "chars": 149
+  "chars": 149,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log([] + {})\n\nMost people say an error. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h006",
@@ -274,7 +292,8 @@
    "Warning: Point-in-time recovery only works if WAL archiving was on before the delete. Check archive_mode today."
   ],
   "file": "v/noesis-h006-2027-01-08.mp4",
-  "chars": 142
+  "chars": 142,
+  "threads": "Someone ran DELETE without WHERE. Here's how you get the rows back.\n\nThe queries are in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p003",
@@ -287,7 +306,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p003-2027-01-08.mp4",
-  "chars": 214
+  "chars": 214,
+  "threads": "Put your database schema in Git in three commands.\n\nGitQL reads the live catalog and stores every table, view and procedure as canonical SQL and YAML in your Git repository. Free during the beta.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i007",
@@ -300,7 +320,8 @@
    "Answer: NULL. One NULL makes the whole string NULL.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i007-2027-01-09.mp4",
-  "chars": 128
+  "chars": 128,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 'a' || NULL;\n\nMost people say a. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h007",
@@ -318,7 +339,8 @@
    "Warning: Table owners can drop their tables whatever you grant. Don't let the app login own your schema."
   ],
   "file": "v/noesis-h007-2027-01-09.mp4",
-  "chars": 268
+  "chars": 268,
+  "threads": "Who can drop your production tables right now? Check in one minute.\n\n1. List superusers\n2. List roles that can log in\n3. See who owns the tables\n4. Check grants on a table\n5. Check who is connected now\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p004",
@@ -331,7 +353,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p004-2027-01-09.mp4",
-  "chars": 234
+  "chars": 234,
+  "threads": "Your SQL Server procedures, mapped without db_datareader.\n\nThe scan only runs SELECTs against catalog views. VIEW DEFINITION reads sys.sql_modules; VIEW DATABASE STATE is only needed if you ask for row counts.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i008",
@@ -344,7 +367,8 @@
    "Answer: [1, 2, 3, 4]. b = a copies the reference, not the list. Both names point at one list.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i008-2027-01-10.mp4",
-  "chars": 162
+  "chars": 162,
+  "threads": "Python interview question: what does this print?\n\na = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)\n\nMost people say [1, 2, 3]. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h008",
@@ -362,7 +386,8 @@
    "Warning: A backup you have never restored is a hope, not a backup. The restore time is your real downtime."
   ],
   "file": "v/noesis-h008-2027-01-10.mp4",
-  "chars": 269
+  "chars": 269,
+  "threads": "You have backups. Have you ever restored one? Test it today.\n\n1. Take a logical backup\n2. Check the dump can be read\n3. Restore into a scratch database\n4. Compare row counts\n5. Time it and write it down\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "q08",
@@ -375,7 +400,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-q08-2027-01-17.mp4",
-  "chars": 242
+  "chars": 242,
+  "threads": "Exit code 1: you just deleted something still in use.\n\nnoesis-lineage diff compares two lineage.json files. It reports removed objects that something still depends on, new parse failures and new unresolved references.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i009",
@@ -388,7 +414,8 @@
    "Answer: object. A bug from the first JavaScript engine, kept for compatibility.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i009-2027-01-11.mp4",
-  "chars": 149
+  "chars": 149,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(typeof null)\n\nMost people say null. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h009",
@@ -406,7 +433,8 @@
    "Warning: A restart clears the DMVs and the plan cache. You lose the evidence and the slowness usually comes back."
   ],
   "file": "v/noesis-h009-2027-01-11.mp4",
-  "chars": 241
+  "chars": 241,
+  "threads": "SQL Server is slow. Don't restart it. Run these first.\n\n1. What's running now\n2. The SQL behind each request\n3. Who is blocking\n4. Top waits since startup\n5. Open transactions\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p005",
@@ -419,7 +447,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p005-2027-01-11.mp4",
-  "chars": 135
+  "chars": 135,
+  "threads": "The React component for customer dashboards.\n\nReact 19 is a peer dependency. The SDK is open source under Apache-2.0.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i010",
@@ -432,7 +461,8 @@
    "Answer: a. concat() treats NULL as an empty string.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i010-2027-01-12.mp4",
-  "chars": 137
+  "chars": 137,
+  "threads": "SQL interview question: what does this return?\n\nSELECT concat('a', NULL);\n\nMost people say NULL. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h010",
@@ -450,7 +480,8 @@
    "Warning: Restarting empties the buffer pool. Everything gets slower for a while after, on top of the original problem."
   ],
   "file": "v/noesis-h010-2027-01-12.mp4",
-  "chars": 231
+  "chars": 231,
+  "threads": "MySQL is slow. Don't restart it. Look here first.\n\n1. What's running\n2. Longest running queries\n3. Lock waits\n4. InnoDB status\n5. Kill just the query, not the connection\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p006",
@@ -463,7 +494,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p006-2027-01-12.mp4",
-  "chars": 192
+  "chars": 192,
+  "threads": "What changed in the schema since Friday? Ask status.\n\nGitQL's familiar commands: init, status, diff, commit, branch, merge, log, blame and revert, applied to schema objects.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i011",
@@ -476,7 +508,8 @@
    "Answer: [1, 1]. Default arguments are created once, when the function is defined, and then shared.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i011-2027-01-13.mp4",
-  "chars": 173
+  "chars": 173,
+  "threads": "Python interview question: what does this print?\n\ndef f(x=[]):\n    x.append(1)\n    return x\n\nf()\nprint(f())\n\nMost people say [1]. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h011",
@@ -494,7 +527,8 @@
    "Warning: The default trace rolls over after a few files. Read it today, or the change falls off the end.\n\nWe're building GitQL by Noesis (free beta) so every schema change lands in Git, with a name on it. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-h011-2027-01-13.mp4",
-  "chars": 264
+  "chars": 264,
+  "threads": "Someone altered a SQL Server table. The default trace may already know who.\n\n1. Find the default trace file\n2. Read recent schema changes\n3. Check when the object changed\n4. List who can alter it\n5. Add a DDL audit for next time\n\nQueries in the thread.\n\n#SQLServer"
  },
  {
   "id": "p007",
@@ -507,7 +541,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p007-2027-01-13.mp4",
-  "chars": 166
+  "chars": 166,
+  "threads": "lineage.json to a map you can click, offline.\n\nrender turns lineage.json into a self-contained lineage.html. It works with no network access.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i012",
@@ -520,7 +555,8 @@
    "Answer: number. NaN is a value of the number type.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i012-2027-01-14.mp4",
-  "chars": 147
+  "chars": 147,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(typeof NaN)\n\nMost people say NaN. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h012",
@@ -538,7 +574,8 @@
    "Warning: Raise work_mem carefully. It's per operation, so 100 connections can each use it several times over."
   ],
   "file": "v/noesis-h012-2027-01-14.mp4",
-  "chars": 240
+  "chars": 240,
+  "threads": "Postgres ships tuned for a tiny laptop. Check these settings.\n\n1. shared_buffers\n2. effective_cache_size\n3. work_mem\n4. random_page_cost on SSDs\n5. Timeouts that protect you\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "q10",
@@ -551,7 +588,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-q10-2027-01-21.mp4",
-  "chars": 199
+  "chars": 199,
+  "threads": "12,34,567. Your dashboard says 1,234,567.\n\nIndian digit grouping puts commas after the first three digits, then every two: 12,34,567. Intl.NumberFormat('en-IN') does it in one line.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i013",
@@ -564,7 +602,8 @@
    "Answer: 2 | 1. COUNT(*) counts rows. COUNT(x) skips NULLs.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i013-2027-01-15.mp4",
-  "chars": 175
+  "chars": 175,
+  "threads": "SQL interview question: what does this return?\n\nSELECT COUNT(*), COUNT(x)\nFROM (VALUES (1), (NULL))\n  AS t(x);\n\nMost people say 2 | 2. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h013",
@@ -582,7 +621,8 @@
    "Warning: The binlog shows what and when, not always who. Don't leave the general log on. It grows fast.\n\nWe're building GitQL by Noesis (free beta) so every schema change lands in Git, with a name on it. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-h013-2027-01-15.mp4",
-  "chars": 266
+  "chars": 266,
+  "threads": "Someone changed a MySQL table. Find the statement and the time.\n\n1. Check the table's last change\n2. Is the binary log on?\n3. Search the binlog for the table\n4. Who has ALTER\n5. Keep DDL history next time\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p008",
@@ -595,7 +635,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p008-2027-01-15.mp4",
-  "chars": 204
+  "chars": 204,
+  "threads": "Where does this view's data come from? Ask upstream.\n\nimpact traces downstream, upstream or both, at object or column level, offline from lineage.json. --max-depth defaults to 20.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i014",
@@ -608,7 +649,8 @@
    "Answer: True. Any non-empty string is truthy, including the word False.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i014-2027-01-16.mp4",
-  "chars": 138
+  "chars": 138,
+  "threads": "Python interview question: what does this print?\n\nprint(bool(\"False\"))\n\nMost people say False. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h014",
@@ -627,7 +669,8 @@
    "Warning: The plan cache empties on restart and under memory pressure. Query Store keeps history. Turn it on first."
   ],
   "file": "v/noesis-h014-2027-01-16.mp4",
-  "chars": 252
+  "chars": 252,
+  "threads": "SQL Server at 100% CPU. Find the query doing it.\n\n1. Top CPU queries in the plan cache\n2. Running right now, by CPU\n3. Turn on Query Store\n4. Top queries from Query Store\n5. Get its plan\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "q14",
@@ -640,7 +683,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-q14-2027-01-28.mp4",
-  "chars": 203
+  "chars": 203,
+  "threads": "Prod schema changed at 2am. Nobody reviewed it. Did you?\n\nSchema drift is when production no longer matches what you reviewed: a hand edit, a hotfix, an index someone forgot to script.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i015",
@@ -653,7 +697,8 @@
    "Answer: false. NaN is the only value not equal to itself.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i015-2027-01-17.mp4",
-  "chars": 149
+  "chars": 149,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(NaN === NaN)\n\nMost people say true. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h015",
@@ -671,7 +716,8 @@
    "Warning: Every index slows down writes. Add the one the slow query needs, not one per column."
   ],
   "file": "v/noesis-h015-2027-01-17.mp4",
-  "chars": 280
+  "chars": 280,
+  "threads": "Four signs your Postgres table is missing an index.\n\n1. Tables read by sequential scan\n2. A Seq Scan in the plan with a filter\n3. Foreign keys with no index\n4. Create it without locking writes\n5. Confirm it's used\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "q12",
@@ -684,7 +730,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-q12-2027-01-24.mp4",
-  "chars": 259
+  "chars": 259,
+  "threads": "No database connection? You still get lineage, in 6 dialects.\n\nNo credentials? No problem. noesis-lineage scan-files builds lineage.json from the .sql files in a folder, with --dialect tsql, postgres, mysql, oracle, snowflake or ansi.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i016",
@@ -697,7 +744,8 @@
    "Answer: NULL. 1 <> NULL is unknown, so NOT IN can never be true.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i016-2027-01-18.mp4",
-  "chars": 138
+  "chars": 138,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 1 NOT IN (2, NULL);\n\nMost people say true. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h016",
@@ -715,7 +763,8 @@
    "Warning: Sort by total time, not average. A 20ms query that runs every request beats a 10s report."
   ],
   "file": "v/noesis-h016-2027-01-18.mp4",
-  "chars": 258
+  "chars": 258,
+  "threads": "Which query is hurting MySQL the most? performance_schema already knows.\n\n1. Top statements by total time\n2. The sys schema shortcut\n3. Queries that scan whole tables\n4. Explain the worst one\n5. Reset and compare after the fix\n\nQueries in the thread.\n\n#MySQL"
  },
  {
   "id": "p009",
@@ -728,7 +777,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p009-2027-01-18.mp4",
-  "chars": 185
+  "chars": 185,
+  "threads": "Your embed token lives 15 minutes, at most.\n\nNever mint tokens from the browser, and never ship the API key to the client. getToken lets the SDK refresh before expiry.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i017",
@@ -741,7 +791,8 @@
    "Answer: {True: 'b'}. True == 1 and they hash the same, so they are one key. The first key stays, the last value wins.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i017-2027-01-19.mp4",
-  "chars": 158
+  "chars": 158,
+  "threads": "Python interview question: what does this print?\n\nprint({True: 'a', 1: 'b'})\n\nMost people say {True: 'a', 1: 'b'}. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h017",
@@ -759,7 +810,8 @@
    "Warning: Don't switch to SIMPLE and shrink as a habit. You break point-in-time recovery. Fix the reason in log_reuse_wait_desc."
   ],
   "file": "v/noesis-h017-2027-01-19.mp4",
-  "chars": 273
+  "chars": 273,
+  "threads": "Error 9002: the transaction log is full. Here's why, and the fix.\n\n1. Ask SQL Server why\n2. How full each log is\n3. If it says LOG_BACKUP, back it up\n4. If ACTIVE_TRANSACTION, find it\n5. Schedule log backups\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p010",
@@ -772,7 +824,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p010-2027-01-19.mp4",
-  "chars": 261
+  "chars": 261,
+  "threads": "Fail the pull request when a change breaks something.\n\ndiff compares two lineage.json files. --fail-on takes removed, removed-dependents, parse-regressions or any. Exit codes: 0 no failing change, 1 a condition matched, 2 invalid input.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i018",
@@ -785,7 +838,8 @@
    "Answer: [ 10, 100, 9 ]. sort() compares as strings by default. Pass (a, b) => a - b.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i018-2027-01-20.mp4",
-  "chars": 167
+  "chars": 167,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log([10, 9, 100].sort())\n\nMost people say [ 9, 10, 100 ]. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h018",
@@ -803,7 +857,8 @@
    "Warning: Raising max_connections is not the fix. Each connection costs memory. Pool them instead."
   ],
   "file": "v/noesis-h018-2027-01-20.mp4",
-  "chars": 278
+  "chars": 278,
+  "threads": "FATAL: too many connections. Here's what's actually eating them.\n\n1. Count connections by state\n2. Count by app and user\n3. Check the limit\n4. Find idle connections older than 10 minutes\n5. Put a pooler in front\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p011",
@@ -816,7 +871,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p011-2027-01-20.mp4",
-  "chars": 137
+  "chars": 137,
+  "threads": "Work on a schema change in a branch.\n\nBranches, commits and three-way merges for schema objects, with clear conflicts.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i019",
@@ -829,7 +885,8 @@
    "Answer: true. A match makes IN true, even with a NULL in the list.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i019-2027-01-21.mp4",
-  "chars": 134
+  "chars": 134,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 1 IN (1, NULL);\n\nMost people say NULL. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h019",
@@ -847,7 +904,8 @@
    "Warning: Check every replica has read a binlog before you purge it, or the replica breaks."
   ],
   "file": "v/noesis-h019-2027-01-21.mp4",
-  "chars": 249
+  "chars": 249,
+  "threads": "MySQL disk is full. Usually it's not your data. Check these.\n\n1. Binary logs on disk\n2. How long binlogs are kept\n3. Biggest tables\n4. Purge old binlogs safely\n5. Check the temp directory\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p012",
@@ -860,7 +918,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p012-2027-01-21.mp4",
-  "chars": 168
+  "chars": 168,
+  "threads": "The API key never touches the browser.\n\nEmbed tokens are minted server-side with the workspace API key, last 15 minutes at most, and carry one tenant.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i020",
@@ -873,7 +932,8 @@
    "Answer: False. An empty list is falsy, but it is not equal to False.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i020-2027-01-22.mp4",
-  "chars": 135
+  "chars": 135,
+  "threads": "Python interview question: what does this print?\n\nprint([] == False)\n\nMost people say True. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h020",
@@ -892,7 +952,8 @@
    "Warning: KILL rolls back its open transaction, and a big rollback can take as long as the work did. Check first."
   ],
   "file": "v/noesis-h020-2027-01-22.mp4",
-  "chars": 260
+  "chars": 260,
+  "threads": "Users are stuck. Find the head of the SQL Server blocking chain.\n\n1. Blocked sessions\n2. The head blocker: blocks others, blocked by nobody\n3. What it last ran\n4. Its locks\n5. End it if you must\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p013",
@@ -905,7 +966,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p013-2027-01-22.mp4",
-  "chars": 233
+  "chars": 233,
+  "threads": "Lineage from .sql files. No database connection at all.\n\nscan-files reads *.sql recursively, honours .gitignore and splits GO batches for tsql. Every node carries source file and line, relative to the folder.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i021",
@@ -918,7 +980,8 @@
    "Answer: 2. - only works on numbers, so '5' is converted.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i021-2027-01-23.mp4",
-  "chars": 149
+  "chars": 149,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(\"5\" - 3)\n\nMost people say an error. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h021",
@@ -936,7 +999,8 @@
    "Warning: On a quiet primary, replay timestamp lag grows even when nothing is wrong. Compare LSNs, not just time."
   ],
   "file": "v/noesis-h021-2027-01-23.mp4",
-  "chars": 277
+  "chars": 277,
+  "threads": "Your read replica is minutes behind. Check this before users notice.\n\n1. On the primary: lag per replica\n2. In bytes\n3. On the replica: time behind\n4. Look for long queries on the replica\n5. Check for conflicts\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "q16",
@@ -949,7 +1013,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-q16-2027-01-31.mp4",
-  "chars": 206
+  "chars": 206,
+  "threads": "Find tables nobody uses in your SQL Server. One command.\n\nnoesis-lineage unused reads your lineage.json and lists objects nothing in the database references, plus broken references.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i022",
@@ -962,7 +1027,8 @@
    "Answer: NULL. SUM of only NULLs is NULL, not 0. Wrap it in COALESCE.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i022-2027-01-24.mp4",
-  "chars": 159
+  "chars": 159,
+  "threads": "SQL interview question: what does this return?\n\nSELECT SUM(x)\nFROM (VALUES (NULL::int))\n  AS t(x);\n\nMost people say 0. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h022",
@@ -981,7 +1047,8 @@
    "Warning: VERIFYONLY checks the file, not your data. Only a real restore proves the backup works."
   ],
   "file": "v/noesis-h022-2027-01-24.mp4",
-  "chars": 252
+  "chars": 252,
+  "threads": "When did each SQL Server database last get backed up? One query.\n\n1. Last full, diff and log backup per database\n2. Verify the file is readable\n3. Add checksums to backups\n4. Restore as a copy to prove it\n5. Check it\n\nQueries in the thread.\n\n#SQLServer"
  },
  {
   "id": "p014",
@@ -994,7 +1061,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p014-2027-01-24.mp4",
-  "chars": 172
+  "chars": 172,
+  "threads": "Two people changed the same table. GitQL shows the conflict.\n\nMerges resolve three ways with clear conflicts, because diffs are per object, not per line.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i023",
@@ -1007,7 +1075,8 @@
    "Answer: ['10', '100', '9']. Strings sort character by character, so '100' comes before '9'.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i023-2027-01-25.mp4",
-  "chars": 164
+  "chars": 164,
+  "threads": "Python interview question: what does this print?\n\nprint(sorted([\"10\", \"9\", \"100\"]))\n\nMost people say ['9', '10', '100']. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h023",
@@ -1025,7 +1094,8 @@
    "Warning: Deadlocks are normal under load. Retry them in the app, and touch rows in the same order everywhere."
   ],
   "file": "v/noesis-h023-2027-01-25.mp4",
-  "chars": 248
+  "chars": 248,
+  "threads": "MySQL says deadlock found. Here's how to read what happened.\n\n1. The last deadlock\n2. Log every deadlock, not just the last\n3. Current lock waits\n4. Open transactions\n5. Retry in the app\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "q19",
@@ -1038,7 +1108,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-q19-2027-02-06.mp4",
-  "chars": 252
+  "chars": 252,
+  "threads": "2 customers, 1 cache key: you served the wrong chart.\n\nA shared cache key is one of the seven multi-tenant mistakes in our guide. If the tenant isn't part of the key, two customers with the same dashboard can get each other's results.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i024",
@@ -1051,7 +1122,8 @@
    "Answer: 53. + with a string concatenates.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i024-2027-01-26.mp4",
-  "chars": 142
+  "chars": 142,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(\"5\" + 3)\n\nMost people say 8. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h024",
@@ -1069,7 +1141,8 @@
    "Warning: Vacuum can't clean rows any open transaction might still see. One forgotten BEGIN stops cleanup everywhere."
   ],
   "file": "v/noesis-h024-2027-01-26.mp4",
-  "chars": 254
+  "chars": 254,
+  "threads": "One open transaction can bloat every table. Find it.\n\n1. Oldest open transactions\n2. Idle in transaction is the worst kind\n3. See if vacuum is being held back\n4. Check prepared transactions too\n5. Set a safety timeout\n\nQueries in the thread.\n\n#PostgreSQL"
  },
  {
   "id": "p015",
@@ -1082,7 +1155,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p015-2027-01-26.mp4",
-  "chars": 214
+  "chars": 214,
+  "threads": "Which procedures write to this table? Don't grep for it.\n\nEdges are reads, writes, calls, fk, references and fires. Dynamic SQL built at run time is marked partial with a dynamic_sql issue.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i025",
@@ -1095,7 +1169,8 @@
    "Answer: 3 | 2. numeric rounds halves away from zero; float8 rounds to even.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i025-2027-01-27.mp4",
-  "chars": 158
+  "chars": 158,
+  "threads": "SQL interview question: what does this return?\n\nSELECT round(2.5),\n       round(2.5::float8);\n\nMost people say 3 | 3. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h025",
@@ -1113,7 +1188,8 @@
    "Warning: Groups count. A Windows group in sysadmin gives every member full control. Expand the group too."
   ],
   "file": "v/noesis-h025-2027-01-27.mp4",
-  "chars": 256
+  "chars": 256,
+  "threads": "Who can do anything on your SQL Server? Check in one query.\n\n1. Members of sysadmin\n2. Is sa enabled?\n3. db_owner in each database\n4. Logins without password policy\n5. Who has CONTROL SERVER\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "q21",
@@ -1126,7 +1202,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-q21-2027-02-09.mp4",
-  "chars": 210
+  "chars": 210,
+  "threads": "Before you drop 1 column, GitQL warns you.\n\ngitql plan turns your schema changes into dependency-ordered SQL in a file you can review, with warnings on destructive steps like dropped columns.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i026",
@@ -1139,7 +1216,8 @@
    "Answer: -5. Floor division rounds toward minus infinity, not toward zero.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i026-2027-01-28.mp4",
-  "chars": 129
+  "chars": 129,
+  "threads": "Python interview question: what does this print?\n\nprint(9 // -2)\n\nMost people say -4. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h026",
@@ -1157,7 +1235,8 @@
    "Warning: Don't wipe the server yet. Take a copy of the logs first, or you destroy the evidence."
   ],
   "file": "v/noesis-h026-2027-01-28.mp4",
-  "chars": 266
+  "chars": 266,
+  "threads": "Think someone got into your database? Check these five things now.\n\n1. Who is connected, and from where\n2. Roles you don't recognise\n3. Recent heavy reads of sensitive tables\n4. Unexpected queries\n5. Where logins are allowed from\n\nQueries in the thread.\n\n#PostgreSQL"
  },
  {
   "id": "p016",
@@ -1170,7 +1249,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p016-2027-01-28.mp4",
-  "chars": 198
+  "chars": 198,
+  "threads": "One column, every place it flows.\n\nColumn edges link a source column to a target column with a kind of direct, transform or aggregate, plus the expression when there is one.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i027",
@@ -1183,7 +1263,8 @@
    "Answer: false. 3 > 2 is true, and true > 1 is 1 > 1.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i027-2027-01-29.mp4",
-  "chars": 147
+  "chars": 147,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(3 > 2 > 1)\n\nMost people say true. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h027",
@@ -1201,7 +1282,8 @@
    "Warning: --single-transaction is only consistent for InnoDB. MyISAM tables in the dump can still be mid-change."
   ],
   "file": "v/noesis-h027-2027-01-29.mp4",
-  "chars": 260
+  "chars": 260,
+  "threads": "Your MySQL backup has never been restored? Prove it works today.\n\n1. Take a consistent dump\n2. Restore into a scratch database\n3. Compare row counts\n4. Check routines came across\n5. Time the restore\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p017",
@@ -1214,7 +1296,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p017-2027-01-29.mp4",
-  "chars": 192
+  "chars": 192,
+  "threads": "Only your domain can embed your dashboards.\n\nAdd your origin under Settings → Embed settings → Allowed origins in the Noesis console. Embeds from other origins are refused.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i028",
@@ -1227,7 +1310,8 @@
    "Answer: true. Decimal literals are numeric in PostgreSQL: exact, unlike floats.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i028-2027-01-30.mp4",
-  "chars": 136
+  "chars": 136,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 0.1 + 0.2 = 0.3;\n\nMost people say false. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h028",
@@ -1245,7 +1329,8 @@
    "Warning: Restore to a copy, never over prod. Restoring over prod also loses everything written since."
   ],
   "file": "v/noesis-h028-2027-01-30.mp4",
-  "chars": 258
+  "chars": 258,
+  "threads": "Rows deleted in SQL Server. Get them back without overwriting prod.\n\n1. Find the time of the delete\n2. Take a tail-log backup\n3. Restore a copy to just before it\n4. Roll the log forward to that moment\n5. Copy the rows back\n\nQueries in the thread.\n\n#SQLServer"
  },
  {
   "id": "q18",
@@ -1258,7 +1343,8 @@
    "The 7 is illustrative: run it on your own database.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-q18-2027-02-04.mp4",
-  "chars": 191
+  "chars": 191,
+  "threads": "Rename one column. 7 objects break. Know which first.\n\nColumn-level lineage answers the question table-level maps can't: if this column changes, which objects use it?\n\nThe 7 is illustrative: run it on your own database.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i029",
@@ -1271,7 +1357,8 @@
    "Answer: 2. In Python the result of % takes the sign of the divisor.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i029-2027-01-31.mp4",
-  "chars": 128
+  "chars": 128,
+  "threads": "Python interview question: what does this print?\n\nprint(-7 % 3)\n\nMost people say -1. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h029",
@@ -1289,7 +1376,8 @@
    "Warning: DROP COLUMN fails on dependent views, but a function body is only checked when it runs. It breaks later, in prod.\n\nWe build Lineage by Noesis, a free, open-source CLI that maps these dependencies for you. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-h029-2027-01-31.mp4",
-  "chars": 273
+  "chars": 273,
+  "threads": "About to drop a column in Postgres? Find what breaks first.\n\n1. Views that use the table\n2. Functions that mention the column\n3. Indexes on it\n4. Is anything still reading it?\n5. Drop it with a lock timeout\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p018",
@@ -1302,7 +1390,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p018-2027-01-31.mp4",
-  "chars": 199
+  "chars": 199,
+  "threads": "Formatting changes don't show up as schema changes.\n\nSemantic diffs compare tables, columns, indexes, views and procedures as objects, so formatting changes don't show up as noise.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i030",
@@ -1315,7 +1404,8 @@
    "Answer: true. == converts '' to the number 0.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i030-2027-02-01.mp4",
-  "chars": 146
+  "chars": 146,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(0 == \"\")\n\nMost people say false. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h030",
@@ -1333,7 +1423,8 @@
    "Warning: The app login should never have GRANT OPTION or SUPER. If it's stolen, so is your whole server."
   ],
   "file": "v/noesis-h030-2027-02-01.mp4",
-  "chars": 265
+  "chars": 265,
+  "threads": "Which MySQL users can do everything? Check now.\n\n1. Users with global privileges\n2. Accounts that can log in from anywhere\n3. Accounts with no password\n4. One user's grants\n5. Take back what's not needed\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p019",
@@ -1346,7 +1437,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p019-2027-02-01.mp4",
-  "chars": 228
+  "chars": 228,
+  "threads": "The tenant filter your frontend can't change.\n\nTenant isolation: the filter comes only from a verified embed token and is injected server-side on every query. Every embeddable dataset must have a tenant_column.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i031",
@@ -1359,7 +1451,8 @@
    "Answer: false. Cast to float8 and you get binary rounding again.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i031-2027-02-02.mp4",
-  "chars": 164
+  "chars": 164,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 0.1::float8 + 0.2::float8\n     = 0.3::float8;\n\nMost people say true. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h031",
@@ -1377,7 +1470,8 @@
    "Warning: Change one setting at a time and measure. The right values depend on your cores, RAM and workload."
   ],
   "file": "v/noesis-h031-2027-02-02.mp4",
-  "chars": 238
+  "chars": 238,
+  "threads": "Three SQL Server defaults that hurt production. Check yours.\n\n1. Max server memory\n2. Cost threshold for parallelism\n3. MAXDOP\n4. Autogrowth in percent\n5. Change one safely\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p020",
@@ -1390,7 +1484,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p020-2027-02-02.mp4",
-  "chars": 196
+  "chars": 196,
+  "threads": "Stored procedure business rules, pulled out for you.\n\nEach module's rules (filters, joins, aggregations) are recorded per node. Read them in the offline viewer or the app.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i032",
@@ -1403,7 +1498,8 @@
    "Answer: 512. ** is right-associative: 3 ** 2 runs first, then 2 ** 9.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i032-2027-02-03.mp4",
-  "chars": 133
+  "chars": 133,
+  "threads": "Python interview question: what does this print?\n\nprint(2 ** 3 ** 2)\n\nMost people say 64. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h032",
@@ -1421,7 +1517,8 @@
    "Warning: VACUUM FULL gives space back but locks the table for the whole run. Don't run it on a busy table at noon."
   ],
   "file": "v/noesis-h032-2027-02-03.mp4",
-  "chars": 258
+  "chars": 258,
+  "threads": "Your Postgres table is twice the size it should be. Check for bloat.\n\n1. Dead rows per table\n2. When vacuum last ran\n3. Table and index size\n4. Vacuum it now\n5. Tune autovacuum for hot tables\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p021",
@@ -1434,7 +1531,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p021-2027-02-03.mp4",
-  "chars": 203
+  "chars": 203,
+  "threads": "Partitions counted as tables? Not in this map.\n\nPostgreSQL partitions are part of their partitioned table. Overloaded functions share one node with the lineage of every overload.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i033",
@@ -1447,7 +1545,8 @@
    "Answer: true. == treats null and undefined as equal to each other only.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i033-2027-02-04.mp4",
-  "chars": 156
+  "chars": 156,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(null == undefined)\n\nMost people say false. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h033",
@@ -1465,7 +1564,8 @@
    "Warning: Replay into a copy, never into prod. A database name in the binlog can still point at sales, so check before you pipe it."
   ],
   "file": "v/noesis-h033-2027-02-04.mp4",
-  "chars": 265
+  "chars": 265,
+  "threads": "Rows deleted in MySQL. The binlog can get them back.\n\n1. Confirm row-based binlog\n2. Find the delete\n3. Restore last night's dump to a copy\n4. Replay the binlog up to just before it\n5. Copy the rows back\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "q25",
@@ -1478,7 +1578,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-q25-2027-02-16.mp4",
-  "chars": 159
+  "chars": 159,
+  "threads": "Building dashboards in-house? Charts aren't what costs you.\n\nBuild vs buy for customer-facing analytics: the chart library is the small part.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i034",
@@ -1491,7 +1592,8 @@
    "Answer: 3. char(n) ignores trailing spaces when you measure or compare it.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i034-2027-02-05.mp4",
-  "chars": 141
+  "chars": 141,
+  "threads": "SQL interview question: what does this return?\n\nSELECT length('abc  '::char(5));\n\nMost people say 5. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h034",
@@ -1510,7 +1612,8 @@
    "Warning: The suggestions overlap and ignore write cost. Merge similar ones instead of creating them all. ONLINE needs Enterprise or Azure SQL."
   ],
   "file": "v/noesis-h034-2027-02-05.mp4",
-  "chars": 277
+  "chars": 277,
+  "threads": "SQL Server already knows which indexes you're missing. Ask it.\n\n1. The missing index DMVs\n2. Check indexes that already exist\n3. Look at the plan of the slow query\n4. Create the index online\n5. Confirm it's used\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p022",
@@ -1523,7 +1626,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p022-2027-02-05.mp4",
-  "chars": 212
+  "chars": 212,
+  "threads": "Generate the migration instead of writing it.\n\nReviewable migration plans: dependency-ordered SQL with warnings before destructive steps, written to a file and dry-run before anything executes.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i035",
@@ -1536,7 +1640,8 @@
    "Answer: True. Python chains comparisons: 3 > 2 and 2 > 1.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i035-2027-02-06.mp4",
-  "chars": 134
+  "chars": 134,
+  "threads": "Python interview question: what does this print?\n\nprint(3 > 2 > 1)\n\nMost people say False. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h035",
@@ -1554,7 +1659,8 @@
    "Warning: The hard stop is near 2 billion. Long before that, an old open transaction or a stale slot is what stops the freeze."
   ],
   "file": "v/noesis-h035-2027-02-06.mp4",
-  "chars": 257
+  "chars": 257,
+  "threads": "Postgres can stop accepting writes to protect itself. Check how close you are.\n\n1. Transaction ID age per database\n2. Oldest tables\n3. The limit autovacuum works to\n4. What's blocking the freeze\n5. Freeze the worst table\n\nQueries in the thread.\n\n#PostgreSQL"
  },
  {
   "id": "q23",
@@ -1567,7 +1673,8 @@
    "The 30 seconds is illustrative.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-q23-2027-02-13.mp4",
-  "chars": 264
+  "chars": 264,
+  "threads": "AI wrote your migration in 30 seconds. It never checked what breaks.\n\nCoding agents write migrations without knowing what depends on what. noesis-lineage-mcp lets them summarise lineage.json, find objects and trace column or object impact.\n\nThe 30 seconds is illustrative.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i036",
@@ -1580,7 +1687,8 @@
    "Answer: true. Both sides become the number 0.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i036-2027-02-07.mp4",
-  "chars": 150
+  "chars": 150,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log([] == false)\n\nMost people say false. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h036",
@@ -1598,7 +1706,8 @@
    "Warning: A sleeping session with an open transaction holds its locks forever. That's usually an app bug, not load."
   ],
   "file": "v/noesis-h036-2027-02-07.mp4",
-  "chars": 137
+  "chars": 137,
+  "threads": "Too many SQL Server connections? See which app is opening them.\n\nThe queries are in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p023",
@@ -1611,7 +1720,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p023-2027-02-07.mp4",
-  "chars": 249
+  "chars": 249,
+  "threads": "Connect your database with a read-only login.\n\nEmbed connects read-only with statement timeouts and row caps. A write-capable login is usable only after an admin accepts it, and queries still run in transactions that can't persist.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i037",
@@ -1624,7 +1734,8 @@
    "Answer: ERROR: date/time field value out of range: \"2027-02-29\". 2027 isn't a leap year.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i037-2027-02-08.mp4",
-  "chars": 144
+  "chars": 144,
+  "threads": "SQL interview question: what does this return?\n\nSELECT '2027-02-29'::date;\n\nMost people say 2027-03-01. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h037",
@@ -1642,7 +1753,8 @@
    "Warning: Don't give InnoDB all the RAM. Leave room for the OS and connections, or the server starts swapping."
   ],
   "file": "v/noesis-h037-2027-02-08.mp4",
-  "chars": 230
+  "chars": 230,
+  "threads": "MySQL's defaults are set for a small box. Check these four.\n\n1. Buffer pool size\n2. Redo log capacity\n3. Max connections\n4. Slow query log\n5. Set the buffer pool online\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p024",
@@ -1655,7 +1767,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p024-2027-02-08.mp4",
-  "chars": 176
+  "chars": 176,
+  "threads": "Scan one schema, not the whole database.\n\n--schema NAME is repeatable. With it, only selected schemas count towards --max-objects (200,000 by default).\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i038",
@@ -1668,7 +1781,8 @@
    "Answer: int. Parentheses alone don't make a tuple. The comma does.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i038-2027-02-09.mp4",
-  "chars": 149
+  "chars": 149,
+  "threads": "Python interview question: what does this print?\n\nt = (1)\nprint(type(t).__name__)\n\nMost people say tuple. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h038",
@@ -1686,7 +1800,8 @@
    "Warning: Changing the type rewrites the table and its indexes under a lock. Start at 50 percent, not at 99."
   ],
   "file": "v/noesis-h038-2027-02-09.mp4",
-  "chars": 259
+  "chars": 259,
+  "threads": "An integer id stops at 2,147,483,647. Check which tables are close.\n\n1. Sequences and how full they are\n2. Integer primary keys\n3. Foreign keys that point at it\n4. Plan the change to bigint\n5. New tables: start with bigint\n\nQueries in the thread.\n\n#PostgreSQL"
  },
  {
   "id": "q27",
@@ -1699,7 +1814,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-q27-2027-02-20.mp4",
-  "chars": 268
+  "chars": 268,
+  "threads": "Who added this index? 1 command shows you, not Slack.\n\nWhen a schema change surprises you, the first question is who made it and why. gitql log and gitql blame answer it for tables, columns, indexes, views and procedures, and gitql revert undoes it.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i039",
@@ -1712,7 +1828,8 @@
    "Answer: true. Every object, including an empty array, is truthy.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i039-2027-02-10.mp4",
-  "chars": 143
+  "chars": 143,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(!![])\n\nMost people say false. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h039",
@@ -1730,7 +1847,8 @@
    "Warning: Long read queries on a readable secondary can block redo. Lag there can be your own reports."
   ],
   "file": "v/noesis-h039-2027-02-10.mp4",
-  "chars": 252
+  "chars": 252,
+  "threads": "Your SQL Server secondary is behind. Measure how far.\n\n1. Queues per database\n2. Redo rate\n3. Time of last commit on each side\n4. Replica health\n5. Look for blocked redo on the secondary\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p025",
@@ -1743,7 +1861,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p025-2027-02-10.mp4",
-  "chars": 210
+  "chars": 210,
+  "threads": "MySQL lineage, with no dependency catalog.\n\nMySQL and MariaDB: reads information_schema for every non-system schema. TLS is on and verified by default. Routine bodies need SHOW_ROUTINE.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i040",
@@ -1756,7 +1875,8 @@
    "Answer: 2027-02-28 00:00:00. Adding a month clamps to the last day of February.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i040-2027-02-11.mp4",
-  "chars": 167
+  "chars": 167,
+  "threads": "SQL interview question: what does this return?\n\nSELECT DATE '2027-01-31'\n     + INTERVAL '1 month';\n\nMost people say an error. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h040",
@@ -1774,7 +1894,8 @@
    "Warning: Examining a million rows to send ten is the signal. An index on every column is not the answer."
   ],
   "file": "v/noesis-h040-2027-02-11.mp4",
-  "chars": 241
+  "chars": 241,
+  "threads": "Signs your MySQL table needs an index.\n\n1. Statements doing full scans\n2. EXPLAIN shows type ALL\n3. Rows examined vs rows sent\n4. Add it without blocking writes\n5. Check it's used\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p026",
@@ -1787,7 +1908,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p026-2027-02-11.mp4",
-  "chars": 156
+  "chars": 156,
+  "threads": "Theme the embedded dashboard with CSS variables.\n\nThe SDK is themeable with CSS custom properties. See the Theming page in the Embed docs.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i041",
@@ -1800,7 +1922,8 @@
    "Answer: [[1, 0], [1, 0]]. * 2 repeats the reference to the same inner list.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i041-2027-02-12.mp4",
-  "chars": 167
+  "chars": 167,
+  "threads": "Python interview question: what does this print?\n\na = [[0] * 2] * 2\na[0][0] = 1\nprint(a)\n\nMost people say [[1, 0], [0, 0]]. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h041",
@@ -1818,7 +1941,8 @@
    "Warning: The ALTER waits behind one long query, and every new query waits behind the ALTER. lock_timeout breaks the chain.\n\nWe're building GitQL by Noesis (free beta) so every schema change lands in Git, with a name on it. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-h041-2027-02-12.mp4",
-  "chars": 147
+  "chars": 147,
+  "threads": "A tiny ALTER TABLE froze your whole app. Here's why, and how to stop it.\n\nThe queries are in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "q28",
@@ -1831,7 +1955,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-q28-2027-02-21.mp4",
-  "chars": 278
+  "chars": 278,
+  "threads": "200,000 objects. One scan. Bounded time.\n\nLineage scans very large databases completely, in bounded time. --timeout is 120 seconds per catalog query and --max-objects is 200,000 by default. A lineage file holds up to 200,000 objects and 1,000,000 edges.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i042",
@@ -1844,7 +1969,8 @@
    "Answer: -Infinity. max of nothing starts from -Infinity.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i042-2027-02-13.mp4",
-  "chars": 145
+  "chars": 145,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(Math.max())\n\nMost people say 0. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h042",
@@ -1862,7 +1988,8 @@
    "Warning: Without XACT_ABORT, a client timeout can leave the transaction open. The app thinks it failed, SQL Server doesn't."
   ],
   "file": "v/noesis-h042-2027-02-13.mp4",
-  "chars": 260
+  "chars": 260,
+  "threads": "One open SQL Server transaction can fill your log. Find it.\n\n1. Oldest active transaction\n2. Transactions and their age\n3. Log used per transaction\n4. Who owns it\n5. Set XACT_ABORT in procedures\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p027",
@@ -1875,7 +2002,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p027-2027-02-13.mp4",
-  "chars": 169
+  "chars": 169,
+  "threads": "Catch schema drift in CI, before it bites.\n\ngitql drift compares a live database with the committed schema and can fail the pipeline when they differ.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i043",
@@ -1888,7 +2016,8 @@
    "Answer: 28. Date minus date gives whole days.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i043-2027-02-14.mp4",
-  "chars": 160
+  "chars": 160,
+  "threads": "SQL interview question: what does this return?\n\nSELECT DATE '2027-03-01'\n     - DATE '2027-02-01';\n\nMost people say 29. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h043",
@@ -1906,7 +2035,8 @@
    "Warning: An index unused on the primary may serve every report on a replica. Check all servers before dropping."
   ],
   "file": "v/noesis-h043-2027-02-14.mp4",
-  "chars": 267
+  "chars": 267,
+  "threads": "Some of your Postgres indexes are never used. They still slow every write.\n\n1. Indexes with zero scans\n2. Skip unique and primary keys\n3. Check how long stats have been collecting\n4. Check the replicas too\n5. Drop without blocking\n\nQueries in the thread.\n\n#PostgreSQL"
  },
  {
   "id": "p028",
@@ -1919,7 +2049,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p028-2027-02-14.mp4",
-  "chars": 212
+  "chars": 212,
+  "threads": "Oracle packages, mapped. No Oracle Client install.\n\nOracle: --server is the host, --port defaults to 1521, --database is the service name. ALL_SOURCE only shows code the user may execute.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i044",
@@ -1932,7 +2063,8 @@
    "Answer: 2. bool is a subclass of int. True is 1.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i044-2027-02-15.mp4",
-  "chars": 139
+  "chars": 139,
+  "threads": "Python interview question: what does this print?\n\nprint(True + True)\n\nMost people say an error. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h044",
@@ -1950,7 +2082,8 @@
    "Warning: Raising max_connections hides a leak. Look for an app that opens connections and never returns them."
   ],
   "file": "v/noesis-h044-2027-02-15.mp4",
-  "chars": 229
+  "chars": 229,
+  "threads": "MySQL error 1040: too many connections. Find out why.\n\n1. How close you are\n2. Connections by user and host\n3. Sleeping connections\n4. Idle timeout\n5. Peak since start\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "q30",
@@ -1963,7 +2096,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-q30-2027-02-25.mp4",
-  "chars": 229
+  "chars": 229,
+  "threads": "Send the dashboard every Monday, without writing a cron.\n\nSome customers won't log in. Send them the dashboard instead: Embed by Noesis schedules email reports to up to 20 recipients, with every delivery logged.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i045",
@@ -1976,7 +2110,8 @@
    "Answer: 5. The number prints as '5e-7', and parseInt stops at 'e'.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i045-2027-02-16.mp4",
-  "chars": 154
+  "chars": 154,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(parseInt(0.0000005))\n\nMost people say 0. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h045",
@@ -1994,7 +2129,8 @@
    "Warning: Many failures for sa from one address is an attack, not a typo. Block that address at the firewall too."
   ],
   "file": "v/noesis-h045-2027-02-16.mp4",
-  "chars": 267
+  "chars": 267,
+  "threads": "Someone is guessing passwords on your SQL Server. Check the log.\n\n1. Failed logins in the error log\n2. Make sure failures are logged\n3. Logins that are SQL auth\n4. Disable sa\n5. Enforce password policy\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p029",
@@ -2007,7 +2143,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p029-2027-02-16.mp4",
-  "chars": 162
+  "chars": 162,
+  "threads": "Read the setup script before you grant anything.\n\nLeast-privilege setup scripts you can read before granting access: gitql setup --script-only.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i046",
@@ -2020,7 +2157,8 @@
    "Answer: 1. PostgreSQL's LEAST and GREATEST ignore NULLs.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i046-2027-02-17.mp4",
-  "chars": 137
+  "chars": 137,
+  "threads": "SQL interview question: what does this return?\n\nSELECT LEAST(1, NULL, 3);\n\nMost people say NULL. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h046",
@@ -2038,7 +2176,8 @@
    "Warning: Keep the one that backs a constraint. Dropping the index under a unique constraint fails, or drops the rule."
   ],
   "file": "v/noesis-h046-2027-02-17.mp4",
-  "chars": 254
+  "chars": 254,
+  "threads": "Two identical indexes on one table. Twice the writes, zero benefit. Find them.\n\n1. Same table, same columns\n2. Look at both definitions\n3. A prefix index is often redundant too\n4. Check usage of each\n5. Drop the spare\n\nQueries in the thread.\n\n#PostgreSQL"
  },
  {
   "id": "p030",
@@ -2051,7 +2190,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p030-2027-02-17.mp4",
-  "chars": 206
+  "chars": 206,
+  "threads": "Snowflake lineage, from a role that can only read.\n\nSnowflake can't make a session read-only, so use a role with just USAGE and SELECT/REFERENCES. Only the first overload is parsed.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i047",
@@ -2064,7 +2204,8 @@
    "Answer: [2]. Removing items while iterating shifts the list under the loop, so it skips.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i047-2027-02-18.mp4",
-  "chars": 165
+  "chars": 165,
+  "threads": "Python interview question: what does this print?\n\nx = [1, 2, 3]\nfor i in x:\n    x.remove(i)\nprint(x)\n\nMost people say []. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h047",
@@ -2082,7 +2223,8 @@
    "Warning: One huge transaction on the source replays as one huge transaction on the replica. Batch big updates."
   ],
   "file": "v/noesis-h047-2027-02-18.mp4",
-  "chars": 245
+  "chars": 245,
+  "threads": "Your MySQL replica is behind. Here's how to see why.\n\n1. Replica status\n2. The two fields that matter\n3. Applier status per worker\n4. Parallel apply\n5. Long transactions on the source\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p031",
@@ -2095,7 +2237,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p031-2027-02-18.mp4",
-  "chars": 143
+  "chars": 143,
+  "threads": "Lakh and crore formatting, built in.\n\nEmbed has built-in lakh and crore formatting alongside standard international notation.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i048",
@@ -2108,7 +2251,8 @@
    "Answer: NaN. Number() needs the whole string to be numeric.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i048-2027-02-19.mp4",
-  "chars": 150
+  "chars": 150,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(Number(\"42px\"))\n\nMost people say 42. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h048",
@@ -2126,7 +2270,8 @@
    "Warning: FULLSCAN on a big table takes time and IO. Run it off-peak, or use a sample."
   ],
   "file": "v/noesis-h048-2027-02-19.mp4",
-  "chars": 246
+  "chars": 246,
+  "threads": "SQL Server picked a terrible plan. Your statistics are probably old.\n\n1. When each stat was updated\n2. Auto update on?\n3. Update one table\n4. Whole database\n5. Check the plan again\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "q32",
@@ -2139,7 +2284,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-q32-2027-02-28.mp4",
-  "chars": 247
+  "chars": 247,
+  "threads": "Lineage now has an app. Free tier included.\n\nThe Lineage app at lineage.usenoesis.dev adds hosted scans, stored history and team features. The free tier covers 3 hosted scans a month on 1 datasource; paid plans are in INR.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i049",
@@ -2152,7 +2298,8 @@
    "Answer: NULL. NULLIF turns 0 into NULL, so there's no division-by-zero error.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i049-2027-02-20.mp4",
-  "chars": 141
+  "chars": 141,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 10 / NULLIF(0, 0);\n\nMost people say an error. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h049",
@@ -2170,7 +2317,8 @@
    "Warning: An invalid index is never used for reads but is still updated on every write. It's pure cost."
   ],
   "file": "v/noesis-h049-2027-02-20.mp4",
-  "chars": 241
+  "chars": 241,
+  "threads": "CREATE INDEX CONCURRENTLY failed. It left an invalid index behind. Find it.\n\n1. Invalid indexes\n2. Why it failed\n3. It still slows writes\n4. Drop it\n5. Or rebuild it in place\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "q34",
@@ -2183,7 +2331,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-q34-2027-03-04.mp4",
-  "chars": 189
+  "chars": 189,
+  "threads": "Oracle schema diff. No Instant Client install.\n\nGitQL ships as one static binary. No Oracle Instant Client and no ODBC runtime, so it runs on a fresh laptop or CI runner.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i050",
@@ -2196,7 +2345,8 @@
    "Answer: True. all() of nothing is True: there is no item that fails.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i050-2027-02-21.mp4",
-  "chars": 132
+  "chars": 132,
+  "threads": "Python interview question: what does this print?\n\nprint(all([]))\n\nMost people say False. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h050",
@@ -2215,7 +2365,8 @@
    "Warning: Never run DBCC FREEPROCCACHE without a handle in prod. Every query recompiles at once."
   ],
   "file": "v/noesis-h050-2027-02-21.mp4",
-  "chars": 279
+  "chars": 279,
+  "threads": "Fast for one customer, slow for another. Same procedure. It's parameter sniffing.\n\n1. Find plans with big variance\n2. More than one plan for one query\n3. Force the good plan\n4. Or recompile that statement\n5. Clear one plan, not the whole cache\n\nQueries in the thread.\n\n#SQLServer"
  },
  {
   "id": "p032",
@@ -2228,7 +2379,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p032-2027-02-21.mp4",
-  "chars": 218
+  "chars": 218,
+  "threads": "dbt lineage without running a single model.\n\nWith a manifest, depends_on gives edges and compiled SQL is parsed. Without one, models/ is scanned for ref() and source(); Jinja is never executed.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i051",
@@ -2241,7 +2393,8 @@
    "Answer: [ 1, NaN, NaN ]. map passes the index as parseInt's radix: base 1 and base 2 fail.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i051-2027-02-22.mp4",
-  "chars": 174
+  "chars": 174,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log([\"1\", \"2\", \"3\"].map(parseInt))\n\nMost people say [ 1, 2, 3 ]. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h051",
@@ -2259,7 +2412,8 @@
    "Warning: A growing history list slows every read. It comes from transactions left open, often by a console session."
   ],
   "file": "v/noesis-h051-2027-02-22.mp4",
-  "chars": 265
+  "chars": 265,
+  "threads": "An old MySQL transaction is quietly growing your undo log. Find it.\n\n1. Oldest InnoDB transactions\n2. History list length\n3. What that thread is doing\n4. End it\n5. Stop idle sessions holding transactions\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p033",
@@ -2272,7 +2426,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p033-2027-02-22.mp4",
-  "chars": 211
+  "chars": 211,
+  "threads": "Build the dashboard visually, not in code.\n\nThe visual dashboard builder arranges charts, filters and metrics from your datasets. You can also describe a dashboard and edit the generated draft.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i052",
@@ -2285,7 +2440,8 @@
    "Answer: 64. In PostgreSQL ^ is left-associative: (2^3)^2. Python gives 512.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i052-2027-02-23.mp4",
-  "chars": 128
+  "chars": 128,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 2 ^ 3 ^ 2;\n\nMost people say 512. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h052",
@@ -2303,7 +2459,8 @@
    "Warning: When estimated and actual rows differ by 100x, the planner is guessing. Fix the stats before rewriting the query."
   ],
   "file": "v/noesis-h052-2027-02-23.mp4",
-  "chars": 280
+  "chars": 280,
+  "threads": "Same query, same code, suddenly ten times slower. Check the plan.\n\n1. When stats were last updated\n2. Compare estimated vs actual rows\n3. Refresh statistics\n4. More detail for a skewed column\n5. Track it over time\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p034",
@@ -2316,7 +2473,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p034-2027-02-23.mp4",
-  "chars": 211
+  "chars": 211,
+  "threads": "Cross-database calls, finally on one map.\n\nmerge rewrites ids to [alias].[schema].[name] and replaces matching external stubs with real nodes. Duplicate aliases or a missing --as exit 2.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i053",
@@ -2329,7 +2487,8 @@
    "Answer: False. None is falsy, but it only equals None.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i053-2027-02-24.mp4",
-  "chars": 137
+  "chars": 137,
+  "threads": "Python interview question: what does this print?\n\nprint(None == False)\n\nMost people say True. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h053",
@@ -2347,7 +2506,8 @@
    "Warning: A large version store means a long transaction under snapshot isolation. Shrinking tempdb won't fix that."
   ],
   "file": "v/noesis-h053-2027-02-24.mp4",
-  "chars": 257
+  "chars": 257,
+  "threads": "TempDB full, and everything's failing. Find out who filled it.\n\n1. What's using the space\n2. Per session\n3. Version store: the oldest transaction\n4. Files and sizes\n5. Add files of equal size\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p035",
@@ -2360,7 +2520,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p035-2027-02-24.mp4",
-  "chars": 147
+  "chars": 147,
+  "threads": "The schema history of one table, commit by commit.\n\nYour schema history lives in your own Git repository, not on Noesis servers.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i054",
@@ -2373,7 +2534,8 @@
    "Answer: 1,2,34. Arrays become strings '1,2,3' and '4', then join.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i054-2027-02-25.mp4",
-  "chars": 163
+  "chars": 163,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log([1, 2, 3] + [4])\n\nMost people say [ 1, 2, 3, 4 ]. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h054",
@@ -2391,7 +2553,8 @@
    "Warning: Copy the logs before you change anything. Rebuilding the server first destroys the trail."
   ],
   "file": "v/noesis-h054-2027-02-25.mp4",
-  "chars": 269
+  "chars": 269,
+  "threads": "Worried someone got into MySQL? Check these first.\n\n1. Who is connected now\n2. Accounts and where they log in from\n3. Failed connection errors\n4. Connections per account since start\n5. Lock a suspect account\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "q37",
@@ -2404,7 +2567,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-q37-2027-03-09.mp4",
-  "chars": 226
+  "chars": 226,
+  "threads": "Describe your dashboard in 1 sentence. Edit the draft.\n\nStart a customer dashboard by describing it. Embed drafts charts, filters and metrics from the datasets you've defined, and you edit the draft visually.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i055",
@@ -2417,7 +2581,8 @@
    "Answer: 4. 5 / 2 is 2 with integers, then times 2.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i055-2027-02-26.mp4",
-  "chars": 126
+  "chars": 126,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 5 / 2 * 2;\n\nMost people say 5. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h055",
@@ -2435,7 +2600,8 @@
    "Warning: Raise work_mem per session or per role, not globally. A global raise multiplies by every sort in every connection."
   ],
   "file": "v/noesis-h055-2027-02-26.mp4",
-  "chars": 268
+  "chars": 268,
+  "threads": "Your Postgres sorts are writing to disk. Here's how to see it.\n\n1. Temp files per database\n2. Log every temp file\n3. Queries that spill the most\n4. Spot it in the plan\n5. Raise work_mem for one session\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "q35",
@@ -2448,7 +2614,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-q35-2027-03-06.mp4",
-  "chars": 268
+  "chars": 268,
+  "threads": "Who earns commission? 1 HAVING clause you never documented.\n\nBusiness logic lives in WHERE and HAVING clauses nobody documented. Lineage extracts the rules in each stored procedure: filters, joins and aggregations, with the SQL they came from.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i056",
@@ -2461,7 +2628,8 @@
    "Answer: True. The string '0' is non-empty, so it is truthy.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i056-2027-02-27.mp4",
-  "chars": 134
+  "chars": 134,
+  "threads": "Python interview question: what does this print?\n\nprint(bool(\"0\"))\n\nMost people say False. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h056",
@@ -2479,7 +2647,8 @@
    "Warning: The usual fix is touching tables in the same order everywhere, or an index so fewer rows get locked."
   ],
   "file": "v/noesis-h056-2027-02-27.mp4",
-  "chars": 278
+  "chars": 278,
+  "threads": "SQL Server killed your query as a deadlock victim. The graph is already saved.\n\n1. Deadlocks from system_health\n2. Look for the two statements\n3. And the two resources\n4. Set a priority for the one that can lose\n5. Retry error 1205 in the app\n\nQueries in the thread.\n\n#SQLServer"
  },
  {
   "id": "p036",
@@ -2492,7 +2661,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p036-2027-02-27.mp4",
-  "chars": 241
+  "chars": 241,
+  "threads": "Tables written to but never read. Find them.\n\nunused reports table_unread, table_write_only, view_unread, procedure_uncalled, function_uncalled and broken_reference. Confidence is low when any module has dynamic SQL.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i057",
@@ -2505,7 +2675,8 @@
    "Answer: 2. A trailing comma doesn't add an element.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i057-2027-02-28.mp4",
-  "chars": 147
+  "chars": 147,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log([, ,].length)\n\nMost people say 3. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h057",
@@ -2523,7 +2694,8 @@
    "Warning: Don't cancel an autovacuum that's preventing wraparound. It just starts again, from the beginning."
   ],
   "file": "v/noesis-h057-2027-02-28.mp4",
-  "chars": 249
+  "chars": 249,
+  "threads": "Autovacuum runs quietly. Check if it's running, and if it's stuck.\n\n1. Vacuums in progress\n2. Autovacuum workers\n3. Is it turned off on a table?\n4. Worker limit\n5. Let it work faster\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p037",
@@ -2536,7 +2708,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p037-2027-02-28.mp4",
-  "chars": 166
+  "chars": 166,
+  "threads": "One binary for Windows, macOS and Linux.\n\nA single static binary for Windows, macOS and Linux. No Oracle Instant Client or ODBC runtime to install.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i058",
@@ -2549,7 +2722,8 @@
    "Answer: -1. PostgreSQL keeps the sign of the dividend. Python says 2.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i058-2027-03-01.mp4",
-  "chars": 123
+  "chars": 123,
+  "threads": "SQL interview question: what does this return?\n\nSELECT -7 % 3;\n\nMost people say 2. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h058",
@@ -2567,7 +2741,8 @@
    "Warning: The ALTER waits, then every new query on that table waits behind it. Use a short lock_wait_timeout and retry.\n\nWe're building GitQL by Noesis (free beta) so every schema change lands in Git, with a name on it. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-h058-2027-03-01.mp4",
-  "chars": 266
+  "chars": 266,
+  "threads": "Your MySQL ALTER TABLE is stuck on 'Waiting for table metadata lock'. Here's why.\n\n1. See the waiters\n2. Who holds it\n3. Open transactions touching it\n4. Set a lock wait limit\n5. Instant column add (8.0+)\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p038",
@@ -2580,7 +2755,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p038-2027-03-01.mp4",
-  "chars": 197
+  "chars": 197,
+  "threads": "Mint a test token for one tenant, from Claude.\n\n@noesis/embed-mcp tools: embed_snippet, embed_mint_token, embed_explain_error and embed_checklist. Use a key from a test workspace.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i059",
@@ -2593,7 +2769,8 @@
    "Answer: 4. A set keeps unique characters: m, i, s, p.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i059-2027-03-02.mp4",
-  "chars": 145
+  "chars": 145,
+  "threads": "Python interview question: what does this print?\n\nprint(len(set(\"mississippi\")))\n\nMost people say 11. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h059",
@@ -2611,7 +2788,8 @@
    "Warning: Watch the trend, not one value. A sudden drop in page life expectancy usually follows one big scan."
   ],
   "file": "v/noesis-h059-2027-03-02.mp4",
-  "chars": 254
+  "chars": 254,
+  "threads": "Is SQL Server short on memory? Three counters tell you.\n\n1. Page life expectancy\n2. Memory grants waiting\n3. Queries waiting for grants\n4. Memory the process uses\n5. The max memory setting\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p039",
@@ -2624,7 +2802,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p039-2027-03-02.mp4",
-  "chars": 226
+  "chars": 226,
+  "threads": "Broken references hiding in your database.\n\nbroken_reference: a module whose parse issues name an object missing from the catalog, or that uses an unresolved stub pointing into a database in the graph.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i060",
@@ -2637,7 +2816,8 @@
    "Answer: true. Above 2^53, doubles can't represent every integer.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i060-2027-03-03.mp4",
-  "chars": 178
+  "chars": 178,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(9007199254740992 ===\n  9007199254740993)\n\nMost people say false. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h060",
@@ -2655,7 +2835,8 @@
    "Warning: For whole months of data, partitions beat deletes. Dropping a partition is instant and leaves no dead rows."
   ],
   "file": "v/noesis-h060-2027-03-03.mp4",
-  "chars": 252
+  "chars": 252,
+  "threads": "Need to delete 50 million rows? One DELETE can take prod down. Batch it.\n\n1. Count first\n2. Delete in batches\n3. Repeat until zero rows\n4. Watch replica lag while you go\n5. Vacuum after\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "q39",
@@ -2668,7 +2849,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-q39-2027-03-13.mp4",
-  "chars": 264
+  "chars": 264,
+  "threads": "3 databases, 1 map. No more guessing cross-database calls.\n\nEstates span databases. noesis-lineage merge combines several lineage.json files, each given an alias, so ids become [alias].[schema].[name] and cross-database references connect.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i061",
@@ -2681,7 +2863,8 @@
    "Answer: false. LIKE is case-sensitive. ILIKE isn't.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i061-2027-03-04.mp4",
-  "chars": 136
+  "chars": 136,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 'abc' LIKE 'ABC';\n\nMost people say true. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h061",
@@ -2699,7 +2882,8 @@
    "Warning: Changing the type copies the whole table. On a big table that's hours. Start well before you need it."
   ],
   "file": "v/noesis-h061-2027-03-04.mp4",
-  "chars": 234
+  "chars": 234,
+  "threads": "A signed INT auto-increment stops at 2,147,483,647. Check your tables.\n\n1. How close each table is\n2. The column types\n3. The sys shortcut\n4. Change to BIGINT\n5. New tables\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p040",
@@ -2712,7 +2896,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p040-2027-03-04.mp4",
-  "chars": 130
+  "chars": 130,
+  "threads": "Embed error? Ask what it means.\n\nembed_explain_error returns status, meaning and fixes for any Embed error code.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i062",
@@ -2725,7 +2910,8 @@
    "Answer: True. bool inherits from int.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i062-2027-03-05.mp4",
-  "chars": 146
+  "chars": 146,
+  "threads": "Python interview question: what does this print?\n\nprint(isinstance(True, int))\n\nMost people say False. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h062",
@@ -2743,7 +2929,8 @@
    "Warning: Never start with REPAIR_ALLOW_DATA_LOSS. It deletes data to fix it. Restore from backup first."
   ],
   "file": "v/noesis-h062-2027-03-05.mp4",
-  "chars": 252
+  "chars": 252,
+  "threads": "When did you last check your SQL Server for corruption? Check today.\n\n1. Last good CHECKDB\n2. Pages already marked bad\n3. Run it\n4. Lighter check for huge databases\n5. Page checksums on?\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "q40",
@@ -2756,7 +2943,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-q40-2027-03-14.mp4",
-  "chars": 250
+  "chars": 250,
+  "threads": "Branch your schema like code. 0 hand-written migration scripts.\n\ninit, snapshot, commit, branch, merge, log, blame, revert: the Git workflow you know, applied to schema objects. Then gitql plan writes the migration from the result.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i063",
@@ -2769,7 +2957,8 @@
    "Answer: false. === says -0 equals 0. Object.is tells them apart.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i063-2027-03-06.mp4",
-  "chars": 154
+  "chars": 154,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(Object.is(-0, 0))\n\nMost people say true. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h063",
@@ -2787,7 +2976,8 @@
    "Warning: -t restores the table, not its indexes, triggers or grants. Restore to a scratch database, never over prod."
   ],
   "file": "v/noesis-h063-2027-03-06.mp4",
-  "chars": 273
+  "chars": 273,
+  "threads": "You need one table back, not the whole database. pg_restore can do it.\n\n1. List what's in the dump\n2. Restore one table to a scratch database\n3. Check the rows\n4. Copy across what you need\n5. Load into prod\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p041",
@@ -2800,7 +2990,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p041-2027-03-06.mp4",
-  "chars": 194
+  "chars": 194,
+  "threads": "Ignore staging tables in the unused report.\n\nThe ignore file holds one glob per line (* and ?, case-insensitive, # comments), matched against the node id or schema.name.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i064",
@@ -2813,7 +3004,8 @@
    "Answer: NULL. PostgreSQL arrays start at 1. Index 0 is just NULL.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i064-2027-03-07.mp4",
-  "chars": 136
+  "chars": 136,
+  "threads": "SQL interview question: what does this return?\n\nSELECT (ARRAY[1, 2, 3])[0];\n\nMost people say 1. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h064",
@@ -2832,7 +3024,8 @@
    "Warning: The counters reset on restart. After a reboot last week, a month-end report's index looks unused."
   ],
   "file": "v/noesis-h064-2027-03-07.mp4",
-  "chars": 270
+  "chars": 270,
+  "threads": "Indexes nobody reads still cost every insert. Find them in SQL Server.\n\n1. Writes with no reads\n2. How long since the counters reset\n3. Skip unique ones\n4. Disable before dropping\n5. Drop when you're sure\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "q44",
@@ -2845,7 +3038,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-q44-2027-03-21.mp4",
-  "chars": 266
+  "chars": 266,
+  "threads": "Claude writes your embed token route. You review 1 file.\n\nThe Embed Claude skill and MCP server let coding agents wire Embed into your app: the server route that signs tokens, the client component, short-lived test tokens and the go-live checklist.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i065",
@@ -2858,7 +3052,8 @@
    "Answer: False. NaN is not equal to anything, itself included.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i065-2027-03-08.mp4",
-  "chars": 152
+  "chars": 152,
+  "threads": "Python interview question: what does this print?\n\nprint(float(\"nan\") == float(\"nan\"))\n\nMost people say True. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h065",
@@ -2876,7 +3071,8 @@
    "Warning: The stats reset on restart. Let the server run through a full business cycle before trusting them."
   ],
   "file": "v/noesis-h065-2027-03-08.mp4",
-  "chars": 250
+  "chars": 250,
+  "threads": "MySQL can tell you which indexes are never used. Ask it.\n\n1. Unused indexes\n2. Redundant indexes\n3. Hide one before dropping it\n4. Bring it back if something slows\n5. Drop when you're sure\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p042",
@@ -2889,7 +3085,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p042-2027-03-08.mp4",
-  "chars": 155
+  "chars": 155,
+  "threads": "MySQL schema in Git, same commands as Postgres.\n\nGitQL supports PostgreSQL, MySQL, SQL Server and Oracle with the same commands on each.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i066",
@@ -2902,7 +3099,8 @@
    "Answer: 0. ?? only falls back on null or undefined. 0 stays.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i066-2027-03-09.mp4",
-  "chars": 155
+  "chars": 155,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(0 ?? \"default\")\n\nMost people say default. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h066",
@@ -2920,7 +3118,8 @@
    "Warning: x NOT IN (1, NULL) is never true, only unknown. So no row passes. This works the same in every SQL database."
   ],
   "file": "v/noesis-h066-2027-03-09.mp4",
-  "chars": 230
+  "chars": 230,
+  "threads": "Your NOT IN query returns zero rows. One NULL did that.\n\n1. The trap\n2. Find the NULLs\n3. Use NOT EXISTS instead\n4. Or an anti-join\n5. Stop the NULLs at the source\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p043",
@@ -2933,7 +3132,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p043-2027-03-09.mp4",
-  "chars": 196
+  "chars": 196,
+  "threads": "See what breaks, right inside VS Code.\n\nThe extension reads lineage.json from your workspace. The impact tree lists what the open object depends on and what depends on it.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i067",
@@ -2946,7 +3146,8 @@
    "Answer: NULL. An empty array has no dimension, so the length is NULL. cardinality() gives 0.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i067-2027-03-10.mp4",
-  "chars": 151
+  "chars": 151,
+  "threads": "SQL interview question: what does this return?\n\nSELECT array_length(\n  ARRAY[]::int[], 1);\n\nMost people say 0. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h067",
@@ -2964,7 +3165,8 @@
    "Warning: Reseeding to negative numbers buys time but breaks code that assumes positive ids. Plan the real fix early."
   ],
   "file": "v/noesis-h067-2027-03-10.mp4",
-  "chars": 258
+  "chars": 258,
+  "threads": "An INT identity stops at 2,147,483,647. Check which tables are close.\n\n1. Current value vs the max\n2. Check one table\n3. Foreign keys that reference it\n4. Plan the move to BIGINT\n5. New tables\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "q42",
@@ -2977,7 +3179,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-q42-2027-03-18.mp4",
-  "chars": 156
+  "chars": 156,
+  "threads": "Server names in your lineage file? Not unless you ask.\n\nA default lineage.json carries objects, columns, edges and extracted rules.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i068",
@@ -2990,7 +3193,8 @@
    "Answer: 3.5 3. / is true division, // is floor division.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i068-2027-03-11.mp4",
-  "chars": 140
+  "chars": 140,
+  "threads": "Python interview question: what does this print?\n\nprint(7 / 2, 7 // 2)\n\nMost people say 3.5 3.5. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h068",
@@ -3008,7 +3212,8 @@
    "Warning: log_queries_not_using_indexes can flood the log on small tables. Turn it on for an hour, not forever."
   ],
   "file": "v/noesis-h068-2027-03-11.mp4",
-  "chars": 240
+  "chars": 240,
+  "threads": "You can't fix slow MySQL queries you never logged. Turn on the slow log.\n\n1. Is it on?\n2. Turn it on\n3. Log queries without indexes too\n4. Summarise it\n5. Persist across restarts\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p044",
@@ -3021,7 +3226,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p044-2027-03-11.mp4",
-  "chars": 129
+  "chars": 129,
+  "threads": "Run the go-live checklist before customers see it.\n\nembed_checklist returns the multi-tenant go-live checklist.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i069",
@@ -3034,7 +3240,8 @@
    "Answer: baNaNa. +'a' is NaN, which becomes the string 'NaN'.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i069-2027-03-12.mp4",
-  "chars": 162
+  "chars": 162,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(\"b\" + \"a\" + +\"a\" + \"a\")\n\nMost people say banana. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h069",
@@ -3052,7 +3259,8 @@
    "Warning: Check what points at the rows you delete. Foreign keys can cascade the delete into other tables."
   ],
   "file": "v/noesis-h069-2027-03-12.mp4",
-  "chars": 261
+  "chars": 261,
+  "threads": "Adding a unique constraint fails on duplicates. Find and fix them first.\n\n1. Find the duplicate values\n2. See the full rows\n3. Keep the oldest, delete the rest\n4. Build the index without blocking\n5. Attach it as a constraint\n\nQueries in the thread.\n\n#PostgreSQL"
  },
  {
   "id": "p045",
@@ -3065,7 +3273,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p045-2027-03-12.mp4",
-  "chars": 237
+  "chars": 237,
+  "threads": "SQL Server schema changes, reviewed like code.\n\nSchema changes often travel as hand-written scripts and quick edits in SSMS or pgAdmin. GitQL stores each object as canonical SQL and YAML so changes are reviewed in Git.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i070",
@@ -3078,7 +3287,8 @@
    "Answer: 1. DISTINCT counts unique non-NULL values.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i070-2027-03-13.mp4",
-  "chars": 175
+  "chars": 175,
+  "threads": "SQL interview question: what does this return?\n\nSELECT COUNT(DISTINCT x)\nFROM (VALUES (1), (1), (NULL))\n  AS t(x);\n\nMost people say 2. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h070",
@@ -3096,7 +3306,8 @@
    "Warning: A job that fails silently is worse than no job. Nobody plans around a backup they think is running."
   ],
   "file": "v/noesis-h070-2027-03-13.mp4",
-  "chars": 240
+  "chars": 240,
+  "threads": "Your nightly SQL Server job has been failing. For how long?\n\n1. Recent failures\n2. Last outcome per job\n3. Disabled jobs\n4. Jobs with no one notified\n5. Add an operator alert\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p046",
@@ -3109,7 +3320,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p046-2027-03-13.mp4",
-  "chars": 240
+  "chars": 240,
+  "threads": "A CodeLens that counts what your change touches.\n\nCodeLens above each CREATE or ALTER shows readers, writers and impact count for tables, and reads, writes and impact for modules. The numbers shown are illustrative.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i071",
@@ -3122,7 +3334,8 @@
    "Answer: ['a', 'b', '', 'c']. split with a separator keeps empty fields.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i071-2027-03-14.mp4",
-  "chars": 154
+  "chars": 154,
+  "threads": "Python interview question: what does this print?\n\nprint(\"a,b,,c\".split(\",\"))\n\nMost people say ['a', 'b', 'c']. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h071",
@@ -3140,7 +3353,8 @@
    "Warning: 1205 rolls back only the last statement by default, not the transaction. Your app must roll back itself."
   ],
   "file": "v/noesis-h071-2027-03-14.mp4",
-  "chars": 251
+  "chars": 251,
+  "threads": "MySQL error 1205: lock wait timeout exceeded. Find who's holding the lock.\n\n1. Waits right now\n2. The blocker's transaction\n3. Row locks held (8.0)\n4. The timeout setting\n5. End the blocker\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p047",
@@ -3153,7 +3367,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p047-2027-03-14.mp4",
-  "chars": 238
+  "chars": 238,
+  "threads": "Claude writes the Express token route for you.\n\nembed_snippet generates a server token route plus client component for nextjs-app-router, express, react and web-component. tenantExpr must be a path on the signed-in user.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i072",
@@ -3166,7 +3381,8 @@
    "Answer: string. typeof always returns a string.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i072-2027-03-15.mp4",
-  "chars": 155
+  "chars": 155,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(typeof typeof 1)\n\nMost people say number. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h072",
@@ -3184,7 +3400,8 @@
    "Warning: The USING clause must say what zone the old values were written in. Guess wrong and every row shifts."
   ],
   "file": "v/noesis-h072-2027-03-15.mp4",
-  "chars": 262
+  "chars": 262,
+  "threads": "Your reports are off by five and a half hours. It's the column type.\n\n1. Find timestamp without time zone\n2. See the session zone\n3. Same instant, two answers\n4. Convert on read\n5. Fix the column\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p048",
@@ -3197,7 +3414,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p048-2027-03-15.mp4",
-  "chars": 199
+  "chars": 199,
+  "threads": "Hover a table name. See who reads and writes it.\n\nHover, status bar, CodeLens and the impact tree all read the same lineage.json, which the extension reloads when it changes.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i073",
@@ -3210,7 +3428,8 @@
    "Answer: false. false AND anything is false, so NULL doesn't matter.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i073-2027-03-16.mp4",
-  "chars": 134
+  "chars": 134,
+  "threads": "SQL interview question: what does this return?\n\nSELECT FALSE AND NULL;\n\nMost people say NULL. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h073",
@@ -3228,7 +3447,8 @@
    "Warning: The user lives in the database and the login on the server. Restore moves one, not the other."
   ],
   "file": "v/noesis-h073-2027-03-16.mp4",
-  "chars": 265
+  "chars": 265,
+  "threads": "Restored a database and the app can't log in? Orphaned users.\n\n1. Find users with no login\n2. Does the login exist?\n3. Map the user to the login\n4. Test it\n5. Next time: copy logins with the same SID\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "q46",
@@ -3241,7 +3461,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-q46-2027-03-25.mp4",
-  "chars": 243
+  "chars": 243,
+  "threads": "Nothing runs until you type apply.\n\nGitQL separates looking from changing. snapshot, diff, plan and drift read; gitql apply is the only command that executes, and it runs the plan file you reviewed. --dry-run shows it first.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i074",
@@ -3254,7 +3475,8 @@
    "Answer: [(1, 'a'), (2, 'b')]. zip stops at the shortest input, silently.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i074-2027-03-17.mp4",
-  "chars": 154
+  "chars": 154,
+  "threads": "Python interview question: what does this print?\n\nprint(list(zip([1, 2, 3], \"ab\")))\n\nMost people say an error. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h074",
@@ -3272,7 +3494,8 @@
    "Warning: The table owner ignores RLS by default. If your app connects as the owner, your policies do nothing.\n\nWe build Embed by Noesis: customer dashboards where the tenant filter is enforced server-side. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-h074-2027-03-17.mp4",
-  "chars": 276
+  "chars": 276,
+  "threads": "One of your customers saw another customer's data. Check your row-level security.\n\n1. Tables with RLS off\n2. Roles that bypass RLS\n3. Policies per table\n4. Owners skip RLS unless forced\n5. Test as the app role\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "q48",
@@ -3285,7 +3508,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-q48-2027-03-28.mp4",
-  "chars": 271
+  "chars": 271,
+  "threads": "Open your lineage map with 0 network access. Still works.\n\nnoesis-lineage render writes the whole map into one HTML file with connect-src 'none', so it can't make network requests. Open it on a plane, attach it to a ticket, hand it to an auditor.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i075",
@@ -3298,7 +3522,8 @@
    "Answer: 3 3 3. var is function-scoped: every callback sees the final i.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i075-2027-03-18.mp4",
-  "chars": 188
+  "chars": 188,
+  "threads": "JavaScript interview question: what does this print?\n\nfor (var i = 0; i < 3; i++)\n  setTimeout(() => console.log(i))\n\nMost people say 0 1 2. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h075",
@@ -3316,7 +3541,8 @@
    "Warning: utf8mb4 uses up to 4 bytes per character. An index on VARCHAR(255) can hit the key length limit on old row formats."
   ],
   "file": "v/noesis-h075-2027-03-18.mp4",
-  "chars": 209
+  "chars": 209,
+  "threads": "MySQL's utf8 can't store emoji. Check your tables.\n\n1. Tables not on utf8mb4\n2. Columns\n3. Connection charset\n4. Convert a table\n5. Set the default\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "q50",
@@ -3329,7 +3555,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-q50-2027-04-01.mp4",
-  "chars": 238
+  "chars": 238,
+  "threads": "Every embeddable dataset needs 1 column. No exceptions.\n\nEmbed refuses to embed a dataset that doesn't name its tenant column. That column is where the server-side filter from the signed token is applied, on every query.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i076",
@@ -3342,7 +3569,8 @@
    "Answer: NULL. true AND unknown is unknown.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i076-2027-03-19.mp4",
-  "chars": 134
+  "chars": 134,
+  "threads": "SQL interview question: what does this return?\n\nSELECT TRUE AND NULL;\n\nMost people say false. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h076",
@@ -3360,7 +3588,8 @@
    "Warning: Check nothing depends on it first. Old ETL jobs sometimes call xp_cmdshell to move files."
   ],
   "file": "v/noesis-h076-2027-03-19.mp4",
-  "chars": 229
+  "chars": 229,
+  "threads": "Check these SQL Server settings before an attacker does.\n\n1. xp_cmdshell\n2. Linked servers\n3. Trustworthy databases\n4. Turn xp_cmdshell off\n5. Turn trustworthy off\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p049",
@@ -3373,7 +3602,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p049-2027-03-19.mp4",
-  "chars": 196
+  "chars": 196,
+  "threads": "Rebuild the lineage map every time you save.\n\nrescanOnSave is off by default. In an untrusted workspace the extension only reads lineage.json; running the CLI is disabled.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i077",
@@ -3386,7 +3616,8 @@
    "Answer: 24. 0o10 is octal 8, 0x10 is hex 16.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i077-2027-03-20.mp4",
-  "chars": 133
+  "chars": 133,
+  "threads": "Python interview question: what does this print?\n\nprint(0o10 + 0x10)\n\nMost people say 20. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h077",
@@ -3404,7 +3635,8 @@
    "Warning: Idle in transaction after a SELECT FOR UPDATE keeps the row locked until the app commits. Which may be never."
   ],
   "file": "v/noesis-h077-2027-03-20.mp4",
-  "chars": 255
+  "chars": 255,
+  "threads": "A row update just hangs. Something is holding that row. Find it.\n\n1. Waiting on a row lock\n2. The blocker\n3. What the blocker is doing\n4. Queues: skip rows others hold\n5. Don't wait at all\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p050",
@@ -3417,7 +3649,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p050-2027-03-20.mp4",
-  "chars": 205
+  "chars": 205,
+  "threads": "How GitQL is different from Flyway and Liquibase.\n\nFlyway and Liquibase run migration scripts you write. GitQL snapshots objects, diffs and merges them like code, and generates the plan.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i078",
@@ -3430,7 +3663,8 @@
    "Answer: false. Two strings compare character by character.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i078-2027-03-21.mp4",
-  "chars": 148
+  "chars": 148,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(\"10\" > \"9\")\n\nMost people say true. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h078",
@@ -3448,7 +3682,8 @@
    "Warning: Shrink then grow, over and over, costs IO both ways. Size the files once and leave them."
   ],
   "file": "v/noesis-h078-2027-03-21.mp4",
-  "chars": 262
+  "chars": 262,
+  "threads": "Auto shrink fragments your indexes every time it runs. Check if it's on.\n\n1. Databases with auto shrink\n2. Auto close too\n3. Turn them off\n4. Check fragmentation after\n5. Set fixed-size autogrowth\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p051",
@@ -3461,7 +3696,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p051-2027-03-21.mp4",
-  "chars": 203
+  "chars": 203,
+  "threads": "Next.js App Router? The embed snippet is ready.\n\nThe snippet templates cover nextjs-app-router, express, react and web-component. An example Next.js host app is in examples/nextjs-host.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i079",
@@ -3474,7 +3710,8 @@
    "Answer: ERROR: integer out of range. Integer literals are int4 and overflow raises an error.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i079-2027-03-22.mp4",
-  "chars": 140
+  "chars": 140,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 2147483647 + 1;\n\nMost people say 2147483648. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h079",
@@ -3492,7 +3729,8 @@
    "Warning: Switching strict on can break inserts that used to 'work'. Run the app against it in staging first."
   ],
   "file": "v/noesis-h079-2027-03-22.mp4",
-  "chars": 233
+  "chars": 233,
+  "threads": "MySQL may be silently truncating your data. Check sql_mode.\n\n1. Current mode\n2. What non-strict does\n3. See the warnings\n4. Turn strict on\n5. Test the app against it first\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p052",
@@ -3505,7 +3743,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p052-2027-03-22.mp4",
-  "chars": 163
+  "chars": 163,
+  "threads": "The full lineage graph, in a VS Code tab.\n\nThe viewer tab uses Content-Security-Policy connect-src 'none', so it cannot reach the network.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i080",
@@ -3518,7 +3757,8 @@
    "Answer: ValueError. int() doesn't parse scientific notation. float() does.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i080-2027-03-23.mp4",
-  "chars": 134
+  "chars": 134,
+  "threads": "Python interview question: what does this print?\n\nprint(int(\"1e3\"))\n\nMost people say 1000. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h080",
@@ -3536,7 +3776,8 @@
    "Warning: CONCURRENTLY waits for every transaction older than it. One forgotten session can stall it for hours."
   ],
   "file": "v/noesis-h080-2027-03-23.mp4",
-  "chars": 261
+  "chars": 261,
+  "threads": "Building an index on a huge table? Watch its progress live.\n\n1. Progress of CREATE INDEX\n2. Percent complete\n3. Is it waiting on old transactions?\n4. Speed it up for this session\n5. More workers\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "q52",
@@ -3549,7 +3790,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-q52-2027-04-04.mp4",
-  "chars": 220
+  "chars": 220,
+  "threads": "2 statuses you should never ignore: partial and failed.\n\nEvery view, procedure, function and trigger in a Lineage scan carries a parseStatus of ok, partial or failed, with parseIssues saying why.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i081",
@@ -3562,7 +3804,8 @@
    "Answer: -1. indexOf uses ===, and NaN never equals NaN. includes() would find it.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i081-2027-03-24.mp4",
-  "chars": 153
+  "chars": 153,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log([NaN].indexOf(NaN))\n\nMost people say 0. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h081",
@@ -3580,7 +3823,8 @@
    "Warning: This is a one-time fix, in a quiet window. Don't schedule log shrinks."
   ],
   "file": "v/noesis-h081-2027-03-24.mp4",
-  "chars": 257
+  "chars": 257,
+  "threads": "Your SQL Server log has thousands of VLFs. That's why recovery takes forever.\n\n1. Count VLFs\n2. Log growth setting\n3. Back up the log first\n4. Shrink the log once\n5. Grow it back in big steps\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p053",
@@ -3593,7 +3837,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p053-2027-03-24.mp4",
-  "chars": 205
+  "chars": 205,
+  "threads": "Snapshot, diff, plan, drift: all read-only.\n\nSnapshot, diff, plan and drift only read catalog metadata. Only gitql apply runs a plan, after you review it, and it records what it applied.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i082",
@@ -3606,7 +3851,8 @@
    "Answer: 2. An untyped literal is resolved as an integer here.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i082-2027-03-25.mp4",
-  "chars": 125
+  "chars": 125,
+  "threads": "SQL interview question: what does this return?\n\nSELECT '1' + 1;\n\nMost people say 11. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h082",
@@ -3624,7 +3870,8 @@
    "Warning: Skipping the event makes the replica silently different from the source. Fix the row, or rebuild the replica."
   ],
   "file": "v/noesis-h082-2027-03-25.mp4",
-  "chars": 244
+  "chars": 244,
+  "threads": "Your MySQL replica stopped with an error. Don't just skip it.\n\n1. Read the error\n2. Worker details\n3. Find the event\n4. Compare the row on both sides\n5. Restart after fixing the data\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p054",
@@ -3637,7 +3884,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p054-2027-03-25.mp4",
-  "chars": 172
+  "chars": 172,
+  "threads": "Email the dashboard to 20 people on a schedule.\n\nScheduled email reports send dashboards to up to 20 recipients on a schedule, with every delivery logged.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i083",
@@ -3650,7 +3898,8 @@
    "Answer: [2, 2, 2]. The lambdas look up i when they run, after the loop has finished.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i083-2027-03-26.mp4",
-  "chars": 181
+  "chars": 181,
+  "threads": "Python interview question: what does this print?\n\nfs = [lambda: i for i in range(3)]\nprint([f() for f in fs])\n\nMost people say [0, 1, 2]. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h083",
@@ -3668,7 +3917,8 @@
    "Warning: A 'miss' here may still come from the OS cache. Use this to compare tables, not as a single health score."
   ],
   "file": "v/noesis-h083-2027-03-26.mp4",
-  "chars": 240
+  "chars": 240,
+  "threads": "Is Postgres reading from memory or from disk? One query tells you.\n\n1. Hit ratio per database\n2. Per table\n3. Per index\n4. Which queries read from disk\n5. Memory you gave it\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p055",
@@ -3681,7 +3931,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p055-2027-03-26.mp4",
-  "chars": 267
+  "chars": 267,
+  "threads": "Give Claude your database map before it writes a migration.\n\nnoesis-lineage-mcp tools: lineage_summary, lineage_find, lineage_node, lineage_impact, lineage_render, lineage_diff, lineage_merge, lineage_unused, lineage_scan_files, lineage_scan.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i084",
@@ -3694,7 +3945,8 @@
    "Answer: {\"b\":1}. JSON has no undefined, so the key is dropped.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i084-2027-03-27.mp4",
-  "chars": 196
+  "chars": 196,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(JSON.stringify(\n  { a: undefined, b: 1 }))\n\nMost people say {\"a\":undefined,\"b\":1}. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h084",
@@ -3712,7 +3964,8 @@
    "Warning: Scanning every cached plan is heavy. Run this search off-peak, or use Query Store."
   ],
   "file": "v/noesis-h084-2027-03-27.mp4",
-  "chars": 271
+  "chars": 271,
+  "threads": "Your index exists, but SQL Server scans anyway. Look for implicit conversions.\n\n1. Plans with CONVERT_IMPLICIT\n2. The classic: nvarchar parameter, varchar column\n3. Check the column type\n4. Match the parameter type\n5. In the app driver\n\nQueries in the thread.\n\n#SQLServer"
  },
  {
   "id": "q53",
@@ -3725,7 +3978,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-q53-2027-04-06.mp4",
-  "chars": 239
+  "chars": 239,
+  "threads": "Never send us your schema history. It stays in your Git repo.\n\nGitQL keeps schema history in your own Git repo, so schema changes are reviewed in the same pull requests as the code that needs them. Nothing is sent to us.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i085",
@@ -3738,7 +3992,8 @@
    "Answer: ab. An explicit cast truncates silently.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i085-2027-03-28.mp4",
-  "chars": 141
+  "chars": 141,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 'abc'::varchar(2);\n\nMost people say an error. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h085",
@@ -3756,7 +4011,8 @@
    "Warning: TEXT and BLOB columns in the result can force a disk temp table regardless of size. Select only what you need."
   ],
   "file": "v/noesis-h085-2027-03-28.mp4",
-  "chars": 241
+  "chars": 241,
+  "threads": "MySQL is writing temp tables to disk. Here's how to tell.\n\n1. Disk vs memory temp tables\n2. The limits\n3. Which statements do it\n4. Spot it in EXPLAIN\n5. Index the GROUP BY column\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p056",
@@ -3769,7 +4025,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p056-2027-03-28.mp4",
-  "chars": 203
+  "chars": 203,
+  "threads": "The MCP server can't leak your database password.\n\nA prompt-injected agent cannot send the password to another server. lineage_scan is off unless NOESIS_LINEAGE_MCP_ALLOW_SCAN=1.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i086",
@@ -3782,7 +4039,8 @@
    "Answer: 0.12. 0.125 is exact in binary, so the tie goes to the even digit.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i086-2027-03-29.mp4",
-  "chars": 139
+  "chars": 139,
+  "threads": "Python interview question: what does this print?\n\nprint(round(0.125, 2))\n\nMost people say 0.13. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h086",
@@ -3800,7 +4058,8 @@
    "Warning: Many requested checkpoints means max_wal_size is too small. Bigger WAL costs disk and a longer crash recovery."
   ],
   "file": "v/noesis-h086-2027-03-29.mp4",
-  "chars": 250
+  "chars": 250,
+  "threads": "Postgres writes spike every few minutes. Check your checkpoints.\n\n1. Timed vs requested checkpoints (PG 17+)\n2. On older versions\n3. Log them\n4. Current settings\n5. Give WAL more room\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "q56",
@@ -3813,7 +4072,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-q56-2027-04-11.mp4",
-  "chars": 194
+  "chars": 194,
+  "threads": "6 databases, read-only by default. Writes never persist.\n\nEmbed connects to PostgreSQL, MySQL, SQL Server, BigQuery, Snowflake and ClickHouse with a read-only login by default.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i087",
@@ -3826,7 +4086,8 @@
    "Answer: 3. 31 February rolls over into March. Months are zero-based.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i087-2027-03-30.mp4",
-  "chars": 176
+  "chars": 176,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(new Date(2027, 1, 31)\n  .getDate())\n\nMost people say an error. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h087",
@@ -3844,7 +4105,8 @@
    "Warning: The ALTER waits behind one open transaction, and everyone else queues behind the ALTER. Time out, retry later. WAIT_AT_LOW_PRIORITY needs Enterprise or Azure SQL. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-h087-2027-03-30.mp4",
-  "chars": 260
+  "chars": 260,
+  "threads": "An ALTER on one SQL Server table blocked every query. Sch-M locks explained in SQL.\n\n1. Who holds schema locks\n2. The waiting queue\n3. Don't wait forever\n4. Online index with low priority\n5. Check for long transactions first\n\nQueries in the thread.\n\n#SQLServer"
  },
  {
   "id": "q55",
@@ -3857,7 +4119,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-q55-2027-04-10.mp4",
-  "chars": 276
+  "chars": 276,
+  "threads": "Stop guessing where report numbers come from. Trace 1 column up.\n\nColumn edges carry a kind: direct, transform or aggregate, plus the expression when there is one. noesis-lineage impact -c Total -d up follows a report column back to its source tables.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i088",
@@ -3870,7 +4133,8 @@
    "Answer: ERROR: value too long for type character varying(2). Inserting too long a value raises an error. Casting doesn't.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i088-2027-03-31.mp4",
-  "chars": 177
+  "chars": 177,
+  "threads": "SQL interview question: what does this return?\n\nCREATE TEMP TABLE t\n  (v varchar(2));\nINSERT INTO t VALUES ('abc');\n\nMost people say ab. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h088",
@@ -3888,7 +4152,8 @@
    "Warning: Role settings apply to new connections only. Pooled connections keep the old value until they reconnect."
   ],
   "file": "v/noesis-h088-2027-03-31.mp4",
-  "chars": 235
+  "chars": 235,
+  "threads": "One bad query ran for six hours. Set the limits that stop it.\n\n1. Current limit\n2. Per role\n3. Longer for reports\n4. Kill idle transactions\n5. Check what each role gets\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p057",
@@ -3901,7 +4166,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p057-2027-03-31.mp4",
-  "chars": 247
+  "chars": 247,
+  "threads": "Lineage shows dependencies. GitQL shows change over time.\n\nLineage shows how objects depend on each other. GitQL tracks how those objects change over time. Both are free: the Lineage CLI is open source and GitQL is free in beta.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i089",
@@ -3914,7 +4180,8 @@
    "Answer: False. String comparison: '1' sorts before '9'.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i089-2027-04-01.mp4",
-  "chars": 134
+  "chars": 134,
+  "threads": "Python interview question: what does this print?\n\nprint(\"10\" > \"9\")\n\nMost people say True. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h089",
@@ -3932,7 +4199,8 @@
    "Warning: If InnoDB itself won't start, don't jump to innodb_force_recovery 6. Start at 1, dump the data, restore."
   ],
   "file": "v/noesis-h089-2027-04-01.mp4",
-  "chars": 238
+  "chars": 238,
+  "threads": "Strange errors on one MySQL table? Check it for corruption.\n\n1. Check the table\n2. Extended check\n3. Whole database from the shell\n4. Look in the error log\n5. Rebuild the table\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p058",
@@ -3945,7 +4213,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p058-2027-04-01.mp4",
-  "chars": 151
+  "chars": 151,
+  "threads": "Every query, in the workspace audit log.\n\nEmbed has workspace audit logs, result caching and read-only execution with query timeouts.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i090",
@@ -3958,7 +4227,8 @@
    "Answer: -2. Math.round rounds halves toward +Infinity.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i090-2027-04-02.mp4",
-  "chars": 152
+  "chars": 152,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(Math.round(-2.5))\n\nMost people say -3. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h090",
@@ -3976,7 +4246,8 @@
    "Warning: Dynamic SQL hides from all of these. A string built at run time won't show up as a dependency.\n\nWe build Lineage by Noesis, a free, open-source CLI that maps these dependencies for you. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-h090-2027-04-02.mp4",
-  "chars": 274
+  "chars": 274,
+  "threads": "Which procedures write to this SQL Server table? Ask the catalog.\n\n1. Everything that references it\n2. The same, from the table's side\n3. Search module text for writes\n4. Triggers on it\n5. Recent runs of each\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p059",
@@ -3989,7 +4260,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p059-2027-04-02.mp4",
-  "chars": 194
+  "chars": 194,
+  "threads": "Paths outside your project? The MCP server refuses.\n\nOnly lineage_render, lineage_merge, lineage_scan_files and lineage_scan write, and only to the output path you give.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i091",
@@ -4002,7 +4274,8 @@
    "Answer: no. Position 0 is before the first character, so only 2 characters come back.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i091-2027-04-03.mp4",
-  "chars": 153
+  "chars": 153,
+  "threads": "SQL interview question: what does this return?\n\nSELECT substring('noesis'\n  FROM 0 FOR 3);\n\nMost people say noe. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h091",
@@ -4020,7 +4293,8 @@
    "Warning: Upgrading keeps the old grants. A database created on 14 and upgraded still lets everyone create in public."
   ],
   "file": "v/noesis-h091-2027-04-03.mp4",
-  "chars": 239
+  "chars": 239,
+  "threads": "On older Postgres, every user can create tables in public. Check yours.\n\n1. Version\n2. Who can create in public\n3. Take it back\n4. Search path tricks\n5. Pin it in functions\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p060",
@@ -4033,7 +4307,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p060-2027-04-03.mp4",
-  "chars": 207
+  "chars": 207,
+  "threads": "Ask Claude: what calls this procedure?\n\nlineage_node returns columns, in and out edges and rules for one object. The noesis-lineage Claude skill is the alternative to the MCP server.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i092",
@@ -4046,7 +4321,8 @@
    "Answer: -3. int() truncates toward zero. math.floor would give -4.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i092-2027-04-04.mp4",
-  "chars": 131
+  "chars": 131,
+  "threads": "Python interview question: what does this print?\n\nprint(int(-3.9))\n\nMost people say -4. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h092",
@@ -4064,7 +4340,8 @@
    "Warning: The usage counters reset on restart, and apps outside the database never show up. The rename is your safety net.\n\nWe build Lineage by Noesis, a free, open-source CLI that maps these dependencies for you. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-h092-2027-04-04.mp4",
-  "chars": 243
+  "chars": 243,
+  "threads": "Think a SQL Server table is unused? Prove it before you drop it.\n\n1. Is anything reading it?\n2. Code that references it\n3. Foreign keys\n4. Rename first, wait a week\n5. Then drop\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p061",
@@ -4077,7 +4354,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p061-2027-04-04.mp4",
-  "chars": 173
+  "chars": 173,
+  "threads": "Cached results, still per tenant.\n\nEmbed caches query results. Isolation is enforced server-side, so one tenant's cached result is never served to another.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i093",
@@ -4090,7 +4368,8 @@
    "Answer: function. Classes are functions underneath.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i093-2027-04-05.mp4",
-  "chars": 154
+  "chars": 154,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(typeof class {})\n\nMost people say class. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h093",
@@ -4108,7 +4387,8 @@
    "Warning: Asking for INPLACE or INSTANT makes MySQL refuse rather than silently copy the whole table. Always ask."
   ],
   "file": "v/noesis-h093-2027-04-05.mp4",
-  "chars": 232
+  "chars": 232,
+  "threads": "Running a long ALTER TABLE in MySQL? Watch how far along it is.\n\n1. Turn on stage tracking\n2. Progress\n3. Percent\n4. Which algorithm it's using\n5. Check for instant first\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p062",
@@ -4121,7 +4401,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p062-2027-04-05.mp4",
-  "chars": 158
+  "chars": 158,
+  "threads": "Who changed this procedure? Blame it, per object.\n\ngitql blame applies Git-style blame to schema objects. History lives in your repository.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i094",
@@ -4134,7 +4415,8 @@
    "Answer: 0. DOW counts Sunday as 0. ISODOW gives 7.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i094-2027-04-06.mp4",
-  "chars": 154
+  "chars": 154,
+  "threads": "SQL interview question: what does this return?\n\nSELECT EXTRACT(DOW FROM\n  DATE '2027-01-03');\n\nMost people say 7. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h094",
@@ -4152,7 +4434,8 @@
    "Warning: Explicit ids in the import don't advance the sequence. Every table you loaded that way needs the same fix."
   ],
   "file": "v/noesis-h094-2027-04-06.mp4",
-  "chars": 251
+  "chars": 251,
+  "threads": "You imported data and now every insert fails with duplicate key. Fix the sequence.\n\n1. The error\n2. Compare the sequence to the data\n3. Find the sequence behind the column\n4. Move it past the max\n5. Test one insert\n\nQueries in the thread.\n\n#PostgreSQL"
  },
  {
   "id": "q58",
@@ -4165,7 +4448,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-q58-2027-04-15.mp4",
-  "chars": 207
+  "chars": 207,
+  "threads": "Got a dbt project? You get lineage for it too, free.\n\nnoesis-lineage scan-dbt reads a dbt project and writes the same lineage.json, so impact, diff, unused and the viewer work on it.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i095",
@@ -4178,7 +4462,8 @@
    "Answer: UnboundLocalError. Assigning to x makes it local, so x += 1 reads it before it exists.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i095-2027-04-07.mp4",
-  "chars": 145
+  "chars": 145,
+  "threads": "Python interview question: what does this print?\n\nx = 10\ndef f():\n    x += 1\nf()\n\nMost people say 11. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h095",
@@ -4196,7 +4481,8 @@
    "Warning: Remember: a restart reset every DMV you were about to look at. Use Query Store and logs for history."
   ],
   "file": "v/noesis-h095-2027-04-07.mp4",
-  "chars": 224
+  "chars": 224,
+  "threads": "Did SQL Server restart last night? Check uptime and why.\n\n1. Start time\n2. Recent error logs\n3. Previous log, before the restart\n4. Dumps\n5. Cluster failovers\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "q61",
@@ -4209,7 +4495,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-q61-2027-04-20.mp4",
-  "chars": 250
+  "chars": 250,
+  "threads": "A logo isn't white-label. 3 things your customers actually notice.\n\nWhite-label analytics needs more than a logo swap: theming that matches your product, tenant isolation you can explain to a customer's security team, and a way out.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i096",
@@ -4222,7 +4509,8 @@
    "Answer: [ undefined, undefined, undefined ]. Braces make a function body. Without return, it returns undefined.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i096-2027-04-08.mp4",
-  "chars": 177
+  "chars": 177,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log([1, 2, 3]\n  .map(n => { n * 2 }))\n\nMost people say [ 2, 4, 6 ]. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h096",
@@ -4240,7 +4528,8 @@
    "Warning: Querying innodb_buffer_stats_by_table scans the whole pool. Don't run it on a busy production server."
   ],
   "file": "v/noesis-h096-2027-04-08.mp4",
-  "chars": 224
+  "chars": 224,
+  "threads": "Is MySQL reading from disk when it shouldn't? Check the buffer pool.\n\n1. Reads from disk vs memory\n2. Pool size\n3. How full it is\n4. What's in it\n5. Resize online\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p063",
@@ -4253,7 +4542,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p063-2027-04-08.mp4",
-  "chars": 217
+  "chars": 217,
+  "threads": "Install the Lineage Claude skill in one copy.\n\nThe noesis-lineage skill is a SKILL.md plus helper scripts and references. Copy it to .claude/skills for one project or ~/.claude/skills for all.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i097",
@@ -4266,7 +4556,8 @@
    "Answer: b. WHEN needs true. NULL isn't.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i097-2027-04-09.mp4",
-  "chars": 162
+  "chars": 162,
+  "threads": "SQL interview question: what does this return?\n\nSELECT CASE WHEN NULL\n  THEN 'a' ELSE 'b' END;\n\nMost people say an error. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h097",
@@ -4284,7 +4575,8 @@
    "Warning: Trigram indexes are big and slow down writes. Search terms under three characters still scan."
   ],
   "file": "v/noesis-h097-2027-04-09.mp4",
-  "chars": 268
+  "chars": 268,
+  "threads": "Your search box query scans the whole table. A normal index can't help. This one can.\n\n1. The slow query\n2. Why the b-tree is ignored\n3. Enable trigrams\n4. Build a trigram index\n5. Check the plan again\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "q59",
@@ -4297,7 +4589,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-q59-2027-04-17.mp4",
-  "chars": 249
+  "chars": 249,
+  "threads": "Same commands on 4 databases. Learn 1 tool, not 4.\n\nMixed estates usually mean a different migration tool per engine. GitQL runs the same workflow on PostgreSQL, MySQL, SQL Server and Oracle, from one binary. Free during the beta.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i098",
@@ -4310,7 +4603,8 @@
    "Answer: 2. An empty list is falsy.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i098-2027-04-10.mp4",
-  "chars": 135
+  "chars": 135,
+  "threads": "Python interview question: what does this print?\n\nprint(1 if [] else 2)\n\nMost people say 1. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h098",
@@ -4328,7 +4622,8 @@
    "Warning: Keep batches under about 5,000 rows to avoid lock escalation to a table lock."
   ],
   "file": "v/noesis-h098-2027-04-10.mp4",
-  "chars": 245
+  "chars": 245,
+  "threads": "Deleting millions of rows in SQL Server? Batch it or fill the log.\n\n1. Count first\n2. Delete in batches\n3. Index the filter column\n4. Watch the log\n5. Whole partitions are instant\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p064",
@@ -4341,7 +4636,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p064-2027-04-10.mp4",
-  "chars": 204
+  "chars": 204,
+  "threads": "Share a lineage map with a link, only when you choose.\n\nThe CLI never uploads anything unless you run share. Scan, render, impact, diff, merge and unused make no network requests.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i099",
@@ -4354,7 +4650,8 @@
    "Answer: 2. Sets use strict equality: 1 and '1' are different.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i099-2027-04-11.mp4",
-  "chars": 160
+  "chars": 160,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(new Set([1, \"1\", 1]).size)\n\nMost people say 3. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h099",
@@ -4372,7 +4669,8 @@
    "Warning: routine_definition is NULL unless you have the right privilege. An empty result may mean you can't see, not nothing.\n\nWe build Lineage by Noesis, a free, open-source CLI that maps these dependencies for you. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-h099-2027-04-11.mp4",
-  "chars": 220
+  "chars": 220,
+  "threads": "Changing a MySQL stored procedure? Find what uses it first.\n\n1. Routines that mention it\n2. Views that mention it\n3. Triggers\n4. Events\n5. Is it still called?\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p065",
@@ -4385,7 +4683,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p065-2027-04-11.mp4",
-  "chars": 209
+  "chars": 209,
+  "threads": "Install the Embed Claude skill, then ask for the integration.\n\nThe noesis-embed skill's snippets are generated from the embed_snippet tool, so the skill and the MCP server give the same code.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i100",
@@ -4398,7 +4697,8 @@
    "Answer: false. IS DISTINCT FROM treats two NULLs as the same.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i100-2027-04-12.mp4",
-  "chars": 148
+  "chars": 148,
+  "threads": "SQL interview question: what does this return?\n\nSELECT NULL IS DISTINCT\n  FROM NULL;\n\nMost people say true. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h100",
@@ -4416,7 +4716,8 @@
    "Warning: Keyset pages can't jump to page 5000 directly. Most UIs only need next and previous anyway."
   ],
   "file": "v/noesis-h100-2027-04-12.mp4",
-  "chars": 261
+  "chars": 261,
+  "threads": "Page 1 loads instantly, page 5000 takes seconds. OFFSET is the problem.\n\n1. The slow way\n2. Why: it reads and throws away every skipped row\n3. Keyset pagination\n4. With a non-unique sort column\n5. Index that matches the sort\n\nQueries in the thread.\n\n#PostgreSQL"
  },
  {
   "id": "q62",
@@ -4429,7 +4730,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-q62-2027-04-22.mp4",
-  "chars": 213
+  "chars": 213,
+  "threads": "We compared 4 open-source lineage tools. Including ours.\n\nOur comparison of open-source SQL lineage tools for SQL Server: Lineage by Noesis, SQLLineage, InfoTracker and sql-server-lineage.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i101",
@@ -4442,7 +4744,8 @@
    "Answer: float. / always returns a float, even when it divides evenly.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i101-2027-04-13.mp4",
-  "chars": 143
+  "chars": 143,
+  "threads": "Python interview question: what does this print?\n\nprint(type(1 / 1).__name__)\n\nMost people say int. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h101",
@@ -4461,7 +4764,8 @@
    "Warning: On SSDs, fragmentation matters much less than it used to. A rebuild mostly helps because it updates statistics."
   ],
   "file": "v/noesis-h101-2027-04-13.mp4",
-  "chars": 264
+  "chars": 264,
+  "threads": "Are your SQL Server indexes fragmented? Check before you rebuild them all.\n\n1. Fragmentation per index\n2. Reorganize lightly fragmented\n3. Rebuild heavily fragmented\n4. Statistics matter more\n5. Set a fill factor for hot inserts\n\nQueries in the thread.\n\n#SQLServer"
  },
  {
   "id": "p066",
@@ -4474,7 +4778,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p066-2027-04-13.mp4",
-  "chars": 148
+  "chars": 148,
+  "threads": "Oracle schema diffs in a pull request.\n\nGitQL runs on Oracle with the same workflow, from a single binary with no Instant Client.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i102",
@@ -4487,7 +4792,8 @@
    "Answer: 1 4 3 2. Sync code first, then microtasks (promises), then timers.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i102-2027-04-14.mp4",
-  "chars": 238
+  "chars": 238,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(1)\nsetTimeout(() => console.log(2))\nPromise.resolve()\n  .then(() => console.log(3))\nconsole.log(4)\n\nMost people say 1 4 2 3. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h102",
@@ -4505,7 +4811,8 @@
    "Warning: In MySQL every DDL commits on its own. Test the down migration before you run the up one.\n\nWe're building GitQL by Noesis (free beta) so every schema change lands in Git, with a name on it. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-h102-2027-04-14.mp4",
-  "chars": 271
+  "chars": 271,
+  "threads": "A MySQL migration went wrong in prod. Here's the checklist to roll back.\n\n1. What DDL ran, and when\n2. Current table definition\n3. DDL can't be rolled back in a transaction\n4. Write the reverse statement\n5. Restore dropped data from a copy\n\nQueries in the thread.\n\n#MySQL"
  },
  {
   "id": "p067",
@@ -4518,7 +4825,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p067-2027-04-14.mp4",
-  "chars": 181
+  "chars": 181,
+  "threads": "Open lineage.json in the browser. It never leaves it.\n\nOpening a local lineage.json at lineage.usenoesis.dev reads it in your browser; it is never uploaded.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i103",
@@ -4531,7 +4839,8 @@
    "Answer: true. EXISTS checks for a row, and a row of NULL is still a row.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i103-2027-04-15.mp4",
-  "chars": 141
+  "chars": 141,
+  "threads": "SQL interview question: what does this return?\n\nSELECT EXISTS (SELECT NULL);\n\nMost people say false. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h103",
@@ -4549,7 +4858,8 @@
    "Warning: Estimates drift between ANALYZE runs. Fine for '1.2M results', wrong for billing."
   ],
   "file": "v/noesis-h103-2027-04-15.mp4",
-  "chars": 259
+  "chars": 259,
+  "threads": "SELECT count(*) on a big Postgres table takes ages. You may not need the exact number.\n\n1. Why it's slow\n2. The instant estimate\n3. Live tuple count from stats\n4. Estimate for any query\n5. Exact but faster: index-only scan\n\nQueries in the thread.\n\n#PostgreSQL"
  },
  {
   "id": "p068",
@@ -4562,7 +4872,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p068-2027-04-15.mp4",
-  "chars": 241
+  "chars": 241,
+  "threads": "Your customers want dashboards. Here's the 3-step version.\n\nConnect PostgreSQL, MySQL, SQL Server, BigQuery, Snowflake or ClickHouse read-only, model datasets with a tenant column, render the component. There's a free plan.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i104",
@@ -4575,7 +4886,8 @@
    "Answer: 1.0. 1.005 is stored as 1.00499999..., so it rounds down.\n\nFollow for a Python question every morning."
   ],
   "file": "v/noesis-i104-2027-04-16.mp4",
-  "chars": 139
+  "chars": 139,
+  "threads": "Python interview question: what does this print?\n\nprint(round(1.005, 2))\n\nMost people say 1.01. Reply with yours before you watch.\n\n#Python"
  },
  {
   "id": "h104",
@@ -4593,7 +4905,8 @@
    "Warning: HASHBYTES on nvarchar(max) needs SQL Server 2016+. On older versions it fails past 8,000 bytes.\n\nWe're building GitQL by Noesis (free beta) so every schema change lands in Git, with a name on it. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-h104-2027-04-16.mp4",
-  "chars": 239
+  "chars": 239,
+  "threads": "Works in staging, breaks in SQL Server prod? Compare the schemas.\n\n1. Columns on each server\n2. Objects changed recently\n3. Module definitions\n4. Indexes\n5. Diff the exports\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p069",
@@ -4606,7 +4919,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p069-2027-04-16.mp4",
-  "chars": 258
+  "chars": 258,
+  "threads": "The GitQL beta: what's in it today.\n\nThe beta includes the Git-first CLI workflow on PostgreSQL, MySQL, SQL Server and Oracle. Hub mode, which captures DDL changes made directly on the server, is still in development. Free during the beta.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i105",
@@ -4619,7 +4933,8 @@
    "Answer: 1. null becomes 0 in arithmetic.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i105-2027-04-17.mp4",
-  "chars": 145
+  "chars": 145,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(null + 1)\n\nMost people say NaN. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h105",
@@ -4637,7 +4952,8 @@
    "Warning: Triple-check the name. There's no undo for DROP DATABASE except a backup."
   ],
   "file": "v/noesis-h105-2027-04-17.mp4",
-  "chars": 248
+  "chars": 248,
+  "threads": "database is being accessed by other users. Here's how to clear them safely.\n\n1. Who is connected\n2. Stop new connections\n3. End the existing ones\n4. Drop it\n5. Or all in one, on 13+\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p070",
@@ -4650,7 +4966,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p070-2027-04-17.mp4",
-  "chars": 218
+  "chars": 218,
+  "threads": "Compare two scans side by side in the Lineage app.\n\nCompare is part of the Lineage app at lineage.usenoesis.dev, alongside the viewer and hosted scans. The app is paid with a limited free tier.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i106",
@@ -4663,7 +4980,8 @@
    "Answer: NULL. No match plus a NULL means unknown.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i106-2027-04-18.mp4",
-  "chars": 147
+  "chars": 147,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 2 = ANY('{1,NULL}'::int[]);\n\nMost people say false. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h106",
@@ -4682,7 +5000,8 @@
    "Warning: A forced plan can fail after a schema change, like a dropped index. Check sys.query_store_plan for force failures."
   ],
   "file": "v/noesis-h106-2027-04-18.mp4",
-  "chars": 269
+  "chars": 269,
+  "threads": "A query got slower after a deploy. Query Store shows you exactly when.\n\n1. Is Query Store on?\n2. Queries with more than one plan\n3. Duration per plan over time\n4. Force the old plan\n5. Unforce once fixed\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "q66",
@@ -4695,7 +5014,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-q66-2027-04-29.mp4",
-  "chars": 230
+  "chars": 230,
+  "threads": "Customer dashboards inside your SaaS. Start free.\n\nEmbed by Noesis in four steps: connect read-only, define datasets with a tenant column, build the dashboard, drop in noesis-embed with a token your server signs.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i107",
@@ -4708,7 +5028,8 @@
    "Answer: 12. * converts both strings to numbers.\n\nFollow for a JavaScript question every morning."
   ],
   "file": "v/noesis-i107-2027-04-19.mp4",
-  "chars": 151
+  "chars": 151,
+  "threads": "JavaScript interview question: what does this print?\n\nconsole.log(\"3\" * \"4\")\n\nMost people say an error. Reply with yours before you watch.\n\n#JavaScript"
  },
  {
   "id": "h107",
@@ -4726,7 +5047,8 @@
    "Warning: The late lookup still walks the index to the offset. It's cheaper, not free. Keyset is the real fix."
   ],
   "file": "v/noesis-h107-2027-04-19.mp4",
-  "chars": 266
+  "chars": 266,
+  "threads": "LIMIT 20 OFFSET 100000 in MySQL reads 100,020 rows. Here's the fix.\n\n1. The slow way\n2. See the rows examined\n3. Keyset pagination\n4. Late row lookup if you must use OFFSET\n5. Composite index for the sort\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "q65",
@@ -4739,7 +5061,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-q65-2027-04-27.mp4",
-  "chars": 131
+  "chars": 131,
+  "threads": "It uploads nothing. Don't trust us, check the 1 command that can.\n\nLocal-first claims should be checkable.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i108",
@@ -4752,7 +5075,8 @@
    "Answer: true. PostgreSQL treats NaN as equal to itself, so it can sort and index it.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i108-2027-04-20.mp4",
-  "chars": 155
+  "chars": 155,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 'NaN'::float8\n     = 'NaN'::float8;\n\nMost people say false. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h108",
@@ -4770,7 +5094,8 @@
    "Warning: REINDEX CONCURRENTLY needs extra disk for the new copy while it builds. Check free space first."
   ],
   "file": "v/noesis-h108-2027-04-20.mp4",
-  "chars": 267
+  "chars": 267,
+  "threads": "Your Postgres indexes may be bigger than your tables. Check.\n\n1. Biggest indexes\n2. Table vs index size\n3. TOAST for big text and JSON\n4. Rebuild a bloated index\n5. Partial index for the hot rows only\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "q64",
@@ -4783,7 +5108,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-q64-2027-04-25.mp4",
-  "chars": 262
+  "chars": 262,
+  "threads": "Undo 1 schema change without writing the rollback yourself.\n\ngitql revert creates the inverse of a schema commit, and it goes through the same plan and review as any other change, with destructive-step warnings. Nothing runs until gitql apply.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i109",
@@ -4796,7 +5122,8 @@
    "Answer: (no rows). WHERE keeps rows that are true. NULL filters everything out.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i109-2027-04-21.mp4",
-  "chars": 135
+  "chars": 135,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 1 WHERE NULL;\n\nMost people say one row. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h109",
@@ -4814,7 +5141,8 @@
    "Warning: Crash recovery after the restore isn't always in percent_complete. Check the error log for the undo phase."
   ],
   "file": "v/noesis-h109-2027-04-21.mp4",
-  "chars": 261
+  "chars": 261,
+  "threads": "A SQL Server restore is running and everyone's asking when it's done. Here's the answer.\n\n1. Percent complete\n2. Database state\n3. Recovery progress in the log\n4. Show progress as it runs\n5. Faster restores: instant file init\n\nQueries in the thread.\n\n#SQLServer"
  },
  {
   "id": "p071",
@@ -4827,7 +5155,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p071-2027-04-21.mp4",
-  "chars": 218
+  "chars": 218,
+  "threads": "Server names stay out of your lineage file by default.\n\n--include-sql and --include-names are opt-in scan options. --dump-catalog writes the raw catalog snapshot, which does contain module SQL.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i110",
@@ -4840,7 +5169,8 @@
    "Answer: 3.3333333333333333. One numeric operand gives decimal division.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i110-2027-04-22.mp4",
-  "chars": 132
+  "chars": 132,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 10 / 3::numeric;\n\nMost people say 3. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h110",
@@ -4858,7 +5188,8 @@
    "Warning: The functional index is only used when the query repeats the exact same expression, cast and collation included."
   ],
   "file": "v/noesis-h110-2027-04-22.mp4",
-  "chars": 249
+  "chars": 249,
+  "threads": "Filtering on a MySQL JSON column scans everything. Index the path.\n\n1. The slow filter\n2. Generated column from the path\n3. Index it\n4. Or a functional index (8.0.13+)\n5. Query the column\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p072",
@@ -4871,7 +5202,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p072-2027-04-22.mp4",
-  "chars": 149
+  "chars": 149,
+  "threads": "White-label dashboards on paid plans.\n\nWhite-label delivery is available on paid plans. Plans are listed on the Embed pricing page.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i111",
@@ -4884,7 +5216,8 @@
    "Answer: 1. COALESCE returns the first non-NULL value.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i111-2027-04-23.mp4",
-  "chars": 141
+  "chars": 141,
+  "threads": "SQL interview question: what does this return?\n\nSELECT COALESCE(NULL, 0) + 1;\n\nMost people say NULL. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h111",
@@ -4902,7 +5235,8 @@
    "Warning: A plain text diff shows noise like ordering and comments. Read each difference before you 'fix' it in prod.\n\nWe're building GitQL by Noesis (free beta) so every schema change lands in Git, with a name on it. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-h111-2027-04-23.mp4",
-  "chars": 259
+  "chars": 259,
+  "threads": "Works in staging, breaks in prod? Your schemas have drifted. Compare them.\n\n1. Export columns on each server\n2. Schema-only dump of each\n3. Diff them\n4. Indexes too\n5. Check applied migrations\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p073",
@@ -4915,7 +5249,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p073-2027-04-23.mp4",
-  "chars": 222
+  "chars": 222,
+  "threads": "Triggers that fire on every insert, on the map.\n\nSQL Server and PostgreSQL table and view triggers are nodes with trigger: {timing, events, enabled}. DDL, logon and server triggers are not covered.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i112",
@@ -4928,7 +5263,8 @@
    "Answer: 2. AVG skips NULLs: (1 + 2) / 2, then rounded to int.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i112-2027-04-24.mp4",
-  "chars": 169
+  "chars": 169,
+  "threads": "SQL interview question: what does this return?\n\nSELECT AVG(x)::int\nFROM (VALUES (1), (2), (NULL))\n  AS t(x);\n\nMost people say 1. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h112",
@@ -4946,7 +5282,8 @@
    "Warning: Successful logins from busy apps add up fast. Keep the audit files on their own disk with a size limit."
   ],
   "file": "v/noesis-h112-2027-04-24.mp4",
-  "chars": 230
+  "chars": 230,
+  "threads": "Need to know who logged in to SQL Server? Start recording it now.\n\n1. Who is logged in now\n2. Create a server audit\n3. Record logins\n4. Read it\n5. Logins never used\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p074",
@@ -4959,7 +5296,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p074-2027-04-24.mp4",
-  "chars": 185
+  "chars": 185,
+  "threads": "Dry-run the migration before it touches the database.\n\nMigration plans are written to a file and dry-run before anything executes; gitql apply runs the reviewed plan.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i113",
@@ -4972,7 +5310,8 @@
    "Answer: ERROR: division by zero. Integer division by zero raises an error.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i113-2027-04-25.mp4",
-  "chars": 125
+  "chars": 125,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 7 / 0;\n\nMost people say NULL. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h113",
@@ -4991,7 +5330,8 @@
    "Warning: Adding a primary key rebuilds the table. On a big table, plan the window or use an online schema tool."
   ],
   "file": "v/noesis-h113-2027-04-25.mp4",
-  "chars": 268
+  "chars": 268,
+  "threads": "MySQL tables without a primary key cause slow replicas and failed clusters. Find them.\n\n1. Tables with no primary key\n2. Why it hurts replicas\n3. Add one\n4. Require them from now on (8.0.13+)\n5. Check again\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p075",
@@ -5004,7 +5344,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p075-2027-04-25.mp4",
-  "chars": 182
+  "chars": 182,
+  "threads": "A dataset without a tenant column can't be embedded.\n\nEvery embeddable dataset must have a tenant_column; the tenant value comes only from the verified embed token.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i114",
@@ -5017,7 +5358,8 @@
    "Answer: ERROR: division by zero. Even float8 division by zero raises in PostgreSQL.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i114-2027-04-26.mp4",
-  "chars": 139
+  "chars": 139,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 7 / 0.0::float8;\n\nMost people say Infinity. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h114",
@@ -5035,7 +5377,8 @@
    "Warning: Don't set it to 0 on a busy server. Logging every statement can become the slow part."
   ],
   "file": "v/noesis-h114-2027-04-26.mp4",
-  "chars": 247
+  "chars": 247,
+  "threads": "Slow queries at 3am and no idea which? Log them automatically.\n\n1. Log anything over 500 ms\n2. Add who and where to each line\n3. Log lock waits\n4. Capture the plan too\n5. Find them\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p076",
@@ -5048,7 +5391,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p076-2027-04-26.mp4",
-  "chars": 248
+  "chars": 248,
+  "threads": "Which procedures didn't parse? Lineage tells you.\n\nEvery module carries parseStatus ok, partial or failed, with parseIssues explaining why. Encrypted modules are failed; edges then come from sys.sql_expression_dependencies.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i115",
@@ -5061,7 +5405,8 @@
    "Answer: false. text keeps trailing spaces, so these differ.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i115-2027-04-27.mp4",
-  "chars": 130
+  "chars": 130,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 'a' = 'a ';\n\nMost people say true. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h115",
@@ -5079,7 +5424,8 @@
    "Warning: Keyset needs a unique tie-breaker in the sort. Without it, rows with the same date get skipped or repeated."
   ],
   "file": "v/noesis-h115-2027-04-27.mp4",
-  "chars": 242
+  "chars": 242,
+  "threads": "OFFSET FETCH gets slower every page in SQL Server. Use keyset instead.\n\n1. The slow way\n2. Reads measure the cost\n3. Keyset pagination\n4. With a date sort\n5. Index that matches\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p077",
@@ -5092,7 +5438,8 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p077-2027-04-27.mp4",
-  "chars": 225
+  "chars": 225,
+  "threads": "Row counts on your lineage map, without reading a row.\n\n--row-counts on SQL Server reads sys.dm_db_partition_stats and needs VIEW DATABASE STATE. On PostgreSQL counts are pg_class.reltuples estimates.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  },
  {
   "id": "i116",
@@ -5105,7 +5452,8 @@
    "Answer: false. BETWEEN needs the low bound first. BETWEEN SYMMETRIC doesn't.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i116-2027-04-28.mp4",
-  "chars": 137
+  "chars": 137,
+  "threads": "SQL interview question: what does this return?\n\nSELECT 3 BETWEEN 5 AND 1;\n\nMost people say true. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h116",
@@ -5123,7 +5471,8 @@
    "Warning: AUTO_INCREMENT values differ in every dump. Strip them or every table shows up as changed.\n\nWe're building GitQL by Noesis (free beta) so every schema change lands in Git, with a name on it. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-h116-2027-04-28.mp4",
-  "chars": 211
+  "chars": 211,
+  "threads": "Works in staging, breaks in MySQL prod? Compare the schemas.\n\n1. Schema-only dump of each\n2. Diff them\n3. Columns side by side\n4. Indexes\n5. Routines\n\nQueries in the thread. Save this before you need it.\n\n#MySQL"
  },
  {
   "id": "p078",
@@ -5136,7 +5485,8 @@
    "GitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql"
   ],
   "file": "v/noesis-p078-2027-04-28.mp4",
-  "chars": 180
+  "chars": 180,
+  "threads": "Undo a schema change from its commit.\n\ngitql revert works on schema commits like git revert on code. The undo still goes through a reviewed plan and gitql apply.\n\nGitQL by Noesis. Free during the beta. https://www.usenoesis.dev/products/gitql\n\n#Database"
  },
  {
   "id": "i117",
@@ -5149,7 +5499,8 @@
    "Answer: true. Almost every function returns NULL for NULL input.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i117-2027-04-29.mp4",
-  "chars": 143
+  "chars": 143,
+  "threads": "SQL interview question: what does this return?\n\nSELECT upper(NULL) IS NULL;\n\nMost people say an error. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h117",
@@ -5167,7 +5518,8 @@
    "Warning: The query must match the index. ->> with = uses the expression index; @> uses the GIN one. Not the other way round."
   ],
   "file": "v/noesis-h117-2027-04-29.mp4",
-  "chars": 268
+  "chars": 268,
+  "threads": "Filtering on a JSONB field scans the whole table. Index it properly.\n\n1. The slow filter\n2. Expression index for one key\n3. GIN for containment queries\n4. Query shape GIN can use\n5. Check which is used\n\nQueries in the thread. Save this before you need it.\n\n#PostgreSQL"
  },
  {
   "id": "p079",
@@ -5180,7 +5532,8 @@
    "Embed by Noesis. https://www.usenoesis.dev/products/embed"
   ],
   "file": "v/noesis-p079-2027-04-29.mp4",
-  "chars": 189
+  "chars": 189,
+  "threads": "Mint an embed token with one server call.\n\nPOST /api/v1/embed-tokens takes dashboardId, tenantValue and userId, authenticated with your workspace API key from your server.\n\nEmbed by Noesis. https://www.usenoesis.dev/products/embed\n\n#SaaS"
  },
  {
   "id": "i118",
@@ -5193,7 +5546,8 @@
    "Answer: ERROR: date/time field value out of range: \"14/03/2027\". With DateStyle ISO, MDY, 14 can't be a month.\n\nFollow for a SQL question every morning."
   ],
   "file": "v/noesis-i118-2027-04-30.mp4",
-  "chars": 161
+  "chars": 161,
+  "threads": "SQL interview question: what does this return?\n\nSELECT '2027-03-14'::date\n  = '14/03/2027'::date;\n\nMost people say true. Reply with yours before you watch.\n\n#SQL"
  },
  {
   "id": "h118",
@@ -5211,7 +5565,8 @@
    "Warning: DETAILED mode reads every page. On big tables, run it off-peak or on one table at a time."
   ],
   "file": "v/noesis-h118-2027-04-30.mp4",
-  "chars": 261
+  "chars": 261,
+  "threads": "Heaps in SQL Server grow forever and get slower. Find them.\n\n1. Tables with no clustered index\n2. Forwarded records\n3. Space from deletes never freed\n4. Add a clustered key\n5. Or rebuild the heap\n\nQueries in the thread. Save this before you need it.\n\n#SQLServer"
  },
  {
   "id": "p080",
@@ -5224,6 +5579,7 @@
    "Lineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage"
   ],
   "file": "v/noesis-p080-2027-04-30.mp4",
-  "chars": 207
+  "chars": 207,
+  "threads": "Debug a scan without touching the database again.\n\n--catalog takes a snapshot from scan --dump-catalog (v1, v2 or v3). The snapshot contains module SQL, so treat it like source code.\n\nLineage by Noesis. Open source, Apache-2.0. https://www.usenoesis.dev/products/lineage\n\n#SQLServer"
  }
 ]

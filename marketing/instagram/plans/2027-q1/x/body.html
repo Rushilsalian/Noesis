@@ -1,7 +1,7 @@
 <body>
 <header class="strip band"><div class="wrap">
 <h1>Noesis X rundown</h1>
-<p>Every X post from 2 Jan to 30 Apr 2027: three a day at the same times as the Instagram reels. They're the same videos in an X cut: no Instagram handle, “Follow” at the end, and “link below” instead of keyword DMs. Each post has the video, the post text (280 characters or fewer) and the replies to add under it: the link goes in the first reply, because X shows posts with links to fewer people. Post them via Muse. All times are IST.</p>
+<p>Every X post from 2 Jan to 30 Apr 2027: three a day at the same times as the Instagram reels. They're the same videos in an X cut: no Instagram handle, “Follow” at the end, and “link below” instead of keyword DMs. Each post has the video, the post text (280 characters or fewer) and the replies to add under it: the link goes in the first reply, because X shows posts with links to fewer people. Every card also has a Threads version. Post them via Muse. All times are IST.</p>
 <div class="sum" id="sum"></div>
 </div></header>
 <nav class="days" id="days" aria-label="Days"></nav>
@@ -13,6 +13,7 @@
 <li>Download a day, week or month as one zip (buttons above each day), or single videos and text files from each card. Everything at once: <button type="button" data-dl="posts.csv">posts.csv</button> (all posts and replies).</li>
 <li>In Muse: new post → X → attach the video → <b>Copy post</b> from the card and paste it. Schedule it for the card's date and time (IST).</li>
 <li>Add the replies as a thread under the post, in order (<b>Copy reply 1</b>, <b>Copy reply 2</b>…). Reply 1 has the link or the answer. If Muse can't schedule a thread, post the replies yourself within a few minutes of the post going live.</li>
+<li><b>Threads:</b> use the same video and <b>Copy for Threads</b>. It keeps one topic tag (Threads counts only one) and puts the link in the post, because Threads doesn't hold links back the way X does. Add the checklist queries as self-replies. Post it 30 minutes after the X post so the same video doesn't land everywhere at once.</li>
 <li>Tap <b>Mark posted</b> here so nobody posts it twice.</li>
 <li>After it goes live: answer the first replies within the hour. Replies and reposts in the first hour decide how far a post travels.</li>
 </ol>
@@ -66,9 +67,11 @@ function row(i){
     <button type="button" data-txt="${esc(i.id)}">Download text</button>
     <button type="button" data-c="post" data-id="${esc(i.id)}">Copy post</button>
     ${reps}
+    <button type="button" data-c="threads" data-id="${esc(i.id)}">Copy for Threads</button>
     <button type="button" data-done="${esc(i.id)}" class="${p?'done':''}">${p?'Posted ✓':'Mark posted'}</button>
    </div>
    <details><summary>Replies (thread)</summary>${i.replies.map((r, k) => `<p class="note">Reply ${k + 1}</p><pre class="cap">${esc(r)}</pre>`).join('')}</details>
+   <details><summary>Threads version</summary><pre class="cap">${esc(i.threads)}</pre><p class="note">${i.kind === 'product' ? 'The link is already in the post. ' : ''}${i.replies.length > (i.kind === 'product' ? 1 : 0) ? 'Add the ' + (i.kind === 'product' ? '' : 'X ') + 'replies under it as self-replies, skipping any with a link already in the post.' : ''}</p></details>
   </div></div>`;
 }
 function renderList(){
@@ -108,7 +111,7 @@ function zip(files){
   e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
   return new Blob([...parts, ...cen, e.buffer], {type: 'application/zip'});
 }
-const meta = i => `X post ${i.id.toUpperCase()}\nSchedule: ${i.day} ${i.time} IST\n\nPOST\n${i.post}\n` + i.replies.map((r, k) => `\nREPLY ${k + 1}\n${r}\n`).join('');
+const meta = i => `X post ${i.id.toUpperCase()}\nSchedule: ${i.day} ${i.time} IST\n\nPOST\n${i.post}\n` + i.replies.map((r, k) => `\nREPLY ${k + 1}\n${r}\n`).join('') + `\nTHREADS POST\n${i.threads}\n`;
 const cmeta = c => `Community post\nSchedule: ${c.day} ${c.time} IST\nType: ${c.type}\n\n${c.text}\n` + (c.options ? `\nPOLL OPTIONS\n${c.options.join('\n')}\n` : '');
 async function saveBlob(name, blob){
   if (!dl) { toast('Downloads are not available in this view. Open the page in a browser on a computer.'); return; }

@@ -58,6 +58,17 @@ def flagged(text: str) -> list[str]:
     return [s for s in sentences(text.replace("\n", " ")) if "llustrative" in s]
 
 
+def threads_text(post: str, link_reply: str | None) -> str:
+    """Threads: one topic tag, and the link can sit in the post itself (500 characters max)."""
+    body, _, tags = post.rpartition("\n\n")
+    tag = tags.split()[0] if tags.startswith("#") else ""
+    if not tags.startswith("#"):
+        body = post
+    out = body + (f"\n\n{link_reply}" if link_reply else "") + (f"\n\n{tag}" if tag else "")
+    assert len(out) <= 500, out
+    return out
+
+
 def item(s: dict, q: dict) -> dict:
     sid = s.get("src") or s["id"]
     replies: list[str] = []
@@ -108,9 +119,10 @@ def item(s: dict, q: dict) -> dict:
     for t in [post, *replies]:
         assert weight(t) <= 280, (sid, weight(t), t)
         assert "@noesis.18" not in t and "Subscribe" not in t
+    threads = threads_text(post, replies[0] if kind == "product" else None)
     date = s.get("date") if not sid.startswith("q") else q[sid]["date"]
     return {"id": sid, "day": s["date"], "time": s["ist"], "kind": kind, "label": label, "post": post, "replies": replies,
-            "file": f"v/noesis-{sid}-{date}.mp4", "chars": weight(post)}
+            "file": f"v/noesis-{sid}-{date}.mp4", "chars": weight(post), "threads": threads}
 
 
 def posts() -> list[dict]:
@@ -123,8 +135,8 @@ if __name__ == "__main__":
     (HERE / "posts.json").write_text(json.dumps(P, indent=1, ensure_ascii=False))
     with open(HERE / "posts.csv", "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["day", "time_ist", "id", "post", "reply_1", "more_replies", "file"])
+        w.writerow(["day", "time_ist", "id", "post", "reply_1", "more_replies", "threads_post", "file"])
         for p in P:
-            w.writerow([p["day"], p["time"], p["id"], p["post"], p["replies"][0], "\n---\n".join(p["replies"][1:]), p["file"]])
+            w.writerow([p["day"], p["time"], p["id"], p["post"], p["replies"][0], "\n---\n".join(p["replies"][1:]), p["threads"], p["file"]])
     import collections
     print(len(P), P[0]["day"], P[-1]["day"], max(p["chars"] for p in P), collections.Counter(p["kind"] for p in P))
