@@ -224,6 +224,7 @@ for it in items:
     if it["kind"] == "auto" and it.get("file"):
         it["kind"] = "ready"
         it["dm"] = f"Thanks for commenting! Here's the link: https://www.usenoesis.dev/products/lineage"
+items = [it for it in items if not (it["kind"] == "story" and str(it.get("share") or "").startswith("C7"))]
 items.sort(key=lambda x: (x["day"], x["time"] + ("1" if x.get("after") else "0")))
 
 BIO = {
