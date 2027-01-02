@@ -15,7 +15,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 from plan import build  # noqa: E402
 sys.path.insert(0, str(HERE.parent / "youtube"))
-from ytcopy import HANDLE, card as ycard, say  # noqa: E402
+from ytcopy import ABR, HANDLE, card as ycard, say  # noqa: E402
 
 SCR = Path(os.environ.get("NOESIS_STUDIO", "/tmp/claude-0/s/027621450225/scratchpad"))
 OUT = Path(os.environ.get("VOUT", SCR / "v/out"))
@@ -121,7 +121,7 @@ def mux(silent, vo, bed, total, dst):
           "[bed][v1]sidechaincompress=threshold=0.04:ratio=6:attack=20:release=300[duck];"
           "[duck][v2]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[out]")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(silent), "-i", str(wav), "-stream_loop", "-1", "-i", str(music),
-                    "-filter_complex", fc, "-map", "0:v", "-map", "[out]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+                    "-filter_complex", fc, "-map", "0:v", "-map", "[out]", "-c:v", "copy", "-c:a", "aac", "-b:a", ABR,
                     "-t", f"{total:.3f}", "-movflags", "+faststart", str(dst)], check=True)
     silent.unlink()
     wav.unlink()

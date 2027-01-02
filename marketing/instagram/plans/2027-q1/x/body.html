@@ -1,0 +1,170 @@
+<body>
+<header class="strip band"><div class="wrap">
+<h1>Noesis X rundown</h1>
+<p>Every X post from 2 Jan to 30 Apr 2027: three a day at the same times as the Instagram reels. They're the same videos in an X cut: no Instagram handle, “Follow” at the end, and “link below” instead of keyword DMs. Each post has the video, the post text (280 characters or fewer) and the replies to add under it: the link goes in the first reply, because X shows posts with links to fewer people. Post them via Muse. All times are IST.</p>
+<div class="sum" id="sum"></div>
+</div></header>
+<nav class="days" id="days" aria-label="Days"></nav>
+<main class="band"><div class="wrap" id="list"></div></main>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+<h2 class="sec">How to post a week in 20 minutes</h2>
+<ol class="how">
+<li>Download a day, week or month as one zip (buttons above each day), or single videos and text files from each card. Everything at once: <button type="button" data-dl="posts.csv">posts.csv</button> (all posts and replies).</li>
+<li>In Muse: new post → X → attach the video → <b>Copy post</b> from the card and paste it. Schedule it for the card's date and time (IST).</li>
+<li>Add the replies as a thread under the post, in order (<b>Copy reply 1</b>, <b>Copy reply 2</b>…). Reply 1 has the link or the answer. If Muse can't schedule a thread, post the replies yourself within a few minutes of the post going live.</li>
+<li>Tap <b>Mark posted</b> here so nobody posts it twice.</li>
+<li>After it goes live: answer the first replies within the hour. Replies and reposts in the first hour decide how far a post travels.</li>
+</ol>
+<h2 class="sec" style="margin-top:28px">Why this should work on X</h2>
+<ul class="how">
+<li><b>Every slot has a job.</b> 09:30 interview question (SQL, Python or JavaScript: “Most people say X.”), 13:30 database checklist, 19:30 Lineage, Embed or GitQL proof. 1 and 2 Jan are puzzles.</li>
+<li><b>The 13:30 checklist is the growth slot:</b> the post lists the steps, and the thread has every query as copyable text, so people bookmark it. It names a product once, in the last reply, and only when it really helps.</li>
+<li><b>No links in the post itself.</b> The link is always in reply 1.</li>
+<li><b>Review every Monday</b> in X Analytics: keep what gets bookmarks and replies, change hooks that get views but no engagement.</li>
+</ul>
+</div></section>
+
+<div id="player" role="dialog" aria-modal="true" aria-label="Video preview"><button type="button" id="close">Close</button><video id="vid" controls playsinline></video></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const D = /*DATA*/null;
+const items = D.items;
+const comm = {};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const days = [...new Set(items.map(i => i.day))];
+const fmtDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'});
+const ist = () => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value])); return {day:`${p.year}-${p.month}-${p.day}`, time:`${p.hour}:${p.minute}`}; };
+const now = ist();
+let sel = days.includes(now.day) ? now.day : days[0];
+let done = {}, dl = null, db = null;
+const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); };
+function pic(t){ const [f, k, n] = t; return `<span class="spr" style="background-image:url('${esc(f)}');background-size:${n*100}% 100%;background-position:${n > 1 ? k/(n-1)*100 : 0}% 0%"></span>`; }
+function thumbBlob(t){ return new Promise((res, rej) => { const [f, k] = t, im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; c.getContext('2d').drawImage(im, k * 1080, 0, 1080, 1920, 0, 0, 1080, 1920); c.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/jpeg', 0.92); }; im.onerror = rej; im.src = f; }); }
+function renderSum(){
+  const n = items.filter(i => done[i.id]).length, left = days.filter(d => d >= now.day);
+  const firstOpen = items.find(i => !done[i.id]);
+  document.getElementById('sum').innerHTML = `<div><b>${items.length}</b>posts</div><div><b>${n}</b>posted</div><div><b>${items.length - n}</b>to post</div><div><b>${firstOpen ? esc(fmtDay(firstOpen.day)) : '—'}</b>first open day</div>`;
+}
+function renderDays(){
+  document.getElementById('days').innerHTML = days.map(d => { const all = items.filter(i => i.day === d).every(i => done[i.id]) && (!comm[d] || done[comm[d].id]); return `<button type="button" data-day="${d}" class="${d===sel?'on':''}" aria-pressed="${d===sel}">${esc(fmtDay(d))}${all?' ✓':''}</button>`; }).join('');
+  const b = document.querySelector('.days .on'); if (b) b.scrollIntoView({inline:'center', block:'nearest'});
+}
+function row(i){
+  const p = done[i.id];
+  const reps = i.replies.map((r, k) => `<button type="button" data-rep="${k}" data-id="${esc(i.id)}">Copy reply ${k + 1}</button>`).join('');
+  return `<div class="row" id="r-${esc(i.id)}">
+  <div class="time">${esc(i.time)}<small>${esc(i.id.toUpperCase())}</small></div>
+  <button type="button" class="cov" data-play="${esc(i.file)}" aria-label="Preview ${esc(i.label)}">${pic(i.thumb)}<i></i></button>
+  <div class="info"><h3>${esc(i.label)}</h3>
+   <span class="tag"><i style="background:${esc(i.color)}"></i>${esc(i.product)}</span>${p?`<span class="pill posted">Posted ✓</span>`:''}
+   <pre class="cap">${esc(i.post)}</pre>
+   <p class="note">${i.chars}/280 characters · ${i.replies.length} ${i.replies.length === 1 ? 'reply' : 'replies'}</p>
+   <div class="acts">
+    <button type="button" data-dl="${esc(i.file)}">Download video</button>
+    <button type="button" data-txt="${esc(i.id)}">Download text</button>
+    <button type="button" data-c="post" data-id="${esc(i.id)}">Copy post</button>
+    ${reps}
+    <button type="button" data-done="${esc(i.id)}" class="${p?'done':''}">${p?'Posted ✓':'Mark posted'}</button>
+   </div>
+   <details><summary>Replies (thread)</summary>${i.replies.map((r, k) => `<p class="note">Reply ${k + 1}</p><pre class="cap">${esc(r)}</pre>`).join('')}</details>
+  </div></div>`;
+}
+function renderList(){
+  const day = items.filter(i => i.day === sel), c = comm[sel];
+  const rows = day.map(i => ({t: i.time, h: row(i)}));
+  if (c) rows.push({t: c.time, h: crow(c)});
+  rows.sort((a, b) => a.t.localeCompare(b.t));
+  const bar = `<div class="acts" style="margin:0 0 8px"><button type="button" data-zip="day">Download day (zip)</button><button type="button" data-zip="week">Download week (zip)</button><button type="button" data-zip="month">Download month (zip)</button></div><p class="note" style="margin:0 0 8px">Each zip has the videos and a text file per post (time, post text, replies).</p>`;
+  document.getElementById('list').innerHTML = `<div class="day"><h2>${esc(fmtDay(sel))}</h2><span>${day.length} posts</span></div>` + bar + rows.map(r => r.h).join('');
+}
+
+function render(){ renderSum(); renderDays(); renderList(); }
+async function save(path){
+  const name = path.split('/').pop();
+  if (!dl) { toast('Downloads are not available in this view. Open the page in a browser on a computer.'); return; }
+  try { const r = await fetch(path); if (!r.ok) throw new Error('fetch'); await dl.save({filename: name, data: await r.blob()}); }
+  catch (e) { const c = e && e.code; toast(c === 'declined' ? 'Download cancelled.' : c === 'host_unavailable' ? 'This app cannot save files. Open the page in a browser.' : 'Could not download. Try again.'); }
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(files){
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), data = f.data, crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+    parts.push(h.buffer, name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    cen.push(c.buffer, name);
+    off += 30 + name.length + data.length;
+  }
+  const size = cen.reduce((s, b) => s + (b.byteLength ?? b.length), 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, e.buffer], {type: 'application/zip'});
+}
+const meta = i => `X post ${i.id.toUpperCase()}\nSchedule: ${i.day} ${i.time} IST\n\nPOST\n${i.post}\n` + i.replies.map((r, k) => `\nREPLY ${k + 1}\n${r}\n`).join('');
+const cmeta = c => `Community post\nSchedule: ${c.day} ${c.time} IST\nType: ${c.type}\n\n${c.text}\n` + (c.options ? `\nPOLL OPTIONS\n${c.options.join('\n')}\n` : '');
+async function saveBlob(name, blob){
+  if (!dl) { toast('Downloads are not available in this view. Open the page in a browser on a computer.'); return; }
+  try { await dl.save({filename: name, data: blob}); }
+  catch (e) { const c = e && e.code; toast(c === 'declined' ? 'Download cancelled.' : c === 'host_unavailable' ? 'This app cannot save files. Open the page in a browser.' : 'Could not download. Try again.'); }
+}
+async function saveBundle(label, dayList){
+  if (!dl) { toast('Downloads are not available in this view. Open the page in a browser on a computer.'); return; }
+  const enc = new TextEncoder(), sel2 = items.filter(i => dayList.includes(i.day)), files = [];
+  let n = 0;
+  try {
+    for (const i of sel2) {
+      toast(`Packing ${++n} of ${sel2.length}…`);
+      const r = await fetch(i.file); if (!r.ok) throw new Error('fetch');
+      const base = `${i.day}_${i.time.replace(':', '')}_${i.id}`;
+      files.push({name: base + '.mp4', data: new Uint8Array(await r.arrayBuffer())}, {name: base + '.txt', data: enc.encode(meta(i))});
+    }
+    for (const d of dayList) if (comm[d]) files.push({name: `${d}_${comm[d].time.replace(':', '')}_community.txt`, data: enc.encode(cmeta(comm[d]))});
+    await saveBlob(`noesis-x-${label}.zip`, zip(files));
+  } catch { toast('Could not pack the videos. Try again.'); }
+}
+
+async function copy(text){ try { await navigator.clipboard.writeText(text); toast('Copied.'); } catch { toast('Copy blocked. Select the text on the card and copy by hand.'); } }
+async function toggle(id){
+  if (!db) { toast('Posted status needs you to be signed in with edit access.'); return; }
+  const ref = db.collection('posted').doc(id);
+  try { if (done[id]) await ref.delete(); else await ref.set({at: Date.now()}); }
+  catch (e) { toast(e && e.code === 'invalid_argument' ? 'You have view-only access. Ask the owner for Contributor access.' : 'Could not save. Try again.'); }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.day) { sel = t.dataset.day; render(); return; }
+  if (t.dataset.zip) { const k = t.dataset.zip, i0 = days.indexOf(sel);
+    const wk = d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0, 10); };
+    const list = k === 'day' ? [sel] : k === 'week' ? days.filter(d => wk(d) === wk(sel)) : days.filter(d => d.slice(0, 7) === sel.slice(0, 7));
+    saveBundle(k === 'day' ? sel : k === 'week' ? 'week-of-' + wk(sel) : sel.slice(0, 7), list); return; }
+  if (t.dataset.txt) { const i = items.find(x => x.id === t.dataset.txt); saveBlob(`${i.day}_${i.time.replace(':', '')}_${i.id}.txt`, new Blob([meta(i)], {type: 'text/plain'})); return; }
+  if (t.dataset.dl) { save(t.dataset.dl); return; }
+  if (t.dataset.rep) { copy(items.find(i => i.id === t.dataset.id).replies[+t.dataset.rep]); return; }
+  if (t.dataset.c) { copy(items.find(i => i.id === t.dataset.id)[t.dataset.c]); return; }
+  if (t.dataset.done) { toggle(t.dataset.done); return; }
+  if (t.dataset.play) { const v = document.getElementById('vid'); v.src = t.dataset.play; document.getElementById('player').classList.add('show'); v.play().catch(() => {}); return; }
+  if (t.id === 'close') closePlayer();
+});
+function closePlayer(){ const v = document.getElementById('vid'); v.pause(); v.removeAttribute('src'); v.load(); document.getElementById('player').classList.remove('show'); }
+document.getElementById('player').addEventListener('click', e => { if (e.target.id === 'player') closePlayer(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(); });
+render();
+if (window.claude && claude.use) {
+  claude.use('downloads').then(x => { dl = x; }).catch(() => {});
+  claude.use('db').then(x => {
+    db = x; if (!db) return;
+    db.collection('posted').onSnapshot(s => { done = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.at === 'number') done[d.id] = v.at; }); render(); }, () => toast('Posted status could not be loaded.'));
+  }).catch(() => {});
+}
+}
+</script>
+</body>
+</html>

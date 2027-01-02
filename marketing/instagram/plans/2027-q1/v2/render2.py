@@ -1,4 +1,4 @@
-"""Render v2 reels: render2.py [ids...|all] -> $VOUT/noesis-<id>-<date>.mp4. PLATFORM=yt for the YouTube cut."""
+"""Render v2 reels: render2.py [ids...|all] -> $VOUT/noesis-<id>-<date>.mp4. PLATFORM=yt for the YouTube cut, PLATFORM=x for the X cut."""
 import json
 import os
 import re
@@ -12,10 +12,10 @@ from PIL import Image, ImageDraw
 
 HERE = Path(__file__).parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "viral"), str(HERE.parent / "youtube")]
-os.environ.setdefault("VOUT", "/tmp/claude-0/s/027621450225/scratchpad/v2/" + ("yt" if os.environ.get("PLATFORM") == "yt" else "ig"))
+os.environ.setdefault("VOUT", "/tmp/claude-0/s/027621450225/scratchpad/v2/" + {"yt": "yt", "x": "x"}.get(os.environ.get("PLATFORM", ""), "ig"))
 import vrender as V  # noqa: E402
 from plan2 import build2  # noqa: E402
-from ytcopy import HANDLE, YT, say  # noqa: E402
+from ytcopy import HANDLE, X, YT, say  # noqa: E402
 
 W, H, FPS, SR = V.W, V.H, V.FPS, V.SR
 X0, X1 = V.X0, V.X1
@@ -27,7 +27,8 @@ V.LABEL.update({"lineage": "LINEAGE BY NOESIS", "embed": "EMBED BY NOESIS", "git
 V.BED.update({"lineage": "chill", "embed": "chill", "gitql": "drive"})
 QNAME = {"sql": "SQL", "py": "PYTHON", "js": "JAVASCRIPT"}
 OUT = V.OUT
-FOLLOW = "Subscribe for more database, explained simply." if YT else f"Follow {HANDLE} for more database, explained simply."
+FOLLOW = ("Subscribe for more database, explained simply." if YT else "Follow for more database, explained simply." if X
+          else f"Follow {HANDLE} for more database, explained simply.")
 PRODSHORT = {"lineage": "We build Lineage by Noesis: this, as a map.", "gitql": "We're building GitQL by Noesis: schema changes in Git.",
              "embed": "We build Embed by Noesis: tenant filters enforced server-side."}
 
