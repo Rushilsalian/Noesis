@@ -143,3 +143,4 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 2027-01-01  YT    "Noesis Shorts Rundown" shared publicly (anyone with the link).
 2027-01-01  IG    Both reel rundowns (now both public): by-hand reels get full-size 1080x1920 covers, a text file (caption, answer comment, keyword DM, steps), Copy keyword DM, and day/week/month zips of by-hand reels + story frames. Builder sources saved under plans/2027-q1/site/.
 2027-01-01  YT    Channel kit added to "Noesis Shorts Rundown": banner 2560x1440, profile picture 800x800, watermark 150x150, name, handle, description, keywords, links.
+2027-01-02  IG    R8 card on "Noesis Reel Rundown" now has video, cover, caption and text (fallback if PostZen fails). PostZen @noesis.18 status: needsReauth; R8 m17cgfnxj2farbc9q5ab49676h8kha0v still scheduled 13:00Z. No R9 exists (C7 on 01-03 was deleted 2026-12-31).

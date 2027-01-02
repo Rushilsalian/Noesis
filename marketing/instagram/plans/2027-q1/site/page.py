@@ -50,6 +50,17 @@ for r in SHOOT:
                   "broll": ("reels/" + meta[b]["file"]) if b else None})
 for d, t, k, title in AUTOMATED:
     items.append({"id": "auto-" + d, "day": d, "time": t, "title": title, "product": "Lineage", "status": k, "kind": "auto"})
+_R8 = OUT / "auto" / "noesis-r8-2027-01-02.mp4"
+(SITE / "reels" / "auto").mkdir(exist_ok=True)
+shutil.copy(_R8, SITE / "reels" / "auto" / _R8.name)
+import subprocess as _sp0  # noqa: E402
+_sp0.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "0.2", "-i", str(_R8), "-frames:v", "1", "-vf", "scale=270:-1", "-q:v", "4", str(SITE / "reels" / "auto" / "noesis-r8-2027-01-02.jpg")], check=True)
+_R8CAP = open("/tmp/claude-0/s/027621450225/scratchpad/r8cap.txt").read().strip()
+for i in items:
+    if i["id"] == "auto-2027-01-02":
+        i.update({"title": "Your laptop, your file", "code": "R8", "keyword": "LINEAGE", "color": "#6F9BFF", "status": "Scheduled in PostZen",
+                  "file": "reels/auto/" + _R8.name, "cover": "reels/auto/noesis-r8-2027-01-02.jpg", "caption": _R8CAP,
+                  "script": (Path("/home/user/Noesis/marketing/instagram/media/2027-01-02-r8/script.txt")).read_text().strip()})
 sys.path.insert(0, "/home/user/Noesis/marketing/instagram/plans/2027-q1")
 sys.path.insert(0, "/home/user/Noesis/marketing/instagram/plans/2027-q1/viral")
 from posts import schedule as q_schedule  # noqa: E402
@@ -208,7 +219,7 @@ _FC = Path("/tmp/claude-0/s/027621450225/scratchpad/fullcov")
 _FC.mkdir(exist_ok=True)
 _byday = _dd(list)
 for i in items:
-    if i["kind"] in ("ready", "auto") and str(i.get("file", "")).startswith(("reels/q/", "reels/v/")):
+    if i["kind"] in ("ready", "auto") and str(i.get("file", "")).startswith(("reels/q/", "reels/v/", "reels/auto/")):
         _byday[i["day"]].append(i)
     if i["kind"] == "ready" and i.get("keyword") in _LINK and "Comment " + i["keyword"] in i["caption"]:
         i["dm"] = f"Thanks for commenting! Here's the link: {_LINK[i['keyword']]}"

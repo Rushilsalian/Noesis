@@ -243,10 +243,11 @@ function row(i){
   <button type="button" class="cov" data-play="${esc(i.file)}" aria-label="Preview ${esc(i.title)}">${pic(i.cover)}<i></i></button>
   <div class="info"><h3><span class="kind">Automatic</span>${esc(i.title)}</h3>
    <span class="tag"><i style="background:${esc(i.color)}"></i>${esc(i.product)}</span><span class="tag">Keyword: ${esc(i.keyword)}</span><span class="pill">${esc(i.status)}</span>
-   <p class="note">PostZen posts this. Once it's live, share it to your story and reply to comments that aren't the keyword.</p>
+   <p class="note">PostZen posts this. Once it's live, share it to your story and reply to comments that aren't the keyword. If it isn't live 15 minutes after its time, post it by hand with the buttons below.</p>
    <div class="acts">
     <button type="button" data-dl="${esc(i.file)}">Download video</button>
     ${i.full ? `<button type="button" data-cover="${esc(i.id)}">Download cover</button>` : ''}
+    <button type="button" data-txt="${esc(i.id)}">Download text</button>
     <button type="button" data-copy="${esc(i.id)}">Copy caption</button>
    </div>
    <details><summary>Show caption</summary><pre class="cap">${esc(i.caption)}</pre></details>
