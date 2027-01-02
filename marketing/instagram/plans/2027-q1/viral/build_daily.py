@@ -9,7 +9,7 @@ from posts import schedule  # noqa: E402
 
 Q = {q["id"]: q for q in schedule()}
 rows = ["# Daily plan: 3 reels/day, 2027-01-02 to 2027-04-30", "",
-        "PostZen Free posts 10/month (auto). Everything else is posted by hand from the Reel Rundown artifact.",
+        "All reels are posted via Muse from the Reel Rundown artifact.",
         "Quiz answers come from verify.py (executed), never typed by hand. Sources: quizzes.py, explainers.py, plan.py, vrender.py.", "",
         "| Date | IST | ID | Mode | Format | Title |", "|---|---|---|---|---|---|"]
 for p in build():

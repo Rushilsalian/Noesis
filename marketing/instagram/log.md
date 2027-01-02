@@ -148,3 +148,4 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 2027-01-02  YT    v2 strategy from 01-03 on "Noesis Shorts Rundown": 09:30 interview quiz (118 new), 13:30 hero pain checklist (118 new), 19:30 product proof (80 new + 38 existing q-Shorts). 482 files. To fit the 256 MiB artifact limit, the audio on all 356 Shorts was re-encoded to 80k AAC; the video stream was left as it was. PostZen left untouched.
 2027-01-02  IG    PostZen: cancelled (deleted) all 18 scheduled posts on user request (R8 + q01–q17). 0 scheduled, 0 queued left. All posting now via Muse from the rundowns.
 2027-01-02  IG    PostZen: @noesis.18 disconnected on user request. No accounts remain in PostZen. Muse is the only posting tool.
+2027-01-02  IG/YT PostZen mentions removed from the rundown pages (the only one was in the Shorts intro) and from the builder sources.

@@ -1,4 +1,4 @@
-"""Daily plan 2027-01-02..2027-04-30: 3 reels/day. PostZen Free posts 10/month (auto); everything else is posted by hand."""
+"""Daily plan 2027-01-02..2027-04-30: 3 reels/day, all posted via Muse."""
 import datetime as dt
 import json
 import sys
