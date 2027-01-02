@@ -149,3 +149,4 @@ Newest last. Facts only: what was created, scheduled or published, with IDs.
 2027-01-02  IG    PostZen: cancelled (deleted) all 18 scheduled posts on user request (R8 + q01–q17). 0 scheduled, 0 queued left. All posting now via Muse from the rundowns.
 2027-01-02  IG    PostZen: @noesis.18 disconnected on user request. No accounts remain in PostZen. Muse is the only posting tool.
 2027-01-02  IG/YT PostZen mentions removed from the rundown pages (the only one was in the Shorts intro) and from the builder sources.
+2027-01-02  X     "Noesis X Rundown" created (private until shared): 356 posts 2 Jan–30 Apr, same slots as IG (09:30 interview, 13:30 checklist with SQL thread, 19:30 product proof). X-cut videos (no IG handle, "Link below", "Follow"), link in reply 1, Copy for Threads on every card. 477 files, 214 MB, audio 80k AAC.
