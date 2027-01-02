@@ -9,10 +9,13 @@ if SITE.exists():
 (SITE / "v").mkdir(parents=True)
 S = json.load(open(REPO / "shorts.json"))
 COL = {"py": "#5AA0FF", "js": "#F0DB4F", "sql": "#7FBF9F", "sys": "#DE9D8B", "db": "#9CB6E8", "org": "#C8A0E6", "git": "#F08C5A",
-       "num": "#8CD2DC", "career": "#E9C878", "sql_q": "#6F9BFF", "lineage": "#9CB6E8", "embed": "#DE9D8B", "gitql": "#7FBF9F"}
+       "num": "#8CD2DC", "career": "#E9C878", "sql_q": "#6F9BFF", "lineage": "#9CB6E8", "embed": "#DE9D8B", "gitql": "#7FBF9F",
+       "iv_py": "#5AA0FF", "iv_js": "#F0DB4F", "iv_sql": "#7FBF9F", "chk_pg": "#6F9BFF", "chk_ms": "#DE9D8B", "chk_my": "#F0C85A"}
 NAME = {"py": "Python quiz", "js": "JavaScript quiz", "sql": "SQL quiz", "sys": "System design", "db": "Databases", "org": "How big teams work",
         "git": "Git & terminal", "num": "Numbers to know", "career": "Engineering craft", "sql_q": "SQL tip", "lineage": "Lineage by Noesis",
-        "embed": "Embed by Noesis", "gitql": "GitQL by Noesis"}
+        "embed": "Embed by Noesis", "gitql": "GitQL by Noesis",
+        "iv_py": "Python interview", "iv_js": "JavaScript interview", "iv_sql": "SQL interview", "chk_pg": "PostgreSQL checklist",
+        "chk_ms": "SQL Server checklist", "chk_my": "MySQL checklist"}
 items, missing, thumbs = [], [], []
 for s in S:
     src = SCR / s["file"]

@@ -58,7 +58,7 @@ _sp0.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "0.2", "-i", str(_R8), "-
 _R8CAP = open("/tmp/claude-0/s/027621450225/scratchpad/r8cap.txt").read().strip()
 for i in items:
     if i["id"] == "auto-2027-01-02":
-        i.update({"title": "Your laptop, your file", "code": "R8", "keyword": "LINEAGE", "color": "#6F9BFF", "status": "Scheduled in PostZen",
+        i.update({"title": "Your laptop, your file", "code": "R8", "keyword": "LINEAGE", "color": "#6F9BFF", "status": "Post via Muse",
                   "file": "reels/auto/" + _R8.name, "cover": "reels/auto/noesis-r8-2027-01-02.jpg", "caption": _R8CAP,
                   "script": (Path("/home/user/Noesis/marketing/instagram/media/2027-01-02-r8/script.txt")).read_text().strip()})
 sys.path.insert(0, "/home/user/Noesis/marketing/instagram/plans/2027-q1")
@@ -67,6 +67,8 @@ from posts import schedule as q_schedule  # noqa: E402
 from plan import build as v_build, LANG as V_LANG  # noqa: E402
 QMEDIA = Path("/home/user/Noesis/marketing/instagram/media/2027-q1")
 VMEDIA = Path("/tmp/claude-0/s/027621450225/scratchpad/v/out")
+V2MEDIA = Path("/tmp/claude-0/s/027621450225/scratchpad/v2/ig")
+V2COL = {"PostgreSQL": "#6F9BFF", "SQL Server": "#DE9D8B", "MySQL": "#F0C85A"}
 QCOL = {"lineage": ("Lineage", "#6F9BFF"), "embed": ("Embed", "#DE9D8B"), "gitql": ("GitQL", "#7FBF9F"), "sql": ("SQL tip", "#9CB6E8")}
 VCOL = {"py": "#5AA0FF", "js": "#F0DB4F", "sql": "#7FBF9F", "sys": "#DE9D8B", "db": "#9CB6E8", "org": "#C8A0E6", "git": "#F08C5A", "num": "#8CD2DC", "career": "#E9C878"}
 VNAME = {"sys": "System design", "db": "Databases", "org": "How big teams work", "git": "Git & terminal", "num": "Numbers to know", "career": "Engineering craft"}
@@ -88,9 +90,31 @@ for slot in v_build():
         _sp.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "0.2", "-i", str(f), "-frames:v", "1", "-vf", "scale=270:-1", "-q:v", "4", str(th)], check=True)
         name, col = QCOL[q["tag"]]
         items.append({"id": src, "day": slot["date"], "time": slot["ist"], "title": q["hook"], "product": name, "color": col,
-                      "status": slot["status"], "kind": "auto" if slot["kind"] == "auto" else "ready", "keyword": q["kw"], "caption": q["caption"],
+                      "status": slot["status"], "kind": "ready", "keyword": q["kw"], "caption": slot.get("caption") or q["caption"], "dm": slot.get("dm"),
                       "script": "\n".join(f"[{c}] {v}" for c, v in q["beats"]), "file": "reels/q/" + vid.name, "cover": "reels/q/" + th.name,
                       "code": src.upper()})
+        continue
+    if slot["fmt"] in ("hero", "interview", "product"):
+        f = V2MEDIA / f"noesis-{slot['id']}-{slot['date']}.mp4"
+        if not f.exists() or not f.with_suffix(".jpg").exists():
+            MISSING.append(slot["id"])
+            continue
+        shutil.copy(f, SITE / "reels" / "v" / f.name)
+        shutil.copy(f.with_suffix(".jpg"), SITE / "reels" / "v" / f.with_suffix(".jpg").name)
+        if slot["fmt"] == "hero":
+            title, prod, col, kw = slot["hook"], slot["db"] + " checklist", V2COL[slot["db"]], slot["kw"]
+            script = f"[{slot['cover']}] {slot['hook']}\n\n" + "\n\n".join(f"Step {k}. {lab}\n{sql}" for k, (lab, sql) in enumerate(slot["steps"], 1)) + f"\n\nWarning: {slot['caveat']}\n\n[Save this before you need it.]"
+        elif slot["fmt"] == "interview":
+            title, prod, col, kw = slot["cover"].title().replace("Sql", "SQL").replace("Javascript", "JavaScript"), V_LANG[slot["lang"]][0] + " interview", VCOL[slot["lang"]], None
+            script = f"[{slot['cover']}]\n{slot['code']}\n\nMost people say: {slot['wrong']}\nAnswer: {slot['answer']}\n{slot['why']}"
+        else:
+            name, col = QCOL[slot["tag"]]
+            title, prod, kw = slot["hook"], name, slot["kw"]
+            script = "\n".join(f"[{c}] {v}" for c, v in slot["beats"])
+        items.append({"id": slot["id"], "day": slot["date"], "time": slot["ist"], "title": title, "product": prod, "color": col,
+                      "status": slot["status"], "kind": "ready", "caption": slot["caption"], "pin": slot.get("pin"), "script": script,
+                      "keyword": kw, "dm": slot.get("dm"), "file": "reels/v/" + f.name, "cover": "reels/v/" + f.with_suffix(".jpg").name,
+                      "code": slot["id"].upper(), "role": slot["fmt"]})
         continue
     f = VMEDIA / f"noesis-{slot['id']}-{slot['date']}.mp4"
     if not f.exists() or not f.with_suffix(".jpg").exists():
@@ -110,7 +134,20 @@ for slot in v_build():
 from stories import stories as v_stories  # noqa: E402
 COVER = {i["code"].lower(): i["cover"] for i in items if i.get("code")}
 VFILE = {i["code"].lower(): i["file"] for i in items if i.get("code")}
+_SLOT = {(i["day"], i["time"]): i for i in items if i.get("code")}
+_ROLE = {"interview": ("Interview question. Guess before you watch.", "Poll", "Did you get it? · First try / Had to watch twice"),
+         "hero": ("Save this before you need it.", "Poll", "Has this happened to you in prod? · Yes / Not yet"),
+         "product": ("New from Noesis. Tap to watch.", "Poll", "Would you use this? · Yes / Maybe later")}
+_BACK = {"10:00": "09:30", "14:00": "13:30", "20:00": "19:30"}
 for k, s in enumerate(v_stories()):
+    if s["share"] and s["day"] >= "2027-01-03":
+        new = _SLOT.get((s["day"], _BACK.get(s["time"], "")))
+        if new:
+            was_q = s["share"].split(" · ")[0].lower().startswith("q")
+            s = dict(s, share=f"{new['code']} · {new['title']}")
+            role = new.get("role") or "product"
+            if not (role == "product" and was_q):
+                s["text"], s["sticker"], s["sticker_text"] = _ROLE[role]
     rid = (s["share"] or "").split(" · ")[0].lower()
     if rid.startswith("v") and rid in MISSING:
         continue
@@ -183,6 +220,10 @@ for r in SHOOT:
 for it in items:
     if it["kind"] == "story" and it["day"] == "2026-12-10" and (it.get("share") or "").startswith("C1"):
         it.update(day="2026-12-11", time="18:30", id="s-2026-12-11-c1", note="Moved: C1 now goes live Fri 11 Dec 18:30.")
+for it in items:
+    if it["kind"] == "auto" and it.get("file"):
+        it["kind"] = "ready"
+        it["dm"] = f"Thanks for commenting! Here's the link: https://www.usenoesis.dev/products/lineage"
 items.sort(key=lambda x: (x["day"], x["time"] + ("1" if x.get("after") else "0")))
 
 BIO = {
@@ -221,7 +262,7 @@ _byday = _dd(list)
 for i in items:
     if i["kind"] in ("ready", "auto") and str(i.get("file", "")).startswith(("reels/q/", "reels/v/", "reels/auto/")):
         _byday[i["day"]].append(i)
-    if i["kind"] == "ready" and i.get("keyword") in _LINK and "Comment " + i["keyword"] in i["caption"]:
+    if i["kind"] == "ready" and not i.get("dm") and i.get("keyword") in _LINK and "Comment " + i["keyword"] in i["caption"]:
         i["dm"] = f"Thanks for commenting! Here's the link: {_LINK[i['keyword']]}"
 (SITE / "reels" / "covers").mkdir(exist_ok=True)
 for d, its in sorted(_byday.items()):

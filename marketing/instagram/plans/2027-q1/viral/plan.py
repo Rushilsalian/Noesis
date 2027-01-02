@@ -63,7 +63,7 @@ def caption(it, n):
             f"Follow @noesis.18 for daily engineering, from the team building Noesis.\n\n{TAGS[it['tag']]}")
 
 
-def build():
+def build_v1():
     days = [START + dt.timedelta(d) for d in range((END - START).days + 1)]
     grid = {d.isoformat(): {s: None for s in SLOTS} for d in days}
     grid["2027-01-02"].pop("19:30")
@@ -114,3 +114,13 @@ if __name__ == "__main__":
     print(collections.Counter((p["date"][:7], p["kind"]) for p in P))
     auto = [p for p in P if p["kind"] == "auto"]
     print([(p["src"], p["date"], p["ist"]) for p in auto if p["date"] >= "2027-02-03"])
+
+
+V2_FROM = "2027-01-03"
+
+
+def build():
+    """1-2 Jan as first planned; from 3 Jan the v2 strategy (v2/plan2.py), all posted via Muse."""
+    sys.path.insert(0, str(HERE.parent / "v2"))
+    from plan2 import build2
+    return [s for s in build_v1() if s["date"] < V2_FROM] + build2()

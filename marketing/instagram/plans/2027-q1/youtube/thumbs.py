@@ -21,10 +21,13 @@ SEMI = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
 MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
 ACC = {"py": (90, 160, 255), "js": (240, 219, 79), "sql": (127, 191, 159), "sys": (222, 157, 139), "db": (156, 182, 232),
        "org": (200, 160, 230), "git": (240, 140, 90), "num": (140, 210, 220), "career": (233, 200, 120),
-       "sql_q": (111, 155, 255), "lineage": (156, 182, 232), "embed": (222, 157, 139), "gitql": (127, 191, 159)}
+       "sql_q": (111, 155, 255), "lineage": (156, 182, 232), "embed": (222, 157, 139), "gitql": (127, 191, 159),
+       "iv_py": (90, 160, 255), "iv_js": (240, 219, 79), "iv_sql": (127, 191, 159), "chk_pg": (111, 155, 255), "chk_ms": (222, 157, 139), "chk_my": (240, 200, 90)}
 LABEL = {"py": "PYTHON QUIZ", "js": "JAVASCRIPT QUIZ", "sql": "SQL QUIZ", "sys": "SYSTEM DESIGN", "db": "DATABASES",
          "org": "HOW BIG TEAMS WORK", "git": "GIT & TERMINAL", "num": "NUMBERS TO KNOW", "career": "ENGINEERING CRAFT",
-         "sql_q": "SQL TIP", "lineage": "LINEAGE BY NOESIS", "embed": "EMBED BY NOESIS", "gitql": "GITQL BY NOESIS"}
+         "sql_q": "SQL TIP", "lineage": "LINEAGE BY NOESIS", "embed": "EMBED BY NOESIS", "gitql": "GITQL BY NOESIS",
+         "iv_py": "PYTHON INTERVIEW", "iv_js": "JAVASCRIPT INTERVIEW", "iv_sql": "SQL INTERVIEW", "chk_pg": "POSTGRESQL CHECKLIST",
+         "chk_ms": "SQL SERVER CHECKLIST", "chk_my": "MYSQL CHECKLIST"}
 _F = {}
 
 
@@ -79,7 +82,7 @@ def thumb(s):
     if s["kind"] == "quiz":
         f, lines, sz = fit(d, s["code"], MONO, W - 260, 760, 96, 30, 1.25, nowrap=True)
         h = int(len(lines) * sz * 1.25)
-        q = "What does it " + ("return?" if s["topic"] == "sql" else "print?")
+        q = s.get("q") or "What does it " + ("return?" if s["topic"] == "sql" else "print?")
         fq, ql, qs = fit(d, q, DISP, W - 180, 260, 120, 60)
         qh = len(ql) * qs * 1.08
         block = h + 80 + 110 + qh
@@ -107,6 +110,13 @@ def heads():
     out = {}
     for sid, p in q.items():
         out[sid] = {"kind": "text", "head": p["beats"][0][0]}
+    for p in build():
+        if p.get("fmt") == "hero":
+            out[p["id"]] = {"kind": "text", "head": p["cover"]}
+        elif p.get("fmt") == "interview":
+            out[p["id"]] = {"kind": "quiz", "code": p["code"], "q": "Most people get this wrong."}
+        elif p.get("fmt") == "product":
+            out[p["id"]] = {"kind": "text", "head": p["beats"][0][0]}
     for sid, p in v.items():
         out[sid] = {"kind": "quiz", "code": p["code"]} if p["fmt"] == "quiz" else {"kind": "text", "head": p["beats"][0][0]}
     return out

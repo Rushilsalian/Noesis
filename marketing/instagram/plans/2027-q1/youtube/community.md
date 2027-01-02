@@ -17,185 +17,269 @@ Which puzzle this week got you? Be honest.
 - Python: print(0.1 + 0.2 == 0.3)
 - SQL: SELECT NULL = NULL;
 
-## 2027-01-04 12:00 · Text
+## 2027-01-04 12:00 · Poll
+
+Someone changed a table in prod. Find who, before the standup.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-01-05 09:30 · Text
 
 Today's JavaScript puzzle. What does this print?
 
-console.log([] + {})
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-01-05 12:00 · Text
-
-Today's SQL puzzle. What does this return?
-
-SELECT 1 / 2;
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-01-06 09:30 · Text
-
-Today's Python puzzle. What does this print?
-
-a = [1, 2, 3]
-b = a
-b.append(4)
-print(a)
+console.log(0.1 + 0.2)
 
 Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-01-07 12:00 · Text
+## 2027-01-06 12:00 · Poll
 
-One trigger silently wrote to 3 tables. Your lineage map missed it.
+Disk full at 2am. Postgres is about to stop. Do this, in order.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-01-07 09:30 · Text
+
+Today's Python puzzle. What does this print?
+
+print(round(2.5))
+
+Reply with your answer. The reveal is in today's Short at 10:30.
+
+## 2027-01-08 12:00 · Poll
+
+Someone ran DELETE without WHERE. Here's how you get the rows back.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-01-09 12:00 · Text
+
+Your SQL Server procedures, mapped without db_datareader.
 
 Today's Short at 20:30 shows how Lineage by Noesis handles it.
 
 Try it: https://www.usenoesis.dev/products/lineage
 
-## 2027-01-08 12:00 · Text
-
-Today's Python puzzle. What does this print?
-
-def f(x=[]):
-    x.append(1)
-    return x
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-01-09 09:30 · Text
-
-Tenant 42 becomes 43 in your URL. No hack needed.
-
-Today's Short at 10:30 shows how Embed by Noesis handles it.
-
-Try it: https://www.usenoesis.dev/products/embed
-
 ## 2027-01-10 12:00 · Poll
 
 Which puzzle this week got you? Be honest.
 
+- Python: print(round(2.5))
+- JavaScript: console.log([] + {})
 - SQL: SELECT 'a' || NULL;
-- Python: def f(x=[]):
-- JavaScript: console.log(typeof NaN)
-- SQL: SELECT concat('a', NULL);
+- Python: a = [1, 2, 3]
 
-## 2027-01-11 09:30 · Text
+## 2027-01-11 12:00 · Poll
 
-Today's JavaScript puzzle. What does this print?
+SQL Server is slow. Don't restart it. Run these first.
 
-console.log(NaN === NaN)
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-01-12 09:30 · Text
+
+Today's SQL puzzle. What does this return?
+
+SELECT concat('a', NULL);
 
 Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-01-12 12:00 · Text
+## 2027-01-13 12:00 · Poll
 
-Today's Python puzzle. What does this print?
+Someone altered a SQL Server table. The default trace may already know who.
 
-print({True: 'a', 1: 'b'})
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-Reply with your answer. The reveal is in today's Short at 14:30.
+- Yes, in prod
+- Not yet
+- I'd restart it
 
-## 2027-01-13 12:00 · Text
+## 2027-01-14 09:30 · Text
 
 Today's JavaScript puzzle. What does this print?
 
-console.log([10, 9, 100].sort())
+console.log(typeof NaN)
 
-Reply with your answer. The reveal is in today's Short at 14:30.
+Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-01-14 12:00 · Text
+## 2027-01-15 12:00 · Poll
 
-Your diff shows 400 changed lines. Three of them matter.
+Someone changed a MySQL table. Find the statement and the time.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-01-16 12:00 · Text
+
+Prod schema changed at 2am. Nobody reviewed it. Did you?
 
 Today's Short at 20:30 shows how GitQL by Noesis handles it.
 
 Try it: https://www.usenoesis.dev/products/gitql
 
-## 2027-01-15 09:30 · Text
-
-Today's JavaScript puzzle. What does this print?
-
-console.log("5" - 3)
-
-Reply with your answer. The reveal is in today's Short at 10:30.
-
-## 2027-01-16 12:00 · Text
-
-Today's Python puzzle. What does this print?
-
-print(len("héllo"))
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
 ## 2027-01-17 12:00 · Poll
 
 Which puzzle this week got you? Be honest.
 
-- SQL: SELECT 1 NOT IN (2, NULL);
-- JavaScript: console.log("5" - 3)
-- Python: print(len("héllo"))
-- JavaScript: console.log("5" + 3)
+- JavaScript: console.log(typeof NaN)
+- SQL: SELECT COUNT(*), COUNT(x)
+- Python: print(bool("False"))
+- JavaScript: console.log(NaN === NaN)
 
-## 2027-01-18 12:00 · Text
+## 2027-01-18 12:00 · Poll
 
-Today's SQL puzzle. What does this return?
+Which query is hurting MySQL the most? performance_schema already knows.
 
-SELECT SUM(x)
-FROM (VALUES (NULL::int))
-  AS t(x);
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-Reply with your answer. The reveal is in today's Short at 14:30.
+- Yes, in prod
+- Not yet
+- I'd restart it
 
-## 2027-01-19 12:00 · Text
+## 2027-01-19 09:30 · Text
 
 Today's Python puzzle. What does this print?
 
-print(len("héllo".encode()))
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-01-20 09:30 · Text
-
-Today's JavaScript puzzle. What does this print?
-
-console.log(3 > 2 > 1)
+print({True: 'a', 1: 'b'})
 
 Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-01-21 12:00 · Text
+## 2027-01-20 12:00 · Poll
 
-12,34,567. Your dashboard says 1,234,567.
+FATAL: too many connections. Here's what's actually eating them.
 
-Today's Short at 20:30 shows how Embed by Noesis handles it.
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-Try it: https://www.usenoesis.dev/products/embed
+- Yes, in prod
+- Not yet
+- I'd restart it
 
-## 2027-01-22 12:00 · Text
-
-Today's JavaScript puzzle. What does this print?
-
-console.log(0 == "")
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-01-23 12:00 · Text
+## 2027-01-21 09:30 · Text
 
 Today's SQL puzzle. What does this return?
 
-SELECT 0.1 + 0.2 = 0.3;
+SELECT 1 IN (1, NULL);
 
-Reply with your answer. The reveal is in today's Short at 14:30.
+Reply with your answer. The reveal is in today's Short at 10:30.
+
+## 2027-01-22 12:00 · Poll
+
+Users are stuck. Find the head of the SQL Server blocking chain.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-01-23 12:00 · Text
+
+Find tables nobody uses in your SQL Server. One command.
+
+Today's Short at 20:30 shows how Lineage by Noesis handles it.
+
+Try it: https://www.usenoesis.dev/products/lineage
 
 ## 2027-01-24 12:00 · Poll
 
 Which puzzle this week got you? Be honest.
 
-- Python: print(sorted(["10", "9", "100"]))
-- JavaScript: console.log(0 == "")
-- SQL: SELECT 0.1 + 0.2 = 0.3;
-- Python: print("a" < "B")
+- SQL: SELECT 1 IN (1, NULL);
+- Python: print([] == False)
+- JavaScript: console.log("5" - 3)
+- SQL: SELECT SUM(x)
 
-## 2027-01-25 09:30 · Text
+## 2027-01-25 12:00 · Poll
+
+MySQL says deadlock found. Here's how to read what happened.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-01-26 09:30 · Text
+
+Today's JavaScript puzzle. What does this print?
+
+console.log("5" + 3)
+
+Reply with your answer. The reveal is in today's Short at 10:30.
+
+## 2027-01-27 12:00 · Poll
+
+Who can do anything on your SQL Server? Check in one query.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-01-28 09:30 · Text
+
+Today's Python puzzle. What does this print?
+
+print(9 // -2)
+
+Reply with your answer. The reveal is in today's Short at 10:30.
+
+## 2027-01-29 12:00 · Poll
+
+Your MySQL backup has never been restored? Prove it works today.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-01-30 12:00 · Text
+
+Rename one column. 7 objects break. Know which first.
+
+Today's Short at 20:30 shows how Lineage by Noesis handles it.
+
+Try it: https://www.usenoesis.dev/products/lineage
+
+## 2027-01-31 12:00 · Poll
+
+Which puzzle this week got you? Be honest.
+
+- Python: print(9 // -2)
+- JavaScript: console.log(3 > 2 > 1)
+- SQL: SELECT 0.1 + 0.2 = 0.3;
+- Python: print(-7 % 3)
+
+## 2027-02-01 12:00 · Poll
+
+Which MySQL users can do everything? Check now.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-02-02 09:30 · Text
 
 Today's SQL puzzle. What does this return?
 
@@ -204,231 +288,145 @@ SELECT 0.1::float8 + 0.2::float8
 
 Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-01-26 12:00 · Text
+## 2027-02-03 12:00 · Poll
 
-Today's JavaScript puzzle. What does this print?
+Your Postgres table is twice the size it should be. Check for bloat.
 
-console.log([] == false)
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-01-27 12:00 · Text
-
-Today's SQL puzzle. What does this return?
-
-SELECT length('abc  '::char(5));
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-01-28 12:00 · Text
-
-Prod schema changed at 2am. Nobody reviewed it. Did you?
-
-Today's Short at 20:30 shows how GitQL by Noesis handles it.
-
-Try it: https://www.usenoesis.dev/products/gitql
-
-## 2027-01-29 09:30 · Text
-
-Today's SQL puzzle. What does this return?
-
-SELECT '2027-02-29'::date;
-
-Reply with your answer. The reveal is in today's Short at 10:30.
-
-## 2027-01-30 12:00 · Text
-
-Today's JavaScript puzzle. What does this print?
-
-console.log(Math.max())
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-01-31 12:00 · Poll
-
-Which puzzle this week got you? Be honest.
-
-- Python: print(-7 % 3)
-- SQL: SELECT '2027-02-29'::date;
-- JavaScript: console.log(Math.max())
-- SQL: SELECT DATE '2027-01-31'
-
-## 2027-02-01 12:00 · Text
-
-Today's Python puzzle. What does this print?
-
-print(3 > 2 > 1)
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-02-02 12:00 · Text
-
-Today's JavaScript puzzle. What does this print?
-
-console.log(parseInt(0.0000005))
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-02-03 09:30 · Text
-
-Rename one column. 7 objects break. Know which first.
-
-Today's Short at 10:30 shows how Lineage by Noesis handles it.
-
-Try it: https://www.usenoesis.dev/products/lineage
+- Yes, in prod
+- Not yet
+- I'd restart it
 
 ## 2027-02-04 09:30 · Text
 
-2 customers, 1 cache key: you served the wrong chart.
-
-Today's Short at 10:30 shows how Embed by Noesis handles it.
-
-Try it: https://www.usenoesis.dev/products/embed
-
-## 2027-02-05 09:30 · Text
-
 Today's JavaScript puzzle. What does this print?
 
-console.log(parseInt("42px"))
+console.log(null == undefined)
 
 Reply with your answer. The reveal is in today's Short at 10:30.
 
+## 2027-02-05 12:00 · Poll
+
+SQL Server already knows which indexes you're missing. Ask it.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
 ## 2027-02-06 12:00 · Text
 
-Today's Python puzzle. What does this print?
+AI wrote your migration in 30 seconds. It never checked what breaks.
 
-a = [[0] * 2] * 2
-a[0][0] = 1
-print(a)
+Today's Short at 20:30 shows how Lineage by Noesis handles it.
 
-Reply with your answer. The reveal is in today's Short at 14:30.
+Try it: https://www.usenoesis.dev/products/lineage
 
 ## 2027-02-07 12:00 · Poll
 
 Which puzzle this week got you? Be honest.
 
-- Python: t = (1)
-- JavaScript: console.log(parseInt("42px"))
-- Python: a = [[0] * 2] * 2
-- JavaScript: console.log(Number("42px"))
+- JavaScript: console.log(null == undefined)
+- SQL: SELECT length('abc  '::char(5));
+- Python: print(3 > 2 > 1)
+- JavaScript: console.log([] == false)
 
-## 2027-02-08 09:30 · Text
+## 2027-02-08 12:00 · Poll
 
-Before you drop 1 column, GitQL warns you.
+MySQL's defaults are set for a small box. Check these four.
 
-Today's Short at 10:30 shows how GitQL by Noesis handles it.
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-Try it: https://www.usenoesis.dev/products/gitql
+- Yes, in prod
+- Not yet
+- I'd restart it
 
 ## 2027-02-09 09:30 · Text
 
 Today's Python puzzle. What does this print?
 
-d = {}
-d[[1]] = 2
+t = (1)
+print(type(t).__name__)
 
 Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-02-10 12:00 · Text
+## 2027-02-10 12:00 · Poll
 
-Today's SQL puzzle. What does this return?
+Your SQL Server secondary is behind. Measure how far.
 
-SELECT 2 ^ 3 ^ 2;
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-Reply with your answer. The reveal is in today's Short at 14:30.
+- Yes, in prod
+- Not yet
+- I'd restart it
 
 ## 2027-02-11 09:30 · Text
 
-AI wrote your migration in 30 seconds. It never checked what breaks.
+Today's SQL puzzle. What does this return?
 
-Today's Short at 10:30 shows how Lineage by Noesis handles it.
+SELECT DATE '2027-01-31'
+     + INTERVAL '1 month';
 
-Try it: https://www.usenoesis.dev/products/lineage
+Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-02-12 12:00 · Text
+## 2027-02-12 12:00 · Poll
 
-Today's JavaScript puzzle. What does this print?
+A tiny ALTER TABLE froze your whole app. Here's why, and how to stop it.
 
-console.log([1, 2, 3] + [4])
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-Reply with your answer. The reveal is in today's Short at 14:30.
+- Yes, in prod
+- Not yet
+- I'd restart it
 
 ## 2027-02-13 12:00 · Text
 
-Today's SQL puzzle. What does this return?
+Catch schema drift in CI, before it bites.
 
-SELECT 5 / 2 * 2;
+Today's Short at 20:30 shows how GitQL by Noesis handles it.
 
-Reply with your answer. The reveal is in today's Short at 14:30.
+Try it: https://www.usenoesis.dev/products/gitql
 
 ## 2027-02-14 12:00 · Poll
 
 Which puzzle this week got you? Be honest.
 
-- Python: print("5" + 3)
-- JavaScript: console.log([1, 2, 3] + [4])
-- SQL: SELECT 5 / 2 * 2;
-- Python: print(True + True)
+- SQL: SELECT DATE '2027-01-31'
+- Python: a = [[0] * 2] * 2
+- JavaScript: console.log(Math.max())
+- SQL: SELECT DATE '2027-03-01'
 
-## 2027-02-15 09:30 · Text
+## 2027-02-15 12:00 · Poll
 
-Building dashboards in-house? Charts aren't what costs you.
+MySQL error 1040: too many connections. Find out why.
 
-Today's Short at 10:30 shows how Embed by Noesis handles it.
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-Try it: https://www.usenoesis.dev/products/embed
+- Yes, in prod
+- Not yet
+- I'd restart it
 
-## 2027-02-16 12:00 · Text
-
-Today's Python puzzle. What does this print?
-
-print(sum([0.1] * 10) == 1)
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-02-17 12:00 · Text
+## 2027-02-16 09:30 · Text
 
 Today's JavaScript puzzle. What does this print?
 
-console.log(9007199254740992 ===
-  9007199254740993)
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-02-18 09:30 · Text
-
-Who added this index? 1 command shows you, not Slack.
-
-Today's Short at 10:30 shows how GitQL by Noesis handles it.
-
-Try it: https://www.usenoesis.dev/products/gitql
-
-## 2027-02-19 09:30 · Text
-
-Today's Python puzzle. What does this print?
-
-print(f"{0.1 + 0.2:.2f}")
+console.log(parseInt(0.0000005))
 
 Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-02-20 12:00 · Text
+## 2027-02-17 12:00 · Poll
 
-200,000 objects. One scan. Bounded time.
+Two identical indexes on one table. Twice the writes, zero benefit. Find them.
 
-Today's Short at 14:30 shows how Lineage by Noesis handles it.
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-Try it: https://www.usenoesis.dev/products/lineage
+- Yes, in prod
+- Not yet
+- I'd restart it
 
-## 2027-02-21 12:00 · Poll
-
-Which puzzle this week got you? Be honest.
-
-- JavaScript: console.log(9007199254740992 ===
-- SQL: SELECT 'abc' LIKE 'ABC';
-- Python: print(f"{0.1 + 0.2:.2f}")
-- SQL: SELECT (ARRAY[1, 2, 3])[0];
-
-## 2027-02-22 09:30 · Text
+## 2027-02-18 09:30 · Text
 
 Today's Python puzzle. What does this print?
 
@@ -439,43 +437,84 @@ print(x)
 
 Reply with your answer. The reveal is in today's Short at 10:30.
 
+## 2027-02-19 12:00 · Poll
+
+SQL Server picked a terrible plan. Your statistics are probably old.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-02-20 12:00 · Text
+
+Oracle schema diff. No Instant Client install.
+
+Today's Short at 20:30 shows how GitQL by Noesis handles it.
+
+Try it: https://www.usenoesis.dev/products/gitql
+
+## 2027-02-21 12:00 · Poll
+
+Which puzzle this week got you? Be honest.
+
+- Python: x = [1, 2, 3]
+- JavaScript: console.log(Number("42px"))
+- SQL: SELECT 10 / NULLIF(0, 0);
+- Python: print(all([]))
+
+## 2027-02-22 12:00 · Poll
+
+An old MySQL transaction is quietly growing your undo log. Find it.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
 ## 2027-02-23 09:30 · Text
 
-Today's JavaScript puzzle. What does this print?
+Today's SQL puzzle. What does this return?
 
-console.log(1 / 0)
+SELECT 2 ^ 3 ^ 2;
 
 Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-02-24 12:00 · Text
+## 2027-02-24 12:00 · Poll
 
-Send the dashboard every Monday, without writing a cron.
+TempDB full, and everything's failing. Find out who filled it.
 
-Today's Short at 14:30 shows how Embed by Noesis handles it.
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-Try it: https://www.usenoesis.dev/products/embed
+- Yes, in prod
+- Not yet
+- I'd restart it
 
-## 2027-02-25 12:00 · Text
-
-Today's Python puzzle. What does this print?
-
-print(all([]))
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-02-26 09:30 · Text
+## 2027-02-25 09:30 · Text
 
 Today's JavaScript puzzle. What does this print?
 
-console.log(Object.is(-0, 0))
+console.log([1, 2, 3] + [4])
 
 Reply with your answer. The reveal is in today's Short at 10:30.
+
+## 2027-02-26 12:00 · Poll
+
+Your Postgres sorts are writing to disk. Here's how to see it.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
 
 ## 2027-02-27 12:00 · Text
 
-Lineage now has an app. Free tier included.
+Tables written to but never read. Find them.
 
-Today's Short at 14:30 shows how Lineage by Noesis handles it.
+Today's Short at 20:30 shows how Lineage by Noesis handles it.
 
 Try it: https://www.usenoesis.dev/products/lineage
 
@@ -483,38 +522,85 @@ Try it: https://www.usenoesis.dev/products/lineage
 
 Which puzzle this week got you? Be honest.
 
-- Python: print(all([]))
-- JavaScript: console.log(Object.is(-0, 0))
-- SQL: SELECT COUNT(DISTINCT x)
-- Python: print(None == False)
+- JavaScript: console.log([1, 2, 3] + [4])
+- SQL: SELECT 5 / 2 * 2;
+- Python: print(bool("0"))
+- JavaScript: console.log([, ,].length)
 
 ## 2027-03-01 12:00 · Poll
 
-Find when a string was added or removed anywhere in history.
+Your MySQL ALTER TABLE is stuck on 'Waiting for table metadata lock'. Here's why.
 
-Seen this happen at work?
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-- Yes, sadly
+- Yes, in prod
 - Not yet
-- What's that?
+- I'd restart it
 
-## 2027-03-02 12:00 · Text
+## 2027-03-02 09:30 · Text
+
+Today's Python puzzle. What does this print?
+
+print(len(set("mississippi")))
+
+Reply with your answer. The reveal is in today's Short at 10:30.
+
+## 2027-03-03 12:00 · Poll
+
+Need to delete 50 million rows? One DELETE can take prod down. Batch it.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-03-04 09:30 · Text
 
 Today's SQL puzzle. What does this return?
 
-SELECT FALSE AND NULL;
+SELECT 'abc' LIKE 'ABC';
 
-Reply with your answer. The reveal is in today's Short at 14:30.
+Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-03-03 09:30 · Text
+## 2027-03-05 12:00 · Poll
 
-Oracle schema diff. No Instant Client install.
+When did you last check your SQL Server for corruption? Check today.
 
-Today's Short at 10:30 shows how GitQL by Noesis handles it.
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-Try it: https://www.usenoesis.dev/products/gitql
+- Yes, in prod
+- Not yet
+- I'd restart it
 
-## 2027-03-04 09:30 · Text
+## 2027-03-06 12:00 · Text
+
+Ignore staging tables in the unused report.
+
+Today's Short at 20:30 shows how Lineage by Noesis handles it.
+
+Try it: https://www.usenoesis.dev/products/lineage
+
+## 2027-03-07 12:00 · Poll
+
+Which puzzle this week got you? Be honest.
+
+- SQL: SELECT 'abc' LIKE 'ABC';
+- Python: print(isinstance(True, int))
+- JavaScript: console.log(Object.is(-0, 0))
+- SQL: SELECT (ARRAY[1, 2, 3])[0];
+
+## 2027-03-08 12:00 · Poll
+
+MySQL can tell you which indexes are never used. Ask it.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-03-09 09:30 · Text
 
 Today's JavaScript puzzle. What does this print?
 
@@ -522,158 +608,17 @@ console.log(0 ?? "default")
 
 Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-03-05 09:30 · Text
+## 2027-03-10 12:00 · Poll
 
-Who earns commission? 1 HAVING clause you never documented.
+An INT identity stops at 2,147,483,647. Check which tables are close.
 
-Today's Short at 10:30 shows how Lineage by Noesis handles it.
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-Try it: https://www.usenoesis.dev/products/lineage
+- Yes, in prod
+- Not yet
+- I'd restart it
 
-## 2027-03-06 12:00 · Text
-
-Today's JavaScript puzzle. What does this print?
-
-console.log(0 || "default")
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-03-07 12:00 · Poll
-
-Which puzzle this week got you? Be honest.
-
-- JavaScript: console.log(0 ?? "default")
-- Python: print(len(set("mississippi")))
-- JavaScript: console.log(0 || "default")
-- SQL: SELECT 2147483647 + 1;
-
-## 2027-03-08 09:30 · Text
-
-Describe your dashboard in 1 sentence. Edit the draft.
-
-Today's Short at 10:30 shows how Embed by Noesis handles it.
-
-Try it: https://www.usenoesis.dev/products/embed
-
-## 2027-03-09 09:30 · Text
-
-Today's JavaScript puzzle. What does this print?
-
-console.log("b" + "a" + +"a" + "a")
-
-Reply with your answer. The reveal is in today's Short at 10:30.
-
-## 2027-03-10 12:00 · Text
-
-Today's Python puzzle. What does this print?
-
-print([1, 2, 3][5])
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-03-11 12:00 · Text
-
-Today's JavaScript puzzle. What does this print?
-
-console.log(typeof typeof 1)
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-03-12 09:30 · Text
-
-3 databases, 1 map. No more guessing cross-database calls.
-
-Today's Short at 10:30 shows how Lineage by Noesis handles it.
-
-Try it: https://www.usenoesis.dev/products/lineage
-
-## 2027-03-13 09:30 · Text
-
-Today's Python puzzle. What does this print?
-
-print(isinstance(True, int))
-
-Reply with your answer. The reveal is in today's Short at 10:30.
-
-## 2027-03-14 12:00 · Poll
-
-Which puzzle this week got you? Be honest.
-
-- JavaScript: console.log(typeof typeof 1)
-- SQL: SELECT 'abc'::varchar(2);
-- Python: print(isinstance(True, int))
-- SQL: CREATE TEMP TABLE t
-
-## 2027-03-15 12:00 · Text
-
-Today's Python puzzle. What does this print?
-
-a = 1, 2, 3
-print(type(a).__name__)
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-03-16 12:00 · Text
-
-Today's JavaScript puzzle. What does this print?
-
-for (let i = 0; i < 3; i++)
-  setTimeout(() => console.log(i))
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-03-17 09:30 · Text
-
-Server names in your lineage file? Not unless you ask.
-
-Today's Short at 10:30 shows how Lineage by Noesis handles it.
-
-Try it: https://www.usenoesis.dev/products/lineage
-
-## 2027-03-18 09:30 · Text
-
-Today's Python puzzle. What does this print?
-
-print(float("nan") == float("nan"))
-
-Reply with your answer. The reveal is in today's Short at 10:30.
-
-## 2027-03-19 12:00 · Text
-
-Today's SQL puzzle. What does this return?
-
-SELECT EXTRACT(DOW FROM
-  DATE '2027-01-03');
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-03-20 12:00 · Text
-
-Today's Python puzzle. What does this print?
-
-print(10 / 5)
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-03-21 12:00 · Poll
-
-Which puzzle this week got you? Be honest.
-
-- Python: print(float("nan") == float("nan"))
-- SQL: SELECT EXTRACT(DOW FROM
-- Python: print(10 / 5)
-- JavaScript: console.log(10 > "9")
-
-## 2027-03-22 09:30 · Text
-
-Today's SQL puzzle. What does this return?
-
-SELECT CASE WHEN NULL
-  THEN 'a' ELSE 'b' END;
-
-Reply with your answer. The reveal is in today's Short at 10:30.
-
-## 2027-03-23 09:30 · Text
+## 2027-03-11 09:30 · Text
 
 Today's Python puzzle. What does this print?
 
@@ -681,209 +626,427 @@ print(7 / 2, 7 // 2)
 
 Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-03-24 12:00 · Text
+## 2027-03-12 12:00 · Poll
 
-Nothing runs until you type apply.
+Adding a unique constraint fails on duplicates. Find and fix them first.
 
-Today's Short at 14:30 shows how GitQL by Noesis handles it.
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-Try it: https://www.usenoesis.dev/products/gitql
+- Yes, in prod
+- Not yet
+- I'd restart it
 
-## 2027-03-25 12:00 · Text
+## 2027-03-13 12:00 · Text
+
+A CodeLens that counts what your change touches.
+
+Today's Short at 20:30 shows how Lineage by Noesis handles it.
+
+Try it: https://www.usenoesis.dev/products/lineage
+
+## 2027-03-14 12:00 · Poll
+
+Which puzzle this week got you? Be honest.
+
+- Python: print(7 / 2, 7 // 2)
+- JavaScript: console.log("b" + "a" + +"a" + "a")
+- SQL: SELECT COUNT(DISTINCT x)
+- Python: print("a,b,,c".split(","))
+
+## 2027-03-15 12:00 · Poll
+
+Your reports are off by five and a half hours. It's the column type.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-03-16 09:30 · Text
 
 Today's SQL puzzle. What does this return?
 
-SELECT NULL IS DISTINCT
-  FROM NULL;
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-03-26 09:30 · Text
-
-Today's Python puzzle. What does this print?
-
-x = "abc"
-x[0] = "z"
+SELECT FALSE AND NULL;
 
 Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-03-27 09:30 · Text
+## 2027-03-17 12:00 · Poll
+
+One of your customers saw another customer's data. Check your row-level security.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-03-18 09:30 · Text
 
 Today's JavaScript puzzle. What does this print?
 
-console.log([NaN].includes(NaN))
+for (var i = 0; i < 3; i++)
+  setTimeout(() => console.log(i))
 
 Reply with your answer. The reveal is in today's Short at 10:30.
+
+## 2027-03-19 12:00 · Poll
+
+Check these SQL Server settings before an attacker does.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-03-20 12:00 · Text
+
+How GitQL is different from Flyway and Liquibase.
+
+Today's Short at 20:30 shows how GitQL by Noesis handles it.
+
+Try it: https://www.usenoesis.dev/products/gitql
+
+## 2027-03-21 12:00 · Poll
+
+Which puzzle this week got you? Be honest.
+
+- JavaScript: for (var i = 0; i < 3; i++)
+- SQL: SELECT TRUE AND NULL;
+- Python: print(0o10 + 0x10)
+- JavaScript: console.log("10" > "9")
+
+## 2027-03-22 12:00 · Poll
+
+MySQL may be silently truncating your data. Check sql_mode.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-03-23 09:30 · Text
+
+Today's Python puzzle. What does this print?
+
+print(int("1e3"))
+
+Reply with your answer. The reveal is in today's Short at 10:30.
+
+## 2027-03-24 12:00 · Poll
+
+Your SQL Server log has thousands of VLFs. That's why recovery takes forever.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-03-25 09:30 · Text
+
+Today's SQL puzzle. What does this return?
+
+SELECT '1' + 1;
+
+Reply with your answer. The reveal is in today's Short at 10:30.
+
+## 2027-03-26 12:00 · Poll
+
+Is Postgres reading from memory or from disk? One query tells you.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-03-27 12:00 · Text
+
+Never send us your schema history. It stays in your Git repo.
+
+Today's Short at 20:30 shows how GitQL by Noesis handles it.
+
+Try it: https://www.usenoesis.dev/products/gitql
 
 ## 2027-03-28 12:00 · Poll
 
 Which puzzle this week got you? Be honest.
 
-- Python: print(7 / 2, 7 // 2)
-- SQL: SELECT NULL IS DISTINCT
-- Python: x = "abc"
-- JavaScript: console.log([NaN].includes(NaN))
+- SQL: SELECT '1' + 1;
+- Python: fs = [lambda: i for i in range(3)]
+- JavaScript: console.log(JSON.stringify(
+- SQL: SELECT 'abc'::varchar(2);
 
-## 2027-03-29 12:00 · Text
+## 2027-03-29 12:00 · Poll
 
-Today's Python puzzle. What does this print?
+Postgres writes spike every few minutes. Check your checkpoints.
 
-print("a,b,,c".split(","))
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-Reply with your answer. The reveal is in today's Short at 14:30.
+- Yes, in prod
+- Not yet
+- I'd restart it
 
 ## 2027-03-30 09:30 · Text
 
 Today's JavaScript puzzle. What does this print?
 
-console.log(JSON.stringify(
-  { a: undefined, b: 1 }))
+console.log(new Date(2027, 1, 31)
+  .getDate())
 
 Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-03-31 12:00 · Text
+## 2027-03-31 12:00 · Poll
 
-Every embeddable dataset needs 1 column. No exceptions.
+One bad query ran for six hours. Set the limits that stop it.
 
-Today's Short at 14:30 shows how Embed by Noesis handles it.
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-Try it: https://www.usenoesis.dev/products/embed
+- Yes, in prod
+- Not yet
+- I'd restart it
 
 ## 2027-04-01 09:30 · Text
 
 Today's Python puzzle. What does this print?
 
-print(" a  b ".split())
+print("10" > "9")
 
 Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-04-02 12:00 · Text
+## 2027-04-02 12:00 · Poll
+
+Which procedures write to this SQL Server table? Ask the catalog.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-04-03 12:00 · Text
+
+Ask Claude: what calls this procedure?
+
+Today's Short at 20:30 shows how Lineage by Noesis handles it.
+
+Try it: https://www.usenoesis.dev/products/lineage
+
+## 2027-04-04 12:00 · Poll
+
+Which puzzle this week got you? Be honest.
+
+- Python: print("10" > "9")
+- JavaScript: console.log(Math.round(-2.5))
+- SQL: SELECT substring('noesis'
+- Python: print(int(-3.9))
+
+## 2027-04-05 12:00 · Poll
+
+Running a long ALTER TABLE in MySQL? Watch how far along it is.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-04-06 09:30 · Text
+
+Today's SQL puzzle. What does this return?
+
+SELECT EXTRACT(DOW FROM
+  DATE '2027-01-03');
+
+Reply with your answer. The reveal is in today's Short at 10:30.
+
+## 2027-04-07 12:00 · Poll
+
+Did SQL Server restart last night? Check uptime and why.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-04-08 09:30 · Text
+
+Today's JavaScript puzzle. What does this print?
+
+console.log([1, 2, 3]
+  .map(n => { n * 2 }))
+
+Reply with your answer. The reveal is in today's Short at 10:30.
+
+## 2027-04-09 12:00 · Poll
+
+Your search box query scans the whole table. A normal index can't help. This one can.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-04-10 12:00 · Text
+
+Share a lineage map with a link, only when you choose.
+
+Today's Short at 20:30 shows how Lineage by Noesis handles it.
+
+Try it: https://www.usenoesis.dev/products/lineage
+
+## 2027-04-11 12:00 · Poll
+
+Which puzzle this week got you? Be honest.
+
+- JavaScript: console.log([1, 2, 3]
+- SQL: SELECT CASE WHEN NULL
+- Python: print(1 if [] else 2)
+- JavaScript: console.log(new Set([1, "1", 1]).size)
+
+## 2027-04-12 12:00 · Poll
+
+Page 1 loads instantly, page 5000 takes seconds. OFFSET is the problem.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-04-13 09:30 · Text
+
+Today's Python puzzle. What does this print?
+
+print(type(1 / 1).__name__)
+
+Reply with your answer. The reveal is in today's Short at 10:30.
+
+## 2027-04-14 12:00 · Poll
+
+A MySQL migration went wrong in prod. Here's the checklist to roll back.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-04-15 09:30 · Text
+
+Today's SQL puzzle. What does this return?
+
+SELECT EXISTS (SELECT NULL);
+
+Reply with your answer. The reveal is in today's Short at 10:30.
+
+## 2027-04-16 12:00 · Poll
+
+Works in staging, breaks in SQL Server prod? Compare the schemas.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-04-17 12:00 · Text
+
+Compare two scans side by side in the Lineage app.
+
+Today's Short at 20:30 shows how Lineage by Noesis handles it.
+
+Try it: https://www.usenoesis.dev/products/lineage
+
+## 2027-04-18 12:00 · Poll
+
+Which puzzle this week got you? Be honest.
+
+- SQL: SELECT EXISTS (SELECT NULL);
+- Python: print(round(1.005, 2))
+- JavaScript: console.log(null + 1)
+- SQL: SELECT 2 = ANY('{1,NULL}'::int[]);
+
+## 2027-04-19 12:00 · Poll
+
+LIMIT 20 OFFSET 100000 in MySQL reads 100,020 rows. Here's the fix.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-04-20 09:30 · Text
 
 Today's SQL puzzle. What does this return?
 
 SELECT 'NaN'::float8
      = 'NaN'::float8;
 
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-04-03 12:00 · Text
-
-Today's Python puzzle. What does this print?
-
-print(list(zip([1, 2, 3], "ab")))
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-04-04 12:00 · Poll
-
-Which puzzle this week got you? Be honest.
-
-- Python: print(" a  b ".split())
-- SQL: SELECT 'NaN'::float8
-- Python: print(list(zip([1, 2, 3], "ab")))
-- JavaScript: console.log(new Date(2027, 1, 31)
-
-## 2027-04-05 09:30 · Text
-
-Today's SQL puzzle. What does this return?
-
-SELECT 1 WHERE NULL;
-
 Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-04-06 09:30 · Text
+## 2027-04-21 12:00 · Poll
 
-Never send us your schema history. It stays in your Git repo.
+A SQL Server restore is running and everyone's asking when it's done. Here's the answer.
 
-Today's Short at 10:30 shows how GitQL by Noesis handles it.
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-Try it: https://www.usenoesis.dev/products/gitql
+- Yes, in prod
+- Not yet
+- I'd restart it
 
-## 2027-04-07 12:00 · Text
+## 2027-04-22 09:30 · Text
 
 Today's SQL puzzle. What does this return?
 
 SELECT 10 / 3::numeric;
 
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-04-08 12:00 · Text
-
-Today's Python puzzle. What does this print?
-
-print(0o10 + 0x10)
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-04-09 09:30 · Text
-
-Stop guessing where report numbers come from. Trace 1 column up.
-
-Today's Short at 10:30 shows how Lineage by Noesis handles it.
-
-Try it: https://www.usenoesis.dev/products/lineage
-
-## 2027-04-10 09:30 · Text
-
-Today's SQL puzzle. What does this return?
-
-SELECT COALESCE(NULL, 0) + 1;
-
 Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-04-11 12:00 · Poll
+## 2027-04-23 12:00 · Poll
 
-Which puzzle this week got you? Be honest.
+Works in staging, breaks in prod? Your schemas have drifted. Compare them.
 
-- Python: print(0o10 + 0x10)
-- JavaScript: console.log(Math.round(2.5))
-- SQL: SELECT COALESCE(NULL, 0) + 1;
-- JavaScript: console.log("abc".at(-1))
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-## 2027-04-12 12:00 · Text
+- Yes, in prod
+- Not yet
+- I'd restart it
 
-Today's SQL puzzle. What does this return?
+## 2027-04-24 12:00 · Text
 
-SELECT AVG(x)::int
-FROM (VALUES (1), (2), (NULL))
-  AS t(x);
+Dry-run the migration before it touches the database.
 
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-04-13 12:00 · Text
-
-Today's Python puzzle. What does this print?
-
-fs = [lambda: i for i in range(3)]
-print([f() for f in fs])
-
-Reply with your answer. The reveal is in today's Short at 14:30.
-
-## 2027-04-14 09:30 · Text
-
-Today's JavaScript puzzle. What does this print?
-
-console.log(typeof class {})
-
-Reply with your answer. The reveal is in today's Short at 10:30.
-
-## 2027-04-15 09:30 · Text
-
-Got a dbt project? You get lineage for it too, free.
-
-Today's Short at 10:30 shows how Lineage by Noesis handles it.
-
-Try it: https://www.usenoesis.dev/products/lineage
-
-## 2027-04-16 09:30 · Text
-
-Same commands on 4 databases. Learn 1 tool, not 4.
-
-Today's Short at 10:30 shows how GitQL by Noesis handles it.
+Today's Short at 20:30 shows how GitQL by Noesis handles it.
 
 Try it: https://www.usenoesis.dev/products/gitql
 
-## 2027-04-17 09:30 · Text
+## 2027-04-25 12:00 · Poll
+
+Which puzzle this week got you? Be honest.
+
+- SQL: SELECT 10 / 3::numeric;
+- SQL: SELECT COALESCE(NULL, 0) + 1;
+- SQL: SELECT AVG(x)::int
+- SQL: SELECT 7 / 0;
+
+## 2027-04-26 12:00 · Poll
+
+Slow queries at 3am and no idea which? Log them automatically.
+
+Today's Short at 14:30 has the exact queries. Has this happened to you?
+
+- Yes, in prod
+- Not yet
+- I'd restart it
+
+## 2027-04-27 09:30 · Text
 
 Today's SQL puzzle. What does this return?
 
@@ -891,111 +1054,30 @@ SELECT 'a' = 'a ';
 
 Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-04-18 12:00 · Poll
+## 2027-04-28 12:00 · Poll
 
-Which puzzle this week got you? Be honest.
+Works in staging, breaks in MySQL prod? Compare the schemas.
 
-- JavaScript: console.log(+[])
-- Python: print(round(0.125, 2))
-- SQL: SELECT 'a' = 'a ';
-- SQL: SELECT 3 BETWEEN 5 AND 1;
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-## 2027-04-19 09:30 · Text
+- Yes, in prod
+- Not yet
+- I'd restart it
 
-Today's JavaScript puzzle. What does this print?
+## 2027-04-29 09:30 · Text
 
-console.log(Boolean("false"))
+Today's SQL puzzle. What does this return?
 
-Reply with your answer. The reveal is in today's Short at 10:30.
-
-## 2027-04-20 12:00 · Text
-
-A logo isn't white-label. 3 things your customers actually notice.
-
-Today's Short at 14:30 shows how Embed by Noesis handles it.
-
-Try it: https://www.usenoesis.dev/products/embed
-
-## 2027-04-21 09:30 · Text
-
-Today's Python puzzle. What does this print?
-
-print(int(-3.9))
+SELECT upper(NULL) IS NULL;
 
 Reply with your answer. The reveal is in today's Short at 10:30.
 
-## 2027-04-22 12:00 · Text
+## 2027-04-30 12:00 · Poll
 
-We compared 4 open-source lineage tools. Including ours.
+Heaps in SQL Server grow forever and get slower. Find them.
 
-Today's Short at 14:30 shows how Lineage by Noesis handles it.
+Today's Short at 14:30 has the exact queries. Has this happened to you?
 
-Try it: https://www.usenoesis.dev/products/lineage
-
-## 2027-04-23 09:30 · Text
-
-Today's Python puzzle. What does this print?
-
-x = 10
-def f():
-    x += 1
-f()
-
-Reply with your answer. The reveal is in today's Short at 10:30.
-
-## 2027-04-24 09:30 · Text
-
-Today's Python puzzle. What does this print?
-
-print([1, 2] * 2)
-
-Reply with your answer. The reveal is in today's Short at 10:30.
-
-## 2027-04-25 12:00 · Poll
-
-Which puzzle this week got you? Be honest.
-
-- Python: print("abc".find("z"))
-- Python: x = 10
-- Python: print([1, 2] * 2)
-- JavaScript: console.log(typeof []
-
-## 2027-04-26 09:30 · Text
-
-Today's JavaScript puzzle. What does this print?
-
-console.log([1, 2, 3].join())
-
-Reply with your answer. The reveal is in today's Short at 10:30.
-
-## 2027-04-27 12:00 · Text
-
-It uploads nothing. Don't trust us, check the 1 command that can.
-
-Today's Short at 14:30 shows how Lineage by Noesis handles it.
-
-Try it: https://www.usenoesis.dev/products/lineage
-
-## 2027-04-28 09:30 · Text
-
-Today's Python puzzle. What does this print?
-
-print(1 if [] else 2)
-
-Reply with your answer. The reveal is in today's Short at 10:30.
-
-## 2027-04-29 12:00 · Text
-
-Customer dashboards inside your SaaS. Start free.
-
-Today's Short at 14:30 shows how Embed by Noesis handles it.
-
-Try it: https://www.usenoesis.dev/products/embed
-
-## 2027-04-30 09:30 · Text
-
-Today's JavaScript puzzle. What does this print?
-
-console.log([..."hello"].length)
-
-Reply with your answer. The reveal is in today's Short at 10:30.
+- Yes, in prod
+- Not yet
+- I'd restart it

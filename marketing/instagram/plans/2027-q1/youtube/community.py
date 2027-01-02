@@ -9,7 +9,8 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 S = json.loads((HERE / "shorts.json").read_text())
-LANG = {"py": "Python", "js": "JavaScript", "sql": "SQL"}
+LANG = {"py": "Python", "js": "JavaScript", "sql": "SQL", "iv_py": "Python", "iv_js": "JavaScript", "iv_sql": "SQL"}
+CHK = {"chk_pg", "chk_ms", "chk_my"}
 PROD = {"lineage": "Lineage", "embed": "Embed", "gitql": "GitQL"}
 
 
@@ -36,10 +37,23 @@ def posts():
         ss = by[day]
         quiz = next((s for s in ss if s["topic"] in LANG), None)
         prod = next((s for s in ss if s["topic"] in PROD), None)
+        hero = next((s for s in ss if s["topic"] in CHK), None)
+        wd = date.fromisoformat(day).weekday()
+        if day >= "2027-01-03" and wd != 6:
+            if wd in (0, 2, 4) and hero:
+                if quiz:
+                    week.append(quiz)
+                out.append({"day": day, "time": "12:00", "type": "Poll", "short": hero["id"],
+                            "text": f"{hero['title']}\n\nToday's Short at {hero['time']} has the exact queries. Has this happened to you?",
+                            "options": ["Yes, in prod", "Not yet", "I'd restart it"]})
+                continue
+            if wd != 5:
+                prod = None
         if quiz:
             week.append(quiz)
         if date.fromisoformat(day).weekday() == 6 and len(week) >= 2:
             opts = [clip(f"{LANG[q['topic']]}: {code_of(q).splitlines()[0].strip()}") for q in week[-4:]]
+            opts = list(dict.fromkeys(opts))
             out.append({"day": day, "time": "12:00", "type": "Poll", "text": "Which puzzle this week got you? Be honest.",
                         "options": opts, "short": None})
             week = []
@@ -49,7 +63,7 @@ def posts():
                         "text": f"{prod['title']}\n\nToday's Short at {prod['time']} shows how {PROD[prod['topic']]} by Noesis handles it.\n\nTry it: {link}",
                         "options": None})
         elif quiz:
-            verb = "return" if quiz["topic"] == "sql" else "print"
+            verb = "return" if quiz["topic"].endswith("sql") else "print"
             out.append({"day": day, "time": at(quiz), "type": "Text", "short": quiz["id"],
                         "text": f"Today's {LANG[quiz['topic']]} puzzle. What does this {verb}?\n\n{code_of(quiz)}\n\nReply with your answer. The reveal is in today's Short at {quiz['time']}.",
                         "options": None})
